@@ -359,7 +359,14 @@ async function handleRunnerExecutionFailure(
   const shutdown = error instanceof RunnerShutdownError || signal?.aborted === true;
   const reportedError = shutdown && !(error instanceof RunnerShutdownError) ? new RunnerShutdownError() : error;
   if (!terminalPublished) {
-    await bestEffortRelinquish(client, job, shutdown ? "shutdown" : "job_error", sanitizedErrorMessage(reportedError));
+    // Unexpected local errors can include customer paths, Git diagnostics or credentials.
+    // Keep the original error on the runner; send only a bounded, actionable status.
+    await bestEffortRelinquish(
+      client,
+      job,
+      shutdown ? "shutdown" : "job_error",
+      shutdown ? "runner shutdown requested" : "Runner job failed. Inspect the customer runner locally.",
+    );
   }
   return reportedError;
 }
