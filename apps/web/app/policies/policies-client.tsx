@@ -225,6 +225,8 @@ function PolicyBuilderForm({ draft, submitting, editingId, onChange, onSubmit, o
               </label>
               <NativeSelect
                 id="policy-scope"
+                disabled={editingId !== null}
+                aria-describedby={editingId ? "policy-scope-help" : undefined}
                 value={draft.scope}
                 onChange={(e) => onChange({ ...draft, scope: e.target.value as PolicyRecord["scope"] })}
                 className="mt-1"
@@ -235,6 +237,11 @@ function PolicyBuilderForm({ draft, submitting, editingId, onChange, onSubmit, o
                 </option>
                 <option value="repository">Repository (Specific hardware board repository)</option>
               </NativeSelect>
+              {editingId ? (
+                <p id="policy-scope-help" className="mt-1 text-xs text-muted-foreground">
+                  Scope cannot be changed after creation. Create a new policy to configure another scope.
+                </p>
+              ) : null}
             </div>
 
             {draft.scope !== "organization" ? (
@@ -244,6 +251,7 @@ function PolicyBuilderForm({ draft, submitting, editingId, onChange, onSubmit, o
                 </label>
                 <Input
                   id="policy-scope-id"
+                  readOnly={editingId !== null}
                   value={draft.scopeId}
                   onChange={(e) => onChange({ ...draft, scopeId: e.target.value })}
                   placeholder={draft.scope === "team" ? "e.g. rf-engineering" : "Internal repository UUID"}
@@ -312,11 +320,14 @@ function PolicyBuilderForm({ draft, submitting, editingId, onChange, onSubmit, o
                 }
                 className="mt-1"
               >
-                <option value="">None (Advisory only)</option>
+                <option value="">No severity override (inherited gates may apply)</option>
                 <option value="error">Block on Critical & Error findings (Recommended)</option>
                 <option value="high">Block on High, Critical & Error findings</option>
                 <option value="medium">Block on Medium and higher findings</option>
               </NativeSelect>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Without a severity override, inherited severity and checklist gates may still block approval.
+              </p>
             </div>
 
             <div>

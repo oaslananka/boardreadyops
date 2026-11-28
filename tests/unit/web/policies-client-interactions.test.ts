@@ -241,12 +241,41 @@ describe("PoliciesClient interactions (delete confirmation, cancel draft reset)"
     });
     const selector = container.querySelector("#policy-scope") as unknown as HTMLSelectElement;
     const team = selector.querySelector('option[value="team"]');
+    expect(selector.disabled).toBe(false);
+    expect(container.textContent).toContain("No severity override");
+    expect(container.textContent).not.toContain("Advisory only");
     expect(team).not.toBeNull();
     expect(team?.disabled).toBe(true);
     expect(container.textContent).toContain("Team and exception layers are not enforced");
     expect(container.textContent).toContain("Repository (Specific hardware board repository)");
     expect(container.textContent).toContain("Approver roles are stored but not enforced");
     expect(container.textContent).not.toContain("Global baseline for all repositories");
+  });
+
+  it("keeps the repository identity immutable when editing a repository override", async () => {
+    const scopeId = "00000000-0000-4000-8000-000000000001";
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        ok: true,
+        policies: [{ ...samplePolicy, scope: "repository", scopeId }],
+      }),
+    });
+    await act(async () => {
+      root.render(createElement(PoliciesClient));
+    });
+    const edit = container.querySelector("button.button-small");
+    if (!edit) throw new Error("edit button not found");
+    await act(async () => {
+      edit.click();
+    });
+    const scope = container.querySelector("#policy-scope") as unknown as HTMLSelectElement;
+    const identity = container.querySelector("#policy-scope-id") as unknown as HTMLInputElement;
+    expect(scope.value).toBe("repository");
+    expect(scope.disabled).toBe(true);
+    expect(identity.value).toBe(scopeId);
+    expect(identity.readOnly).toBe(true);
+    expect(container.textContent).toContain("Scope cannot be changed after creation");
   });
 
   it("prefills the builder from an existing policy and PATCHes it instead of creating a second one", async () => {
@@ -267,6 +296,8 @@ describe("PoliciesClient interactions (delete confirmation, cancel draft reset)"
     });
 
     expect(container.textContent).toContain("Edit Governance Policy");
+    expect((container.querySelector("#policy-scope") as unknown as HTMLSelectElement).disabled).toBe(true);
+    expect(container.textContent).toContain("Scope cannot be changed after creation");
     expect((container.querySelector("#policy-name") as { value?: string } | null)?.value).toBe(samplePolicy.name);
 
     const submitButton = Array.from(container.querySelectorAll(".policy-builder-footer button")).find(
