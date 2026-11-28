@@ -21,6 +21,11 @@ for (const routeId of visualRoutes) {
     await page.goto(route.path, { waitUntil: "networkidle" });
     if (route.id === "policies") {
       await expect(page.getByText("Loading governance policies…")).toBeHidden();
+      if (!process.env.DATABASE_URL) {
+        await expect(page.getByText("Policy configuration unavailable", { exact: true })).toBeVisible();
+        await expect(page.getByRole("button", { name: "+ New Governance Policy" })).toBeDisabled();
+        await expect(page.getByText("Default open review", { exact: true })).toHaveCount(0);
+      }
     }
     await page.waitForTimeout(500);
 
