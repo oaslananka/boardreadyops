@@ -52,6 +52,8 @@ All heavyweight validation still runs when the relevant risk-profile flag is tru
 
 Full mutation testing is no longer the default for every pull request. The `ci / mutation` job runs on explicit workflow dispatch for mutation-sensitive changes; scheduled `mutation-nightly` provides the regular broader signal. This keeps feedback fast for low-risk pull requests while keeping a regular full mutation signal.
 
+The nightly job interrupts Stryker before the hard job timeout so completed mutation results can be cached for the next run. Incomplete runs remain failed and never pass mutation thresholds. Cache reuse remains isolated by the dependency lockfile, Node version, and mutation/test configuration; each attempt has a distinct cache key so a partial result can be superseded.
+
 ## KiCad 10 real-integration reliability
 
 The Node 24 / PostgreSQL 17 manufacturing lane always executes genuine KiCad

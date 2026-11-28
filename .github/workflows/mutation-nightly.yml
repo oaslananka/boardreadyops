@@ -33,21 +33,24 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: reports/stryker-incremental.json
-          key: mutation-${{ runner.os }}-node-${{ env.NODE_VERSION }}-${{ hashFiles('pnpm-lock.yaml', 'stryker.config.mjs') }}-${{ github.sha }}
+          key: mutation-${{ runner.os }}-node-${{ env.NODE_VERSION }}-${{ hashFiles('pnpm-lock.yaml', 'stryker.config.mjs', 'vitest.config.ts', 'tests/setup-env.ts') }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
-            mutation-${{ runner.os }}-node-${{ env.NODE_VERSION }}-${{ hashFiles('pnpm-lock.yaml', 'stryker.config.mjs') }}-
+            mutation-${{ runner.os }}-node-${{ env.NODE_VERSION }}-${{ hashFiles('pnpm-lock.yaml', 'stryker.config.mjs', 'vitest.config.ts', 'tests/setup-env.ts') }}-
       - run: corepack enable
       - run: node scripts/toolchain.mjs corepack-install
       - run: corepack pnpm run deps:install-ci
-      - run: pnpm exec stryker run --incremental --incrementalFile reports/stryker-incremental.json
+      # Interrupt Stryker itself once, leaving time for its partial report and cache upload.
+      - name: Run bounded mutation testing
+        id: mutation-run
+        run: timeout --foreground --signal=INT --kill-after=60s 135m node node_modules/@stryker-mutator/core/bin/stryker.js run --incremental --incrementalFile reports/stryker-incremental.json
       - name: Save mutation incremental state
-        if: always() && steps.mutation-cache.outputs.cache-hit != 'true' && hashFiles('reports/stryker-incremental.json') != ''
+        if: ${{ !cancelled() && (steps.mutation-run.outcome == 'success' || steps.mutation-run.outcome == 'failure') && hashFiles('reports/stryker-incremental.json') != '' }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: reports/stryker-incremental.json
           key: ${{ steps.mutation-cache.outputs.cache-primary-key }}
       - name: Check mutation thresholds
-        if: always()
+        if: success()
         run: pnpm run mutation:check --summary
       - name: Upload mutation report
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a

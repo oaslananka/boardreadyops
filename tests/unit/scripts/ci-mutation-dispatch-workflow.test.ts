@@ -41,4 +41,17 @@ describe("cost-bounded manual mutation workflow", () => {
     expect(nightly.on.schedule).toHaveLength(1);
     expect(nightly.jobs.mutation?.steps).toBeDefined();
   });
+
+  it("preserves interrupted progress without accepting incomplete mutation reports", async () => {
+    const nightly = await readFile(nightlyPath, "utf8");
+    expect(nightly).toContain("timeout --foreground --signal=INT --kill-after=60s 135m node");
+    expect(nightly).toContain("node_modules/@stryker-mutator/core/bin/stryker.js run --incremental");
+    expect(nightly).toContain("github.run_id");
+    expect(nightly).toContain("github.run_attempt");
+    expect(nightly).toContain("!cancelled() &&");
+    expect(nightly).not.toMatch(/name: Check mutation thresholds\s+if: always\(\)/u);
+    expect(nightly).toContain(
+      "hashFiles('pnpm-lock.yaml', 'stryker.config.mjs', 'vitest.config.ts', 'tests/setup-env.ts')",
+    );
+  });
 });
