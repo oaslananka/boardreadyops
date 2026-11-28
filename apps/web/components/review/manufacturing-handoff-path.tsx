@@ -76,10 +76,13 @@ export function ManufacturingHandoffPath({
           <p className="text-xs font-semibold text-muted-foreground">02 · EVIDENCE</p>
           <h3 className="mt-1 font-semibold text-foreground">Inspect exports and parts</h3>
           <p className="mt-1 text-xs font-medium text-warning">Not verified by this Review</p>
+          {!review.headRunId ? <p className="mt-2 text-sm font-medium text-foreground">No Review-linked run</p> : null}
           <p className="mt-2 flex-1 text-sm text-muted-foreground">
             {otherRuns.length > 0
-              ? "The linked Run and the other runs below are separate executions of the same repository commit. A commit match alone does not prove the same board or rules profile; inspect each Run before relying on its exports."
-              : "Check the linked Run for an accepted signed result, BOM, Gerber files, and a stored manufacturing archive. Draft or missing exports are not delivery-eligible."}
+              ? `${review.headRunId ? "The linked Run and the other runs below are separate executions of the same repository commit." : "The runs below are separate executions of the same repository commit, not Review-linked evidence."} A commit match alone does not prove the same board or rules profile; inspect each Run before relying on its exports.`
+              : review.headRunId
+                ? "Check the linked Run for an accepted signed result, BOM, Gerber files, and a stored manufacturing archive. Draft or missing exports are not delivery-eligible."
+                : "Find an accepted signed Run for this revision and board before relying on BOM, Gerber, or manufacturing archive evidence. Draft or missing exports are not delivery-eligible."}
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <Button asChild variant="outline" size="sm">
@@ -87,11 +90,11 @@ export function ManufacturingHandoffPath({
                 {review.headRunId ? "Inspect Review-linked run artifacts" : "Browse Runs"}
               </Link>
             </Button>
-            <Button asChild variant="ghost" size="sm">
-              <Link href={review.headRunId ? `/runs/${encodeURIComponent(review.headRunId)}#boards` : "/runs"}>
-                {review.headRunId ? "Check BOM risk" : "Browse Runs"}
-              </Link>
-            </Button>
+            {review.headRunId ? (
+              <Button asChild variant="ghost" size="sm">
+                <Link href={`/runs/${encodeURIComponent(review.headRunId)}#boards`}>Check BOM risk</Link>
+              </Button>
+            ) : null}
           </div>
           {otherRuns.length > 0 ? (
             <div className="mt-3 border-t border-border pt-3">
