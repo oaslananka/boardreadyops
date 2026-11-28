@@ -919,6 +919,36 @@ notifiers:
     );
   });
 
+  it.each(["metadata-only", "control-plane"] as const)(
+    "keeps unexpected private checkout diagnostics local in %s mode",
+    async (artifactMode) => {
+      const job = claimedJob("customer_checkout", { enabled: true, reasons: ["private-repository"] });
+      job.repository.private = true;
+      const runnerClient = client(job);
+      const overrides = dependencies(runnerClient.value);
+      const diagnostic = "Git checkout failed: /customer/private-mirror/board.kicad_pcb";
+      overrides.checkoutSource = vi.fn(async () => {
+        throw new Error(diagnostic);
+      });
+
+      await expect(
+        runRunnerWorkerOnce(
+          { identityFile: "/identity/runner.json", runnerVersion: "1.26.1", artifactMode },
+          overrides,
+        ),
+      ).rejects.toThrow(diagnostic);
+      expect(runnerClient.relinquish).toHaveBeenCalledWith(
+        expect.objectContaining({
+          reason: "job_error",
+          message: "Runner job failed. Inspect the customer runner locally.",
+        }),
+      );
+      expect(JSON.stringify(runnerClient.relinquish.mock.calls)).not.toContain("/customer/private-mirror/");
+      expect(runnerClient.publishTerminalResult).not.toHaveBeenCalled();
+      expect(runnerClient.issueArtifactCapabilities).not.toHaveBeenCalled();
+    },
+  );
+
   it("relinquishes and cleans the workspace after an execution failure", async () => {
     const workspace = await mkdtemp(path.join(os.tmpdir(), "boardreadyops-runner-worker-"));
     roots.push(workspace);
@@ -936,7 +966,10 @@ notifiers:
     ).rejects.toThrow(/local analyzer failed/u);
 
     expect(runnerClient.relinquish).toHaveBeenCalledWith(
-      expect.objectContaining({ reason: "job_error", message: "local analyzer failed" }),
+      expect.objectContaining({
+        reason: "job_error",
+        message: "Runner job failed. Inspect the customer runner locally.",
+      }),
     );
     expect(overrides.removeWorkspace).toHaveBeenCalledWith(workspace);
     expect(runnerClient.publishTerminalResult).not.toHaveBeenCalled();

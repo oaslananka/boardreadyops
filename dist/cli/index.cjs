@@ -86175,7 +86175,12 @@ async function handleRunnerExecutionFailure(client, job, error123, signal, termi
   const shutdown = error123 instanceof RunnerShutdownError || signal?.aborted === true;
   const reportedError = shutdown && !(error123 instanceof RunnerShutdownError) ? new RunnerShutdownError() : error123;
   if (!terminalPublished) {
-    await bestEffortRelinquish(client, job, shutdown ? "shutdown" : "job_error", sanitizedErrorMessage(reportedError));
+    await bestEffortRelinquish(
+      client,
+      job,
+      shutdown ? "shutdown" : "job_error",
+      shutdown ? "runner shutdown requested" : "Runner job failed. Inspect the customer runner locally."
+    );
   }
   return reportedError;
 }
