@@ -1,10 +1,12 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { computeReviewReadiness } from "../../apps/web/lib/review-readiness.js";
 import { loadServerReview } from "../../apps/web/lib/server-review-loader.js";
 import { createPgQueryExecutor } from "../../packages/db/src/pg-executor.js";
 import { ReviewApprovalStore } from "../../packages/db/src/review-approval-store.js";
 import { ReviewCommentStore } from "../../packages/db/src/review-comment-store.js";
+import { ReviewPolicyStore } from "../../packages/db/src/review-policy-store.js";
 import { ReviewStore } from "../../packages/db/src/review-store.js";
 import { getPostgresTestConnectionString } from "../../scripts/postgres-test-contract.mjs";
 
@@ -120,6 +122,80 @@ describeDatabase("Review Durability & Atomic Approval Persistence (PostgreSQL)",
     await database().query(`DELETE FROM repositories WHERE id = $1`, [repositoryId]);
     await database().query(`DELETE FROM installations WHERE id = $1`, [installationId]);
     await executor.close();
+  });
+
+  it("evaluates the active repository owner's current policy rather than another tenant's policy", async () => {
+    const policyStore = new ReviewPolicyStore(database());
+    const actor = { githubUserId: 88001, login: "durability-hardware-org" };
+    const policyIds: string[] = [];
+    const evaluate = () =>
+      computeReviewReadiness({
+        executor: database(),
+        repositoryId,
+        reviewId: reviewBId,
+        headRunId: runId,
+        headEvidenceDigest: "b".repeat(64),
+      });
+
+    try {
+      const unrelated = await policyStore.createPolicy(
+        {
+          tenantId: "durability-unrelated-policy-owner",
+          scope: "organization",
+          name: "Unrelated baseline",
+          requiredChecklist: ["unrelated-check"],
+        },
+        actor,
+      );
+      policyIds.push(unrelated.id);
+      expect((await evaluate()).effectivePolicy).toBeNull();
+
+      const baseline = await policyStore.createPolicy(
+        {
+          tenantId: actor.login,
+          scope: "organization",
+          name: "Owner baseline",
+          requiredChecklist: ["owner-check"],
+          severityGate: "high",
+        },
+        actor,
+      );
+      policyIds.push(baseline.id);
+      const inherited = await evaluate();
+      expect(inherited.effectivePolicy).toMatchObject({
+        id: baseline.id,
+        sourceLayer: "organization",
+        requiredChecklist: ["owner-check"],
+        severityGate: "high",
+      });
+      expect(inherited.readiness.blockers).toEqual(
+        expect.arrayContaining([expect.objectContaining({ type: "missing_required_checklist_item" })]),
+      );
+
+      const override = await policyStore.createPolicy(
+        {
+          tenantId: actor.login,
+          scope: "repository",
+          scopeId: repositoryId,
+          name: "Owner repository override",
+          requiredChecklist: ["repository-check"],
+        },
+        actor,
+      );
+      policyIds.push(override.id);
+      const overridden = await evaluate();
+      expect(overridden.effectivePolicy).toMatchObject({
+        sourceLayer: "repository",
+        requiredChecklist: ["repository-check"],
+        severityGate: "high",
+      });
+
+      await database().query("UPDATE repositories SET disabled_at = NOW() WHERE id = $1", [repositoryId]);
+      await expect(evaluate()).rejects.toThrow("Review policy owner is unavailable");
+    } finally {
+      await database().query("UPDATE repositories SET disabled_at = NULL WHERE id = $1", [repositoryId]);
+      for (const id of policyIds.reverse()) await policyStore.deletePolicy(id, actor);
+    }
   });
 
   it("retains distinct run-ingestion policy snapshots across later Review revisions", async () => {
