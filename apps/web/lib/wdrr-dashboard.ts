@@ -37,7 +37,6 @@ export interface WdrrDashboardDependencies {
     reviewId: string;
     headRunId: string;
     headEvidenceDigest: string;
-    tenantId: string;
   }): Promise<Pick<ReviewReadinessResult, "readiness">>;
 }
 
@@ -79,7 +78,6 @@ export async function loadViewerWdrrWeekly(
     const result = await executor.query(reviewWindowQuery, [session.installationIds, since, maxReviewsPerWindow]);
     const rows = (result as { rows?: readonly Record<string, unknown>[] }).rows ?? [];
 
-    const tenantId = session.login;
     const inputs = await Promise.all(
       rows.map(async (row) => {
         const reviewId = stringValue(row, "review_id");
@@ -97,7 +95,6 @@ export async function loadViewerWdrrWeekly(
           reviewId,
           headRunId,
           headEvidenceDigest: evidenceDigest,
-          tenantId,
         });
 
         return {

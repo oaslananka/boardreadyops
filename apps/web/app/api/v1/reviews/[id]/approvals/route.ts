@@ -92,7 +92,6 @@ async function enforceApprovalPolicyGate(input: {
   reviewId: string;
   headRunId: string;
   evidenceDigest: string;
-  tenantId: string;
   status: RecordApprovalInput["status"];
   isBreakGlass?: boolean | undefined;
   createdBy: string;
@@ -123,7 +122,6 @@ async function enforceApprovalPolicyGate(input: {
     reviewId: input.reviewId,
     headRunId: input.headRunId,
     headEvidenceDigest: input.evidenceDigest,
-    tenantId: input.tenantId,
   });
   const gatingBlockers = readiness.blockers.filter((blocker) => enforcedBlockerTypes.has(blocker.type));
   if (gatingBlockers.length === 0) {
@@ -205,7 +203,6 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
       reviewId,
       headRunId,
       evidenceDigest: payload.data.evidenceDigest,
-      tenantId: auth.actorId,
       status: payload.data.status,
       isBreakGlass: payload.data.isBreakGlass,
       createdBy,

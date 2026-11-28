@@ -26,7 +26,7 @@ function createMockExecutor(storedRows: Record<string, unknown>[] = []) {
       const norm = sql.toLowerCase().replace(/\s+/g, " ");
 
       if (norm.includes("from repositories")) {
-        return { rows: [{ github_installation_id: 1001 }] };
+        return { rows: [{ github_installation_id: 1001, tenant: "hardware-organization" }] };
       }
 
       if (norm.includes("from review_revisions where id = $1")) {
@@ -357,6 +357,9 @@ describe("Review Approval Persistence & State Lifecycle (Authoritative Architect
     // Simulate conflict: existing row has different reason
     mockExecutor.query.mockImplementation(async (sql: string, params: unknown[] = []) => {
       const norm = sql.toLowerCase().replace(/\s+/g, " ");
+      if (norm.includes("from repositories") && norm.includes("installations.account_login")) {
+        return { rows: [{ tenant: "hardware-organization" }] };
+      }
       if (norm.includes("from review_revisions where id = $1")) {
         return {
           rows: [
