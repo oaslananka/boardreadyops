@@ -20,7 +20,7 @@ export function ExportRequestReceipt({
   issued,
   installationId,
 }: Readonly<{ issued: ExportReceipt; installationId: string }>) {
-  const [status, setStatus] = useState(issued.status);
+  const [status, setStatus] = useState<string | null>(issued.status);
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState("");
   const [revoked, setRevoked] = useState(false);
@@ -30,7 +30,8 @@ export function ExportRequestReceipt({
   async function refreshStatus(): Promise<void> {
     setBusy(true);
     setFeedback("");
-    // Do not keep a stale ZIP link visible after the authorization check fails.
+    // Do not present an earlier status or ZIP link as current while access is rechecked.
+    setStatus(null);
     setArchivePrepared(false);
     try {
       const response = await fetch(url, { cache: "no-store", credentials: "same-origin" });
@@ -148,7 +149,9 @@ export function ExportRequestReceipt({
 
   return (
     <AlertRoot variant="info">
-      <AlertTitle>Export request {customerStatusLabel(status)}</AlertTitle>
+      <AlertTitle>
+        {status === null ? "Export request status unavailable" : `Export request ${customerStatusLabel(status)}`}
+      </AlertTitle>
       <AlertDescription>
         <p>
           Reference <code className="font-mono">{issued.exportId}</code>. An export request does not create a customer

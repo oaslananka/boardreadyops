@@ -95,6 +95,24 @@ describe("Data & Retention export request receipt", () => {
     expect(container.textContent).not.toContain("Download prepared ZIP");
   });
 
+  it("marks a previously verified export status unavailable after a failed refresh and recovers on retry", async () => {
+    const fetch = vi
+      .fn()
+      .mockResolvedValueOnce(Response.json({ ok: true, export: { status: "running", archivePrepared: true } }))
+      .mockResolvedValueOnce(new Response(null, { status: 403 }))
+      .mockResolvedValueOnce(Response.json({ ok: true, export: { status: "running" } }));
+    globalThis.fetch = fetch as typeof globalThis.fetch;
+    await click("Refresh request status");
+    expect(container.textContent).toContain("Export request Running");
+    await click("Refresh request status");
+    expect(container.textContent).toContain("Export request status unavailable");
+    expect(container.textContent).not.toContain("Export request Running");
+    expect(container.textContent).not.toContain("Download prepared ZIP");
+    await click("Refresh request status");
+    expect(container.textContent).toContain("Export request Running");
+    expect(container.textContent).not.toContain("Export request status unavailable");
+  });
+
   it("treats untrusted archive flags as unavailable and never autostarts ZIP delivery", async () => {
     const fetch = vi.fn(async () =>
       Response.json({ ok: true, export: { status: "running", archivePrepared: "true" } }),
