@@ -80,16 +80,15 @@ function publishedImageDigestPairs(review: DemoReview): Array<{ label: string; i
   });
 }
 
-type ReadinessTone = "danger" | "success" | "warning";
+type ReadinessTone = "danger" | "warning";
 
-function getReadinessTone(decision: string, reviewChecksMet: boolean): ReadinessTone {
-  if (decision === "changes_requested") return "danger";
-  return reviewChecksMet ? "success" : "warning";
+function getReadinessTone(decision: string): ReadinessTone {
+  return decision === "changes_requested" ? "danger" : "warning";
 }
 
 function getReadinessTitle(decision: string, reviewChecksMet: boolean): string {
   if (decision === "changes_requested") return "Changes Requested — Review Blocked";
-  return reviewChecksMet ? "Review Checks Met — Release Not Verified" : "Review Checks Incomplete";
+  return reviewChecksMet ? "Recorded Review Checks Met — Current Policy Not Verified" : "Review Checks Incomplete";
 }
 
 function getReadinessDescription(
@@ -102,20 +101,18 @@ function getReadinessDescription(
     return "Changes have been requested on this Review. A new revision and explicit review decision are needed.";
   }
   if (reviewChecksMet) {
-    return "The Review checklist, recorded blockers, and an approval matching this evidence digest meet the Review checks. This is not a verified manufacturing export, source-bound release, or fabrication authorization.";
+    return "The recorded checklist is complete, no recorded blockers remain open, and an approval matches this evidence digest. This summary does not evaluate the current configured policy. This is not a verified manufacturing export, source-bound release, or fabrication authorization.";
   }
   return `${blockingCount} recorded blocking finding(s), ${pendingChecklistCount} checklist item(s) pending. No manufacturing authorization follows from this Review status.`;
 }
 
-const readinessBandClass: Record<"danger" | "success" | "warning", string> = {
+const readinessBandClass: Record<ReadinessTone, string> = {
   danger: "border-danger/40 bg-danger-surface",
-  success: "border-success/40 bg-success-surface",
   warning: "border-warning/40 bg-warning-surface",
 };
 
-const readinessTextClass: Record<"danger" | "success" | "warning", string> = {
+const readinessTextClass: Record<ReadinessTone, string> = {
   danger: "text-danger",
-  success: "text-success",
   warning: "text-warning",
 };
 
@@ -235,7 +232,7 @@ export function OverviewTab({
     completedChecklist.length === review.checklist.length &&
     validApprovals.length > 0;
 
-  const readinessTone = getReadinessTone(review.decision, reviewChecksMet);
+  const readinessTone = getReadinessTone(review.decision);
   const readinessTitle = getReadinessTitle(review.decision, reviewChecksMet);
   const optionalBaseSnapshots = review.baseSnapshots ? { baseSnapshots: review.baseSnapshots } : {};
   const pendingChecklistCount = review.checklist.length - completedChecklist.length;

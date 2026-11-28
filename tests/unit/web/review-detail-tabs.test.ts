@@ -326,7 +326,10 @@ describe("Review Detail Tabs", () => {
     };
     const completedMarkup = renderToStaticMarkup(createElement(OverviewTab, { review: approved }));
     expect(completedMarkup).toContain("Review Checks Met");
-    expect(completedMarkup).toContain("Release Not Verified");
+    expect(completedMarkup).toContain("Current Policy Not Verified");
+    expect(completedMarkup).toContain("does not evaluate the current configured policy");
+    expect(completedMarkup).not.toContain("border-success/40 bg-success-surface");
+    expect(completedMarkup).toContain("Recorded Review Checks Met");
     expect(completedMarkup).toContain("not a verified manufacturing export");
     expect(completedMarkup).not.toContain("Ready for Fabrication");
     const stale = renderToStaticMarkup(
@@ -404,6 +407,8 @@ describe("Review Detail Tabs", () => {
       }),
     );
     expect(html).toContain("Review checks met");
+    expect(html).toContain("Recorded Review checks met");
+    expect(html).toContain("Current policy is not verified");
     expect(html).toContain("release readiness remains unverified");
     expect(html).toContain("Not verified by this Review");
     expect(html).not.toContain("Other runs for this repository commit");
