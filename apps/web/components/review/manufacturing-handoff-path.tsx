@@ -24,7 +24,7 @@ export function ManufacturingHandoffPath({
     : blockingCount > 0
       ? `${blockingCount} open blockers`
       : reviewChecksMet
-        ? "Review checks met"
+        ? "Recorded Review checks met"
         : "Review checks pending";
   const artifactsHref = review.headRunId ? `/runs/${encodeURIComponent(review.headRunId)}/artifacts` : "/runs";
   const otherRuns = review.otherRunsForHeadCommit ?? [];
@@ -57,7 +57,7 @@ export function ManufacturingHandoffPath({
               : blockingCount > 0
                 ? "Investigate unresolved blocking findings before requesting a new review decision."
                 : reviewChecksMet
-                  ? "The Review checks are met for this evidence digest; release readiness remains unverified."
+                  ? "The recorded checks and approval match this evidence digest. Current policy is not verified; release readiness remains unverified."
                   : "Complete the Review checks and obtain an explicit evidence-bound decision."}
           </p>
           <div className="mt-3">
