@@ -21,7 +21,7 @@ BoardReadyOps is a local-first, policy-as-code hardware review gate for teams de
 | **[Local First Check](quickstart.md#path-a-local-first-check)** | Run `boardreadyops check . --fail-on never` locally. | Desktop engineers validating before git commit. |
 | **[GitHub PR Gate](quickstart.md#path-b-github-pr-gate)** | Add GitHub Action with sticky review comments & SARIF. | Engineering teams enforcing review policies on PRs. |
 | **[Manufacturer Handoff](quickstart.md#path-c-manufacturer-handoff)** | Generate JLCPCB / PCBWay / OSH Park zip packages. | Releasing production gerbers & BOM to fab houses. |
-| **[Private / Air-Gapped](quickstart.md#path-d-private-local-only-execution)** | Run with `--safe-mode` offline. | High-security, defense, or on-premise hardware teams. |
+| **[Private / Air-Gapped](quickstart.md#path-d-private-local-only-first-check)** | Run `boardreadyops check . --fail-on never` in an isolated environment. | High-security, defense, or on-premise hardware teams. |
 
 ---
 
