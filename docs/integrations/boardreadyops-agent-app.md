@@ -30,13 +30,14 @@ It is not a cloud-hosted MCP endpoint.
   shapes and validated inputs. Read-only by default. No `generate`, `release prepare`,
   auto-fix, waiver or publish tools without a separately reviewed capability-elevation
   design. An AI summary never substitutes for the deterministic pipeline verdict.
-- **Hosted remote MCP — not yet implemented:** Dedicated HTTPS MCP resource server,
-  standards-compliant OAuth 2.1 / MCP protected resource discovery, PKCE, short-lived
-  audience-restricted tokens, token revocation, tenant-scoped `review:read` and
-  `evidence:read` permissions. The scopes are **proposed** and do not exist yet.
-  Recheck the authenticated user's workspace membership, installation and repository
-  authority for **each** review/read; reject cross-tenant ids, stale links and revoked
-  scopes. Avoid service credentials shared across customer tenants.
+- **Hosted remote MCP: implemented in guarded source, release on HOLD:** The HTTPS
+  resource handler uses signed, audience-bound, expiring OAuth grants, PKCE,
+  durable revocation and the implemented `review:read` and `evidence:read` scopes.
+  The public route requires both release switches and valid configuration; every
+  read rechecks current user-specific repository authority, and the grant is
+  revalidated before returning data. The production endpoint and discovery
+  remain unavailable (HTTP 503 verified on 28 November 2026). No shared customer
+  API key or browser-session fallback. Real client acceptance is outstanding.
 - **Data minimization:** Default remote tools to source hashes, fixed fingerprints,
   bounded counts, deterministic finding text and existing tenant-authorized review
   links. Do not proxy raw `.kicad_pcb`, `.kicad_sch`, BOMs, private repository contents,
@@ -48,21 +49,25 @@ It is not a cloud-hosted MCP endpoint.
   the caller's authorized workspace. Enforce rate limits, response-size bounds, audit
   logs without CAD IP, and defensive error normalization.
 - **Interactive MCP Apps:** One sandboxed `ui://` review resource showing data returned
-  by an authorized `review_get` tool. No long-lived tokens in UI HTML/JS, no direct
+  by the authorized footprint summary tool. No long-lived tokens in UI HTML/JS, no direct
   database access, no arbitrary external content or untrusted Markdown executed as
   instructions. All user-triggered tool calls go back through the authenticated MCP
   host. Fall back to structured text when the host lacks MCP Apps support.
 
-## Proposed hosted tool contract (not registered yet)
+## Guarded hosted tool contract (registered in source; release on HOLD)
 
 | Tool | Inputs | Authorized response | State |
 | --- | --- | --- | --- |
-| `boardreadyops_review_get` | `reviewId` | Allowlisted Review status, decision and current head/evidence digests; no release approval | Guarded in source; not deployed |
-| `boardreadyops_review_findings` | `reviewId`, `cursor?` | At most 30 current-run rule IDs, severity, kind and optional fingerprint, with opaque page cursor; no messages, paths or CAD | Guarded in source; not deployed |
+| `boardreadyops_review_get` | `reviewId` | Allowlisted Review status, decision and current head/evidence digests; no release approval | Guarded in source; not enabled |
+| `boardreadyops_review_findings` | `reviewId`, `cursor?` | At most 30 current-run rule IDs, severity, kind and optional fingerprint, with opaque page cursor; no messages, paths or CAD | Guarded in source; not enabled |
 | `boardreadyops_review_footprint_summary` | `reviewId` | Previously consented client-reported digest/count facts, or `unavailable` | Guarded in source; not enabled |
 | `boardreadyops_evidence_get` | `evidenceId` | Current persisted Review revision digest/source SHA and authorized in-app Review link; no artifact bytes | Guarded in source; not enabled |
 
-Tool schemas must be drawn from the existing versioned contracts before implementation.
+The handler registers the three Review tools and the MCP Apps resource only with
+`review:read`; `boardreadyops_evidence_get` requires `evidence:read`. The footprint
+tool advertises `ui://boardreadyops/review.html` and returns structured data with
+a textual fallback. The view renders client-reported counts and digests, not a
+verified release decision.
 Do not reuse local stdio filesystem inputs as remote MCP tool inputs.
 
 ## Acceptance gates
@@ -92,6 +97,12 @@ part of this increment. They must not be claimed or activated before the gates a
 - [MCP Apps](https://apps.extensions.modelcontextprotocol.io/)
 - [OpenAI Apps SDK](https://developers.openai.com/apps-sdk/)
 - [Claude custom connectors](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp)
+
+## Historical implementation checkpoints
+
+The dated sections below record the state and restrictions at each increment;
+they are not a current deployment inventory. The current status above and the
+release acceptance gates remain authoritative.
 
 ## 2026-10-26 implementation checkpoint
 
