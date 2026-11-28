@@ -225,6 +225,23 @@ describe("PoliciesClient interactions (delete confirmation, cancel draft reset)"
     expect(container.textContent).not.toContain("Pre-Fabrication Gates Active");
   });
 
+  it("does not describe a legacy team-only policy as an effective default baseline", async () => {
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        ok: true,
+        policies: [{ ...samplePolicy, scope: "team", scopeId: "legacy-team", severityGate: "error" }],
+      }),
+    });
+    await act(async () => {
+      root.render(createElement(PoliciesClient));
+    });
+    expect(container.textContent).toContain("Team-only (not enforced)");
+    expect(container.textContent).toContain("No review severity gate configured");
+    expect(container.textContent).not.toContain("Default baseline");
+    expect(container.textContent).toContain("Team policy saved but not enforced");
+  });
+
   it("prevents selecting a non-enforced Team scope in the create policy builder", async () => {
     await act(async () => {
       root.render(createElement(PoliciesClient));

@@ -62,12 +62,9 @@ function mapGateTone(gate: "error" | "high" | "medium"): "danger" | "warning" | 
 function summarizeScope(policies: readonly PolicyRecord[]): string {
   if (policies.length === 0) return "No saved scope";
   const scopes = new Set(policies.filter((p) => p.scope !== "team").map((p) => p.scope));
+  if (scopes.size === 0) return "Team-only (not enforced)";
   if (scopes.size > 1) return "Organization + Repository";
-  const [onlyScope] = scopes;
-  if (onlyScope === "organization") return "Organization-Only";
-  if (onlyScope === "team") return "Not enforced";
-  if (onlyScope === "repository") return "Repository-Only";
-  return "Default baseline";
+  return scopes.has("organization") ? "Organization-Only" : "Repository-Only";
 }
 
 function summarizeEnforcement(policies: readonly PolicyRecord[]): string {
