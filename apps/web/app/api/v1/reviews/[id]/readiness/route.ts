@@ -33,7 +33,6 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
       reviewId,
       headRunId: review.headRunId,
       headEvidenceDigest: currentRevision.evidenceDigest,
-      tenantId: auth.actorId,
     });
 
     return Response.json({ ok: true, readiness, effectivePolicy });
