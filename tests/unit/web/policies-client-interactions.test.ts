@@ -75,6 +75,34 @@ describe("PoliciesClient interactions (delete confirmation, cancel draft reset)"
     vi.unstubAllGlobals();
   });
 
+  it("never reports a verified empty policy configuration when loading fails", async () => {
+    fetchMock.mockResolvedValueOnce({
+      ok: false,
+      status: 401,
+      json: async () => ({ error: "authentication required" }),
+    });
+    await act(async () => {
+      root.render(createElement(PoliciesClient));
+    });
+    expect(container.textContent).toContain("Policy configuration unavailable");
+    expect(container.textContent).toContain("Not verified");
+    expect(container.textContent).not.toContain("No governance policies configured yet");
+    expect(container.textContent).not.toContain("Default open review");
+    const create = Array.from(container.querySelectorAll("button")).find(
+      (button) => button.textContent === "+ New Governance Policy",
+    ) as unknown as HTMLButtonElement;
+    expect(create.disabled).toBe(true);
+  });
+
+  it("distinguishes a confirmed empty account list from effective review policy", async () => {
+    fetchMock.mockResolvedValueOnce({ ok: true, json: async () => ({ ok: true, policies: [] }) });
+    await act(async () => {
+      root.render(createElement(PoliciesClient));
+    });
+    expect(container.textContent).toContain("No policies saved for this account");
+    expect(container.textContent).not.toContain("Default open review");
+  });
+
   it("shows a confirmation dialog instead of deleting immediately, and Cancel does not call the API", async () => {
     await act(async () => {
       root.render(createElement(PoliciesClient));
@@ -91,6 +119,7 @@ describe("PoliciesClient interactions (delete confirmation, cancel draft reset)"
     });
 
     expect(container.querySelector('[role="dialog"]')).not.toBeNull();
+    expect(container.textContent).toContain("Other policies and review blockers may still apply");
     expect(fetchMock).not.toHaveBeenCalledWith(expect.stringContaining("pol_1"), expect.anything());
 
     const cancelButton = Array.from(container.querySelectorAll(".modal-footer button")).find(
@@ -191,7 +220,7 @@ describe("PoliciesClient interactions (delete confirmation, cancel draft reset)"
     });
 
     expect(container.textContent).toContain("Organization-Only");
-    expect(container.textContent).toContain("Advisory Only");
+    expect(container.textContent).toContain("No severity gate configured");
     expect(container.textContent).not.toContain("Multi-Tenant Hierarchical");
     expect(container.textContent).not.toContain("Pre-Fabrication Gates Active");
   });
@@ -216,6 +245,8 @@ describe("PoliciesClient interactions (delete confirmation, cancel draft reset)"
     expect(team?.disabled).toBe(true);
     expect(container.textContent).toContain("Team and exception layers are not enforced");
     expect(container.textContent).toContain("Repository (Specific hardware board repository)");
+    expect(container.textContent).toContain("Approver roles are stored but not enforced");
+    expect(container.textContent).not.toContain("Global baseline for all repositories");
   });
 
   it("prefills the builder from an existing policy and PATCHes it instead of creating a second one", async () => {

@@ -48,7 +48,7 @@ const emptyDraft: DraftPolicyState = {
 };
 
 function formatScopeLabel(scope: PolicyRecord["scope"]): string {
-  if (scope === "organization") return "Organization Global";
+  if (scope === "organization") return "Account baseline (organization layer)";
   if (scope === "team") return "Team Scope (Not enforced)";
   return "Repository Scope";
 }
@@ -60,7 +60,7 @@ function mapGateTone(gate: "error" | "high" | "medium"): "danger" | "warning" | 
 }
 
 function summarizeScope(policies: readonly PolicyRecord[]): string {
-  if (policies.length === 0) return "Default baseline";
+  if (policies.length === 0) return "No saved scope";
   const scopes = new Set(policies.filter((p) => p.scope !== "team").map((p) => p.scope));
   if (scopes.size > 1) return "Organization + Repository";
   const [onlyScope] = scopes;
@@ -71,7 +71,7 @@ function summarizeScope(policies: readonly PolicyRecord[]): string {
 }
 
 function summarizeEnforcement(policies: readonly PolicyRecord[]): string {
-  if (policies.length === 0) return "Default open review";
+  if (policies.length === 0) return "No saved policy";
   return policies.some((p) => p.scope !== "team" && p.severityGate !== null)
     ? "Review severity gate configured"
     : "No review severity gate configured";
@@ -134,7 +134,9 @@ function PolicyCard({ policy, onEdit, onDelete }: PolicyCardProps) {
           {policy.severityGate ? (
             <StatusBadge value={mapGateTone(policy.severityGate)} label={`Review gate: ${policy.severityGate}`} />
           ) : (
-            <span className="rounded-sm bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">Advisory Only</span>
+            <span className="rounded-sm bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">
+              No severity gate configured
+            </span>
           )}
 
           {policy.requireEvidencePack ? (
@@ -227,7 +229,7 @@ function PolicyBuilderForm({ draft, submitting, editingId, onChange, onSubmit, o
                 onChange={(e) => onChange({ ...draft, scope: e.target.value as PolicyRecord["scope"] })}
                 className="mt-1"
               >
-                <option value="organization">Organization (Global baseline for all repositories)</option>
+                <option value="organization">Account baseline (repositories owned by your account)</option>
                 <option value="team" disabled>
                   Team (not enforced in hosted reviews)
                 </option>
@@ -319,7 +321,7 @@ function PolicyBuilderForm({ draft, submitting, editingId, onChange, onSubmit, o
 
             <div>
               <label htmlFor="policy-roles" className={labelClass}>
-                Required Approver Roles (Comma-separated)
+                Configured Approver Roles (Comma-separated)
               </label>
               <Input
                 id="policy-roles"
@@ -328,6 +330,9 @@ function PolicyBuilderForm({ draft, submitting, editingId, onChange, onSubmit, o
                 placeholder="e.g. hardware-lead, compliance, rf-specialist"
                 className="mt-1"
               />
+              <span className="mt-1 block text-xs text-muted-foreground">
+                Approver roles are stored but not enforced by hosted approval.
+              </span>
               {roleTags.length > 0 ? (
                 <div className="mt-1 flex flex-wrap gap-1.5">
                   {roleTags.map((r) => (
@@ -336,11 +341,7 @@ function PolicyBuilderForm({ draft, submitting, editingId, onChange, onSubmit, o
                     </span>
                   ))}
                 </div>
-              ) : (
-                <span className="mt-1 block text-xs text-muted-foreground">
-                  Design sign-offs require approval from designated roles.
-                </span>
-              )}
+              ) : null}
             </div>
 
             <div>
@@ -537,11 +538,12 @@ function policyRequest(
 function policyOutcomeMessage(draft: DraftPolicyState, editingId: string | null): string {
   if (editingId) return `Policy "${draft.name}" saved. Check the effective review policy before relying on it.`;
   if (draft.severityGate) return `Policy "${draft.name}" saved. Review gate configuration does not authorize release.`;
-  return `Policy "${draft.name}" created (advisory only — no severity gate configured).`;
+  return `Policy "${draft.name}" created (no severity gate configured). Check the effective review policy before relying on it.`;
 }
 
 export default function PoliciesClient({ storageConfigured = true }: Readonly<{ storageConfigured?: boolean }>) {
   const [policies, setPolicies] = useState<PolicyRecord[] | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [error, setError] = useState<ApiFailure | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [draft, setDraft] = useState<DraftPolicyState>(emptyDraft);
@@ -551,8 +553,11 @@ export default function PoliciesClient({ storageConfigured = true }: Readonly<{ 
   const [pendingDelete, setPendingDelete] = useState<{ id: string; name: string } | null>(null);
 
   const loadPolicies = useCallback(async () => {
+    setPolicies(null);
+    setLoadFailed(false);
+    setError(null);
     if (!storageConfigured) {
-      setPolicies([]);
+      setLoadFailed(true);
       setError({
         message: "This deployment has no policy storage configured, so no governance policies can be loaded or saved.",
       });
@@ -563,7 +568,7 @@ export default function PoliciesClient({ storageConfigured = true }: Readonly<{ 
       if (!res.ok) {
         const body = (await res.json().catch(() => ({}))) as { error?: string };
         setError(describeApiFailure(res.status, body.error, "governance policies"));
-        setPolicies([]);
+        setLoadFailed(true);
         return;
       }
       const body = (await res.json()) as { ok: boolean; policies?: PolicyRecord[]; error?: string };
@@ -572,11 +577,11 @@ export default function PoliciesClient({ storageConfigured = true }: Readonly<{ 
         setError(null);
       } else {
         setError(describeApiFailure(res.status, body.error, "governance policies"));
-        setPolicies([]);
+        setLoadFailed(true);
       }
     } catch {
       setError(describeNetworkFailure());
-      setPolicies([]);
+      setLoadFailed(true);
     }
   }, [storageConfigured]);
 
@@ -668,11 +673,24 @@ export default function PoliciesClient({ storageConfigured = true }: Readonly<{ 
     setDraft(emptyDraft);
   }
 
-  const scopeSummary = summarizeScope(policies ?? []);
-  const enforcementSummary = summarizeEnforcement(policies ?? []);
+  const scopeSummary = policies === null ? "Not verified" : summarizeScope(policies);
+  const enforcementSummary = policies === null ? "Not verified" : summarizeEnforcement(policies);
 
   let policiesContent: ReactNode;
-  if (policies === null) {
+  if (loadFailed) {
+    policiesContent = (
+      <Panel title="Policy configuration unavailable">
+        <p className="text-sm text-muted-foreground">
+          Saved policies could not be verified. Review enforcement cannot be inferred from this screen.
+        </p>
+        {storageConfigured ? (
+          <Button type="button" variant="outline" onClick={() => void loadPolicies()}>
+            Retry loading policies
+          </Button>
+        ) : null}
+      </Panel>
+    );
+  } else if (policies === null) {
     policiesContent = (
       <div className="mt-3 rounded-md border border-border bg-card p-6 text-center text-sm text-muted-foreground">
         Loading governance policies…
@@ -683,7 +701,7 @@ export default function PoliciesClient({ storageConfigured = true }: Readonly<{ 
       <div className="mt-3">
         <Panel title="No Policies Configured">
           <EmptyState
-            title="No governance policies configured yet"
+            title="No policies saved for this account"
             action={
               <Button type="button" onClick={() => setShowBuilder(true)}>
                 + New Governance Policy
@@ -691,8 +709,8 @@ export default function PoliciesClient({ storageConfigured = true }: Readonly<{ 
             }
           >
             <p>
-              Hardware reviews currently use default open policy behavior. Creating a policy enables explicit release
-              gates, required approver roles, and mandatory verification checklists.
+              This account has no saved policies. Other repository owners may have their own policies. Check the
+              effective policy on the review before relying on its readiness.
             </p>
           </EmptyState>
         </Panel>
@@ -723,7 +741,7 @@ export default function PoliciesClient({ storageConfigured = true }: Readonly<{ 
       >
         <div className="flex flex-wrap gap-4 text-sm">
           <span>
-            <strong>{policies?.length ?? 0}</strong> Saved Policies
+            <strong>{policies?.length ?? "Not verified"}</strong> Saved Policies
           </span>
           <span>
             Scope: <strong>{scopeSummary}</strong>
@@ -735,6 +753,7 @@ export default function PoliciesClient({ storageConfigured = true }: Readonly<{ 
         <Button
           type="button"
           variant={showBuilder ? "secondary" : "default"}
+          disabled={policies === null && !showBuilder}
           onClick={() => {
             if (showBuilder) {
               closeBuilder();
@@ -770,7 +789,7 @@ export default function PoliciesClient({ storageConfigured = true }: Readonly<{ 
         </output>
       ) : null}
 
-      {showBuilder ? (
+      {showBuilder && policies !== null ? (
         <PolicyBuilderForm
           draft={draft}
           submitting={submitting}
@@ -785,8 +804,9 @@ export default function PoliciesClient({ storageConfigured = true }: Readonly<{ 
         <header>
           <h2 className="text-lg font-bold text-foreground">Configured Governance Policies</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Organization and repository policies contribute to hosted review readiness. Team records are stored but not
-            applied; no policy here authorizes fabrication release.
+            These are policies saved for the signed-in account. Severity and checklist rules may affect hosted review
+            approval; configured approver roles, evidence-pack and external-review requirements are not independent
+            approval gates. No policy here authorizes fabrication release.
           </p>
         </header>
 
@@ -810,8 +830,8 @@ export default function PoliciesClient({ storageConfigured = true }: Readonly<{ 
           </header>
           <div className="p-4 text-sm text-foreground">
             <p>
-              Delete <strong>{pendingDelete.name}</strong>? This removes it from enforcement immediately — hardware
-              reviews currently gated by this policy will no longer be blocked by it.
+              Delete <strong>{pendingDelete.name}</strong>? This removes this saved configuration. Other policies and
+              review blockers may still apply.
             </p>
           </div>
           <footer className="modal-footer flex items-center justify-end gap-2 border-t border-border p-4">

@@ -143,6 +143,7 @@ describe("Organization Policies Page & Server-Authoritative Management", () => {
     expect(markup).toContain("Hosted reviews enforce organization and repository policies.");
     expect(markup).toContain("Team and review exceptions are not enforced;");
     expect(markup).toContain("repository overrides can relax rules.");
+    expect(markup).toContain("Organization-admin delegation is not available");
     expect(markup).not.toContain("Inheritance: Organization");
     expect(policiesMetadata.description).toContain("Team and review exceptions are not enforced");
     expect(policiesMetadata.description).not.toContain("Organization → Team");
@@ -151,8 +152,8 @@ describe("Organization Policies Page & Server-Authoritative Management", () => {
   it("renders PoliciesClient with hierarchy diagram, metrics toolbar, and action CTA", () => {
     const markup = renderToStaticMarkup(createElement(PoliciesClient));
     expect(markup).toContain("Policy Hierarchy &amp; Scope Resolution");
-    expect(markup).toContain("Default baseline");
-    expect(markup).toContain("Default open review");
+    expect(markup).toContain("Not verified");
+    expect(markup).not.toContain("Default open review");
     expect(markup).toContain("+ New Governance Policy");
   });
 

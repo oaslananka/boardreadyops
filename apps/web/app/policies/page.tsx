@@ -26,7 +26,8 @@ export default function PoliciesPage() {
           <h1 className="text-2xl font-bold text-foreground">Organization Governance & Release Policies</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Hosted reviews enforce organization and repository policies. Team and review exceptions are not enforced;
-            repository overrides can relax rules.
+            repository overrides can relax rules. Organization-admin delegation is not available; this page manages
+            policies for your signed-in GitHub account only.
           </p>
         </header>
 

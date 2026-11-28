@@ -86,7 +86,9 @@ release, change the GitHub Actions execution authority, or authorize a deploymen
 
 **Organization defaults.** Create a tenant-scoped baseline using
 `POST /api/v1/policies` (the authenticated GitHub account/login supplies the
-tenant identity; callers cannot set another `tenantId`):
+tenant identity; callers cannot set another `tenantId`). This manages policies for
+the signed-in account only. Organization-admin delegation is not available; a member
+cannot configure a different organization owner through this endpoint:
 
 ```json
 {
@@ -99,7 +101,7 @@ tenant identity; callers cannot set another `tenantId`):
 }
 ```
 
-A review in any repository under that tenant inherits the organization policy
+A review in a repository owned by that installation account inherits the organization policy
 unless an effective repository policy overrides a field. A new baseline is
 **not retroactive proof** of which gates earlier runs evaluated.
 
@@ -133,9 +135,10 @@ before relying on organization-wide uniformity.
 `GET /api/v1/policies/:id/audit` to inspect its append-only mutation history,
 including after deletion. The Review Overview displays **captured field-level provenance** for new
 run-ingested revisions and an explicitly labelled **current policy** for legacy
-revisions without a capture. The review-readiness decision still uses the
-current resolver for its checklist, reviewer-role and severity inputs. The
-mutation audit records policy changes separately from ingestion snapshots.
+revisions without a capture. The review-readiness decision uses the current resolver for checklist and severity inputs.
+Approver roles are stored and evaluated as configuration, but hosted approval does not
+enforce role membership; evidence-pack and external-review flags are not independent
+approval gates either. The mutation audit records policy changes separately from ingestion snapshots.
 Approval and release authority remain separate from policy configuration.
 
 **Team and enterprise boundary.** The policy contract and creation endpoint
