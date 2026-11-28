@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, X } from "lucide-react";
-import { type ReactNode, useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Dialog } from "../../components/dialog.js";
 import { Button } from "../../components/ui/button.js";
 import { Input } from "../../components/ui/input.js";
@@ -195,6 +195,99 @@ interface PolicyBuilderProps {
   readonly onClose: () => void;
 }
 
+function PolicyScopeFields({
+  draft,
+  editingId,
+  onChange,
+}: Pick<PolicyBuilderProps, "draft" | "editingId" | "onChange">) {
+  const labelClass = "text-sm font-medium text-foreground";
+  return (
+    <fieldset className="flex flex-col gap-3 rounded-md border border-border p-3">
+      <legend className="px-1 text-xs font-bold uppercase text-muted-foreground">1. Scope & Identity</legend>
+      <div>
+        <label htmlFor="policy-scope" className={labelClass}>
+          Governance Scope *
+        </label>
+        <NativeSelect
+          id="policy-scope"
+          disabled={editingId !== null}
+          aria-describedby={editingId ? "policy-scope-help" : undefined}
+          value={draft.scope}
+          onChange={(e) => onChange({ ...draft, scope: e.target.value as PolicyRecord["scope"] })}
+          className="mt-1"
+        >
+          <option value="organization">Account baseline (repositories owned by your account)</option>
+          <option value="team" disabled>
+            Team (not enforced in hosted reviews)
+          </option>
+          <option value="repository">Repository (Specific hardware board repository)</option>
+        </NativeSelect>
+        {editingId ? (
+          <p id="policy-scope-help" className="mt-1 text-xs text-muted-foreground">
+            Scope cannot be changed after creation. Create a new policy to configure another scope.
+          </p>
+        ) : null}
+      </div>
+
+      {draft.scope !== "organization" ? (
+        <div>
+          <label htmlFor="policy-scope-id" className={labelClass}>
+            {draft.scope === "team" ? "Team Identifier *" : "Repository UUID *"}
+          </label>
+          <Input
+            id="policy-scope-id"
+            readOnly={editingId !== null}
+            value={draft.scopeId}
+            onChange={(e) => onChange({ ...draft, scopeId: e.target.value })}
+            placeholder={draft.scope === "team" ? "e.g. rf-engineering" : "Internal repository UUID"}
+            className="mt-1"
+            required
+          />
+          <span className="mt-1 block text-xs text-muted-foreground">
+            {draft.scope === "team"
+              ? "Slug or name of the engineering team"
+              : "Use the internal repository UUID, not an owner/repo GitHub path."}
+          </span>
+        </div>
+      ) : null}
+
+      {draft.scope === "team" ? (
+        <p className="text-sm text-warning" role="alert">
+          Team policies are not enforced in hosted reviews. This saved scope cannot currently become an effective review
+          gate.
+        </p>
+      ) : null}
+      <div>
+        <label htmlFor="policy-name" className={labelClass}>
+          Policy Name *
+        </label>
+        <Input
+          id="policy-name"
+          value={draft.name}
+          onChange={(e) => onChange({ ...draft, name: e.target.value })}
+          placeholder="e.g. High-Voltage Creepage & Clearance Gate"
+          className="mt-1"
+          required
+        />
+      </div>
+
+      <div>
+        <label htmlFor="policy-desc" className={labelClass}>
+          Policy Description
+        </label>
+        <Textarea
+          id="policy-desc"
+          value={draft.description}
+          onChange={(e) => onChange({ ...draft, description: e.target.value })}
+          placeholder="Describe the safety, fabrication, or quality purpose of this policy..."
+          className="mt-1"
+          rows={2}
+        />
+      </div>
+    </fieldset>
+  );
+}
+
 function PolicyBuilderForm({ draft, submitting, editingId, onChange, onSubmit, onClose }: PolicyBuilderProps) {
   const submitLabel = editingId ? "Update Policy" : "Save Policy";
   const roleTags = draft.requiredRoles
@@ -217,89 +310,7 @@ function PolicyBuilderForm({ draft, submitting, editingId, onChange, onSubmit, o
     >
       <form onSubmit={onSubmit} className="flex flex-col gap-4">
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-          <fieldset className="flex flex-col gap-3 rounded-md border border-border p-3">
-            <legend className="px-1 text-xs font-bold uppercase text-muted-foreground">1. Scope & Identity</legend>
-            <div>
-              <label htmlFor="policy-scope" className={labelClass}>
-                Governance Scope *
-              </label>
-              <NativeSelect
-                id="policy-scope"
-                disabled={editingId !== null}
-                aria-describedby={editingId ? "policy-scope-help" : undefined}
-                value={draft.scope}
-                onChange={(e) => onChange({ ...draft, scope: e.target.value as PolicyRecord["scope"] })}
-                className="mt-1"
-              >
-                <option value="organization">Account baseline (repositories owned by your account)</option>
-                <option value="team" disabled>
-                  Team (not enforced in hosted reviews)
-                </option>
-                <option value="repository">Repository (Specific hardware board repository)</option>
-              </NativeSelect>
-              {editingId ? (
-                <p id="policy-scope-help" className="mt-1 text-xs text-muted-foreground">
-                  Scope cannot be changed after creation. Create a new policy to configure another scope.
-                </p>
-              ) : null}
-            </div>
-
-            {draft.scope !== "organization" ? (
-              <div>
-                <label htmlFor="policy-scope-id" className={labelClass}>
-                  {draft.scope === "team" ? "Team Identifier *" : "Repository UUID *"}
-                </label>
-                <Input
-                  id="policy-scope-id"
-                  readOnly={editingId !== null}
-                  value={draft.scopeId}
-                  onChange={(e) => onChange({ ...draft, scopeId: e.target.value })}
-                  placeholder={draft.scope === "team" ? "e.g. rf-engineering" : "Internal repository UUID"}
-                  className="mt-1"
-                  required
-                />
-                <span className="mt-1 block text-xs text-muted-foreground">
-                  {draft.scope === "team"
-                    ? "Slug or name of the engineering team"
-                    : "Use the internal repository UUID, not an owner/repo GitHub path."}
-                </span>
-              </div>
-            ) : null}
-
-            {draft.scope === "team" ? (
-              <p className="text-sm text-warning" role="alert">
-                Team policies are not enforced in hosted reviews. This saved scope cannot currently become an effective
-                review gate.
-              </p>
-            ) : null}
-            <div>
-              <label htmlFor="policy-name" className={labelClass}>
-                Policy Name *
-              </label>
-              <Input
-                id="policy-name"
-                value={draft.name}
-                onChange={(e) => onChange({ ...draft, name: e.target.value })}
-                placeholder="e.g. High-Voltage Creepage & Clearance Gate"
-                className="mt-1"
-                required
-              />
-            </div>
-
-            <div>
-              <label htmlFor="policy-desc" className={labelClass}>
-                Policy Description
-              </label>
-              <Textarea
-                id="policy-desc"
-                value={draft.description}
-                onChange={(e) => onChange({ ...draft, description: e.target.value })}
-                placeholder="Describe the safety, fabrication, or quality purpose of this policy..."
-                className="mt-1"
-                rows={2}
-              />
-            </div>
-          </fieldset>
+          <PolicyScopeFields draft={draft} editingId={editingId} onChange={onChange} />
 
           <fieldset className="flex flex-col gap-3 rounded-md border border-border p-3">
             <legend className="px-1 text-xs font-bold uppercase text-muted-foreground">
@@ -552,6 +563,67 @@ function policyOutcomeMessage(draft: DraftPolicyState, editingId: string | null)
   return `Policy "${draft.name}" created (no severity gate configured). Check the effective review policy before relying on it.`;
 }
 
+interface PolicyListProps {
+  readonly policies: readonly PolicyRecord[] | null;
+  readonly loadFailed: boolean;
+  readonly storageConfigured: boolean;
+  readonly onRetry: () => void;
+  readonly onCreate: () => void;
+  readonly onEdit: (policy: PolicyRecord) => void;
+  readonly onDelete: (id: string, name: string) => void;
+}
+
+function PolicyList({ policies, loadFailed, storageConfigured, onRetry, onCreate, onEdit, onDelete }: PolicyListProps) {
+  if (loadFailed) {
+    return (
+      <Panel title="Policy configuration unavailable">
+        <p className="text-sm text-muted-foreground">
+          Saved policies could not be verified. Review enforcement cannot be inferred from this screen.
+        </p>
+        {storageConfigured ? (
+          <Button type="button" variant="outline" onClick={onRetry}>
+            Retry loading policies
+          </Button>
+        ) : null}
+      </Panel>
+    );
+  } else if (policies === null) {
+    return (
+      <div className="mt-3 rounded-md border border-border bg-card p-6 text-center text-sm text-muted-foreground">
+        Loading governance policies…
+      </div>
+    );
+  } else if (policies.length === 0) {
+    return (
+      <div className="mt-3">
+        <Panel title="No Policies Configured">
+          <EmptyState
+            title="No policies saved for this account"
+            action={
+              <Button type="button" onClick={onCreate}>
+                + New Governance Policy
+              </Button>
+            }
+          >
+            <p>
+              This account has no saved policies. Other repository owners may have their own policies. Check the
+              effective policy on the review before relying on its readiness.
+            </p>
+          </EmptyState>
+        </Panel>
+      </div>
+    );
+  } else {
+    return (
+      <div className="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-2">
+        {policies.map((policy) => (
+          <PolicyCard key={policy.id} policy={policy} onEdit={onEdit} onDelete={onDelete} />
+        ))}
+      </div>
+    );
+  }
+}
+
 export default function PoliciesClient({ storageConfigured = true }: Readonly<{ storageConfigured?: boolean }>) {
   const [policies, setPolicies] = useState<PolicyRecord[] | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -687,61 +759,6 @@ export default function PoliciesClient({ storageConfigured = true }: Readonly<{ 
   const scopeSummary = policies === null ? "Not verified" : summarizeScope(policies);
   const enforcementSummary = policies === null ? "Not verified" : summarizeEnforcement(policies);
 
-  let policiesContent: ReactNode;
-  if (loadFailed) {
-    policiesContent = (
-      <Panel title="Policy configuration unavailable">
-        <p className="text-sm text-muted-foreground">
-          Saved policies could not be verified. Review enforcement cannot be inferred from this screen.
-        </p>
-        {storageConfigured ? (
-          <Button type="button" variant="outline" onClick={() => void loadPolicies()}>
-            Retry loading policies
-          </Button>
-        ) : null}
-      </Panel>
-    );
-  } else if (policies === null) {
-    policiesContent = (
-      <div className="mt-3 rounded-md border border-border bg-card p-6 text-center text-sm text-muted-foreground">
-        Loading governance policies…
-      </div>
-    );
-  } else if (policies.length === 0) {
-    policiesContent = (
-      <div className="mt-3">
-        <Panel title="No Policies Configured">
-          <EmptyState
-            title="No policies saved for this account"
-            action={
-              <Button type="button" onClick={() => setShowBuilder(true)}>
-                + New Governance Policy
-              </Button>
-            }
-          >
-            <p>
-              This account has no saved policies. Other repository owners may have their own policies. Check the
-              effective policy on the review before relying on its readiness.
-            </p>
-          </EmptyState>
-        </Panel>
-      </div>
-    );
-  } else {
-    policiesContent = (
-      <div className="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-2">
-        {policies.map((policy) => (
-          <PolicyCard
-            key={policy.id}
-            policy={policy}
-            onEdit={startEditing}
-            onDelete={(id, name) => setPendingDelete({ id, name })}
-          />
-        ))}
-      </div>
-    );
-  }
-
   return (
     <div className="flex flex-col gap-5">
       <PolicyInheritanceDiagram />
@@ -821,7 +838,15 @@ export default function PoliciesClient({ storageConfigured = true }: Readonly<{ 
           </p>
         </header>
 
-        {policiesContent}
+        <PolicyList
+          policies={policies}
+          loadFailed={loadFailed}
+          storageConfigured={storageConfigured}
+          onRetry={() => void loadPolicies()}
+          onCreate={() => setShowBuilder(true)}
+          onEdit={startEditing}
+          onDelete={(id, name) => setPendingDelete({ id, name })}
+        />
       </section>
 
       {pendingDelete ? (
