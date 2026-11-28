@@ -92,6 +92,7 @@ export function projectPassportAuditClauses(
   mappings: readonly AuditClauseMapping[],
 ): readonly AuditClauseProjection[] {
   if (!verifyPassportDigest(passport).ok) throw new Error("Release passport digest check failed.");
+  if (mappings.length === 0) throw new Error("Audit mapping must contain at least one clause.");
   if (mappings.length > 200) throw new Error("Audit mapping exceeds the clause budget.");
   const seen = new Set<string>();
 
