@@ -12,11 +12,8 @@ export function RunUnavailable({ runId }: Readonly<{ runId: string }>) {
             page.
           </p>
           <p>
-            If this persists, report it via a{" "}
-            <a href="https://github.com/oaslananka/boardreadyops/issues/new" rel="noreferrer">
-              GitHub issue
-            </a>{" "}
-            with this run ID; the operator responsible for this deployment can see the underlying cause in server logs.
+            If this persists, contact your deployment operator through an established private support channel. Do not
+            post run IDs, private repository details, or logs in public GitHub issues.
           </p>
         </Alert>
       </main>

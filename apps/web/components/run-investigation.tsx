@@ -1993,12 +1993,9 @@ export function AuditView({ run }: Readonly<{ run: RunDetail }>) {
         <Alert title="Full audit export requires operator access" tone="info">
           <p>
             Detailed audit events for this run are kept in a tenant-scoped operator system, not embedded in this
-            dashboard. If you need the full export -- for a recovery, a compliance request, or a dead-letter item below
-            -- report it via a{" "}
-            <a href="https://github.com/oaslananka/boardreadyops/issues/new" rel="noreferrer">
-              GitHub issue
-            </a>{" "}
-            with the run ID below; the operator for this deployment can pull it for you.
+            dashboard. To request a full export for recovery, compliance, or a dead-letter item, contact your deployment
+            operator through an established private support channel. Do not post run IDs, private repository details, or
+            logs in public GitHub issues.
           </p>
         </Alert>
         <div className="mt-3">

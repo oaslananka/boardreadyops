@@ -635,6 +635,18 @@ describe("run investigation accessibility", () => {
     expect(html).not.toContain("Readiness checks passed");
   });
 
+  it("keeps private run identifiers out of public issue-reporting guidance", () => {
+    const run = sampleRun();
+    run.repositoryPrivate = true;
+    const markup = renderToStaticMarkup(createElement(AuditView, { run }));
+    const unavailable = renderToStaticMarkup(createElement(RunUnavailable, { runId: run.id }));
+    for (const html of [markup, unavailable]) {
+      expect(html).toContain("Do not post run IDs");
+      expect(html).toContain("private support channel");
+      expect(html).not.toContain("https://github.com/oaslananka/boardreadyops/issues/new");
+    }
+  });
+
   it("renders storage-neutral release lineage with explicit missing governance context", () => {
     const run = sampleRun();
     run.reviewId = "review-123";
