@@ -88,6 +88,13 @@ describe("non-normative audit-clause recording projection", () => {
     ).toThrow("clause budget");
   });
 
+  it("rejects empty clause maps instead of producing a successful empty audit report", () => {
+    const passport = buildReleasePassport(base);
+    expect(() => projectPassportAuditClauses(passport, [])).toThrow("at least one clause");
+    expect(() => exportPassportAuditClausesJson(passport, [])).toThrow("at least one clause");
+    expect(() => exportPassportAuditClausesMarkdown(passport, [])).toThrow("at least one clause");
+  });
+
   it("exports stable clause-grouped JSON with self-reported provenance and explicit record gaps", () => {
     const passport = buildReleasePassport(base);
     const maps = [
@@ -198,6 +205,14 @@ describe("non-normative audit-clause recording projection", () => {
       );
       expect(await releaseAuditClausesCommand(passportFile, { mappings: mappingFile }, streams)).toBe(2);
       expect(stderr).toContain("Audit clause export failed");
+      writeFileSync(mappingFile, "[]");
+      for (const format of ["json", "markdown"] as const) {
+        stdout = "";
+        stderr = "";
+        expect(await releaseAuditClausesCommand(passportFile, { mappings: mappingFile, format }, streams)).toBe(2);
+        expect(stdout).toBe("");
+        expect(stderr).toContain("at least one clause");
+      }
       writeFileSync(mappingFile, JSON.stringify([null]));
       expect(await releaseAuditClausesCommand(passportFile, { mappings: mappingFile }, streams)).toBe(2);
       writeFileSync(mappingFile, " ".repeat(1024 * 1024 + 1));

@@ -31,8 +31,9 @@ includes the self-reported passport digest and only a valid, clean source commit
 **claim**, not an independently authenticated source-to-export binding.
 
 The command reads only local files (each input at most 1 MiB), writes only stdout,
-and fails closed on invalid passport digests, unsupported clause identities, or
-duplicated requirements. Pipe its JSON to a file for review. No online catalogue,
+and fails closed on invalid passport digests, unsupported clause identities,
+duplicated requirements, or an empty mapping array. Supply at least one
+reviewer-defined clause; an empty map does not produce an audit report. Pipe its JSON to a file for review. No online catalogue,
 normative requirement text, third-party signature validation, or certification
 claim is built into this export.
 

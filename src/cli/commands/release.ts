@@ -129,7 +129,7 @@ export async function releaseAuditClausesCommand(
     return 0;
   } catch {
     streams.stderr.write(
-      "Audit clause export failed: invalid or unreadable passport/mapping, invalid self-digest, or unsupported clause requirements.\n",
+      "Audit clause export failed: invalid or unreadable passport/mapping, invalid self-digest, or unsupported clause requirements. Supply at least one clause.\n",
     );
     return 2;
   }

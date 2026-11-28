@@ -80976,6 +80976,7 @@ function hasRecordedField(passport, kind) {
 }
 function projectPassportAuditClauses(passport, mappings2) {
   if (!verifyPassportDigest(passport).ok) throw new Error("Release passport digest check failed.");
+  if (mappings2.length === 0) throw new Error("Audit mapping must contain at least one clause.");
   if (mappings2.length > 200) throw new Error("Audit mapping exceeds the clause budget.");
   const seen = /* @__PURE__ */ new Set();
   return mappings2.map((mapping) => {
@@ -81665,7 +81666,7 @@ async function releaseAuditClausesCommand(passportFile, options, streams) {
     return 0;
   } catch {
     streams.stderr.write(
-      "Audit clause export failed: invalid or unreadable passport/mapping, invalid self-digest, or unsupported clause requirements.\n"
+      "Audit clause export failed: invalid or unreadable passport/mapping, invalid self-digest, or unsupported clause requirements. Supply at least one clause.\n"
     );
     return 2;
   }
