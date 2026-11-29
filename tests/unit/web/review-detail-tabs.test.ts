@@ -432,7 +432,7 @@ describe("Review Detail Tabs", () => {
     expect(html).toContain("Not verified by this Review");
     expect(html).not.toContain("Other runs for this repository commit");
     expect(html).toContain("Separate release authorization required");
-    expect(html).toContain('href="/runs"');
+    expect(html).toContain('href="/runs?repository=owner%2Fhardware"');
     expect(html).toContain("Browse Runs");
     expect(html).not.toContain("/runs/undefined#boards");
     expect(html).not.toContain("/runs/undefined/artifacts");
@@ -447,10 +447,22 @@ describe("Review Detail Tabs", () => {
     );
     expect(html).toContain("No Review-linked run");
     expect(html).toContain("Browse Runs");
-    expect(html.match(/href="\/runs"/g)).toHaveLength(1);
+    expect(html.match(/href="\/runs\?repository=owner%2Fhardware"/g)).toHaveLength(1);
     expect(html).not.toContain("Check the linked Run");
     expect(html).not.toContain("Check BOM risk");
     expect(html).toContain("Separate release authorization required");
+  });
+
+  it("keeps an explicit generic Run history recovery for an unidentified repository", () => {
+    const html = renderToStaticMarkup(
+      createElement(ManufacturingHandoffPath, {
+        review: { id: "review-unknown", decision: "pending", repositoryName: "Local board" },
+        blockingCount: 0,
+        reviewChecksMet: false,
+      }),
+    );
+    expect(html).toContain('href="/runs"');
+    expect(html).not.toContain("/runs?repository=");
   });
 
   it("does not substitute another run for a missing Review-linked run", () => {
@@ -469,7 +481,7 @@ describe("Review Detail Tabs", () => {
     expect(html).toContain("No Review-linked run");
     expect(html).toContain("same board or rules profile");
     expect(html).toContain('href="/runs/separate-run/artifacts"');
-    expect(html.match(/href="\/runs"/g)).toHaveLength(1);
+    expect(html.match(/href="\/runs\?repository=owner%2Fhardware"/g)).toHaveLength(1);
     expect(html).not.toContain("Inspect Review-linked run artifacts");
   });
 

@@ -39,9 +39,10 @@ export function ManufacturingHandoffPath({
       : reviewChecksMet
         ? "Recorded Review checks met"
         : "Review checks pending";
-  const artifactsHref = review.headRunId ? `/runs/${encodeURIComponent(review.headRunId)}/artifacts` : "/runs";
-  const otherRuns = review.otherRunsForHeadCommit ?? [];
   const repository = canonicalRepositoryName(review.repositoryName);
+  const runsHref = repository ? `/runs?repository=${encodeURIComponent(repository)}` : "/runs";
+  const artifactsHref = review.headRunId ? `/runs/${encodeURIComponent(review.headRunId)}/artifacts` : runsHref;
+  const otherRuns = review.otherRunsForHeadCommit ?? [];
   const deliveriesHref = repository ? `/deliveries?repository=${encodeURIComponent(repository)}` : "/deliveries";
 
   return (

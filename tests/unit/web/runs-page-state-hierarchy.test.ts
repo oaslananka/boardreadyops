@@ -20,6 +20,69 @@ describe("RunsPage status hierarchy", () => {
     viewerAuthorization.mockResolvedValue({ session: { login: "octocat", installationIds: [1] } });
   });
 
+  it("loads only the requested repository and preserves scope across both pagination directions", async () => {
+    const cursor = Buffer.from(JSON.stringify({ startedAt: "2026-11-01T10:00:00.000Z", id: "run-old" })).toString(
+      "base64url",
+    );
+    const back = Buffer.from(JSON.stringify([""])).toString("base64url");
+    loadViewerRuns.mockResolvedValue({ state: "ok", next: "next_cursor", runs: [] });
+    const html = renderToStaticMarkup(
+      await RunsPage({ searchParams: Promise.resolve({ repository: "OWNER/HARDWARE", cursor, back, limit: "5" }) }),
+    );
+    expect(loadViewerRuns).toHaveBeenLastCalledWith(expect.anything(), {
+      repository: "owner/hardware",
+      cursor: { startedAt: "2026-11-01T10:00:00.000Z", id: "run-old" },
+      limit: 5,
+    });
+    expect(html).toContain("Runs for owner/hardware");
+    const links = html.match(/<a\b[^>]*>/gu) ?? [];
+    expect(links.find((link) => link.includes('rel="prev"'))).toContain(
+      'href="/runs?limit=5&amp;repository=owner%2Fhardware"',
+    );
+    expect(links.find((link) => link.includes('rel="next"'))).toMatch(
+      /href="[^"]*repository=owner%2Fhardware[^"]*cursor=next_cursor[^"]*"/u,
+    );
+    expect(html).toContain("Browse all authorized Runs");
+    expect(html).not.toContain("No runs recorded yet");
+    expect(html).toContain("No runs on this page");
+  });
+
+  it.each(["../../other", ""])("does not query or widen an invalid repository filter (%s)", async (repository) => {
+    loadViewerRuns.mockClear();
+    const html = renderToStaticMarkup(await RunsPage({ searchParams: Promise.resolve({ repository }) }));
+    expect(loadViewerRuns).not.toHaveBeenCalled();
+    expect(html).toContain("Invalid repository filter");
+    expect(html).toContain("Browse all authorized Runs");
+    expect(html).not.toContain("No runs recorded yet");
+    expect(html).not.toContain("../../other");
+  });
+
+  it("offers repository-specific setup without claiming the repository has no runs", async () => {
+    loadViewerRuns.mockResolvedValue({ state: "ok", next: undefined, runs: [] });
+    const html = renderToStaticMarkup(
+      await RunsPage({ searchParams: Promise.resolve({ repository: "owner/hardware" }) }),
+    );
+    expect(html).toContain("No accessible runs for this repository");
+    expect(html).toContain('href="/setup?repository=owner%2Fhardware"');
+    expect(html).not.toContain("No runs recorded yet");
+  });
+
+  it("preserves repository scope in sign-in and access retry links", async () => {
+    viewerAuthorization.mockResolvedValueOnce({ session: undefined });
+    loadViewerRuns.mockResolvedValueOnce({ state: "ok", next: undefined, runs: [] });
+    const login = renderToStaticMarkup(
+      await RunsPage({ searchParams: Promise.resolve({ repository: "owner/hardware" }) }),
+    );
+    expect(login).toContain('href="/api/auth/github/login?return_to=%2Fruns%3Frepository%3Downer%252Fhardware"');
+    loadViewerRuns.mockResolvedValueOnce({ state: "access-unavailable" });
+    const retry = renderToStaticMarkup(
+      await RunsPage({ searchParams: Promise.resolve({ repository: "owner/hardware" }) }),
+    );
+    expect(retry).toContain('href="/runs?repository=owner%2Fhardware"');
+    expect(retry).toContain("Retry access check");
+    expect(retry).not.toContain("No accessible runs for this repository");
+  });
+
   it("keeps first-run setup and login actions accurate for the viewer's installation state", async () => {
     loadViewerRuns.mockResolvedValue({ state: "ok", next: undefined, runs: [] });
 

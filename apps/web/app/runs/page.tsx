@@ -10,6 +10,7 @@ import { CursorPagination, type DataColumn, DataTable } from "../../components/u
 import { AppShell, EmptyState, Panel } from "../../components/ui.js";
 import { ViewerNav } from "../../components/viewer-nav.js";
 import { runCommitCopyAccessibleLabel } from "../../lib/accessibility-labels.js";
+import { canonicalRepositoryName } from "../../lib/review-list-filters.js";
 import {
   decodeRunListingCursor,
   loadViewerRuns,
@@ -106,7 +107,25 @@ function RunsEmptyState({
   state,
   signedIn,
   hasInstallation,
-}: Readonly<{ state: RunListingResult["state"]; signedIn: boolean; hasInstallation: boolean }>) {
+  repository,
+  hasCursor,
+  invalidRepository,
+}: Readonly<{
+  state: RunListingResult["state"];
+  signedIn: boolean;
+  hasInstallation: boolean;
+  repository: string | undefined;
+  hasCursor: boolean;
+  invalidRepository: boolean;
+}>) {
+  if (invalidRepository) {
+    return (
+      <EmptyState title="Invalid repository filter">
+        <p>No runs were loaded. Choose Browse all authorized Runs to clear this filter.</p>
+      </EmptyState>
+    );
+  }
+  const runsHref = repository ? `/runs?repository=${encodeURIComponent(repository)}` : "/runs";
   if (state === "not-configured") {
     return (
       <EmptyState title="Run history is not configured">
@@ -123,7 +142,7 @@ function RunsEmptyState({
       <EmptyState title="GitHub repository access could not be verified">
         <p>Refresh to retry your current App permissions. Your saved run history remains unchanged.</p>
         <Button asChild className="mt-3">
-          <Link href="/runs">Retry access check</Link>
+          <Link href={runsHref}>Retry access check</Link>
         </Button>
       </EmptyState>
     );
@@ -134,7 +153,32 @@ function RunsEmptyState({
       <EmptyState title="Sign in to see your runs">
         <p>Runs are scoped to the repositories your GitHub App installations can access.</p>
         <Button asChild className="mt-3">
-          <a href="/api/auth/github/login?return_to=%2Fruns">Sign in with GitHub</a>
+          <a href={`/api/auth/github/login?return_to=${encodeURIComponent(runsHref)}`}>Sign in with GitHub</a>
+        </Button>
+      </EmptyState>
+    );
+  }
+
+  if (hasCursor) {
+    return (
+      <EmptyState title="No runs on this page">
+        <p>Return to the latest runs to continue inspecting available evidence.</p>
+        <Button asChild className="mt-3">
+          <Link href={runsHref}>Return to latest runs</Link>
+        </Button>
+      </EmptyState>
+    );
+  }
+
+  if (repository) {
+    return (
+      <EmptyState title="No accessible runs for this repository">
+        <p>
+          No runs are visible under your current GitHub App grants. This does not establish whether the repository has
+          run before. Check repository access and setup before relying on missing evidence.
+        </p>
+        <Button asChild className="mt-3">
+          <Link href={`/setup?repository=${encodeURIComponent(repository)}`}>Check repository setup</Link>
         </Button>
       </EmptyState>
     );
@@ -151,32 +195,81 @@ function RunsEmptyState({
   );
 }
 
+function RunsHeader({
+  repository,
+  hasRepositoryFilter,
+}: Readonly<{ repository: string | undefined; hasRepositoryFilter: boolean }>) {
+  return (
+    <header>
+      <h1 className="text-2xl font-bold text-foreground">{repository ? `Runs for ${repository}` : "Runs"}</h1>
+      <p className="mt-1 text-sm text-muted-foreground">
+        {repository
+          ? "Readiness runs for the requested repository under your current GitHub App grants, newest first."
+          : "Every readiness run across the repositories your installations can see, newest first."}
+      </p>
+      {hasRepositoryFilter ? (
+        <Link
+          href="/runs"
+          className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-2"
+        >
+          Browse all authorized Runs
+        </Link>
+      ) : null}
+    </header>
+  );
+}
+
+function RunHistoryPagination({
+  listing,
+  invalidRepository,
+  cursor,
+  back,
+  limit,
+  repository,
+}: Readonly<{
+  listing: RunListingResult;
+  invalidRepository: boolean;
+  cursor: string | undefined;
+  back: string | undefined;
+  limit: number;
+  repository: string | undefined;
+}>) {
+  if (listing.state !== "ok" || invalidRepository) return null;
+  const { previousHref, nextHref } = buildRunPaginationLinks({ cursor, back, next: listing.next, limit, repository });
+  return (
+    <CursorPagination
+      basePath="/runs"
+      searchParameters={{ limit: String(limit), repository }}
+      nextHref={nextHref}
+      previousHref={previousHref}
+      label="Run pagination"
+    />
+  );
+}
+
 export default async function RunsPage({ searchParams }: Readonly<RunsPageProps>) {
   const parameters = await searchParams;
   const viewer = await viewerAuthorization();
   const cursorValue = first(parameters.cursor);
   const cursor = decodeRunListingCursor(cursorValue ?? null);
   const limit = normalizedRunListingLimit(Number(first(parameters.limit)) || undefined);
-  const listing = await loadViewerRuns(viewer.session, { ...(cursor ? { cursor } : {}), limit });
+  const requestedRepository = first(parameters.repository);
+  const repository = requestedRepository === undefined ? undefined : canonicalRepositoryName(requestedRepository);
+  const invalidRepository = requestedRepository !== undefined && repository === undefined;
+  const listing: RunListingResult = invalidRepository
+    ? { state: "ok", runs: [], next: undefined }
+    : await loadViewerRuns(viewer.session, {
+        ...(cursor ? { cursor } : {}),
+        limit,
+        ...(repository ? { repository } : {}),
+      });
 
   const runs = listing.state === "ok" ? listing.runs : [];
-  const next = listing.state === "ok" ? listing.next : undefined;
-  const { previousHref, nextHref } = buildRunPaginationLinks({
-    cursor: cursor ? cursorValue : undefined,
-    back: first(parameters.back),
-    next,
-    limit,
-  });
 
   return (
     <AppShell viewerNav={<ViewerNav />} breadcrumbs={[{ href: "/dashboard", label: "Dashboard" }, { label: "Runs" }]}>
       <main className="mx-auto flex w-full max-w-[1600px] flex-col gap-6 px-6 py-8" id="main-content">
-        <header>
-          <h1 className="text-2xl font-bold text-foreground">Runs</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Every readiness run across the repositories your installations can see, newest first.
-          </p>
-        </header>
+        <RunsHeader repository={repository} hasRepositoryFilter={requestedRepository !== undefined} />
 
         {shouldLiveRefreshRunListing(runs.map((run) => run.status)) ? <RunLiveRefresh enabled /> : null}
         {listing.state === "ok" && runs.length > 0 && !cursor ? <RunReviewQueue runs={runs} /> : null}
@@ -190,7 +283,11 @@ export default async function RunsPage({ searchParams }: Readonly<RunsPageProps>
           }
         >
           <DataTable
-            caption="Readiness runs across every visible repository"
+            caption={
+              repository
+                ? "Readiness runs for the requested repository"
+                : "Readiness runs across every visible repository"
+            }
             columns={columns}
             rows={runs}
             rowKey={(run) => run.id}
@@ -199,20 +296,22 @@ export default async function RunsPage({ searchParams }: Readonly<RunsPageProps>
                 state={listing.state}
                 signedIn={Boolean(viewer.session)}
                 hasInstallation={Boolean(viewer.session?.installationIds.length)}
+                repository={repository}
+                hasCursor={Boolean(cursor)}
+                invalidRepository={invalidRepository}
               />
             }
           />
         </Panel>
 
-        {listing.state === "ok" && (
-          <CursorPagination
-            basePath="/runs"
-            searchParameters={{ limit: first(parameters.limit) }}
-            {...(nextHref ? { nextHref } : {})}
-            {...(previousHref ? { previousHref } : {})}
-            label="Run pagination"
-          />
-        )}
+        <RunHistoryPagination
+          listing={listing}
+          invalidRepository={invalidRepository}
+          cursor={cursor ? cursorValue : undefined}
+          back={first(parameters.back)}
+          limit={limit}
+          repository={repository}
+        />
       </main>
     </AppShell>
   );
