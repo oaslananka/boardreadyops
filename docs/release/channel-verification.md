@@ -37,6 +37,38 @@ For a live public-channel audit **after publication**, run:
 BOARDREADY_VERIFY_PUBLIC_CHANNELS=1 corepack pnpm run verify:release-channels
 ```
 
+## Verified Public Snapshot ? v1.74.0 (2026-11-29)
+
+The following evidence was collected from the public release and registries
+after publication. The documentation and formula below were synchronized
+against the immutable release, not a moving branch.
+
+| Field | Verified value |
+| --- | --- |
+| Release tag and recommended root/container Action commit | `84381a9b15c8f460d76c5bdcd1b6d4b1392f3497` |
+| npm version and latest dist-tag | `1.74.0` |
+| npm engines | `^24.0.0` |
+| npm tarball integrity | `sha512-I5FuPZaQyQQ8gOVLWumafKG2QMtec27kLqSGp6o4CTx1hyoMCQBzdcqBfFQw7hzm1AkVdNC0wFUqyjnobkRPUQ==` |
+| npm publish and SLSA provenance | Both attestation predicates returned by the registry |
+| GitHub Release | [v1.74.0](https://github.com/oaslananka/boardreadyops/releases/tag/v1.74.0), published 2026-11-29, stable |
+| Binary assets | Five platform binaries; all five SHA256SUMS entries match GitHub asset digests |
+| Checksum and SBOM downloads | Both downloaded SHA256 digests match GitHub asset digests; CycloneDX 1.6, 1,190 components |
+| GHCR `v1.74.0`, `v1`, `latest` | `sha256:c43783f10879c0213c48ea19629ab3e71a5bfcc4f312c5daf67f49f301a8d34a` |
+| GHCR linux/amd64 manifest | `sha256:74eda895fe20705838d02f742d03bcfc85a551e4f66b6fbe8a2781db35bc2892` |
+| GHCR linux/arm64 manifest | `sha256:2265e34e75ea26cbfe6d9e17c6121e370ccf86dc33fcb2b1d037da0bc49bbc79` |
+| Homebrew formula | Four platform checksums match the published SHA256SUMS |
+| Live channel verifier | 23 checks passed on the synchronized checkout |
+
+Publication workflows: [npm](https://github.com/oaslananka/boardreadyops/actions/runs/46215988959),
+[binaries](https://github.com/oaslananka/boardreadyops/actions/runs/46215985545),
+[container](https://github.com/oaslananka/boardreadyops/actions/runs/46215985518),
+and [provenance](https://github.com/oaslananka/boardreadyops/actions/runs/46215985554)
+all succeeded for the release commit. The npm tarball was independently
+downloaded and its SHA512 integrity verified. Binary workflow smoke tests
+passed for all five platforms and container smoke tests passed for both
+architectures. This snapshot does not claim a separate local Homebrew
+installation or independent execution of every downloaded binary.
+
 ## Verified Public Snapshot — v1.30.1 (2026-08-07)
 
 The following evidence was re-read from the public channels on 2026-08-07. It
