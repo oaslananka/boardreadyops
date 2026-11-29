@@ -28,6 +28,17 @@ describe("reviewed one-click release publication", () => {
     expect(workflow).toContain("No reviewed stable release PR was ready to publish");
   });
 
+  it("blocks publication while release recovery overrides remain", async () => {
+    const workflow = await readFile(workflowPath, "utf8");
+    const guard = workflow.indexOf("name: Require normal release configuration");
+    const publish = workflow.indexOf("id: release");
+    expect(guard).toBeGreaterThan(-1);
+    expect(guard).toBeLessThan(publish);
+    expect(workflow).toContain('has("last-release-sha")');
+    expect(workflow).toContain('has("release-as")');
+    expect(workflow).toContain("SOURCE_SHA: $" + "{{ github.sha }}");
+  });
+
   it("separates tagging from release preparation and reuses the existing OIDC npm workflow", async () => {
     const workflow = await readFile(workflowPath, "utf8");
     expect(workflow).toContain("contents: write");
