@@ -109,13 +109,22 @@ function RunsEmptyState({
   hasInstallation,
   repository,
   hasCursor,
+  invalidRepository,
 }: Readonly<{
   state: RunListingResult["state"];
   signedIn: boolean;
   hasInstallation: boolean;
   repository: string | undefined;
   hasCursor: boolean;
+  invalidRepository: boolean;
 }>) {
+  if (invalidRepository) {
+    return (
+      <EmptyState title="Invalid repository filter">
+        <p>No runs were loaded. Choose Browse all authorized Runs to clear this filter.</p>
+      </EmptyState>
+    );
+  }
   const runsHref = repository ? `/runs?repository=${encodeURIComponent(repository)}` : "/runs";
   if (state === "not-configured") {
     return (
@@ -186,6 +195,30 @@ function RunsEmptyState({
   );
 }
 
+function RunsHeader({
+  repository,
+  hasRepositoryFilter,
+}: Readonly<{ repository: string | undefined; hasRepositoryFilter: boolean }>) {
+  return (
+    <header>
+      <h1 className="text-2xl font-bold text-foreground">{repository ? `Runs for ${repository}` : "Runs"}</h1>
+      <p className="mt-1 text-sm text-muted-foreground">
+        {repository
+          ? "Readiness runs for the requested repository under your current GitHub App grants, newest first."
+          : "Every readiness run across the repositories your installations can see, newest first."}
+      </p>
+      {hasRepositoryFilter ? (
+        <Link
+          href="/runs"
+          className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-2"
+        >
+          Browse all authorized Runs
+        </Link>
+      ) : null}
+    </header>
+  );
+}
+
 export default async function RunsPage({ searchParams }: Readonly<RunsPageProps>) {
   const parameters = await searchParams;
   const viewer = await viewerAuthorization();
@@ -216,22 +249,7 @@ export default async function RunsPage({ searchParams }: Readonly<RunsPageProps>
   return (
     <AppShell viewerNav={<ViewerNav />} breadcrumbs={[{ href: "/dashboard", label: "Dashboard" }, { label: "Runs" }]}>
       <main className="mx-auto flex w-full max-w-[1600px] flex-col gap-6 px-6 py-8" id="main-content">
-        <header>
-          <h1 className="text-2xl font-bold text-foreground">{repository ? `Runs for ${repository}` : "Runs"}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {repository
-              ? "Readiness runs for the requested repository under your current GitHub App grants, newest first."
-              : "Every readiness run across the repositories your installations can see, newest first."}
-          </p>
-          {requestedRepository !== undefined ? (
-            <Link
-              href="/runs"
-              className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-2"
-            >
-              Browse all authorized Runs
-            </Link>
-          ) : null}
-        </header>
+        <RunsHeader repository={repository} hasRepositoryFilter={requestedRepository !== undefined} />
 
         {shouldLiveRefreshRunListing(runs.map((run) => run.status)) ? <RunLiveRefresh enabled /> : null}
         {listing.state === "ok" && runs.length > 0 && !cursor ? <RunReviewQueue runs={runs} /> : null}
@@ -254,19 +272,14 @@ export default async function RunsPage({ searchParams }: Readonly<RunsPageProps>
             rows={runs}
             rowKey={(run) => run.id}
             empty={
-              invalidRepository ? (
-                <EmptyState title="Invalid repository filter">
-                  <p>No runs were loaded. Choose Browse all authorized Runs to clear this filter.</p>
-                </EmptyState>
-              ) : (
-                <RunsEmptyState
-                  state={listing.state}
-                  signedIn={Boolean(viewer.session)}
-                  hasInstallation={Boolean(viewer.session?.installationIds.length)}
-                  repository={repository}
-                  hasCursor={Boolean(cursor)}
-                />
-              )
+              <RunsEmptyState
+                state={listing.state}
+                signedIn={Boolean(viewer.session)}
+                hasInstallation={Boolean(viewer.session?.installationIds.length)}
+                repository={repository}
+                hasCursor={Boolean(cursor)}
+                invalidRepository={invalidRepository}
+              />
             }
           />
         </Panel>
