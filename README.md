@@ -150,7 +150,7 @@ jobs:
       security-events: write
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-      - uses: oaslananka/boardreadyops@84381a9b15c8f460d76c5bdcd1b6d4b1392f3497 # v1.74.0
+      - uses: oaslananka/boardreadyops@f605abd6cd274a1134f754811448c2e512a1157a # v1.74.1
         with:
           config: boardreadyops.yml
           mode: enforce
@@ -167,7 +167,7 @@ Use the full container action when a workflow should carry KiCad CLI inside the
 BoardReadyOps runtime instead of installing KiCad separately:
 
 ```yaml
-      - uses: oaslananka/boardreadyops/apps/container@84381a9b15c8f460d76c5bdcd1b6d4b1392f3497 # v1.74.0
+      - uses: oaslananka/boardreadyops/apps/container@f605abd6cd274a1134f754811448c2e512a1157a # v1.74.1
         with:
           config: boardreadyops.yml
           require-kicad: "true"
