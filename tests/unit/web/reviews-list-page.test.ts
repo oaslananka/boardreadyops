@@ -13,6 +13,7 @@ vi.mock("../../../apps/web/lib/review-listing.js", () => ({
 
 const { default: ReviewsListPage } = await import("../../../apps/web/app/reviews/page.js");
 const { DEMO_REVIEWS } = await import("../../../apps/web/lib/demo-data.js");
+const { viewerAuthorization } = await import("../../../apps/web/lib/viewer-authorization.js");
 
 async function render(searchParams: Record<string, string> = {}): Promise<string> {
   return renderToStaticMarkup(await ReviewsListPage({ searchParams: Promise.resolve(searchParams) }));
@@ -193,12 +194,45 @@ describe("ReviewsListPage", () => {
     expect(markup).not.toContain("PR #42");
   });
 
-  it("returns a signed-out viewer to the same repository after sign-in", async () => {
+  it("returns a signed-out viewer to the same repository from both sign-in links", async () => {
+    vi.mocked(viewerAuthorization).mockResolvedValueOnce({
+      session: undefined,
+      authorizeRepository: vi.fn(),
+      authorizeInstallation: vi.fn(),
+    });
     loadViewerReviews.mockResolvedValue({ state: "signed-out" });
     const markup = await render({ repository: "ACME/BOARD" });
-    expect(markup).toContain('href="/api/auth/github/login?return_to=%2Freviews%3Frepository%3Dacme%252Fboard"');
+    const links = markup.match(/href="\/api\/auth\/github\/login[^" ]*"/g);
+    expect(links).toEqual([
+      'href="/api/auth/github/login?return_to=%2Freviews%3Frepository%3Dacme%252Fboard"',
+      'href="/api/auth/github/login?return_to=%2Freviews%3Frepository%3Dacme%252Fboard"',
+    ]);
     expect(markup).toContain('href="/runs?repository=acme%2Fboard"');
     expect(markup).not.toContain('href="/reviews/publish"');
+  });
+
+  it.each([
+    { repository: "../../other", loginHref: "/api/auth/github/login?return_to=%2Freviews%3Frepository%3Dinvalid" },
+    { repository: "", loginHref: "/api/auth/github/login" },
+  ])("uses the same safe sign-in target for repository $repository", async ({ repository, loginHref }) => {
+    vi.mocked(viewerAuthorization).mockResolvedValueOnce({
+      session: undefined,
+      authorizeRepository: vi.fn(),
+      authorizeInstallation: vi.fn(),
+    });
+    loadViewerReviews.mockResolvedValue({ state: "signed-out" });
+    const markup = await render({ repository });
+    expect(markup.match(/href="\/api\/auth\/github\/login[^" ]*"/g)).toEqual([
+      `href="${loginHref}"`,
+      `href="${loginHref}"`,
+    ]);
+  });
+
+  it("retains the account menu for a signed-in viewer without a review listing", async () => {
+    loadViewerReviews.mockResolvedValue({ state: "signed-out" });
+    const markup = await render({ repository: "acme/board" });
+    expect(markup).toContain('aria-label="Account menu for octocat"');
+    expect(markup.match(/href="\/api\/auth\/github\/login[^" ]*"/g)).toHaveLength(1);
   });
 
   it("does not render a filter bar when there is nothing to filter", async () => {
