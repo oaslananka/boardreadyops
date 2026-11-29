@@ -221,7 +221,13 @@ describe("repository setup operator routes", () => {
       deps,
     );
     expect(response.status).toBe(201);
-    expect(execute).toHaveBeenCalledWith(expect.objectContaining({ intent: "setup-update" }));
+    expect(execute).toHaveBeenCalledWith(
+      expect.objectContaining({
+        intent: "setup-update",
+        prTitle: expect.stringContaining("update BoardReadyOps release readiness"),
+        prBody: expect.stringContaining("Existing files may be replaced"),
+      }),
+    );
   });
 
   it("forwards explicit update from the authenticated dashboard path to the mutation service", async () => {
@@ -246,7 +252,13 @@ describe("repository setup operator routes", () => {
       deps,
     );
     expect(response.status).toBe(201);
-    expect(execute).toHaveBeenCalledWith(expect.objectContaining({ intent: "setup-update" }));
+    expect(execute).toHaveBeenCalledWith(
+      expect.objectContaining({
+        intent: "setup-update",
+        prTitle: expect.stringContaining("update BoardReadyOps release readiness"),
+        prBody: expect.stringContaining("Existing files may be replaced"),
+      }),
+    );
   });
 
   it("emits one scoped setup PR metric only after newly created and persisted setup", async () => {

@@ -453,7 +453,11 @@ async function createSetupPr(
 
   const cloudOrigin =
     dependencies.environment.BOARDREADYOPS_PUBLIC_URL?.trim() || dependencies.environment.NEXT_PUBLIC_APP_URL?.trim();
-  const plan = generateSetupPrPlan({ presetId, ...(cloudOrigin ? { cloudOrigin } : {}) });
+  const plan = generateSetupPrPlan({
+    presetId,
+    updateExistingSetup: body.updateExistingSetup === true,
+    ...(cloudOrigin ? { cloudOrigin } : {}),
+  });
 
   const mutationService = dependencies.mutationService?.(context.githubInstallationId);
   if (!mutationService) {
