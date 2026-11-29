@@ -159,6 +159,25 @@ describe("Review Detail Tabs", () => {
     expect(withoutImages).not.toContain('aria-label="Published design preview"');
   });
 
+  it.each([
+    { changedFiles: undefined, expected: "A hardware file-change list was not recorded." },
+    { changedFiles: [], expected: "The recorded hardware file-change list is empty." },
+    {
+      changedFiles: [{ path: "board.kicad_pcb", status: "modified" as const, changesCount: 2 }],
+      expected: "Inspect the recorded hardware file changes below.",
+    },
+  ])("distinguishes missing, empty and available file-change evidence without images", ({ changedFiles, expected }) => {
+    const html = renderToStaticMarkup(
+      createElement(OverviewTab, {
+        review: { ...review, headSnapshots: undefined, baseSnapshots: undefined, changedFiles },
+      }),
+    );
+    expect(html).toContain("No rendered schematic or PCB snapshot was published for this revision.");
+    expect(html).toContain(expected);
+    expect(html).toContain("This does not establish a complete hardware comparison.");
+    expect(html).not.toContain("the file list is the whole diff");
+  });
+
   it("compares only uniquely paired published image hashes without claiming a hardware diff", () => {
     const view = (name: string, sha256: string) => ({
       id: name,
