@@ -221,11 +221,17 @@ describe("repository setup operator routes", () => {
       deps,
     );
     expect(response.status).toBe(201);
-    expect(execute).toHaveBeenCalledWith(expect.objectContaining({ intent: "setup-update" }));
+    expect(execute).toHaveBeenCalledWith(
+      expect.objectContaining({
+        intent: "setup-update",
+        prTitle: expect.stringContaining("update BoardReadyOps release readiness"),
+        prBody: expect.stringContaining("Existing files may be replaced"),
+      }),
+    );
   });
 
-  it("forwards explicit update from the authenticated dashboard path to the mutation service", async () => {
-    const deps = dependencies();
+  it("forwards explicit update and the configured cloud origin from the authenticated dashboard", async () => {
+    const deps = dependencies(store(), {}, { BOARDREADYOPS_PUBLIC_URL: "https://cloud.example" });
     const execute = vi.fn(async () => ({
       outcome: "created" as const,
       branchName: "boardreadyops/setup",
@@ -246,7 +252,19 @@ describe("repository setup operator routes", () => {
       deps,
     );
     expect(response.status).toBe(201);
-    expect(execute).toHaveBeenCalledWith(expect.objectContaining({ intent: "setup-update" }));
+    expect(execute).toHaveBeenCalledWith(
+      expect.objectContaining({
+        intent: "setup-update",
+        prTitle: expect.stringContaining("update BoardReadyOps release readiness"),
+        prBody: expect.stringContaining("Existing files may be replaced"),
+        files: expect.arrayContaining([
+          expect.objectContaining({
+            path: ".github/workflows/readiness-runner.yml",
+            content: expect.stringContaining("CLOUD_ORIGIN: https://cloud.example"),
+          }),
+        ]),
+      }),
+    );
   });
 
   it("emits one scoped setup PR metric only after newly created and persisted setup", async () => {

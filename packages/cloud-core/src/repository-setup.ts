@@ -127,6 +127,7 @@ export interface GenerateSetupFilesInput {
   presetId: RepositorySetupPresetId;
   workflowContent?: string;
   cloudOrigin?: string;
+  updateExistingSetup?: boolean;
 }
 
 export interface SetupPrPlan {
@@ -153,13 +154,17 @@ export function generateSetupPrPlan(input: GenerateSetupFilesInput): SetupPrPlan
     );
 
   const branchName = repositorySetupBranchName;
-  const commitMessage = `chore(boardreadyops): initialize release readiness (${preset.name})`;
-  const prTitle = `chore(boardreadyops): initialize BoardReadyOps release readiness (${preset.name})`;
+  const updating = input.updateExistingSetup === true;
+  const operation = updating ? "update" : "initialize";
+  const commitMessage = `chore(boardreadyops): ${operation} release readiness (${preset.name})`;
+  const prTitle = `chore(boardreadyops): ${operation} BoardReadyOps release readiness (${preset.name})`;
 
   const prBody = [
-    `# Initialize BoardReadyOps Release Readiness`,
+    updating ? "# Update BoardReadyOps Release Readiness" : "# Initialize BoardReadyOps Release Readiness",
     ``,
-    `This pull request initializes **BoardReadyOps** using the **${preset.name}** preset.`,
+    updating
+      ? `This pull request proposes an explicit update to **BoardReadyOps** using the **${preset.name}** preset. Existing files may be replaced. Review the exact diff, including project paths, custom rules, waivers, report settings and workflow permissions, before merging. The default branch remains unchanged until merge.`
+      : `This pull request initializes **BoardReadyOps** using the **${preset.name}** preset.`,
     ``,
     `### Preset details`,
     `- **Preset:** ${preset.name}`,
@@ -169,7 +174,9 @@ export function generateSetupPrPlan(input: GenerateSetupFilesInput): SetupPrPlan
     ``,
     `### Included files`,
     `1. \`boardreadyops.yml\`: Defines project scope, rule policies, report exports, and gate thresholds.`,
-    `2. \`.github/workflows/readiness-runner.yml\`: Target-repository runner workflow, reused unchanged when the exact canonical variable-origin source is already installed.`,
+    updating
+      ? "2. `.github/workflows/readiness-runner.yml`: Updated target-repository runner workflow; review any replacement of the existing workflow."
+      : `2. \`.github/workflows/readiness-runner.yml\`: Target-repository runner workflow, reused unchanged when the exact canonical variable-origin source is already installed.`,
     ``,
     `### Workflow security & permissions`,
     `- \`id-token: write\`: Generates short-lived GitHub Actions OIDC tokens to authenticate results with BoardReadyOps cloud without storing API keys or secrets in repository settings.`,
@@ -177,7 +184,9 @@ export function generateSetupPrPlan(input: GenerateSetupFilesInput): SetupPrPlan
     `- \`persist-credentials: false\`: Prevents token exposure to child processes or external dependencies.`,
     ``,
     `### Rollback & Removal`,
-    `To remove or disable BoardReadyOps, close this pull request or delete \`boardreadyops.yml\` and \`.github/workflows/readiness-runner.yml\` from the default branch.`,
+    updating
+      ? "To cancel this update, close the pull request. To restore the prior setup after merging, revert the merged pull request through your normal review process, then validate readiness again."
+      : `To remove or disable BoardReadyOps, close this pull request or delete \`boardreadyops.yml\` and \`.github/workflows/readiness-runner.yml\` from the default branch.`,
     ``,
     `---`,
     `*Generated automatically by BoardReadyOps zero-touch repository setup.*`,

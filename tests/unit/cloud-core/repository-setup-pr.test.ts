@@ -34,6 +34,22 @@ describe("Setup and Waiver PR plan generation", () => {
     expect(validateConfig(parsedConfig)).toEqual([]);
   });
 
+  it("describes an explicit setup update truthfully without changing generated files", () => {
+    const initial = generateSetupPrPlan({ presetId: "production" });
+    const update = generateSetupPrPlan({ presetId: "production", updateExistingSetup: true });
+
+    expect(update.prTitle).toContain("update BoardReadyOps release readiness");
+    expect(update.commitMessage).toContain("update release readiness");
+    expect(update.prBody).toContain("Existing files may be replaced");
+    expect(update.prBody).toContain("project paths, custom rules, waivers");
+    expect(update.prBody).toContain("revert the merged pull request");
+    expect(update.prBody).not.toContain("reused unchanged");
+    expect(update.prBody).not.toContain("delete `boardreadyops.yml`");
+    expect(update.files).toEqual(initial.files);
+    expect(update.branchName).toBe(initial.branchName);
+    expect(initial.prBody).toContain("reused unchanged");
+  });
+
   it("generates an exact byte-for-byte hardened canonical workflow, including OIDC and safe-mode guards", async () => {
     const configuredOrigin = "https://cloud.example";
     const plan = generateSetupPrPlan({ presetId: "open-source", cloudOrigin: configuredOrigin });
