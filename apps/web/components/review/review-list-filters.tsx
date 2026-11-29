@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ReviewListFilters, ReviewListSort } from "../../lib/review-list-filters.js";
+import { canonicalRepositoryName, type ReviewListFilters, type ReviewListSort } from "../../lib/review-list-filters.js";
 import { Button } from "../ui/button.js";
 import { Input } from "../ui/input.js";
 import { NativeSelect } from "../ui/native-select.js";
@@ -38,6 +38,11 @@ export function ReviewListFilterBar({
   awaiting,
   filtered,
 }: Readonly<ReviewListFilterBarProps>) {
+  const repositoryOptions = [...new Set(facets.repositories.map(canonicalRepositoryName))].filter(
+    (repository): repository is string => repository !== undefined,
+  );
+  const pendingParameters = new URLSearchParams({ decision: "pending", sort: "decision" });
+  if (filters.repository) pendingParameters.set("repository", filters.repository);
   return (
     <section
       className="rounded-xl border border-border bg-card px-4 py-4 shadow-e1 sm:px-5"
@@ -51,7 +56,7 @@ export function ReviewListFilterBar({
           </p>
         </div>
         <Link
-          href="/reviews?decision=pending&sort=decision"
+          href={`/reviews?${pendingParameters.toString()}`}
           className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-primary/30 bg-primary/10 px-3 text-sm font-semibold text-primary hover:bg-primary/15"
           aria-label={`Show ${awaiting} reviews awaiting a decision`}
         >
@@ -142,7 +147,12 @@ export function ReviewListFilterBar({
                 className="mt-1"
               >
                 <option value="">Every repository</option>
-                {facets.repositories.map((repository) => (
+                {filters.repository && !repositoryOptions.includes(filters.repository) ? (
+                  <option value={filters.repository}>
+                    {filters.repository === "invalid" ? "Invalid repository filter" : filters.repository}
+                  </option>
+                ) : null}
+                {repositoryOptions.map((repository) => (
                   <option key={repository} value={repository}>
                     {repository}
                   </option>

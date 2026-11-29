@@ -9,6 +9,7 @@ import { ViewerNav } from "../../components/viewer-nav.js";
 import { DEMO_REVIEWS } from "../../lib/demo-data.js";
 import {
   applyReviewListFilters,
+  canonicalRepositoryName,
   hasActiveReviewFilter,
   parseReviewListFilters,
   reviewListFacets,
@@ -25,9 +26,9 @@ export const metadata = {
 
 export const dynamic = "force-dynamic";
 
-function NoMatchingReviews() {
+function NoMatchingReviews({ invalidRepository = false }: { invalidRepository?: boolean }) {
   return (
-    <Panel title="No matching reviews">
+    <Panel title={invalidRepository ? "Invalid repository filter" : "No matching reviews"}>
       <EmptyState
         title="No review matches these filters"
         action={
@@ -63,12 +64,48 @@ function ReviewPublishingGuidance({ signedIn }: { signedIn: boolean }) {
   );
 }
 
+/** The repository is a navigation hint, not a grant or a published Review. */
+function reviewEvidenceNavigation(repository: string | undefined) {
+  const scope = repository ? `?repository=${encodeURIComponent(repository)}` : "";
+  const registryHref = `/reviews${scope}`;
+  return {
+    runsHref: `/runs${scope}`,
+    publishHref: `${registryHref}#publish-review`,
+    loginHref: scope
+      ? `/api/auth/github/login?return_to=${encodeURIComponent(registryHref)}`
+      : "/api/auth/github/login",
+  };
+}
+
+function EmptyReviewRegistry({
+  repository,
+  runsHref,
+  publishHref,
+}: Readonly<{ repository: string | undefined; runsHref: string; publishHref: string }>) {
+  if (repository === "invalid") return <NoMatchingReviews invalidRepository />;
+  return (
+    <>
+      {repository ? (
+        <p className="text-sm text-muted-foreground">
+          No published Reviews in this list for the requested repository. Readiness Runs can exist independently.
+        </p>
+      ) : null}
+      <ReviewEmptyVisualPreview runsHref={runsHref} publishHref={publishHref} />
+    </>
+  );
+}
+
 type ReviewsPageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
 export default async function ReviewsListPage({ searchParams }: Readonly<ReviewsPageProps>) {
-  const filters = parseReviewListFilters(await searchParams);
+  const parsed = parseReviewListFilters(await searchParams);
+  // The GET form intentionally submits an empty repository for "Every repository".
+  // Nonempty malformed inputs must not turn into an unfiltered evidence view.
+  const repository = parsed.repository ? (canonicalRepositoryName(parsed.repository) ?? "invalid") : undefined;
+  const filters = { ...parsed, repository };
+  const { runsHref, publishHref, loginHref } = reviewEvidenceNavigation(repository);
   const viewer = await viewerAuthorization();
   const listing = await loadViewerReviews(viewer.session, { fixtures: DEMO_REVIEWS });
 
@@ -79,13 +116,13 @@ export default async function ReviewsListPage({ searchParams }: Readonly<Reviews
           <header>
             <h1 className="text-2xl font-bold text-foreground">Hardware Reviews</h1>
           </header>
-          <ReviewEmptyVisualPreview />
+          <ReviewEmptyVisualPreview runsHref={runsHref} publishHref={publishHref} />
           <Panel title="Sign in required">
             <EmptyState
               title="Reviews are scoped to your installations"
               action={
                 <Button asChild>
-                  <a href="/api/auth/github/login">Sign in with GitHub</a>
+                  <a href={loginHref}>Sign in with GitHub</a>
                 </Button>
               }
             >
@@ -99,12 +136,15 @@ export default async function ReviewsListPage({ searchParams }: Readonly<Reviews
   }
 
   const total = listing.reviews.length;
-  const awaiting = listing.reviews.filter((review) => review.decision === "pending").length;
+  const awaiting = listing.reviews.filter(
+    (review) =>
+      review.decision === "pending" && (!repository || canonicalRepositoryName(review.repositoryName) === repository),
+  ).length;
   const facets = reviewListFacets(listing.reviews);
   const filtered = hasActiveReviewFilter(filters);
 
   // Live cards use only source-authorized data; never invent blockers or geometry.
-  let reviewsBody = <ReviewEmptyVisualPreview />;
+  let reviewsBody = <EmptyReviewRegistry repository={repository} runsHref={runsHref} publishHref={publishHref} />;
   let shown = 0;
   if (listing.state === "fixtures") {
     const visible = applyReviewListFilters(listing.reviews, filters);
@@ -118,7 +158,7 @@ export default async function ReviewsListPage({ searchParams }: Readonly<Reviews
         </section>
       );
     } else if (total > 0) {
-      reviewsBody = <NoMatchingReviews />;
+      reviewsBody = <NoMatchingReviews invalidRepository={repository === "invalid"} />;
     }
   } else {
     const visible = applyReviewListFilters(listing.reviews, filters);
@@ -132,7 +172,7 @@ export default async function ReviewsListPage({ searchParams }: Readonly<Reviews
         </ul>
       );
     } else if (total > 0) {
-      reviewsBody = <NoMatchingReviews />;
+      reviewsBody = <NoMatchingReviews invalidRepository={repository === "invalid"} />;
     }
   }
 
@@ -151,7 +191,7 @@ export default async function ReviewsListPage({ searchParams }: Readonly<Reviews
           </div>
           {total > 0 ? (
             <Link
-              href="/runs"
+              href={runsHref}
               className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-medium text-foreground hover:border-primary/40 hover:text-primary"
             >
               View run history <span aria-hidden="true">↗</span>

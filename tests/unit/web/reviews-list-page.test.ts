@@ -132,6 +132,75 @@ describe("ReviewsListPage", () => {
     expect(markup.indexOf(pending.title)).toBeLessThan(markup.indexOf(settled.title));
   });
 
+  it("preserves the selected repository when opening run history or the pending queue", async () => {
+    loadViewerReviews.mockResolvedValue({
+      state: "ok",
+      reviews: [
+        {
+          id: "rev_board",
+          repositoryId: "repo_board",
+          repositoryName: "Acme/Board",
+          title: "Board review",
+          status: "active",
+          decision: "pending",
+          createdBy: "octocat",
+        },
+        {
+          id: "rev_other",
+          repositoryId: "repo_other",
+          repositoryName: "acme/other",
+          title: "Unrelated review",
+          status: "active",
+          decision: "pending",
+          createdBy: "octocat",
+        },
+      ],
+    });
+    const markup = await render({ repository: "ACME/BOARD" });
+    expect(markup).toContain('href="/runs?repository=acme%2Fboard"');
+    expect(markup).toContain('href="/reviews?decision=pending&amp;sort=decision&amp;repository=acme%2Fboard"');
+    expect(markup).toContain('aria-label="Show 1 reviews awaiting a decision"');
+    expect(markup).toContain('<option value="acme/board" selected="">');
+    expect(markup).not.toContain("Unrelated review");
+  });
+
+  it("keeps an unmatched repository selected when refining the registry", async () => {
+    loadViewerReviews.mockResolvedValue({ state: "fixtures", reviews: DEMO_REVIEWS });
+    const markup = await render({ repository: "acme/new-board" });
+    expect(markup).toContain("No review matches these filters");
+    expect(markup).toContain('href="/runs?repository=acme%2Fnew-board"');
+    expect(markup).toContain('<option value="acme/new-board" selected="">');
+    expect(markup).toContain('aria-label="Show 0 reviews awaiting a decision"');
+  });
+
+  it("offers repository-specific evidence before the first published Review", async () => {
+    loadViewerReviews.mockResolvedValue({ state: "ok", reviews: [] });
+    const markup = await render({ repository: "ACME/BOARD" });
+    expect(markup).toContain('href="/runs?repository=acme%2Fboard"');
+    expect(markup).toContain('href="/reviews?repository=acme%2Fboard#publish-review"');
+    expect(markup).toContain("Sample designs, not your repository");
+    expect(markup).toContain("No published Reviews in this list for the requested repository");
+    expect(markup).not.toContain('href="/runs">Browse your runs');
+  });
+
+  it("keeps a malformed scope invalid instead of falling back to unrelated evidence", async () => {
+    loadViewerReviews.mockResolvedValue({ state: "fixtures", reviews: DEMO_REVIEWS });
+    const markup = await render({ repository: "../../other" });
+    expect(markup).toContain("Invalid repository filter");
+    expect(markup).toContain('href="/runs?repository=invalid"');
+    expect(markup).toContain('<option value="invalid" selected="">');
+    expect(markup).not.toContain("../../other");
+    expect(markup).not.toContain("PR #42");
+  });
+
+  it("returns a signed-out viewer to the same repository after sign-in", async () => {
+    loadViewerReviews.mockResolvedValue({ state: "signed-out" });
+    const markup = await render({ repository: "ACME/BOARD" });
+    expect(markup).toContain('href="/api/auth/github/login?return_to=%2Freviews%3Frepository%3Dacme%252Fboard"');
+    expect(markup).toContain('href="/runs?repository=acme%2Fboard"');
+    expect(markup).not.toContain('href="/reviews/publish"');
+  });
+
   it("does not render a filter bar when there is nothing to filter", async () => {
     loadViewerReviews.mockResolvedValue({ state: "ok", next: undefined, reviews: [] });
     const markup = await render();
