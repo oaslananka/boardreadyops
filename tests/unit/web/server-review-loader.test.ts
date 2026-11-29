@@ -340,6 +340,95 @@ describe("Server-Side Authoritative Review Loader (Security & Durability)", () =
     expect(mockLoaderQuery.mock.calls.some(([sql]) => String(sql).includes("review_policies"))).toBe(false);
   });
 
+  it.each(["recorded", "recorded-none", "legacy"])(
+    "keeps %s policy details installation-scoped while public Review remains readable",
+    async (mode) => {
+      vi.spyOn(cloudConfig, "resolveCloudPersistenceConfiguration").mockReturnValue({
+        mode: "postgres",
+        databaseUrl: "postgresql://postgres:postgres@localhost:5432/boardreadyops",
+      });
+      const recordedAt = "2026-11-01T17:00:00.000Z";
+      const policy = {
+        id: "88000000-0000-4000-8000-000000000009",
+        name: "Internal organization baseline",
+        sourceLayer: "organization",
+        requiredChecklist: ["internal-check"],
+        requiredRoles: ["internal-role"],
+        requireEvidencePack: false,
+        requireExternalReview: false,
+        provenance: {
+          requiredChecklist: null,
+          requiredRoles: null,
+          severityGate: null,
+          requireEvidencePack: null,
+          requireExternalReview: null,
+        },
+      };
+      mockLoaderQuery.mockImplementation(async (sql: string) => {
+        const norm = sql.toLowerCase().replace(/\s+/g, " ");
+        if (norm.includes("from reviews join repositories")) {
+          return {
+            rows: [
+              {
+                id: reviewId,
+                repository_id: "repo-public",
+                pull_request_number: 3,
+                title: "Public Review",
+                status: "active",
+                decision: "pending",
+                current_revision_id: "rev1",
+                head_run_id: "run1",
+                owner: "acme-hardware",
+                name: "public-pcb",
+                private: false,
+                disabled_at: null,
+                suspended_at: null,
+                github_installation_id: 47001,
+                account_login: "acme-hardware",
+              },
+            ],
+          };
+        }
+        if (norm.includes("from review_revisions")) {
+          return {
+            rows: [
+              {
+                id: "rev1",
+                sequence: 1,
+                base_run_id: null,
+                head_run_id: "run1",
+                base_commit_sha: null,
+                head_commit_sha: "1".repeat(40),
+                evidence_digest: "a".repeat(64),
+                policy_snapshot: mode === "legacy" ? null : { recordedAt, policy: mode === "recorded" ? policy : null },
+              },
+            ],
+          };
+        }
+        if (norm.includes("from review_policies")) {
+          throw new Error("Public read-only viewers must not resolve tenant policy");
+        }
+        return { rows: [] };
+      });
+
+      if (mode === "recorded-none") {
+        const authorized = await loadServerReview(reviewId, authorizedSession);
+        expect(authorized?.viewerCanEdit).toBe(true);
+        expect(authorized?.policyRecordedAt).toBe(recordedAt);
+        expect(authorized?.effectivePolicy).toBeUndefined();
+      }
+      const unrelatedSession: UserSession = { ...authorizedSession, login: "unrelated", installationIds: [99999] };
+      for (const session of [null, unrelatedSession]) {
+        const result = await loadServerReview(reviewId, session);
+        expect(result?.id).toBe(reviewId);
+        expect(result?.viewerCanEdit).toBe(false);
+        expect(result?.effectivePolicy).toBeUndefined();
+        expect(result?.policyRecordedAt).toBeUndefined();
+      }
+      expect(mockLoaderQuery.mock.calls.some(([sql]) => String(sql).includes("review_policies"))).toBe(false);
+    },
+  );
+
   it("populates headSnapshots from run_snapshots recorded for the revision's head run", async () => {
     vi.spyOn(cloudConfig, "resolveCloudPersistenceConfiguration").mockReturnValue({
       mode: "postgres",
@@ -679,6 +768,7 @@ describe("Server-Side Authoritative Review Loader (Security & Durability)", () =
         rows: [
           {
             id: reviewId,
+            current_revision_id: "rev-current",
             private: false,
             disabled_at: null,
             suspended_at: null,
@@ -692,6 +782,8 @@ describe("Server-Side Authoritative Review Loader (Security & Durability)", () =
       });
 
     expect(await loadServerReview(reviewId, authorizedSession)).toBeNull();
+    expect(mockLoaderQuery).toHaveBeenCalledTimes(2);
+    expect(mockLoaderQuery.mock.calls[1]?.[0]).toContain("github_marketplace_subscriptions");
   });
 
   it("selects the exact revision referenced by reviews.current_revision_id", async () => {

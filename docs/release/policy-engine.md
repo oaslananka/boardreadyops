@@ -135,7 +135,10 @@ before relying on organization-wide uniformity.
 `GET /api/v1/policies/:id/audit` to inspect its append-only mutation history,
 including after deletion. The Review Overview displays **captured field-level provenance** for new
 run-ingested revisions and an explicitly labelled **current policy** for legacy
-revisions without a capture. The review-readiness decision uses the current resolver for checklist and severity inputs.
+revisions without a capture. Policy details (including the captured absence of a policy)
+are visible only to viewers whose authenticated session includes the Review's installation.
+Public read-only Review access does not grant access to those governance settings.
+The review-readiness decision uses the current resolver for checklist and severity inputs.
 Approver roles are stored and evaluated as configuration, but hosted approval does not
 enforce role membership; evidence-pack and external-review flags are not independent
 approval gates either. The mutation audit records policy changes separately from ingestion snapshots.

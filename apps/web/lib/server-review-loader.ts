@@ -23,7 +23,7 @@ import { resolvedReviewTitle } from "./review-generated-title.js";
 import { reviewFixturesEnabled } from "./review-listing.js";
 import { resolveReviewEffectivePolicy } from "./review-readiness.js";
 import { cancelledSubscriptionProbe } from "./tenant-scope.js";
-import type { UserSession } from "./user-session.js";
+import { sessionAllowsInstallation, type UserSession } from "./user-session.js";
 
 /** Private cloud presentation schema: not a CLI/Action contract or local execution attestation. */
 const reviewPolicyRecordSchema = z.object({
@@ -179,31 +179,30 @@ function safeInstallationId(value: unknown): number | undefined {
   return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : undefined;
 }
 
-async function verifyViewerAccess(
+async function resolveViewerAccess(
   executor: PgQueryExecutor,
   row: StoredDbReviewRow,
   session?: UserSession | null,
-): Promise<boolean> {
+): Promise<{ viewerCanEdit: boolean } | null> {
   if (row.disabled_at !== null || row.suspended_at !== null) {
-    return false;
+    return null;
   }
 
   const githubInstallationId = safeInstallationId(row.github_installation_id);
   if (githubInstallationId === undefined) {
-    return false;
+    return null;
   }
 
   const subResult = await executor.query(cancelledSubscriptionProbe, [githubInstallationId, row.account_login]);
   const subRows = (subResult as { rows?: unknown[] }).rows ?? [];
   if (subRows.length > 0) {
-    return false;
+    return null;
   }
 
-  if (row.private === true) {
-    return Boolean(session?.installationIds?.includes(githubInstallationId));
-  }
-
-  return true;
+  // Public Review access does not grant access to installation-scoped governance settings.
+  const viewerCanEdit = session ? sessionAllowsInstallation(session, githubInstallationId) : false;
+  if (row.private === true && !viewerCanEdit) return null;
+  return { viewerCanEdit };
 }
 
 async function loadReconstructedFindings(
@@ -527,10 +526,11 @@ export async function loadServerReview(reviewId: string, session?: UserSession |
       return null;
     }
 
-    const hasAccess = await verifyViewerAccess(executor, row, session);
-    if (!hasAccess) {
+    const access = await resolveViewerAccess(executor, row, session);
+    if (!access) {
       return null;
     }
+    const { viewerCanEdit } = access;
 
     const revResult = await executor.query(
       `SELECT id, sequence, base_run_id, head_run_id, base_commit_sha, head_commit_sha, evidence_digest, policy_snapshot
@@ -545,7 +545,7 @@ export async function loadServerReview(reviewId: string, session?: UserSession |
       return null;
     }
 
-    const savedPolicyResult = reviewPolicyRecordSchema.safeParse(revision.policy_snapshot);
+    const savedPolicyResult = reviewPolicyRecordSchema.safeParse(viewerCanEdit ? revision.policy_snapshot : null);
     const recordedPolicy = savedPolicyResult.success ? savedPolicyResult.data : null;
     // Historical revisions lacking a snapshot must not be silently relabelled as recorded evidence.
     const [
@@ -569,7 +569,7 @@ export async function loadServerReview(reviewId: string, session?: UserSession |
         revision.base_run_id,
         revision.head_run_id,
       ),
-      session && !recordedPolicy
+      viewerCanEdit && !recordedPolicy
         ? resolveReviewEffectivePolicy({ executor, repositoryId: row.repository_id, tenantId: row.account_login })
         : Promise.resolve(null),
       loadRunPcbFootprintSummary(
@@ -583,12 +583,25 @@ export async function loadServerReview(reviewId: string, session?: UserSession |
     ]);
 
     const baseCommit = revision.base_commit_sha ?? "0000000000000000000000000000000000000000";
+    const currentPolicy = effectivePolicy
+      ? {
+          id: effectivePolicy.id,
+          name: effectivePolicy.name,
+          sourceLayer: effectivePolicy.sourceLayer,
+          requiredChecklist: effectivePolicy.requiredChecklist,
+          requiredRoles: effectivePolicy.requiredRoles,
+          severityGate: effectivePolicy.severityGate,
+          requireEvidencePack: effectivePolicy.requireEvidencePack,
+          requireExternalReview: effectivePolicy.requireExternalReview,
+          provenance: effectivePolicy.provenance,
+        }
+      : undefined;
 
     return {
       id: row.id,
       repositoryId: row.repository_id,
       repositoryName: `${row.owner}/${row.name}`,
-      viewerCanEdit: Boolean(session?.installationIds?.includes(safeInstallationId(row.github_installation_id) ?? -1)),
+      viewerCanEdit,
       pullRequestNumber: row.pull_request_number ?? 0,
       title: resolvedReviewTitle(row.title, revision.head_commit_sha),
       status: row.status,
@@ -617,23 +630,8 @@ export async function loadServerReview(reviewId: string, session?: UserSession |
       ...(pcbFootprintSummary ? { pcbFootprintSummary } : {}),
       headSnapshots: headSnapshots.length > 0 ? headSnapshots : undefined,
       baseSnapshots: baseEvidence.snapshots.length > 0 ? baseEvidence.snapshots : undefined,
-      ...(session && recordedPolicy ? { policyRecordedAt: recordedPolicy.recordedAt } : {}),
-      effectivePolicy:
-        session && recordedPolicy
-          ? (recordedPolicy.policy ?? undefined)
-          : effectivePolicy
-            ? {
-                id: effectivePolicy.id,
-                name: effectivePolicy.name,
-                sourceLayer: effectivePolicy.sourceLayer,
-                requiredChecklist: effectivePolicy.requiredChecklist,
-                requiredRoles: effectivePolicy.requiredRoles,
-                severityGate: effectivePolicy.severityGate,
-                requireEvidencePack: effectivePolicy.requireEvidencePack,
-                requireExternalReview: effectivePolicy.requireExternalReview,
-                provenance: effectivePolicy.provenance,
-              }
-            : undefined,
+      ...(recordedPolicy ? { policyRecordedAt: recordedPolicy.recordedAt } : {}),
+      effectivePolicy: recordedPolicy ? (recordedPolicy.policy ?? undefined) : currentPolicy,
     };
   } finally {
     await executor.close();
