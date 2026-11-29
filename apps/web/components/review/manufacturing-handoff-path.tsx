@@ -5,6 +5,19 @@ import { Button } from "../ui/button.js";
 
 type HandoffReview = Pick<DemoReview, "id" | "decision" | "headRunId" | "otherRunsForHeadCommit" | "repositoryName">;
 
+function describeEvidence(hasLinkedRun: boolean, hasOtherRuns: boolean): string {
+  if (hasOtherRuns) {
+    const origin = hasLinkedRun
+      ? "The linked Run and the other runs below are separate executions of the same repository commit."
+      : "The runs below are separate executions of the same repository commit, not Review-linked evidence.";
+    return `${origin} A commit match alone does not prove the same board or rules profile; inspect each Run before relying on its exports.`;
+  }
+  if (hasLinkedRun) {
+    return "Check the linked Run for an accepted signed result, BOM, Gerber files, and a stored manufacturing archive. Draft or missing exports are not delivery-eligible.";
+  }
+  return "Find an accepted signed Run for this revision and board before relying on BOM, Gerber, or manufacturing archive evidence. Draft or missing exports are not delivery-eligible.";
+}
+
 /** A Review is evidence, never a source-to-export manufacturing authorization. */
 export function ManufacturingHandoffPath({
   review,
@@ -78,11 +91,7 @@ export function ManufacturingHandoffPath({
           <p className="mt-1 text-xs font-medium text-warning">Not verified by this Review</p>
           {!review.headRunId ? <p className="mt-2 text-sm font-medium text-foreground">No Review-linked run</p> : null}
           <p className="mt-2 flex-1 text-sm text-muted-foreground">
-            {otherRuns.length > 0
-              ? `${review.headRunId ? "The linked Run and the other runs below are separate executions of the same repository commit." : "The runs below are separate executions of the same repository commit, not Review-linked evidence."} A commit match alone does not prove the same board or rules profile; inspect each Run before relying on its exports.`
-              : review.headRunId
-                ? "Check the linked Run for an accepted signed result, BOM, Gerber files, and a stored manufacturing archive. Draft or missing exports are not delivery-eligible."
-                : "Find an accepted signed Run for this revision and board before relying on BOM, Gerber, or manufacturing archive evidence. Draft or missing exports are not delivery-eligible."}
+            {describeEvidence(Boolean(review.headRunId), otherRuns.length > 0)}
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <Button asChild variant="outline" size="sm">
