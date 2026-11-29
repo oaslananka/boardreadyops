@@ -6,6 +6,7 @@ import { AppShell, EmptyState, Panel, StatusBadge } from "../../../../../compone
 import { ViewerNav } from "../../../../../components/viewer-nav.js";
 import { githubFindingSourceUrl } from "../../../../../lib/finding-guidance.js";
 import { type BoardBomCapture, loadRepositoryBoardHistory } from "../../../../../lib/repository-dashboard.js";
+import { canonicalRepositoryName } from "../../../../../lib/review-list-filters.js";
 import { viewerAuthorization } from "../../../../../lib/viewer-authorization.js";
 
 type Params = { repositoryId: string; boardId: string };
@@ -106,6 +107,8 @@ export default async function BoardHistoryPage({ params }: Readonly<PageProps>) 
 
   const { repository, board, captures, hasOlderCaptures } = history;
   const repositoryPath = `/repositories/${encodeURIComponent(repository.id)}`;
+  const repositoryName = canonicalRepositoryName(`${repository.owner}/${repository.name}`);
+  const repositoryQuery = repositoryName ? `?repository=${encodeURIComponent(repositoryName)}` : undefined;
 
   return (
     <AppShell
@@ -130,6 +133,11 @@ export default async function BoardHistoryPage({ params }: Readonly<PageProps>) 
           <Link className="mt-2 inline-block text-sm text-primary underline underline-offset-2" href={repositoryPath}>
             Back to repository boards
           </Link>
+          {!repositoryQuery ? (
+            <p className="mt-2 text-sm text-muted-foreground">
+              Repository identity cannot be linked safely. Return to repository boards to continue.
+            </p>
+          ) : null}
         </header>
 
         <Panel
@@ -147,8 +155,17 @@ export default async function BoardHistoryPage({ params }: Readonly<PageProps>) 
           ) : (
             <EmptyState title="No BOM snapshots captured for this board">
               <p>
-                Board discovery does not imply a successful component capture. Inspect readiness runs for this project.
+                Board discovery does not imply a successful component capture. Browse repository runs to look for
+                evidence for this project.
               </p>
+              {repositoryQuery ? (
+                <Link
+                  href={`/runs${repositoryQuery}`}
+                  className="mt-3 inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-2"
+                >
+                  Browse repository runs
+                </Link>
+              ) : null}
             </EmptyState>
           )}
           {hasOlderCaptures ? (
@@ -168,12 +185,17 @@ export default async function BoardHistoryPage({ params }: Readonly<PageProps>) 
           description="Reviews are separately published records for repository changes, not approvals for individual BOM captures."
         >
           <p className="text-sm text-muted-foreground">
-            First inspect the recorded Run and its source revision above. Then browse published Reviews separately; a
-            BOM capture alone does not establish a Review decision or manufacturing authorization.
+            Inspect the recorded Run and its source revision if available. Then browse published Reviews for the
+            repository; a BOM capture alone does not establish a Review decision or manufacturing authorization.
           </p>
-          <Link href="/reviews" className="mt-3 inline-block text-sm text-primary underline underline-offset-2">
-            Browse published Reviews →
-          </Link>
+          {repositoryQuery ? (
+            <Link
+              href={`/reviews${repositoryQuery}`}
+              className="mt-3 inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-2"
+            >
+              Browse published Reviews for this repository
+            </Link>
+          ) : null}
         </Panel>
       </main>
     </AppShell>
