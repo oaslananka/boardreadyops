@@ -243,7 +243,8 @@ type EmptyRevisionContext = Readonly<{
   role: string;
   hasLinkedProject: boolean;
   hasCandidates: boolean;
-  linkedRepository?: string;
+  linkedRepository?: string | undefined;
+  requestedRepository?: string | undefined;
 }>;
 
 function packageRevisionEmptyAction({
@@ -251,6 +252,7 @@ function packageRevisionEmptyAction({
   hasLinkedProject,
   hasCandidates,
   linkedRepository,
+  requestedRepository,
   workspaceId,
 }: EmptyRevisionContext & { workspaceId: string }) {
   const setupHref = linkedRepository ? `/setup?repository=${encodeURIComponent(linkedRepository)}` : "/setup";
@@ -262,10 +264,12 @@ function packageRevisionEmptyAction({
     );
   }
   if (role !== "viewer" && !hasLinkedProject) {
+    const parameters = new URLSearchParams({ workspace: workspaceId });
+    if (requestedRepository) parameters.set("repository", requestedRepository);
     return (
       <Button asChild variant="outline">
-        <Link href={`/projects?workspace=${encodeURIComponent(workspaceId)}#add-project`}>
-          Link a repository to a project
+        <Link href={`/projects?${parameters.toString()}#add-project`}>
+          {requestedRepository ? "Link the requested repository to a project" : "Link a repository to a project"}
         </Link>
       </Button>
     );
@@ -277,10 +281,13 @@ function packageRevisionEmptyAction({
       </Button>
     );
   }
+  const reviewsHref = requestedRepository
+    ? `/reviews?repository=${encodeURIComponent(requestedRepository)}`
+    : "/reviews";
   return (
     <div className="flex flex-wrap gap-2">
       <Button asChild variant="outline">
-        <Link href={hasLinkedProject ? setupHref : "/reviews"}>
+        <Link href={hasLinkedProject ? setupHref : reviewsHref}>
           {hasLinkedProject ? "View repository setup" : "Review boards"}
         </Link>
       </Button>
@@ -291,9 +298,28 @@ function packageRevisionEmptyAction({
   );
 }
 
-function packageRevisionEmptyDescription({ role, hasLinkedProject, hasCandidates }: EmptyRevisionContext): string {
+function packageRevisionEmptyDescription({
+  role,
+  hasLinkedProject,
+  hasCandidates,
+  requestedRepository,
+}: EmptyRevisionContext): string {
   if (hasCandidates) {
     return "A run-backed archive candidate is available in this workspace. Inspect its source and validation evidence before registering a revision; this does not approve fabrication.";
+  }
+  if (requestedRepository) {
+    if (!hasLinkedProject) {
+      const next =
+        role === "viewer"
+          ? "Ask a workspace owner or admin to link the board repository in Projects."
+          : "Link the requested repository in Projects.";
+      return `The requested repository is not linked to a project in this workspace. ${next} Only currently stored, signed archives can become revision candidates.`;
+    }
+    const next =
+      role === "viewer"
+        ? "Ask a workspace owner to check repository setup, hosted readiness and persistent artifact storage."
+        : "Check repository setup, hosted readiness and persistent artifact storage, then run a new signed Review.";
+    return `The requested repository is linked to a project in this workspace, but no currently stored, signed manufacturing archive is eligible yet. ${next} Temporary GitHub Actions artifacts remain inspect-only.`;
   }
   if (hasLinkedProject) {
     if (role === "viewer") {
@@ -305,6 +331,14 @@ function packageRevisionEmptyDescription({ role, hasLinkedProject, hasCandidates
     return "No manufacturing package revision is registered in this workspace. Add a project linked to your board repository from Projects. Only currently stored, signed archives can become revision candidates; temporary GitHub Actions artifacts remain inspect-only. Resolve Review blockers before sharing.";
   }
   return "No project in this workspace is linked to a GitHub repository yet. Ask a workspace owner or admin to link the board repository in Projects. Only currently stored, signed archives can become revision candidates.";
+}
+
+function PackageRevisionEmptyState(context: EmptyRevisionContext & { workspaceId: string }) {
+  return (
+    <EmptyState title="No package revisions yet" action={packageRevisionEmptyAction(context)}>
+      <p>{packageRevisionEmptyDescription(context)}</p>
+    </EmptyState>
+  );
 }
 
 export default async function DeliveriesListPage({ searchParams }: Readonly<DeliveriesPageProps>) {
@@ -340,6 +374,12 @@ export default async function DeliveriesListPage({ searchParams }: Readonly<Deli
       : [];
   // Deep-link only when the workspace has one unambiguous linked repository.
   const linkedRepository = linkedRepositories.length === 1 ? linkedRepositories[0] : undefined;
+
+  // If the workspace has no eligible revision candidates, guide the user back
+  // to the requested board rather than another linked project. Existing candidate
+  // registration remains workspace-wide, as do revision and guest link records.
+  const emptyRevisionRepository =
+    result.state === "ok" && result.revisionCandidates.length === 0 ? selectedRepository : undefined;
 
   // Signed Run evidence is repository-scoped, never a delivery from the
   // selected workspace. Reuse the live GitHub installation grant checks.
@@ -455,24 +495,16 @@ export default async function DeliveriesListPage({ searchParams }: Readonly<Deli
                 rows={result.revisions}
                 rowKey={(revision) => revision.id}
                 empty={
-                  <EmptyState
-                    title="No package revisions yet"
-                    action={packageRevisionEmptyAction({
-                      role: result.selected.role,
-                      hasLinkedProject,
-                      hasCandidates: result.revisionCandidates.length > 0,
-                      ...(linkedRepository === undefined ? {} : { linkedRepository }),
-                      workspaceId: result.selected.id,
-                    })}
-                  >
-                    <p>
-                      {packageRevisionEmptyDescription({
-                        role: result.selected.role,
-                        hasLinkedProject,
-                        hasCandidates: result.revisionCandidates.length > 0,
-                      })}
-                    </p>
-                  </EmptyState>
+                  <PackageRevisionEmptyState
+                    workspaceId={result.selected.id}
+                    role={result.selected.role}
+                    hasCandidates={result.revisionCandidates.length > 0}
+                    hasLinkedProject={
+                      emptyRevisionRepository ? linkedRepositories.includes(emptyRevisionRepository) : hasLinkedProject
+                    }
+                    linkedRepository={emptyRevisionRepository ?? linkedRepository}
+                    requestedRepository={emptyRevisionRepository}
+                  />
                 }
               />
             </Panel>
