@@ -9,7 +9,7 @@ import { RealDesignEvidencePanel } from "../../components/real-design-evidence-p
 import { ReviewEmptyVisualPreview } from "../../components/review/review-empty-visual-preview.js";
 import { Button } from "../../components/ui/button.js";
 import { type DataColumn, DataTable } from "../../components/ui/data-table.js";
-import { EmptyState, Pagination, Panel, StatusBadge } from "../../components/ui.js";
+import { Alert, EmptyState, Pagination, Panel, StatusBadge } from "../../components/ui.js";
 import { ViewerNav } from "../../components/viewer-nav.js";
 import { WorkspaceSwitcher } from "../../components/workspace-switcher.js";
 import { customerPlanLabel, customerStatusLabel } from "../../lib/customer-nomenclature.js";
@@ -246,7 +246,8 @@ export default async function ProjectsPage({ searchParams }: Readonly<ProjectsPa
   );
   // A deep link is a navigation hint, never permission: only preselect a repository
   // returned for the current GitHub installation grants.
-  const initialProjectRepository = authorizedProjectRepositoryHint(first(parameters.repository), repositoryOptions);
+  const requestedRepository = first(parameters.repository);
+  const initialProjectRepository = authorizedProjectRepositoryHint(requestedRepository, repositoryOptions);
   const firstRun = firstRunAvailability(firstUseRepositories);
   const cloudRunGated = firstRun.gated > 0 && firstRun.eligible === 0;
   const designEvidence =
@@ -278,7 +279,12 @@ export default async function ProjectsPage({ searchParams }: Readonly<ProjectsPa
           <>
             {/* Only shown when there is a choice to make. A switcher over one workspace is an
                 affordance that does nothing. */}
-            <WorkspaceSwitcher workspaces={result.workspaces} selectedId={result.selected.id} basePath="/projects" />
+            <WorkspaceSwitcher
+              workspaces={result.workspaces}
+              selectedId={result.selected.id}
+              basePath="/projects"
+              repository={initialProjectRepository}
+            />
             <section
               className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-muted/30 px-4 py-3"
               aria-label="Current CAD workspace"
@@ -329,6 +335,8 @@ export default async function ProjectsPage({ searchParams }: Readonly<ProjectsPa
                 rowKey={(project) => project.id}
                 empty={
                   <WorkspaceProjectsEmptyState
+                    workspaceId={result.selected.id}
+                    repository={initialProjectRepository}
                     hasAnyProjects={result.total > 0}
                     {...(designEvidence && result.total === 0 ? { recordedRunId: designEvidence.runId } : {})}
                   />
@@ -340,13 +348,25 @@ export default async function ProjectsPage({ searchParams }: Readonly<ProjectsPa
                   page={result.page}
                   totalPages={result.totalPages}
                   pageParameter="page"
-                  searchParameters={{ workspace: result.selected.id }}
+                  searchParameters={{ workspace: result.selected.id, repository: initialProjectRepository }}
                 />
               </div>
             </Panel>
 
             {result.selected.role === "viewer" ? null : (
-              <Panel id="add-project" title="Add a project" description="A project groups the revisions of one board.">
+              <Panel
+                id="add-project"
+                title="Add a project"
+                description={`Add a project in ${result.selected.name}. A project groups the revisions of one board.`}
+              >
+                {requestedRepository !== undefined && initialProjectRepository === undefined ? (
+                  <div className="mb-4">
+                    <Alert title="The requested repository is not available to link" tone="warning">
+                      No repository has been preselected. Check GitHub App access, choose an available repository, or
+                      intentionally create an unlinked project.
+                    </Alert>
+                  </div>
+                ) : null}
                 <CreateProjectForm
                   workspaceId={result.selected.id}
                   action={createProjectAction}

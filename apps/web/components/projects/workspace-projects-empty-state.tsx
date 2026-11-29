@@ -7,15 +7,27 @@ import { EmptyState } from "../ui.js";
  * Run access is independently reauthorized on the destination page.
  */
 export function WorkspaceProjectsEmptyState({
+  workspaceId,
+  repository,
   recordedRunId,
   hasAnyProjects = false,
-}: Readonly<{ recordedRunId?: string; hasAnyProjects?: boolean }>) {
+}: Readonly<{
+  workspaceId: string;
+  repository?: string | undefined;
+  recordedRunId?: string;
+  hasAnyProjects?: boolean;
+}>) {
   if (hasAnyProjects) {
+    const parameters = new URLSearchParams({ workspace: workspaceId });
+    if (repository !== undefined) parameters.set("repository", repository);
     return (
       <EmptyState
         title="No projects on this page"
         action={
-          <Link href="/projects" className="inline-flex min-h-11 items-center font-medium text-primary underline">
+          <Link
+            href={`/projects?${parameters.toString()}`}
+            className="inline-flex min-h-11 items-center font-medium text-primary underline"
+          >
             Return to your projects
           </Link>
         }

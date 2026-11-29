@@ -42,40 +42,59 @@ describe("native SVG boundary", () => {
   });
 });
 
+// Native SVG export bounds each subprocess at 45 seconds. Allow staging,
+// collection and cleanup to finish rather than imposing the fast unit-test budget.
+const nativeExportTestTimeoutMs = 60_000;
+// generateSnapshots also probes the explicit CLI with up to two 10-second
+// version commands before exporting the copper layers concurrently.
+const nativePreferenceTestTimeoutMs = 75_000;
+
 const cli = await detectKicadCli();
 describe.skipIf(!cli.found || !cli.path)("real local KiCad CLI native renders", () => {
-  it("renders genuine PCB copper without fake finding coordinates or source modification", async () => {
-    const before = hash(await fs.readFile(pcbFile));
-    const images = await exportNativeKicadSnapshots(cli.path ?? "", pcbFile, "pcb_layer", ["F.Cu"]);
-    expect(images).toHaveLength(1);
-    expect(images[0]).toMatchObject({ kind: "pcb_layer", format: "svg", anchors: [] });
-    expect(images[0]?.name).toMatch(/^kicad_native_/u);
-    expect(images[0]?.content).toContain("<svg");
-    expect(images[0]?.content).not.toContain("<!DOCTYPE");
-    expect(images[0]?.sha256).toBe(hash(images[0]?.content ?? ""));
-    expect(Number.isInteger(images[0]?.width)).toBe(true);
-    expect(Number.isInteger(images[0]?.height)).toBe(true);
-    expect(hash(await fs.readFile(pcbFile))).toBe(before);
-  });
+  it(
+    "renders genuine PCB copper without fake finding coordinates or source modification",
+    async () => {
+      const before = hash(await fs.readFile(pcbFile));
+      const images = await exportNativeKicadSnapshots(cli.path ?? "", pcbFile, "pcb_layer", ["F.Cu"]);
+      expect(images).toHaveLength(1);
+      expect(images[0]).toMatchObject({ kind: "pcb_layer", format: "svg", anchors: [] });
+      expect(images[0]?.name).toMatch(/^kicad_native_/u);
+      expect(images[0]?.content).toContain("<svg");
+      expect(images[0]?.content).not.toContain("<!DOCTYPE");
+      expect(images[0]?.sha256).toBe(hash(images[0]?.content ?? ""));
+      expect(Number.isInteger(images[0]?.width)).toBe(true);
+      expect(Number.isInteger(images[0]?.height)).toBe(true);
+      expect(hash(await fs.readFile(pcbFile))).toBe(before);
+    },
+    nativeExportTestTimeoutMs,
+  );
 
-  it("renders a valid KiCad schematic and keeps its source unchanged", async () => {
-    const before = hash(await fs.readFile(schFile));
-    const images = await exportNativeKicadSnapshots(cli.path ?? "", schFile, "schematic");
-    expect(images.length).toBeGreaterThan(0);
-    for (const image of images) {
-      expect(image).toMatchObject({ kind: "schematic", format: "svg", anchors: [] });
-      expect(image.width).toBeGreaterThan(0);
-      expect(image.height).toBeGreaterThan(0);
-      expect(Number.isInteger(image.width)).toBe(true);
-      expect(Number.isInteger(image.height)).toBe(true);
-    }
-    expect(hash(await fs.readFile(schFile))).toBe(before);
-  });
+  it(
+    "renders a valid KiCad schematic and keeps its source unchanged",
+    async () => {
+      const before = hash(await fs.readFile(schFile));
+      const images = await exportNativeKicadSnapshots(cli.path ?? "", schFile, "schematic");
+      expect(images.length).toBeGreaterThan(0);
+      for (const image of images) {
+        expect(image).toMatchObject({ kind: "schematic", format: "svg", anchors: [] });
+        expect(image.width).toBeGreaterThan(0);
+        expect(image.height).toBeGreaterThan(0);
+        expect(Number.isInteger(image.width)).toBe(true);
+        expect(Number.isInteger(image.height)).toBe(true);
+      }
+      expect(hash(await fs.readFile(schFile))).toBe(before);
+    },
+    nativeExportTestTimeoutMs,
+  );
 
-  it("prefers native artwork while allowing the legacy summary explicitly", async () => {
-    const native = await generateSnapshots({ pcbFiles: [pcbFile], nativeCli: cli.path ?? "" });
-    const summary = await generateSnapshots({ pcbFiles: [pcbFile], nativeCli: false });
-    expect(native[0]?.name).toMatch(/^kicad_native_/u);
-    expect(summary[0]?.name).not.toMatch(/^kicad_native_/u);
-  });
+  it(
+    "prefers native artwork while allowing the legacy summary explicitly",
+    async () => {
+      const native = await generateSnapshots({ pcbFiles: [pcbFile], nativeCli: cli.path ?? "" });
+      const summary = await generateSnapshots({ pcbFiles: [pcbFile], nativeCli: false });
+      expect(native[0]?.name).toMatch(/^kicad_native_/u);
+      expect(summary[0]?.name).not.toMatch(/^kicad_native_/u);
+    },
+    nativePreferenceTestTimeoutMs,
+  );
 });
