@@ -768,6 +768,7 @@ describe("Server-Side Authoritative Review Loader (Security & Durability)", () =
         rows: [
           {
             id: reviewId,
+            current_revision_id: "rev-current",
             private: false,
             disabled_at: null,
             suspended_at: null,
@@ -781,6 +782,8 @@ describe("Server-Side Authoritative Review Loader (Security & Durability)", () =
       });
 
     expect(await loadServerReview(reviewId, authorizedSession)).toBeNull();
+    expect(mockLoaderQuery).toHaveBeenCalledTimes(2);
+    expect(mockLoaderQuery.mock.calls[1]?.[0]).toContain("github_marketplace_subscriptions");
   });
 
   it("selects the exact revision referenced by reviews.current_revision_id", async () => {
