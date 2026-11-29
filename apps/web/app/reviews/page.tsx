@@ -26,7 +26,7 @@ export const metadata = {
 
 export const dynamic = "force-dynamic";
 
-function NoMatchingReviews({ invalidRepository = false }: { invalidRepository?: boolean }) {
+function NoMatchingReviews({ invalidRepository = false }: Readonly<{ invalidRepository?: boolean }>) {
   return (
     <Panel title={invalidRepository ? "Invalid repository filter" : "No matching reviews"}>
       <EmptyState
