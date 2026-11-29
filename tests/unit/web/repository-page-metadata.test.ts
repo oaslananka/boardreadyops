@@ -89,6 +89,8 @@ describe("Repository page metadata", () => {
     expect(html).toContain("No readiness runs recorded yet");
     // Only actual user actions may open a setup PR and later trigger a first run.
     expect(html).not.toContain("First run queued");
+    expect(html.indexOf("Browse repository runs")).toBeGreaterThan(firstRun);
+    expect(html).toContain('href="/reviews?repository=acme%2Fgateway"');
   });
 
   it("never labels a repository as first-run when its latest run exists but the recent run list is empty", async () => {
@@ -272,6 +274,70 @@ describe("Repository page metadata", () => {
     expect(html).toContain('href="/runs/run-b"');
     expect(html).not.toContain("Open project at this commit");
     expect(html).not.toContain("https://github.com/acme/gateway/blob/");
+  });
+
+  it("offers scoped evidence handoffs before the recent run table even without captured boards", async () => {
+    vi.spyOn(viewerAuth, "viewerAuthorization").mockResolvedValue({
+      status: "authenticated",
+      session: { login: "acme", installationIds: [12345] },
+    } as viewerAuth.ViewerAuthorizationResult);
+    vi.spyOn(repositoryDashboard, "loadRepositoryDetail").mockResolvedValue({
+      repository: {
+        id: "repo-1",
+        owner: "ACME",
+        name: "Gateway",
+        private: true,
+        githubInstallationId: 12345,
+        latestRunId: "run-previously-recorded",
+        watchedBoards: 0,
+        openFindings: 0,
+      },
+      runs: [],
+      boards: [],
+      supplyFindings: [],
+    } as unknown as Awaited<ReturnType<typeof repositoryDashboard.loadRepositoryDetail>>);
+
+    const html = renderToStaticMarkup(await RepositoryPage({ params: Promise.resolve({ repositoryId: "repo-1" }) }));
+    const main = html.match(/<main\b[\s\S]*?<\/main>/u)?.[0] ?? "";
+    expect(main).toContain("No board records captured");
+    expect(main).toContain('href="/runs?repository=acme%2Fgateway"');
+    expect(main).toContain('href="/reviews?repository=acme%2Fgateway"');
+    expect(main.indexOf("Browse repository runs")).toBeLessThan(main.indexOf("Recent runs"));
+    expect(main).toContain("Reviews are separately published records");
+    expect(main).not.toContain('href="/reviews"');
+    expect(main).not.toContain('href="/runs"');
+    expect(main).toContain('href="/runs/run-previously-recorded"');
+    expect(main).not.toContain("Ready for Fabrication");
+  });
+
+  it("does not broaden evidence handoffs for an unidentified repository", async () => {
+    vi.spyOn(viewerAuth, "viewerAuthorization").mockResolvedValue({
+      status: "authenticated",
+      session: { login: "acme", installationIds: [12345] },
+    } as viewerAuth.ViewerAuthorizationResult);
+    vi.spyOn(repositoryDashboard, "loadRepositoryDetail").mockResolvedValue({
+      repository: {
+        id: "repo-1",
+        owner: "invalid/owner",
+        name: "gateway",
+        private: true,
+        githubInstallationId: 12345,
+        latestRunId: "run-a",
+        watchedBoards: 0,
+        openFindings: 0,
+      },
+      runs: [],
+      boards: [],
+      supplyFindings: [],
+    } as unknown as Awaited<ReturnType<typeof repositoryDashboard.loadRepositoryDetail>>);
+    const html = renderToStaticMarkup(await RepositoryPage({ params: Promise.resolve({ repositoryId: "repo-1" }) }));
+    const main = html.match(/<main\b[\s\S]*?<\/main>/u)?.[0] ?? "";
+    expect(main).toContain("Repository identity cannot be linked safely");
+    expect(main).toContain('href="/dashboard"');
+    expect(main).not.toContain('href="/reviews?repository=');
+    expect(main).not.toContain('href="/runs?repository=');
+    expect(main).not.toContain('href="/reviews"');
+    expect(main).not.toContain('href="/runs"');
   });
 
   it("uses the real owner/name instead of a generic 'Repository' title", async () => {

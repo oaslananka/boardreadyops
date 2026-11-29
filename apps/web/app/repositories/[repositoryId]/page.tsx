@@ -11,6 +11,7 @@ import { customerStatusLabel } from "../../../lib/customer-nomenclature.js";
 import { githubFindingSourceUrl } from "../../../lib/finding-guidance.js";
 import { releaseRepositoryDispatchAvailability } from "../../../lib/release-rollout.js";
 import { loadRepositoryDetail, type RepositoryDetail } from "../../../lib/repository-dashboard.js";
+import { canonicalRepositoryName } from "../../../lib/review-list-filters.js";
 import { viewerAuthorization } from "../../../lib/viewer-authorization.js";
 import {
   acknowledgeSupplyFindingAction,
@@ -216,6 +217,46 @@ function supplyColumns(repositoryId: string): readonly DataColumn<SupplyRow>[] {
   ];
 }
 
+function RepositoryEvidenceHandoff({ repositoryName }: Readonly<{ repositoryName: string }>) {
+  const canonical = canonicalRepositoryName(repositoryName);
+  if (!canonical) {
+    return (
+      <div className="mt-3 text-sm text-muted-foreground">
+        <p>Repository identity cannot be linked safely. Return to the Dashboard to choose a repository.</p>
+        <Link
+          href="/dashboard"
+          className="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-2"
+        >
+          Return to Dashboard
+        </Link>
+      </div>
+    );
+  }
+  const query = `?repository=${encodeURIComponent(canonical)}`;
+  return (
+    <div className="mt-3 space-y-2">
+      <p className="text-sm text-muted-foreground">
+        Runs contain recorded readiness evidence. Reviews are separately published records for repository changes, not
+        approvals for individual board records.
+      </p>
+      <div className="flex flex-wrap gap-x-5 gap-y-1">
+        <Link
+          href={`/runs${query}`}
+          className="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-2"
+        >
+          Browse repository runs
+        </Link>
+        <Link
+          href={`/reviews${query}`}
+          className="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-2"
+        >
+          Browse published reviews
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 export default async function RepositoryPage({ params }: Readonly<PageProps>) {
   const { repositoryId } = await params;
   const viewer = await viewerAuthorization();
@@ -354,6 +395,7 @@ export default async function RepositoryPage({ params }: Readonly<PageProps>) {
             These records are not automatically linked to Review decisions. A newer revision or signed source-bound
             package requires its own evidence; an older BOM snapshot is not current manufacturing authorization.
           </p>
+          <RepositoryEvidenceHandoff repositoryName={`${repository.owner}/${repository.name}`} />
         </Panel>
 
         <Panel title="Recent runs">
