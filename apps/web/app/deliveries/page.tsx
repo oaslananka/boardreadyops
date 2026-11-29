@@ -314,6 +314,8 @@ export default async function DeliveriesListPage({ searchParams }: Readonly<Deli
     requestedRepository === undefined ? undefined : canonicalRepositoryName(requestedRepository);
   // Never silently discard an invalid scope and show unrelated repositories.
   const invalidRepositoryFilter = requestedRepository !== undefined && selectedRepository === undefined;
+  // Keep invalid scopes invalid across navigation without reflecting arbitrary malformed input.
+  const repositoryScope = selectedRepository ?? (invalidRepositoryFilter ? "invalid" : undefined);
   const viewer = await viewerAuthorization();
   const result = await loadWorkspaceDeliveries(
     viewer.session,
@@ -436,7 +438,12 @@ export default async function DeliveriesListPage({ searchParams }: Readonly<Deli
 
         {result.state === "ok" ? (
           <>
-            <WorkspaceSwitcher workspaces={result.workspaces} selectedId={result.selected.id} basePath="/deliveries" />
+            <WorkspaceSwitcher
+              workspaces={result.workspaces}
+              selectedId={result.selected.id}
+              basePath="/deliveries"
+              repository={repositoryScope}
+            />
 
             <Panel
               title="Package revisions"
@@ -541,7 +548,7 @@ export default async function DeliveriesListPage({ searchParams }: Readonly<Deli
                   pageParameter="page"
                   searchParameters={{
                     workspace: result.selected.id,
-                    ...(selectedRepository ? { repository: selectedRepository } : {}),
+                    repository: repositoryScope,
                   }}
                 />
               </div>

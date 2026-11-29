@@ -345,6 +345,73 @@ describe("DeliveriesListPage", () => {
     expect(markup).toContain('href="/deliveries"');
   });
 
+  it.each([
+    { repository: "OWNER/HARDWARE", scope: "owner%2Fhardware", valid: true },
+    { repository: "../../other", scope: "invalid", valid: false },
+    { repository: "", scope: "invalid", valid: false },
+  ])(
+    "keeps the repository evidence scope across workspace and page navigation ($repository)",
+    async ({ repository, scope, valid }) => {
+      const otherWorkspace = { ...workspace, id: "ws_b", name: "Other Hardware" };
+      loadWorkspaceDeliveries.mockResolvedValue({
+        state: "ok",
+        projects: [],
+        workspaces: [workspace, otherWorkspace],
+        selected: workspace,
+        revisionCandidates: [],
+        revisions: [],
+        deliveries: [],
+        page: 2,
+        totalPages: 3,
+      });
+      loadViewerRuns.mockClear();
+      loadViewerRuns.mockResolvedValue({ state: "ok", runs: [], next: undefined });
+      const markup = renderToStaticMarkup(
+        await DeliveriesListPage({ searchParams: Promise.resolve({ repository, workspace: "ws_a", page: "2" }) }),
+      );
+      if (valid) {
+        expect(loadViewerRuns).toHaveBeenCalledWith(
+          expect.anything(),
+          { limit: 3, signedManufacturingOnly: true, repository: "owner/hardware" },
+          process.env,
+        );
+      } else {
+        expect(loadViewerRuns).not.toHaveBeenCalled();
+        expect(markup).toContain("Invalid repository filter");
+      }
+      expect(markup).toContain(`href="/deliveries?workspace=ws_b&amp;repository=${scope}"`);
+      expect(markup).toContain(`href="/deliveries?workspace=ws_a&amp;repository=${scope}&amp;page=3"`);
+      expect(markup).toContain('href="/deliveries"');
+    },
+  );
+
+  it("keeps intentionally unfiltered navigation unfiltered across workspaces", async () => {
+    const otherWorkspace = { ...workspace, id: "ws_b", name: "Other Hardware" };
+    loadWorkspaceDeliveries.mockResolvedValue({
+      state: "ok",
+      projects: [],
+      workspaces: [workspace, otherWorkspace],
+      selected: workspace,
+      revisionCandidates: [],
+      revisions: [],
+      deliveries: [],
+      page: 2,
+      totalPages: 3,
+    });
+    loadViewerRuns.mockClear();
+    loadViewerRuns.mockResolvedValueOnce({ state: "ok", runs: [], next: undefined });
+    const markup = renderToStaticMarkup(
+      await DeliveriesListPage({ searchParams: Promise.resolve({ workspace: "ws_a", page: "2" }) }),
+    );
+    expect(loadViewerRuns).toHaveBeenCalledWith(
+      expect.anything(),
+      { limit: 3, signedManufacturingOnly: true },
+      process.env,
+    );
+    expect(markup).toContain('href="/deliveries?workspace=ws_b"');
+    expect(markup).toContain('href="/deliveries?workspace=ws_a&amp;page=3"');
+  });
+
   it("shows a useful repository-scoped empty state without implying the board is manufacturing-ready", async () => {
     loadWorkspaceDeliveries.mockResolvedValue({
       state: "ok",
