@@ -33,6 +33,19 @@ jobs:
             echo "::error::Publish Release requires a manual run by the repository owner on main."
             exit 1
           fi
+      - name: Require normal release configuration
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if ! gh api "repos/${REPOSITORY}/contents/release-please-config.json?ref=${SOURCE_SHA}" --jq '.content' \
+            | base64 --decode \
+            | jq -e 'type == "object" and (has("last-release-sha") | not) and (has("release-as") | not)' >/dev/null; then
+            echo "::error::Release recovery overrides must be removed from the reviewed candidate before publication."
+            exit 1
+          fi
       - name: Create version tag and GitHub Release for the reviewed release PR
         id: release
         uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7

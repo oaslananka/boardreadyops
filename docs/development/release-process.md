@@ -20,6 +20,29 @@ creates the immutable tag and release, then dispatches existing `publish-npm`
 Trusted Publishing. No `main` push, schedule, or release PR merge launches
 publication automatically. A held release PR must not be merged or published.
 
+## Recovering a superseded, unpublished release
+
+If a merged release PR is intentionally superseded before publication, first verify
+that its version is absent from Git tags, GitHub Releases and npm. Never mark it
+as published or create a tag for obsolete source merely to unblock automation.
+Use a reviewed recovery PR to set Release Please's temporary `last-release-sha`
+to the last genuinely published commit and `release-as` to the next unused
+version. Preserve the old PR as history and correct the changelog so it does
+not present the abandoned version as a published release.
+
+After the recovery PR merges, remove the superseded PR's
+`autorelease: pending` label and rerun the preparation-only workflow. Inspect
+the new release PR's notes against the last published tag, correct any compare
+link to the abandoned version, and verify that all required corrections are
+included in its exact source. Once the notes include the superseded changes,
+remove the temporary changelog notice and regenerate release history. Remove both temporary
+overrides in the new release PR before merging it; do not rerun preparation
+after removing them until the candidate is merged and published. Publication
+fails closed while recovery overrides remain. If any check fails or the
+candidate is incorrect, keep publication on hold.
+
+See [Release Please recovery options](https://github.com/googleapis/release-please/blob/main/docs/manifest-releaser.md#configfile).
+
 ## Pre-release validation
 
 Before creating or publishing a release, validate the same gates used by release automation:
