@@ -18,26 +18,23 @@ describe("readiness runner workflow security contract", () => {
     expect(workflow).toContain('require-kicad: "true"');
     expect(workflow).toContain("project: $" + "{{ vars.BOARDREADYOPS_PROJECT || '' }}");
     expect(workflow).toContain("config: $" + "{{ vars.BOARDREADYOPS_CONFIG || 'boardreadyops.yml' }}");
-    expect(workflow).toContain(
-      "uses: oaslananka/boardreadyops@a4f917f8fc46cb433868d5fc05daee2a7ac4aa61 # reviewed main, release pending",
-    );
+    expect(workflow).toContain("uses: oaslananka/boardreadyops@84381a9b15c8f460d76c5bdcd1b6d4b1392f3497 # v1.74.0");
     expect(workflow).toContain("safe-mode: $" + "{{ inputs.safe_mode }}");
     expect(workflow).not.toContain("runner-ready");
   });
 
-  it("uses a reviewed immutable Action including per-project manufacturing scoping and BOM attribution", async () => {
+  it("uses a published immutable Action including per-project manufacturing scoping and BOM attribution", async () => {
     const workflow = await readFile(workflowPath, "utf8");
     const actionStep = workflow.slice(
       workflow.indexOf("- name: Run BoardReadyOps"),
       workflow.indexOf("- name: Stage readiness reports outside reviewed source"),
     );
-    expect(actionStep).toContain(
-      "uses: oaslananka/boardreadyops@a4f917f8fc46cb433868d5fc05daee2a7ac4aa61 # reviewed main, release pending",
-    );
+    expect(actionStep).toContain("uses: oaslananka/boardreadyops@84381a9b15c8f460d76c5bdcd1b6d4b1392f3497 # v1.74.0");
+    expect(actionStep).not.toContain("a4f917f8fc46cb433868d5fc05daee2a7ac4aa61");
     expect(actionStep).not.toContain("6d3b721c3f8307a517d360b28f4d50b824d81278");
     expect(actionStep).not.toContain("6b41a224869f9a0ae646566663a914a89402fb47");
     // The 1.72.0 release produced BOMs but also attributed unrelated fixture Gerbers to the chosen board.
-    // The reviewed main SHA is immutable and includes the per-project output scoping fix.
+    // The published v1.74.0 SHA includes the per-project output scoping fix.
     expect(workflow).toContain("const rawBoms = reportAvailable && Array.isArray(report.boms) ? report.boms : [];");
     expect(workflow).toContain("payload.metrics.boms_transmitted = boms.length;");
   });
