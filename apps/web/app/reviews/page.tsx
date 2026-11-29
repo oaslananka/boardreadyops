@@ -5,6 +5,7 @@ import { ReviewListItem } from "../../components/review/review-list-item.js";
 import { ReviewRegistryCard } from "../../components/review/review-registry-card.js";
 import { Button } from "../../components/ui/button.js";
 import { AppShell, EmptyState, Panel } from "../../components/ui.js";
+import { ViewerControls } from "../../components/viewer-controls.js";
 import { ViewerNav } from "../../components/viewer-nav.js";
 import { DEMO_REVIEWS } from "../../lib/demo-data.js";
 import {
@@ -111,7 +112,10 @@ export default async function ReviewsListPage({ searchParams }: Readonly<Reviews
 
   if (listing.state === "signed-out") {
     return (
-      <AppShell viewerNav={<ViewerNav />} breadcrumbs={[{ href: "/", label: "Home" }, { label: "Reviews" }]}>
+      <AppShell
+        viewerNav={<ViewerControls login={viewer.session?.login} signInHref={loginHref} />}
+        breadcrumbs={[{ href: "/", label: "Home" }, { label: "Reviews" }]}
+      >
         <main className="mx-auto flex w-full max-w-[1600px] flex-col gap-6 px-6 py-8" id="main-content">
           <header>
             <h1 className="text-2xl font-bold text-foreground">Hardware Reviews</h1>
