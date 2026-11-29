@@ -8,10 +8,14 @@ export function ReviewEmptyVisualPreview({
   mode = "reviews",
   actionHref = "/setup",
   actionLabel = "Connect a repository",
+  runsHref = "/runs",
+  publishHref = "/reviews#publish-review",
 }: Readonly<{
   mode?: "onboarding" | "reviews";
   actionHref?: string;
   actionLabel?: string;
+  runsHref?: string;
+  publishHref?: string;
 }> = {}) {
   const onboarding = mode === "onboarding";
   const actionClassName =
@@ -155,11 +159,11 @@ export function ReviewEmptyVisualPreview({
           {onboarding ? (
             onboardingAction
           ) : (
-            <Link href="/reviews#publish-review" className="text-primary underline-offset-4 hover:underline">
+            <Link href={publishHref} className="text-primary underline-offset-4 hover:underline">
               Publish your first Review →
             </Link>
           )}
-          <Link href="/runs" className="text-primary underline-offset-4 hover:underline">
+          <Link href={runsHref} className="text-primary underline-offset-4 hover:underline">
             Browse your runs →
           </Link>
         </div>
