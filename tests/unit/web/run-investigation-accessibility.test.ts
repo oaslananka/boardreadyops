@@ -909,6 +909,37 @@ describe("run investigation accessibility", () => {
     expect(markup).not.toContain("these boards shipped with");
   });
 
+  it.each([false, true])(
+    "explains an empty recorded board BOM without assuming absent source components (mixed=%s)",
+    (mixed) => {
+      const run = sampleRun();
+      const firstBoard = run.boards[0];
+      if (!firstBoard) throw new Error("sample board missing");
+      const empty = {
+        ...firstBoard,
+        boardId: "empty-board",
+        displayName: "empty snapshot",
+        componentCount: 0,
+        identifiedComponentCount: 0,
+        unidentifiedComponentCount: 0,
+        riskyLifecycleCount: 0,
+      };
+      run.boards = mixed ? [...run.boards, empty] : [empty];
+      const markup = renderToStaticMarkup(createElement(SummaryView, { run }));
+      const dom = new Window();
+      dom.document.body.innerHTML = markup;
+      const cards = [...dom.document.querySelectorAll("#boards li")];
+      const card = cards.find((item) => item.textContent.includes("empty snapshot"));
+      expect(card?.textContent).toContain("No components were captured for this board.");
+      expect(card?.textContent).toContain("does not prove that the source board has no components or BOM");
+      expect(card?.textContent).toContain("Check the recorded project and BOM extraction");
+      expect(card?.querySelector('a[href="/runs/run-accessible/artifacts"]')).not.toBeNull();
+      expect(markup).not.toContain("Add a BOM to each board");
+      if (mixed) expect(cards[0]?.textContent).not.toContain("No components were captured for this board.");
+      void dom.happyDOM.close();
+    },
+  );
+
   it("does not invent board identity or a source link without an actual BOM snapshot", () => {
     const run = sampleRun();
     run.boards = [];
