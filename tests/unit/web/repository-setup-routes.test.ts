@@ -230,8 +230,8 @@ describe("repository setup operator routes", () => {
     );
   });
 
-  it("forwards explicit update from the authenticated dashboard path to the mutation service", async () => {
-    const deps = dependencies();
+  it("forwards explicit update and the configured cloud origin from the authenticated dashboard", async () => {
+    const deps = dependencies(store(), {}, { BOARDREADYOPS_PUBLIC_URL: "https://cloud.example" });
     const execute = vi.fn(async () => ({
       outcome: "created" as const,
       branchName: "boardreadyops/setup",
@@ -257,6 +257,12 @@ describe("repository setup operator routes", () => {
         intent: "setup-update",
         prTitle: expect.stringContaining("update BoardReadyOps release readiness"),
         prBody: expect.stringContaining("Existing files may be replaced"),
+        files: expect.arrayContaining([
+          expect.objectContaining({
+            path: ".github/workflows/readiness-runner.yml",
+            content: expect.stringContaining("CLOUD_ORIGIN: https://cloud.example"),
+          }),
+        ]),
       }),
     );
   });
