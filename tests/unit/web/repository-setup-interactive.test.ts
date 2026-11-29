@@ -523,6 +523,48 @@ describe("repository setup readiness controls", () => {
     expect(container.querySelector('a[href*="/docs/quickstart.md"]')).not.toBeNull();
   });
 
+  it("keeps verified setup run history scoped when switching repositories", async () => {
+    const verified = {
+      ...readyForProbe,
+      setupWorkflowStatus: "ready",
+      setupConfigStatus: "ready",
+      setupObservedSha: "a".repeat(40),
+    };
+    const repositories = [
+      { ...verified, id: "first", fullName: "First/Board" },
+      { ...verified, id: "second", fullName: "Second/PCB" },
+      { ...verified, id: "invalid", fullName: "unknown" },
+    ];
+    await act(async () => {
+      root.render(
+        createElement(RepositorySetupInteractive, {
+          ...baseProps,
+          signedIn: true,
+          repositories,
+          initialRepositoryId: "second",
+        }),
+      );
+    });
+    const historyHref = () =>
+      [...container.querySelectorAll<HTMLAnchorElement>("#automated-setup a")]
+        .find((link) => link.textContent?.includes("View runs"))
+        ?.getAttribute("href");
+    expect(historyHref()).toBe("/runs?repository=second%2Fpcb");
+    const select = container.querySelector<HTMLSelectElement>("select");
+    if (!select) throw new Error("repository selector not found");
+    const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")?.set;
+    for (const [id, expected] of [
+      ["first", "first%2Fboard"],
+      ["invalid", "invalid"],
+    ]) {
+      await act(async () => {
+        setter?.call(select, id);
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      expect(historyHref()).toBe(`/runs?repository=${expected}`);
+    }
+  });
+
   it("keeps previous-run links scoped to the selected authorized repository", async () => {
     const first = {
       ...readyForProbe,
@@ -1029,7 +1071,7 @@ describe("repository setup readiness controls", () => {
     expect(scopedLink?.getAttribute("href")).toBe("/repositories/repo-1");
 
     expect(container.textContent).toContain("No new setup pull request is needed");
-    expect([...container.querySelectorAll("a")].some((link) => link.getAttribute("href") === "/runs")).toBe(true);
+    expect(container.querySelector('a[href="/runs?repository=octo%2Fboard-one"]')).not.toBeNull();
     expect(() => button(container, "Open setup pull request")).toThrow("button not found");
     const advanced = container.querySelector("details");
     expect(advanced?.open).toBe(false);

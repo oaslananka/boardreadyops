@@ -6,6 +6,7 @@ import { useCallback, useState } from "react";
 import { customerStatusLabel } from "../lib/customer-nomenclature.js";
 import type { InstallationCapabilities } from "../lib/installation-capabilities.js";
 import { deriveRepositorySetupState } from "../lib/repository-setup-state.js";
+import { canonicalRepositoryName } from "../lib/review-list-filters.js";
 import { AppPermissionProfile } from "./app-permission-profile.js";
 import { CopyButton } from "./copy-button.js";
 import { Alert, Definition, DefinitionGrid, Panel, StatusBadge } from "./ui.js";
@@ -1282,7 +1283,7 @@ function OneClickSetup({
         </div>
         {setupVerified ? (
           <Link
-            href="/runs"
+            href={`/runs?repository=${encodeURIComponent(canonicalRepositoryName(repository.fullName) ?? "invalid")}`}
             className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-xs transition-all hover:bg-primary/90"
           >
             View runs →
