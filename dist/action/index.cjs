@@ -124904,7 +124904,7 @@ var defaultReadinessWorkflowTemplate = [
   "          GITHUB_TOKEN: ${{ github.token }}\n",
   "          BOARDREADYOPS_PR_HEAD_SHA: ${{ inputs.head_sha }}\n",
   "          BOARDREADYOPS_CLOUD_RUN_ID: ${{ inputs.run_id }}\n",
-  "        uses: oaslananka/boardreadyops@84381a9b15c8f460d76c5bdcd1b6d4b1392f3497 # v1.74.0\n",
+  "        uses: oaslananka/boardreadyops@f605abd6cd274a1134f754811448c2e512a1157a # v1.74.1\n",
   "        with:\n",
   "          project: ${{ vars.BOARDREADYOPS_PROJECT || '' }}\n",
   "          config: ${{ vars.BOARDREADYOPS_CONFIG || 'boardreadyops.yml' }}\n",
