@@ -53,6 +53,11 @@ export function canonicalRepositoryName(value: string): string | undefined {
   return `${owner.toLowerCase()}/${name.toLowerCase()}`;
 }
 
+/** Return to the authorized Review repository; unknown identities must not widen the filter. */
+export function reviewRepositoryHref(repositoryName: string): string {
+  return `/reviews?repository=${encodeURIComponent(canonicalRepositoryName(repositoryName) ?? "invalid")}`;
+}
+
 export const reviewListSorts: readonly ReviewListSort[] = ["updated", "decision", "repository"];
 
 export const reviewSortLabels: Record<ReviewListSort, string> = {
