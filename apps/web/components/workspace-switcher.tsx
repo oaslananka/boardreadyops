@@ -15,11 +15,14 @@ export function WorkspaceSwitcher({
   workspaces,
   selectedId,
   basePath,
+  repository,
 }: Readonly<{
   workspaces: readonly WorkspaceMembershipRecord[];
   selectedId: string;
   /** The surface the switcher navigates within, e.g. `/projects`. */
   basePath: string;
+  /** Retain the caller?s repository evidence scope while resetting workspace pagination. */
+  repository?: string | undefined;
 }>) {
   if (workspaces.length < 2) return null;
 
@@ -27,10 +30,12 @@ export function WorkspaceSwitcher({
     <nav aria-label="Workspace" className="flex flex-wrap gap-2">
       {workspaces.map((workspace) => {
         const current = workspace.id === selectedId;
+        const parameters = new URLSearchParams({ workspace: workspace.id });
+        if (repository !== undefined) parameters.set("repository", repository);
         return (
           <Link
             key={workspace.id}
-            href={`${basePath}?workspace=${encodeURIComponent(workspace.id)}`}
+            href={`${basePath}?${parameters.toString()}`}
             aria-current={current ? "page" : undefined}
             className={`flex min-h-11 items-center rounded-md border px-3 py-2 text-sm md:min-h-9 ${
               current
