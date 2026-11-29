@@ -219,6 +219,34 @@ function RunsHeader({
   );
 }
 
+function RunHistoryPagination({
+  listing,
+  invalidRepository,
+  cursor,
+  back,
+  limit,
+  repository,
+}: Readonly<{
+  listing: RunListingResult;
+  invalidRepository: boolean;
+  cursor: string | undefined;
+  back: string | undefined;
+  limit: number;
+  repository: string | undefined;
+}>) {
+  if (listing.state !== "ok" || invalidRepository) return null;
+  const { previousHref, nextHref } = buildRunPaginationLinks({ cursor, back, next: listing.next, limit, repository });
+  return (
+    <CursorPagination
+      basePath="/runs"
+      searchParameters={{ limit: String(limit), repository }}
+      nextHref={nextHref}
+      previousHref={previousHref}
+      label="Run pagination"
+    />
+  );
+}
+
 export default async function RunsPage({ searchParams }: Readonly<RunsPageProps>) {
   const parameters = await searchParams;
   const viewer = await viewerAuthorization();
@@ -237,14 +265,6 @@ export default async function RunsPage({ searchParams }: Readonly<RunsPageProps>
       });
 
   const runs = listing.state === "ok" ? listing.runs : [];
-  const next = listing.state === "ok" ? listing.next : undefined;
-  const { previousHref, nextHref } = buildRunPaginationLinks({
-    cursor: cursor ? cursorValue : undefined,
-    back: first(parameters.back),
-    next,
-    limit,
-    repository,
-  });
 
   return (
     <AppShell viewerNav={<ViewerNav />} breadcrumbs={[{ href: "/dashboard", label: "Dashboard" }, { label: "Runs" }]}>
@@ -284,15 +304,14 @@ export default async function RunsPage({ searchParams }: Readonly<RunsPageProps>
           />
         </Panel>
 
-        {listing.state === "ok" && !invalidRepository && (
-          <CursorPagination
-            basePath="/runs"
-            searchParameters={{ limit: first(parameters.limit) }}
-            {...(nextHref ? { nextHref } : {})}
-            {...(previousHref ? { previousHref } : {})}
-            label="Run pagination"
-          />
-        )}
+        <RunHistoryPagination
+          listing={listing}
+          invalidRepository={invalidRepository}
+          cursor={cursor ? cursorValue : undefined}
+          back={first(parameters.back)}
+          limit={limit}
+          repository={repository}
+        />
       </main>
     </AppShell>
   );
