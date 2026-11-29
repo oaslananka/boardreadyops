@@ -418,6 +418,42 @@ describe("Review Detail Tabs", () => {
     expect(html).not.toContain("/runs/undefined#boards");
     expect(html).not.toContain("/runs/undefined/artifacts");
   });
+  it("shows one honest recovery path when no Review-linked run exists", () => {
+    const html = renderToStaticMarkup(
+      createElement(ManufacturingHandoffPath, {
+        review: { id: "review-99", decision: "pending", repositoryName: "owner/hardware" },
+        blockingCount: 0,
+        reviewChecksMet: false,
+      }),
+    );
+    expect(html).toContain("No Review-linked run");
+    expect(html).toContain("Browse Runs");
+    expect(html.match(/href="\/runs"/g)).toHaveLength(1);
+    expect(html).not.toContain("Check the linked Run");
+    expect(html).not.toContain("Check BOM risk");
+    expect(html).toContain("Separate release authorization required");
+  });
+
+  it("does not substitute another run for a missing Review-linked run", () => {
+    const html = renderToStaticMarkup(
+      createElement(ManufacturingHandoffPath, {
+        review: {
+          id: "review-99",
+          decision: "pending",
+          repositoryName: "owner/hardware",
+          otherRunsForHeadCommit: [{ id: "separate-run", status: "completed" }],
+        },
+        blockingCount: 0,
+        reviewChecksMet: false,
+      }),
+    );
+    expect(html).toContain("No Review-linked run");
+    expect(html).toContain("same board or rules profile");
+    expect(html).toContain('href="/runs/separate-run/artifacts"');
+    expect(html.match(/href="\/runs"/g)).toHaveLength(1);
+    expect(html).not.toContain("Inspect Review-linked run artifacts");
+  });
+
   it("renders OverviewTab with readiness gate status and metadata", () => {
     const overview = OverviewTab({ review });
     expect(overview).toBeDefined();
