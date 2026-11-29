@@ -1,7 +1,5 @@
 {
   "$schema": "https://googleapis.github.io/release-please/schema/config.json",
-  "last-release-sha": "6b41a224869f9a0ae646566663a914a89402fb47",
-  "release-as": "1.74.0",
   "release-type": "node",
   "bump-minor-pre-major": true,
   "bump-patch-for-minor-pre-major": true,
