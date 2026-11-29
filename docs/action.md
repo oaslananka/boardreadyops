@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-      - uses: oaslananka/boardreadyops@6b41a224869f9a0ae646566663a914a89402fb47 # v1.72.0
+      - uses: oaslananka/boardreadyops@84381a9b15c8f460d76c5bdcd1b6d4b1392f3497 # v1.74.0
         with:
           config: boardreadyops.yml
 ```
