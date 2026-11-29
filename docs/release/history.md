@@ -8,6 +8,21 @@ All notable changes to BoardReadyOps are recorded here.
 
 ## Unreleased
 
+## [1.74.1](https://github.com/oaslananka/boardreadyops/compare/v1.74.0...v1.74.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* **cloud:** describe existing setup updates accurately ([#1652](https://github.com/oaslananka/boardreadyops/issues/1652)) ([6b73367](https://github.com/oaslananka/boardreadyops/commit/6b73367c15b4dbc64a5ee207e1939653bfd77f73))
+* **cloud:** use published v1.74.0 for readiness workflows ([#1651](https://github.com/oaslananka/boardreadyops/issues/1651)) ([ee8f7f4](https://github.com/oaslananka/boardreadyops/commit/ee8f7f4637494930e22c28452b7bd5d81b3e339d))
+* **privacy:** scope Review policy details to authorized installation ([#1654](https://github.com/oaslananka/boardreadyops/issues/1654)) ([726c407](https://github.com/oaslananka/boardreadyops/commit/726c4074a54e64a961e87f4f2fbfc9eb1553e6eb))
+* **web:** distinguish missing hardware comparison evidence ([#1653](https://github.com/oaslananka/boardreadyops/issues/1653)) ([f229b71](https://github.com/oaslananka/boardreadyops/commit/f229b712ea7c1b3b814b6e78cdc136cad43569f6))
+* **web:** keep empty delivery handoff on the requested board ([#1657](https://github.com/oaslananka/boardreadyops/issues/1657)) ([080c4d8](https://github.com/oaslananka/boardreadyops/commit/080c4d83d8aa44927ee7214ac80213baedb882ae))
+* **web:** preserve project repository handoff context ([#1656](https://github.com/oaslananka/boardreadyops/issues/1656)) ([baabfee](https://github.com/oaslananka/boardreadyops/commit/baabfee337d50098dd4fb1a2c45355587ddf99d0))
+* **web:** preserve repository scope across delivery navigation ([#1655](https://github.com/oaslananka/boardreadyops/issues/1655)) ([f2da6f8](https://github.com/oaslananka/boardreadyops/commit/f2da6f8e8729d6e5aec1d1a39dc6e01252edb645))
+* **web:** preserve repository scope from board history ([#1660](https://github.com/oaslananka/boardreadyops/issues/1660)) ([d72e55a](https://github.com/oaslananka/boardreadyops/commit/d72e55a078414dafb10634c83a8e84057ef548d7))
+* **web:** preserve Review repository scope in Run history ([#1658](https://github.com/oaslananka/boardreadyops/issues/1658)) ([1ee2554](https://github.com/oaslananka/boardreadyops/commit/1ee2554e4d6a1f53bafbb331ab497a868ee58647))
+
 ## [1.74.0](https://github.com/oaslananka/boardreadyops/compare/v1.72.0...v1.74.0) (2026-11-29)
 
 
