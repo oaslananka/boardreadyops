@@ -304,6 +304,116 @@ describe("DeliveriesListPage", () => {
     expect(markup).not.toContain("Create guest link");
   });
 
+  it.each([
+    { projects: [], label: "no linked project" },
+    { projects: [{ id: "prj-other", githubRepoFullName: "owner/other" }], label: "another linked project" },
+  ])("keeps the empty revision linking action on the requested board ($label)", async ({ projects }) => {
+    loadWorkspaceDeliveries.mockResolvedValue({
+      state: "ok",
+      workspaces: [workspace],
+      selected: workspace,
+      projects,
+      revisions: [],
+      revisionCandidates: [],
+      deliveries: [],
+    });
+    loadViewerRuns.mockResolvedValueOnce({ state: "ok", runs: [], next: undefined });
+    const markup = renderToStaticMarkup(
+      await DeliveriesListPage({ searchParams: Promise.resolve({ repository: "OWNER/HARDWARE" }) }),
+    );
+    expect(markup).toContain('href="/projects?workspace=ws_a&amp;repository=owner%2Fhardware#add-project"');
+    expect(markup).toContain("Link the requested repository to a project");
+    expect(markup).not.toContain('href="/setup?repository=owner%2Fother"');
+    expect(markup).not.toContain("A project is already linked to a GitHub repository, but");
+  });
+
+  it("opens setup for the requested linked board even when multiple repositories are linked", async () => {
+    loadWorkspaceDeliveries.mockResolvedValue({
+      state: "ok",
+      workspaces: [workspace],
+      selected: workspace,
+      projects: [
+        { id: "prj-1", githubRepoFullName: "OWNER/HARDWARE" },
+        { id: "prj-2", githubRepoFullName: "owner/other" },
+      ],
+      revisions: [],
+      revisionCandidates: [],
+      deliveries: [],
+    });
+    loadViewerRuns.mockResolvedValueOnce({ state: "ok", runs: [], next: undefined });
+    const markup = renderToStaticMarkup(
+      await DeliveriesListPage({ searchParams: Promise.resolve({ repository: "owner/hardware" }) }),
+    );
+    expect(markup).toContain('href="/setup?repository=owner%2Fhardware"');
+    expect(markup).toContain("The requested repository is linked to a project");
+    expect(markup).not.toContain("Link the requested repository to a project");
+  });
+
+  it("offers a read-only viewer the requested board's Reviews instead of another board's Setup", async () => {
+    const viewerWorkspace = { ...workspace, role: "viewer" };
+    loadWorkspaceDeliveries.mockResolvedValue({
+      state: "ok",
+      workspaces: [viewerWorkspace],
+      selected: viewerWorkspace,
+      projects: [{ id: "prj-other", githubRepoFullName: "owner/other" }],
+      revisions: [],
+      revisionCandidates: [],
+      deliveries: [],
+    });
+    loadViewerRuns.mockResolvedValueOnce({ state: "ok", runs: [], next: undefined });
+    const markup = renderToStaticMarkup(
+      await DeliveriesListPage({ searchParams: Promise.resolve({ repository: "owner/hardware" }) }),
+    );
+    expect(markup).toContain('href="/reviews?repository=owner%2Fhardware">Review boards</a>');
+    expect(markup).toContain("The requested repository is not linked to a project");
+    expect(markup).not.toContain('href="/setup?repository=owner%2Fother"');
+    expect(markup).not.toContain("Link the requested repository to a project");
+  });
+
+  it("keeps linked-board setup read-only for a viewer in a multi-repository workspace", async () => {
+    const viewerWorkspace = { ...workspace, role: "viewer" };
+    loadWorkspaceDeliveries.mockResolvedValue({
+      state: "ok",
+      workspaces: [viewerWorkspace],
+      selected: viewerWorkspace,
+      projects: [
+        { id: "prj-1", githubRepoFullName: "OWNER/HARDWARE" },
+        { id: "prj-2", githubRepoFullName: "owner/other" },
+      ],
+      revisions: [],
+      revisionCandidates: [],
+      deliveries: [],
+    });
+    loadViewerRuns.mockResolvedValueOnce({ state: "ok", runs: [], next: undefined });
+    const markup = renderToStaticMarkup(
+      await DeliveriesListPage({ searchParams: Promise.resolve({ repository: "owner/hardware" }) }),
+    );
+    expect(markup).toContain('href="/setup?repository=owner%2Fhardware"');
+    expect(markup).toContain("View repository setup");
+    expect(markup).toContain("Ask a workspace owner to check repository setup");
+    expect(markup).not.toContain("Link the requested repository to a project");
+  });
+
+  it("keeps workspace-wide registration available when a different repository has an eligible candidate", async () => {
+    loadWorkspaceDeliveries.mockResolvedValue({
+      state: "ok",
+      workspaces: [workspace],
+      selected: workspace,
+      projects: [{ id: "prj-other", githubRepoFullName: "owner/other" }],
+      revisions: [],
+      revisionCandidates: [{ projectId: "prj-other", runId: "run-other", artifactId: "archive-other" }],
+      deliveries: [],
+    });
+    loadViewerRuns.mockResolvedValueOnce({ state: "ok", runs: [], next: undefined });
+    const markup = renderToStaticMarkup(
+      await DeliveriesListPage({ searchParams: Promise.resolve({ repository: "owner/hardware" }) }),
+    );
+    expect(markup).toContain("A run-backed archive candidate is available in this workspace");
+    expect(markup).toContain('href="#register-run-backed-revision"');
+    expect(markup).toContain("Package revisions and guest links below belong to the selected workspace");
+    expect(markup).not.toContain("The requested repository is linked to a project");
+  });
+
   it("passes an authorized repository filter into the signed Run query instead of showing unrelated archives", async () => {
     loadWorkspaceDeliveries.mockResolvedValue({
       state: "ok",
