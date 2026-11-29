@@ -365,6 +365,7 @@ describe("DeliveriesListPage", () => {
       await DeliveriesListPage({ searchParams: Promise.resolve({ repository: "owner/hardware" }) }),
     );
     expect(markup).toContain('href="/reviews?repository=owner%2Fhardware">Review boards</a>');
+    expect(markup).toContain('href="/runs?repository=owner%2Fhardware">Inspect runs</a>');
     expect(markup).toContain("The requested repository is not linked to a project");
     expect(markup).not.toContain('href="/setup?repository=owner%2Fother"');
     expect(markup).not.toContain("Link the requested repository to a project");
@@ -538,6 +539,8 @@ describe("DeliveriesListPage", () => {
       await DeliveriesListPage({ searchParams: Promise.resolve({ repository: "owner/hardware" }) }),
     );
     expect(markup).toContain("No signed manufacturing archive for owner/hardware");
+    expect(markup).toContain('href="/runs?repository=owner%2Fhardware">Browse repository runs</a>');
+    expect(markup).toContain('href="/runs?repository=owner%2Fhardware">Inspect runs</a>');
     expect(markup).toContain('href="/reviews?repository=owner%2Fhardware"');
     expect(markup).toContain("not evidence that the board is ready for fabrication");
     expect(markup).not.toContain("No signed manufacturing archives for all repositories");
@@ -904,6 +907,50 @@ describe("DeliveriesListPage", () => {
     expect(markup).not.toContain("Create guest link");
     expect(markup).not.toContain("Create a workspace first");
     expect(markup).not.toContain("Sign in with GitHub");
+  });
+
+  it.each(["OWNER/Hardware", "../../other", ""])(
+    "preserves scoped first-use evidence navigation without a workspace (%s)",
+    async (repository) => {
+      loadWorkspaceDeliveries.mockResolvedValue({ state: "no-workspaces" });
+      loadViewerRuns.mockClear();
+      loadViewerRuns.mockResolvedValue({ state: "ok", runs: [], next: undefined });
+      const markup = renderToStaticMarkup(await DeliveriesListPage({ searchParams: Promise.resolve({ repository }) }));
+      const main = markup.match(/<main\b[\s\S]*?<\/main>/u)?.[0] ?? "";
+      const scope = repository === "OWNER/Hardware" ? "owner%2Fhardware" : "invalid";
+      expect(main).toContain(`href="/reviews?repository=${scope}">Open Reviews</a>`);
+      expect(main).toContain(`href="/runs?repository=${scope}">Browse runs</a>`);
+      expect(main).not.toContain('href="/reviews"');
+      expect(main).not.toContain('href="/runs"');
+      expect(main).toContain("A Review is not a signed");
+      expect(main).not.toContain("Create guest link");
+      expect(main).not.toContain("../../other");
+      if (scope === "invalid") expect(loadViewerRuns).not.toHaveBeenCalled();
+    },
+  );
+
+  it("keeps the free-beta evidence fallback in the requested repository", async () => {
+    const community = { ...workspace, planTier: "community" };
+    loadWorkspaceDeliveries.mockResolvedValue({
+      state: "ok",
+      projects: [],
+      workspaces: [community],
+      selected: community,
+      revisionCandidates: [],
+      revisions: [],
+      deliveries: [],
+    });
+    vi.stubEnv("BILLING_MODE", "beta_free");
+    try {
+      const markup = renderToStaticMarkup(
+        await DeliveriesListPage({ searchParams: Promise.resolve({ repository: "OWNER/Hardware" }) }),
+      );
+      expect(markup).toContain("Guest links are unavailable during free beta");
+      expect(markup).toContain('href="/runs?repository=owner%2Fhardware">Review signed Run archives</a>');
+      expect(markup).not.toContain("Create guest link");
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("says the deployment has no database rather than implying nothing was shared", async () => {

@@ -42,6 +42,11 @@ function first(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
 }
 
+/** Keep the requested evidence scope distinct from workspace-wide package records. */
+function evidenceReturnHref(path: "/runs" | "/reviews", repositoryScope: string | undefined): string {
+  return repositoryScope === undefined ? path : `${path}?repository=${encodeURIComponent(repositoryScope)}`;
+}
+
 function day(value: string): string {
   const parsed = Date.parse(value);
   return Number.isNaN(parsed) ? "unknown" : new Date(parsed).toISOString().slice(0, 10);
@@ -231,6 +236,12 @@ function SignedRunArchiveStatus({
         >
           Return to this repository&apos;s Reviews
         </Link>
+        <Link
+          href={evidenceReturnHref("/runs", selectedRepository)}
+          className="font-semibold text-primary underline underline-offset-2"
+        >
+          Browse repository runs
+        </Link>
         <Link href="/deliveries" className="font-semibold text-primary underline underline-offset-2">
           Browse all authorized signed archives
         </Link>
@@ -245,6 +256,7 @@ type EmptyRevisionContext = Readonly<{
   hasCandidates: boolean;
   linkedRepository?: string | undefined;
   requestedRepository?: string | undefined;
+  repositoryScope?: string | undefined;
 }>;
 
 function packageRevisionEmptyAction({
@@ -253,6 +265,7 @@ function packageRevisionEmptyAction({
   hasCandidates,
   linkedRepository,
   requestedRepository,
+  repositoryScope,
   workspaceId,
 }: EmptyRevisionContext & { workspaceId: string }) {
   const setupHref = linkedRepository ? `/setup?repository=${encodeURIComponent(linkedRepository)}` : "/setup";
@@ -281,9 +294,7 @@ function packageRevisionEmptyAction({
       </Button>
     );
   }
-  const reviewsHref = requestedRepository
-    ? `/reviews?repository=${encodeURIComponent(requestedRepository)}`
-    : "/reviews";
+  const reviewsHref = evidenceReturnHref("/reviews", repositoryScope);
   return (
     <div className="flex flex-wrap gap-2">
       <Button asChild variant="outline">
@@ -292,7 +303,7 @@ function packageRevisionEmptyAction({
         </Link>
       </Button>
       <Button asChild variant="ghost">
-        <Link href="/runs">Inspect runs</Link>
+        <Link href={evidenceReturnHref("/runs", repositoryScope)}>Inspect runs</Link>
       </Button>
     </div>
   );
@@ -504,6 +515,7 @@ export default async function DeliveriesListPage({ searchParams }: Readonly<Deli
                     }
                     linkedRepository={emptyRevisionRepository ?? linkedRepository}
                     requestedRepository={emptyRevisionRepository}
+                    repositoryScope={repositoryScope}
                   />
                 }
               />
@@ -586,10 +598,12 @@ export default async function DeliveriesListPage({ searchParams }: Readonly<Deli
               </div>
             </Panel>
 
-            {result.selected.role === "viewer" ? null : <CreatePanel result={result} origin={origin} />}
+            {result.selected.role === "viewer" ? null : (
+              <CreatePanel result={result} origin={origin} repositoryScope={repositoryScope} />
+            )}
           </>
         ) : (
-          <DeliveriesUnavailable state={result.state} />
+          <DeliveriesUnavailable state={result.state} repositoryScope={repositoryScope} />
         )}
       </main>
     </AppShell>
@@ -662,9 +676,11 @@ function SignedRunArchivesPanel({
 function CreatePanel({
   result,
   origin,
+  repositoryScope,
 }: Readonly<{
   result: Extract<Awaited<ReturnType<typeof loadWorkspaceDeliveries>>, { state: "ok" }>;
   origin: string;
+  repositoryScope: string | undefined;
 }>) {
   const validatedRevisions = result.revisions.filter(
     (revision) =>
@@ -690,7 +706,7 @@ function CreatePanel({
               fabrication approval.
               <div className="mt-3">
                 <Button asChild variant="outline">
-                  <Link href="/runs">Review signed Run archives</Link>
+                  <Link href={evidenceReturnHref("/runs", repositoryScope)}>Review signed Run archives</Link>
                 </Button>
               </div>
             </>
@@ -714,7 +730,7 @@ function CreatePanel({
           Existing runs remain available to inspect; they do not grant delivery eligibility.
           <div className="mt-3">
             <Button asChild variant="outline">
-              <Link href="/runs">Inspect runs</Link>
+              <Link href={evidenceReturnHref("/runs", repositoryScope)}>Inspect runs</Link>
             </Button>
           </div>
         </Alert>
@@ -740,7 +756,13 @@ function CreatePanel({
   );
 }
 
-function DeliveriesUnavailable({ state }: Readonly<{ state: "signed-out" | "not-configured" | "no-workspaces" }>) {
+function DeliveriesUnavailable({
+  state,
+  repositoryScope,
+}: Readonly<{
+  state: "signed-out" | "not-configured" | "no-workspaces";
+  repositoryScope: string | undefined;
+}>) {
   if (state === "signed-out") {
     return (
       <Panel title="Deliveries">
@@ -778,10 +800,10 @@ function DeliveriesUnavailable({ state }: Readonly<{ state: "signed-out" | "not-
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
           <Button asChild>
-            <Link href="/reviews">Open Reviews</Link>
+            <Link href={evidenceReturnHref("/reviews", repositoryScope)}>Open Reviews</Link>
           </Button>
           <Button asChild variant="outline">
-            <Link href="/runs">Browse runs</Link>
+            <Link href={evidenceReturnHref("/runs", repositoryScope)}>Browse runs</Link>
           </Button>
         </div>
       </Panel>
