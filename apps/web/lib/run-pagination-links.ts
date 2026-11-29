@@ -29,8 +29,14 @@ function decodeHistory(raw: string | undefined): string[] {
   }
 }
 
-function runsHref(cursor: string | undefined, history: readonly string[], limit: number): string {
+function runsHref(
+  cursor: string | undefined,
+  history: readonly string[],
+  limit: number,
+  repository: string | undefined,
+): string {
   const query = new URLSearchParams({ limit: String(limit) });
+  if (repository) query.set("repository", repository);
   if (cursor) query.set("cursor", cursor);
   if (history.length > 0) query.set("back", Buffer.from(JSON.stringify(history)).toString("base64url"));
   return `/runs?${query.toString()}`;
@@ -42,15 +48,24 @@ export function buildRunPaginationLinks({
   back,
   next,
   limit,
-}: Readonly<{ cursor?: string | undefined; back?: string | undefined; next?: string | undefined; limit: number }>): {
+  repository,
+}: Readonly<{
+  cursor?: string | undefined;
+  back?: string | undefined;
+  next?: string | undefined;
+  limit: number;
+  repository?: string | undefined;
+}>): {
   previousHref: string | undefined;
   nextHref: string | undefined;
 } {
   const history = cursor ? decodeHistory(back) : [];
   const previousCursor = history.at(-1);
   const previousHref =
-    previousCursor === undefined ? undefined : runsHref(previousCursor || undefined, history.slice(0, -1), limit);
+    previousCursor === undefined
+      ? undefined
+      : runsHref(previousCursor || undefined, history.slice(0, -1), limit, repository);
   const nextHistory = [...history, cursor ?? ""].slice(-MAX_HISTORY_ENTRIES);
-  const nextHref = next ? runsHref(next, nextHistory, limit) : undefined;
+  const nextHref = next ? runsHref(next, nextHistory, limit, repository) : undefined;
   return { previousHref, nextHref };
 }

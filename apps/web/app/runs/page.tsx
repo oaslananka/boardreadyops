@@ -10,6 +10,7 @@ import { CursorPagination, type DataColumn, DataTable } from "../../components/u
 import { AppShell, EmptyState, Panel } from "../../components/ui.js";
 import { ViewerNav } from "../../components/viewer-nav.js";
 import { runCommitCopyAccessibleLabel } from "../../lib/accessibility-labels.js";
+import { canonicalRepositoryName } from "../../lib/review-list-filters.js";
 import {
   decodeRunListingCursor,
   loadViewerRuns,
@@ -106,7 +107,16 @@ function RunsEmptyState({
   state,
   signedIn,
   hasInstallation,
-}: Readonly<{ state: RunListingResult["state"]; signedIn: boolean; hasInstallation: boolean }>) {
+  repository,
+  hasCursor,
+}: Readonly<{
+  state: RunListingResult["state"];
+  signedIn: boolean;
+  hasInstallation: boolean;
+  repository: string | undefined;
+  hasCursor: boolean;
+}>) {
+  const runsHref = repository ? `/runs?repository=${encodeURIComponent(repository)}` : "/runs";
   if (state === "not-configured") {
     return (
       <EmptyState title="Run history is not configured">
@@ -123,7 +133,7 @@ function RunsEmptyState({
       <EmptyState title="GitHub repository access could not be verified">
         <p>Refresh to retry your current App permissions. Your saved run history remains unchanged.</p>
         <Button asChild className="mt-3">
-          <Link href="/runs">Retry access check</Link>
+          <Link href={runsHref}>Retry access check</Link>
         </Button>
       </EmptyState>
     );
@@ -134,7 +144,32 @@ function RunsEmptyState({
       <EmptyState title="Sign in to see your runs">
         <p>Runs are scoped to the repositories your GitHub App installations can access.</p>
         <Button asChild className="mt-3">
-          <a href="/api/auth/github/login?return_to=%2Fruns">Sign in with GitHub</a>
+          <a href={`/api/auth/github/login?return_to=${encodeURIComponent(runsHref)}`}>Sign in with GitHub</a>
+        </Button>
+      </EmptyState>
+    );
+  }
+
+  if (hasCursor) {
+    return (
+      <EmptyState title="No runs on this page">
+        <p>Return to the latest runs to continue inspecting available evidence.</p>
+        <Button asChild className="mt-3">
+          <Link href={runsHref}>Return to latest runs</Link>
+        </Button>
+      </EmptyState>
+    );
+  }
+
+  if (repository) {
+    return (
+      <EmptyState title="No accessible runs for this repository">
+        <p>
+          No runs are visible under your current GitHub App grants. This does not establish whether the repository has
+          run before. Check repository access and setup before relying on missing evidence.
+        </p>
+        <Button asChild className="mt-3">
+          <Link href={`/setup?repository=${encodeURIComponent(repository)}`}>Check repository setup</Link>
         </Button>
       </EmptyState>
     );
@@ -157,7 +192,16 @@ export default async function RunsPage({ searchParams }: Readonly<RunsPageProps>
   const cursorValue = first(parameters.cursor);
   const cursor = decodeRunListingCursor(cursorValue ?? null);
   const limit = normalizedRunListingLimit(Number(first(parameters.limit)) || undefined);
-  const listing = await loadViewerRuns(viewer.session, { ...(cursor ? { cursor } : {}), limit });
+  const requestedRepository = first(parameters.repository);
+  const repository = requestedRepository === undefined ? undefined : canonicalRepositoryName(requestedRepository);
+  const invalidRepository = requestedRepository !== undefined && repository === undefined;
+  const listing: RunListingResult = invalidRepository
+    ? { state: "ok", runs: [], next: undefined }
+    : await loadViewerRuns(viewer.session, {
+        ...(cursor ? { cursor } : {}),
+        limit,
+        ...(repository ? { repository } : {}),
+      });
 
   const runs = listing.state === "ok" ? listing.runs : [];
   const next = listing.state === "ok" ? listing.next : undefined;
@@ -166,16 +210,27 @@ export default async function RunsPage({ searchParams }: Readonly<RunsPageProps>
     back: first(parameters.back),
     next,
     limit,
+    repository,
   });
 
   return (
     <AppShell viewerNav={<ViewerNav />} breadcrumbs={[{ href: "/dashboard", label: "Dashboard" }, { label: "Runs" }]}>
       <main className="mx-auto flex w-full max-w-[1600px] flex-col gap-6 px-6 py-8" id="main-content">
         <header>
-          <h1 className="text-2xl font-bold text-foreground">Runs</h1>
+          <h1 className="text-2xl font-bold text-foreground">{repository ? `Runs for ${repository}` : "Runs"}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Every readiness run across the repositories your installations can see, newest first.
+            {repository
+              ? "Readiness runs for the requested repository under your current GitHub App grants, newest first."
+              : "Every readiness run across the repositories your installations can see, newest first."}
           </p>
+          {requestedRepository !== undefined ? (
+            <Link
+              href="/runs"
+              className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-2"
+            >
+              Browse all authorized Runs
+            </Link>
+          ) : null}
         </header>
 
         {shouldLiveRefreshRunListing(runs.map((run) => run.status)) ? <RunLiveRefresh enabled /> : null}
@@ -190,21 +245,33 @@ export default async function RunsPage({ searchParams }: Readonly<RunsPageProps>
           }
         >
           <DataTable
-            caption="Readiness runs across every visible repository"
+            caption={
+              repository
+                ? "Readiness runs for the requested repository"
+                : "Readiness runs across every visible repository"
+            }
             columns={columns}
             rows={runs}
             rowKey={(run) => run.id}
             empty={
-              <RunsEmptyState
-                state={listing.state}
-                signedIn={Boolean(viewer.session)}
-                hasInstallation={Boolean(viewer.session?.installationIds.length)}
-              />
+              invalidRepository ? (
+                <EmptyState title="Invalid repository filter">
+                  <p>No runs were loaded. Choose Browse all authorized Runs to clear this filter.</p>
+                </EmptyState>
+              ) : (
+                <RunsEmptyState
+                  state={listing.state}
+                  signedIn={Boolean(viewer.session)}
+                  hasInstallation={Boolean(viewer.session?.installationIds.length)}
+                  repository={repository}
+                  hasCursor={Boolean(cursor)}
+                />
+              )
             }
           />
         </Panel>
 
-        {listing.state === "ok" && (
+        {listing.state === "ok" && !invalidRepository && (
           <CursorPagination
             basePath="/runs"
             searchParameters={{ limit: first(parameters.limit) }}
