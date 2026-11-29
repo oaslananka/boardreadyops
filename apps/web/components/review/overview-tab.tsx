@@ -40,12 +40,12 @@ function hasCanvas(review: DemoReview): boolean {
 function canvasSummary(review: DemoReview): string {
   const head = review.headSnapshots?.length ?? 0;
   if (head === 0) {
-    const evidence =
-      review.changedFiles === undefined
-        ? "A hardware file-change list was not recorded."
-        : review.changedFiles.length === 0
-          ? "The recorded hardware file-change list is empty."
-          : "Inspect the recorded hardware file changes below.";
+    let evidence = "Inspect the recorded hardware file changes below.";
+    if (review.changedFiles === undefined) {
+      evidence = "A hardware file-change list was not recorded.";
+    } else if (review.changedFiles.length === 0) {
+      evidence = "The recorded hardware file-change list is empty.";
+    }
     return `No rendered schematic or PCB snapshot was published for this revision. ${evidence} This does not establish a complete hardware comparison.`;
   }
   const sheets = head === 1 ? "1 rendered sheet or layer" : `${head} rendered sheets and layers`;
