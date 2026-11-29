@@ -435,7 +435,6 @@ function BoardsPanel({ run }: Readonly<{ run: RunDetail }>) {
       </Panel>
     );
   }
-  const totalComponents = run.boards.reduce((sum, board) => sum + board.componentCount, 0);
   return (
     <Panel
       id="boards"
@@ -491,14 +490,24 @@ function BoardsPanel({ run }: Readonly<{ run: RunDetail }>) {
                 <dd className="text-sm text-foreground">{formatRunDate(board.capturedAt)}</dd>
               </div>
             </dl>
+            {board.componentCount === 0 ? (
+              <div className="mt-3 rounded-md border border-border bg-muted/30 p-3 text-sm">
+                <p className="font-medium text-foreground">No components were captured for this board.</p>
+                <p className="mt-1 text-muted-foreground">
+                  An empty recorded snapshot does not prove that the source board has no components or BOM. Check the
+                  recorded project and BOM extraction for this run before changing the design or assessing part risk.
+                </p>
+                <Link
+                  href={`/runs/${encodeURIComponent(run.id)}/artifacts`}
+                  className="mt-1 inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-2"
+                >
+                  Inspect Run artifacts
+                </Link>
+              </div>
+            ) : null}
           </li>
         ))}
       </ul>
-      {totalComponents === 0 ? (
-        <p className="mt-2 text-xs text-muted-foreground">
-          No components were captured. Add a BOM to each board so its parts can be tracked between releases.
-        </p>
-      ) : null}
     </Panel>
   );
 }
