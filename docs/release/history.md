@@ -8,6 +8,13 @@ All notable changes to BoardReadyOps are recorded here.
 
 ## Unreleased
 
+## [1.74.3](https://github.com/oaslananka/boardreadyops/compare/v1.74.2...v1.74.3) (2026-11-30)
+
+
+### Bug Fixes
+
+* **cli:** stop runner work at closed lease boundaries ([#1672](https://github.com/oaslananka/boardreadyops/issues/1672)) ([3cc4a0c](https://github.com/oaslananka/boardreadyops/commit/3cc4a0cc27c65cc0f5d5208417414680194fd63d))
+
 ## [1.74.2](https://github.com/oaslananka/boardreadyops/compare/v1.74.1...v1.74.2) (2026-11-30)
 
 
