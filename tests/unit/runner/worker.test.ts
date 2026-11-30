@@ -73,7 +73,7 @@ function client(job: RunnerClaimedJob | null = claimedJob()) {
       ? ({ protocolVersion: 1, status: "claimed", job } as const)
       : ({ protocolVersion: 1, status: "empty", retryAfterSeconds: 17 } as const),
   );
-  const heartbeat = vi.fn(async () => ({
+  const heartbeat = vi.fn<RunnerWorkerClient["heartbeat"]>(async () => ({
     protocolVersion: 1 as const,
     status: "active" as const,
     leaseExpiresAt: "2026-07-14T02:05:00.000Z",
@@ -145,6 +145,61 @@ describe("runRunnerWorkerOnce", () => {
     expect(overrides.checkoutSource).not.toHaveBeenCalled();
     expect(runnerClient.heartbeat).not.toHaveBeenCalled();
   });
+
+  it.each([
+    { stage: "preparing_source", status: "revoked", checkout: 0, execute: 0, upload: 0 },
+    { stage: "running", status: "expired", checkout: 1, execute: 0, upload: 0 },
+    { stage: "uploading_artifacts", status: "stale", checkout: 1, execute: 1, upload: 0 },
+    { stage: "reporting", status: "completed", checkout: 1, execute: 1, upload: 1 },
+  ] as const)(
+    "stops before $stage work when the lease is $status",
+    async ({ stage, status, checkout, execute, upload }) => {
+      const workspace = await mkdtemp(path.join(os.tmpdir(), "boardreadyops-runner-lease-boundary-"));
+      roots.push(workspace);
+      const artifactFile = path.join(workspace, "result.json");
+      await writeFile(artifactFile, "hello", "utf8");
+      const runnerClient = client();
+      const activeResponse = {
+        protocolVersion: 1 as const,
+        status: "active" as const,
+        leaseExpiresAt: "2026-07-14T02:05:00.000Z",
+        maximumLeaseExpiresAt: "2026-07-14T02:30:00.000Z",
+      };
+      runnerClient.heartbeat.mockImplementation(async (request) =>
+        request.stage === stage ? { protocolVersion: 1, status } : activeResponse,
+      );
+      const overrides = dependencies(runnerClient.value);
+      Object.assign(overrides, {
+        checkoutSource: vi.fn(async () => workspace),
+        executePipeline: vi.fn(
+          async (): Promise<RunnerExecutionOutput> => ({
+            exitCode: 0,
+            report: { findings: [] },
+            artifacts: [
+              {
+                kind: "report/json",
+                name: "result.json",
+                role: "primary",
+                filePath: artifactFile,
+                bytes: 5,
+                sha256: createHash("sha256").update("hello").digest("hex"),
+              },
+            ],
+          }),
+        ),
+      });
+      await expect(
+        runRunnerWorkerOnce({ identityFile: "/identity/runner.json", runnerVersion: "1.74.2" }, overrides),
+      ).rejects.toThrow(`runner lease is no longer active: ${status}`);
+      expect(overrides.checkoutSource).toHaveBeenCalledTimes(checkout);
+      expect(overrides.executePipeline).toHaveBeenCalledTimes(execute);
+      expect(runnerClient.issueArtifactCapabilities).toHaveBeenCalledTimes(upload);
+      expect(runnerClient.uploadArtifact).toHaveBeenCalledTimes(upload);
+      expect(runnerClient.publishTerminalResult).not.toHaveBeenCalled();
+      expect(overrides.removeWorkspace).toHaveBeenCalledTimes(checkout);
+      if (checkout) expect(overrides.removeWorkspace).toHaveBeenCalledWith(workspace);
+    },
+  );
 
   it("runs customer checkout, heartbeats, uploads declared artifacts, and publishes a terminal result", async () => {
     const workspace = await mkdtemp(path.join(os.tmpdir(), "boardreadyops-runner-worker-"));

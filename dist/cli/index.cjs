@@ -86196,6 +86196,7 @@ async function runRunnerWorkerOnce(options, overrides = {}) {
   try {
     heartbeat.setStage("preparing_source");
     await heartbeat.pulse();
+    heartbeat.assertLeaseActive();
     workspace = await dependencies.checkoutSource({
       job,
       workspaceRoot,
@@ -86205,6 +86206,7 @@ async function runRunnerWorkerOnce(options, overrides = {}) {
     if (options.signal?.aborted) throw new RunnerShutdownError();
     heartbeat.setStage("running");
     await heartbeat.pulse();
+    heartbeat.assertLeaseActive();
     heartbeat.start();
     const execution = await dependencies.executePipeline(workspace, job, {
       requireKicad: options.requireKicad ?? true,
@@ -86250,6 +86252,7 @@ async function runRunnerWorkerOnce(options, overrides = {}) {
     const uploadedArtifacts = execution.report ? await resolveExecutionArtifacts(dependencies, client, job, execution, artifactMode, heartbeat, workspace) : [];
     heartbeat.setStage("reporting");
     await heartbeat.pulse();
+    heartbeat.assertLeaseActive();
     const result = terminalResultFromExecution(job, execution, uploadedArtifacts, artifactMode, customerStored);
     const request = {
       protocolVersion: 1,
@@ -86311,6 +86314,7 @@ async function resolveExecutionArtifacts(dependencies, client, job, execution, a
   }
   heartbeat.setStage("uploading_artifacts");
   await heartbeat.pulse();
+  heartbeat.assertLeaseActive();
   const uploadedArtifacts = await publishArtifacts(client, job, execution.artifacts, workspace);
   heartbeat.assertLeaseActive();
   return uploadedArtifacts;
