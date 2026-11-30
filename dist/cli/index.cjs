@@ -3529,8 +3529,8 @@ var require_utils = __commonJS({
       }
       return ind;
     }
-    function removeDotSegments(path87) {
-      let input3 = path87;
+    function removeDotSegments(path88) {
+      let input3 = path88;
       const output3 = [];
       let nextSlash = -1;
       let len = 0;
@@ -3604,11 +3604,11 @@ var require_utils = __commonJS({
       }
       return output3.join("");
     }
-    function removeDotSegmentsRelative(path87) {
-      if (path87 === "" || path87[0] === "/") {
-        return removeDotSegments(path87);
+    function removeDotSegmentsRelative(path88) {
+      if (path88 === "" || path88[0] === "/") {
+        return removeDotSegments(path88);
       }
-      const segments = path87.split("/");
+      const segments = path88.split("/");
       const last = segments.length - 1;
       const output3 = [];
       let trailingDirectory = false;
@@ -3971,8 +3971,8 @@ var require_schemes = __commonJS({
       }
       if (wsComponent.resourceName) {
         const queryIndex = wsComponent.resourceName.indexOf("?");
-        const path87 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
-        wsComponent.path = path87 && path87 !== "/" ? path87 : void 0;
+        const path88 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
+        wsComponent.path = path88 && path88 !== "/" ? path88 : void 0;
         wsComponent.query = queryIndex === -1 ? void 0 : wsComponent.resourceName.slice(queryIndex + 1);
         wsComponent.resourceName = void 0;
       }
@@ -8333,12 +8333,12 @@ var require_dist = __commonJS({
         throw new Error(`Unknown format "${name}"`);
       return f;
     };
-    function addFormats2(ajv3, list, fs32, exportName) {
+    function addFormats2(ajv3, list, fs33, exportName) {
       var _a5;
       var _b;
       (_a5 = (_b = ajv3.opts.code).formats) !== null && _a5 !== void 0 ? _a5 : _b.formats = (0, codegen_1._)`require("ajv-formats/dist/formats").${exportName}`;
       for (const f of list)
-        ajv3.addFormat(f, fs32[f]);
+        ajv3.addFormat(f, fs33[f]);
     }
     module2.exports = exports2 = formatsPlugin;
     Object.defineProperty(exports2, "__esModule", { value: true });
@@ -8350,9 +8350,9 @@ var require_dist = __commonJS({
 var require_resolve_from = __commonJS({
   "node_modules/resolve-from/index.js"(exports2, module2) {
     "use strict";
-    var path87 = require("path");
+    var path88 = require("path");
     var Module = require("module");
-    var fs32 = require("fs");
+    var fs33 = require("fs");
     var resolveFrom = (fromDir, moduleId, silent) => {
       if (typeof fromDir !== "string") {
         throw new TypeError(`Expected \`fromDir\` to be of type \`string\`, got \`${typeof fromDir}\``);
@@ -8361,17 +8361,17 @@ var require_resolve_from = __commonJS({
         throw new TypeError(`Expected \`moduleId\` to be of type \`string\`, got \`${typeof moduleId}\``);
       }
       try {
-        fromDir = fs32.realpathSync(fromDir);
+        fromDir = fs33.realpathSync(fromDir);
       } catch (err) {
         if (err.code === "ENOENT") {
-          fromDir = path87.resolve(fromDir);
+          fromDir = path88.resolve(fromDir);
         } else if (silent) {
           return null;
         } else {
           throw err;
         }
       }
-      const fromFile = path87.join(fromDir, "noop.js");
+      const fromFile = path88.join(fromDir, "noop.js");
       const resolveFileName = () => Module._resolveFilename(moduleId, {
         id: fromFile,
         filename: fromFile,
@@ -8443,7 +8443,7 @@ var require_parent_module = __commonJS({
 var require_import_fresh = __commonJS({
   "node_modules/import-fresh/index.js"(exports2, module2) {
     "use strict";
-    var path87 = require("path");
+    var path88 = require("path");
     var resolveFrom = require_resolve_from();
     var parentModule = require_parent_module();
     module2.exports = (moduleId) => {
@@ -8451,7 +8451,7 @@ var require_import_fresh = __commonJS({
         throw new TypeError("Expected a string");
       }
       const parentPath = parentModule(__filename);
-      const cwd = parentPath ? path87.dirname(parentPath) : __dirname;
+      const cwd = parentPath ? path88.dirname(parentPath) : __dirname;
       const filePath = resolveFrom(cwd, moduleId);
       const oldModule = require.cache[filePath];
       if (oldModule && oldModule.parent) {
@@ -12459,7 +12459,7 @@ ${error123.message}`;
         return typescript.sys.fileExists(fileName);
       });
       if (filePath !== void 0) {
-        const { config: config3, error: error123 } = typescript.readConfigFile(filePath, (path87) => typescript.sys.readFile(path87));
+        const { config: config3, error: error123 } = typescript.readConfigFile(filePath, (path88) => typescript.sys.readFile(path88));
         if (error123) {
           throw new Error(`Error in ${filePath}: ${error123.messageText.toString()}`);
         }
@@ -12582,42 +12582,42 @@ var require_defaults2 = __commonJS({
 var require_env_paths = __commonJS({
   "node_modules/env-paths/index.js"(exports2, module2) {
     "use strict";
-    var path87 = require("path");
+    var path88 = require("path");
     var os8 = require("os");
     var homedir = os8.homedir();
     var tmpdir = os8.tmpdir();
     var { env } = process;
     var macos = (name) => {
-      const library = path87.join(homedir, "Library");
+      const library = path88.join(homedir, "Library");
       return {
-        data: path87.join(library, "Application Support", name),
-        config: path87.join(library, "Preferences", name),
-        cache: path87.join(library, "Caches", name),
-        log: path87.join(library, "Logs", name),
-        temp: path87.join(tmpdir, name)
+        data: path88.join(library, "Application Support", name),
+        config: path88.join(library, "Preferences", name),
+        cache: path88.join(library, "Caches", name),
+        log: path88.join(library, "Logs", name),
+        temp: path88.join(tmpdir, name)
       };
     };
     var windows = (name) => {
-      const appData = env.APPDATA || path87.join(homedir, "AppData", "Roaming");
-      const localAppData = env.LOCALAPPDATA || path87.join(homedir, "AppData", "Local");
+      const appData = env.APPDATA || path88.join(homedir, "AppData", "Roaming");
+      const localAppData = env.LOCALAPPDATA || path88.join(homedir, "AppData", "Local");
       return {
         // Data/config/cache/log are invented by me as Windows isn't opinionated about this
-        data: path87.join(localAppData, name, "Data"),
-        config: path87.join(appData, name, "Config"),
-        cache: path87.join(localAppData, name, "Cache"),
-        log: path87.join(localAppData, name, "Log"),
-        temp: path87.join(tmpdir, name)
+        data: path88.join(localAppData, name, "Data"),
+        config: path88.join(appData, name, "Config"),
+        cache: path88.join(localAppData, name, "Cache"),
+        log: path88.join(localAppData, name, "Log"),
+        temp: path88.join(tmpdir, name)
       };
     };
     var linux = (name) => {
-      const username = path87.basename(homedir);
+      const username = path88.basename(homedir);
       return {
-        data: path87.join(env.XDG_DATA_HOME || path87.join(homedir, ".local", "share"), name),
-        config: path87.join(env.XDG_CONFIG_HOME || path87.join(homedir, ".config"), name),
-        cache: path87.join(env.XDG_CACHE_HOME || path87.join(homedir, ".cache"), name),
+        data: path88.join(env.XDG_DATA_HOME || path88.join(homedir, ".local", "share"), name),
+        config: path88.join(env.XDG_CONFIG_HOME || path88.join(homedir, ".config"), name),
+        cache: path88.join(env.XDG_CACHE_HOME || path88.join(homedir, ".cache"), name),
         // https://wiki.debian.org/XDGBaseDirectorySpecification#state
-        log: path87.join(env.XDG_STATE_HOME || path87.join(homedir, ".local", "state"), name),
-        temp: path87.join(tmpdir, username, name)
+        log: path88.join(env.XDG_STATE_HOME || path88.join(homedir, ".local", "state"), name),
+        temp: path88.join(tmpdir, username, name)
       };
     };
     var envPaths = (name, options) => {
@@ -12698,11 +12698,11 @@ var require_util2 = __commonJS({
       map3.set(key, result);
       return result;
     }
-    function getPropertyByPath(source, path87) {
-      if (typeof path87 === "string" && Object.prototype.hasOwnProperty.call(source, path87)) {
-        return source[path87];
+    function getPropertyByPath(source, path88) {
+      if (typeof path88 === "string" && Object.prototype.hasOwnProperty.call(source, path88)) {
+        return source[path88];
       }
-      const parsedPath = typeof path87 === "string" ? path87.split(".") : path87;
+      const parsedPath = typeof path88 === "string" ? path88.split(".") : path88;
       return parsedPath.reduce((previous, key) => {
         if (previous === void 0) {
           return previous;
@@ -12713,9 +12713,9 @@ var require_util2 = __commonJS({
     function removeUndefinedValuesFromObject(options) {
       return Object.fromEntries(Object.entries(options).filter(([, value]) => value !== void 0));
     }
-    async function isDirectory(path87) {
+    async function isDirectory(path88) {
       try {
-        const stat4 = await fs_1.promises.stat(path87);
+        const stat4 = await fs_1.promises.stat(path88);
         return stat4.isDirectory();
       } catch (e) {
         if (e.code === "ENOENT") {
@@ -12724,9 +12724,9 @@ var require_util2 = __commonJS({
         throw e;
       }
     }
-    function isDirectorySync(path87) {
+    function isDirectorySync(path88) {
       try {
-        const stat4 = fs_1.default.statSync(path87);
+        const stat4 = fs_1.default.statSync(path88);
         return stat4.isDirectory();
       } catch (e) {
         if (e.code === "ENOENT") {
@@ -12824,7 +12824,7 @@ var require_ExplorerBase = __commonJS({
           const idx = importStack.indexOf(fullPath);
           if (idx !== -1) {
             throw new Error(`Circular import detected:
-${[...importStack, fullPath].map((path87, i) => `${i + 1}. ${path87}`).join("\n")} (same as ${idx + 1}.)`);
+${[...importStack, fullPath].map((path88, i) => `${i + 1}. ${path88}`).join("\n")} (same as ${idx + 1}.)`);
           }
         }
       }
@@ -13011,9 +13011,9 @@ var require_Explorer = __commonJS({
           throw error123;
         }
       }
-      async #fileExists(path87) {
+      async #fileExists(path88) {
         try {
-          await promises_1.default.stat(path87);
+          await promises_1.default.stat(path88);
           return true;
         } catch (e) {
           return false;
@@ -13173,9 +13173,9 @@ var require_ExplorerSync = __commonJS({
           throw error123;
         }
       }
-      #fileExists(path87) {
+      #fileExists(path88) {
         try {
-          fs_1.default.statSync(path87);
+          fs_1.default.statSync(path88);
           return true;
         } catch (e) {
           return false;
@@ -13301,7 +13301,7 @@ var require_dist2 = __commonJS({
       };
     }
     function getResolvedSearchPlaces(moduleName, toolDefinedSearchPlaces, userConfiguredOptions) {
-      const userConfiguredSearchPlaces = userConfiguredOptions.searchPlaces?.map((path87) => path87.replace("{name}", moduleName));
+      const userConfiguredSearchPlaces = userConfiguredOptions.searchPlaces?.map((path88) => path88.replace("{name}", moduleName));
       if (userConfiguredOptions.mergeSearchPlaces) {
         return [...userConfiguredSearchPlaces ?? [], ...toolDefinedSearchPlaces];
       }
@@ -13712,8 +13712,8 @@ var require_utils2 = __commonJS({
       }
       return output3;
     };
-    exports2.basename = (path87, { windows } = {}) => {
-      const segs = path87.split(windows ? /[\\/]/ : "/");
+    exports2.basename = (path88, { windows } = {}) => {
+      const segs = path88.split(windows ? /[\\/]/ : "/");
       const last = segs[segs.length - 1];
       if (last === "") {
         return segs[segs.length - 2];
@@ -15235,8 +15235,8 @@ var require_picomatch2 = __commonJS({
 
 // src/core/generated-output-scan.ts
 function canonicalGeneratedPath(value) {
-  if (!value || value.includes("\\") || import_node_path38.default.isAbsolute(value) || import_node_path38.default.win32.isAbsolute(value)) return false;
-  if (import_node_path38.default.posix.normalize(value) !== value) return false;
+  if (!value || value.includes("\\") || import_node_path39.default.isAbsolute(value) || import_node_path39.default.win32.isAbsolute(value)) return false;
+  if (import_node_path39.default.posix.normalize(value) !== value) return false;
   return value.split("/").every(
     (segment2) => segment2 !== "" && segment2 !== "." && segment2 !== ".." && !/[<>:"|?*]/u.test(segment2) && [...segment2].every((character) => (character.codePointAt(0) ?? 0) >= 32) && !/[. ]$/u.test(segment2) && !/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\..*)?$/iu.test(segment2)
   );
@@ -15250,14 +15250,14 @@ function recordOutputFile(result, relative) {
 }
 async function recordOutputEntry(current, name, root, manifestPath, expectedDirectories, pending, result) {
   const relative = current.relative ? `${current.relative}/${name}` : name;
-  const absolute = import_node_path38.default.join(current.absolute, name);
-  const stat4 = await import_promises13.default.lstat(absolute);
+  const absolute = import_node_path39.default.join(current.absolute, name);
+  const stat4 = await import_promises14.default.lstat(absolute);
   if (stat4.isSymbolicLink()) {
     result.reasons.push(`Symlink in generated output: ${relative}`);
   } else if (stat4.isDirectory()) {
     if (!expectedDirectories.has(relative)) result.reasons.push(`Undeclared generated directory: ${relative}`);
     if (current.depth >= MAX_OUTPUT_DEPTH) throw new Error(`Output tree scan exceeds depth ${MAX_OUTPUT_DEPTH}.`);
-    if (await import_promises13.default.realpath(absolute) !== import_node_path38.default.resolve(root, relative)) {
+    if (await import_promises14.default.realpath(absolute) !== import_node_path39.default.resolve(root, relative)) {
       throw new Error(`Generated directory has a noncanonical real path: ${relative}`);
     }
     pending.push({ absolute, relative, depth: current.depth + 1 });
@@ -15268,14 +15268,14 @@ async function recordOutputEntry(current, name, root, manifestPath, expectedDire
   }
 }
 async function scanGeneratedOutputTree(directory, manifestPath, expectedDirectories) {
-  const root = await import_promises13.default.realpath(directory);
+  const root = await import_promises14.default.realpath(directory);
   const result = { files: /* @__PURE__ */ new Set(), aliases: /* @__PURE__ */ new Set(), reasons: [] };
   const pending = [{ absolute: directory, relative: "", depth: 0 }];
   let scannedEntries = 0;
   while (pending.length) {
     const current = pending.shift();
     if (!current) break;
-    const handle = await import_promises13.default.opendir(current.absolute);
+    const handle = await import_promises14.default.opendir(current.absolute);
     for await (const entry of handle) {
       if (++scannedEntries > MAX_OUTPUT_ENTRIES)
         throw new Error(`Output tree scan exceeds ${MAX_OUTPUT_ENTRIES} entries.`);
@@ -15284,12 +15284,12 @@ async function scanGeneratedOutputTree(directory, manifestPath, expectedDirector
   }
   return result;
 }
-var import_promises13, import_node_path38, MAX_OUTPUT_ENTRIES, MAX_OUTPUT_DEPTH;
+var import_promises14, import_node_path39, MAX_OUTPUT_ENTRIES, MAX_OUTPUT_DEPTH;
 var init_generated_output_scan = __esm({
   "src/core/generated-output-scan.ts"() {
     "use strict";
-    import_promises13 = __toESM(require("node:fs/promises"), 1);
-    import_node_path38 = __toESM(require("node:path"), 1);
+    import_promises14 = __toESM(require("node:fs/promises"), 1);
+    import_node_path39 = __toESM(require("node:path"), 1);
     MAX_OUTPUT_ENTRIES = 4096;
     MAX_OUTPUT_DEPTH = 32;
   }
@@ -15318,7 +15318,7 @@ function indexDeclaredOutput(manifestPath, artifacts) {
     directories: /* @__PURE__ */ new Set(),
     reasons: []
   };
-  for (const artifact of artifacts) indexDeclaredArtifact(inventory, artifact.path, import_node_path39.default.basename(manifestPath));
+  for (const artifact of artifacts) indexDeclaredArtifact(inventory, artifact.path, import_node_path40.default.basename(manifestPath));
   return inventory;
 }
 function compareExactFileSets(declared, actual) {
@@ -15342,11 +15342,11 @@ async function checkFirstPartyOutputSet(directory, manifestPath, artifacts) {
   }
   return declared.reasons;
 }
-var import_node_path39;
+var import_node_path40;
 var init_generated_output_inventory = __esm({
   "src/core/generated-output-inventory.ts"() {
     "use strict";
-    import_node_path39 = __toESM(require("node:path"), 1);
+    import_node_path40 = __toESM(require("node:path"), 1);
     init_generated_output_scan();
   }
 });
@@ -16323,10 +16323,10 @@ function mergeDefs2(...defs) {
 function cloneDef2(schema) {
   return mergeDefs2(schema._zod.def);
 }
-function getElementAtPath2(obj, path87) {
-  if (!path87)
+function getElementAtPath2(obj, path88) {
+  if (!path88)
     return obj;
-  return path87.reduce((acc, key) => acc?.[key], obj);
+  return path88.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject2(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -16585,11 +16585,11 @@ function explicitlyAborted2(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues2(path87, issues) {
+function prefixIssues2(path88, issues) {
   return issues.map((iss) => {
     var _a5;
     (_a5 = iss).path ?? (_a5.path = []);
-    iss.path.unshift(path87);
+    iss.path.unshift(path88);
     return iss;
   });
 }
@@ -17122,16 +17122,16 @@ function flattenError2(error123, mapper = (issue3) => issue3.message) {
 }
 function formatError3(error123, mapper = (issue3) => issue3.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error124, path87 = []) => {
+  const processError = (error124, path88 = []) => {
     for (const issue3 of error124.issues) {
       if (issue3.code === "invalid_union" && issue3.errors.length) {
-        issue3.errors.map((issues) => processError({ issues }, [...path87, ...issue3.path]));
+        issue3.errors.map((issues) => processError({ issues }, [...path88, ...issue3.path]));
       } else if (issue3.code === "invalid_key") {
-        processError({ issues: issue3.issues }, [...path87, ...issue3.path]);
+        processError({ issues: issue3.issues }, [...path88, ...issue3.path]);
       } else if (issue3.code === "invalid_element") {
-        processError({ issues: issue3.issues }, [...path87, ...issue3.path]);
+        processError({ issues: issue3.issues }, [...path88, ...issue3.path]);
       } else {
-        const fullpath = [...path87, ...issue3.path];
+        const fullpath = [...path88, ...issue3.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue3));
         } else {
@@ -17170,17 +17170,17 @@ function formatError3(error123, mapper = (issue3) => issue3.message) {
 }
 function treeifyError2(error123, mapper = (issue3) => issue3.message) {
   const result = { errors: [] };
-  const processError = (error124, path87 = []) => {
+  const processError = (error124, path88 = []) => {
     var _a5;
     for (const issue3 of error124.issues) {
       if (issue3.code === "invalid_union" && issue3.errors.length) {
-        issue3.errors.map((issues) => processError({ issues }, [...path87, ...issue3.path]));
+        issue3.errors.map((issues) => processError({ issues }, [...path88, ...issue3.path]));
       } else if (issue3.code === "invalid_key") {
-        processError({ issues: issue3.issues }, [...path87, ...issue3.path]);
+        processError({ issues: issue3.issues }, [...path88, ...issue3.path]);
       } else if (issue3.code === "invalid_element") {
-        processError({ issues: issue3.issues }, [...path87, ...issue3.path]);
+        processError({ issues: issue3.issues }, [...path88, ...issue3.path]);
       } else {
-        const fullpath = [...path87, ...issue3.path];
+        const fullpath = [...path88, ...issue3.path];
         if (fullpath.length === 0) {
           result.errors.push(mapper(issue3));
           continue;
@@ -17219,8 +17219,8 @@ function treeifyError2(error123, mapper = (issue3) => issue3.message) {
 }
 function toDotPath2(_path) {
   const segs = [];
-  const path87 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path87) {
+  const path88 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path88) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -35252,13 +35252,13 @@ function resolveRef2(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path87 = ref.slice(1).split("/").filter(Boolean);
-  if (path87.length === 0) {
+  const path88 = ref.slice(1).split("/").filter(Boolean);
+  if (path88.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path87[0] === defsKey) {
-    const key = path87[1] === void 0 ? void 0 : decodeJSONPointerSegment2(path87[1]);
+  if (path88[0] === defsKey) {
+    const key = path88[1] === void 0 ? void 0 : decodeJSONPointerSegment2(path88[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -37843,17 +37843,17 @@ function isExpectedArtifact(value) {
   return typeof item2.sha256 === "string" && /^[a-f0-9]{64}$/iu.test(item2.sha256) && typeof item2.bytes === "number" && Number.isSafeInteger(item2.bytes) && item2.bytes >= 0;
 }
 async function assertSafeReleaseOutputCleanup(root, outputDirectory2, kind) {
-  const output3 = import_node_path71.default.resolve(outputDirectory2);
-  const realRoot = await resolveExistingPathAlias(import_node_path71.default.resolve(root));
+  const output3 = import_node_path72.default.resolve(outputDirectory2);
+  const realRoot = await resolveExistingPathAlias(import_node_path72.default.resolve(root));
   const realOutput = await resolveExistingPathAlias(output3);
-  if (isInside(realOutput, realRoot) || output3.split(import_node_path71.default.sep).some((segment2) => segment2.toLowerCase() === ".git") || realOutput.split(import_node_path71.default.sep).some((segment2) => segment2.toLowerCase() === ".git")) {
+  if (isInside(realOutput, realRoot) || output3.split(import_node_path72.default.sep).some((segment2) => segment2.toLowerCase() === ".git") || realOutput.split(import_node_path72.default.sep).some((segment2) => segment2.toLowerCase() === ".git")) {
     throw new Error(
       "Release output overlaps a project, Git metadata, or a filesystem ancestor; choose a safe --output path."
     );
   }
   let stat4;
   try {
-    stat4 = await import_promises26.default.lstat(output3);
+    stat4 = await import_promises27.default.lstat(output3);
   } catch (error123) {
     if (error123.code === "ENOENT") return;
     throw error123;
@@ -37861,14 +37861,14 @@ async function assertSafeReleaseOutputCleanup(root, outputDirectory2, kind) {
   if (!stat4.isDirectory() || stat4.isSymbolicLink()) {
     throw new Error("Release output must be a real directory, not a file or symlink.");
   }
-  if ((await import_promises26.default.readdir(output3)).length === 0) return;
+  if ((await import_promises27.default.readdir(output3)).length === 0) return;
   const manifestName = kind === "evidence" ? "manifest.json" : "handoff-manifest.json";
-  const manifestPath = import_node_path71.default.join(output3, manifestName);
+  const manifestPath = import_node_path72.default.join(output3, manifestName);
   let record3;
   try {
-    const info = await import_promises26.default.lstat(manifestPath);
+    const info = await import_promises27.default.lstat(manifestPath);
     if (!info.isFile() || info.size > 8 * 1024 * 1024) throw new Error("unsafe manifest");
-    record3 = JSON.parse(await import_promises26.default.readFile(manifestPath, "utf8"));
+    record3 = JSON.parse(await import_promises27.default.readFile(manifestPath, "utf8"));
     if (!record3 || typeof record3 !== "object" || Array.isArray(record3)) throw new Error("invalid manifest");
   } catch {
     throw new Error("Existing output is not a valid BoardReadyOps release package; choose a fresh --output path.");
@@ -37891,7 +37891,7 @@ async function assertSafeReleaseOutputCleanup(root, outputDirectory2, kind) {
   const extras = kind === "evidence" ? ["checksums.txt"] : ["README.md"];
   if (kind === "evidence") {
     try {
-      await import_promises26.default.lstat(import_node_path71.default.join(output3, "manifest.sig"));
+      await import_promises27.default.lstat(import_node_path72.default.join(output3, "manifest.sig"));
       throw new Error("Signed release evidence is immutable; choose a fresh --output path.");
     } catch (error123) {
       if (error123.code !== "ENOENT") throw error123;
@@ -37905,7 +37905,7 @@ async function assertSafeReleaseOutputCleanup(root, outputDirectory2, kind) {
     throw new Error("Existing release output contains unsafe or undeclared files; choose a fresh --output path.");
   }
   for (const entry of fileEntries) {
-    const filename = import_node_path71.default.resolve(output3, entry.path);
+    const filename = import_node_path72.default.resolve(output3, entry.path);
     if (filename === output3 || !isInside(output3, filename)) {
       throw new Error("Release artifact escaped output directory; choose a safe --output path.");
     }
@@ -37920,14 +37920,14 @@ async function assertSafeReleaseOutputCleanup(root, outputDirectory2, kind) {
     }
   }
 }
-var import_node_crypto13, import_node_fs10, import_promises26, import_node_path71, maximumReleaseArtifacts;
+var import_node_crypto13, import_node_fs10, import_promises27, import_node_path72, maximumReleaseArtifacts;
 var init_release_output_cleanup = __esm({
   "src/release/release-output-cleanup.ts"() {
     "use strict";
     import_node_crypto13 = require("node:crypto");
     import_node_fs10 = require("node:fs");
-    import_promises26 = __toESM(require("node:fs/promises"), 1);
-    import_node_path71 = __toESM(require("node:path"), 1);
+    import_promises27 = __toESM(require("node:fs/promises"), 1);
+    import_node_path72 = __toESM(require("node:path"), 1);
     init_generated_output_inventory();
     init_path();
     maximumReleaseArtifacts = 4096;
@@ -37945,11 +37945,11 @@ __export(evidence_exports, {
   writeReviewEvidenceLedger: () => writeReviewEvidenceLedger
 });
 async function writeReleaseEvidenceBundle(root, result, options) {
-  const outputDir = import_node_path72.default.resolve(root, options.outputDir);
+  const outputDir = import_node_path73.default.resolve(root, options.outputDir);
   await assertSafeReleaseOutputCleanup(root, outputDir, "evidence");
-  await import_promises27.default.rm(outputDir, { recursive: true, force: true });
-  await import_promises27.default.mkdir(import_node_path72.default.join(outputDir, BUNDLE_LAYOUT.reports), { recursive: true });
-  await import_promises27.default.mkdir(import_node_path72.default.join(outputDir, BUNDLE_LAYOUT.artifacts), { recursive: true });
+  await import_promises28.default.rm(outputDir, { recursive: true, force: true });
+  await import_promises28.default.mkdir(import_node_path73.default.join(outputDir, BUNDLE_LAYOUT.reports), { recursive: true });
+  await import_promises28.default.mkdir(import_node_path73.default.join(outputDir, BUNDLE_LAYOUT.artifacts), { recursive: true });
   const artifacts = [];
   artifacts.push(
     await writeReport(outputDir, "reports/boardreadyops-report.json", formatJson(result)),
@@ -37977,11 +37977,11 @@ async function writeReleaseEvidenceBundle(root, result, options) {
     provenance: cleanObject(options.provenance ?? {}),
     verification: { algorithm: "sha256", artifactCount: artifacts.length }
   };
-  const manifestPath = import_node_path72.default.join(outputDir, "manifest.json");
-  await import_promises27.default.writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}
+  const manifestPath = import_node_path73.default.join(outputDir, "manifest.json");
+  await import_promises28.default.writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}
 `, "utf8");
-  const checksumsPath = import_node_path72.default.join(outputDir, "checksums.txt");
-  await import_promises27.default.writeFile(checksumsPath, formatChecksumsTxt(artifacts), "utf8");
+  const checksumsPath = import_node_path73.default.join(outputDir, "checksums.txt");
+  await import_promises28.default.writeFile(checksumsPath, formatChecksumsTxt(artifacts), "utf8");
   return { outputDir, manifestPath, checksumsPath, manifest };
 }
 function evidenceDecision(result, gaps) {
@@ -38000,14 +38000,14 @@ function formatChecksumsTxt(artifacts) {
 `;
 }
 async function verifyManifestCoverage(bundleDir) {
-  const outputDir = import_node_path72.default.resolve(bundleDir);
-  const manifestPath = import_node_path72.default.join(outputDir, "manifest.json");
+  const outputDir = import_node_path73.default.resolve(bundleDir);
+  const manifestPath = import_node_path73.default.join(outputDir, "manifest.json");
   const readResult = await readBundleManifest(manifestPath);
   if (!readResult.ok) {
     return { ok: false, manifestPath, uncovered: [], errors: readResult.errors };
   }
   const manifest = readResult.manifest;
-  const covered = new Set((manifest.artifacts ?? []).map((artifact) => import_node_path72.default.resolve(outputDir, artifact.path)));
+  const covered = new Set((manifest.artifacts ?? []).map((artifact) => import_node_path73.default.resolve(outputDir, artifact.path)));
   const rootSidecars = /* @__PURE__ */ new Set(["manifest.json", "checksums.txt", "manifest.sig"]);
   const allFiles = [];
   const symlinks = /* @__PURE__ */ new Set();
@@ -38022,14 +38022,14 @@ async function verifyManifestCoverage(bundleDir) {
     };
   }
   const uncovered = allFiles.filter((file3) => {
-    const relative = import_node_path72.default.relative(outputDir, file3).split(import_node_path72.default.sep).join("/");
+    const relative = import_node_path73.default.relative(outputDir, file3).split(import_node_path73.default.sep).join("/");
     return symlinks.has(file3) || !rootSidecars.has(relative) && !covered.has(file3);
-  }).map((file3) => import_node_path72.default.relative(outputDir, file3).split(import_node_path72.default.sep).join("/")).sort((left, right) => left.localeCompare(right));
+  }).map((file3) => import_node_path73.default.relative(outputDir, file3).split(import_node_path73.default.sep).join("/")).sort((left, right) => left.localeCompare(right));
   return { ok: uncovered.length === 0, manifestPath, uncovered, errors: [] };
 }
 async function verifyReleaseEvidenceBundle(bundleDir) {
-  const outputDir = import_node_path72.default.resolve(bundleDir);
-  const manifestPath = import_node_path72.default.join(outputDir, "manifest.json");
+  const outputDir = import_node_path73.default.resolve(bundleDir);
+  const manifestPath = import_node_path73.default.join(outputDir, "manifest.json");
   const readResult = await readBundleManifest(manifestPath);
   if (!readResult.ok) {
     return { ok: false, manifestPath, checked: 0, errors: readResult.errors };
@@ -38037,7 +38037,7 @@ async function verifyReleaseEvidenceBundle(bundleDir) {
   const manifest = readResult.manifest;
   const errors = [];
   for (const artifact of manifest.artifacts ?? []) {
-    const artifactPath = import_node_path72.default.resolve(outputDir, artifact.path);
+    const artifactPath = import_node_path73.default.resolve(outputDir, artifact.path);
     if (!isInside2(outputDir, artifactPath)) {
       errors.push(`${artifact.path}: path escapes bundle directory`);
       continue;
@@ -38087,7 +38087,7 @@ function isManifestArtifact(value) {
 }
 async function readBundleManifest(manifestPath) {
   try {
-    const value = JSON.parse(await import_promises27.default.readFile(manifestPath, "utf8"));
+    const value = JSON.parse(await import_promises28.default.readFile(manifestPath, "utf8"));
     if (!value || typeof value !== "object" || !Array.isArray(value.artifacts) || !value.artifacts.every(isManifestArtifact)) {
       return { ok: false, errors: ["manifest has invalid artifact inventory"] };
     }
@@ -38100,9 +38100,9 @@ async function readBundleManifest(manifestPath) {
   }
 }
 async function writeReport(outputDir, relativePath, content) {
-  const target = import_node_path72.default.join(outputDir, relativePath);
-  await import_promises27.default.mkdir(import_node_path72.default.dirname(target), { recursive: true });
-  await import_promises27.default.writeFile(target, content, "utf8");
+  const target = import_node_path73.default.join(outputDir, relativePath);
+  await import_promises28.default.mkdir(import_node_path73.default.dirname(target), { recursive: true });
+  await import_promises28.default.writeFile(target, content, "utf8");
   const digest3 = await fileDigest2(target);
   return { path: relativePath, kind: "report", ...digest3 };
 }
@@ -38111,17 +38111,17 @@ async function copyManufacturingArtifacts(root, outputDir) {
   const artifacts = [];
   for (const source of files) {
     const relativeSource = normalizeRelative(root, source);
-    const targetRelative = import_node_path72.default.join("artifacts", relativeSource).split(import_node_path72.default.sep).join("/");
-    const target = import_node_path72.default.join(outputDir, targetRelative);
-    await import_promises27.default.mkdir(import_node_path72.default.dirname(target), { recursive: true });
-    await import_promises27.default.copyFile(source, target);
+    const targetRelative = import_node_path73.default.join("artifacts", relativeSource).split(import_node_path73.default.sep).join("/");
+    const target = import_node_path73.default.join(outputDir, targetRelative);
+    await import_promises28.default.mkdir(import_node_path73.default.dirname(target), { recursive: true });
+    await import_promises28.default.copyFile(source, target);
     const digest3 = await fileDigest2(target);
     artifacts.push({ path: targetRelative, sourcePath: relativeSource, kind: artifactKind(source), ...digest3 });
   }
   return artifacts;
 }
 async function copyGeneratedOutputs(root, outputDir, includeGenerated) {
-  const sourceDir = import_node_path72.default.resolve(root, includeGenerated);
+  const sourceDir = import_node_path73.default.resolve(root, includeGenerated);
   if (sourceDir === outputDir || isInside2(outputDir, sourceDir) || isInside2(sourceDir, outputDir)) {
     return [];
   }
@@ -38131,10 +38131,10 @@ async function copyGeneratedOutputs(root, outputDir, includeGenerated) {
   const artifacts = [];
   for (const source of files) {
     const relativeSource = normalizeRelative(sourceDir, source);
-    const targetRelative = import_node_path72.default.join(BUNDLE_LAYOUT.generated, relativeSource).split(import_node_path72.default.sep).join("/");
-    const target = import_node_path72.default.join(outputDir, targetRelative);
-    await import_promises27.default.mkdir(import_node_path72.default.dirname(target), { recursive: true });
-    await import_promises27.default.copyFile(source, target);
+    const targetRelative = import_node_path73.default.join(BUNDLE_LAYOUT.generated, relativeSource).split(import_node_path73.default.sep).join("/");
+    const target = import_node_path73.default.join(outputDir, targetRelative);
+    await import_promises28.default.mkdir(import_node_path73.default.dirname(target), { recursive: true });
+    await import_promises28.default.copyFile(source, target);
     const digest3 = await fileDigest2(target);
     artifacts.push({
       path: targetRelative,
@@ -38148,22 +38148,22 @@ async function copyGeneratedOutputs(root, outputDir, includeGenerated) {
 async function discoverManufacturingArtifacts(root) {
   const discovered = [];
   for (const directory of FABRICATION_DIRS) {
-    await collectFiles2(import_node_path72.default.join(root, directory), discovered);
+    await collectFiles2(import_node_path73.default.join(root, directory), discovered);
   }
   return [...new Set(discovered)].filter(
-    (file3) => MANUFACTURING_EXTENSIONS.has(import_node_path72.default.extname(file3).toLowerCase()) || import_node_path72.default.basename(file3).toLowerCase().includes("readme")
+    (file3) => MANUFACTURING_EXTENSIONS.has(import_node_path73.default.extname(file3).toLowerCase()) || import_node_path73.default.basename(file3).toLowerCase().includes("readme")
   ).sort((left, right) => left.localeCompare(right));
 }
 async function collectFiles2(directory, output3, symlinks = /* @__PURE__ */ new Set(), strict = false) {
   let entries;
   try {
-    entries = await import_promises27.default.readdir(directory, { withFileTypes: true });
+    entries = await import_promises28.default.readdir(directory, { withFileTypes: true });
   } catch (error123) {
     if (strict) throw error123;
     return;
   }
   for (const entry of entries) {
-    const target = import_node_path72.default.join(directory, entry.name);
+    const target = import_node_path73.default.join(directory, entry.name);
     if (entry.isDirectory()) {
       await collectFiles2(target, output3, symlinks, strict);
     } else if (entry.isFile() || entry.isSymbolicLink()) {
@@ -38204,8 +38204,8 @@ function evidenceGaps(root, result, artifacts) {
   return gaps;
 }
 function artifactKind(file3) {
-  const lower = import_node_path72.default.basename(file3).toLowerCase();
-  const extension = import_node_path72.default.extname(lower);
+  const lower = import_node_path73.default.basename(file3).toLowerCase();
+  const extension = import_node_path73.default.extname(lower);
   if (extension === ".drl" || extension === ".xln") {
     return "drill";
   }
@@ -38218,24 +38218,24 @@ function artifactKind(file3) {
   if (lower.includes("cpl") || lower.includes("pos") || lower.includes("centroid")) {
     return "cpl";
   }
-  if (FABRICATION_DIRS.some((name) => file3.split(import_node_path72.default.sep).includes(name))) {
+  if (FABRICATION_DIRS.some((name) => file3.split(import_node_path73.default.sep).includes(name))) {
     return "fabrication";
   }
   return "other";
 }
 async function fileDigest2(file3) {
-  const content = await import_promises27.default.readFile(file3);
+  const content = await import_promises28.default.readFile(file3);
   return { sha256: (0, import_node_crypto14.createHash)("sha256").update(content).digest("hex"), bytes: content.byteLength };
 }
 function cleanObject(value) {
   return Object.fromEntries(Object.entries(value).filter(([, entry]) => entry !== void 0));
 }
 function isInside2(root, target) {
-  const relative = import_node_path72.default.relative(root, target);
-  return Boolean(relative) && !relative.startsWith("..") && !import_node_path72.default.isAbsolute(relative);
+  const relative = import_node_path73.default.relative(root, target);
+  return Boolean(relative) && !relative.startsWith("..") && !import_node_path73.default.isAbsolute(relative);
 }
 async function writeReviewEvidenceLedger(options) {
-  await import_promises27.default.mkdir(options.outputDir, { recursive: true });
+  await import_promises28.default.mkdir(options.outputDir, { recursive: true });
   const evidenceDigest = calculateEvidenceDigest({
     manifest: options.manifest,
     decisions: options.decisions,
@@ -38255,22 +38255,22 @@ async function writeReviewEvidenceLedger(options) {
     checklist: options.checklist,
     createdAt: (/* @__PURE__ */ new Date()).toISOString()
   };
-  const ledgerPath = import_node_path72.default.join(options.outputDir, "evidence-ledger.json");
-  const manifestPath = import_node_path72.default.join(options.outputDir, "manifest.json");
-  await import_promises27.default.writeFile(ledgerPath, JSON.stringify(ledgerDoc, null, 2), "utf8");
-  await import_promises27.default.writeFile(manifestPath, JSON.stringify(options.manifest, null, 2), "utf8");
+  const ledgerPath = import_node_path73.default.join(options.outputDir, "evidence-ledger.json");
+  const manifestPath = import_node_path73.default.join(options.outputDir, "manifest.json");
+  await import_promises28.default.writeFile(ledgerPath, JSON.stringify(ledgerDoc, null, 2), "utf8");
+  await import_promises28.default.writeFile(manifestPath, JSON.stringify(options.manifest, null, 2), "utf8");
   return { ledgerPath, manifestPath, evidenceDigest };
 }
 async function resolveFileHash(item2, baseDir) {
   const candidatePaths = [
-    import_node_path72.default.resolve(baseDir, item2.path),
-    import_node_path72.default.resolve(baseDir, item2.name),
-    import_node_path72.default.resolve(baseDir, "artifacts", item2.name),
-    import_node_path72.default.resolve(baseDir, "artifacts", item2.path)
+    import_node_path73.default.resolve(baseDir, item2.path),
+    import_node_path73.default.resolve(baseDir, item2.name),
+    import_node_path73.default.resolve(baseDir, "artifacts", item2.name),
+    import_node_path73.default.resolve(baseDir, "artifacts", item2.path)
   ];
   for (const candidate of candidatePaths) {
     try {
-      const fileContent = await import_promises27.default.readFile(candidate);
+      const fileContent = await import_promises28.default.readFile(candidate);
       return (0, import_node_crypto14.createHash)("sha256").update(fileContent).digest("hex");
     } catch {
     }
@@ -38278,10 +38278,10 @@ async function resolveFileHash(item2, baseDir) {
   return void 0;
 }
 async function verifyReviewEvidenceOffline(ledgerFilePath, artifactsRootDir) {
-  const content = await import_promises27.default.readFile(ledgerFilePath, "utf8");
+  const content = await import_promises28.default.readFile(ledgerFilePath, "utf8");
   const ledgerDoc = JSON.parse(content);
   const fileHashes = {};
-  const baseDir = artifactsRootDir ?? import_node_path72.default.dirname(ledgerFilePath);
+  const baseDir = artifactsRootDir ?? import_node_path73.default.dirname(ledgerFilePath);
   for (const item2 of ledgerDoc.manifest) {
     const hash3 = await resolveFileHash(item2, baseDir);
     if (hash3) {
@@ -38330,13 +38330,13 @@ async function verifyReviewEvidenceOffline(ledgerFilePath, artifactsRootDir) {
     errors
   };
 }
-var import_node_crypto14, import_promises27, import_node_path72, FABRICATION_DIRS, MANUFACTURING_EXTENSIONS, BUNDLE_LAYOUT;
+var import_node_crypto14, import_promises28, import_node_path73, FABRICATION_DIRS, MANUFACTURING_EXTENSIONS, BUNDLE_LAYOUT;
 var init_evidence = __esm({
   "src/release/evidence.ts"() {
     "use strict";
     import_node_crypto14 = require("node:crypto");
-    import_promises27 = __toESM(require("node:fs/promises"), 1);
-    import_node_path72 = __toESM(require("node:path"), 1);
+    import_promises28 = __toESM(require("node:fs/promises"), 1);
+    import_node_path73 = __toESM(require("node:path"), 1);
     init_src();
     init_version();
     init_json();
@@ -38375,7 +38375,7 @@ __export(index_exports, {
   runCli: () => runCli
 });
 module.exports = __toCommonJS(index_exports);
-var import_node_path88 = __toESM(require("node:path"), 1);
+var import_node_path89 = __toESM(require("node:path"), 1);
 
 // node_modules/commander/lib/error.js
 var CommanderError = class extends Error {
@@ -41488,9 +41488,9 @@ Expecting one of '${allowedValues.join("', '")}'`);
    * @param {string} [path]
    * @return {(string|null|Command)}
    */
-  executableDir(path87) {
-    if (path87 === void 0) return this._executableDir;
-    this._executableDir = path87;
+  executableDir(path88) {
+    if (path88 === void 0) return this._executableDir;
+    this._executableDir = path88;
     return this;
   }
   /**
@@ -41750,8 +41750,8 @@ init_version();
 init_t();
 
 // src/cli/commands/baseline.ts
-var import_promises18 = __toESM(require("node:fs/promises"), 1);
-var import_node_path52 = __toESM(require("node:path"), 1);
+var import_promises19 = __toESM(require("node:fs/promises"), 1);
+var import_node_path53 = __toESM(require("node:path"), 1);
 
 // src/core/baseline.ts
 var import_promises2 = __toESM(require("node:fs/promises"), 1);
@@ -45251,8 +45251,8 @@ function validateLoaded(config3, file3) {
 }
 
 // src/core/pipeline.ts
-var import_promises17 = __toESM(require("node:fs/promises"), 1);
-var import_node_path51 = __toESM(require("node:path"), 1);
+var import_promises18 = __toESM(require("node:fs/promises"), 1);
+var import_node_path52 = __toESM(require("node:path"), 1);
 init_version();
 
 // src/notifiers/Notifier.ts
@@ -45928,7 +45928,7 @@ function globLike(pattern, value) {
 }
 
 // src/rules/bom/shared.ts
-var import_node_path10 = __toESM(require("node:path"), 1);
+var import_node_path11 = __toESM(require("node:path"), 1);
 
 // packages/cloud-core/src/delimited.ts
 var DelimitedParseError = class extends Error {
@@ -46910,80 +46910,23 @@ function firstListValue(model, head) {
   return list ? listValue(list) : void 0;
 }
 
-// src/kicad/schematic.ts
-async function parseSchematic(file3) {
-  const text = await readDesignFile(file3) ?? "";
-  const model = parseKicadDocument(text, "schematic");
-  const components = parsedComponents(model, file3);
-  const localLabels = labelSet(model, "label");
-  const globalLabels = labelSet(model, "global_label");
-  const hierarchicalLabels = labelSet(model, "hierarchical_label");
-  const connectedPins = findKiCadLists(model, "pin").map((pin) => ({
-    pin: listValue(pin) ?? "",
-    net: listChildValue(pin, "net") ?? "",
-    designator: listChildValue(pin, "ref") ?? ""
-  })).filter((pin) => pin.pin && pin.net && pin.designator);
-  return {
-    components,
-    netLabels: /* @__PURE__ */ new Set([...localLabels, ...globalLabels, ...hierarchicalLabels]),
-    localLabels,
-    globalLabels,
-    hierarchicalLabels,
-    sheetReferences: sheetReferences(model),
-    connectedPins,
-    variantProperties: new Map(
-      components.map((component) => [component.reference, component.raw?.Variant]).filter((entry) => typeof entry[1] === "string")
-    ),
-    hopOverWireCrossings: findKiCadLists(model, "hop_over").length
-  };
-}
-function parsedComponents(model, file3) {
-  const components = [];
-  for (const symbol3 of findKiCadLists(model, "symbol")) {
-    const reference = propertyValue(symbol3, "Reference");
-    if (!reference || !/\d/.test(reference)) {
-      continue;
+// src/util/async.ts
+async function mapLimit(items, limit, worker) {
+  const results = [];
+  let cursor = 0;
+  const workers = Array.from({ length: Math.max(1, Math.min(limit, items.length || 1)) }, async () => {
+    for (; ; ) {
+      const index = cursor;
+      cursor += 1;
+      const item2 = items[index];
+      if (item2 === void 0) {
+        return;
+      }
+      results[index] = await worker(item2, index);
     }
-    const variant = propertyValue(symbol3, "Variant");
-    components.push({
-      reference,
-      value: propertyValue(symbol3, "Value"),
-      footprint: propertyValue(symbol3, "Footprint"),
-      manufacturer: propertyValue(symbol3, "Manufacturer") ?? propertyValue(symbol3, "Mfr"),
-      mpn: propertyValue(symbol3, "MPN") ?? propertyValue(symbol3, "Manufacturer Part Number"),
-      dnp: boolValue(propertyValue(symbol3, "DNP") ?? propertyValue(symbol3, "Dopopulate")),
-      ...listChildValue(symbol3, "in_bom") === "no" ? { inBom: false } : {},
-      raw: variant ? { Variant: variant } : void 0,
-      sourcePath: file3,
-      sourceKind: "schematic"
-    });
-  }
-  return components;
-}
-function labelSet(model, head) {
-  return new Set(
-    findKiCadLists(model, head).map((label) => listValue(label) ?? "").filter(Boolean)
-  );
-}
-function sheetReferences(model) {
-  return findKiCadLists(model, "sheet").flatMap((sheet) => {
-    const fileName = propertyValue(sheet, "Sheet file");
-    if (!fileName) {
-      return [];
-    }
-    const reference = {
-      fileName,
-      pins: directChildLists(sheet, "pin").map((pin) => listValue(pin) ?? "").filter(Boolean)
-    };
-    const sheetName = propertyValue(sheet, "Sheet name");
-    if (sheetName) {
-      reference.sheetName = sheetName;
-    }
-    return [reference];
   });
-}
-function boolValue(value) {
-  return /^(true|yes|1|dnp)$/i.test(value ?? "");
+  await Promise.all(workers);
+  return results;
 }
 
 // src/rules/bom/project-files.ts
@@ -47083,26 +47026,245 @@ async function resolveProjectBomPaths(root, projects, options, config3) {
   return projects.length > 0 ? projectScopedOutputFiles(root, projects, bomPatterns) : globFiles(root, bomPatterns);
 }
 
+// src/rules/bom/schematic-rows.ts
+var import_promises6 = __toESM(require("node:fs/promises"), 1);
+var import_node_path10 = __toESM(require("node:path"), 1);
+
+// src/kicad/schematic.ts
+async function parseSchematic(file3) {
+  const text = await readDesignFile(file3) ?? "";
+  const model = parseKicadDocument(text, "schematic");
+  const components = parsedComponents(model, file3, false);
+  const localLabels = labelSet(model, "label");
+  const globalLabels = labelSet(model, "global_label");
+  const hierarchicalLabels = labelSet(model, "hierarchical_label");
+  const connectedPins = findKiCadLists(model, "pin").map((pin) => ({
+    pin: listValue(pin) ?? "",
+    net: listChildValue(pin, "net") ?? "",
+    designator: listChildValue(pin, "ref") ?? ""
+  })).filter((pin) => pin.pin && pin.net && pin.designator);
+  return {
+    components,
+    netLabels: /* @__PURE__ */ new Set([...localLabels, ...globalLabels, ...hierarchicalLabels]),
+    localLabels,
+    globalLabels,
+    hierarchicalLabels,
+    sheetReferences: sheetReferences(model, false),
+    connectedPins,
+    variantProperties: new Map(
+      components.map((component) => [component.reference, component.raw?.Variant]).filter((entry) => typeof entry[1] === "string")
+    ),
+    hopOverWireCrossings: findKiCadLists(model, "hop_over").length
+  };
+}
+function validUuid(value) {
+  return value && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/iu.test(value) ? value.toLowerCase() : void 0;
+}
+function exactInstanceReference(symbol3, project, instancePath) {
+  const instances = directChildLists(symbol3, "instances").flatMap((entry) => directChildLists(entry, "project"));
+  if (instances.length === 0) return void 0;
+  const matchingPaths = (projectName) => instances.filter((entry) => listValue(entry) === projectName).flatMap((entry) => directChildLists(entry, "path")).filter((entry) => instancePath !== void 0 && listValue(entry)?.toLowerCase() === instancePath);
+  const named = matchingPaths(project);
+  const matching = named.length > 0 ? named : matchingPaths("");
+  const reference = matching.length === 1 && matching[0] ? listChildValue(matching[0], "reference") : void 0;
+  if (!reference)
+    throw new Error(
+      "BOM schematic instance reference is missing or ambiguous; verify the active project and sheet path."
+    );
+  return reference;
+}
+function parseBomSchematic(text, file3, project, parentInstancePath = null) {
+  const model = parseKicadDocument(text, "schematic");
+  if (!model.root || listHead(model.root) !== "kicad_sch" || model.ast.errors.length > 0) {
+    throw new Error("Cannot extract BOM evidence from a malformed schematic.");
+  }
+  const rootId = validUuid(listChildValue(model.root, "uuid"));
+  const rootInstancePath = rootId ? `/${rootId}` : void 0;
+  const instancePath = parentInstancePath === null ? rootInstancePath : parentInstancePath || void 0;
+  let instanceReferencesResolved = instancePath !== void 0;
+  const components = parsedComponents(model, file3, true, (symbol3, fallback) => {
+    if (listChildValue(symbol3, "in_bom") === "no" || fallback?.startsWith("#")) return fallback;
+    const reference = exactInstanceReference(symbol3, project, instancePath);
+    if (reference === void 0) instanceReferencesResolved = false;
+    return reference ?? fallback;
+  });
+  return { components, sheetReferences: sheetReferences(model, true), instancePath, instanceReferencesResolved };
+}
+function parsedComponents(model, file3, bomHierarchy, resolveReference) {
+  const components = [];
+  const symbols = bomHierarchy && model.root ? directChildLists(model.root, "symbol") : findKiCadLists(model, "symbol");
+  for (const symbol3 of symbols) {
+    const fallback = propertyValue(symbol3, "Reference");
+    const reference = resolveReference ? resolveReference(symbol3, fallback) : fallback;
+    if (!reference || !/\d/.test(reference)) {
+      continue;
+    }
+    const variant = propertyValue(symbol3, "Variant");
+    components.push({
+      reference,
+      value: propertyValue(symbol3, "Value"),
+      footprint: propertyValue(symbol3, "Footprint"),
+      manufacturer: propertyValue(symbol3, "Manufacturer") ?? propertyValue(symbol3, "Mfr"),
+      mpn: propertyValue(symbol3, "MPN") ?? propertyValue(symbol3, "Manufacturer Part Number"),
+      dnp: boolValue(
+        (bomHierarchy ? listChildValue(symbol3, "dnp") : void 0) ?? propertyValue(symbol3, "DNP") ?? propertyValue(symbol3, "Dopopulate")
+      ),
+      ...listChildValue(symbol3, "in_bom") === "no" ? { inBom: false } : {},
+      raw: variant ? { Variant: variant } : void 0,
+      sourcePath: file3,
+      sourceKind: "schematic"
+    });
+  }
+  return components;
+}
+function labelSet(model, head) {
+  return new Set(
+    findKiCadLists(model, head).map((label) => listValue(label) ?? "").filter(Boolean)
+  );
+}
+function sheetReferences(model, bomHierarchy) {
+  const sheets = bomHierarchy && model.root ? directChildLists(model.root, "sheet") : findKiCadLists(model, "sheet");
+  return sheets.flatMap((sheet) => {
+    const fileName = (bomHierarchy ? propertyValue(sheet, "Sheetfile") : void 0) ?? propertyValue(sheet, "Sheet file");
+    if (!fileName) {
+      if (bomHierarchy) throw new Error("BOM schematic sheet is missing its declared filename.");
+      return [];
+    }
+    const reference = {
+      fileName,
+      ...bomHierarchy ? { uuid: validUuid(listChildValue(sheet, "uuid")) } : {},
+      pins: directChildLists(sheet, "pin").map((pin) => listValue(pin) ?? "").filter(Boolean)
+    };
+    const sheetName = (bomHierarchy ? propertyValue(sheet, "Sheetname") : void 0) ?? propertyValue(sheet, "Sheet name");
+    if (sheetName) {
+      reference.sheetName = sheetName;
+    }
+    return [reference];
+  });
+}
+function boolValue(value) {
+  return /^(true|yes|1|dnp)$/i.test(value ?? "");
+}
+
+// src/rules/bom/schematic-rows.ts
+init_path();
+var MAX_SHEETS = 500;
+var MAX_TOTAL_BYTES = 128 * 1024 * 1024;
+function invalidHierarchy() {
+  return new Error(
+    "BOM schematic hierarchy is missing, unsafe or ambiguous; verify the declared sheets or provide a verified BOM export."
+  );
+}
+async function validateSheet(scope, file3) {
+  if (!isInside(scope.root, file3) || !/\.kicad_sch$/iu.test(file3)) throw invalidHierarchy();
+  const canonical = await import_promises6.default.realpath(file3).catch(() => void 0);
+  if (!canonical || canonical !== import_node_path10.default.resolve(scope.canonicalRoot, import_node_path10.default.relative(scope.root, file3))) {
+    throw invalidHierarchy();
+  }
+  const stat4 = await import_promises6.default.stat(canonical);
+  if (!stat4.isFile()) throw invalidHierarchy();
+  if (stat4.size > MAX_KICAD_TEXT_BYTES) throw new HostileInputError("BOM schematic exceeds the maximum file size.");
+  const companion = file3.replace(/\.kicad_sch$/iu, ".kicad_pro");
+  if (companion !== scope.projectFile && (await import_promises6.default.stat(companion).catch(() => void 0))?.isFile()) {
+    throw invalidHierarchy();
+  }
+  const directories = [];
+  for (let directory = import_node_path10.default.dirname(file3); directory !== scope.root; directory = import_node_path10.default.dirname(directory)) {
+    directories.push(directory);
+  }
+  await mapLimit(directories, 1, async (directory) => {
+    if ((await import_promises6.default.readdir(directory)).some((entry) => entry.toLowerCase().endsWith(".kicad_pro"))) {
+      throw invalidHierarchy();
+    }
+  });
+  return stat4.size;
+}
+async function createScope(workspace, project) {
+  const root = import_node_path10.default.resolve(workspace, project.root);
+  const canonicalWorkspace = await import_promises6.default.realpath(workspace);
+  const canonicalRoot2 = await import_promises6.default.realpath(root);
+  if (!isInside(workspace, root) || canonicalRoot2 !== import_node_path10.default.resolve(canonicalWorkspace, import_node_path10.default.relative(workspace, root))) {
+    throw invalidHierarchy();
+  }
+  return { root, canonicalRoot: canonicalRoot2, projectFile: import_node_path10.default.resolve(workspace, project.projectFile) };
+}
+function collectInstanceRows(next, parsed, visited, instancePaths, rows2) {
+  const prior = visited.get(next.file);
+  if (prior && (!prior.resolved || !parsed.instanceReferencesResolved)) throw invalidHierarchy();
+  if (parsed.instancePath) {
+    if (instancePaths.has(parsed.instancePath)) throw invalidHierarchy();
+    instancePaths.add(parsed.instancePath);
+  }
+  const references = /* @__PURE__ */ new Set();
+  for (const component of parsed.components) {
+    if (component.inBom === false || component.reference.startsWith("#")) continue;
+    if (prior?.references.has(component.reference)) throw invalidHierarchy();
+    references.add(component.reference);
+    rows2.push(component);
+  }
+  if (prior) {
+    for (const reference of references) prior.references.add(reference);
+  } else {
+    visited.set(next.file, { resolved: parsed.instanceReferencesResolved, references });
+  }
+}
+function queueChildren(queue, next, parsed) {
+  for (const reference of parsed.sheetReferences) {
+    const name = normalizePathInput(reference.fileName);
+    if (import_node_path10.default.isAbsolute(name) || import_node_path10.default.win32.isAbsolute(name) || name.includes(":")) throw invalidHierarchy();
+    if (queue.length >= MAX_SHEETS)
+      throw new HostileInputError("BOM schematic hierarchy exceeds the maximum sheet count.");
+    queue.push({
+      file: import_node_path10.default.resolve(import_node_path10.default.dirname(next.file), name),
+      instancePath: parsed.instancePath && reference.uuid ? `${parsed.instancePath}/${reference.uuid}` : "",
+      ancestors: [...next.ancestors, next.file]
+    });
+  }
+}
+async function loadProjectSchematicRows(workspace, project) {
+  if (project.schematicFiles.length === 0) return [];
+  const scope = await createScope(workspace, project);
+  const projectName = import_node_path10.default.basename(scope.projectFile, ".kicad_pro");
+  const queue = project.schematicFiles.map((file3) => ({
+    file: import_node_path10.default.resolve(workspace, file3),
+    instancePath: null,
+    ancestors: []
+  }));
+  if (queue.length > MAX_SHEETS)
+    throw new HostileInputError("BOM schematic hierarchy exceeds the maximum sheet count.");
+  const visited = /* @__PURE__ */ new Map();
+  const instancePaths = /* @__PURE__ */ new Set();
+  const rows2 = [];
+  let totalBytes = 0;
+  await mapLimit(queue, 1, async (next) => {
+    if (next.ancestors.includes(next.file)) throw invalidHierarchy();
+    totalBytes += await validateSheet(scope, next.file);
+    if (totalBytes > MAX_TOTAL_BYTES)
+      throw new HostileInputError("BOM schematic hierarchy exceeds the maximum total size.");
+    const parsed = parseBomSchematic(await import_promises6.default.readFile(next.file, "utf8"), next.file, projectName, next.instancePath);
+    collectInstanceRows(next, parsed, visited, instancePaths, rows2);
+    queueChildren(queue, next, parsed);
+  });
+  return rows2;
+}
+
 // src/rules/bom/shared.ts
-async function loadBomContext(context) {
+async function loadBomContext(context, includeSchematicWithBom = false) {
   const bomPath = await resolveBomPath(context);
   const bomRows = bomPath ? await loadBom(bomPath) : [];
   const schematicRows = [];
   const pcbFootprints = /* @__PURE__ */ new Map();
-  for (const project of context.projects) {
-    for (const schematic of project.schematicFiles) {
-      const parsed = await parseSchematic(import_node_path10.default.resolve(context.root, schematic));
-      schematicRows.push(
-        ...parsed.components.filter((component) => component.inBom !== false && !component.reference.startsWith("#"))
-      );
+  await mapLimit(context.projects, 1, async (project) => {
+    if (includeSchematicWithBom || bomRows.length === 0) {
+      for (const row of await loadProjectSchematicRows(context.root, project)) schematicRows.push(row);
     }
     for (const board of project.boardFiles) {
-      const parsed = await parsePcb(import_node_path10.default.resolve(context.root, board));
+      const parsed = await parsePcb(import_node_path11.default.resolve(context.root, board));
       for (const footprint of parsed.footprints) {
         pcbFootprints.set(footprint.reference, { footprint: footprint.footprint, dnp: footprint.dnp });
       }
     }
-  }
+  });
   return { bomRows, schematicRows, pcbFootprints };
 }
 async function resolveBomPath(context) {
@@ -47306,7 +47468,7 @@ var identityConflictsRule = rule(
     if (!shouldRun(context, "bom.identity-conflicts")) {
       return [];
     }
-    const { bomRows, schematicRows } = await loadBomContext(context);
+    const { bomRows, schematicRows } = await loadBomContext(context, true);
     return [
       ...checkBomInternalConflicts(context, bomRows),
       ...checkBomSchematicConflicts(context, bomRows, schematicRows)
@@ -47382,8 +47544,8 @@ function checkBomSchematicConflicts(context, bomRows, schematicRows) {
 }
 
 // src/rules/bom/lifecycle.ts
-var import_promises6 = __toESM(require("node:fs/promises"), 1);
-var import_node_path11 = __toESM(require("node:path"), 1);
+var import_promises7 = __toESM(require("node:fs/promises"), 1);
+var import_node_path12 = __toESM(require("node:path"), 1);
 
 // src/bom/lifecycle.ts
 var EOL_PATTERNS = /\b(eol|end[\s-]of[\s-]life)\b/i;
@@ -47440,7 +47602,7 @@ async function loadLifecycleDatabase(root, configured) {
     return /* @__PURE__ */ new Map();
   }
   try {
-    const raw = JSON.parse(await import_promises6.default.readFile(import_node_path11.default.resolve(root, configured), "utf8"));
+    const raw = JSON.parse(await import_promises7.default.readFile(import_node_path12.default.resolve(root, configured), "utf8"));
     return new Map(
       Object.entries(raw).filter((entry) => typeof entry[1] === "string").map(([mpn, status]) => [mpn, status])
     );
@@ -47735,8 +47897,8 @@ var singleSourceRule = rule(
 );
 
 // src/rules/bom/unknown-lifecycle.ts
-var import_promises7 = __toESM(require("node:fs/promises"), 1);
-var import_node_path12 = __toESM(require("node:path"), 1);
+var import_promises8 = __toESM(require("node:fs/promises"), 1);
+var import_node_path13 = __toESM(require("node:path"), 1);
 var unknownLifecycleRule = rule(
   {
     id: "bom.unknown-lifecycle",
@@ -47783,7 +47945,7 @@ async function loadLifecycleDb(root, configured) {
     return /* @__PURE__ */ new Set();
   }
   try {
-    const raw = JSON.parse(await import_promises7.default.readFile(import_node_path12.default.resolve(root, configured), "utf8"));
+    const raw = JSON.parse(await import_promises8.default.readFile(import_node_path13.default.resolve(root, configured), "utf8"));
     return new Set(
       Object.keys(raw).filter((key) => typeof raw[key] === "string").map((key) => key.trim().toUpperCase())
     );
@@ -47793,7 +47955,7 @@ async function loadLifecycleDb(root, configured) {
 }
 
 // src/rules/bom/variant-consistency.ts
-var import_node_path13 = __toESM(require("node:path"), 1);
+var import_node_path14 = __toESM(require("node:path"), 1);
 var variantConsistencyRule = rule(
   {
     id: "bom.variant-consistency",
@@ -47821,8 +47983,8 @@ var variantConsistencyRule = rule(
 async function checkProjectVariants(context, project) {
   const output3 = [];
   const projectConfig = context.config.projects?.find((candidate) => {
-    const candidateRoot = import_node_path13.default.resolve(context.root, candidate.path);
-    const projectRoot = import_node_path13.default.resolve(context.root, project.root);
+    const candidateRoot = import_node_path14.default.resolve(context.root, candidate.path);
+    const projectRoot = import_node_path14.default.resolve(context.root, project.root);
     return candidateRoot === projectRoot;
   });
   let configuredVariants = (projectConfig?.variants ?? []).filter(
@@ -47834,13 +47996,13 @@ async function checkProjectVariants(context, project) {
   if (configuredVariants.length === 0) {
     return [];
   }
-  const parsedVariants = parseVariants(await readDesignFile(import_node_path13.default.resolve(context.root, project.projectFile)) ?? "");
+  const parsedVariants = parseVariants(await readDesignFile(import_node_path14.default.resolve(context.root, project.projectFile)) ?? "");
   for (const configuredVariant of configuredVariants) {
     const parsedVariant = parsedVariants.find((variant) => variant.name === configuredVariant.name);
     if (!parsedVariant || !configuredVariant.bom) {
       continue;
     }
-    const rows2 = await loadBom(import_node_path13.default.resolve(context.root, configuredVariant.bom));
+    const rows2 = await loadBom(import_node_path14.default.resolve(context.root, configuredVariant.bom));
     const activeDnp = new Set(
       activeVariantDnpRefs(
         parsedVariant,
@@ -47867,7 +48029,7 @@ async function checkProjectVariants(context, project) {
 }
 
 // src/rules/design/board-outline.ts
-var import_node_path14 = __toESM(require("node:path"), 1);
+var import_node_path15 = __toESM(require("node:path"), 1);
 var boardOutlineRule = rule(
   {
     id: "design.board-outline",
@@ -47888,7 +48050,7 @@ var boardOutlineRule = rule(
     const output3 = [];
     for (const project of context.projects) {
       for (const board of project.boardFiles) {
-        const parsed = await parsePcb(import_node_path14.default.resolve(context.root, board));
+        const parsed = await parsePcb(import_node_path15.default.resolve(context.root, board));
         if (!parsed.outlineClosed) {
           output3.push(
             finding(context, {
@@ -47908,7 +48070,7 @@ var boardOutlineRule = rule(
 );
 
 // src/rules/design/copper-balance.ts
-var import_node_path15 = __toESM(require("node:path"), 1);
+var import_node_path16 = __toESM(require("node:path"), 1);
 var copperBalanceRule = rule(
   {
     id: "design.copper-balance",
@@ -47939,7 +48101,7 @@ var copperBalanceRule = rule(
 );
 async function checkBoardCopperBalance(context, board, minimum) {
   const output3 = [];
-  const parsed = await parsePcb(import_node_path15.default.resolve(context.root, board));
+  const parsed = await parsePcb(import_node_path16.default.resolve(context.root, board));
   if (!parsed.boardArea || parsed.boardArea <= 0) {
     return [];
   }
@@ -47964,7 +48126,7 @@ async function checkBoardCopperBalance(context, board, minimum) {
 }
 
 // src/rules/design/unique-references.ts
-var import_node_path16 = __toESM(require("node:path"), 1);
+var import_node_path17 = __toESM(require("node:path"), 1);
 var uniqueReferencesRule = rule(
   {
     id: "design.unique-references",
@@ -47997,7 +48159,7 @@ var uniqueReferencesRule = rule(
 );
 async function checkBoardUniqueReferences(context, board, config3) {
   const output3 = [];
-  const parsed = await parsePcb(import_node_path16.default.resolve(context.root, board));
+  const parsed = await parsePcb(import_node_path17.default.resolve(context.root, board));
   const counts = /* @__PURE__ */ new Map();
   for (const footprint of parsed.footprints) {
     if (refIgnored(footprint.reference, config3["ignore-refs"])) {
@@ -48024,16 +48186,16 @@ async function checkBoardUniqueReferences(context, board, config3) {
 }
 
 // src/rules/kicad-report.ts
-var import_node_path19 = __toESM(require("node:path"), 1);
+var import_node_path20 = __toESM(require("node:path"), 1);
 
 // src/kicad/cli.ts
-var import_promises8 = __toESM(require("node:fs/promises"), 1);
+var import_promises9 = __toESM(require("node:fs/promises"), 1);
 var import_node_os = __toESM(require("node:os"), 1);
-var import_node_path18 = __toESM(require("node:path"), 1);
+var import_node_path19 = __toESM(require("node:path"), 1);
 
 // src/util/process.ts
 var import_node_child_process2 = require("node:child_process");
-var import_node_path17 = require("node:path");
+var import_node_path18 = require("node:path");
 function runProcess(command, args, options = {}) {
   if (options.signal?.aborted) {
     return Promise.reject(abortReason(options.signal));
@@ -48119,7 +48281,7 @@ function abortReason(signal) {
 function trustedCmdExe() {
   const systemRoot = process.env.SystemRoot;
   if (systemRoot && /^[a-z]:\\Windows$/i.test(systemRoot)) {
-    return (0, import_node_path17.join)(systemRoot, "System32", "cmd.exe");
+    return (0, import_node_path18.join)(systemRoot, "System32", "cmd.exe");
   }
   return String.raw`C:\Windows\System32\cmd.exe`;
 }
@@ -48962,10 +49124,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema) {
   return mergeDefs(schema._zod.def);
 }
-function getElementAtPath(obj, path87) {
-  if (!path87)
+function getElementAtPath(obj, path88) {
+  if (!path88)
     return obj;
-  return path87.reduce((acc, key) => acc?.[key], obj);
+  return path88.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -49305,11 +49467,11 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path87, issues) {
+function prefixIssues(path88, issues) {
   return issues.map((iss) => {
     var _a5;
     (_a5 = iss).path ?? (_a5.path = []);
-    iss.path.unshift(path87);
+    iss.path.unshift(path88);
     return iss;
   });
 }
@@ -49771,16 +49933,16 @@ function flattenError(error123, mapper = (issue3) => issue3.message) {
 }
 function formatError2(error123, mapper = (issue3) => issue3.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error124, path87 = []) => {
+  const processError = (error124, path88 = []) => {
     for (const issue3 of error124.issues) {
       if (issue3.code === "invalid_union" && issue3.errors.length) {
-        issue3.errors.map((issues) => processError({ issues }, [...path87, ...issue3.path]));
+        issue3.errors.map((issues) => processError({ issues }, [...path88, ...issue3.path]));
       } else if (issue3.code === "invalid_key") {
-        processError({ issues: issue3.issues }, [...path87, ...issue3.path]);
+        processError({ issues: issue3.issues }, [...path88, ...issue3.path]);
       } else if (issue3.code === "invalid_element") {
-        processError({ issues: issue3.issues }, [...path87, ...issue3.path]);
+        processError({ issues: issue3.issues }, [...path88, ...issue3.path]);
       } else {
-        const fullpath = [...path87, ...issue3.path];
+        const fullpath = [...path88, ...issue3.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue3));
         } else {
@@ -49819,17 +49981,17 @@ function formatError2(error123, mapper = (issue3) => issue3.message) {
 }
 function treeifyError(error123, mapper = (issue3) => issue3.message) {
   const result = { errors: [] };
-  const processError = (error124, path87 = []) => {
+  const processError = (error124, path88 = []) => {
     var _a5;
     for (const issue3 of error124.issues) {
       if (issue3.code === "invalid_union" && issue3.errors.length) {
-        issue3.errors.map((issues) => processError({ issues }, [...path87, ...issue3.path]));
+        issue3.errors.map((issues) => processError({ issues }, [...path88, ...issue3.path]));
       } else if (issue3.code === "invalid_key") {
-        processError({ issues: issue3.issues }, [...path87, ...issue3.path]);
+        processError({ issues: issue3.issues }, [...path88, ...issue3.path]);
       } else if (issue3.code === "invalid_element") {
-        processError({ issues: issue3.issues }, [...path87, ...issue3.path]);
+        processError({ issues: issue3.issues }, [...path88, ...issue3.path]);
       } else {
-        const fullpath = [...path87, ...issue3.path];
+        const fullpath = [...path88, ...issue3.path];
         if (fullpath.length === 0) {
           result.errors.push(mapper(issue3));
           continue;
@@ -49868,8 +50030,8 @@ function treeifyError(error123, mapper = (issue3) => issue3.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path87 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path87) {
+  const path88 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path88) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -67007,13 +67169,13 @@ function resolveRef(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path87 = ref.slice(1).split("/").filter(Boolean);
-  if (path87.length === 0) {
+  const path88 = ref.slice(1).split("/").filter(Boolean);
+  if (path88.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path87[0] === defsKey) {
-    const key = path87[1] === void 0 ? void 0 : decodeJSONPointerSegment(path87[1]);
+  if (path88[0] === defsKey) {
+    const key = path88[1] === void 0 ? void 0 : decodeJSONPointerSegment(path88[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -67974,7 +68136,7 @@ function parseKicadMajor(version3) {
 async function detectKicadCli(explicit, signal) {
   const candidates = explicit && explicit.trim() !== "" ? [explicit] : defaultKicadCliCandidates();
   for (const candidate of candidates) {
-    if (candidate.includes(import_node_path18.default.sep) && !await pathExists(candidate)) {
+    if (candidate.includes(import_node_path19.default.sep) && !await pathExists(candidate)) {
       continue;
     }
     const version3 = await runProcess(candidate, ["version"], {
@@ -68001,8 +68163,8 @@ async function detectKicadCli(explicit, signal) {
   return { found: false };
 }
 async function runKicadReport(cliPath, kind, inputFile, options = {}) {
-  const tempDir = await import_promises8.default.mkdtemp(import_node_path18.default.join(import_node_os.default.tmpdir(), "boardreadyops-"));
-  const output3 = import_node_path18.default.join(tempDir, `${kind}.json`);
+  const tempDir = await import_promises9.default.mkdtemp(import_node_path19.default.join(import_node_os.default.tmpdir(), "boardreadyops-"));
+  const output3 = import_node_path19.default.join(tempDir, `${kind}.json`);
   const args = kicadReportArgs(kind, output3, inputFile, options);
   const result = await runProcess(cliPath, args, {
     timeoutMs: 12e4,
@@ -68012,11 +68174,11 @@ async function runKicadReport(cliPath, kind, inputFile, options = {}) {
   });
   let reportText = "";
   try {
-    reportText = await import_promises8.default.readFile(output3, "utf8");
+    reportText = await import_promises9.default.readFile(output3, "utf8");
   } catch {
     reportText = "";
   } finally {
-    await import_promises8.default.rm(tempDir, { recursive: true, force: true }).catch(() => void 0);
+    await import_promises9.default.rm(tempDir, { recursive: true, force: true }).catch(() => void 0);
   }
   try {
     const diagnostics = parseKicadDiagnostics(reportText, kind);
@@ -68108,7 +68270,7 @@ async function runKicadReportRule(context, options) {
   const output3 = [];
   for (const project of context.projects) {
     for (const designFile of options.files(project)) {
-      const absoluteFile = import_node_path19.default.resolve(context.root, designFile);
+      const absoluteFile = import_node_path20.default.resolve(context.root, designFile);
       output3.push(...await processDesignFileReport(context, cli.path, cli.version, options, absoluteFile));
     }
   }
@@ -68231,10 +68393,10 @@ function ercSeverity(context, kicadRule, fallback) {
 }
 
 // src/rules/firmware/arduino-pin-contract.ts
-var import_node_path23 = __toESM(require("node:path"), 1);
+var import_node_path24 = __toESM(require("node:path"), 1);
 
 // src/firmware/arduino.ts
-var import_promises9 = __toESM(require("node:fs/promises"), 1);
+var import_promises10 = __toESM(require("node:fs/promises"), 1);
 
 // src/firmware/contract.ts
 function normalizeHardwareKey(value) {
@@ -68272,7 +68434,7 @@ function compareFirmwareContract(pins, hardwareBySignal) {
 async function loadArduinoPinContract(file3) {
   let text;
   try {
-    text = await import_promises9.default.readFile(file3, "utf8");
+    text = await import_promises10.default.readFile(file3, "utf8");
   } catch (error123) {
     return { errors: [error123 instanceof Error ? error123.message : "Arduino pin header could not be loaded"] };
   }
@@ -68326,7 +68488,7 @@ function matchMeta(comment, key) {
 }
 
 // src/rules/firmware/shared.ts
-var import_node_path22 = __toESM(require("node:path"), 1);
+var import_node_path23 = __toESM(require("node:path"), 1);
 
 // src/pinmap/resolvers/csv.ts
 async function readCsvPinmap(file3) {
@@ -68382,14 +68544,14 @@ async function loadPinmap(file3) {
 }
 
 // src/rules/pinmap/shared.ts
-var import_node_path21 = __toESM(require("node:path"), 1);
+var import_node_path22 = __toESM(require("node:path"), 1);
 
 // src/kicad/schematic-graph.ts
-var import_promises10 = __toESM(require("node:fs/promises"), 1);
-var import_node_path20 = __toESM(require("node:path"), 1);
+var import_promises11 = __toESM(require("node:fs/promises"), 1);
+var import_node_path21 = __toESM(require("node:path"), 1);
 var MAX_SCHEMATIC_SHEETS = 5e3;
 async function buildSchematicNetGraph(rootFiles) {
-  const normalizedRoots = [...new Set(rootFiles.map((file3) => import_node_path20.default.resolve(file3)))].sort(
+  const normalizedRoots = [...new Set(rootFiles.map((file3) => import_node_path21.default.resolve(file3)))].sort(
     (left, right) => left.localeCompare(right)
   );
   if (normalizedRoots.length > MAX_SCHEMATIC_SHEETS) {
@@ -68405,7 +68567,7 @@ async function buildSchematicNetGraph(rootFiles) {
     if (!next) {
       break;
     }
-    const file3 = import_node_path20.default.resolve(next.file);
+    const file3 = import_node_path21.default.resolve(next.file);
     if (visited.has(file3)) {
       continue;
     }
@@ -68441,7 +68603,7 @@ async function processSheetQueueItem(file3, next, sheets, missingSheets, unresol
     }
   }
   for (const reference of parsed.sheetReferences) {
-    const resolvedPath = import_node_path20.default.resolve(import_node_path20.default.dirname(file3), reference.fileName);
+    const resolvedPath = import_node_path21.default.resolve(import_node_path21.default.dirname(file3), reference.fileName);
     if (!await fileExists(resolvedPath)) {
       missingSheets.push(missingSheet(file3, reference, resolvedPath));
       continue;
@@ -68489,7 +68651,7 @@ function aggregateLabels(rootFiles, sheets) {
 }
 async function fileExists(file3) {
   try {
-    const stat4 = await import_promises10.default.stat(file3);
+    const stat4 = await import_promises11.default.stat(file3);
     return stat4.isFile();
   } catch {
     return false;
@@ -68499,7 +68661,7 @@ async function fileExists(file3) {
 // src/rules/pinmap/shared.ts
 function resolvePinmap(context) {
   const configured = context.options.pinmap || context.config.projects?.find((project) => project.pinmap)?.pinmap;
-  return configured ? import_node_path21.default.resolve(context.root, configured) : void 0;
+  return configured ? import_node_path22.default.resolve(context.root, configured) : void 0;
 }
 async function schematicNetLabels(context) {
   return (await schematicNetGraph(context)).visibleNetLabels;
@@ -68509,7 +68671,7 @@ async function schematicNetGraph(context) {
   for (const project of context.projects) {
     const firstSchematic = project.schematicFiles[0];
     if (firstSchematic) {
-      roots.push(import_node_path21.default.resolve(context.root, firstSchematic));
+      roots.push(import_node_path22.default.resolve(context.root, firstSchematic));
     }
   }
   return buildSchematicNetGraph(roots);
@@ -68581,7 +68743,7 @@ async function runFirmwareContractRule(context, options) {
         path: contractPath,
         kind: "firmware",
         line: 1,
-        details: { firmware: assignment, pinmapPath: import_node_path22.default.relative(context.root, pinmapPath) }
+        details: { firmware: assignment, pinmapPath: import_node_path23.default.relative(context.root, pinmapPath) }
       })
     );
   }
@@ -68599,8 +68761,8 @@ async function runFirmwareContractRule(context, options) {
           firmware: assignment,
           hardware,
           sources: {
-            firmware: import_node_path22.default.relative(context.root, contractPath),
-            pinmap: import_node_path22.default.relative(context.root, pinmapPath)
+            firmware: import_node_path23.default.relative(context.root, contractPath),
+            pinmap: import_node_path23.default.relative(context.root, pinmapPath)
           }
         }
       })
@@ -68615,7 +68777,7 @@ async function runFirmwareContractRule(context, options) {
         path: pinmapPath,
         kind: "pinmap",
         line: 1,
-        details: { hardware, firmwarePath: import_node_path22.default.relative(context.root, contractPath) }
+        details: { hardware, firmwarePath: import_node_path23.default.relative(context.root, contractPath) }
       })
     );
   }
@@ -68655,11 +68817,11 @@ var arduinoPinContractRule = rule(
 function resolveArduinoContract(context) {
   const ruleFile = configFor(context, ruleId).file;
   const configured = (typeof ruleFile === "string" && ruleFile.trim() !== "" ? ruleFile : void 0) ?? context.config.projects?.find((project) => project.firmware?.arduino?.pinAssignments)?.firmware?.arduino?.pinAssignments ?? context.config.firmware?.arduino?.pinAssignments;
-  return configured ? import_node_path23.default.resolve(context.root, configured) : void 0;
+  return configured ? import_node_path24.default.resolve(context.root, configured) : void 0;
 }
 
 // src/rules/firmware/dependency-identification.ts
-var import_node_path24 = __toESM(require("node:path"), 1);
+var import_node_path25 = __toESM(require("node:path"), 1);
 
 // src/firmware/component-identity.ts
 var mappings = [
@@ -68773,10 +68935,10 @@ function dependencyFrom(key, value, warnings) {
   const table = value;
   const versionSpec = stringField(table.version);
   const git2 = stringField(table.git);
-  const path87 = stringField(table.path);
+  const path88 = stringField(table.path);
   const overridePath = stringField(table.override_path);
   if (git2) {
-    const subPath = path87;
+    const subPath = path88;
     return {
       declaredName: key,
       source: subPath === void 0 ? { kind: "git", url: git2 } : { kind: "git", url: git2, path: subPath },
@@ -68788,8 +68950,8 @@ function dependencyFrom(key, value, warnings) {
     warnings.push(`Dependency "${key}" is overridden by local source at "${overridePath}".`);
     return { declaredName: key, source: { kind: "local", path: overridePath }, versionSpec, pinned: false };
   }
-  if (path87) {
-    return { declaredName: key, source: { kind: "local", path: path87 }, versionSpec, pinned: false };
+  if (path88) {
+    return { declaredName: key, source: { kind: "local", path: path88 }, versionSpec, pinned: false };
   }
   return {
     declaredName: key,
@@ -68798,7 +68960,7 @@ function dependencyFrom(key, value, warnings) {
     pinned: isPinned(versionSpec)
   };
 }
-function parseIdfManifest(content, path87) {
+function parseIdfManifest(content, path88) {
   const warnings = [];
   let document;
   try {
@@ -68807,12 +68969,12 @@ function parseIdfManifest(content, path87) {
     return {
       dependencies: [],
       warnings: [
-        `${path87 ?? "idf_component.yml"} is not valid YAML: ${error123 instanceof Error ? error123.message : "unknown"}`
+        `${path88 ?? "idf_component.yml"} is not valid YAML: ${error123 instanceof Error ? error123.message : "unknown"}`
       ]
     };
   }
   if (typeof document !== "object" || document === null || Array.isArray(document)) {
-    return { dependencies: [], warnings: [`${path87 ?? "idf_component.yml"} does not contain a mapping.`] };
+    return { dependencies: [], warnings: [`${path88 ?? "idf_component.yml"} does not contain a mapping.`] };
   }
   const root = document;
   const raw = root.dependencies;
@@ -68827,7 +68989,7 @@ function parseIdfManifest(content, path87) {
   if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
     return {
       dependencies: [],
-      warnings: [`${path87 ?? "idf_component.yml"} has a "dependencies" key that is not a mapping.`]
+      warnings: [`${path88 ?? "idf_component.yml"} has a "dependencies" key that is not a mapping.`]
     };
   }
   const dependencies = [];
@@ -68868,7 +69030,7 @@ var dependencyIdentificationRule = rule(
     }
     const output3 = [];
     for (const file3 of manifests) {
-      const relative = import_node_path24.default.relative(context.root, file3);
+      const relative = import_node_path25.default.relative(context.root, file3);
       const text = await readTextFile(file3).catch(() => void 0);
       if (text === void 0) continue;
       const manifest = parseIdfManifest(text, relative);
@@ -68895,10 +69057,10 @@ var dependencyIdentificationRule = rule(
 );
 
 // src/rules/firmware/esp-idf-pin-contract.ts
-var import_node_path25 = __toESM(require("node:path"), 1);
+var import_node_path26 = __toESM(require("node:path"), 1);
 
 // src/firmware/yaml-contract.ts
-var import_promises11 = __toESM(require("node:fs/promises"), 1);
+var import_promises12 = __toESM(require("node:fs/promises"), 1);
 var pinObjectSchema = external_exports.strictObject({
   hardware: external_exports.string().min(1),
   net: external_exports.string().min(1).optional(),
@@ -68914,7 +69076,7 @@ var contractSchema = external_exports.strictObject({
 });
 async function loadYamlPinContract(file3, adapterLabel) {
   try {
-    const raw = load(await import_promises11.default.readFile(file3, "utf8"));
+    const raw = load(await import_promises12.default.readFile(file3, "utf8"));
     const parsed = contractSchema.safeParse(raw);
     if (!parsed.success) {
       return { errors: parsed.error.issues.map((issue3) => `${issue3.path.join(".")}: ${issue3.message}`) };
@@ -68976,11 +69138,11 @@ var espIdfPinContractRule = rule(
 function resolveContract(context) {
   const ruleFile = configFor(context, ruleId2).file;
   const configured = (typeof ruleFile === "string" && ruleFile.trim() !== "" ? ruleFile : void 0) ?? context.config.projects?.find((project) => project.firmware?.["esp-idf"]?.pinAssignments)?.firmware?.["esp-idf"]?.pinAssignments ?? context.config.firmware?.["esp-idf"]?.pinAssignments;
-  return configured ? import_node_path25.default.resolve(context.root, configured) : void 0;
+  return configured ? import_node_path26.default.resolve(context.root, configured) : void 0;
 }
 
 // src/rules/firmware/platformio-pin-contract.ts
-var import_node_path26 = __toESM(require("node:path"), 1);
+var import_node_path27 = __toESM(require("node:path"), 1);
 
 // src/firmware/platformio.ts
 async function loadPlatformioPinContract(file3) {
@@ -69017,19 +69179,19 @@ var platformioPinContractRule = rule(
 function resolvePlatformioContract(context) {
   const ruleFile = configFor(context, ruleId3).file;
   const configured = (typeof ruleFile === "string" && ruleFile.trim() !== "" ? ruleFile : void 0) ?? context.config.projects?.find((project) => project.firmware?.platformio?.pinAssignments)?.firmware?.platformio?.pinAssignments ?? context.config.firmware?.platformio?.pinAssignments;
-  return configured ? import_node_path26.default.resolve(context.root, configured) : void 0;
+  return configured ? import_node_path27.default.resolve(context.root, configured) : void 0;
 }
 
 // src/rules/firmware/stm32cubemx-pin-contract.ts
-var import_node_path27 = __toESM(require("node:path"), 1);
+var import_node_path28 = __toESM(require("node:path"), 1);
 
 // src/firmware/stm32cubemx.ts
-var import_promises12 = __toESM(require("node:fs/promises"), 1);
+var import_promises13 = __toESM(require("node:fs/promises"), 1);
 var IOC_LINE_PATTERN = /^([A-Za-z0-9_-]+(?:\.\d+)?)\.(\w+)=(.+)$/;
 async function loadStm32CubeMxContract(file3, mcuDesignator = "U1") {
   let text;
   try {
-    text = await import_promises12.default.readFile(file3, "utf8");
+    text = await import_promises13.default.readFile(file3, "utf8");
   } catch (error123) {
     return { errors: [error123 instanceof Error ? error123.message : "STM32CubeMX .ioc file could not be loaded"] };
   }
@@ -69119,11 +69281,11 @@ var stm32CubeMxPinContractRule = rule(
 function resolveContract2(context) {
   const ruleFile = configFor(context, ruleId4).file;
   const configured = (typeof ruleFile === "string" && ruleFile.trim() !== "" ? ruleFile : void 0) ?? context.config.projects?.find((project) => project.firmware?.stm32cubemx?.project)?.firmware?.stm32cubemx?.project ?? context.config.firmware?.stm32cubemx?.project;
-  return configured ? import_node_path27.default.resolve(context.root, configured) : void 0;
+  return configured ? import_node_path28.default.resolve(context.root, configured) : void 0;
 }
 
 // src/rules/firmware/zephyr-pin-contract.ts
-var import_node_path28 = __toESM(require("node:path"), 1);
+var import_node_path29 = __toESM(require("node:path"), 1);
 
 // src/firmware/zephyr.ts
 async function loadZephyrPinContract(file3) {
@@ -69160,19 +69322,19 @@ var zephyrPinContractRule = rule(
 function resolveContract3(context) {
   const ruleFile = configFor(context, ruleId5).file;
   const configured = (typeof ruleFile === "string" && ruleFile.trim() !== "" ? ruleFile : void 0) ?? context.config.projects?.find((project) => project.firmware?.zephyr?.pinAssignments)?.firmware?.zephyr?.pinAssignments ?? context.config.firmware?.zephyr?.pinAssignments;
-  return configured ? import_node_path28.default.resolve(context.root, configured) : void 0;
+  return configured ? import_node_path29.default.resolve(context.root, configured) : void 0;
 }
 
 // src/rules/manufacturing/shared.ts
-var import_node_path29 = __toESM(require("node:path"), 1);
+var import_node_path30 = __toESM(require("node:path"), 1);
 init_path();
 
 // src/multicad/excellon-parser.ts
 var assumedMetricFormat = { integerDigits: 3, decimalDigits: 3 };
 var assumedInchFormat = { integerDigits: 2, decimalDigits: 4 };
 var inchToMm = 25.4;
-function warning(code, message, path87) {
-  return path87 === void 0 ? { code, message } : { code, message, path: path87 };
+function warning(code, message, path88) {
+  return path88 === void 0 ? { code, message } : { code, message, path: path88 };
 }
 function attributeBody(line) {
   const match = /^;\s*#@!\s*(.+)$/u.exec(line.trim());
@@ -69197,7 +69359,7 @@ function coordinateValue(raw, format) {
   const parsed = Number.parseFloat(`${integerPart}.${decimalPart || "0"}`);
   return negative ? -parsed : parsed;
 }
-function parseHeaderLine(line, state, warnings, path87) {
+function parseHeaderLine(line, state, warnings, path88) {
   const trimmed = line.trim();
   const attribute = attributeBody(trimmed);
   if (attribute) {
@@ -69234,14 +69396,14 @@ function parseHeaderLine(line, state, warnings, path87) {
           state.decimalDigits = mask[2].length;
         } else if (modifier !== "000.000") {
           warnings.push(
-            warning("excellon.unknown-unit-modifier", `Ignored an unrecognised unit modifier: ${modifier}.`, path87)
+            warning("excellon.unknown-unit-modifier", `Ignored an unrecognised unit modifier: ${modifier}.`, path88)
           );
         }
       }
     }
   }
 }
-function parseExcellon(content, path87) {
+function parseExcellon(content, path88) {
   const warnings = [];
   const state = {
     units: void 0,
@@ -69275,7 +69437,7 @@ function parseExcellon(content, path87) {
         warning(
           "excellon.assumed-coordinate-format",
           `No coordinate format declared; assumed ${format.integerDigits}.${format.decimalDigits} for ${units}. Coordinates from this file are an assumption, not a measurement.`,
-          path87
+          path88
         )
       );
     }
@@ -69306,7 +69468,7 @@ function parseExcellon(content, path87) {
       const diameterMm = (state.units ?? "mm") === "inch" ? rawDiameter * inchToMm : rawDiameter;
       if (!Number.isFinite(diameterMm) || diameterMm <= 0) {
         warnings.push(
-          warning("excellon.invalid-tool-diameter", `Tool T${code} declares a diameter that is not usable.`, path87)
+          warning("excellon.invalid-tool-diameter", `Tool T${code} declares a diameter that is not usable.`, path88)
         );
       } else {
         toolsByCode.set(code, { code, diameterMm, plated: pendingToolPlated ?? state.filePlated });
@@ -69315,7 +69477,7 @@ function parseExcellon(content, path87) {
       continue;
     }
     if (inHeader && !bodyStarted) {
-      parseHeaderLine(trimmed, state, warnings, path87);
+      parseHeaderLine(trimmed, state, warnings, path88);
       continue;
     }
     const toolSelect = /^T(\d+)\s*$/u.exec(trimmed);
@@ -69326,7 +69488,7 @@ function parseExcellon(content, path87) {
           warning(
             "excellon.undefined-tool",
             `The body selects tool T${toolSelect[1]}, which the header never defines. Its holes are not counted.`,
-            path87
+            path88
           )
         );
       }
@@ -69335,7 +69497,7 @@ function parseExcellon(content, path87) {
     const coordinate = /^(?:G0[05]\s*)?X([+-]?[\d.]+)Y([+-]?[\d.]+)(.*)$/u.exec(trimmed);
     if (!coordinate?.[1] || !coordinate[2]) continue;
     if (!currentTool) {
-      warnings.push(warning("excellon.hole-before-tool", "A coordinate appears before any tool is selected.", path87));
+      warnings.push(warning("excellon.hole-before-tool", "A coordinate appears before any tool is selected.", path88));
       continue;
     }
     const active = resolvedFormat();
@@ -69354,19 +69516,19 @@ function parseExcellon(content, path87) {
       warning(
         "excellon.assumed-plating",
         "Nothing in this file states whether its holes are plated; treated as plated. A rule must not block a release on this.",
-        path87
+        path88
       )
     );
   }
   if (state.units === void 0) {
-    warnings.push(warning("excellon.assumed-units", "No METRIC or INCH declaration; assumed millimetres.", path87));
+    warnings.push(warning("excellon.assumed-units", "No METRIC or INCH declaration; assumed millimetres.", path88));
   }
   if (slotCount > 0) {
     warnings.push(
       warning(
         "excellon.slots-collapsed",
         `${slotCount} slot(s) recorded at their start point only; slot length is not represented.`,
-        path87
+        path88
       )
     );
   }
@@ -69453,13 +69615,13 @@ function applyApertureBlockWord(ledger, compact) {
   if (ledger.block !== void 0) ledger.block.selected = code;
   referenceBlockAperture(ledger, code);
 }
-function readApertureEvidence(ledger, scale, path87) {
+function readApertureEvidence(ledger, scale, path88) {
   return {
     apertures: [...ledger.file].map(([code, definition]) => inMillimetres(code, definition, scale)),
     warnings: [
-      ...definitionWarnings(ledger, path87),
-      ...undefinedApertureWarnings(ledger, path87),
-      ...placementWarnings(ledger, path87)
+      ...definitionWarnings(ledger, path88),
+      ...undefinedApertureWarnings(ledger, path88),
+      ...placementWarnings(ledger, path88)
     ]
   };
 }
@@ -69705,13 +69867,13 @@ function inMillimetres(code, definition, scale) {
 function holeInMillimetres(hole, scale) {
   return hole === void 0 ? void 0 : { kind: "diameter", diameterMm: hole.diameter * scale };
 }
-function definitionWarnings(ledger, path87) {
+function definitionWarnings(ledger, path88) {
   const shown = ledger.problems.slice(0, maxDefinitionWarnings);
   const warnings = shown.map(
     (problem) => warning2(
       problem.kind === "malformed" ? "gerber.malformed-aperture-definition" : "gerber.unsupported-aperture-definition",
       `${problemSubject(problem)}, but ${problem.detail}; ${problem.kind === "malformed" ? "nothing is read from that definition." : "its shape is not read from this file. The numbers are the file's own, in whatever units it declares."}`,
-      path87
+      path88
     )
   );
   const rest = ledger.problems.length - shown.length;
@@ -69720,7 +69882,7 @@ function definitionWarnings(ledger, path87) {
       warning2(
         "gerber.unreadable-aperture-definition",
         `There ${rest === 1 ? "is 1 further definition" : `are ${rest} further definitions`} this reader could not use, which ${rest === 1 ? "is" : "are"} not listed here.`,
-        path87
+        path88
       )
     );
   }
@@ -69731,14 +69893,14 @@ function problemSubject(problem) {
   const block = problem.blockCode === void 0 ? "An unnamed aperture block" : `Aperture block D${problem.blockCode}`;
   return `${block} defines aperture D${problem.code}`;
 }
-function undefinedApertureWarnings(ledger, path87) {
+function undefinedApertureWarnings(ledger, path88) {
   const warnings = [];
   if (ledger.undefinedInFileScope.length > 0) {
     warnings.push(
       warning2(
         "gerber.undefined-aperture",
         `The file selects ${listApertureCodes(ledger.undefinedInFileScope.map((code) => ({ code })))}, which it never defines; what is plotted with it cannot be read from this file.`,
-        path87
+        path88
       )
     );
   }
@@ -69752,20 +69914,20 @@ function undefinedApertureWarnings(ledger, path87) {
             qualifier: entry.blockCode === void 0 ? void 0 : `(in block D${entry.blockCode})`
           }))
         )}, which the block never defines; what those blocks draw cannot be read from this file.`,
-        path87
+        path88
       )
     );
   }
   return warnings;
 }
-function placementWarnings(ledger, path87) {
+function placementWarnings(ledger, path88) {
   if (ledger.placements.count === 0) return [];
   const codes = listApertureCodes(ledger.placements.codes.map((code) => ({ code })));
   return [
     warning2(
       "gerber.unmodelled-aperture-block",
       `Aperture block ${codes} is placed ${ledger.placements.count === 1 ? "once" : `${ledger.placements.count} times`}. A block's own shape is not modelled, so each placement contributes its flash point only and the geometry read from this file is incomplete.`,
-      path87
+      path88
     )
   ];
 }
@@ -69774,8 +69936,8 @@ function listApertureCodes(codes) {
   const rest = codes.length - maxListedApertureCodes;
   return rest > 0 ? `${shown} and ${rest} more` : shown;
 }
-function warning2(code, message, path87) {
-  return path87 === void 0 ? { code, message } : { code, message, path: path87 };
+function warning2(code, message, path88) {
+  return path88 === void 0 ? { code, message } : { code, message, path: path88 };
 }
 
 // src/multicad/gerber-geometry.ts
@@ -70033,7 +70195,7 @@ function recordUnterminated(evidence, body) {
   if (evidence.count === 0) evidence.excerpt = boundedExcerpt(body);
   evidence.count += 1;
 }
-function unterminatedWarnings(unterminated, path87) {
+function unterminatedWarnings(unterminated, path88) {
   const warnings = [];
   const extended3 = unterminated.extended;
   if (extended3.count > 0) {
@@ -70041,7 +70203,7 @@ function unterminatedWarnings(unterminated, path87) {
       warning3(
         "gerber.unterminated-extended-command",
         `An extended command is not closed by "%". There ${extended3.count === 1 ? "is 1" : `are ${extended3.count}`} of them, the first reading "${extended3.excerpt}". The commands after it are still read, but this file's structure is not verified.`,
-        path87
+        path88
       )
     );
   }
@@ -70051,7 +70213,7 @@ function unterminatedWarnings(unterminated, path87) {
       warning3(
         "gerber.unterminated-word-command",
         `A command is not terminated by "*". There ${word.count === 1 ? "is 1" : `are ${word.count}`} of them, the first reading "${word.excerpt}". The commands after it are still read, but this file's structure is not verified.`,
-        path87
+        path88
       )
     );
   }
@@ -70085,8 +70247,8 @@ function samePoint2(a, b) {
   return Math.abs(a.x - b.x) <= closureToleranceMm && Math.abs(a.y - b.y) <= closureToleranceMm;
 }
 var plottedOperation = /^(?:G\d+)?(?:X([+-]?\d+))?(?:Y([+-]?\d+))?(?:I[+-]?\d+)?(?:J[+-]?\d+)?D(0?[123])$/u;
-function warning3(code, message, path87) {
-  return path87 === void 0 ? { code, message } : { code, message, path: path87 };
+function warning3(code, message, path88) {
+  return path88 === void 0 ? { code, message } : { code, message, path: path88 };
 }
 function snapshotFileState(state, apertures) {
   return {
@@ -70176,7 +70338,7 @@ function readFileState(commands, unterminated) {
   }
   return snapshotFileState(state, apertures);
 }
-function parseGerber(content, path87) {
+function parseGerber(content, path88) {
   const commands = tokenizeGerber(content);
   const unterminated = {
     extended: { count: 0, excerpt: void 0 },
@@ -70195,14 +70357,14 @@ function parseGerber(content, path87) {
   const identity = state.fileFunction ? identityFromFileFunction(state.fileFunction) : void 0;
   const warnings = [];
   if (units === void 0) {
-    warnings.push(warning3("gerber.assumed-units", "No %MO% units declaration; assumed millimetres.", path87));
+    warnings.push(warning3("gerber.assumed-units", "No %MO% units declaration; assumed millimetres.", path88));
   }
   if (!declaredFormat) {
     warnings.push(
       warning3(
         "gerber.assumed-coordinate-format",
         "No %FS% format specification; assumed 3.5 with leading zeros omitted. Coordinates from this file are an assumption, not a measurement.",
-        path87
+        path88
       )
     );
   }
@@ -70211,7 +70373,7 @@ function parseGerber(content, path87) {
       warning3(
         "gerber.incremental-coordinates",
         "This file uses incremental coordinates, which are not interpreted; no geometry was read from it.",
-        path87
+        path88
       )
     );
   }
@@ -70220,13 +70382,13 @@ function parseGerber(content, path87) {
       warning3(
         "gerber.unmodelled-file-function",
         `The file declares TF.FileFunction "${state.fileFunction}", which is not a stackup layer; its role comes from the filename.`,
-        path87
+        path88
       )
     );
   }
-  warnings.push(...unterminatedWarnings(unterminated, path87));
+  warnings.push(...unterminatedWarnings(unterminated, path88));
   const scale = units === "inch" ? inchToMm2 : 1;
-  const apertureEvidence = readApertureEvidence(state.apertures, scale, path87);
+  const apertureEvidence = readApertureEvidence(state.apertures, scale, path88);
   warnings.push(...apertureEvidence.warnings);
   const collector = createGerberGeometryCollector({
     apertures: apertureEvidence.apertures,
@@ -70543,7 +70705,7 @@ async function parsedBoards(context) {
   const boards = [];
   for (const project of context.projects) {
     for (const board of project.boardFiles) {
-      boards.push({ path: board, footprints: (await parsePcb(import_node_path29.default.resolve(context.root, board))).footprints });
+      boards.push({ path: board, footprints: (await parsePcb(import_node_path30.default.resolve(context.root, board))).footprints });
     }
   }
   return boards;
@@ -70574,20 +70736,20 @@ function assemblyFootprints(footprints2) {
 async function positionOutputText(root, searchRoots, patterns = defaultPositionPatterns()) {
   const files = /* @__PURE__ */ new Set();
   for (const searchRoot of normalizedSearchRoots(searchRoots)) {
-    const directory = import_node_path29.default.resolve(root, searchRoot);
+    const directory = import_node_path30.default.resolve(root, searchRoot);
     for (const file3 of await globFiles(directory, patterns)) {
       files.add(file3);
     }
   }
   const sortedFiles = [...files].sort((a, b) => a.localeCompare(b));
   const texts = await Promise.all(sortedFiles.map((file3) => readTextFile(file3).catch(() => "")));
-  return { files: sortedFiles.map((file3) => import_node_path29.default.relative(root, file3)), text: texts.join("\n") };
+  return { files: sortedFiles.map((file3) => import_node_path30.default.relative(root, file3)), text: texts.join("\n") };
 }
 function projectOutputSearchRoots(context) {
   return [
     ...new Set(
       context.projects.flatMap(
-        (project) => [project.projectFile, ...project.boardFiles, ...project.schematicFiles, ...project.jobsetFiles].map((entry) => import_node_path29.default.dirname(entry)).filter((entry) => entry.length > 0)
+        (project) => [project.projectFile, ...project.boardFiles, ...project.schematicFiles, ...project.jobsetFiles].map((entry) => import_node_path30.default.dirname(entry)).filter((entry) => entry.length > 0)
       )
     )
   ];
@@ -71676,7 +71838,7 @@ function advisorySeverity(configured) {
 }
 
 // src/rules/manufacturing/drill-coverage.ts
-var import_node_path30 = __toESM(require("node:path"), 1);
+var import_node_path31 = __toESM(require("node:path"), 1);
 var diameterToleranceMm = 1e-3;
 var drillCoverageRule = rule(
   {
@@ -71706,12 +71868,12 @@ var drillCoverageRule = rule(
     for (const file3 of drillFiles) {
       const text = await readTextFile(file3).catch(() => "");
       if (!text) continue;
-      diameters.push(...parseExcellon(text, import_node_path30.default.relative(context.root, file3)).tools.map((tool) => tool.diameterMm));
+      diameters.push(...parseExcellon(text, import_node_path31.default.relative(context.root, file3)).tools.map((tool) => tool.diameterMm));
     }
     const output3 = [];
     for (const project of context.projects) {
       for (const board of project.boardFiles) {
-        const parsed = await parsePcb(import_node_path30.default.resolve(context.root, board));
+        const parsed = await parsePcb(import_node_path31.default.resolve(context.root, board));
         for (const size of parsed.drillSizes) {
           const wanted = Number(size);
           if (!Number.isFinite(wanted) || wanted <= 0) continue;
@@ -71751,7 +71913,7 @@ function nearestDiameter(diameters, wanted) {
 }
 
 // src/rules/manufacturing/fab-notes.ts
-var import_node_path31 = __toESM(require("node:path"), 1);
+var import_node_path32 = __toESM(require("node:path"), 1);
 var fabNotesRule = rule(
   {
     id: "manufacturing.fab-notes",
@@ -71771,7 +71933,7 @@ var fabNotesRule = rule(
     }
     const candidates = ["fab/README.md", "manufacturing/notes.md", "docs/fab-notes.md"];
     for (const candidate of candidates) {
-      if (await pathExists(import_node_path31.default.resolve(context.root, candidate))) {
+      if (await pathExists(import_node_path32.default.resolve(context.root, candidate))) {
         return [];
       }
     }
@@ -71831,10 +71993,10 @@ var fiducialsRule = rule(
 );
 
 // src/rules/manufacturing/jobset-outputs.ts
-var import_node_path33 = __toESM(require("node:path"), 1);
+var import_node_path34 = __toESM(require("node:path"), 1);
 
 // src/kicad/jobset.ts
-var import_node_path32 = __toESM(require("node:path"), 1);
+var import_node_path33 = __toESM(require("node:path"), 1);
 async function parseJobset(file3) {
   const text = await readDesignFile(file3) ?? "";
   const parsed = parseJsonValue(text);
@@ -71931,7 +72093,7 @@ function uniqueJobs(jobs) {
   return output3;
 }
 function normalizePath(value) {
-  return import_node_path32.default.normalize(value).replaceAll("\\", "/");
+  return import_node_path33.default.normalize(value).replaceAll("\\", "/");
 }
 
 // src/rules/manufacturing/jobset-outputs.ts
@@ -71955,10 +72117,10 @@ var jobsetOutputsRule = rule(
     const output3 = [];
     for (const project of context.projects) {
       for (const jobset of project.jobsetFiles) {
-        const parsed = await parseJobset(import_node_path33.default.resolve(context.root, jobset));
+        const parsed = await parseJobset(import_node_path34.default.resolve(context.root, jobset));
         for (const job of parsed.jobs.filter((entry) => entry.enabled)) {
-          const outputPath = (job.destinationPath ? import_node_path33.default.join(job.destinationPath, job.outputPath) : job.outputPath).replaceAll("\\", "/");
-          const absoluteOutput = import_node_path33.default.resolve(context.root, project.root, outputPath);
+          const outputPath = (job.destinationPath ? import_node_path34.default.join(job.destinationPath, job.outputPath) : job.outputPath).replaceAll("\\", "/");
+          const absoluteOutput = import_node_path34.default.resolve(context.root, project.root, outputPath);
           if (!await pathExists(absoluteOutput)) {
             output3.push(
               finding(context, {
@@ -71979,7 +72141,7 @@ var jobsetOutputsRule = rule(
 );
 
 // src/rules/manufacturing/layer-stackup.ts
-var import_node_path34 = __toESM(require("node:path"), 1);
+var import_node_path35 = __toESM(require("node:path"), 1);
 var layerStackupRule = rule(
   {
     id: "manufacturing.layer-stackup",
@@ -72001,7 +72163,7 @@ var layerStackupRule = rule(
     const output3 = [];
     for (const project of context.projects) {
       for (const board of project.boardFiles) {
-        const parsed = await parsePcb(import_node_path34.default.resolve(context.root, board));
+        const parsed = await parsePcb(import_node_path35.default.resolve(context.root, board));
         const expectedLayers = typeof expected === "number" ? expected : parsed.copperLayerCount;
         if (parsed.stackupLayerCount !== void 0 && parsed.stackupLayerCount !== expectedLayers) {
           output3.push(
@@ -72077,7 +72239,7 @@ var maskCoverageRule = rule(
 );
 
 // src/rules/manufacturing/outputs-present.ts
-var import_node_path35 = __toESM(require("node:path"), 1);
+var import_node_path36 = __toESM(require("node:path"), 1);
 init_path();
 
 // src/vendor/outputs.ts
@@ -72194,7 +72356,7 @@ async function inspectRequiredOutputs(context) {
     0,
     ...(await Promise.all(
       context.projects.flatMap(
-        (project) => project.boardFiles.map((board) => fileMtimeMs(import_node_path35.default.resolve(context.root, board)))
+        (project) => project.boardFiles.map((board) => fileMtimeMs(import_node_path36.default.resolve(context.root, board)))
       )
     )).filter((value) => typeof value === "number")
   );
@@ -72272,7 +72434,7 @@ function isPatternMap(value) {
 }
 
 // src/rules/manufacturing/package-completeness.ts
-var import_node_path36 = __toESM(require("node:path"), 1);
+var import_node_path37 = __toESM(require("node:path"), 1);
 var BASE_CATEGORIES = [
   {
     id: "gerbers",
@@ -72407,7 +72569,7 @@ async function resolveCategories(context, categories) {
 async function checkFabNotes(context) {
   for (const project of context.projects) {
     for (const candidate of FAB_NOTES_PATHS) {
-      if (await pathExists(import_node_path36.default.resolve(context.root, project.root, candidate))) return true;
+      if (await pathExists(import_node_path37.default.resolve(context.root, project.root, candidate))) return true;
     }
   }
   return false;
@@ -72951,7 +73113,7 @@ var pinmapNetLabelRule = rule(
 );
 
 // src/rules/pinmap/verify.ts
-var import_node_path37 = __toESM(require("node:path"), 1);
+var import_node_path38 = __toESM(require("node:path"), 1);
 var pinmapVerifyRule = rule(
   {
     id: "pinmap.verify",
@@ -72991,8 +73153,8 @@ var pinmapVerifyRule = rule(
         finding(context, {
           ruleId: "pinmap.verify",
           severity: configuredSeverity(context, "pinmap.verify", "high"),
-          message: `Hierarchical sheet ${missing.fileName} referenced by ${import_node_path37.default.relative(context.root, missing.parentFile)} was not found.`,
-          path: import_node_path37.default.relative(context.root, missing.parentFile),
+          message: `Hierarchical sheet ${missing.fileName} referenced by ${import_node_path38.default.relative(context.root, missing.parentFile)} was not found.`,
+          path: import_node_path38.default.relative(context.root, missing.parentFile),
           kind: "schematic",
           details: { ...missing }
         })
@@ -73003,8 +73165,8 @@ var pinmapVerifyRule = rule(
         finding(context, {
           ruleId: "pinmap.verify",
           severity: configuredSeverity(context, "pinmap.verify", "high"),
-          message: `Sheet pin ${unresolved.pin} on ${import_node_path37.default.relative(context.root, unresolved.parentFile)} has no matching hierarchical label in ${import_node_path37.default.relative(context.root, unresolved.childFile)}.`,
-          path: import_node_path37.default.relative(context.root, unresolved.parentFile),
+          message: `Sheet pin ${unresolved.pin} on ${import_node_path38.default.relative(context.root, unresolved.parentFile)} has no matching hierarchical label in ${import_node_path38.default.relative(context.root, unresolved.childFile)}.`,
+          path: import_node_path38.default.relative(context.root, unresolved.parentFile),
           kind: "schematic",
           details: { ...unresolved }
         })
@@ -73100,7 +73262,7 @@ var pinmapUnmappedPinRule = rule(
     const output3 = [];
     for (const project of context.projects) {
       for (const schematic of project.schematicFiles) {
-        const parsed = await parseSchematic(import_node_path37.default.resolve(context.root, schematic));
+        const parsed = await parseSchematic(import_node_path38.default.resolve(context.root, schematic));
         for (const pin of parsed.connectedPins) {
           const key = `${pin.designator}.${pin.pin}`;
           if (!mapped.has(key)) {
@@ -73123,13 +73285,13 @@ var pinmapUnmappedPinRule = rule(
 );
 
 // src/rules/release/artifact-provenance.ts
-var import_node_path41 = __toESM(require("node:path"), 1);
+var import_node_path42 = __toESM(require("node:path"), 1);
 
 // src/core/provenance.ts
 var import_node_crypto4 = require("node:crypto");
 var import_node_fs2 = require("node:fs");
-var import_promises14 = __toESM(require("node:fs/promises"), 1);
-var import_node_path40 = __toESM(require("node:path"), 1);
+var import_promises15 = __toESM(require("node:fs/promises"), 1);
+var import_node_path41 = __toESM(require("node:path"), 1);
 init_version();
 init_path();
 init_generated_output_inventory();
@@ -73144,7 +73306,7 @@ var SOURCE_PATTERNS = [
 ];
 async function readSourceFileNoFollow(absolutePath) {
   const flags = import_node_fs2.constants.O_RDONLY | (process.platform === "win32" ? 0 : import_node_fs2.constants.O_NOFOLLOW);
-  const handle = await import_promises14.default.open(absolutePath, flags);
+  const handle = await import_promises15.default.open(absolutePath, flags);
   try {
     const info = await handle.stat();
     if (!info.isFile()) throw new Error("KiCad source input is not a regular file.");
@@ -73192,15 +73354,15 @@ function isArtifactRecord(value) {
   return typeof record3.path === "string" && record3.path.trim() !== "" && typeof record3.sha256 === "string" && /^[0-9a-f]{64}$/i.test(record3.sha256) && Number.isSafeInteger(record3.bytes) && (record3.bytes ?? -1) >= 0;
 }
 async function inspectArtifact(root, realRoot, manifestDir, artifact) {
-  if (import_node_path40.default.isAbsolute(artifact.path) || artifact.path.includes("..")) {
+  if (import_node_path41.default.isAbsolute(artifact.path) || artifact.path.includes("..")) {
     return { kind: "mismatch", reason: `Artifact path rejected (absolute or path traversal): ${artifact.path}` };
   }
-  const absPath = import_node_path40.default.resolve(manifestDir, artifact.path);
+  const absPath = import_node_path41.default.resolve(manifestDir, artifact.path);
   if (!isInside(root, absPath) && !isInside(manifestDir, absPath)) {
     return { kind: "mismatch", reason: `Artifact path escaped directory bounds: ${artifact.path}` };
   }
   try {
-    const realPath = await import_promises14.default.realpath(absPath);
+    const realPath = await import_promises15.default.realpath(absPath);
     if (!isInside(realRoot, realPath)) {
       return {
         kind: "mismatch",
@@ -73214,7 +73376,7 @@ async function inspectArtifact(root, realRoot, manifestDir, artifact) {
       streamedBytes += chunk.byteLength;
     }
     const actualHash = hash3.digest("hex");
-    const fileStat = await import_promises14.default.stat(realPath);
+    const fileStat = await import_promises15.default.stat(realPath);
     if (actualHash !== artifact.sha256 || streamedBytes !== artifact.bytes || fileStat.size !== artifact.bytes) {
       return {
         kind: "mismatch",
@@ -73229,14 +73391,14 @@ async function inspectArtifact(root, realRoot, manifestDir, artifact) {
 async function loadManifest(root, manifestOrPath) {
   let realRoot;
   try {
-    realRoot = await import_promises14.default.realpath(root);
+    realRoot = await import_promises15.default.realpath(root);
   } catch {
     return { error: { status: "missing", reasons: ["Project root is missing or unreadable."] } };
   }
   if (typeof manifestOrPath !== "string") {
     return { manifest: manifestOrPath, manifestDir: root, realRoot };
   }
-  const absManifestPath = import_node_path40.default.resolve(root, manifestOrPath);
+  const absManifestPath = import_node_path41.default.resolve(root, manifestOrPath);
   if (!isInside(root, absManifestPath)) {
     return {
       error: {
@@ -73246,7 +73408,7 @@ async function loadManifest(root, manifestOrPath) {
     };
   }
   try {
-    const realManifestPath = await import_promises14.default.realpath(absManifestPath);
+    const realManifestPath = await import_promises15.default.realpath(absManifestPath);
     if (!isInside(realRoot, realManifestPath)) {
       return {
         error: {
@@ -73258,7 +73420,7 @@ async function loadManifest(root, manifestOrPath) {
     const raw = await readTextFile(absManifestPath);
     return {
       manifest: JSON.parse(raw),
-      manifestDir: import_node_path40.default.dirname(absManifestPath),
+      manifestDir: import_node_path41.default.dirname(absManifestPath),
       realRoot,
       manifestPath: absManifestPath
     };
@@ -73354,7 +73516,7 @@ async function verifyExportProvenance(root, manifestOrPath, options = {}) {
       reasons.push("Provenance artifact entry has invalid path, SHA-256, or byte count.");
       continue;
     }
-    const normalizedPath = import_node_path40.default.posix.normalize(toPosixPath(entry.path));
+    const normalizedPath = import_node_path41.default.posix.normalize(toPosixPath(entry.path));
     if (seenPaths.has(normalizedPath)) {
       artifactMismatches.push(entry.path);
       reasons.push(`Artifact path is duplicated in provenance manifest: ${entry.path}`);
@@ -73436,8 +73598,8 @@ var artifactProvenanceRule = rule(
     } else {
       for (const project of context.projects) {
         for (const candidate of MANIFEST_CANDIDATES) {
-          const relative = import_node_path41.default.posix.join(project.root.replaceAll("\\", "/"), candidate);
-          const text = await readTextFile(import_node_path41.default.resolve(context.root, relative)).catch(() => void 0);
+          const relative = import_node_path42.default.posix.join(project.root.replaceAll("\\", "/"), candidate);
+          const text = await readTextFile(import_node_path42.default.resolve(context.root, relative)).catch(() => void 0);
           if (text) {
             manifestRelPath = relative;
             break;
@@ -73452,7 +73614,7 @@ var artifactProvenanceRule = rule(
           ruleId: "release.artifact-provenance",
           severity: configuredSeverity(context, "release.artifact-provenance", "high"),
           message: "Exported manufacturing artifacts exist in the repository but lack an export provenance manifest.",
-          path: artifactFiles[0] ? import_node_path41.default.relative(context.root, artifactFiles[0]) : ".",
+          path: artifactFiles[0] ? import_node_path42.default.relative(context.root, artifactFiles[0]) : ".",
           kind: "pcb",
           details: {
             status: "missing",
@@ -73501,7 +73663,7 @@ var artifactProvenanceRule = rule(
 );
 
 // src/rules/release/changelog-present.ts
-var import_node_path42 = __toESM(require("node:path"), 1);
+var import_node_path43 = __toESM(require("node:path"), 1);
 var changelogPresentRule = rule(
   {
     id: "release.changelog-present",
@@ -73522,13 +73684,13 @@ var changelogPresentRule = rule(
     const revisions = /* @__PURE__ */ new Set();
     for (const project of context.projects) {
       for (const board of project.boardFiles) {
-        const revision2 = (await parsePcb(import_node_path42.default.resolve(context.root, board))).revision;
+        const revision2 = (await parsePcb(import_node_path43.default.resolve(context.root, board))).revision;
         if (revision2) {
           revisions.add(revision2);
         }
       }
     }
-    const changelog = import_node_path42.default.resolve(context.root, "CHANGELOG.md");
+    const changelog = import_node_path43.default.resolve(context.root, "CHANGELOG.md");
     if (!await pathExists(changelog)) {
       return [
         finding(context, {
@@ -73563,7 +73725,7 @@ function changelogHasRevision(text, revision2) {
 }
 
 // src/rules/release/revision-set.ts
-var import_node_path43 = __toESM(require("node:path"), 1);
+var import_node_path44 = __toESM(require("node:path"), 1);
 var revisionSetRule = rule(
   {
     id: "release.revision-set",
@@ -73587,7 +73749,7 @@ var revisionSetRule = rule(
     const revisionPattern = new RegExp(tagPattern);
     for (const project of context.projects) {
       for (const board of project.boardFiles) {
-        const parsed = await parsePcb(import_node_path43.default.resolve(context.root, board));
+        const parsed = await parsePcb(import_node_path44.default.resolve(context.root, board));
         if (!parsed.revision) {
           output3.push(
             finding(context, {
@@ -73617,7 +73779,7 @@ var revisionSetRule = rule(
 );
 
 // src/rules/release/tag-matches-revision.ts
-var import_node_path44 = __toESM(require("node:path"), 1);
+var import_node_path45 = __toESM(require("node:path"), 1);
 var tagMatchesRevisionRule = rule(
   {
     id: "release.tag-matches-revision",
@@ -73642,7 +73804,7 @@ var tagMatchesRevisionRule = rule(
     const output3 = [];
     for (const project of context.projects) {
       for (const board of project.boardFiles) {
-        const revision2 = (await parsePcb(import_node_path44.default.resolve(context.root, board))).revision;
+        const revision2 = (await parsePcb(import_node_path45.default.resolve(context.root, board))).revision;
         if (!revision2 || tag !== revision2 && tag !== `v${revision2}`) {
           output3.push(
             finding(context, {
@@ -73662,7 +73824,7 @@ var tagMatchesRevisionRule = rule(
 );
 
 // src/rules/release/version-format.ts
-var import_node_path45 = __toESM(require("node:path"), 1);
+var import_node_path46 = __toESM(require("node:path"), 1);
 var versionFormatRule = rule(
   {
     id: "release.version-format",
@@ -73705,7 +73867,7 @@ var versionFormatRule = rule(
 );
 async function checkProjectBoards(context, project, regex, pattern, output3) {
   for (const board of project.boardFiles) {
-    const revision2 = (await parsePcb(import_node_path45.default.resolve(context.root, board))).revision;
+    const revision2 = (await parsePcb(import_node_path46.default.resolve(context.root, board))).revision;
     if (revision2 && !regex.test(revision2)) {
       output3.push(
         finding(context, {
@@ -73722,7 +73884,7 @@ async function checkProjectBoards(context, project, regex, pattern, output3) {
 }
 async function checkProjectSchematics(context, project, regex, pattern, output3) {
   for (const schematic of project.schematicFiles) {
-    const text = await readDesignFile(import_node_path45.default.resolve(context.root, schematic)) ?? "";
+    const text = await readDesignFile(import_node_path46.default.resolve(context.root, schematic)) ?? "";
     const revision2 = /\(rev\s+"([^"]+)"/.exec(text)?.[1];
     if (revision2 && !regex.test(revision2)) {
       output3.push(
@@ -73809,7 +73971,7 @@ function registerBuiltInRules() {
 // src/rules/fabrication-snapshot.ts
 var import_node_crypto5 = __toESM(require("node:crypto"), 1);
 var import_node_fs3 = require("node:fs");
-var import_node_path46 = __toESM(require("node:path"), 1);
+var import_node_path47 = __toESM(require("node:path"), 1);
 init_path();
 var manufacturingPatterns = {
   gerber: ["**/*.gbr", "**/*.gbrjob"],
@@ -73847,10 +74009,13 @@ async function loadBomRows(paths) {
 }
 async function loadSchematicRows(root, projects) {
   const rows2 = [];
-  for (const project of projects) {
-    for (const schematic of project.schematicFiles) {
-      rows2.push(...(await parseSchematic(import_node_path46.default.resolve(root, schematic))).components);
-    }
+  try {
+    await mapLimit(projects, 1, async (project) => {
+      for (const row of await loadProjectSchematicRows(root, project)) rows2.push(row);
+    });
+  } catch (error123) {
+    if (error123 instanceof HostileInputError) throw error123;
+    return [];
   }
   return rows2;
 }
@@ -73870,7 +74035,7 @@ function snapshotBomRow(root, row) {
   };
 }
 function sourcePath(root, source) {
-  return toPosixPath(import_node_path46.default.isAbsolute(source) ? import_node_path46.default.relative(root, source) : source);
+  return toPosixPath(import_node_path47.default.isAbsolute(source) ? import_node_path47.default.relative(root, source) : source);
 }
 function compareSnapshotBomRows(left, right) {
   return left.reference.localeCompare(right.reference) || (left.sourcePath ?? "").localeCompare(right.sourcePath ?? "");
@@ -73880,7 +74045,7 @@ async function outputFromFiles(root, kind, files) {
     kind,
     files: await Promise.all(
       files.map(async (file3) => ({
-        path: toPosixPath(import_node_path46.default.relative(root, file3)),
+        path: toPosixPath(import_node_path47.default.relative(root, file3)),
         digest: await hashFile(file3)
       }))
     )
@@ -73906,14 +74071,14 @@ async function outputFromRows(kind, rows2) {
 }
 
 // src/rules/firmware-snapshot.ts
-var import_node_path47 = __toESM(require("node:path"), 1);
+var import_node_path48 = __toESM(require("node:path"), 1);
 init_path();
 async function captureFirmwareSnapshot(root) {
   const manifests = (await globFiles(root, ["**/idf_component.yml"])).sort(compareCodePoints);
   const dependencies = [];
   const warnings = [];
   for (const file3 of manifests) {
-    const manifestPath = toPosixPath(import_node_path47.default.relative(root, file3));
+    const manifestPath = toPosixPath(import_node_path48.default.relative(root, file3));
     const text = await readTextFile(file3).catch(() => void 0);
     if (text === void 0) continue;
     const manifest = parseIdfManifest(text, manifestPath);
@@ -73981,37 +74146,16 @@ function bomRiskSummaryFromFindings(findings) {
 
 // src/core/concurrency.ts
 var import_node_os2 = __toESM(require("node:os"), 1);
-
-// src/util/async.ts
-async function mapLimit(items, limit, worker) {
-  const results = [];
-  let cursor = 0;
-  const workers = Array.from({ length: Math.max(1, Math.min(limit, items.length || 1)) }, async () => {
-    for (; ; ) {
-      const index = cursor;
-      cursor += 1;
-      const item2 = items[index];
-      if (item2 === void 0) {
-        return;
-      }
-      results[index] = await worker(item2, index);
-    }
-  });
-  await Promise.all(workers);
-  return results;
-}
-
-// src/core/concurrency.ts
 function defaultConcurrency() {
   return Math.max(1, typeof import_node_os2.default.availableParallelism === "function" ? import_node_os2.default.availableParallelism() : import_node_os2.default.cpus().length);
 }
 
 // src/core/discovery.ts
-var import_promises15 = __toESM(require("node:fs/promises"), 1);
-var import_node_path48 = __toESM(require("node:path"), 1);
+var import_promises16 = __toESM(require("node:fs/promises"), 1);
+var import_node_path49 = __toESM(require("node:path"), 1);
 init_path();
 async function discoverProjects(root, explicitProject) {
-  const projectFiles = explicitProject ? await explicitProjectFiles(root, explicitProject) : (await globFiles(root, ["**/*.kicad_pro"])).map((file3) => import_node_path48.default.resolve(file3));
+  const projectFiles = explicitProject ? await explicitProjectFiles(root, explicitProject) : (await globFiles(root, ["**/*.kicad_pro"])).map((file3) => import_node_path49.default.resolve(file3));
   const contexts = [];
   const projectFilesSorted = [...projectFiles].sort(compareCodePoints);
   for (const projectFile of projectFilesSorted) {
@@ -74020,25 +74164,25 @@ async function discoverProjects(root, explicitProject) {
   return contexts;
 }
 async function explicitProjectFiles(root, explicitProject) {
-  const target = import_node_path48.default.resolve(root, normalizePathInput(explicitProject));
+  const target = import_node_path49.default.resolve(root, normalizePathInput(explicitProject));
   try {
-    const stat4 = await import_promises15.default.stat(target);
+    const stat4 = await import_promises16.default.stat(target);
     if (stat4.isDirectory()) {
       const files = await globFiles(target, ["**/*.kicad_pro"]);
-      return files.map((file3) => import_node_path48.default.resolve(file3));
+      return files.map((file3) => import_node_path49.default.resolve(file3));
     }
   } catch {
   }
   return [target];
 }
 async function projectContext(root, projectFile) {
-  const projectRoot = import_node_path48.default.dirname(projectFile);
-  const base = import_node_path48.default.basename(projectFile, ".kicad_pro");
+  const projectRoot = import_node_path49.default.dirname(projectFile);
+  const base = import_node_path49.default.basename(projectFile, ".kicad_pro");
   const entries = await safeReadDir(projectRoot);
   const schematicFiles = entries.filter(
-    (file3) => file3.endsWith(".kicad_sch") && (import_node_path48.default.basename(file3, ".kicad_sch") === base || entries.length === 1)
-  ).map((file3) => import_node_path48.default.join(projectRoot, file3));
-  const boardFiles = entries.filter((file3) => file3.endsWith(".kicad_pcb") && import_node_path48.default.basename(file3, ".kicad_pcb") === base).map((file3) => import_node_path48.default.join(projectRoot, file3));
+    (file3) => file3.endsWith(".kicad_sch") && (import_node_path49.default.basename(file3, ".kicad_sch") === base || entries.length === 1)
+  ).map((file3) => import_node_path49.default.join(projectRoot, file3));
+  const boardFiles = entries.filter((file3) => file3.endsWith(".kicad_pcb") && import_node_path49.default.basename(file3, ".kicad_pcb") === base).map((file3) => import_node_path49.default.join(projectRoot, file3));
   const jobsetFiles = await discoverJobsets(projectRoot);
   return {
     projectFile: normalizeRelative(root, projectFile),
@@ -74051,7 +74195,7 @@ async function projectContext(root, projectFile) {
 async function discoverJobsets(projectRoot) {
   const discovered = await globFiles(projectRoot, ["**/*.kicad_jobset", "**/*.kicad_jobs"]);
   const scoped = [];
-  for (const file3 of discovered.map((entry) => import_node_path48.default.resolve(entry))) {
+  for (const file3 of discovered.map((entry) => import_node_path49.default.resolve(entry))) {
     if (!await isInsideNestedProject(projectRoot, file3)) {
       scoped.push(file3);
     }
@@ -74059,20 +74203,20 @@ async function discoverJobsets(projectRoot) {
   return [...new Set(scoped)].sort(compareCodePoints);
 }
 async function isInsideNestedProject(projectRoot, file3) {
-  const stop = import_node_path48.default.resolve(projectRoot);
-  let current = import_node_path48.default.dirname(import_node_path48.default.resolve(file3));
+  const stop = import_node_path49.default.resolve(projectRoot);
+  let current = import_node_path49.default.dirname(import_node_path49.default.resolve(file3));
   while (current !== stop) {
     const entries = await safeReadDir(current);
     if (entries.some((entry) => entry.endsWith(".kicad_pro"))) {
       return true;
     }
-    current = import_node_path48.default.dirname(current);
+    current = import_node_path49.default.dirname(current);
   }
   return false;
 }
 async function safeReadDir(dir) {
   try {
-    return await import_promises15.default.readdir(dir);
+    return await import_promises16.default.readdir(dir);
   } catch {
     return [];
   }
@@ -74175,7 +74319,7 @@ function requirementMatchesFinding(requirement, finding2) {
 // src/core/logger.ts
 var import_node_crypto6 = require("node:crypto");
 var import_node_fs4 = __toESM(require("node:fs"), 1);
-var import_node_path49 = __toESM(require("node:path"), 1);
+var import_node_path50 = __toESM(require("node:path"), 1);
 var import_picocolors = __toESM(require_picocolors(), 1);
 var levelRank = {
   debug: 10,
@@ -74349,10 +74493,10 @@ function redactString(value, projectRoot, maxFieldLength, key) {
   return output3;
 }
 function normalizePath2(value) {
-  return import_node_path49.default.resolve(value).replaceAll("\\", "/");
+  return import_node_path50.default.resolve(value).replaceAll("\\", "/");
 }
 function writeRotatingLine(file3, line, maxFileBytes, retention) {
-  import_node_fs4.default.mkdirSync(import_node_path49.default.dirname(file3), { recursive: true });
+  import_node_fs4.default.mkdirSync(import_node_path50.default.dirname(file3), { recursive: true });
   if (shouldRotate(file3, Buffer.byteLength(line), maxFileBytes)) {
     rotate(file3, retention);
   }
@@ -74393,9 +74537,9 @@ function isNoEntry(error123) {
 }
 
 // src/core/plugin-loader.ts
-var import_promises16 = __toESM(require("node:fs/promises"), 1);
+var import_promises17 = __toESM(require("node:fs/promises"), 1);
 var import_node_module = require("node:module");
-var import_node_path50 = __toESM(require("node:path"), 1);
+var import_node_path51 = __toESM(require("node:path"), 1);
 var import_node_url = require("node:url");
 
 // src/core/errors.ts
@@ -74598,21 +74742,21 @@ async function loadPlugins(root, config3) {
   return { specifiers, plugins, errors };
 }
 async function discoverPackagePlugins(root) {
-  const scoped = await readDirectory(import_node_path50.default.join(root, "node_modules", "@boardreadyops"));
+  const scoped = await readDirectory(import_node_path51.default.join(root, "node_modules", "@boardreadyops"));
   const scopedPlugins = scoped.filter(
     (entry) => entry.isDirectory() && entry.name.startsWith(scopedPluginPrefix) && entry.name !== sdkPackageName
   ).map((entry) => `@boardreadyops/${entry.name}`).sort((a, b) => a.localeCompare(b));
-  const unscoped = await readDirectory(import_node_path50.default.join(root, "node_modules"));
+  const unscoped = await readDirectory(import_node_path51.default.join(root, "node_modules"));
   const unscopedPlugins = unscoped.filter((entry) => entry.isDirectory() && entry.name.startsWith(unscopedPluginPrefix)).map((entry) => entry.name).sort((a, b) => a.localeCompare(b));
   return [...scopedPlugins, ...unscopedPlugins];
 }
 async function discoverLocalPlugins(root) {
-  const localRules = await readDirectory(import_node_path50.default.join(root, "local-rules"));
+  const localRules = await readDirectory(import_node_path51.default.join(root, "local-rules"));
   return localRules.filter((entry) => entry.isFile() && entry.name.endsWith(".js")).map((entry) => `./local-rules/${entry.name}`).sort((a, b) => a.localeCompare(b));
 }
 async function readDirectory(directory) {
   try {
-    return await import_promises16.default.readdir(directory, { withFileTypes: true });
+    return await import_promises17.default.readdir(directory, { withFileTypes: true });
   } catch (error123) {
     if (isMissingPath(error123)) {
       return [];
@@ -74625,9 +74769,9 @@ function resolvePluginEntrypoint(root, specifier) {
     return specifier;
   }
   if (isPathSpecifier(specifier)) {
-    return (0, import_node_url.pathToFileURL)(import_node_path50.default.resolve(root, specifier)).href;
+    return (0, import_node_url.pathToFileURL)(import_node_path51.default.resolve(root, specifier)).href;
   }
-  const requireFromRoot = (0, import_node_module.createRequire)(import_node_path50.default.join(root, "boardreadyops-plugin-loader.cjs"));
+  const requireFromRoot = (0, import_node_module.createRequire)(import_node_path51.default.join(root, "boardreadyops-plugin-loader.cjs"));
   return (0, import_node_url.pathToFileURL)(requireFromRoot.resolve(specifier)).href;
 }
 function validatePlugin(module2, specifier) {
@@ -74729,13 +74873,13 @@ async function readStaticPluginManifest(root, specifier) {
   try {
     let manifestPath;
     if (isPathSpecifier(specifier)) {
-      const resolved = import_node_path50.default.resolve(root, specifier);
-      const isDir = await import_promises16.default.stat(resolved).then((s) => s.isDirectory()).catch(() => false);
-      manifestPath = isDir ? import_node_path50.default.join(resolved, "package.json") : import_node_path50.default.join(import_node_path50.default.dirname(resolved), "package.json");
+      const resolved = import_node_path51.default.resolve(root, specifier);
+      const isDir = await import_promises17.default.stat(resolved).then((s) => s.isDirectory()).catch(() => false);
+      manifestPath = isDir ? import_node_path51.default.join(resolved, "package.json") : import_node_path51.default.join(import_node_path51.default.dirname(resolved), "package.json");
     } else {
-      manifestPath = import_node_path50.default.join(root, "node_modules", specifier, "package.json");
+      manifestPath = import_node_path51.default.join(root, "node_modules", specifier, "package.json");
     }
-    const content = await import_promises16.default.readFile(manifestPath, "utf8");
+    const content = await import_promises17.default.readFile(manifestPath, "utf8");
     const parsed = JSON.parse(content);
     const boardreadyops = parsed.boardreadyops && typeof parsed.boardreadyops === "object" ? parsed.boardreadyops : parsed;
     const permissions = Array.isArray(boardreadyops.permissions) ? boardreadyops.permissions.filter(isPluginPermission) : void 0;
@@ -74762,7 +74906,7 @@ function appendUnique(specifiers, seen, specifier) {
   }
 }
 function isPathSpecifier(specifier) {
-  return specifier.startsWith(".") || specifier.startsWith("/") || import_node_path50.default.isAbsolute(specifier);
+  return specifier.startsWith(".") || specifier.startsWith("/") || import_node_path51.default.isAbsolute(specifier);
 }
 function isMissingPath(error123) {
   return typeof error123 === "object" && error123 !== null && "code" in error123 && error123.code === "ENOENT";
@@ -75165,7 +75309,7 @@ async function runPipeline(input3 = {}, logger) {
 }
 async function initializePipelineContext(input3, logger) {
   const cwd = input3.cwd ?? process.cwd();
-  const root = await canonicalRoot(import_node_path51.default.resolve(cwd, normalizePathInput(input3.path ?? ".")));
+  const root = await canonicalRoot(import_node_path52.default.resolve(cwd, normalizePathInput(input3.path ?? ".")));
   const loaded = await loadConfig(root, input3.config);
   const loadedConfig = { ...defaultConfig(), ...loaded.config };
   const gate = input3.gate ? loadedConfig.gates?.[input3.gate] : void 0;
@@ -75367,7 +75511,7 @@ async function bomWithinProject(root, project) {
   ]);
   const first = found[0];
   if (!first) return void 0;
-  const relative = import_node_path51.default.relative(root, first).split(import_node_path51.default.sep).join("/");
+  const relative = import_node_path52.default.relative(root, first).split(import_node_path52.default.sep).join("/");
   return relative.startsWith("..") ? void 0 : relative;
 }
 async function resolveProjectBoms(ctx, projects) {
@@ -75387,7 +75531,7 @@ async function resolveProjectBoms(ctx, projects) {
       logger: ctx.logger
     };
     try {
-      const { bomRows, schematicRows } = await loadBomContext(scoped);
+      const { bomRows, schematicRows } = await loadBomContext(scoped, attributableBom === void 0);
       const resolved = attributableBom && bomRows.length > 0 ? bomRows : schematicRows;
       boms.push({
         project: project.projectFile,
@@ -75494,7 +75638,7 @@ async function controlledFindings(root, config3, options, findings) {
 }
 async function canonicalRoot(input3) {
   try {
-    return await import_promises17.default.realpath(input3);
+    return await import_promises18.default.realpath(input3);
   } catch {
     return input3;
   }
@@ -75581,8 +75725,8 @@ function ruleObjectConfig(ruleConfig2) {
 var emptyObj = Object.freeze({});
 function configForProject(root, config3, project) {
   const override = config3.projects?.find((candidate) => {
-    const target = import_node_path51.default.resolve(root, normalizePathInput(candidate.path));
-    return target === import_node_path51.default.resolve(root, project.root) || target === import_node_path51.default.resolve(root, project.projectFile);
+    const target = import_node_path52.default.resolve(root, normalizePathInput(candidate.path));
+    return target === import_node_path52.default.resolve(root, project.root) || target === import_node_path52.default.resolve(root, project.projectFile);
   });
   if (!override) {
     return {
@@ -75664,7 +75808,7 @@ function configFindings(root, loaded, criticalErrors = /* @__PURE__ */ new Set()
       severity: criticalErrors.has(error123) ? "critical" : "high",
       message: `Configuration is invalid: ${error123}`,
       resource: {
-        path: loaded.path ? import_node_path51.default.relative(root, loaded.path).replaceAll("\\", "/") : "boardreadyops.yml",
+        path: loaded.path ? import_node_path52.default.relative(root, loaded.path).replaceAll("\\", "/") : "boardreadyops.yml",
         kind: "manifest"
       },
       location: { line: 1, column: 1 },
@@ -75768,7 +75912,7 @@ var diffBaselineCommand = async (pathInput, options, streams) => {
 };
 var clearBaselineCommand = async (pathInput, options, streams) => {
   return withBaselineRoot(pathInput, options.config, streams, async (root, file3) => {
-    await import_promises18.default.rm(file3, { force: true });
+    await import_promises19.default.rm(file3, { force: true });
     streams.stdout.write(`${t("cli.baseline.removed", { path: baselineDisplayPath(root, file3) })}
 `);
     return 0;
@@ -75801,7 +75945,7 @@ var pruneBaselineCommand = async (pathInput, options, streams) => {
 };
 async function withBaselineRoot(pathInput, configInput, streams, command) {
   const locale = resolveLocale();
-  const root = await canonicalRoot(import_node_path52.default.resolve(pathInput ?? "."));
+  const root = await canonicalRoot(import_node_path53.default.resolve(pathInput ?? "."));
   const loaded = await loadConfig(root, configInput);
   if (loaded.errors.length > 0) {
     for (const error123 of loaded.errors) {
@@ -75831,12 +75975,12 @@ async function requiredBaseline(file3, root, streams) {
   return baseline;
 }
 function baselineDisplayPath(root, file3) {
-  return import_node_path52.default.relative(root, file3).replaceAll("\\", "/") || import_node_path52.default.basename(file3);
+  return import_node_path53.default.relative(root, file3).replaceAll("\\", "/") || import_node_path53.default.basename(file3);
 }
 
 // src/cli/commands/run.ts
 var import_node_fs5 = __toESM(require("node:fs"), 1);
-var import_node_path54 = __toESM(require("node:path"), 1);
+var import_node_path55 = __toESM(require("node:path"), 1);
 init_version();
 init_t();
 
@@ -75878,7 +76022,7 @@ init_markdown();
 init_path();
 
 // src/cli/output.ts
-var import_node_path53 = __toESM(require("node:path"), 1);
+var import_node_path54 = __toESM(require("node:path"), 1);
 
 // src/report/html.ts
 init_t();
@@ -77189,14 +77333,14 @@ var ARTIFACT_LABELS = {
   junit: "JUnit report"
 };
 function htmlArtifactLinks(root, targets, htmlTarget) {
-  const htmlDir = import_node_path53.default.dirname(import_node_path53.default.resolve(root, normalizePathInput(htmlTarget)));
+  const htmlDir = import_node_path54.default.dirname(import_node_path54.default.resolve(root, normalizePathInput(htmlTarget)));
   const artifacts = [];
   for (const key of ["json", "sarif", "markdown", "junit"]) {
     const target = targets[key];
     if (!target || target === "-") {
       continue;
     }
-    const href = import_node_path53.default.relative(htmlDir, import_node_path53.default.resolve(root, normalizePathInput(target))).split(import_node_path53.default.sep).join("/");
+    const href = import_node_path54.default.relative(htmlDir, import_node_path54.default.resolve(root, normalizePathInput(target))).split(import_node_path54.default.sep).join("/");
     artifacts.push({ label: ARTIFACT_LABELS[key], href });
   }
   return artifacts;
@@ -77210,7 +77354,7 @@ async function writeOrStdout(root, target, content, stdout) {
     stdout.write(content);
     return "-";
   }
-  const file3 = import_node_path53.default.resolve(root, normalizePathInput(target));
+  const file3 = import_node_path54.default.resolve(root, normalizePathInput(target));
   await writeTextFile(file3, content);
   return file3;
 }
@@ -77289,7 +77433,7 @@ function preflightStatusMessage(exitCode, findingCount) {
 async function runCommand(pathInput, options, streams, commandName = "run", runtime = {}) {
   runtime.signal?.throwIfAborted();
   const locale = resolveLocale();
-  const root = await canonicalRoot(import_node_path54.default.resolve(normalizePathInput(pathInput ?? ".")));
+  const root = await canonicalRoot(import_node_path55.default.resolve(normalizePathInput(pathInput ?? ".")));
   runtime.signal?.throwIfAborted();
   const logger = createCliLogger(root, options, streams.stderr);
   const startedAt = performance.now();
@@ -77540,7 +77684,7 @@ function envNonNegativeInteger(name) {
 }
 function resolveOptionalPath(root, value) {
   const trimmed = value?.trim();
-  return trimmed ? import_node_path54.default.resolve(root, normalizePathInput(trimmed)) : void 0;
+  return trimmed ? import_node_path55.default.resolve(root, normalizePathInput(trimmed)) : void 0;
 }
 function outputOptions(options) {
   return {
@@ -77626,22 +77770,22 @@ function isPathLike(value) {
 }
 
 // src/cli/commands/doctor.ts
-var import_node_path56 = __toESM(require("node:path"), 1);
+var import_node_path57 = __toESM(require("node:path"), 1);
 init_version();
 init_t();
 
 // src/cli/commands/doctor-workflow.ts
-var import_node_path55 = __toESM(require("node:path"), 1);
+var import_node_path56 = __toESM(require("node:path"), 1);
 async function discoverGerberOutputs(root, projects) {
   const projectRoots = projects.length > 0 ? projects.map((project) => project.root) : [];
   const files = await Promise.all(
-    projectRoots.map((projectRoot) => globFiles(import_node_path55.default.resolve(root, projectRoot), ["**/*.gbr", "**/*.gbrjob"]))
+    projectRoots.map((projectRoot) => globFiles(import_node_path56.default.resolve(root, projectRoot), ["**/*.gbr", "**/*.gbrjob"]))
   );
   return [...new Set(files.flat())].sort((left, right) => left.localeCompare(right));
 }
 async function firstExisting(root, relativePaths) {
   for (const relativePath of relativePaths) {
-    if (await pathExists(import_node_path55.default.join(root, relativePath))) {
+    if (await pathExists(import_node_path56.default.join(root, relativePath))) {
       return relativePath;
     }
   }
@@ -77649,7 +77793,7 @@ async function firstExisting(root, relativePaths) {
 }
 async function findBoardReadyWorkflow(root) {
   for (const relativePath of [".github/workflows/boardreadyops.yml", ".github/workflows/boardreadyops.yaml"]) {
-    const workflowPath = import_node_path55.default.join(root, relativePath);
+    const workflowPath = import_node_path56.default.join(root, relativePath);
     if (await pathExists(workflowPath)) {
       return { path: workflowPath, relativePath };
     }
@@ -77837,9 +77981,9 @@ async function repositoryCheck(root, configInput) {
     );
   } else if (loaded.path) {
     items.push(
-      item("pass", `${import_node_path56.default.basename(loaded.path)} found and valid.`, {
+      item("pass", `${import_node_path57.default.basename(loaded.path)} found and valid.`, {
         messageKey: "doctor.repository.configFound",
-        messageParams: { file: import_node_path56.default.basename(loaded.path) }
+        messageParams: { file: import_node_path57.default.basename(loaded.path) }
       })
     );
   } else {
@@ -78061,11 +78205,11 @@ function plural2(count) {
 }
 
 // src/cli/commands/explain.ts
-var import_node_path57 = __toESM(require("node:path"), 1);
+var import_node_path58 = __toESM(require("node:path"), 1);
 init_t();
 async function explainCommand(ruleId6, pathInput, streams) {
   const locale = resolveLocale();
-  const root = await canonicalRoot(import_node_path57.default.resolve(pathInput ?? "."));
+  const root = await canonicalRoot(import_node_path58.default.resolve(pathInput ?? "."));
   const loaded = await loadConfig(root);
   if (loaded.errors.length > 0) {
     for (const error123 of loaded.errors) {
@@ -78140,14 +78284,14 @@ function formatExplanation(explanation) {
 }
 
 // src/cli/commands/export-checksums.ts
-var import_promises20 = __toESM(require("node:fs/promises"), 1);
-var import_node_path59 = __toESM(require("node:path"), 1);
+var import_promises21 = __toESM(require("node:fs/promises"), 1);
+var import_node_path60 = __toESM(require("node:path"), 1);
 
 // src/release/export-attestation.ts
 var import_node_crypto7 = require("node:crypto");
 var import_node_fs6 = require("node:fs");
-var import_promises19 = __toESM(require("node:fs/promises"), 1);
-var import_node_path58 = __toESM(require("node:path"), 1);
+var import_promises20 = __toESM(require("node:fs/promises"), 1);
+var import_node_path59 = __toESM(require("node:path"), 1);
 var shaPattern = /^[0-9a-f]{40}$/u;
 var digestPattern = /^[0-9a-f]{64}$/u;
 var repoPattern = /^[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+$/u;
@@ -78157,19 +78301,19 @@ function allowedSubjectName(name) {
   return name.length > 0 && !name.includes("\\") && !/[\r\n\0]/u.test(name) && !name.startsWith("/") && name.split("/").every((piece) => piece !== "" && piece !== "." && piece !== "..");
 }
 async function assertCanonicalSubjectPath(absolute) {
-  if (import_node_path58.default.resolve(await import_promises19.default.realpath(absolute)) !== import_node_path58.default.resolve(absolute)) {
+  if (import_node_path59.default.resolve(await import_promises20.default.realpath(absolute)) !== import_node_path59.default.resolve(absolute)) {
     throw new Error("Attestation subject path is no longer canonical.");
   }
 }
 async function fileSha256(absolute) {
   await assertCanonicalSubjectPath(absolute);
-  const before = await import_promises19.default.lstat(absolute);
+  const before = await import_promises20.default.lstat(absolute);
   if (!before.isFile()) throw new Error("Attestation subject is not a regular file.");
   const flags = import_node_fs6.constants.O_RDONLY | (process.platform === "win32" ? 0 : import_node_fs6.constants.O_NOFOLLOW);
-  const handle = await import_promises19.default.open(absolute, flags);
+  const handle = await import_promises20.default.open(absolute, flags);
   try {
     const info = await handle.stat();
-    const after = await import_promises19.default.lstat(absolute);
+    const after = await import_promises20.default.lstat(absolute);
     if (!info.isFile() || !after.isFile() || process.platform !== "win32" && (info.dev !== before.dev || info.ino !== before.ino || after.dev !== info.dev || after.ino !== info.ino)) {
       throw new Error("Attestation subject changed identity during hashing preparation.");
     }
@@ -78177,7 +78321,7 @@ async function fileSha256(absolute) {
     const hash3 = (0, import_node_crypto7.createHash)("sha256");
     for await (const chunk of handle.createReadStream({ autoClose: false })) hash3.update(chunk);
     await assertCanonicalSubjectPath(absolute);
-    const finalInfo = await import_promises19.default.lstat(absolute);
+    const finalInfo = await import_promises20.default.lstat(absolute);
     if (!finalInfo.isFile() || process.platform !== "win32" && (finalInfo.dev !== info.dev || finalInfo.ino !== info.ino)) {
       throw new Error("Attestation subject changed identity during hashing.");
     }
@@ -78187,17 +78331,17 @@ async function fileSha256(absolute) {
   }
 }
 async function prepareInventory(root, manifestPath, reviewedSha) {
-  const absoluteRoot = await import_promises19.default.realpath(root);
-  const absoluteManifest = import_node_path58.default.resolve(absoluteRoot, manifestPath);
-  const relativeManifest = import_node_path58.default.relative(absoluteRoot, absoluteManifest).split(import_node_path58.default.sep).join("/");
-  if (!allowedSubjectName(relativeManifest) || import_node_path58.default.basename(absoluteManifest) !== "manifest.json") {
+  const absoluteRoot = await import_promises20.default.realpath(root);
+  const absoluteManifest = import_node_path59.default.resolve(absoluteRoot, manifestPath);
+  const relativeManifest = import_node_path59.default.relative(absoluteRoot, absoluteManifest).split(import_node_path59.default.sep).join("/");
+  if (!allowedSubjectName(relativeManifest) || import_node_path59.default.basename(absoluteManifest) !== "manifest.json") {
     throw new Error("Attested export requires a canonical in-root manifest.json.");
   }
   const local = await verifyExportProvenance(absoluteRoot, relativeManifest, { currentGitSha: reviewedSha });
   if (local.status !== "verified" || local.gitShaMatch !== true) {
     throw new Error("Export source and actual file inventory did not pass the local byte-consistency check.");
   }
-  const manifest = JSON.parse(await import_promises19.default.readFile(absoluteManifest, "utf8"));
+  const manifest = JSON.parse(await import_promises20.default.readFile(absoluteManifest, "utf8"));
   if (manifest.kind !== "boardreadyops.export-provenance" || manifest.git?.sha !== reviewedSha || manifest.git.dirty !== false || manifest.sourceSnapshot !== "stable" || !["gerbers", "drill"].every(
     (kind) => manifest.steps?.some((step) => step.kind === kind && step.status === "generated" && (step.files ?? 0) > 0)
   ) || !manifest.artifacts?.some((item2) => item2.kind === "gerber") || !manifest.artifacts.some((item2) => item2.kind === "drill")) {
@@ -78205,14 +78349,14 @@ async function prepareInventory(root, manifestPath, reviewedSha) {
   }
   const names = /* @__PURE__ */ new Map();
   names.set(relativeManifest, await fileSha256(absoluteManifest));
-  const manifestDir = import_node_path58.default.dirname(absoluteManifest);
+  const manifestDir = import_node_path59.default.dirname(absoluteManifest);
   for (const item2 of manifest.artifacts) {
     if (!digestPattern.test(item2.sha256)) throw new Error("Invalid artifact digest.");
-    const relative = import_node_path58.default.relative(absoluteRoot, import_node_path58.default.resolve(manifestDir, item2.path)).split(import_node_path58.default.sep).join("/");
+    const relative = import_node_path59.default.relative(absoluteRoot, import_node_path59.default.resolve(manifestDir, item2.path)).split(import_node_path59.default.sep).join("/");
     if (!allowedSubjectName(relative) || names.has(relative)) {
       throw new Error("Attested export contains a duplicate or unsafe subject name.");
     }
-    const actual = await fileSha256(import_node_path58.default.join(absoluteRoot, relative));
+    const actual = await fileSha256(import_node_path59.default.join(absoluteRoot, relative));
     if (actual !== item2.sha256) throw new Error("An export byte changed before subject preparation.");
     names.set(relative, actual);
   }
@@ -78233,14 +78377,14 @@ async function prepareExportAttestationChecksums(options) {
   return (await prepareInventory(options.root, options.manifestPath, options.reviewedSha)).checksums;
 }
 async function prepareAttestedArchiveInventory(root, manifestPath, reviewedSha) {
-  const absoluteRoot = await import_promises19.default.realpath(root);
-  const absoluteManifest = import_node_path58.default.resolve(absoluteRoot, manifestPath);
-  const relativeManifest = import_node_path58.default.relative(absoluteRoot, absoluteManifest).split(import_node_path58.default.sep).join("/");
-  if (!allowedSubjectName(relativeManifest) || import_node_path58.default.basename(absoluteManifest) !== "manifest.json") {
+  const absoluteRoot = await import_promises20.default.realpath(root);
+  const absoluteManifest = import_node_path59.default.resolve(absoluteRoot, manifestPath);
+  const relativeManifest = import_node_path59.default.relative(absoluteRoot, absoluteManifest).split(import_node_path59.default.sep).join("/");
+  if (!allowedSubjectName(relativeManifest) || import_node_path59.default.basename(absoluteManifest) !== "manifest.json") {
     throw new Error("Attested export requires a canonical in-root manifest.json.");
   }
   await assertCanonicalSubjectPath(absoluteManifest);
-  const raw = await import_promises19.default.readFile(absoluteManifest, "utf8");
+  const raw = await import_promises20.default.readFile(absoluteManifest, "utf8");
   const manifest = JSON.parse(raw);
   if (manifest.kind !== "boardreadyops.export-provenance" || manifest.schemaVersion !== 1 || manifest.tool?.name !== "boardreadyops" || manifest.git?.sha !== reviewedSha || manifest.git.dirty !== false || manifest.sourceSnapshot !== "stable" || !digestPattern.test(manifest.sourceFingerprint ?? "") || !["gerbers", "drill", "bom", "positions"].every(
     (kind) => manifest.steps?.some((step) => step.kind === kind && step.status === "generated" && (step.files ?? 0) > 0)
@@ -78253,16 +78397,16 @@ async function prepareAttestedArchiveInventory(root, manifestPath, reviewedSha) 
   if (!Array.isArray(manifest.artifacts) || manifest.artifacts.length < requiredKinds.length) {
     throw new Error("Signed export has no complete manufacturing subject inventory.");
   }
-  const manifestDir = import_node_path58.default.dirname(absoluteManifest);
+  const manifestDir = import_node_path59.default.dirname(absoluteManifest);
   const actualFiles = /* @__PURE__ */ new Set([absoluteManifest]);
   const pending = [manifestDir];
   while (pending.length > 0) {
     const directory = pending.pop();
     if (!directory) continue;
     await assertCanonicalSubjectPath(directory);
-    const entries = await import_promises19.default.readdir(directory, { withFileTypes: true });
+    const entries = await import_promises20.default.readdir(directory, { withFileTypes: true });
     for (const entry of entries) {
-      const absolute = import_node_path58.default.join(directory, entry.name);
+      const absolute = import_node_path59.default.join(directory, entry.name);
       if (entry.isSymbolicLink()) throw new Error("Signed export contains a symlink.");
       if (entry.isDirectory()) {
         pending.push(absolute);
@@ -78281,16 +78425,16 @@ async function prepareAttestedArchiveInventory(root, manifestPath, reviewedSha) 
     if (kinds.has(`${item2.kind}\0${item2.path}`))
       throw new Error("Signed export contains duplicate subject declarations.");
     kinds.add(`${item2.kind}\0${item2.path}`);
-    const absolute = import_node_path58.default.resolve(manifestDir, item2.path);
-    if (!allowedSubjectName(import_node_path58.default.relative(absoluteRoot, absolute).split(import_node_path58.default.sep).join("/"))) {
+    const absolute = import_node_path59.default.resolve(manifestDir, item2.path);
+    if (!allowedSubjectName(import_node_path59.default.relative(absoluteRoot, absolute).split(import_node_path59.default.sep).join("/"))) {
       throw new Error("Signed export subject escaped the archive root.");
     }
     await assertCanonicalSubjectPath(absolute);
-    const stat4 = await import_promises19.default.stat(absolute);
+    const stat4 = await import_promises20.default.stat(absolute);
     if (!stat4.isFile() || stat4.size !== item2.bytes) throw new Error("Signed export subject size mismatch.");
     const actual = await fileSha256(absolute);
     if (actual !== item2.sha256) throw new Error("Signed export subject digest mismatch.");
-    const relative = import_node_path58.default.relative(absoluteRoot, absolute).split(import_node_path58.default.sep).join("/");
+    const relative = import_node_path59.default.relative(absoluteRoot, absolute).split(import_node_path59.default.sep).join("/");
     if (names.has(relative)) throw new Error("Signed export contains duplicate subject paths.");
     names.set(relative, actual);
     declaredFiles.add(absolute);
@@ -78424,7 +78568,7 @@ async function verifyReviewedExportAttestation(options) {
 init_path();
 async function exportChecksumsCommand(pathInput, options, streams) {
   try {
-    const root = await import_promises20.default.realpath(import_node_path59.default.resolve(normalizePathInput(pathInput)));
+    const root = await import_promises21.default.realpath(import_node_path60.default.resolve(normalizePathInput(pathInput)));
     const checksums = await prepareExportAttestationChecksums({
       root,
       manifestPath: normalizePathInput(options.manifest),
@@ -78439,13 +78583,13 @@ async function exportChecksumsCommand(pathInput, options, streams) {
 }
 
 // src/cli/commands/fix.ts
-var import_node_path61 = __toESM(require("node:path"), 1);
-var import_promises21 = require("node:readline/promises");
+var import_node_path62 = __toESM(require("node:path"), 1);
+var import_promises22 = require("node:readline/promises");
 init_path();
 
 // src/cli/fixes.ts
 var import_node_os3 = __toESM(require("node:os"), 1);
-var import_node_path60 = __toESM(require("node:path"), 1);
+var import_node_path61 = __toESM(require("node:path"), 1);
 init_path();
 
 // src/cli/fix-bom.ts
@@ -78682,7 +78826,7 @@ var defaultFabNotes = `# Fabrication Notes
 - Keep generated Gerber, drill, position, and BOM outputs tied to the board revision in CHANGELOG.md.
 `;
 async function createFixPlan(options) {
-  const root = import_node_path60.default.resolve(options.root);
+  const root = import_node_path61.default.resolve(options.root);
   const loaded = await loadConfig(root, options.config);
   if (loaded.errors.length > 0) {
     return { root, errors: loaded.errors, plan: emptyPlan() };
@@ -78722,9 +78866,9 @@ async function isGitWorktreeDirty(root) {
       maxStderrBytes: 32 * 1024
     });
     if (toplevel.code === 0) {
-      const topPath = import_node_path60.default.resolve(toplevel.stdout.trim());
-      const homePath = import_node_path60.default.resolve(import_node_os3.default.homedir());
-      if (topPath === homePath || topPath === import_node_path60.default.resolve(import_node_path60.default.join(homePath, ".."))) {
+      const topPath = import_node_path61.default.resolve(toplevel.stdout.trim());
+      const homePath = import_node_path61.default.resolve(import_node_os3.default.homedir());
+      if (topPath === homePath || topPath === import_node_path61.default.resolve(import_node_path61.default.join(homePath, ".."))) {
         return false;
       }
     }
@@ -78982,7 +79126,7 @@ async function planProjectRevisions(root, project, config3, opts) {
 async function planProjectBoardRevisions(root, project, opts) {
   const { vAllowed, rAllowed, vRule, rRule, vRegex, rRegex, plan, virtualTexts } = opts;
   for (const board of project.boardFiles) {
-    const file3 = import_node_path60.default.resolve(root, board);
+    const file3 = import_node_path61.default.resolve(root, board);
     const before = await readVirtualText(file3, virtualTexts);
     const revision2 = revisionFromText(before);
     const candidate = coerceSemver(revision2);
@@ -79012,7 +79156,7 @@ async function planProjectBoardRevisions(root, project, opts) {
 async function planProjectSchematicRevisions(params) {
   const { root, project, versionRule, versionRegex, plan, virtualTexts } = params;
   for (const schematic of project.schematicFiles) {
-    const file3 = import_node_path60.default.resolve(root, schematic);
+    const file3 = import_node_path61.default.resolve(root, schematic);
     const before = await readVirtualText(file3, virtualTexts);
     const revision2 = revisionFromText(before);
     if (!revision2 || versionRegex.test(revision2)) {
@@ -79046,7 +79190,7 @@ async function planChangelog(root, config3, projects, allowed, plan, virtualText
       continue;
     }
     for (const board of project.boardFiles) {
-      const file3 = import_node_path60.default.resolve(root, board);
+      const file3 = import_node_path61.default.resolve(root, board);
       const revision2 = revisionFromText(await readVirtualText(file3, virtualTexts));
       if (revision2) {
         revisions.add(revision2);
@@ -79061,7 +79205,7 @@ async function planChangelog(root, config3, projects, allowed, plan, virtualText
     });
     return;
   }
-  const changelog = import_node_path60.default.resolve(root, "CHANGELOG.md");
+  const changelog = import_node_path61.default.resolve(root, "CHANGELOG.md");
   const before = await readOptionalVirtualText(changelog, virtualTexts);
   const missing = [...revisions].filter((revision2) => !before || !changelogHasRevision2(before, revision2));
   if (missing.length === 0) {
@@ -79086,12 +79230,12 @@ async function planFabNotes(root, config3, allowed, plan, virtualTexts) {
   }
   const candidates = ["fab/README.md", "manufacturing/notes.md", "docs/fab-notes.md"];
   for (const candidate of candidates) {
-    const target2 = import_node_path60.default.resolve(root, candidate);
+    const target2 = import_node_path61.default.resolve(root, candidate);
     if (virtualTexts.has(target2) || await pathExists(target2)) {
       return;
     }
   }
-  const target = import_node_path60.default.resolve(root, "fab/README.md");
+  const target = import_node_path61.default.resolve(root, "fab/README.md");
   addTextChange({
     plan,
     virtualTexts,
@@ -79146,7 +79290,7 @@ async function collectProjectFootprintDnp(root, projects) {
   const footprints2 = /* @__PURE__ */ new Map();
   for (const project of projects) {
     for (const board of project.boardFiles) {
-      const parsed = await parsePcb(import_node_path60.default.resolve(root, board));
+      const parsed = await parsePcb(import_node_path61.default.resolve(root, board));
       for (const footprint of parsed.footprints) {
         footprints2.set(footprint.reference, footprint.dnp);
       }
@@ -79218,13 +79362,13 @@ function configuredBomTargets(config3, options) {
 }
 function configProjectForContext(root, config3, project) {
   return (config3.projects ?? []).find((candidate) => {
-    const target = import_node_path60.default.resolve(root, normalizePathInput(candidate.path));
-    return target === import_node_path60.default.resolve(root, project.root) || target === import_node_path60.default.resolve(root, project.projectFile);
+    const target = import_node_path61.default.resolve(root, normalizePathInput(candidate.path));
+    return target === import_node_path61.default.resolve(root, project.root) || target === import_node_path61.default.resolve(root, project.projectFile);
   });
 }
 function configProjectForFile(root, config3, file3) {
-  const target = import_node_path60.default.resolve(file3);
-  return (config3.projects ?? []).map((project) => ({ project, root: import_node_path60.default.resolve(root, normalizePathInput(project.path)) })).filter((entry) => isInside(entry.root, target)).sort((left, right) => right.root.length - left.root.length)[0]?.project;
+  const target = import_node_path61.default.resolve(file3);
+  return (config3.projects ?? []).map((project) => ({ project, root: import_node_path61.default.resolve(root, normalizePathInput(project.path)) })).filter((entry) => isInside(entry.root, target)).sort((left, right) => right.root.length - left.root.length)[0]?.project;
 }
 function contextsForBomTarget(root, target, config3, projects) {
   if (!target.project) {
@@ -79233,8 +79377,8 @@ function contextsForBomTarget(root, target, config3, projects) {
   return projects.filter((project) => configProjectForContext(root, config3, project) === target.project);
 }
 function nearestProjectContextsForFile(root, file3, projects) {
-  const target = import_node_path60.default.resolve(file3);
-  const matches = projects.map((project) => ({ project, root: import_node_path60.default.resolve(root, project.root) })).filter((entry) => isInside(entry.root, target)).sort((left, right) => right.root.length - left.root.length);
+  const target = import_node_path61.default.resolve(file3);
+  const matches = projects.map((project) => ({ project, root: import_node_path61.default.resolve(root, project.root) })).filter((entry) => isInside(entry.root, target)).sort((left, right) => right.root.length - left.root.length);
   const nearest = matches[0]?.root;
   if (!nearest) {
     return projects;
@@ -79280,7 +79424,7 @@ function addTextChange(params) {
   virtualTexts.set(target, after);
 }
 function resolveInsideRoot(root, input3) {
-  const target = import_node_path60.default.resolve(root, normalizePathInput(input3));
+  const target = import_node_path61.default.resolve(root, normalizePathInput(input3));
   if (!isInside(root, target)) {
     throw new Error(`Refusing to write outside workspace: ${input3}`);
   }
@@ -79288,7 +79432,7 @@ function resolveInsideRoot(root, input3) {
 }
 async function resolveWritablePathInsideRoot(root, input3) {
   const target = resolveInsideRoot(root, input3);
-  const realRoot = await resolveExistingPathAlias(import_node_path60.default.resolve(root));
+  const realRoot = await resolveExistingPathAlias(import_node_path61.default.resolve(root));
   const realTarget = await resolveExistingPathAlias(target);
   if (!isInside(realRoot, realTarget)) {
     throw new Error(`Refusing to write outside workspace: ${input3}`);
@@ -79321,13 +79465,13 @@ function suggestionFromDiagnostic(raw, message) {
   return void 0;
 }
 function normalizeReportPath(root, value) {
-  const target = import_node_path60.default.isAbsolute(value) ? value : import_node_path60.default.resolve(root, normalizePathInput(value));
+  const target = import_node_path61.default.isAbsolute(value) ? value : import_node_path61.default.resolve(root, normalizePathInput(value));
   return isInside(root, target) ? normalizeRelative(root, target) : value;
 }
 
 // src/cli/commands/fix.ts
 async function fixCommand(pathInput, options, streams) {
-  const root = await canonicalRoot(import_node_path61.default.resolve(normalizePathInput(pathInput ?? ".")));
+  const root = await canonicalRoot(import_node_path62.default.resolve(normalizePathInput(pathInput ?? ".")));
   const planOptions = {
     root,
     rules: options.rule ?? []
@@ -79378,7 +79522,7 @@ async function confirmApply(streams) {
     streams.stderr.write("Interactive fix requires a TTY. Use --dry-run or omit --interactive.\n");
     return void 0;
   }
-  const readline2 = (0, import_promises21.createInterface)({ input: process.stdin, output: process.stderr });
+  const readline2 = (0, import_promises22.createInterface)({ input: process.stdin, output: process.stderr });
   try {
     const answer = await readline2.question("Apply these fixes? [y/N] ");
     return /^(y|yes)$/i.test(answer.trim());
@@ -79388,13 +79532,13 @@ async function confirmApply(streams) {
 }
 
 // src/cli/commands/generate.ts
-var import_node_path65 = __toESM(require("node:path"), 1);
+var import_node_path66 = __toESM(require("node:path"), 1);
 init_t();
 
 // src/release/generate.ts
 var import_node_crypto9 = require("node:crypto");
-var import_promises23 = __toESM(require("node:fs/promises"), 1);
-var import_node_path64 = __toESM(require("node:path"), 1);
+var import_promises24 = __toESM(require("node:fs/promises"), 1);
+var import_node_path65 = __toESM(require("node:path"), 1);
 var import__2 = __toESM(require__(), 1);
 
 // schemas/generate-recipe.schema.json
@@ -79452,7 +79596,7 @@ init_version();
 
 // src/util/git-resolver.ts
 var import_node_fs7 = require("node:fs");
-var import_node_path62 = require("node:path");
+var import_node_path63 = require("node:path");
 function defaultIsRegularFile(filePath) {
   try {
     return (0, import_node_fs7.statSync)(filePath).isFile();
@@ -79467,7 +79611,7 @@ function resolveGitExecutable(options = {}) {
   const override = env.BOARDREADYOPS_GIT_PATH;
   if (override !== void 0 && override.trim() !== "") {
     const trimmed = override.trim();
-    if (!(0, import_node_path62.isAbsolute)(trimmed)) {
+    if (!(0, import_node_path63.isAbsolute)(trimmed)) {
       throw new Error(`BOARDREADYOPS_GIT_PATH must be an absolute path, got: "${trimmed}"`);
     }
     if (!checkFile(trimmed)) {
@@ -79504,8 +79648,8 @@ init_path();
 // src/release/output-cleanup.ts
 var import_node_crypto8 = require("node:crypto");
 var import_node_fs8 = require("node:fs");
-var import_promises22 = __toESM(require("node:fs/promises"), 1);
-var import_node_path63 = __toESM(require("node:path"), 1);
+var import_promises23 = __toESM(require("node:fs/promises"), 1);
+var import_node_path64 = __toESM(require("node:path"), 1);
 init_generated_output_inventory();
 init_path();
 var MAX_MANIFEST_BYTES = 8 * 1024 * 1024;
@@ -79520,10 +79664,10 @@ function isPreviousArtifact(value) {
   return typeof item2.path === "string" && item2.path.length > 0 && typeof item2.sha256 === "string" && hashPattern.test(item2.sha256) && Number.isSafeInteger(item2.bytes) && (item2.bytes ?? -1) >= 0;
 }
 async function readManagedOutputManifest(directory) {
-  const filename = import_node_path63.default.join(directory, "manifest.json");
+  const filename = import_node_path64.default.join(directory, "manifest.json");
   let stat4;
   try {
-    stat4 = await import_promises22.default.lstat(filename);
+    stat4 = await import_promises23.default.lstat(filename);
   } catch {
     throw new Error("Output directory is not an identifiable BoardReadyOps generation; choose a fresh --output path.");
   }
@@ -79532,7 +79676,7 @@ async function readManagedOutputManifest(directory) {
   }
   let manifest;
   try {
-    manifest = JSON.parse(await import_promises22.default.readFile(filename, "utf8"));
+    manifest = JSON.parse(await import_promises23.default.readFile(filename, "utf8"));
   } catch {
     throw new Error("Existing generation manifest cannot be parsed; choose a fresh --output path.");
   }
@@ -79552,8 +79696,8 @@ async function readManagedOutputManifest(directory) {
 }
 async function verifyExistingArtifactBytes(directory, artifacts) {
   for (const artifact of artifacts) {
-    const filename = import_node_path63.default.join(directory, artifact.path);
-    const stat4 = await import_promises22.default.lstat(filename);
+    const filename = import_node_path64.default.join(directory, artifact.path);
+    const stat4 = await import_promises23.default.lstat(filename);
     if (!stat4.isFile() || stat4.size !== artifact.bytes) {
       throw new Error("A previously generated artifact has changed; choose a fresh --output path.");
     }
@@ -79570,7 +79714,7 @@ async function verifyExistingArtifactBytes(directory, artifacts) {
 }
 async function assertPreviouslyGeneratedOutput(directory) {
   const artifacts = await readManagedOutputManifest(directory);
-  const errors = await checkFirstPartyOutputSet(directory, import_node_path63.default.join(directory, "manifest.json"), artifacts);
+  const errors = await checkFirstPartyOutputSet(directory, import_node_path64.default.join(directory, "manifest.json"), artifacts);
   if (errors.length > 0) {
     throw new Error(
       "Existing output contains undeclared, missing or unsafe generated files; choose a fresh --output path."
@@ -79579,30 +79723,30 @@ async function assertPreviouslyGeneratedOutput(directory) {
   await verifyExistingArtifactBytes(directory, artifacts);
 }
 async function assertSafeGenerateOutputCleanup(outputDirectory2, inputs) {
-  const output3 = import_node_path63.default.resolve(outputDirectory2);
+  const output3 = import_node_path64.default.resolve(outputDirectory2);
   const canonicalOutput = await resolveExistingPathAlias(output3);
-  if (canonicalOutput === import_node_path63.default.parse(canonicalOutput).root) {
+  if (canonicalOutput === import_node_path64.default.parse(canonicalOutput).root) {
     throw new Error("Refusing to delete a filesystem root as a generated output directory.");
   }
-  if (output3.split(import_node_path63.default.sep).some((segment2) => segment2.toLowerCase() === ".git") || canonicalOutput.split(import_node_path63.default.sep).some((segment2) => segment2.toLowerCase() === ".git")) {
+  if (output3.split(import_node_path64.default.sep).some((segment2) => segment2.toLowerCase() === ".git") || canonicalOutput.split(import_node_path64.default.sep).some((segment2) => segment2.toLowerCase() === ".git")) {
     throw new Error("Refusing to delete repository Git metadata as generated output.");
   }
   for (const input3 of [inputs.gitRoot, inputs.boardFile, inputs.schematicFile]) {
     if (!input3) continue;
-    const canonicalInput = await resolveExistingPathAlias(import_node_path63.default.resolve(input3));
+    const canonicalInput = await resolveExistingPathAlias(import_node_path64.default.resolve(input3));
     if (isInside(canonicalOutput, canonicalInput)) {
       throw new Error("Generated output directory overlaps the project or source input; choose a safe --output path.");
     }
   }
   if (inputs.gitRoot) {
-    const gitMetadata = import_node_path63.default.join(await resolveExistingPathAlias(inputs.gitRoot), ".git");
+    const gitMetadata = import_node_path64.default.join(await resolveExistingPathAlias(inputs.gitRoot), ".git");
     if (isInside(gitMetadata, canonicalOutput)) {
       throw new Error("Refusing to delete repository Git metadata as generated output.");
     }
   }
   let stat4;
   try {
-    stat4 = await import_promises22.default.lstat(output3);
+    stat4 = await import_promises23.default.lstat(output3);
   } catch (error123) {
     if (isNoEntry2(error123)) return;
     throw error123;
@@ -79610,7 +79754,7 @@ async function assertSafeGenerateOutputCleanup(outputDirectory2, inputs) {
   if (!stat4.isDirectory()) {
     throw new Error("Generated output must be a real directory, not a file or symlink.");
   }
-  const entries = await import_promises22.default.readdir(output3);
+  const entries = await import_promises23.default.readdir(output3);
   if (entries.length === 0) return;
   await assertPreviouslyGeneratedOutput(output3);
 }
@@ -79761,7 +79905,7 @@ async function assertReviewedSource(gitRoot, expected) {
   if (!reviewedShaPattern.test(expected) || !gitRoot) {
     throw new Error("Reviewed export requires a full lowercase source SHA and explicit Git root.");
   }
-  const root = await import_promises23.default.realpath(gitRoot);
+  const root = await import_promises24.default.realpath(gitRoot);
   const executable = resolveGitExecutable();
   const env = gitDiscoveryEnv();
   const [top, head, status] = await Promise.all([
@@ -79776,7 +79920,7 @@ async function assertReviewedSource(gitRoot, expected) {
   if (top.code !== 0 || head.code !== 0 || status.code !== 0 || top.timedOut || head.timedOut || status.timedOut) {
     throw new Error("Reviewed export could not verify its Git checkout and working-tree state.");
   }
-  if (import_node_path64.default.resolve(top.stdout.trim()) !== root) {
+  if (import_node_path65.default.resolve(top.stdout.trim()) !== root) {
     throw new Error("Reviewed export Git root must match the checkout top-level directory.");
   }
   if (head.stdout.trim() !== expected) {
@@ -79786,7 +79930,7 @@ async function assertReviewedSource(gitRoot, expected) {
     throw new Error("Reviewed export requires a clean Git checkout, including untracked files.");
   }
   const sourcePaths = (await globFiles(root, reviewedSourcePatterns, { rejectMatchingSymlinks: true })).map(
-    (absolute) => toPosixPath(import_node_path64.default.relative(root, absolute))
+    (absolute) => toPosixPath(import_node_path65.default.relative(root, absolute))
   );
   if (sourcePaths.length === 0 || sourcePaths.length > 4096) {
     throw new Error("Reviewed export has no KiCad inputs or exceeds the source inventory limit.");
@@ -79809,12 +79953,12 @@ async function assertReviewedSource(gitRoot, expected) {
 async function assertFreshReviewedOutput(outputDir) {
   let stat4;
   try {
-    stat4 = await import_promises23.default.lstat(outputDir);
+    stat4 = await import_promises24.default.lstat(outputDir);
   } catch (error123) {
     if (error123.code === "ENOENT") return;
     throw error123;
   }
-  if (!stat4.isDirectory() || (await import_promises23.default.readdir(outputDir)).length !== 0) {
+  if (!stat4.isDirectory() || (await import_promises24.default.readdir(outputDir)).length !== 0) {
     throw new Error("Reviewed export requires a new or empty generated-output directory.");
   }
 }
@@ -79823,14 +79967,14 @@ async function sourceInputFingerprint(options) {
   const inputs = [options.boardFile, options.schematicFile].filter((file3) => typeof file3 === "string");
   if (inputs.length === 0) return void 0;
   try {
-    const root = await import_promises23.default.realpath(options.gitRoot);
+    const root = await import_promises24.default.realpath(options.gitRoot);
     for (const file3 of inputs) {
-      const absolute = await import_promises23.default.realpath(file3);
-      const relative = import_node_path64.default.relative(root, absolute);
-      if (relative === "" || relative === ".." || relative.startsWith(`..${import_node_path64.default.sep}`) || import_node_path64.default.isAbsolute(relative)) {
+      const absolute = await import_promises24.default.realpath(file3);
+      const relative = import_node_path65.default.relative(root, absolute);
+      if (relative === "" || relative === ".." || relative.startsWith(`..${import_node_path65.default.sep}`) || import_node_path65.default.isAbsolute(relative)) {
         return void 0;
       }
-      if (!(await import_promises23.default.stat(absolute)).isFile()) return void 0;
+      if (!(await import_promises24.default.stat(absolute)).isFile()) return void 0;
     }
     return await computeSourceFingerprint(options.gitRoot);
   } catch {
@@ -79838,8 +79982,8 @@ async function sourceInputFingerprint(options) {
   }
 }
 async function ensureGenerateStepOutputDirectory(absoluteOutput, step) {
-  const directory = step.isDirectory ? absoluteOutput : import_node_path64.default.dirname(absoluteOutput);
-  await import_promises23.default.mkdir(directory, { recursive: true });
+  const directory = step.isDirectory ? absoluteOutput : import_node_path65.default.dirname(absoluteOutput);
+  await import_promises24.default.mkdir(directory, { recursive: true });
 }
 async function prepareReviewedSource(options, plan, outputDir) {
   if (options.reviewedSourceSha === void 0) return void 0;
@@ -79861,7 +80005,7 @@ async function executeGeneratePlan(plan, outputDir, options) {
   }));
   const artifacts = [];
   for (const step of plan.steps) {
-    const absoluteOutput = import_node_path64.default.join(outputDir, step.output);
+    const absoluteOutput = import_node_path65.default.join(outputDir, step.output);
     await ensureGenerateStepOutputDirectory(absoluteOutput, step);
     const args = generateStepArgs(step, {
       boardFile: options.boardFile,
@@ -79901,7 +80045,7 @@ async function assertReviewedGeneration(options, reviewedSource, sourceSnapshot,
   if (currentRoot !== reviewedSource.root) {
     throw new Error("Reviewed export Git root changed during generation.");
   }
-  if (await import_promises23.default.realpath(import_node_path64.default.resolve(options.outputDir)) !== reviewedSource.outputDir) {
+  if (await import_promises24.default.realpath(import_node_path65.default.resolve(options.outputDir)) !== reviewedSource.outputDir) {
     throw new Error("Reviewed export output directory changed during generation.");
   }
 }
@@ -79914,8 +80058,8 @@ function buildGenerateManifest(recipe, options, evidence) {
     generatedAt: options.generatedAt ?? (/* @__PURE__ */ new Date()).toISOString(),
     project: {
       ...options.projectName ? { name: options.projectName } : {},
-      ...options.boardFile ? { board: import_node_path64.default.basename(options.boardFile) } : {},
-      ...options.schematicFile ? { schematic: import_node_path64.default.basename(options.schematicFile) } : {},
+      ...options.boardFile ? { board: import_node_path65.default.basename(options.boardFile) } : {},
+      ...options.schematicFile ? { schematic: import_node_path65.default.basename(options.schematicFile) } : {},
       ...options.variant ? { variant: options.variant } : {}
     },
     recipe: { source: options.recipeSource ?? "default", hash: recipeHash, steps: recipe.steps },
@@ -79930,7 +80074,7 @@ function buildGenerateManifest(recipe, options, evidence) {
 }
 async function runGenerate(recipe, inputOptions) {
   const options = { ...inputOptions };
-  const outputDir = import_node_path64.default.resolve(options.outputDir);
+  const outputDir = import_node_path65.default.resolve(options.outputDir);
   const available = {
     board: Boolean(options.boardFile),
     schematic: Boolean(options.schematicFile)
@@ -79943,8 +80087,8 @@ async function runGenerate(recipe, inputOptions) {
   }
   await assertSafeGenerateOutputCleanup(outputDir, options);
   if (reviewedSource) await assertFreshReviewedOutput(outputDir);
-  await import_promises23.default.rm(outputDir, { recursive: true, force: true });
-  await import_promises23.default.mkdir(outputDir, { recursive: true });
+  await import_promises24.default.rm(outputDir, { recursive: true, force: true });
+  await import_promises24.default.mkdir(outputDir, { recursive: true });
   const { outcomes, artifacts } = await executeGeneratePlan(plan, outputDir, options);
   const sourceFingerprintAfter = sourceFingerprintBefore ? await sourceInputFingerprint(options) : void 0;
   const sourceSnapshot = sourceFingerprintBefore === void 0 ? void 0 : sourceFingerprintBefore === sourceFingerprintAfter ? "stable" : "changed";
@@ -79961,11 +80105,11 @@ async function runGenerate(recipe, inputOptions) {
     outcomes,
     artifacts
   });
-  const manifestPath = import_node_path64.default.join(outputDir, "manifest.json");
-  await import_promises23.default.writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}
+  const manifestPath = import_node_path65.default.join(outputDir, "manifest.json");
+  await import_promises24.default.writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}
 `, "utf8");
   if (reviewedSource) {
-    const canonicalManifestPath = import_node_path64.default.join(reviewedSource.outputDir, "manifest.json");
+    const canonicalManifestPath = import_node_path65.default.join(reviewedSource.outputDir, "manifest.json");
     const verification = await verifyExportProvenance(reviewedSource.root, canonicalManifestPath, {
       currentGitSha: reviewedSource.sha
     });
@@ -80004,7 +80148,7 @@ async function collectStepArtifacts(outputDir, absoluteOutput, step) {
   }
   const artifacts = [];
   for (const file3 of files) {
-    const relativePath = toPosix(import_node_path64.default.relative(outputDir, file3));
+    const relativePath = toPosix(import_node_path65.default.relative(outputDir, file3));
     const digest3 = await fileDigest(file3);
     artifacts.push({ path: relativePath, kind: step.artifactKind, ...digest3 });
   }
@@ -80014,12 +80158,12 @@ async function walkFiles(directory) {
   const output3 = [];
   let entries;
   try {
-    entries = await import_promises23.default.readdir(directory, { withFileTypes: true });
+    entries = await import_promises24.default.readdir(directory, { withFileTypes: true });
   } catch {
     return output3;
   }
   for (const entry of entries.toSorted((left, right) => left.name.localeCompare(right.name))) {
-    const target = import_node_path64.default.join(directory, entry.name);
+    const target = import_node_path65.default.join(directory, entry.name);
     if (entry.isDirectory()) {
       output3.push(...await walkFiles(target));
     } else if (entry.isFile()) {
@@ -80030,24 +80174,24 @@ async function walkFiles(directory) {
 }
 async function fileExists2(file3) {
   try {
-    return (await import_promises23.default.stat(file3)).isFile();
+    return (await import_promises24.default.stat(file3)).isFile();
   } catch {
     return false;
   }
 }
 async function fileDigest(file3) {
-  const content = await import_promises23.default.readFile(file3);
+  const content = await import_promises24.default.readFile(file3);
   return { sha256: (0, import_node_crypto9.createHash)("sha256").update(content).digest("hex"), bytes: content.byteLength };
 }
 function toPosix(value) {
-  return value.split(import_node_path64.default.sep).join("/").replaceAll("\\", "/");
+  return value.split(import_node_path65.default.sep).join("/").replaceAll("\\", "/");
 }
 
 // src/cli/commands/generate.ts
 init_path();
 async function generateCommand(pathInput, options, streams) {
   const locale = resolveLocale();
-  const root = await canonicalRoot(import_node_path65.default.resolve(normalizePathInput(pathInput ?? ".")));
+  const root = await canonicalRoot(import_node_path66.default.resolve(normalizePathInput(pathInput ?? ".")));
   if (!await loadConfigOrReportErrors(root, options.config, streams, locale)) {
     return 2;
   }
@@ -80068,9 +80212,9 @@ async function generateCommand(pathInput, options, streams) {
 `);
     return 3;
   }
-  const boardFile = project.boardFiles[0] ? import_node_path65.default.resolve(root, project.boardFiles[0]) : void 0;
-  const schematicFile = project.schematicFiles[0] ? import_node_path65.default.resolve(root, project.schematicFiles[0]) : void 0;
-  const outputDir = import_node_path65.default.resolve(
+  const boardFile = project.boardFiles[0] ? import_node_path66.default.resolve(root, project.boardFiles[0]) : void 0;
+  const schematicFile = project.schematicFiles[0] ? import_node_path66.default.resolve(root, project.schematicFiles[0]) : void 0;
+  const outputDir = import_node_path66.default.resolve(
     root,
     normalizePathInput(options.output ?? recipe.outputDir ?? DEFAULT_GENERATE_OUTPUT_DIR)
   );
@@ -80080,7 +80224,7 @@ async function generateCommand(pathInput, options, streams) {
     schematicFile,
     variant: options.variant,
     runner: createKicadCliRunner(cli.path),
-    projectName: import_node_path65.default.basename(project.projectFile, ".kicad_pro"),
+    projectName: import_node_path66.default.basename(project.projectFile, ".kicad_pro"),
     recipeSource: options.recipe ? normalizePathInput(options.recipe) : "default",
     ...cli.version ? { kicadVersion: cli.version } : {},
     gitRoot: root,
@@ -80098,7 +80242,7 @@ async function resolveRecipe(root, recipeOption, stderr) {
   if (!recipeOption) {
     return DEFAULT_GENERATE_RECIPE;
   }
-  const recipePath = import_node_path65.default.resolve(root, normalizePathInput(recipeOption));
+  const recipePath = import_node_path66.default.resolve(root, normalizePathInput(recipeOption));
   let text;
   try {
     text = await readTextFile(recipePath);
@@ -80139,8 +80283,8 @@ function writeSummary(outputDir, result, stdout) {
 }
 
 // src/cli/commands/init.ts
-var import_promises24 = require("node:fs/promises");
-var import_node_path66 = __toESM(require("node:path"), 1);
+var import_promises25 = require("node:fs/promises");
+var import_node_path67 = __toESM(require("node:path"), 1);
 var import_node_readline = __toESM(require("node:readline"), 1);
 init_t();
 var yamlHeader = `version: 1
@@ -80300,7 +80444,7 @@ jobs:
           comment-pr: "true"
 `;
 async function initCommand(cwd, options, streams) {
-  const outputDir = options.output ? import_node_path66.default.resolve(cwd, options.output) : cwd;
+  const outputDir = options.output ? import_node_path67.default.resolve(cwd, options.output) : cwd;
   let profile = options.profile ?? "basic";
   let workflow = options.workflow;
   let mode;
@@ -80322,7 +80466,7 @@ async function initCommand(cwd, options, streams) {
   if (mode && failOn) {
     configContent = baseConfig.replace(/^mode:\s+\S+/m, `mode: ${mode}`).replace(/^fail-on:\s+\S+/m, `fail-on: ${failOn}`);
   }
-  const configFile = import_node_path66.default.resolve(outputDir, "boardreadyops.yml");
+  const configFile = import_node_path67.default.resolve(outputDir, "boardreadyops.yml");
   const configExists = await pathExists(configFile);
   if (configExists && !options.force) {
     streams.stdout.write(`${t("cli.init.exists")}
@@ -80335,11 +80479,11 @@ async function initCommand(cwd, options, streams) {
 `);
   }
   if (workflow === "github") {
-    const workflowDir = import_node_path66.default.resolve(outputDir, ".github/workflows");
-    await (0, import_promises24.mkdir)(workflowDir, { recursive: true });
-    const workflowFile = import_node_path66.default.resolve(workflowDir, "boardreadyops.yml");
+    const workflowDir = import_node_path67.default.resolve(outputDir, ".github/workflows");
+    await (0, import_promises25.mkdir)(workflowDir, { recursive: true });
+    const workflowFile = import_node_path67.default.resolve(workflowDir, "boardreadyops.yml");
     if (!await pathExists(workflowFile) || options.force) {
-      await (0, import_promises24.writeFile)(workflowFile, githubWorkflowYml, "utf-8");
+      await (0, import_promises25.writeFile)(workflowFile, githubWorkflowYml, "utf-8");
       streams.stdout.write(`\u2728 ${t("cli.init.workflowCreated")}: ${workflowFile}
 `);
     } else {
@@ -80381,13 +80525,13 @@ async function runInteractiveWizard(streams) {
 }
 
 // src/cli/commands/manufacturing-archive.ts
-var import_node_path68 = __toESM(require("node:path"), 1);
+var import_node_path69 = __toESM(require("node:path"), 1);
 
 // src/release/manufacturing-archive.ts
 var import_node_crypto10 = require("node:crypto");
 var import_node_fs9 = require("node:fs");
-var import_promises25 = require("node:fs/promises");
-var import_node_path67 = __toESM(require("node:path"), 1);
+var import_promises26 = require("node:fs/promises");
+var import_node_path68 = __toESM(require("node:path"), 1);
 
 // src/util/zip.ts
 var import_node_zlib = require("node:zlib");
@@ -80499,7 +80643,7 @@ function createZipBuffer(entries, date9 = /* @__PURE__ */ new Date()) {
 var maxSourceBytes = 32 * 1024 * 1024;
 var maxArchiveBytes = 64 * 1024 * 1024;
 async function readMatchingManifest(manifestPath, verified) {
-  const data = await (0, import_promises25.readFile)(manifestPath);
+  const data = await (0, import_promises26.readFile)(manifestPath);
   let parsed;
   try {
     parsed = JSON.parse(data.toString("utf8"));
@@ -80512,12 +80656,12 @@ async function readMatchingManifest(manifestPath, verified) {
   return data;
 }
 async function readVerifiedOutput(outputDir, item2) {
-  const sourcePath2 = import_node_path67.default.resolve(outputDir, item2.path);
-  const relative = import_node_path67.default.relative(outputDir, sourcePath2);
-  if (!relative || relative.startsWith("..") || import_node_path67.default.isAbsolute(relative) || relative.split(import_node_path67.default.sep).includes("..")) {
+  const sourcePath2 = import_node_path68.default.resolve(outputDir, item2.path);
+  const relative = import_node_path68.default.relative(outputDir, sourcePath2);
+  if (!relative || relative.startsWith("..") || import_node_path68.default.isAbsolute(relative) || relative.split(import_node_path68.default.sep).includes("..")) {
     throw new Error("Manufacturing archive file escaped the verified output directory");
   }
-  const handle = await (0, import_promises25.open)(sourcePath2, import_node_fs9.constants.O_RDONLY | (import_node_fs9.constants.O_NOFOLLOW ?? 0));
+  const handle = await (0, import_promises26.open)(sourcePath2, import_node_fs9.constants.O_RDONLY | (import_node_fs9.constants.O_NOFOLLOW ?? 0));
   let bytes;
   try {
     const info = await handle.stat();
@@ -80531,17 +80675,17 @@ async function readVerifiedOutput(outputDir, item2) {
   if (bytes.length !== item2.bytes || (0, import_node_crypto10.createHash)("sha256").update(bytes).digest("hex") !== item2.sha256) {
     throw new Error("Manufacturing archive file changed after verification");
   }
-  return { name: `outputs/${item2.path.replaceAll(import_node_path67.default.sep, "/")}`, data: bytes };
+  return { name: `outputs/${item2.path.replaceAll(import_node_path68.default.sep, "/")}`, data: bytes };
 }
 async function createVerifiedManufacturingZip(input3) {
   if (!/^[0-9a-f]{40}$/u.test(input3.sourceCommitSha)) {
     throw new Error("Manufacturing archive requires a pinned Git commit");
   }
-  const root = import_node_path67.default.resolve(input3.root);
-  const manifestPath = import_node_path67.default.resolve(input3.generated.manifestPath);
-  const outputDir = import_node_path67.default.resolve(input3.generated.outputDir);
-  const manifestRelative = import_node_path67.default.relative(root, manifestPath);
-  if (manifestRelative.startsWith("..") || import_node_path67.default.isAbsolute(manifestRelative)) {
+  const root = import_node_path68.default.resolve(input3.root);
+  const manifestPath = import_node_path68.default.resolve(input3.generated.manifestPath);
+  const outputDir = import_node_path68.default.resolve(input3.generated.outputDir);
+  const manifestRelative = import_node_path68.default.relative(root, manifestPath);
+  if (manifestRelative.startsWith("..") || import_node_path68.default.isAbsolute(manifestRelative)) {
     throw new Error("Export manifest must be inside the checkout");
   }
   const proof = await verifyExportProvenance(root, manifestRelative, { currentGitSha: input3.sourceCommitSha });
@@ -80576,12 +80720,12 @@ async function createVerifiedManufacturingZip(input3) {
   entries.sort((left, right) => left.name.localeCompare(right.name));
   const archive = createZipBuffer(entries);
   if (archive.length > maxArchiveBytes) throw new Error("Manufacturing ZIP exceeds the 64 MiB archive limit");
-  const destination = import_node_path67.default.resolve(input3.destination);
-  if (destination === manifestPath || destination.startsWith(outputDir + import_node_path67.default.sep)) {
+  const destination = import_node_path68.default.resolve(input3.destination);
+  if (destination === manifestPath || destination.startsWith(outputDir + import_node_path68.default.sep)) {
     throw new Error("Manufacturing ZIP destination must be outside the verified output inventory");
   }
-  await (0, import_promises25.mkdir)(import_node_path67.default.dirname(destination), { recursive: true, mode: 448 });
-  await (0, import_promises25.writeFile)(destination, archive, { flag: "wx", mode: 384 });
+  await (0, import_promises26.mkdir)(import_node_path68.default.dirname(destination), { recursive: true, mode: 448 });
+  await (0, import_promises26.writeFile)(destination, archive, { flag: "wx", mode: 384 });
   return {
     path: destination,
     sha256: (0, import_node_crypto10.createHash)("sha256").update(archive).digest("hex"),
@@ -80598,7 +80742,7 @@ async function releaseArchiveCommand(pathInput, options, streams) {
       streams.stderr.write("A full lowercase reviewed source commit SHA is required.\n");
       return 2;
     }
-    const root = await canonicalRoot(import_node_path68.default.resolve(normalizePathInput(pathInput ?? ".")));
+    const root = await canonicalRoot(import_node_path69.default.resolve(normalizePathInput(pathInput ?? ".")));
     const projects = await discoverProjects(root);
     if (projects.length !== 1 || !projects[0]?.boardFiles[0]) {
       streams.stderr.write("Exactly one KiCad project with a PCB is required for this local fabrication ZIP.\n");
@@ -80612,11 +80756,11 @@ async function releaseArchiveCommand(pathInput, options, streams) {
     const generated = await runGenerate(
       { schemaVersion: 1, steps: [{ kind: "gerbers" }, { kind: "drill" }] },
       {
-        outputDir: import_node_path68.default.resolve(
+        outputDir: import_node_path69.default.resolve(
           root,
           normalizePathInput(options.generated ?? "build/boardreadyops-manufacturing/outputs")
         ),
-        boardFile: import_node_path68.default.resolve(root, projects[0].boardFiles[0]),
+        boardFile: import_node_path69.default.resolve(root, projects[0].boardFiles[0]),
         gitRoot: root,
         reviewedSourceSha: options.reviewedSourceSha,
         kicadVersion: cli.version,
@@ -80631,7 +80775,7 @@ async function releaseArchiveCommand(pathInput, options, streams) {
       root,
       generated,
       sourceCommitSha: options.reviewedSourceSha,
-      destination: import_node_path68.default.resolve(root, normalizePathInput(options.output ?? "build/boardreadyops-manufacturing.zip"))
+      destination: import_node_path69.default.resolve(root, normalizePathInput(options.output ?? "build/boardreadyops-manufacturing.zip"))
     });
     streams.stdout.write("Locally verified manufacturing ZIP created (unsigned; no release approval).\n");
     streams.stdout.write(`Archive: ${result.path}
@@ -80649,11 +80793,11 @@ async function releaseArchiveCommand(pathInput, options, streams) {
 }
 
 // src/cli/commands/plan.ts
-var import_node_path69 = __toESM(require("node:path"), 1);
+var import_node_path70 = __toESM(require("node:path"), 1);
 init_version();
 init_path();
 async function planCommand(pathInput, options, streams) {
-  const root = await canonicalRoot(import_node_path69.default.resolve(normalizePathInput(pathInput ?? ".")));
+  const root = await canonicalRoot(import_node_path70.default.resolve(normalizePathInput(pathInput ?? ".")));
   const loaded = await loadConfig(root, options.config);
   if (loaded.errors.length > 0) {
     const findings = loaded.errors.map(
@@ -80808,7 +80952,7 @@ function shellToken(value) {
 }
 
 // src/cli/commands/policy.ts
-var import_node_path70 = __toESM(require("node:path"), 1);
+var import_node_path71 = __toESM(require("node:path"), 1);
 init_path();
 async function sourceBoundEvidence(root, options) {
   const manifest = options.manifest;
@@ -80858,7 +81002,7 @@ async function sourceBoundEvidence(root, options) {
   return { status: "unverified", reason: "No independently verified source-to-export evidence is available." };
 }
 async function policyCommand(pathInput, options, streams) {
-  const root = await canonicalRoot(import_node_path70.default.resolve(normalizePathInput(pathInput ?? ".")));
+  const root = await canonicalRoot(import_node_path71.default.resolve(normalizePathInput(pathInput ?? ".")));
   const result = await runPipeline(pipelineInputFromCli(root, options, false));
   let policy = result.policy;
   if (policy?.rules.some((rule2) => rule2.type === "require-source-bound-export")) {
@@ -80901,8 +81045,8 @@ async function policyCommand(pathInput, options, streams) {
 
 // src/cli/commands/release.ts
 var import_node_child_process3 = require("node:child_process");
-var import_promises29 = __toESM(require("node:fs/promises"), 1);
-var import_node_path74 = __toESM(require("node:path"), 1);
+var import_promises30 = __toESM(require("node:fs/promises"), 1);
+var import_node_path75 = __toESM(require("node:path"), 1);
 var import_node_util3 = require("node:util");
 init_t();
 
@@ -81455,8 +81599,8 @@ init_release_output_cleanup();
 
 // src/release/signing.ts
 var import_node_crypto15 = require("node:crypto");
-var import_promises28 = __toESM(require("node:fs/promises"), 1);
-var import_node_path73 = __toESM(require("node:path"), 1);
+var import_promises29 = __toESM(require("node:fs/promises"), 1);
+var import_node_path74 = __toESM(require("node:path"), 1);
 var SIGNATURE_FILE = "manifest.sig";
 var MANIFEST_FILE = "manifest.json";
 function signManifestBytes(bytes, privateKeyPem, signedAt) {
@@ -81517,18 +81661,18 @@ function verifyManifestSignature(bytes, signature, trustedPublicKeyPem) {
   return { ok: errors.length === 0, errors, errorCodes };
 }
 async function signReleaseBundle(bundleDir, privateKeyPem, signedAt) {
-  const bytes = await import_promises28.default.readFile(import_node_path73.default.join(bundleDir, MANIFEST_FILE));
+  const bytes = await import_promises29.default.readFile(import_node_path74.default.join(bundleDir, MANIFEST_FILE));
   const signature = signManifestBytes(bytes, privateKeyPem, signedAt);
-  const signaturePath = import_node_path73.default.join(bundleDir, SIGNATURE_FILE);
-  await import_promises28.default.writeFile(signaturePath, `${JSON.stringify(signature, null, 2)}
+  const signaturePath = import_node_path74.default.join(bundleDir, SIGNATURE_FILE);
+  await import_promises29.default.writeFile(signaturePath, `${JSON.stringify(signature, null, 2)}
 `, "utf8");
   return { signaturePath, signature };
 }
 async function readBundleManifestAndSignature(bundleDir) {
-  const signaturePath = import_node_path73.default.join(bundleDir, SIGNATURE_FILE);
+  const signaturePath = import_node_path74.default.join(bundleDir, SIGNATURE_FILE);
   let signatureRaw;
   try {
-    signatureRaw = await import_promises28.default.readFile(signaturePath, "utf8");
+    signatureRaw = await import_promises29.default.readFile(signaturePath, "utf8");
   } catch {
     return { present: false };
   }
@@ -81543,7 +81687,7 @@ async function readBundleManifestAndSignature(bundleDir) {
   }
   let bytes;
   try {
-    bytes = await import_promises28.default.readFile(import_node_path73.default.join(bundleDir, MANIFEST_FILE));
+    bytes = await import_promises29.default.readFile(import_node_path74.default.join(bundleDir, MANIFEST_FILE));
   } catch (error123) {
     return {
       present: true,
@@ -81613,7 +81757,7 @@ function verifyManifestSignatureAgainstTrustStore(bytes, signature, trustStore, 
   return { ok: true, errors: [], matchedKeyId: match.keyId };
 }
 async function loadTrustStore(filePath) {
-  const raw = await import_promises28.default.readFile(filePath, "utf8");
+  const raw = await import_promises29.default.readFile(filePath, "utf8");
   const parsed = JSON.parse(raw);
   if (!Array.isArray(parsed)) {
     throw new TypeError(`trust store at ${filePath} must be a JSON array`);
@@ -81645,12 +81789,12 @@ var execFileAsync = (0, import_node_util3.promisify)(import_node_child_process3.
 async function releaseAuditClausesCommand(passportFile, options, streams) {
   const maxInputBytes = 1024 * 1024;
   async function readJsonFile(file3) {
-    const source = import_node_path74.default.resolve(normalizePathInput(file3));
-    const stat4 = await import_promises29.default.stat(source);
+    const source = import_node_path75.default.resolve(normalizePathInput(file3));
+    const stat4 = await import_promises30.default.stat(source);
     if (!stat4.isFile() || stat4.size > maxInputBytes) {
       throw new Error("Audit clause input must be a regular JSON file no larger than 1 MiB.");
     }
-    return JSON.parse(await import_promises29.default.readFile(source, "utf8"));
+    return JSON.parse(await import_promises30.default.readFile(source, "utf8"));
   }
   try {
     const passport = await readJsonFile(passportFile);
@@ -81672,7 +81816,7 @@ async function releaseAuditClausesCommand(passportFile, options, streams) {
   }
 }
 async function releasePackCommand(pathInput, options, streams) {
-  const root = await canonicalRoot(import_node_path74.default.resolve(normalizePathInput(pathInput ?? ".")));
+  const root = await canonicalRoot(import_node_path75.default.resolve(normalizePathInput(pathInput ?? ".")));
   const git2 = await gitState2(root);
   const result = await runPipeline(pipelineInputFromCli(root, options, false));
   const bundle = await writeReleaseEvidenceBundle(root, result, {
@@ -81699,7 +81843,7 @@ async function releasePackCommand(pathInput, options, streams) {
 }
 async function releasePrepareCommand(pathInput, options, streams) {
   const locale = resolveLocale();
-  const root = await canonicalRoot(import_node_path74.default.resolve(normalizePathInput(pathInput ?? ".")));
+  const root = await canonicalRoot(import_node_path75.default.resolve(normalizePathInput(pathInput ?? ".")));
   if (!await loadConfigOrReportErrors(root, options.config, streams, locale)) {
     return 2;
   }
@@ -81714,7 +81858,7 @@ async function releasePrepareCommand(pathInput, options, streams) {
     summary: result.summary
   };
   const summary = buildReleasePrepareSummary({ generate: generation.stage, validate: validate4 });
-  await writeTextFile(import_node_path74.default.resolve(root, outputDir, "release-prepare.json"), `${JSON.stringify(summary, null, 2)}
+  await writeTextFile(import_node_path75.default.resolve(root, outputDir, "release-prepare.json"), `${JSON.stringify(summary, null, 2)}
 `);
   if (options.format === "json") {
     streams.stdout.write(`${JSON.stringify(summary, null, 2)}
@@ -81742,14 +81886,14 @@ async function runGenerationStage(root, outputDir, options, streams, locale) {
   if (!project) {
     return { kind: "stage", stage: { status: "skipped", reason: "no KiCad project found" } };
   }
-  const generateOutputDir = import_node_path74.default.resolve(root, outputDir, "outputs");
+  const generateOutputDir = import_node_path75.default.resolve(root, outputDir, "outputs");
   const generated = await runGenerate(DEFAULT_GENERATE_RECIPE, {
-    outputDir: import_node_path74.default.join(generateOutputDir, "default"),
-    boardFile: project.boardFiles[0] ? import_node_path74.default.resolve(root, project.boardFiles[0]) : void 0,
-    schematicFile: project.schematicFiles[0] ? import_node_path74.default.resolve(root, project.schematicFiles[0]) : void 0,
+    outputDir: import_node_path75.default.join(generateOutputDir, "default"),
+    boardFile: project.boardFiles[0] ? import_node_path75.default.resolve(root, project.boardFiles[0]) : void 0,
+    schematicFile: project.schematicFiles[0] ? import_node_path75.default.resolve(root, project.schematicFiles[0]) : void 0,
     variant: options.variant,
     runner: createKicadCliRunner(cli.path),
-    projectName: import_node_path74.default.basename(project.projectFile, ".kicad_pro")
+    projectName: import_node_path75.default.basename(project.projectFile, ".kicad_pro")
   });
   const jobsetRun = await runProjectJobsets(root, project, cli.path, generateOutputDir);
   const failures = generated.failures + jobsetRun.failures;
@@ -81767,11 +81911,11 @@ async function runProjectJobsets(root, project, cliPath, outputDir) {
   if (project.jobsetFiles.length === 0) {
     return { artifacts: 0, failures: 0 };
   }
-  const jobsetOutputDir = import_node_path74.default.join(outputDir, "jobsets");
-  await import_promises29.default.mkdir(jobsetOutputDir, { recursive: true });
-  const result = await runJobset(cliPath, import_node_path74.default.resolve(root, project.projectFile), jobsetOutputDir);
+  const jobsetOutputDir = import_node_path75.default.join(outputDir, "jobsets");
+  await import_promises30.default.mkdir(jobsetOutputDir, { recursive: true });
+  const result = await runJobset(cliPath, import_node_path75.default.resolve(root, project.projectFile), jobsetOutputDir);
   await writeTextFile(
-    import_node_path74.default.join(jobsetOutputDir, "boardreadyops-jobset-run.json"),
+    import_node_path75.default.join(jobsetOutputDir, "boardreadyops-jobset-run.json"),
     `${JSON.stringify(
       {
         schemaVersion: 1,
@@ -81807,7 +81951,7 @@ function writePrepareSummary(summary, outputDir, stdout) {
     stdout.write(`  - ${reason}
 `);
   }
-  stdout.write(`Summary written to ${import_node_path74.default.join(outputDir, "release-prepare.json")}
+  stdout.write(`Summary written to ${import_node_path75.default.join(outputDir, "release-prepare.json")}
 `);
 }
 async function resolveReleaseVerifySignature(bundleDir, options, stderr) {
@@ -81818,7 +81962,7 @@ async function resolveReleaseVerifySignature(bundleDir, options, stderr) {
   const signatureRequired = Boolean(options.publicKey || options.trustStore);
   if (options.trustStore) {
     try {
-      const trustStore = await loadTrustStore(import_node_path74.default.resolve(normalizePathInput(options.trustStore)));
+      const trustStore = await loadTrustStore(import_node_path75.default.resolve(normalizePathInput(options.trustStore)));
       const signature2 = await verifyReleaseBundleSignatureAgainstTrustStore(
         bundleDir,
         trustStore,
@@ -81834,7 +81978,7 @@ async function resolveReleaseVerifySignature(bundleDir, options, stderr) {
   let trustedKey;
   if (options.publicKey) {
     try {
-      trustedKey = await readTextFile(import_node_path74.default.resolve(normalizePathInput(options.publicKey)));
+      trustedKey = await readTextFile(import_node_path75.default.resolve(normalizePathInput(options.publicKey)));
     } catch {
       stderr.write(`Public key not found: ${options.publicKey}
 `);
@@ -81896,7 +82040,7 @@ function writeReleaseVerifyOutcome(verification, coverage, signature, signatureR
   return ok ? 0 : 1;
 }
 async function releaseVerifyCommand(bundleInput, options, streams) {
-  const bundleDir = import_node_path74.default.resolve(normalizePathInput(bundleInput ?? "build/boardreadyops-release"));
+  const bundleDir = import_node_path75.default.resolve(normalizePathInput(bundleInput ?? "build/boardreadyops-release"));
   const verification = await verifyReleaseEvidenceBundle(bundleDir);
   const coverage = await verifyManifestCoverage(bundleDir);
   const signatureResolution = await resolveReleaseVerifySignature(bundleDir, options, streams.stderr);
@@ -81911,19 +82055,19 @@ async function releaseVerifyCommand(bundleInput, options, streams) {
   );
 }
 async function releaseSignCommand(bundleInput, options, streams) {
-  const bundleDir = import_node_path74.default.resolve(normalizePathInput(bundleInput ?? "build/boardreadyops-release"));
+  const bundleDir = import_node_path75.default.resolve(normalizePathInput(bundleInput ?? "build/boardreadyops-release"));
   if (!options.key) {
     streams.stderr.write("A private key is required: pass --key <path to an Ed25519 private key PEM>.\n");
     return 2;
   }
-  if (!await pathExists(import_node_path74.default.join(bundleDir, "manifest.json"))) {
+  if (!await pathExists(import_node_path75.default.join(bundleDir, "manifest.json"))) {
     streams.stderr.write(`No manifest.json found in ${bundleDir}. Run \`release pack\` first.
 `);
     return 2;
   }
   let privateKeyPem;
   try {
-    privateKeyPem = await readTextFile(import_node_path74.default.resolve(normalizePathInput(options.key)));
+    privateKeyPem = await readTextFile(import_node_path75.default.resolve(normalizePathInput(options.key)));
   } catch {
     streams.stderr.write(`Private key not found: ${options.key}
 `);
@@ -81933,7 +82077,7 @@ async function releaseSignCommand(bundleInput, options, streams) {
     const result = await signReleaseBundle(bundleDir, privateKeyPem, (/* @__PURE__ */ new Date()).toISOString());
     streams.stdout.write(`Signed release manifest with an Ed25519 key.
 `);
-    streams.stdout.write(`Signature written to ${import_node_path74.default.relative(process.cwd(), result.signaturePath)}
+    streams.stdout.write(`Signature written to ${import_node_path75.default.relative(process.cwd(), result.signaturePath)}
 `);
     return 0;
   } catch (error123) {
@@ -81943,7 +82087,7 @@ async function releaseSignCommand(bundleInput, options, streams) {
   }
 }
 async function releaseHandoffCommand(pathInput, options, streams) {
-  const root = await canonicalRoot(import_node_path74.default.resolve(normalizePathInput(pathInput ?? ".")));
+  const root = await canonicalRoot(import_node_path75.default.resolve(normalizePathInput(pathInput ?? ".")));
   const profileId = options.profile ?? "jlcpcb";
   const resolved = resolveVendorProfile({
     profile: profileId,
@@ -81963,7 +82107,7 @@ async function releaseHandoffCommand(pathInput, options, streams) {
     assumptions: resolved.assumptions,
     caveats: resolved.profile.caveats
   };
-  const outputDir = import_node_path74.default.resolve(root, normalizePathInput(options.output ?? "build/boardreadyops-handoff"));
+  const outputDir = import_node_path75.default.resolve(root, normalizePathInput(options.output ?? "build/boardreadyops-handoff"));
   const outputDirPrefix = `${normalizeRelative(root, outputDir)}/`;
   const outputs = {};
   for (const kind of VENDOR_OUTPUT_KINDS) {
@@ -81972,27 +82116,27 @@ async function releaseHandoffCommand(pathInput, options, streams) {
   }
   const plan = planHandoffPackage(outputs, summary);
   await assertSafeReleaseOutputCleanup(root, outputDir, "handoff");
-  await import_promises29.default.rm(outputDir, { recursive: true, force: true });
-  await import_promises29.default.mkdir(outputDir, { recursive: true });
+  await import_promises30.default.rm(outputDir, { recursive: true, force: true });
+  await import_promises30.default.mkdir(outputDir, { recursive: true });
   const manifestFiles = [];
   for (const file3 of plan.files) {
-    const target = import_node_path74.default.join(outputDir, file3.target);
-    await import_promises29.default.mkdir(import_node_path74.default.dirname(target), { recursive: true });
-    await import_promises29.default.copyFile(import_node_path74.default.resolve(root, file3.source), target);
+    const target = import_node_path75.default.join(outputDir, file3.target);
+    await import_promises30.default.mkdir(import_node_path75.default.dirname(target), { recursive: true });
+    await import_promises30.default.copyFile(import_node_path75.default.resolve(root, file3.source), target);
     const digest3 = await sha256File(target);
     manifestFiles.push({ ...file3, ...digest3 });
   }
   const generatedAt = (/* @__PURE__ */ new Date()).toISOString();
   const manifest = buildHandoffManifest(summary, plan, manifestFiles, generatedAt);
-  await writeTextFile(import_node_path74.default.join(outputDir, "handoff-manifest.json"), `${JSON.stringify(manifest, null, 2)}
+  await writeTextFile(import_node_path75.default.join(outputDir, "handoff-manifest.json"), `${JSON.stringify(manifest, null, 2)}
 `);
-  await writeTextFile(import_node_path74.default.join(outputDir, "README.md"), renderHandoffReadme(summary, plan, generatedAt));
+  await writeTextFile(import_node_path75.default.join(outputDir, "README.md"), renderHandoffReadme(summary, plan, generatedAt));
   let zipPath;
   if (options.zip !== false) {
     zipPath = `${outputDir}.zip`;
     const allFiles = await collectDirEntries(outputDir, outputDir);
     const zipBuffer = createZipBuffer(allFiles, new Date(generatedAt));
-    await import_promises29.default.writeFile(zipPath, zipBuffer);
+    await import_promises30.default.writeFile(zipPath, zipBuffer);
   }
   if (options.format === "json") {
     streams.stdout.write(`${JSON.stringify(manifest, null, 2)}
@@ -82020,8 +82164,8 @@ async function releaseDiffCommand(previousInput, pathInput, options, streams) {
     streams.stderr.write("A previous release report or evidence bundle is required.\n");
     return 2;
   }
-  const root = await canonicalRoot(import_node_path74.default.resolve(normalizePathInput(pathInput ?? ".")));
-  const previous = await loadReleaseSnapshot(import_node_path74.default.resolve(normalizePathInput(previousInput)));
+  const root = await canonicalRoot(import_node_path75.default.resolve(normalizePathInput(pathInput ?? ".")));
+  const previous = await loadReleaseSnapshot(import_node_path75.default.resolve(normalizePathInput(previousInput)));
   if (!previous) {
     streams.stderr.write(`Could not read a previous release report from ${previousInput}.
 `);
@@ -82035,12 +82179,12 @@ async function releaseDiffCommand(previousInput, pathInput, options, streams) {
   };
   const diff = diffReleases(previous, current);
   if (options.output) {
-    await writeTextFile(import_node_path74.default.resolve(root, normalizePathInput(options.output)), `${JSON.stringify(diff, null, 2)}
+    await writeTextFile(import_node_path75.default.resolve(root, normalizePathInput(options.output)), `${JSON.stringify(diff, null, 2)}
 `);
   }
   if (options.html) {
     await writeTextFile(
-      import_node_path74.default.resolve(root, normalizePathInput(options.html)),
+      import_node_path75.default.resolve(root, normalizePathInput(options.html)),
       formatHtml(result, resolveLocale(), [], diff.fabrication)
     );
   }
@@ -82055,8 +82199,8 @@ async function releaseDiffCommand(previousInput, pathInput, options, streams) {
 async function loadReleaseSnapshot(input3) {
   const candidates = [
     input3,
-    import_node_path74.default.join(input3, "reports", "boardreadyops-report.json"),
-    import_node_path74.default.join(input3, "manifest.json")
+    import_node_path75.default.join(input3, "reports", "boardreadyops-report.json"),
+    import_node_path75.default.join(input3, "manifest.json")
   ];
   for (const candidate of candidates) {
     if (!await pathExists(candidate)) {
@@ -82078,14 +82222,14 @@ async function loadReleaseSnapshot(input3) {
 }
 async function collectDirEntries(dir, baseDir) {
   const entries = [];
-  const items = await import_promises29.default.readdir(dir, { withFileTypes: true });
+  const items = await import_promises30.default.readdir(dir, { withFileTypes: true });
   for (const item2 of items) {
-    const full = import_node_path74.default.join(dir, item2.name);
+    const full = import_node_path75.default.join(dir, item2.name);
     if (item2.isDirectory()) {
       entries.push(...await collectDirEntries(full, baseDir));
     } else if (item2.isFile()) {
-      const rel = import_node_path74.default.relative(baseDir, full).replaceAll("\\", "/");
-      entries.push({ name: rel, data: await import_promises29.default.readFile(full) });
+      const rel = import_node_path75.default.relative(baseDir, full).replaceAll("\\", "/");
+      entries.push({ name: rel, data: await import_promises30.default.readFile(full) });
     }
   }
   return entries;
@@ -82107,7 +82251,7 @@ async function gitState2(root) {
 var import_node_child_process5 = require("node:child_process");
 var import_node_crypto21 = require("node:crypto");
 var import_node_fs11 = require("node:fs");
-var import_node_path76 = __toESM(require("node:path"), 1);
+var import_node_path77 = __toESM(require("node:path"), 1);
 
 // packages/cloud-core/src/archive-sanitizer.ts
 var DEFAULT_MAX_COMPRESSED_SIZE = 50 * 1024 * 1024;
@@ -83140,11 +83284,11 @@ function assertNonce(value) {
 function runnerRequestBodyDigest(body) {
   return (0, import_node_crypto17.createHash)("sha256").update(body).digest("hex");
 }
-function normalizeRunnerRequestPath(path87) {
-  if (!path87.startsWith("/") || path87.startsWith("//") || path87.includes("#") || path87.includes("\\")) {
+function normalizeRunnerRequestPath(path88) {
+  if (!path88.startsWith("/") || path88.startsWith("//") || path88.includes("#") || path88.includes("\\")) {
     throw new Error("runner request path must be an absolute application path without a fragment");
   }
-  const rawPath = path87.split("?", 1)[0] ?? path87;
+  const rawPath = path88.split("?", 1)[0] ?? path88;
   if (/%2f|%5c/iu.test(rawPath)) {
     throw new Error("runner request path cannot contain encoded path separators");
   }
@@ -83159,7 +83303,7 @@ function normalizeRunnerRequestPath(path87) {
       throw new Error("runner request path cannot contain dot segments");
     }
   }
-  const url3 = new URL(path87, canonicalBaseUrl);
+  const url3 = new URL(path88, canonicalBaseUrl);
   if (url3.origin !== canonicalBaseUrl) {
     throw new Error("runner request path must remain within the application origin");
   }
@@ -83468,19 +83612,19 @@ init_src();
 
 // src/kicad/native-snapshots.ts
 var import_node_crypto19 = require("node:crypto");
-var import_promises30 = __toESM(require("node:fs/promises"), 1);
+var import_promises31 = __toESM(require("node:fs/promises"), 1);
 var import_node_os4 = __toESM(require("node:os"), 1);
-var import_node_path75 = __toESM(require("node:path"), 1);
+var import_node_path76 = __toESM(require("node:path"), 1);
 init_path();
 var MAX_SVG_BYTES = 4 * 1024 * 1024;
-var MAX_SHEETS = 16;
+var MAX_SHEETS2 = 16;
 var EXPORT_TIMEOUT_MS = 45e3;
 var PROCESS_LIMITS = { timeoutMs: EXPORT_TIMEOUT_MS, maxStdoutBytes: 8192, maxStderrBytes: 8192 };
 function digest(value) {
   return (0, import_node_crypto19.createHash)("sha256").update(value).digest("hex");
 }
 function sourceDigest(file3) {
-  return import_promises30.default.readFile(file3).then(digest);
+  return import_promises31.default.readFile(file3).then(digest);
 }
 function normalizeKicadSvg(raw) {
   const svg = raw.replace(/<\?xml[^?]*\?>/giu, "").replace(/<!DOCTYPE\s+svg\s+PUBLIC\s+["'][^"']+["']\s+["'][^"']+["']\s*>/giu, "").replace(/(<title>SVG Image created as [^<]*?) date \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?=\s*<\/title>)/giu, "$1").trim();
@@ -83564,7 +83708,7 @@ function verifiedNativePcbItemAnchors(snapshot, bounds, findings) {
   return result;
 }
 async function collectSvg(output3, beforeSha, sourceFile, kind, label) {
-  const buffer = await import_promises30.default.readFile(output3);
+  const buffer = await import_promises31.default.readFile(output3);
   if (!buffer.length || buffer.length > MAX_SVG_BYTES) return void 0;
   const normalized = normalizeKicadSvg(buffer.toString("utf8"));
   if (!normalized || await sourceDigest(sourceFile) !== beforeSha) return void 0;
@@ -83586,16 +83730,16 @@ async function collectSvg(output3, beforeSha, sourceFile, kind, label) {
   };
 }
 async function copyStagedSource(context, file3) {
-  const absolute = import_node_path75.default.resolve(file3);
-  const canonical = await import_promises30.default.realpath(absolute).catch(() => void 0);
+  const absolute = import_node_path76.default.resolve(file3);
+  const canonical = await import_promises31.default.realpath(absolute).catch(() => void 0);
   if (!canonical || !isInside(context.sourceRootInput, absolute) || !isInside(context.sourceRootCanonical, canonical))
     return void 0;
-  const stat4 = await import_promises30.default.stat(canonical);
+  const stat4 = await import_promises31.default.stat(canonical);
   if (!stat4.isFile() || stat4.size > MAX_SVG_BYTES * 4) return void 0;
   const sha2564 = await sourceDigest(canonical);
-  const target = import_node_path75.default.join(context.directory, import_node_path75.default.relative(context.sourceRootInput, absolute));
-  await import_promises30.default.mkdir(import_node_path75.default.dirname(target), { recursive: true });
-  await import_promises30.default.copyFile(canonical, target);
+  const target = import_node_path76.default.join(context.directory, import_node_path76.default.relative(context.sourceRootInput, absolute));
+  await import_promises31.default.mkdir(import_node_path76.default.dirname(target), { recursive: true });
+  await import_promises31.default.copyFile(canonical, target);
   if (await sourceDigest(target) !== sha2564) return void 0;
   context.originals.set(canonical, sha2564);
   return target;
@@ -83606,19 +83750,19 @@ function referencedSheetFiles(text) {
   );
 }
 async function stageHierarchicalSheets(context, master) {
-  const queue = [import_node_path75.default.resolve(master)];
+  const queue = [import_node_path76.default.resolve(master)];
   const visited = /* @__PURE__ */ new Set();
   while (queue.length) {
     const current = queue.shift();
     if (!current) break;
-    const canonical = await import_promises30.default.realpath(current);
+    const canonical = await import_promises31.default.realpath(current);
     if (visited.has(canonical)) continue;
     visited.add(canonical);
-    if (visited.size > MAX_SHEETS) return false;
-    const references = referencedSheetFiles(await import_promises30.default.readFile(canonical, "utf8"));
+    if (visited.size > MAX_SHEETS2) return false;
+    const references = referencedSheetFiles(await import_promises31.default.readFile(canonical, "utf8"));
     for (const reference of references) {
-      if (!reference || !/\.kicad_sch$/iu.test(reference) || import_node_path75.default.isAbsolute(reference)) return false;
-      const child = import_node_path75.default.resolve(import_node_path75.default.dirname(current), reference);
+      if (!reference || !/\.kicad_sch$/iu.test(reference) || import_node_path76.default.isAbsolute(reference)) return false;
+      const child = import_node_path76.default.resolve(import_node_path76.default.dirname(current), reference);
       if (!await copyStagedSource(context, child)) return false;
       queue.push(child);
     }
@@ -83629,19 +83773,19 @@ async function stageSource(sourceFile, tempRoot, sourceSha) {
   const context = {
     // macOS aliases /var to /private/var; keep the caller's lexical root for
     // staging paths and use its realpath only to reject escaping symlinks.
-    sourceRootInput: import_node_path75.default.resolve(import_node_path75.default.dirname(sourceFile)),
-    sourceRootCanonical: await import_promises30.default.realpath(import_node_path75.default.dirname(sourceFile)),
-    directory: import_node_path75.default.join(tempRoot, "source"),
+    sourceRootInput: import_node_path76.default.resolve(import_node_path76.default.dirname(sourceFile)),
+    sourceRootCanonical: await import_promises31.default.realpath(import_node_path76.default.dirname(sourceFile)),
+    directory: import_node_path76.default.join(tempRoot, "source"),
     originals: /* @__PURE__ */ new Map()
   };
-  await import_promises30.default.mkdir(context.directory);
+  await import_promises31.default.mkdir(context.directory);
   const input3 = await copyStagedSource(context, sourceFile);
   if (!input3 || await sourceDigest(input3) !== sourceSha) return void 0;
-  const adjacent = (await import_promises30.default.readdir(context.sourceRootInput, { withFileTypes: true })).filter(
-    (entry) => entry.isFile() && /\.(kicad_sch|kicad_pro)$/iu.test(entry.name) && entry.name !== import_node_path75.default.basename(sourceFile)
+  const adjacent = (await import_promises31.default.readdir(context.sourceRootInput, { withFileTypes: true })).filter(
+    (entry) => entry.isFile() && /\.(kicad_sch|kicad_pro)$/iu.test(entry.name) && entry.name !== import_node_path76.default.basename(sourceFile)
   ).slice(0, 32);
   for (const { name } of adjacent) {
-    if (!await copyStagedSource(context, import_node_path75.default.join(context.sourceRootInput, name))) return void 0;
+    if (!await copyStagedSource(context, import_node_path76.default.join(context.sourceRootInput, name))) return void 0;
   }
   if (/\.kicad_sch$/iu.test(sourceFile) && !await stageHierarchicalSheets(context, sourceFile)) return void 0;
   return {
@@ -83654,7 +83798,7 @@ async function pcbLayer(cliPath, input3, original, beforeSha, tempRoot, label, l
   const extras = [];
   if (layer === "F.Cu") extras.push("F.SilkS");
   if (layer === "B.Cu") extras.push("B.SilkS");
-  const output3 = import_node_path75.default.join(tempRoot, `pcb-${layer.replaceAll(".", "_")}.svg`);
+  const output3 = import_node_path76.default.join(tempRoot, `pcb-${layer.replaceAll(".", "_")}.svg`);
   const result = await runProcess(
     cliPath,
     [
@@ -83676,27 +83820,27 @@ async function pcbLayer(cliPath, input3, original, beforeSha, tempRoot, label, l
 }
 async function pcbSnapshots(cliPath, input3, original, beforeSha, tempRoot, label, layers) {
   const selectedLayers = [...new Set(layers)].filter((layer) => /^(?:F|B|In\d+)\.Cu$/u.test(layer));
-  if (selectedLayers.length > MAX_SHEETS) return [];
+  if (selectedLayers.length > MAX_SHEETS2) return [];
   const found = await Promise.all(
     selectedLayers.map((layer) => pcbLayer(cliPath, input3, original, beforeSha, tempRoot, label, layer))
   );
   return found.every((artifact) => artifact !== void 0) ? found : [];
 }
 async function schematicSnapshots(cliPath, input3, original, beforeSha, tempRoot, label) {
-  const outputDirectory2 = import_node_path75.default.join(tempRoot, "sheets");
-  await import_promises30.default.mkdir(outputDirectory2, { recursive: true });
+  const outputDirectory2 = import_node_path76.default.join(tempRoot, "sheets");
+  await import_promises31.default.mkdir(outputDirectory2, { recursive: true });
   const result = await runProcess(
     cliPath,
     ["sch", "export", "svg", "--output", outputDirectory2, input3],
     PROCESS_LIMITS
   );
   if (result.code !== 0 || result.timedOut) return [];
-  const names = (await import_promises30.default.readdir(outputDirectory2)).filter((name) => name.endsWith(".svg")).sort();
-  if (!names.length || names.length > MAX_SHEETS) return [];
+  const names = (await import_promises31.default.readdir(outputDirectory2)).filter((name) => name.endsWith(".svg")).sort();
+  if (!names.length || names.length > MAX_SHEETS2) return [];
   const found = await Promise.all(
     names.map(
       (name) => collectSvg(
-        import_node_path75.default.join(outputDirectory2, name),
+        import_node_path76.default.join(outputDirectory2, name),
         beforeSha,
         original,
         "schematic",
@@ -83709,8 +83853,8 @@ async function schematicSnapshots(cliPath, input3, original, beforeSha, tempRoot
 async function exportNativeKicadSnapshots(cliPath, sourceFile, kind, layers = []) {
   const beforeSha = await sourceDigest(sourceFile).catch(() => void 0);
   if (!beforeSha) return [];
-  const directory = await import_promises30.default.mkdtemp(import_node_path75.default.join(import_node_os4.default.tmpdir(), "boardreadyops-native-svg-"));
-  const label = import_node_path75.default.basename(sourceFile).replace(/\.(kicad_sch|kicad_pcb)$/iu, "");
+  const directory = await import_promises31.default.mkdtemp(import_node_path76.default.join(import_node_os4.default.tmpdir(), "boardreadyops-native-svg-"));
+  const label = import_node_path76.default.basename(sourceFile).replace(/\.(kicad_sch|kicad_pcb)$/iu, "");
   try {
     const staged = await stageSource(sourceFile, directory, beforeSha);
     if (!staged) return [];
@@ -83720,7 +83864,7 @@ async function exportNativeKicadSnapshots(cliPath, sourceFile, kind, layers = []
     );
     return unchanged.every(Boolean) ? result : [];
   } finally {
-    await import_promises30.default.rm(directory, { recursive: true, force: true });
+    await import_promises31.default.rm(directory, { recursive: true, force: true });
   }
 }
 
@@ -84077,7 +84221,7 @@ function invalidLocalBundleOptions(root, options) {
 }
 function repositoryRelativeRuleConfig(root, file3) {
   if (!file3) return void 0;
-  const relative = import_node_path76.default.relative(root, file3).split(import_node_path76.default.sep).join("/");
+  const relative = import_node_path77.default.relative(root, file3).split(import_node_path77.default.sep).join("/");
   if (!relative || relative.length > 240 || !/^[a-z0-9_./-]+$/iu.test(relative) || relative.split("/").some((segment2) => !segment2 || segment2 === "." || segment2 === "..")) {
     return void 0;
   }
@@ -84099,7 +84243,7 @@ function saveLocalReviewBundle(input3) {
     stdout,
     stderr
   } = input3;
-  const file3 = import_node_path76.default.resolve(filename);
+  const file3 = import_node_path77.default.resolve(filename);
   const exportObject = {
     format: "boardreadyops-review-bundle-v1",
     repository: repositoryId,
@@ -84272,8 +84416,8 @@ async function reviewPublishCommand(target, options, streams) {
     streams.stdout.write(`\u{1F4CA} Found ${findings.length} findings (Evidence Digest: ${evidenceDigest.slice(0, 16)}...)
 `);
   }
-  const schematicFiles = result.projects.flatMap((p) => p.schematicFiles.map((f) => import_node_path76.default.resolve(root, f)));
-  const pcbFiles = result.projects.flatMap((p) => p.boardFiles.map((f) => import_node_path76.default.resolve(root, f)));
+  const schematicFiles = result.projects.flatMap((p) => p.schematicFiles.map((f) => import_node_path77.default.resolve(root, f)));
+  const pcbFiles = result.projects.flatMap((p) => p.boardFiles.map((f) => import_node_path77.default.resolve(root, f)));
   const renderReviewSnapshots = () => generateSnapshots({
     ...options.nativeVisuals ? {} : { nativeCli: false },
     schematicFiles,
@@ -84522,14 +84666,14 @@ async function reviewVerifyCommand(target, options, streams) {
 }
 
 // src/cli/commands/runner.ts
-var import_node_path85 = __toESM(require("node:path"), 1);
+var import_node_path86 = __toESM(require("node:path"), 1);
 
 // packages/db/src/runner-enrollment-admin.ts
 var import_node_child_process6 = require("node:child_process");
 var import_node_crypto23 = require("node:crypto");
-var import_promises31 = require("node:fs/promises");
+var import_promises32 = require("node:fs/promises");
 var import_node_os5 = __toESM(require("node:os"), 1);
-var import_node_path77 = __toESM(require("node:path"), 1);
+var import_node_path78 = __toESM(require("node:path"), 1);
 
 // packages/db/src/runner-registration-enrollment-store.ts
 var import_node_crypto22 = require("node:crypto");
@@ -84729,11 +84873,11 @@ var defaultDependencies = {
 };
 async function issueRunnerEnrollment(options, overrides = {}) {
   const dependencies = { ...defaultDependencies, ...overrides };
-  const databaseUrlFile = import_node_path77.default.resolve(options.databaseUrlFile);
-  const tokenOutputFile = import_node_path77.default.resolve(options.tokenOutputFile);
+  const databaseUrlFile = import_node_path78.default.resolve(options.databaseUrlFile);
+  const tokenOutputFile = import_node_path78.default.resolve(options.tokenOutputFile);
   await assertPrivateFile(databaseUrlFile, "database URL file");
   await prepareTokenOutput(tokenOutputFile);
-  const databaseUrl = (await (0, import_promises31.readFile)(databaseUrlFile, "utf8")).trim();
+  const databaseUrl = (await (0, import_promises32.readFile)(databaseUrlFile, "utf8")).trim();
   validateDatabaseUrl(databaseUrl);
   const enrollmentToken = dependencies.token();
   validateEnrollmentToken(enrollmentToken);
@@ -84770,14 +84914,14 @@ async function issueRunnerEnrollment(options, overrides = {}) {
       tokenOutputFile
     };
   } finally {
-    if (!accepted) await (0, import_promises31.unlink)(tokenOutputFile).catch(() => void 0);
+    if (!accepted) await (0, import_promises32.unlink)(tokenOutputFile).catch(() => void 0);
   }
 }
 async function revokeRunnerRegistration(options, overrides = {}) {
   const dependencies = { ...defaultDependencies, ...overrides };
-  const databaseUrlFile = import_node_path77.default.resolve(options.databaseUrlFile);
+  const databaseUrlFile = import_node_path78.default.resolve(options.databaseUrlFile);
   await assertPrivateFile(databaseUrlFile, "database URL file");
-  const databaseUrl = (await (0, import_promises31.readFile)(databaseUrlFile, "utf8")).trim();
+  const databaseUrl = (await (0, import_promises32.readFile)(databaseUrlFile, "utf8")).trim();
   validateDatabaseUrl(databaseUrl);
   const executor = {
     query: async (sql, params = []) => await dependencies.query(databaseUrl, sql, params)
@@ -84796,11 +84940,11 @@ async function revokeRunnerRegistration(options, overrides = {}) {
 async function executePsqlQuery(databaseUrl, sql, params) {
   const invocation = psqlInvocation(sql, params);
   const connection = parseDatabaseConnection(databaseUrl);
-  const secretDirectory = await (0, import_promises31.mkdtemp)(import_node_path77.default.join(import_node_os5.default.tmpdir(), "boardreadyops-psql-"));
-  const passwordFile = import_node_path77.default.join(secretDirectory, "pgpass");
+  const secretDirectory = await (0, import_promises32.mkdtemp)(import_node_path78.default.join(import_node_os5.default.tmpdir(), "boardreadyops-psql-"));
+  const passwordFile = import_node_path78.default.join(secretDirectory, "pgpass");
   try {
-    if (process.platform !== "win32") await (0, import_promises31.chmod)(secretDirectory, 448);
-    await (0, import_promises31.writeFile)(
+    if (process.platform !== "win32") await (0, import_promises32.chmod)(secretDirectory, 448);
+    await (0, import_promises32.writeFile)(
       passwordFile,
       `${pgpassField(connection.host)}:${pgpassField(connection.port)}:${pgpassField(connection.database)}:${pgpassField(connection.user)}:${pgpassField(connection.password)}
 `,
@@ -84810,7 +84954,7 @@ async function executePsqlQuery(databaseUrl, sql, params) {
         flag: "wx"
       }
     );
-    if (process.platform !== "win32") await (0, import_promises31.chmod)(passwordFile, 384);
+    if (process.platform !== "win32") await (0, import_promises32.chmod)(passwordFile, 384);
     const result = await runPsql({
       environment: {
         ...process.env,
@@ -84835,7 +84979,7 @@ async function executePsqlQuery(databaseUrl, sql, params) {
     }
     return { rows: [row] };
   } finally {
-    await (0, import_promises31.rm)(secretDirectory, { recursive: true, force: true });
+    await (0, import_promises32.rm)(secretDirectory, { recursive: true, force: true });
   }
 }
 async function runPsql(input3) {
@@ -85038,28 +85182,28 @@ function validateEnrollmentToken(value) {
   }
 }
 async function prepareTokenOutput(filePath) {
-  if (await (0, import_promises31.stat)(filePath).catch(() => void 0)) {
+  if (await (0, import_promises32.stat)(filePath).catch(() => void 0)) {
     throw new Error(`refusing to overwrite an existing enrollment token file: ${filePath}`);
   }
-  const directory = import_node_path77.default.dirname(filePath);
-  const existing = await (0, import_promises31.stat)(directory).catch(() => void 0);
+  const directory = import_node_path78.default.dirname(filePath);
+  const existing = await (0, import_promises32.stat)(directory).catch(() => void 0);
   if (existing && !existing.isDirectory()) {
     throw new Error(`enrollment token output parent is not a directory: ${directory}`);
   }
-  if (!existing) await (0, import_promises31.mkdir)(directory, { recursive: true, mode: 448 });
-  if (process.platform !== "win32") await (0, import_promises31.chmod)(directory, 448);
+  if (!existing) await (0, import_promises32.mkdir)(directory, { recursive: true, mode: 448 });
+  if (process.platform !== "win32") await (0, import_promises32.chmod)(directory, 448);
 }
 async function writeSecretFile(filePath, enrollmentToken) {
-  await (0, import_promises31.writeFile)(filePath, `${enrollmentToken}
+  await (0, import_promises32.writeFile)(filePath, `${enrollmentToken}
 `, {
     encoding: "utf8",
     flag: "wx",
     mode: 384
   });
-  if (process.platform !== "win32") await (0, import_promises31.chmod)(filePath, 384);
+  if (process.platform !== "win32") await (0, import_promises32.chmod)(filePath, 384);
 }
 async function assertPrivateFile(filePath, label) {
-  const info = await (0, import_promises31.stat)(filePath).catch(() => void 0);
+  const info = await (0, import_promises32.stat)(filePath).catch(() => void 0);
   if (!info?.isFile()) throw new Error(`${label} does not exist or is not a regular file`);
   if (process.platform !== "win32" && (info.mode & 63) !== 0) {
     throw new Error(`${label} must not be readable or writable by group or other users`);
@@ -85071,20 +85215,20 @@ init_version();
 
 // src/runner/identity.ts
 var import_node_crypto26 = require("node:crypto");
-var import_promises35 = require("node:fs/promises");
+var import_promises36 = require("node:fs/promises");
 var import_node_os6 = __toESM(require("node:os"), 1);
-var import_node_path79 = __toESM(require("node:path"), 1);
+var import_node_path80 = __toESM(require("node:path"), 1);
 init_src();
 
 // src/runner/client.ts
 var import_node_crypto25 = require("node:crypto");
-var import_promises33 = require("node:fs/promises");
+var import_promises34 = require("node:fs/promises");
 init_src();
 
 // src/runner/verified-artifact.ts
 var import_node_crypto24 = require("node:crypto");
 var import_node_fs12 = require("node:fs");
-var import_promises32 = require("node:fs/promises");
+var import_promises33 = require("node:fs/promises");
 function sameArtifact(before, after) {
   return after.isFile() && after.size === before.size && after.dev === before.dev && after.ino === before.ino && after.mtimeMs === before.mtimeMs && after.ctimeMs === before.ctimeMs;
 }
@@ -85132,10 +85276,10 @@ async function readVerifiedRunnerArtifact(filePath, byteLength, expectedSha256, 
   if (!/^[0-9a-f]{64}$/u.test(expectedSha256)) {
     throw new Error("artifact upload SHA-256 declaration is invalid");
   }
-  const pathInfo = await (0, import_promises32.lstat)(filePath);
+  const pathInfo = await (0, import_promises33.lstat)(filePath);
   if (!pathInfo.isFile()) throw new Error("artifact is not a regular file");
   if (pathInfo.size !== byteLength) throw new Error("artifact size changed before transfer");
-  const handle = await (0, import_promises32.open)(filePath, import_node_fs12.constants.O_RDONLY | (import_node_fs12.constants.O_NOFOLLOW ?? 0) | (import_node_fs12.constants.O_NONBLOCK ?? 0));
+  const handle = await (0, import_promises33.open)(filePath, import_node_fs12.constants.O_RDONLY | (import_node_fs12.constants.O_NOFOLLOW ?? 0) | (import_node_fs12.constants.O_NONBLOCK ?? 0));
   let content;
   let verified = false;
   try {
@@ -85242,8 +85386,8 @@ var RunnerControlPlaneClient = class {
       throw new RunnerControlPlaneError(`artifact upload failed with HTTP ${response.status}`, response.status, body);
     }
   }
-  async signedJson(path87, value, context = {}) {
-    const target = new URL(path87, this.baseUrl);
+  async signedJson(path88, value, context = {}) {
+    const target = new URL(path88, this.baseUrl);
     if (target.origin !== this.baseUrl.origin) {
       throw new Error("runner request path escaped the configured control-plane origin");
     }
@@ -85342,7 +85486,7 @@ async function activateRunner(input3) {
   }
 }
 async function loadRunnerPrivateKey(filePath) {
-  return (0, import_node_crypto25.createPrivateKey)(await (0, import_promises33.readFile)(filePath, "utf8"));
+  return (0, import_node_crypto25.createPrivateKey)(await (0, import_promises34.readFile)(filePath, "utf8"));
 }
 function normalizeControlPlaneUrl(value) {
   let url3;
@@ -85420,8 +85564,8 @@ function positiveInteger4(value, name) {
 
 // src/runner/source.ts
 var import_node_child_process7 = require("node:child_process");
-var import_promises34 = require("node:fs/promises");
-var import_node_path78 = __toESM(require("node:path"), 1);
+var import_promises35 = require("node:fs/promises");
+var import_node_path79 = __toESM(require("node:path"), 1);
 var maximumCommandOutputBytes = 1024 * 1024;
 async function checkoutRunnerSource(options) {
   options.signal?.throwIfAborted();
@@ -85429,12 +85573,12 @@ async function checkoutRunnerSource(options) {
     throw new Error("self-hosted runners accept only customer_checkout source assignments");
   }
   const repository = await repositoryRemote(options.job, options.repositoryMirrorRoot);
-  const workspaceRoot = import_node_path78.default.resolve(options.workspaceRoot);
+  const workspaceRoot = import_node_path79.default.resolve(options.workspaceRoot);
   await assertRunnerWorkspaceDirectories(workspaceRoot);
-  await (0, import_promises34.mkdir)(workspaceRoot, { recursive: true, mode: 448 });
+  await (0, import_promises35.mkdir)(workspaceRoot, { recursive: true, mode: 448 });
   await assertRunnerWorkspaceDirectories(workspaceRoot);
-  if (process.platform !== "win32") await (0, import_promises34.chmod)(workspaceRoot, 448);
-  const workspace = await (0, import_promises34.mkdtemp)(import_node_path78.default.join(workspaceRoot, `${options.job.runId}-${options.job.executionAttemptId}-`));
+  if (process.platform !== "win32") await (0, import_promises35.chmod)(workspaceRoot, 448);
+  const workspace = await (0, import_promises35.mkdtemp)(import_node_path79.default.join(workspaceRoot, `${options.job.runId}-${options.job.executionAttemptId}-`));
   const execute = options.execute ?? executeRunnerCommand;
   const environment = sanitizedGitEnvironment(process.env);
   const git2 = async (args) => {
@@ -85446,7 +85590,7 @@ async function checkoutRunnerSource(options) {
     });
   };
   try {
-    if (process.platform !== "win32") await (0, import_promises34.chmod)(workspace, 448);
+    if (process.platform !== "win32") await (0, import_promises35.chmod)(workspace, 448);
     await git2(["init", "--quiet"]);
     await git2(["remote", "add", "origin", repository]);
     await git2(["fetch", "--quiet", "--no-tags", "--depth=1", "origin", options.job.repository.commitSha]);
@@ -85459,24 +85603,24 @@ async function checkoutRunnerSource(options) {
     options.signal?.throwIfAborted();
     return workspace;
   } catch (error123) {
-    await (0, import_promises34.rm)(workspace, { recursive: true, force: true });
+    await (0, import_promises35.rm)(workspace, { recursive: true, force: true });
     throw error123;
   }
 }
 async function assertRunnerWorkspaceDirectories(workspaceRoot) {
-  const { root } = import_node_path78.default.parse(workspaceRoot);
-  const parts = import_node_path78.default.relative(root, workspaceRoot).split(import_node_path78.default.sep).filter(Boolean);
+  const { root } = import_node_path79.default.parse(workspaceRoot);
+  const parts = import_node_path79.default.relative(root, workspaceRoot).split(import_node_path79.default.sep).filter(Boolean);
   let directory = root;
   for (const part of parts) {
-    directory = import_node_path78.default.join(directory, part);
-    const info = await (0, import_promises34.lstat)(directory).catch((error123) => {
+    directory = import_node_path79.default.join(directory, part);
+    const info = await (0, import_promises35.lstat)(directory).catch((error123) => {
       if (error123.code === "ENOENT") return void 0;
       throw error123;
     });
     if (!info) continue;
     if (info.isSymbolicLink()) {
-      const parent = await (0, import_promises34.lstat)(import_node_path78.default.dirname(directory));
-      const target = await (0, import_promises34.stat)(directory);
+      const parent = await (0, import_promises35.lstat)(import_node_path79.default.dirname(directory));
+      const target = await (0, import_promises35.stat)(directory);
       const protectedSystemAlias = process.platform === "darwin" && info.uid === 0 && parent.uid === 0 && (parent.mode & 18) === 0 && target.isDirectory();
       if (!protectedSystemAlias) {
         throw new Error("runner workspace path contains a symlink or non-directory component");
@@ -85549,9 +85693,9 @@ async function repositoryRemote(job, repositoryMirrorRoot) {
   if (!repositoryMirrorRoot) {
     return `https://github.com/${job.repository.owner}/${job.repository.name}.git`;
   }
-  const root = import_node_path78.default.resolve(repositoryMirrorRoot);
-  const candidate = import_node_path78.default.resolve(root, job.repository.owner, `${job.repository.name}.git`);
-  if (candidate !== root && !candidate.startsWith(`${root}${import_node_path78.default.sep}`)) {
+  const root = import_node_path79.default.resolve(repositoryMirrorRoot);
+  const candidate = import_node_path79.default.resolve(root, job.repository.owner, `${job.repository.name}.git`);
+  if (candidate !== root && !candidate.startsWith(`${root}${import_node_path79.default.sep}`)) {
     throw new Error("repository mirror path escaped the configured mirror root");
   }
   await assertRunnerWorkspaceDirectories(candidate);
@@ -85577,23 +85721,23 @@ var privateKeyName = "runner-private-key.pem";
 var publicKeyName = "runner-public-key.pem";
 var identityFileName = "runner.json";
 function defaultRunnerIdentityDirectory() {
-  return import_node_path79.default.join(import_node_os6.default.homedir(), ".config", "boardreadyops", "runner");
+  return import_node_path80.default.join(import_node_os6.default.homedir(), ".config", "boardreadyops", "runner");
 }
 async function activateRunnerIdentity(options) {
   const controlPlaneUrl = normalizeControlPlaneUrl(options.controlPlaneUrl).origin;
-  const enrollmentTokenFile = import_node_path79.default.resolve(options.enrollmentTokenFile);
+  const enrollmentTokenFile = import_node_path80.default.resolve(options.enrollmentTokenFile);
   await assertPrivateFile2(enrollmentTokenFile, "runner enrollment token file");
-  const enrollmentToken = (await (0, import_promises35.readFile)(enrollmentTokenFile, "utf8")).trim();
+  const enrollmentToken = (await (0, import_promises36.readFile)(enrollmentTokenFile, "utf8")).trim();
   if (enrollmentToken.length < 43 || enrollmentToken.length > 256 || !/^[A-Za-z0-9_-]+$/u.test(enrollmentToken)) {
     throw new Error("runner enrollment token file does not contain a valid enrollment token");
   }
   const capabilities = normalizeCapabilities(options.capabilities ?? []);
   const labels = normalizeCapabilities(options.labels ?? []);
-  const identityDirectory = import_node_path79.default.resolve(options.identityDirectory ?? defaultRunnerIdentityDirectory());
+  const identityDirectory = import_node_path80.default.resolve(options.identityDirectory ?? defaultRunnerIdentityDirectory());
   await prepareIdentityDirectory(identityDirectory);
-  const identityFile = import_node_path79.default.join(identityDirectory, identityFileName);
-  const privateKeyFile = import_node_path79.default.join(identityDirectory, privateKeyName);
-  const publicKeyFile = import_node_path79.default.join(identityDirectory, publicKeyName);
+  const identityFile = import_node_path80.default.join(identityDirectory, identityFileName);
+  const privateKeyFile = import_node_path80.default.join(identityDirectory, privateKeyName);
+  const publicKeyFile = import_node_path80.default.join(identityDirectory, publicKeyName);
   await assertTargetsDoNotExist([identityFile, privateKeyFile, publicKeyFile]);
   const generated = (0, import_node_crypto26.generateKeyPairSync)("ed25519");
   const privateKey = generated.privateKey.export({ type: "pkcs8", format: "pem" }).toString();
@@ -85627,7 +85771,7 @@ async function activateRunnerIdentity(options) {
 `, 384);
     written.push(identityFile);
   } catch (error123) {
-    await Promise.all(written.map((file3) => (0, import_promises35.unlink)(file3).catch(() => void 0)));
+    await Promise.all(written.map((file3) => (0, import_promises36.unlink)(file3).catch(() => void 0)));
     throw error123;
   }
   return {
@@ -85639,22 +85783,22 @@ async function activateRunnerIdentity(options) {
   };
 }
 async function loadRunnerIdentity(identityFileInput) {
-  const identityFile = import_node_path79.default.resolve(identityFileInput);
-  await assertRunnerWorkspaceDirectories(import_node_path79.default.dirname(identityFile));
-  await assertPrivateDirectory(import_node_path79.default.dirname(identityFile), "runner identity directory");
+  const identityFile = import_node_path80.default.resolve(identityFileInput);
+  await assertRunnerWorkspaceDirectories(import_node_path80.default.dirname(identityFile));
+  await assertPrivateDirectory(import_node_path80.default.dirname(identityFile), "runner identity directory");
   await assertPrivateFile2(identityFile, "runner identity file");
   let value;
   try {
-    value = JSON.parse(await (0, import_promises35.readFile)(identityFile, "utf8"));
+    value = JSON.parse(await (0, import_promises36.readFile)(identityFile, "utf8"));
   } catch {
     throw new Error("runner identity file is not valid JSON");
   }
   const identity = parseIdentity(value);
-  const directory = import_node_path79.default.dirname(identityFile);
+  const directory = import_node_path80.default.dirname(identityFile);
   const privateKeyPath = resolveIdentityChild(directory, identity.privateKeyFile, "privateKeyFile");
   const publicKeyPath = resolveIdentityChild(directory, identity.publicKeyFile, "publicKeyFile");
-  await assertRunnerWorkspaceDirectories(import_node_path79.default.dirname(privateKeyPath));
-  await assertRunnerWorkspaceDirectories(import_node_path79.default.dirname(publicKeyPath));
+  await assertRunnerWorkspaceDirectories(import_node_path80.default.dirname(privateKeyPath));
+  await assertRunnerWorkspaceDirectories(import_node_path80.default.dirname(publicKeyPath));
   await assertPrivateFile2(privateKeyPath, "runner private key file");
   await assertPrivateFile2(publicKeyPath, "runner public key file");
   await loadRunnerPrivateKey(privateKeyPath);
@@ -85710,32 +85854,32 @@ function normalizeCapabilities(values) {
   return normalized;
 }
 function relativeFile(value, name) {
-  if (typeof value !== "string" || value.length < 1 || import_node_path79.default.isAbsolute(value) || value.split(/[\\/]/u).includes("..")) {
+  if (typeof value !== "string" || value.length < 1 || import_node_path80.default.isAbsolute(value) || value.split(/[\\/]/u).includes("..")) {
     throw new Error(`runner identity ${name} must be a relative file within the identity directory`);
   }
   return value;
 }
 function resolveIdentityChild(directory, relative, name) {
-  const resolved = import_node_path79.default.resolve(directory, relative);
-  if (resolved !== directory && !resolved.startsWith(`${directory}${import_node_path79.default.sep}`)) {
+  const resolved = import_node_path80.default.resolve(directory, relative);
+  if (resolved !== directory && !resolved.startsWith(`${directory}${import_node_path80.default.sep}`)) {
     throw new Error(`runner identity ${name} escapes the identity directory`);
   }
   return resolved;
 }
 async function prepareIdentityDirectory(directory) {
   await assertRunnerWorkspaceDirectories(directory);
-  const existing = await (0, import_promises35.lstat)(directory).catch(() => void 0);
+  const existing = await (0, import_promises36.lstat)(directory).catch(() => void 0);
   if (existing && (existing.isSymbolicLink() || !existing.isDirectory())) {
     throw new Error(`runner identity directory is not a directory: ${directory}`);
   }
   if (!existing) {
-    await (0, import_promises35.mkdir)(directory, { recursive: true, mode: 448 });
+    await (0, import_promises36.mkdir)(directory, { recursive: true, mode: 448 });
   }
   await assertRunnerWorkspaceDirectories(directory);
-  if (process.platform !== "win32") await (0, import_promises35.chmod)(directory, 448);
+  if (process.platform !== "win32") await (0, import_promises36.chmod)(directory, 448);
 }
 async function assertPrivateDirectory(directory, label) {
-  const info = await (0, import_promises35.lstat)(directory).catch(() => void 0);
+  const info = await (0, import_promises36.lstat)(directory).catch(() => void 0);
   if (!info?.isDirectory() || info.isSymbolicLink()) {
     throw new Error(`${label} does not exist or is not a regular directory`);
   }
@@ -85744,7 +85888,7 @@ async function assertPrivateDirectory(directory, label) {
   }
 }
 async function assertPrivateFile2(filePath, label) {
-  const info = await (0, import_promises35.lstat)(filePath).catch(() => void 0);
+  const info = await (0, import_promises36.lstat)(filePath).catch(() => void 0);
   if (!info?.isFile() || info.isSymbolicLink()) throw new Error(`${label} does not exist or is not a regular file`);
   if (process.platform !== "win32" && (info.mode & 63) !== 0) {
     throw new Error(`${label} must not be readable or writable by group or other users`);
@@ -85752,33 +85896,33 @@ async function assertPrivateFile2(filePath, label) {
 }
 async function assertTargetsDoNotExist(files) {
   for (const file3 of files) {
-    if (await (0, import_promises35.lstat)(file3).catch(() => void 0)) {
+    if (await (0, import_promises36.lstat)(file3).catch(() => void 0)) {
       throw new Error(`refusing to overwrite existing runner identity material: ${file3}`);
     }
   }
 }
 async function writeExclusive(filePath, content, mode) {
-  await (0, import_promises35.writeFile)(filePath, content, { encoding: "utf8", flag: "wx", mode });
-  if (process.platform !== "win32") await (0, import_promises35.chmod)(filePath, mode);
+  await (0, import_promises36.writeFile)(filePath, content, { encoding: "utf8", flag: "wx", mode });
+  if (process.platform !== "win32") await (0, import_promises36.chmod)(filePath, mode);
 }
 
 // src/runner/worker.ts
-var import_promises38 = require("node:fs/promises");
+var import_promises39 = require("node:fs/promises");
 var import_node_os7 = __toESM(require("node:os"), 1);
-var import_node_path82 = __toESM(require("node:path"), 1);
+var import_node_path83 = __toESM(require("node:path"), 1);
 init_src();
 
 // src/runner/customer-artifacts.ts
-var import_promises36 = require("node:fs/promises");
-var import_node_path80 = __toESM(require("node:path"), 1);
+var import_promises37 = require("node:fs/promises");
+var import_node_path81 = __toESM(require("node:path"), 1);
 var maximumLocalArtifactBytes = 64 * 1024 * 1024;
 var uuidPattern2 = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu;
 function inside(parent, candidate) {
-  const relative = import_node_path80.default.relative(parent, candidate);
-  return relative === "" || relative !== ".." && !relative.startsWith(`..${import_node_path80.default.sep}`) && !import_node_path80.default.isAbsolute(relative);
+  const relative = import_node_path81.default.relative(parent, candidate);
+  return relative === "" || relative !== ".." && !relative.startsWith(`..${import_node_path81.default.sep}`) && !import_node_path81.default.isAbsolute(relative);
 }
 async function privateDirectory(directory) {
-  const info = await (0, import_promises36.lstat)(directory);
+  const info = await (0, import_promises37.lstat)(directory);
   if (!info.isDirectory() || info.isSymbolicLink()) {
     throw new Error("customer artifact directory is not a regular directory");
   }
@@ -85787,7 +85931,7 @@ async function privateDirectory(directory) {
   }
 }
 async function stageArtifact(workspace, staging, artifact, index) {
-  const realSource = await (0, import_promises36.realpath)(artifact.filePath);
+  const realSource = await (0, import_promises37.realpath)(artifact.filePath);
   if (!inside(workspace, realSource)) throw new Error("runner artifact escaped the source workspace");
   const content = await readVerifiedRunnerArtifact(
     artifact.filePath,
@@ -85797,7 +85941,7 @@ async function stageArtifact(workspace, staging, artifact, index) {
   );
   const filename = `artifact-${String(index + 1).padStart(3, "0")}.bin`;
   try {
-    await (0, import_promises36.writeFile)(import_node_path80.default.join(staging, filename), content, { flag: "wx", mode: 384 });
+    await (0, import_promises37.writeFile)(import_node_path81.default.join(staging, filename), content, { flag: "wx", mode: 384 });
   } finally {
     content.fill(0);
   }
@@ -85816,25 +85960,25 @@ async function persistCustomerRunnerArtifacts(input3) {
     throw new Error("customer artifact destination requires canonical run and attempt UUIDs");
   }
   if (input3.artifacts.length > 100) throw new Error("too many customer artifacts");
-  const root = import_node_path80.default.resolve(input3.root);
-  const workspace = await (0, import_promises36.realpath)(input3.workspace);
+  const root = import_node_path81.default.resolve(input3.root);
+  const workspace = await (0, import_promises37.realpath)(input3.workspace);
   await assertRunnerWorkspaceDirectories(root);
-  await (0, import_promises36.mkdir)(root, { recursive: true, mode: 448 });
+  await (0, import_promises37.mkdir)(root, { recursive: true, mode: 448 });
   await assertRunnerWorkspaceDirectories(root);
   await privateDirectory(root);
-  const realRoot = await (0, import_promises36.realpath)(root);
+  const realRoot = await (0, import_promises37.realpath)(root);
   if (inside(realRoot, workspace) || inside(workspace, realRoot)) {
     throw new Error("customer artifact root must not overlap the temporary source workspace");
   }
-  const runRoot = import_node_path80.default.join(root, input3.job.runId);
-  await (0, import_promises36.mkdir)(runRoot, { mode: 448 }).catch((error123) => {
+  const runRoot = import_node_path81.default.join(root, input3.job.runId);
+  await (0, import_promises37.mkdir)(runRoot, { mode: 448 }).catch((error123) => {
     if (error123.code !== "EEXIST") throw error123;
   });
   await privateDirectory(runRoot);
-  const claimPath = import_node_path80.default.join(runRoot, `.claim-${input3.job.executionAttemptId}`);
+  const claimPath = import_node_path81.default.join(runRoot, `.claim-${input3.job.executionAttemptId}`);
   let claim3;
   try {
-    claim3 = await (0, import_promises36.open)(claimPath, "wx", 384);
+    claim3 = await (0, import_promises37.open)(claimPath, "wx", 384);
   } catch (error123) {
     if (error123.code === "EEXIST") {
       throw new Error("customer artifact attempt is already claimed; inspect before retrying");
@@ -85843,13 +85987,13 @@ async function persistCustomerRunnerArtifacts(input3) {
   }
   try {
     await claim3.close();
-    const destination = import_node_path80.default.join(runRoot, input3.job.executionAttemptId);
-    const existing = await (0, import_promises36.lstat)(destination).catch((error123) => {
+    const destination = import_node_path81.default.join(runRoot, input3.job.executionAttemptId);
+    const existing = await (0, import_promises37.lstat)(destination).catch((error123) => {
       if (error123.code === "ENOENT") return void 0;
       throw error123;
     });
     if (existing) throw new Error("customer artifacts for this run attempt already exist");
-    const staging = await (0, import_promises36.mkdtemp)(import_node_path80.default.join(runRoot, ".pending-"));
+    const staging = await (0, import_promises37.mkdtemp)(import_node_path81.default.join(runRoot, ".pending-"));
     try {
       const manifestArtifacts = await input3.artifacts.reduce(
         async (previous, artifact, index) => {
@@ -85868,28 +86012,28 @@ async function persistCustomerRunnerArtifacts(input3) {
         executionAttemptId: input3.job.executionAttemptId,
         artifacts: manifestArtifacts
       };
-      await (0, import_promises36.writeFile)(import_node_path80.default.join(staging, "manifest.json"), `${JSON.stringify(manifest, null, 2)}
+      await (0, import_promises37.writeFile)(import_node_path81.default.join(staging, "manifest.json"), `${JSON.stringify(manifest, null, 2)}
 `, {
         flag: "wx",
         mode: 384
       });
       input3.signal?.throwIfAborted();
-      await (0, import_promises36.rename)(staging, destination);
+      await (0, import_promises37.rename)(staging, destination);
       return input3.artifacts.length;
     } catch (error123) {
-      await (0, import_promises36.rm)(staging, { recursive: true, force: true });
+      await (0, import_promises37.rm)(staging, { recursive: true, force: true });
       throw error123;
     }
   } finally {
-    await (0, import_promises36.rm)(claimPath, { force: true });
+    await (0, import_promises37.rm)(claimPath, { force: true });
   }
 }
 
 // src/runner/draft-attestation.ts
 var import_node_crypto27 = require("node:crypto");
 var import_node_fs13 = require("node:fs");
-var import_promises37 = require("node:fs/promises");
-var import_node_path81 = __toESM(require("node:path"), 1);
+var import_promises38 = require("node:fs/promises");
+var import_node_path82 = __toESM(require("node:path"), 1);
 var domain3 = "boardreadyops-runner-draft-receipt-v1\n";
 var uuid8 = external_exports.string().uuid();
 var sha2563 = external_exports.string().regex(/^[0-9a-f]{64}$/u);
@@ -85928,13 +86072,13 @@ async function createManufacturingDraftReceiptArtifact(input3) {
   if (archive.kind !== "archive" || archive.role !== "draft-manufacturing" || archive.contentType !== "application/zip") {
     throw new Error("draft provenance must reference a draft manufacturing ZIP");
   }
-  const workspace = await (0, import_promises37.realpath)(import_node_path81.default.resolve(input3.workspace));
-  const archivePath = await (0, import_promises37.realpath)(import_node_path81.default.resolve(archive.filePath));
-  const relative = import_node_path81.default.relative(workspace, archivePath);
-  if (!relative || relative.startsWith("..") || import_node_path81.default.isAbsolute(relative) || relative.split(import_node_path81.default.sep).includes("..")) {
+  const workspace = await (0, import_promises38.realpath)(import_node_path82.default.resolve(input3.workspace));
+  const archivePath = await (0, import_promises38.realpath)(import_node_path82.default.resolve(archive.filePath));
+  const relative = import_node_path82.default.relative(workspace, archivePath);
+  if (!relative || relative.startsWith("..") || import_node_path82.default.isAbsolute(relative) || relative.split(import_node_path82.default.sep).includes("..")) {
     throw new Error("draft archive escaped the disposable runner checkout");
   }
-  const handle = await (0, import_promises37.open)(archivePath, import_node_fs13.constants.O_RDONLY | (import_node_fs13.constants.O_NOFOLLOW ?? 0));
+  const handle = await (0, import_promises38.open)(archivePath, import_node_fs13.constants.O_RDONLY | (import_node_fs13.constants.O_NOFOLLOW ?? 0));
   let data;
   try {
     const stats = await handle.stat();
@@ -85964,8 +86108,8 @@ async function createManufacturingDraftReceiptArtifact(input3) {
   );
   const content = Buffer.from(`${JSON.stringify(receipt)}
 `, "utf8");
-  const filePath = import_node_path81.default.join(import_node_path81.default.dirname(archivePath), "manufacturing-draft-receipt.json");
-  await (0, import_promises37.writeFile)(filePath, content, { flag: "wx", mode: 384 });
+  const filePath = import_node_path82.default.join(import_node_path82.default.dirname(archivePath), "manufacturing-draft-receipt.json");
+  await (0, import_promises38.writeFile)(filePath, content, { flag: "wx", mode: 384 });
   return {
     kind: "attestation",
     role: "draft-provenance",
@@ -85991,7 +86135,7 @@ var defaultDependencies2 = {
   executePipeline: async () => {
     throw new Error("runner execution pipeline adapter is not configured");
   },
-  removeWorkspace: async (workspace) => await (0, import_promises38.rm)(workspace, { recursive: true, force: true }),
+  removeWorkspace: async (workspace) => await (0, import_promises39.rm)(workspace, { recursive: true, force: true }),
   recoverCrashWorkspaces: recoverRunnerCrashWorkspaces,
   sleep: abortableSleep,
   log: () => void 0
@@ -86008,7 +86152,7 @@ async function validateManufacturingDraftJob(client, job, enabled2) {
   throw new Error("Manufacturing draft upload is refused for private or safe-mode jobs");
 }
 function defaultRunnerWorkspaceRoot() {
-  return import_node_path82.default.join(import_node_os7.default.homedir(), ".cache", "boardreadyops", "runner-workspaces");
+  return import_node_path83.default.join(import_node_os7.default.homedir(), ".cache", "boardreadyops", "runner-workspaces");
 }
 async function runRunnerWorkerOnce(options, overrides = {}) {
   const dependencies = { ...defaultDependencies2, ...overrides };
@@ -86023,7 +86167,7 @@ async function runRunnerWorkerOnce(options, overrides = {}) {
   const client = dependencies.createClient(identity, privateKey, options.runnerVersion);
   const heartbeatSeconds = boundedSeconds(options.heartbeatSeconds ?? 30, "heartbeatSeconds", 5, 300);
   const workspaceRoot = runnerActiveWorkspaceRoot(
-    import_node_path82.default.resolve(options.workspaceRoot ?? defaultRunnerWorkspaceRoot()),
+    import_node_path83.default.resolve(options.workspaceRoot ?? defaultRunnerWorkspaceRoot()),
     identity.runnerId
   );
   const claim3 = await client.claim({
@@ -86201,7 +86345,7 @@ async function serveRunnerWorker(options, overrides = {}) {
   const identity = await dependencies.loadIdentity(options.identityFile);
   if (options.signal?.aborted) return;
   const recovered = await dependencies.recoverCrashWorkspaces(
-    import_node_path82.default.resolve(options.workspaceRoot ?? defaultRunnerWorkspaceRoot()),
+    import_node_path83.default.resolve(options.workspaceRoot ?? defaultRunnerWorkspaceRoot()),
     identity.runnerId
   );
   if (recovered > 0) {
@@ -86269,16 +86413,16 @@ function createHeartbeatController(client, job, heartbeatSeconds, log) {
 }
 async function publishArtifacts(client, job, artifacts, workspace) {
   if (artifacts.length === 0) return [];
-  const workspacePath2 = await (0, import_promises38.realpath)(workspace);
+  const workspacePath2 = await (0, import_promises39.realpath)(workspace);
   const validatedArtifacts = await Promise.all(
     artifacts.map(async (artifact) => {
-      await assertRunnerWorkspaceDirectories(import_node_path82.default.dirname(import_node_path82.default.resolve(artifact.filePath)));
-      const actualPath = await (0, import_promises38.realpath)(artifact.filePath);
-      const relative = import_node_path82.default.relative(workspacePath2, actualPath);
-      if (relative === "" || relative === ".." || relative.startsWith(`..${import_node_path82.default.sep}`) || import_node_path82.default.isAbsolute(relative)) {
+      await assertRunnerWorkspaceDirectories(import_node_path83.default.dirname(import_node_path83.default.resolve(artifact.filePath)));
+      const actualPath = await (0, import_promises39.realpath)(artifact.filePath);
+      const relative = import_node_path83.default.relative(workspacePath2, actualPath);
+      if (relative === "" || relative === ".." || relative.startsWith(`..${import_node_path83.default.sep}`) || import_node_path83.default.isAbsolute(relative)) {
         throw new Error("runner cloud artifact escaped the source workspace");
       }
-      const info = await (0, import_promises38.lstat)(artifact.filePath);
+      const info = await (0, import_promises39.lstat)(artifact.filePath);
       if (!info.isFile() || info.isSymbolicLink()) {
         throw new Error("runner cloud artifact is not a regular non-symlink file");
       }
@@ -86418,13 +86562,13 @@ async function bestEffortRelinquish(client, job, reason, message) {
   }).catch(() => void 0);
 }
 function runnerActiveWorkspaceRoot(workspaceRoot, runnerId) {
-  return import_node_path82.default.join(import_node_path82.default.resolve(workspaceRoot), ".boardreadyops-active", runnerId);
+  return import_node_path83.default.join(import_node_path83.default.resolve(workspaceRoot), ".boardreadyops-active", runnerId);
 }
 async function recoverRunnerCrashWorkspaces(workspaceRoot, runnerId) {
-  const root = import_node_path82.default.resolve(workspaceRoot);
+  const root = import_node_path83.default.resolve(workspaceRoot);
   await assertRunnerWorkspaceDirectories(root);
-  const namespace = import_node_path82.default.join(root, ".boardreadyops-active");
-  const namespaceInfo = await (0, import_promises38.lstat)(namespace).catch((error123) => {
+  const namespace = import_node_path83.default.join(root, ".boardreadyops-active");
+  const namespaceInfo = await (0, import_promises39.lstat)(namespace).catch((error123) => {
     if (error123.code === "ENOENT") return void 0;
     throw error123;
   });
@@ -86433,7 +86577,7 @@ async function recoverRunnerCrashWorkspaces(workspaceRoot, runnerId) {
     throw new Error("runner active workspace namespace is not a regular directory");
   }
   const activeRoot = runnerActiveWorkspaceRoot(root, runnerId);
-  const activeInfo = await (0, import_promises38.lstat)(activeRoot).catch((error123) => {
+  const activeInfo = await (0, import_promises39.lstat)(activeRoot).catch((error123) => {
     if (error123.code === "ENOENT") return void 0;
     throw error123;
   });
@@ -86441,8 +86585,8 @@ async function recoverRunnerCrashWorkspaces(workspaceRoot, runnerId) {
   if (activeInfo.isSymbolicLink() || !activeInfo.isDirectory()) {
     throw new Error("runner identity workspace namespace is not a regular directory");
   }
-  const entries = await (0, import_promises38.readdir)(activeRoot);
-  await (0, import_promises38.rm)(activeRoot, { recursive: true, force: true });
+  const entries = await (0, import_promises39.readdir)(activeRoot);
+  await (0, import_promises39.rm)(activeRoot, { recursive: true, force: true });
   return entries.length;
 }
 function boundedSeconds(value, name, minimum, maximum) {
@@ -86489,13 +86633,13 @@ var RunnerShutdownError = class extends Error {
 
 // src/cli/runner-pipeline.ts
 var import_node_crypto28 = require("node:crypto");
-var import_promises40 = require("node:fs/promises");
-var import_node_path84 = __toESM(require("node:path"), 1);
+var import_promises41 = require("node:fs/promises");
+var import_node_path85 = __toESM(require("node:path"), 1);
 var import_node_stream = require("node:stream");
 
 // src/cli/runner-manufacturing-draft.ts
-var import_promises39 = require("node:fs/promises");
-var import_node_path83 = __toESM(require("node:path"), 1);
+var import_promises40 = require("node:fs/promises");
+var import_node_path84 = __toESM(require("node:path"), 1);
 async function prepareRunnerManufacturingDraft(workspace, job, options) {
   options.signal?.throwIfAborted();
   if (job.safeMode.enabled || job.repository.private || job.sourceMode !== "customer_checkout" || !options.requireKicad) {
@@ -86510,12 +86654,12 @@ async function prepareRunnerManufacturingDraft(workspace, job, options) {
     throw new Error("Manufacturing draft requires KiCad CLI version 10.0.x");
   }
   options.signal?.throwIfAborted();
-  await (0, import_promises39.appendFile)(import_node_path83.default.join(workspace, ".git", "info", "exclude"), "\n/.boardreadyops-runner/\n");
+  await (0, import_promises40.appendFile)(import_node_path84.default.join(workspace, ".git", "info", "exclude"), "\n/.boardreadyops-runner/\n");
   const generated = await runGenerate(
     { schemaVersion: 1, steps: [{ kind: "gerbers" }, { kind: "drill" }] },
     {
-      outputDir: import_node_path83.default.join(workspace, ".boardreadyops-runner", job.executionAttemptId, "manufacturing", "outputs"),
-      boardFile: import_node_path83.default.resolve(workspace, projects[0].boardFiles[0]),
+      outputDir: import_node_path84.default.join(workspace, ".boardreadyops-runner", job.executionAttemptId, "manufacturing", "outputs"),
+      boardFile: import_node_path84.default.resolve(workspace, projects[0].boardFiles[0]),
       gitRoot: workspace,
       reviewedSourceSha: job.repository.commitSha,
       kicadVersion: cli.version,
@@ -86528,7 +86672,7 @@ async function prepareRunnerManufacturingDraft(workspace, job, options) {
     root: workspace,
     generated,
     sourceCommitSha: job.repository.commitSha,
-    destination: import_node_path83.default.join(workspace, ".boardreadyops-runner", job.executionAttemptId, "manufacturing-draft.zip")
+    destination: import_node_path84.default.join(workspace, ".boardreadyops-runner", job.executionAttemptId, "manufacturing-draft.zip")
   });
   return {
     kind: "archive",
@@ -86546,27 +86690,27 @@ async function prepareRunnerManufacturingDraft(workspace, job, options) {
 async function executeRunnerPipeline(workspace, job, options) {
   options.signal?.throwIfAborted();
   const manufacturingDraft = options.manufacturingDraftUpload ? await prepareRunnerManufacturingDraft(workspace, job, options) : void 0;
-  const relativeOutputDirectory = import_node_path84.default.join(".boardreadyops-runner", job.executionAttemptId);
-  const outputDirectory2 = import_node_path84.default.join(workspace, relativeOutputDirectory);
-  await (0, import_promises40.mkdir)(outputDirectory2, { recursive: true, mode: 448 });
+  const relativeOutputDirectory = import_node_path85.default.join(".boardreadyops-runner", job.executionAttemptId);
+  const outputDirectory2 = import_node_path85.default.join(workspace, relativeOutputDirectory);
+  await (0, import_promises41.mkdir)(outputDirectory2, { recursive: true, mode: 448 });
   const targets = [
     {
       kind: "report/json",
       name: "boardreadyops-result.json",
       role: "primary",
-      relative: import_node_path84.default.join(relativeOutputDirectory, "result.json")
+      relative: import_node_path85.default.join(relativeOutputDirectory, "result.json")
     },
     {
       kind: "report/sarif",
       name: "boardreadyops-result.sarif",
       role: "sarif",
-      relative: import_node_path84.default.join(relativeOutputDirectory, "result.sarif")
+      relative: import_node_path85.default.join(relativeOutputDirectory, "result.sarif")
     },
     {
       kind: "report/markdown",
       name: "boardreadyops-result.md",
       role: "summary",
-      relative: import_node_path84.default.join(relativeOutputDirectory, "result.md")
+      relative: import_node_path85.default.join(relativeOutputDirectory, "result.md")
     }
   ];
   const output3 = new import_node_stream.Writable({ write: (_chunk, _encoding, callback) => callback() });
@@ -86590,11 +86734,11 @@ async function executeRunnerPipeline(workspace, job, options) {
     options.signal ? { signal: options.signal } : {}
   );
   options.signal?.throwIfAborted();
-  const report = await readRunReport(import_node_path84.default.join(workspace, targets[0].relative));
+  const report = await readRunReport(import_node_path85.default.join(workspace, targets[0].relative));
   const runnerReport = report ? runnerReportFromResult(report) : void 0;
   const artifacts = [];
   for (const target of targets) {
-    const filePath = import_node_path84.default.join(workspace, target.relative);
+    const filePath = import_node_path85.default.join(workspace, target.relative);
     const artifact = await runnerArtifact(filePath, target.kind, target.name, target.role).catch(() => void 0);
     if (artifact) artifacts.push(artifact);
   }
@@ -86608,9 +86752,9 @@ async function executeRunnerPipeline(workspace, job, options) {
   };
 }
 async function runnerArtifact(filePath, kind, name, role) {
-  const info = await (0, import_promises40.stat)(filePath);
+  const info = await (0, import_promises41.stat)(filePath);
   if (!info.isFile() || info.size > 2147483647) throw new Error(`runner artifact is invalid: ${filePath}`);
-  const content = await (0, import_promises40.readFile)(filePath);
+  const content = await (0, import_promises41.readFile)(filePath);
   return {
     kind,
     name,
@@ -86670,7 +86814,7 @@ function runnerReportFromResult(report) {
 }
 async function readRunReport(filePath) {
   try {
-    const value = JSON.parse(await (0, import_promises40.readFile)(filePath, "utf8"));
+    const value = JSON.parse(await (0, import_promises41.readFile)(filePath, "utf8"));
     return value.schemaVersion === 1 && value.tool?.name === "boardreadyops" && Array.isArray(value.findings) ? value : void 0;
   } catch {
     return void 0;
@@ -86681,12 +86825,12 @@ async function readRunReport(filePath) {
 async function runnerIssueEnrollmentCommand(options, streams) {
   try {
     const issued = await issueRunnerEnrollment({
-      databaseUrlFile: import_node_path85.default.resolve(options.databaseUrlFile),
+      databaseUrlFile: import_node_path86.default.resolve(options.databaseUrlFile),
       installationId: options.installationId,
       name: options.name,
       scope: options.scope,
       allowedRepositories: options.repository ?? [],
-      tokenOutputFile: import_node_path85.default.resolve(options.tokenOutput),
+      tokenOutputFile: import_node_path86.default.resolve(options.tokenOutput),
       ...options.ttlSeconds === void 0 ? {} : { ttlSeconds: options.ttlSeconds }
     });
     writeRunnerOutput(
@@ -86710,7 +86854,7 @@ async function runnerIssueEnrollmentCommand(options, streams) {
 async function runnerRevokeRegistrationCommand(options, streams) {
   try {
     const revoked = await revokeRunnerRegistration({
-      databaseUrlFile: import_node_path85.default.resolve(options.databaseUrlFile),
+      databaseUrlFile: import_node_path86.default.resolve(options.databaseUrlFile),
       installationId: options.installationId,
       registrationId: options.registrationId,
       actorId: options.actorId,
@@ -86733,8 +86877,8 @@ async function runnerActivateCommand(options, streams) {
   try {
     const activated = await activateRunnerIdentity({
       controlPlaneUrl: options.url,
-      enrollmentTokenFile: import_node_path85.default.resolve(options.enrollmentTokenFile),
-      identityDirectory: import_node_path85.default.resolve(options.identityDir ?? defaultRunnerIdentityDirectory()),
+      enrollmentTokenFile: import_node_path86.default.resolve(options.enrollmentTokenFile),
+      identityDirectory: import_node_path86.default.resolve(options.identityDir ?? defaultRunnerIdentityDirectory()),
       capabilities: options.capability ?? [],
       labels: options.label ?? []
     });
@@ -86814,21 +86958,21 @@ function workerOptions(options) {
     identityFile: identityPath(options),
     runnerVersion: boardReadyVersion,
     workspaceRoot: workspacePath(options),
-    ...options.repositoryMirrorRoot === void 0 ? {} : { repositoryMirrorRoot: import_node_path85.default.resolve(options.repositoryMirrorRoot) },
+    ...options.repositoryMirrorRoot === void 0 ? {} : { repositoryMirrorRoot: import_node_path86.default.resolve(options.repositoryMirrorRoot) },
     ...options.heartbeatSeconds === void 0 ? {} : { heartbeatSeconds: options.heartbeatSeconds },
     ...options.pollSeconds === void 0 ? {} : { pollSeconds: options.pollSeconds },
     requireKicad: options.requireKicad ?? true,
     keepWorkspace: options.keepWorkspace ?? false,
     ...options.manufacturingDraftUpload ? { manufacturingDraftUpload: true } : {},
     artifactMode: options.artifactMode ?? "control-plane",
-    ...options.customerArtifactRoot ? { customerArtifactRoot: import_node_path85.default.resolve(options.customerArtifactRoot) } : {}
+    ...options.customerArtifactRoot ? { customerArtifactRoot: import_node_path86.default.resolve(options.customerArtifactRoot) } : {}
   };
 }
 function identityPath(options) {
-  return import_node_path85.default.resolve(options.identity ?? import_node_path85.default.join(defaultRunnerIdentityDirectory(), "runner.json"));
+  return import_node_path86.default.resolve(options.identity ?? import_node_path86.default.join(defaultRunnerIdentityDirectory(), "runner.json"));
 }
 function workspacePath(options) {
-  return import_node_path85.default.resolve(options.workspaceRoot ?? defaultRunnerWorkspaceRoot());
+  return import_node_path86.default.resolve(options.workspaceRoot ?? defaultRunnerWorkspaceRoot());
 }
 function createRunnerLogger(stream, format) {
   return (event, fields = {}) => {
@@ -86856,7 +87000,7 @@ function safeMessage(error123) {
 }
 
 // src/cli/commands/sbom.ts
-var import_node_path86 = __toESM(require("node:path"), 1);
+var import_node_path87 = __toESM(require("node:path"), 1);
 init_t();
 
 // src/report/component-identity.ts
@@ -87119,7 +87263,7 @@ async function sbomCommand(pathInput, options, streams) {
     return 2;
   }
   const locale = resolveLocale();
-  const root = await canonicalRoot(import_node_path86.default.resolve(normalizePathInput(pathInput ?? ".")));
+  const root = await canonicalRoot(import_node_path87.default.resolve(normalizePathInput(pathInput ?? ".")));
   const loaded = await loadConfig(root, options.config);
   if (loaded.errors.length > 0) {
     for (const error123 of loaded.errors) {
@@ -87153,7 +87297,7 @@ async function writeHbom(root, output3, content, stdout) {
     stdout.write(content);
     return;
   }
-  await writeTextFile(import_node_path86.default.resolve(root, normalizePathInput(output3)), content);
+  await writeTextFile(import_node_path87.default.resolve(root, normalizePathInput(output3)), content);
 }
 
 // schemas/agent-plan.schema.json
@@ -88879,12 +89023,12 @@ function assuranceLine(profile) {
 }
 
 // src/cli/commands/verify-export-attestation.ts
-var import_promises41 = __toESM(require("node:fs/promises"), 1);
-var import_node_path87 = __toESM(require("node:path"), 1);
+var import_promises42 = __toESM(require("node:fs/promises"), 1);
+var import_node_path88 = __toESM(require("node:path"), 1);
 init_path();
 async function exportVerifyCommand(pathInput, options, streams) {
   try {
-    const root = await import_promises41.default.realpath(import_node_path87.default.resolve(normalizePathInput(pathInput)));
+    const root = await import_promises42.default.realpath(import_node_path88.default.resolve(normalizePathInput(pathInput)));
     const attempt = Number(options.runAttempt);
     const result = await verifyReviewedExportAttestation({
       root,
@@ -89190,7 +89334,7 @@ function isCommanderDisplay(error123) {
   return error123 instanceof Error && "code" in error123 && (error123.code === "commander.helpDisplayed" || error123.code === "commander.version");
 }
 var cliEntry = process.argv.at(1);
-var cliEntryName = cliEntry ? import_node_path88.default.basename(cliEntry) : "";
+var cliEntryName = cliEntry ? import_node_path89.default.basename(cliEntry) : "";
 if (cliEntry && !process.env.VITEST && (cliEntryName === "boardreadyops" || cliEntryName === "index.ts" || cliEntryName === "index.js" || cliEntryName === "index.cjs")) {
   void runCli(process.argv.slice(2)).then((code) => {
     process.exitCode = code;

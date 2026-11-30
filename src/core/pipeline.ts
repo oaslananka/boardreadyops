@@ -387,7 +387,7 @@ async function resolveProjectBoms(ctx: PipelineContext, projects: ProjectContext
       logger: ctx.logger,
     };
     try {
-      const { bomRows, schematicRows } = await loadBomContext(scoped);
+      const { bomRows, schematicRows } = await loadBomContext(scoped, attributableBom === undefined);
       // Without a BOM this project can claim, any rows discovered came from a workspace-wide
       // search and may belong to a different board. Attributing them here would report parts
       // this board does not contain, so fall back to its own schematic instead.

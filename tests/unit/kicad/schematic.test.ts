@@ -20,6 +20,11 @@ describe("parseSchematic hostile input guard", () => {
     ]);
   });
 
+  it("keeps general graph parsing tolerant of sheets without legacy filenames", async () => {
+    const dir = await writeFixture({ "source.kicad_sch": '(kicad_sch (sheet (property "Sheetname" "Unresolved")))' });
+    expect((await parseSchematic(path.join(dir, "source.kicad_sch"))).sheetReferences).toEqual([]);
+  });
+
   it("rejects an oversized .kicad_sch file instead of parsing it", async () => {
     const dir = await writeFixture({
       "oversized.kicad_sch": `(kicad_sch ${"a".repeat(MAX_KICAD_TEXT_BYTES + 1)})`,

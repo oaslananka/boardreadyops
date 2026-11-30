@@ -6,9 +6,11 @@ import type { BomRow } from "../bom/types.js";
 import type { BoardReadyOpsConfig } from "../core/config.js";
 import type { PipelineOptions, ProjectContext } from "../core/context.js";
 import type { FabricationSnapshot } from "../core/diff/fabrication.js";
-import { parseSchematic } from "../kicad/schematic.js";
+import { mapLimit } from "../util/async.js";
+import { HostileInputError } from "../util/errors.js";
 import { toPosixPath } from "../util/path.js";
 import { resolveProjectBomPaths } from "./bom/project-files.js";
+import { loadProjectSchematicRows } from "./bom/schematic-rows.js";
 import { projectScopedOutputFiles } from "./output-scope.js";
 
 const manufacturingPatterns: Record<string, string[]> = {
@@ -57,10 +59,14 @@ async function loadBomRows(paths: string[]): Promise<{ paths: string[]; rows: Bo
 
 async function loadSchematicRows(root: string, projects: ProjectContext[]): Promise<BomRow[]> {
   const rows: BomRow[] = [];
-  for (const project of projects) {
-    for (const schematic of project.schematicFiles) {
-      rows.push(...(await parseSchematic(path.resolve(root, schematic))).components);
-    }
+  try {
+    await mapLimit(projects, 1, async (project) => {
+      for (const row of await loadProjectSchematicRows(root, project)) rows.push(row);
+    });
+  } catch (error) {
+    if (error instanceof HostileInputError) throw error;
+    // Non-BOM scans remain available, but an incomplete hierarchy cannot provide a trustworthy BOM snapshot.
+    return [];
   }
   return rows;
 }
