@@ -1,6 +1,6 @@
 {
   "name": "boardreadyops",
-  "version": "1.74.2",
+  "version": "1.74.3",
   "description": "BoardReadyOps checks KiCad hardware repositories for production readiness before fabrication.",
   "type": "module",
   "license": "AGPL-3.0-only",
