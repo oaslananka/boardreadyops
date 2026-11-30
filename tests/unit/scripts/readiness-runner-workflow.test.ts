@@ -18,7 +18,7 @@ describe("readiness runner workflow security contract", () => {
     expect(workflow).toContain('require-kicad: "true"');
     expect(workflow).toContain("project: $" + "{{ vars.BOARDREADYOPS_PROJECT || '' }}");
     expect(workflow).toContain("config: $" + "{{ vars.BOARDREADYOPS_CONFIG || 'boardreadyops.yml' }}");
-    expect(workflow).toContain("uses: oaslananka/boardreadyops@3005b5b945027d694f886b3ae22917a164dce779 # v1.74.2");
+    expect(workflow).toContain("uses: oaslananka/boardreadyops@a293c6f28b7943a9e95f818c9d03e740b23775e5 # v1.74.3");
     expect(workflow).toContain("safe-mode: $" + "{{ inputs.safe_mode }}");
     expect(workflow).not.toContain("runner-ready");
   });
@@ -29,7 +29,7 @@ describe("readiness runner workflow security contract", () => {
       workflow.indexOf("- name: Run BoardReadyOps"),
       workflow.indexOf("- name: Stage readiness reports outside reviewed source"),
     );
-    expect(actionStep).toContain("uses: oaslananka/boardreadyops@3005b5b945027d694f886b3ae22917a164dce779 # v1.74.2");
+    expect(actionStep).toContain("uses: oaslananka/boardreadyops@a293c6f28b7943a9e95f818c9d03e740b23775e5 # v1.74.3");
     expect(actionStep).not.toContain("a4f917f8fc46cb433868d5fc05daee2a7ac4aa61");
     expect(actionStep).not.toContain("6d3b721c3f8307a517d360b28f4d50b824d81278");
     expect(actionStep).not.toContain("6b41a224869f9a0ae646566663a914a89402fb47");

@@ -37,6 +37,35 @@ For a live public-channel audit **after publication**, run:
 BOARDREADY_VERIFY_PUBLIC_CHANNELS=1 corepack pnpm run verify:release-channels
 ```
 
+## Verified Public Snapshot — v1.74.3 (2026-11-30)
+
+The release tag, registry metadata, asset digests and anonymous container
+manifests were checked after the publication workflows succeeded.
+
+| Field | Verified value |
+| --- | --- |
+| Release tag and recommended root/container Action commit | `a293c6f28b7943a9e95f818c9d03e740b23775e5` |
+| npm version and latest dist-tag | `1.74.3` |
+| npm tarball integrity | `sha512-CzUzRurwieb2+O5YovtaaJvEdLRvzC6ObOM14VWRbJnMsN9Im9QO5Ru1EsfNMPJjK3veF4qJNezUGNQN8gX5NQ==` |
+| npm provenance | Publish and SLSA v1 payloads match the tarball digest; SLSA source commit and workflow match the release |
+| GitHub Release | [v1.74.3](https://github.com/oaslananka/boardreadyops/releases/tag/v1.74.3), published 2026-11-30, stable |
+| Binary assets | All five SHA256SUMS entries match GitHub asset digests |
+| Checksum and SBOM downloads | Both downloaded SHA256 digests match asset digests; CycloneDX, 1,190 components |
+| GHCR `v1.74.3`, `v1`, `latest` | `sha256:84032ca97bdca8df086c742ae583dcb852b8bcfa1792a80b9ff7ac7f0882127a` |
+| GHCR linux/amd64 manifest | `sha256:c7cb01dcb41575c2c69d48b9f7ba67d36c5adecbd4540fcc0e2b6ee6d30992c7` |
+| GHCR linux/arm64 manifest | `sha256:e5cd1c410501c1a3f8a0715ae0a1e5d1ee8c9ddc130bfaab52af7d96ea9082f5` |
+
+Publication workflows: [npm](https://github.com/oaslananka/boardreadyops/actions/runs/46482503396),
+[binaries](https://github.com/oaslananka/boardreadyops/actions/runs/46482497022),
+[container](https://github.com/oaslananka/boardreadyops/actions/runs/46482497023),
+and [provenance](https://github.com/oaslananka/boardreadyops/actions/runs/46482498803)
+all succeeded for the release commit. The downloaded npm tarball SHA512 matched
+the registry. The bundled CLI returned version 1.74.3 and runner help on Node
+24.22.2. Both container architectures passed smoke tests with KiCad 10 and
+Node 24.22.1. This does not claim independent Homebrew installation, full npm
+installation, execution of every binary, or independent cryptographic
+validation of the provenance statement.
+
 ## Verified Public Snapshot — v1.74.2 (2026-11-30)
 
 The release tag, registry metadata, asset digests and anonymous container
