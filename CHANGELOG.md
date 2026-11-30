@@ -4,6 +4,20 @@ All notable changes to BoardReadyOps are recorded here.
 
 ## Unreleased
 
+## [1.74.2](https://github.com/oaslananka/boardreadyops/compare/v1.74.1...v1.74.2) (2026-11-30)
+
+
+### Bug Fixes
+
+* **bom:** resolve project-scoped hierarchical schematic instances ([#1669](https://github.com/oaslananka/boardreadyops/issues/1669)) ([583482f](https://github.com/oaslananka/boardreadyops/commit/583482f3fd0ddb761942688884f74b75133e6bfe))
+* **web:** distinguish empty board BOM snapshots from missing source components ([#1668](https://github.com/oaslananka/boardreadyops/issues/1668)) ([8bc5a13](https://github.com/oaslananka/boardreadyops/commit/8bc5a134673d210c9f69e53a18d4e9323e79834c))
+* **web:** preserve repository scope in evidence handoffs ([#1662](https://github.com/oaslananka/boardreadyops/issues/1662)) ([340f93e](https://github.com/oaslananka/boardreadyops/commit/340f93ed73158bf501247140025273916f963c7c))
+* **web:** retain repository scope in delivery evidence links ([#1663](https://github.com/oaslananka/boardreadyops/issues/1663)) ([d5ac083](https://github.com/oaslananka/boardreadyops/commit/d5ac0834afd40498b236c509d4e003b2633a64e9))
+* **web:** retain repository scope in review registry navigation ([#1664](https://github.com/oaslananka/boardreadyops/issues/1664)) ([81f0746](https://github.com/oaslananka/boardreadyops/commit/81f07467d18bd591137d96fc4ede8c693a133bb0))
+* **web:** retain repository scope on review detail return ([#1666](https://github.com/oaslananka/boardreadyops/issues/1666)) ([5cfa91d](https://github.com/oaslananka/boardreadyops/commit/5cfa91d75da36bca8b5d8eb387a440d214dd9951))
+* **web:** retain review scope in header sign-in ([#1665](https://github.com/oaslananka/boardreadyops/issues/1665)) ([5b74d5d](https://github.com/oaslananka/boardreadyops/commit/5b74d5db536e96b63c1d061ea371c84cd3dfb548))
+* **web:** scope verified setup run history to selected repository ([#1667](https://github.com/oaslananka/boardreadyops/issues/1667)) ([0f0fcc8](https://github.com/oaslananka/boardreadyops/commit/0f0fcc80f0f8cc233ab42a13ad6ce9cae826bb1d))
+
 ## [1.74.1](https://github.com/oaslananka/boardreadyops/compare/v1.74.0...v1.74.1) (2026-11-29)
 
 
