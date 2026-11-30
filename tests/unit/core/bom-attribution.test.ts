@@ -1,3 +1,5 @@
+import fs from "node:fs/promises";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { runPipeline } from "../../../src/core/pipeline.js";
 import { writeFixture } from "../rules/helpers.js";
@@ -26,6 +28,206 @@ describe("BOM attribution on the run result", () => {
       "hardware/main/main.kicad_pro",
       "hardware/prototype/prototype.kicad_pro",
     ]);
+  });
+
+  it("evaluates BOM-eligible components in declared KiCad hierarchical sheets, not unrelated designs", async () => {
+    const root = await writeFixture({
+      "main.kicad_pro": "{}",
+      "main.kicad_sch":
+        '(kicad_sch (sheet (property "Sheetname" "Power") (property "Sheetfile" "sch/power.kicad_sch")))',
+      "main.kicad_pcb": emptyBoard,
+      "sch/power.kicad_sch":
+        '(kicad_sch (symbol (in_bom yes) (property "Reference" "U1") (property "MPN" "POWER-IC")) (symbol (in_bom yes) (property "Reference" "R1")) (symbol (in_bom no) (property "Reference" "FID1")) (symbol (property "Reference" "#PWR01")))',
+      "sch/unreferenced.kicad_sch": '(kicad_sch (symbol (property "Reference" "U99")))',
+      "other/other.kicad_pro": "{}",
+      "other/other.kicad_sch": '(kicad_sch (symbol (property "Reference" "U88")))',
+      "other/other.kicad_pcb": emptyBoard,
+    });
+
+    const result = await runPipeline({
+      path: root,
+      project: "main.kicad_pro",
+      rules: ["bom.missing-mpn"],
+      failOn: "never",
+    });
+    expect(result.boms).toHaveLength(1);
+    expect(result.boms?.[0]?.components.map((component) => component.reference)).toEqual(["U1", "R1"]);
+    expect(result.fabrication.bom.map((row) => row.reference)).toEqual(["R1", "U1"]);
+    expect(result.fabrication.bom.every((row) => row.sourcePath === "sch/power.kicad_sch")).toBe(true);
+    expect(
+      result.findings
+        .filter((finding) => finding.ruleId === "bom.missing-mpn")
+        .map((finding) => finding.details?.reference),
+    ).toEqual(["R1"]);
+  });
+
+  it("resolves repeated sheet symbols by the active project and full UUID instance path", async () => {
+    const rootId = "00000000-0000-0000-0000-000000000001";
+    const left = "00000000-0000-0000-0000-000000000002";
+    const right = "00000000-0000-0000-0000-000000000003";
+    const root = await writeFixture({
+      "main.kicad_pro": "{}",
+      "main.kicad_sch": `(kicad_sch (uuid ${rootId}) (sheet (uuid ${left}) (property "Sheetfile" "channel.kicad_sch")) (sheet (uuid ${right}) (property "Sheetfile" "channel.kicad_sch")))`,
+      "main.kicad_pcb": emptyBoard,
+      "channel.kicad_sch": `(kicad_sch (symbol (property "Reference" "R99") (instances (project "foreign" (path "/${rootId}/${left}" (reference "R88"))) (project "main" (path "/${rootId}/${left}" (reference "R1")) (path "/${rootId}/${right}" (reference "R2"))))))`,
+    });
+    const result = await runPipeline({ path: root, rules: ["bom.missing-mpn"], failOn: "never" });
+    expect(result.boms?.[0]?.components.map((component) => component.reference)).toEqual(["R1", "R2"]);
+    expect(
+      result.findings
+        .filter((finding) => finding.ruleId === "bom.missing-mpn")
+        .map((finding) => finding.details?.reference),
+    ).toEqual(["R1", "R2"]);
+  });
+
+  it("accepts a unique unnamed KiCad project instance at the exact sheet path without borrowing named foreign references", async () => {
+    const rootId = "00000000-0000-0000-0000-000000000001";
+    const pageId = "00000000-0000-0000-0000-000000000002";
+    const root = await writeFixture({
+      "main.kicad_pro": "{}",
+      "main.kicad_sch": `(kicad_sch (uuid ${rootId}) (sheet (uuid ${pageId}) (property "Sheetfile" "child.kicad_sch")))`,
+      "main.kicad_pcb": emptyBoard,
+      "child.kicad_sch": `(kicad_sch (symbol (property "Reference" "D3") (instances (project "" (path "/${rootId}/${pageId}" (reference "D3"))) (project "foreign" (path "/${rootId}/${pageId}" (reference "D99"))))))`,
+    });
+    const result = await runPipeline({ path: root, rules: ["bom.missing-mpn"], failOn: "never" });
+    expect(result.boms?.[0]?.components.map((row) => row.reference)).toEqual(["D3"]);
+  });
+
+  it("follows nested legacy sheet declarations and excludes library definitions and DNP findings", async () => {
+    const root = await writeFixture({
+      "main.kicad_pro": "{}",
+      "main.kicad_sch": '(kicad_sch (sheet (property "Sheetfile" "sch/power.kicad_sch")))',
+      "main.kicad_pcb": emptyBoard,
+      "sch/power.kicad_sch": '(kicad_sch (sheet (property "Sheet file" "nested/detail.kicad_sch")))',
+      "sch/nested/detail.kicad_sch":
+        '(kicad_sch (lib_symbols (symbol "Fake" (property "Reference" "U99"))) (symbol (property "Reference" "R1") (dnp yes)) (symbol (property "Reference" "U1") (property "MPN" "ACTUAL")))',
+    });
+    const result = await runPipeline({ path: root, rules: ["bom.missing-mpn"], failOn: "never" });
+    expect(result.boms?.[0]?.components.map(({ reference, dnp }) => [reference, dnp])).toEqual([
+      ["R1", true],
+      ["U1", false],
+    ]);
+    expect(result.findings.filter((finding) => finding.ruleId === "bom.missing-mpn")).toEqual([]);
+  });
+
+  it.each([
+    "../outside.kicad_sch",
+    "other/other.kicad_sch",
+    "missing.kicad_sch",
+    "main.kicad_sch",
+    "C:/external.kicad_sch",
+  ])("rejects unsafe, missing or cyclic sheet references: %s", async (reference) => {
+    const root = await writeFixture({
+      "main/main.kicad_pro": "{}",
+      "main/main.kicad_sch": `(kicad_sch (sheet (property "Sheetfile" "${reference}")))`,
+      "main/main.kicad_pcb": emptyBoard,
+      "outside.kicad_sch": '(kicad_sch (symbol (property "Reference" "U99")))',
+      "main/other/other.kicad_pro": "{}",
+      "main/other/other.kicad_sch": '(kicad_sch (symbol (property "Reference" "U88")))',
+    });
+    await expect(
+      runPipeline({ path: root, project: "main/main.kicad_pro", rules: ["bom.missing-mpn"], failOn: "never" }),
+    ).rejects.toThrow("BOM schematic hierarchy");
+  });
+
+  it("rejects duplicate designators across repeated sheet instances rather than double counting them", async () => {
+    const rootId = "00000000-0000-0000-0000-000000000001";
+    const left = "00000000-0000-0000-0000-000000000002";
+    const right = "00000000-0000-0000-0000-000000000003";
+    const root = await writeFixture({
+      "main.kicad_pro": "{}",
+      "main.kicad_sch": `(kicad_sch (uuid ${rootId}) (sheet (uuid ${left}) (property "Sheetfile" "child.kicad_sch")) (sheet (uuid ${right}) (property "Sheetfile" "child.kicad_sch")))`,
+      "main.kicad_pcb": emptyBoard,
+      "child.kicad_sch": `(kicad_sch (symbol (property "Reference" "R1") (instances (project "main" (path "/${rootId}/${left}" (reference "R1")) (path "/${rootId}/${right}" (reference "R1"))))))`,
+    });
+    await expect(runPipeline({ path: root, rules: ["bom.missing-mpn"], failOn: "never" })).rejects.toThrow(
+      "BOM schematic hierarchy",
+    );
+  });
+
+  it("rejects repeated sheet references that have no instance-level designators", async () => {
+    const root = await writeFixture({
+      "main.kicad_pro": "{}",
+      "main.kicad_sch":
+        '(kicad_sch (sheet (property "Sheetfile" "child.kicad_sch")) (sheet (property "Sheetfile" "child.kicad_sch")))',
+      "main.kicad_pcb": emptyBoard,
+      "child.kicad_sch": '(kicad_sch (symbol (property "Reference" "R1")))',
+    });
+    await expect(runPipeline({ path: root, rules: ["bom.missing-mpn"], failOn: "never" })).rejects.toThrow(
+      "BOM schematic hierarchy",
+    );
+  });
+
+  it("rejects a declared sheet inside a directory alias pointing outside the project", async () => {
+    const root = await writeFixture({
+      "main/main.kicad_pro": "{}",
+      "main/main.kicad_sch": '(kicad_sch (sheet (property "Sheetfile" "linked/child.kicad_sch")))',
+      "main/main.kicad_pcb": emptyBoard,
+      "foreign/child.kicad_sch": '(kicad_sch (symbol (property "Reference" "R99")))',
+    });
+    await fs.symlink(
+      path.join(root, "foreign"),
+      path.join(root, "main", "linked"),
+      process.platform === "win32" ? "junction" : "dir",
+    );
+    await expect(
+      runPipeline({ path: root, project: "main/main.kicad_pro", rules: ["bom.missing-mpn"], failOn: "never" }),
+    ).rejects.toThrow("BOM schematic hierarchy");
+  });
+
+  it("rejects malformed declared pages instead of returning partial BOM evidence", async () => {
+    const root = await writeFixture({
+      "main.kicad_pro": "{}",
+      "main.kicad_sch": '(kicad_sch (sheet (property "Sheetfile" "child.kicad_sch")))',
+      "main.kicad_pcb": emptyBoard,
+      "child.kicad_sch": '(kicad_sch (symbol (property "Reference" "R1"))',
+    });
+    await expect(runPipeline({ path: root, rules: ["bom.missing-mpn"], failOn: "never" })).rejects.toThrow(
+      "malformed schematic",
+    );
+  });
+
+  it("rejects excessive sheet fan-out before reading the declared children", async () => {
+    const root = await writeFixture({
+      "main.kicad_pro": "{}",
+      "main.kicad_sch": `(kicad_sch ${Array.from({ length: 500 }, (_, index) => `(sheet (property "Sheetfile" "child${index}.kicad_sch"))`).join(" ")})`,
+      "main.kicad_pcb": emptyBoard,
+    });
+    await expect(runPipeline({ path: root, rules: ["bom.missing-mpn"], failOn: "never" })).rejects.toThrow(
+      "maximum sheet count",
+    );
+  });
+
+  it("does not present partial schematic BOM evidence in a non-BOM scan of a broken hierarchy", async () => {
+    const root = await writeFixture({
+      "main.kicad_pro": "{}",
+      "main.kicad_sch":
+        '(kicad_sch (symbol (property "Reference" "R1")) (sheet (property "Sheetfile" "missing.kicad_sch")))',
+      "main.kicad_pcb": emptyBoard,
+    });
+    const result = await runPipeline({ path: root, rules: ["release.revision-set"], failOn: "never" });
+    expect(result.fabrication.bom).toEqual([]);
+    expect(result.fabrication.outputs.find((output) => output.kind === "bom")?.files).toEqual([]);
+    expect(result.boms?.[0]?.components).toEqual([]);
+  });
+
+  it("keeps an explicit populated CSV authoritative even when a declared schematic page is missing", async () => {
+    const root = await writeFixture({
+      "main.kicad_pro": "{}",
+      "main.kicad_sch": '(kicad_sch (sheet (property "Sheetfile" "missing.kicad_sch")))',
+      "main.kicad_pcb": emptyBoard,
+      "export.csv": "Reference,MPN\nU1,EXPORTED-PART\nR1,\n",
+    });
+    const result = await runPipeline({ path: root, bom: "export.csv", rules: ["bom.missing-mpn"], failOn: "never" });
+    expect(result.boms?.[0]?.components.map((row) => row.reference)).toEqual(["U1", "R1"]);
+    expect(
+      result.findings
+        .filter((finding) => finding.ruleId === "bom.missing-mpn")
+        .map((finding) => finding.details?.reference),
+    ).toEqual(["R1"]);
+    await expect(
+      runPipeline({ path: root, bom: "export.csv", rules: ["bom.identity-conflicts"], failOn: "never" }),
+    ).rejects.toThrow("BOM schematic hierarchy");
   });
 
   it("keeps a project with no resolvable BOM as an empty entry rather than omitting it", async () => {

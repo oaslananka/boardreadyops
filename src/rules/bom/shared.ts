@@ -3,10 +3,13 @@ import { loadBom } from "../../bom/loader.js";
 import type { BomRow } from "../../bom/types.js";
 import type { RuleContext } from "../../core/context.js";
 import { parsePcb } from "../../kicad/pcb.js";
-import { parseSchematic } from "../../kicad/schematic.js";
 import { resolveProjectBomPaths } from "./project-files.js";
+import { loadProjectSchematicRows } from "./schematic-rows.js";
 
-export async function loadBomContext(context: RuleContext): Promise<{
+export async function loadBomContext(
+  context: RuleContext,
+  includeSchematicWithBom = false,
+): Promise<{
   bomRows: BomRow[];
   schematicRows: BomRow[];
   pcbFootprints: Map<string, { footprint: string; dnp: boolean }>;
@@ -16,14 +19,8 @@ export async function loadBomContext(context: RuleContext): Promise<{
   const schematicRows: BomRow[] = [];
   const pcbFootprints = new Map<string, { footprint: string; dnp: boolean }>();
   for (const project of context.projects) {
-    for (const schematic of project.schematicFiles) {
-      const parsed = await parseSchematic(path.resolve(context.root, schematic));
-      // KiCad's virtual # references (power/graphical symbols) never denote
-      // purchasable BOM parts, even when an older schematic omits (in_bom no).
-      // Keep the symbols available to non-BOM schematic analysis.
-      schematicRows.push(
-        ...parsed.components.filter((component) => component.inBom !== false && !component.reference.startsWith("#")),
-      );
+    if (includeSchematicWithBom || bomRows.length === 0) {
+      for (const row of await loadProjectSchematicRows(context.root, project)) schematicRows.push(row);
     }
     for (const board of project.boardFiles) {
       const parsed = await parsePcb(path.resolve(context.root, board));

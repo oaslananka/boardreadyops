@@ -24,7 +24,7 @@ export const identityConflictsRule = rule(
     if (!shouldRun(context, "bom.identity-conflicts")) {
       return [];
     }
-    const { bomRows, schematicRows } = await loadBomContext(context);
+    const { bomRows, schematicRows } = await loadBomContext(context, true);
     return [
       ...checkBomInternalConflicts(context, bomRows),
       ...checkBomSchematicConflicts(context, bomRows, schematicRows),
