@@ -37,6 +37,36 @@ For a live public-channel audit **after publication**, run:
 BOARDREADY_VERIFY_PUBLIC_CHANNELS=1 corepack pnpm run verify:release-channels
 ```
 
+## Verified Public Snapshot — v1.74.2 (2026-11-30)
+
+The release tag, registry metadata, asset digests and anonymous container
+manifests were independently checked after the publication workflows succeeded.
+
+| Field | Verified value |
+| --- | --- |
+| Release tag and recommended root/container Action commit | `3005b5b945027d694f886b3ae22917a164dce779` |
+| npm version and latest dist-tag | `1.74.2` |
+| npm tarball integrity | `sha512-ja14UBR7VhuqGqKQoJiu3xWiT1E2CEGyzSUjDipdp+8ipb92S7r3lhtL9Mq6V1nlr8Dl6AJAXyhbtbA5Y93P4A==` |
+| npm provenance | Publish and SLSA v1 predicates present; source commit and workflow invocation match the release |
+| GitHub Release | [v1.74.2](https://github.com/oaslananka/boardreadyops/releases/tag/v1.74.2), published 2026-11-30, stable |
+| Binary assets | All five SHA256SUMS entries match GitHub asset digests |
+| Checksum and SBOM downloads | Both downloaded SHA256 digests match asset digests; CycloneDX 1.6, 1,190 components |
+| GHCR `v1.74.2`, `v1`, `latest` | `sha256:0465f3071b382d19afd0ad33fdf7cb8d52fa73c76734139f3281cf080c1d4075` |
+| GHCR linux/amd64 manifest | `sha256:671b8c0c8c634a9996a18285444279fce46212a0bf9f1f23207f4b6ba284cd1b` |
+| GHCR linux/arm64 manifest | `sha256:aa86d2555cd702d3fbe6184c007cd564105600e31872cd761b4a06818400e402` |
+
+Publication workflows: [npm](https://github.com/oaslananka/boardreadyops/actions/runs/46453060721),
+[binaries](https://github.com/oaslananka/boardreadyops/actions/runs/46453053301),
+[container](https://github.com/oaslananka/boardreadyops/actions/runs/46453053289),
+and [provenance](https://github.com/oaslananka/boardreadyops/actions/runs/46453054576)
+all succeeded for the release commit. The npm tarball SHA512 matched the
+registry on two independent downloads. The bundled CLI returned version
+1.74.2 and help on Node 24.22.2 outside a repository. Both container
+architectures passed smoke tests with KiCad 10 and Node 24.22.1.
+This snapshot does not claim an independent Homebrew installation, full npm
+installation, independent execution of every binary, or independent
+cryptographic validation of the provenance statement.
+
 ## Verified Public Snapshot — v1.74.1 (2026-11-29)
 
 The release tag, registry metadata, asset digests and anonymous container
