@@ -3,6 +3,7 @@ import { loadBom } from "../../bom/loader.js";
 import type { BomRow } from "../../bom/types.js";
 import type { RuleContext } from "../../core/context.js";
 import { parsePcb } from "../../kicad/pcb.js";
+import { mapLimit } from "../../util/async.js";
 import { resolveProjectBomPaths } from "./project-files.js";
 import { loadProjectSchematicRows } from "./schematic-rows.js";
 
@@ -18,7 +19,7 @@ export async function loadBomContext(
   const bomRows = bomPath ? await loadBom(bomPath) : [];
   const schematicRows: BomRow[] = [];
   const pcbFootprints = new Map<string, { footprint: string; dnp: boolean }>();
-  for (const project of context.projects) {
+  await mapLimit(context.projects, 1, async (project) => {
     if (includeSchematicWithBom || bomRows.length === 0) {
       for (const row of await loadProjectSchematicRows(context.root, project)) schematicRows.push(row);
     }
@@ -28,7 +29,7 @@ export async function loadBomContext(
         pcbFootprints.set(footprint.reference, { footprint: footprint.footprint, dnp: footprint.dnp });
       }
     }
-  }
+  });
   return { bomRows, schematicRows, pcbFootprints };
 }
 

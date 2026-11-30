@@ -4,6 +4,7 @@ import type { BomRow } from "../../bom/types.js";
 import type { ProjectContext } from "../../core/context.js";
 import { MAX_KICAD_TEXT_BYTES } from "../../kicad/project-model.js";
 import { parseBomSchematic } from "../../kicad/schematic.js";
+import { mapLimit } from "../../util/async.js";
 import { HostileInputError } from "../../util/errors.js";
 import { isInside, normalizePathInput } from "../../util/path.js";
 
@@ -36,11 +37,15 @@ async function validateSheet(scope: SheetScope, file: string): Promise<number> {
   if (companion !== scope.projectFile && (await fs.stat(companion).catch(() => undefined))?.isFile()) {
     throw invalidHierarchy();
   }
+  const directories: string[] = [];
   for (let directory = path.dirname(file); directory !== scope.root; directory = path.dirname(directory)) {
+    directories.push(directory);
+  }
+  await mapLimit(directories, 1, async (directory) => {
     if ((await fs.readdir(directory)).some((entry) => entry.toLowerCase().endsWith(".kicad_pro"))) {
       throw invalidHierarchy();
     }
-  }
+  });
   return stat.size;
 }
 
@@ -127,7 +132,8 @@ export async function loadProjectSchematicRows(workspace: string, project: Proje
   const instancePaths = new Set<string>();
   const rows: BomRow[] = [];
   let totalBytes = 0;
-  for (const next of queue) {
+  // The queue grows as pages are discovered. Serial traversal enforces the aggregate budget before each read.
+  await mapLimit(queue, 1, async (next) => {
     if (next.ancestors.includes(next.file)) throw invalidHierarchy();
     totalBytes += await validateSheet(scope, next.file);
     if (totalBytes > MAX_TOTAL_BYTES)
@@ -135,6 +141,6 @@ export async function loadProjectSchematicRows(workspace: string, project: Proje
     const parsed = parseBomSchematic(await fs.readFile(next.file, "utf8"), next.file, projectName, next.instancePath);
     collectInstanceRows(next, parsed, visited, instancePaths, rows);
     queueChildren(queue, next, parsed);
-  }
+  });
   return rows;
 }

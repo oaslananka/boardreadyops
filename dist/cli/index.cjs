@@ -46910,6 +46910,25 @@ function firstListValue(model, head) {
   return list ? listValue(list) : void 0;
 }
 
+// src/util/async.ts
+async function mapLimit(items, limit, worker) {
+  const results = [];
+  let cursor = 0;
+  const workers = Array.from({ length: Math.max(1, Math.min(limit, items.length || 1)) }, async () => {
+    for (; ; ) {
+      const index = cursor;
+      cursor += 1;
+      const item2 = items[index];
+      if (item2 === void 0) {
+        return;
+      }
+      results[index] = await worker(item2, index);
+    }
+  });
+  await Promise.all(workers);
+  return results;
+}
+
 // src/rules/bom/project-files.ts
 var import_node_path9 = __toESM(require("node:path"), 1);
 
@@ -47060,7 +47079,8 @@ function parseBomSchematic(text, file3, project, parentInstancePath = null) {
     throw new Error("Cannot extract BOM evidence from a malformed schematic.");
   }
   const rootId = validUuid(listChildValue(model.root, "uuid"));
-  const instancePath = parentInstancePath === null ? rootId ? `/${rootId}` : void 0 : parentInstancePath || void 0;
+  const rootInstancePath = rootId ? `/${rootId}` : void 0;
+  const instancePath = parentInstancePath === null ? rootInstancePath : parentInstancePath || void 0;
   let instanceReferencesResolved = instancePath !== void 0;
   const components = parsedComponents(model, file3, true, (symbol3, fallback) => {
     if (listChildValue(symbol3, "in_bom") === "no" || fallback?.startsWith("#")) return fallback;
@@ -47148,11 +47168,15 @@ async function validateSheet(scope, file3) {
   if (companion !== scope.projectFile && (await import_promises6.default.stat(companion).catch(() => void 0))?.isFile()) {
     throw invalidHierarchy();
   }
+  const directories = [];
   for (let directory = import_node_path10.default.dirname(file3); directory !== scope.root; directory = import_node_path10.default.dirname(directory)) {
+    directories.push(directory);
+  }
+  await mapLimit(directories, 1, async (directory) => {
     if ((await import_promises6.default.readdir(directory)).some((entry) => entry.toLowerCase().endsWith(".kicad_pro"))) {
       throw invalidHierarchy();
     }
-  }
+  });
   return stat4.size;
 }
 async function createScope(workspace, project) {
@@ -47212,7 +47236,7 @@ async function loadProjectSchematicRows(workspace, project) {
   const instancePaths = /* @__PURE__ */ new Set();
   const rows2 = [];
   let totalBytes = 0;
-  for (const next of queue) {
+  await mapLimit(queue, 1, async (next) => {
     if (next.ancestors.includes(next.file)) throw invalidHierarchy();
     totalBytes += await validateSheet(scope, next.file);
     if (totalBytes > MAX_TOTAL_BYTES)
@@ -47220,7 +47244,7 @@ async function loadProjectSchematicRows(workspace, project) {
     const parsed = parseBomSchematic(await import_promises6.default.readFile(next.file, "utf8"), next.file, projectName, next.instancePath);
     collectInstanceRows(next, parsed, visited, instancePaths, rows2);
     queueChildren(queue, next, parsed);
-  }
+  });
   return rows2;
 }
 
@@ -47230,7 +47254,7 @@ async function loadBomContext(context, includeSchematicWithBom = false) {
   const bomRows = bomPath ? await loadBom(bomPath) : [];
   const schematicRows = [];
   const pcbFootprints = /* @__PURE__ */ new Map();
-  for (const project of context.projects) {
+  await mapLimit(context.projects, 1, async (project) => {
     if (includeSchematicWithBom || bomRows.length === 0) {
       for (const row of await loadProjectSchematicRows(context.root, project)) schematicRows.push(row);
     }
@@ -47240,7 +47264,7 @@ async function loadBomContext(context, includeSchematicWithBom = false) {
         pcbFootprints.set(footprint.reference, { footprint: footprint.footprint, dnp: footprint.dnp });
       }
     }
-  }
+  });
   return { bomRows, schematicRows, pcbFootprints };
 }
 async function resolveBomPath(context) {
@@ -73986,9 +74010,9 @@ async function loadBomRows(paths) {
 async function loadSchematicRows(root, projects) {
   const rows2 = [];
   try {
-    for (const project of projects) {
+    await mapLimit(projects, 1, async (project) => {
       for (const row of await loadProjectSchematicRows(root, project)) rows2.push(row);
-    }
+    });
   } catch (error123) {
     if (error123 instanceof HostileInputError) throw error123;
     return [];
@@ -74122,27 +74146,6 @@ function bomRiskSummaryFromFindings(findings) {
 
 // src/core/concurrency.ts
 var import_node_os2 = __toESM(require("node:os"), 1);
-
-// src/util/async.ts
-async function mapLimit(items, limit, worker) {
-  const results = [];
-  let cursor = 0;
-  const workers = Array.from({ length: Math.max(1, Math.min(limit, items.length || 1)) }, async () => {
-    for (; ; ) {
-      const index = cursor;
-      cursor += 1;
-      const item2 = items[index];
-      if (item2 === void 0) {
-        return;
-      }
-      results[index] = await worker(item2, index);
-    }
-  });
-  await Promise.all(workers);
-  return results;
-}
-
-// src/core/concurrency.ts
 function defaultConcurrency() {
   return Math.max(1, typeof import_node_os2.default.availableParallelism === "function" ? import_node_os2.default.availableParallelism() : import_node_os2.default.cpus().length);
 }

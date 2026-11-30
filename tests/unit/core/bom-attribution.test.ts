@@ -1,7 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { runPipeline } from "../../../src/core/pipeline.js";
+import { MAX_KICAD_TEXT_BYTES } from "../../../src/kicad/project-model.js";
+import { loadProjectSchematicRows } from "../../../src/rules/bom/schematic-rows.js";
 import { writeFixture } from "../rules/helpers.js";
 
 const emptySchematic = "(kicad_sch)";
@@ -209,6 +211,148 @@ describe("BOM attribution on the run result", () => {
     expect(result.fabrication.bom).toEqual([]);
     expect(result.fabrication.outputs.find((output) => output.kind === "bom")?.files).toEqual([]);
     expect(result.boms?.[0]?.components).toEqual([]);
+  });
+
+  it("rejects a named foreign symbol instance even at the expected sheet path", async () => {
+    const id = "00000000-0000-0000-0000-000000000001";
+    const root = await writeFixture({
+      "main.kicad_pro": "{}",
+      "main.kicad_sch": `(kicad_sch (uuid ${id}) (symbol (property "Reference" "R1") (instances (project "foreign" (path "/${id}" (reference "R9"))))))`,
+      "main.kicad_pcb": emptyBoard,
+    });
+    await expect(runPipeline({ path: root, rules: ["bom.missing-mpn"], failOn: "never" })).rejects.toThrow(
+      "instance reference is missing or ambiguous",
+    );
+  });
+
+  it("rejects a sheet without a declared filename", async () => {
+    const root = await writeFixture({
+      "main.kicad_pro": "{}",
+      "main.kicad_sch": '(kicad_sch (sheet (property "Sheetname" "Missing")))',
+      "main.kicad_pcb": emptyBoard,
+    });
+    await expect(runPipeline({ path: root, rules: ["bom.missing-mpn"], failOn: "never" })).rejects.toThrow(
+      "missing its declared filename",
+    );
+  });
+
+  it("rejects a same-path duplicate sheet UUID", async () => {
+    const rootId = "00000000-0000-0000-0000-000000000001";
+    const pageId = "00000000-0000-0000-0000-000000000002";
+    const root = await writeFixture({
+      "main.kicad_pro": "{}",
+      "main.kicad_sch": `(kicad_sch (uuid ${rootId}) (sheet (uuid ${pageId}) (property "Sheetfile" "a.kicad_sch")) (sheet (uuid ${pageId}) (property "Sheetfile" "b.kicad_sch")))`,
+      "main.kicad_pcb": emptyBoard,
+      "a.kicad_sch": "(kicad_sch)",
+      "b.kicad_sch": "(kicad_sch)",
+    });
+    await expect(runPipeline({ path: root, rules: ["bom.missing-mpn"], failOn: "never" })).rejects.toThrow(
+      "BOM schematic hierarchy",
+    );
+  });
+
+  it("keeps hostile fan-out a hard error even during a non-BOM scan", async () => {
+    const root = await writeFixture({
+      "main.kicad_pro": "{}",
+      "main.kicad_sch": `(kicad_sch ${Array.from({ length: 500 }, (_, index) => `(sheet (property "Sheetfile" "child${index}.kicad_sch"))`).join(" ")})`,
+      "main.kicad_pcb": emptyBoard,
+    });
+    await expect(runPipeline({ path: root, rules: ["release.revision-set"], failOn: "never" })).rejects.toThrow(
+      "maximum sheet count",
+    );
+  });
+
+  it("rejects non-file and oversized schematic pages before reading their contents", async () => {
+    const root = await writeFixture({
+      "main.kicad_pro": "{}",
+      "main.kicad_sch": '(kicad_sch (sheet (property "Sheetfile" "child.kicad_sch")))',
+    });
+    const project = {
+      root: ".",
+      projectFile: "main.kicad_pro",
+      schematicFiles: ["main.kicad_sch"],
+      boardFiles: [],
+      jobsetFiles: [],
+    };
+    const child = path.join(root, "child.kicad_sch");
+    await fs.mkdir(child);
+    await expect(loadProjectSchematicRows(root, project)).rejects.toThrow("BOM schematic hierarchy");
+    await fs.rmdir(child);
+    await fs.writeFile(child, "(kicad_sch)");
+    await fs.truncate(child, MAX_KICAD_TEXT_BYTES + 1);
+    await expect(loadProjectSchematicRows(root, project)).rejects.toThrow("maximum file size");
+  });
+
+  it("rejects an aggregate byte budget overflow before reading the next page", async () => {
+    const root = await writeFixture({
+      "main.kicad_pro": "{}",
+      "main.kicad_sch":
+        '(kicad_sch (sheet (property "Sheetfile" "a.kicad_sch")) (sheet (property "Sheetfile" "b.kicad_sch")))',
+      "a.kicad_sch": "(kicad_sch)",
+      "b.kicad_sch": "(kicad_sch)",
+    });
+    const project = {
+      root: ".",
+      projectFile: "main.kicad_pro",
+      schematicFiles: ["main.kicad_sch"],
+      boardFiles: [],
+      jobsetFiles: [],
+    };
+    const stat = fs.stat.bind(fs);
+    const spy = vi.spyOn(fs, "stat").mockImplementation(async (file, options) => {
+      const result = await stat(file, options);
+      if (typeof file === "string" && file.endsWith(".kicad_sch"))
+        Object.defineProperty(result, "size", { value: MAX_KICAD_TEXT_BYTES });
+      return result;
+    });
+    try {
+      await expect(loadProjectSchematicRows(root, project)).rejects.toThrow("maximum total size");
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it("rejects a child page inside another project even without a same-named companion", async () => {
+    const root = await writeFixture({
+      "main.kicad_pro": "{}",
+      "main.kicad_sch": '(kicad_sch (sheet (property "Sheetfile" "foreign/child.kicad_sch")))',
+      "foreign/other.kicad_pro": "{}",
+      "foreign/child.kicad_sch": '(kicad_sch (symbol (property "Reference" "R99")))',
+    });
+    await expect(
+      loadProjectSchematicRows(root, {
+        root: ".",
+        projectFile: "main.kicad_pro",
+        schematicFiles: ["main.kicad_sch"],
+        boardFiles: [],
+        jobsetFiles: [],
+      }),
+    ).rejects.toThrow("BOM schematic hierarchy");
+  });
+
+  it("rejects excessive root pages and an aliased project root", async () => {
+    const root = await writeFixture({ "foreign/main.kicad_pro": "{}", "foreign/main.kicad_sch": "(kicad_sch)" });
+    const project = {
+      root: "foreign",
+      projectFile: "foreign/main.kicad_pro",
+      schematicFiles: Array.from({ length: 501 }, () => "foreign/main.kicad_sch"),
+      boardFiles: [],
+      jobsetFiles: [],
+    };
+    await expect(loadProjectSchematicRows(root, project)).rejects.toThrow("maximum sheet count");
+    await fs.symlink(
+      path.join(root, "foreign"),
+      path.join(root, "alias"),
+      process.platform === "win32" ? "junction" : "dir",
+    );
+    await expect(
+      loadProjectSchematicRows(root, {
+        ...project,
+        root: "alias",
+        projectFile: "alias/main.kicad_pro",
+        schematicFiles: ["alias/main.kicad_sch"],
+      }),
+    ).rejects.toThrow("BOM schematic hierarchy");
   });
 
   it("keeps an explicit populated CSV authoritative even when a declared schematic page is missing", async () => {

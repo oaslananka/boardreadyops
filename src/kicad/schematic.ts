@@ -116,8 +116,8 @@ export function parseBomSchematic(
     throw new Error("Cannot extract BOM evidence from a malformed schematic.");
   }
   const rootId = validUuid(listChildValue(model.root, "uuid"));
-  const instancePath =
-    parentInstancePath === null ? (rootId ? `/${rootId}` : undefined) : parentInstancePath || undefined;
+  const rootInstancePath = rootId ? `/${rootId}` : undefined;
+  const instancePath = parentInstancePath === null ? rootInstancePath : parentInstancePath || undefined;
   let instanceReferencesResolved = instancePath !== undefined;
   const components = parsedComponents(model, file, true, (symbol, fallback) => {
     if (listChildValue(symbol, "in_bom") === "no" || fallback?.startsWith("#")) return fallback;
