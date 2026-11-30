@@ -197,6 +197,7 @@ export async function runRunnerWorkerOnce(
   try {
     heartbeat.setStage("preparing_source");
     await heartbeat.pulse();
+    heartbeat.assertLeaseActive();
     workspace = await dependencies.checkoutSource({
       job,
       workspaceRoot,
@@ -207,6 +208,7 @@ export async function runRunnerWorkerOnce(
 
     heartbeat.setStage("running");
     await heartbeat.pulse();
+    heartbeat.assertLeaseActive();
     heartbeat.start();
     const execution = await dependencies.executePipeline(workspace, job, {
       requireKicad: options.requireKicad ?? true,
@@ -268,6 +270,7 @@ export async function runRunnerWorkerOnce(
 
     heartbeat.setStage("reporting");
     await heartbeat.pulse();
+    heartbeat.assertLeaseActive();
     const result = terminalResultFromExecution(job, execution, uploadedArtifacts, artifactMode, customerStored);
     const request: RunnerTerminalResultRequest = {
       protocolVersion: 1,
@@ -344,6 +347,7 @@ async function resolveExecutionArtifacts(
 
   heartbeat.setStage("uploading_artifacts");
   await heartbeat.pulse();
+  heartbeat.assertLeaseActive();
   const uploadedArtifacts = await publishArtifacts(client, job, execution.artifacts, workspace);
   heartbeat.assertLeaseActive();
   return uploadedArtifacts;
