@@ -191,7 +191,7 @@ export const defaultReadinessWorkflowTemplate = [
   "          GITHUB_TOKEN: ${{ github.token }}\n",
   "          BOARDREADYOPS_PR_HEAD_SHA: ${{ inputs.head_sha }}\n",
   "          BOARDREADYOPS_CLOUD_RUN_ID: ${{ inputs.run_id }}\n",
-  "        uses: oaslananka/boardreadyops@3005b5b945027d694f886b3ae22917a164dce779 # v1.74.2\n",
+  "        uses: oaslananka/boardreadyops@a293c6f28b7943a9e95f818c9d03e740b23775e5 # v1.74.3\n",
   "        with:\n",
   "          project: ${{ vars.BOARDREADYOPS_PROJECT || '' }}\n",
   "          config: ${{ vars.BOARDREADYOPS_CONFIG || 'boardreadyops.yml' }}\n",
