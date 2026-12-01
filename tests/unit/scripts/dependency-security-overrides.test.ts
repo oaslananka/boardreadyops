@@ -8,6 +8,24 @@ type WorkspacePolicy = {
 };
 
 describe("dependency security overrides", () => {
+  it("keeps all resolved Hono Node Server packages on the patched 2.1 line", async () => {
+    const workspace = yaml.load(await readFile("pnpm-workspace.yaml", "utf8")) as WorkspacePolicy;
+    const lockfile = yaml.load(await readFile("pnpm-lock.yaml", "utf8")) as WorkspacePolicy & {
+      packages?: Record<string, unknown>;
+    };
+    const patched = workspace.overrides?.["@hono/node-server@<2.1.11"];
+    expect(patched).toMatch(/^2\.\d+\.\d+$/u);
+    const [, minor = 0, patch = 0] = (patched ?? "0.0.0").split(".").map(Number);
+    expect(minor > 1 || (minor === 1 && patch >= 11)).toBe(true);
+    expect(lockfile.overrides?.["@hono/node-server@<2.1.11"]).toBe(patched);
+    const resolved = Object.keys(lockfile.packages ?? {}).filter((key) => key.startsWith("@hono/node-server@"));
+    expect(resolved.length).toBeGreaterThan(0);
+    for (const key of resolved) {
+      expect(key).toMatch(/^@hono\/node-server@2\.\d+\.\d+$/u);
+      const [, resolvedMinor = "0", resolvedPatch = "0"] = key.match(/@2\.(\d+)\.(\d+)$/u) ?? [];
+      expect(Number(resolvedMinor) > 1 || (Number(resolvedMinor) === 1 && Number(resolvedPatch) >= 11)).toBe(true);
+    }
+  });
   it("keeps Pa11y on the audited Puppeteer 25 browser stack", async () => {
     const workspace = yaml.load(await readFile("pnpm-workspace.yaml", "utf8")) as WorkspacePolicy;
     const lockfile = await readFile("pnpm-lock.yaml", "utf8");
