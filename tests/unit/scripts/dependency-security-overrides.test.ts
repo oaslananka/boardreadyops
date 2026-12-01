@@ -68,7 +68,15 @@ describe("dependency security overrides", () => {
     const lockfile = await readFile("pnpm-lock.yaml", "utf8");
     const actionBundle = await readFile("dist/action/index.cjs", "utf8");
 
-    expect(workspace.overrides?.["brace-expansion@>=5 <5.0.12"]).toBe("5.0.12");
+    const patchedBraceExpansion = workspace.overrides?.["brace-expansion@>=5 <5.0.12"];
+    expect(patchedBraceExpansion).toMatch(/^5\.\d+\.\d+$/u);
+    const [, braceMinor = 0, bracePatch = 0] = (patchedBraceExpansion ?? "0.0.0").split(".").map(Number);
+    expect(braceMinor > 0 || (braceMinor === 0 && bracePatch >= 12)).toBe(true);
+    const lockedOverrides = (yaml.load(lockfile) as WorkspacePolicy).overrides;
+    expect(lockedOverrides?.["brace-expansion@>=5 <5.0.12"]).toBe(patchedBraceExpansion);
+    for (const match of lockfile.matchAll(/^ {2}brace-expansion@5\.(\d+)\.(\d+):/gmu)) {
+      expect(Number(match[1]) > 0 || Number(match[2]) >= 12).toBe(true);
+    }
     expect(workspace.overrides?.["fast-uri@>=3 <3.1.9"]).toBe("3.1.9");
     const patchedIpAddress = workspace.overrides?.["ip-address@<10.7.4"];
     expect(patchedIpAddress).toMatch(/^\d+\.\d+\.\d+$/u);
