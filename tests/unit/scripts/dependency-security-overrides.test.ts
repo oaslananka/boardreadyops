@@ -8,6 +8,27 @@ type WorkspacePolicy = {
 };
 
 describe("dependency security overrides", () => {
+  it.each([
+    ["cross-spawn", "cross-spawn@>=7.0.0 <7.1.0", 7, 1, 0],
+    ["glob", "glob@>=10.0.0 <14.0.6", 14, 0, 6],
+  ] as const)("keeps resolved %s on its patched version floor", async (name, selector, major, minor, patch) => {
+    const workspace = yaml.load(await readFile("pnpm-workspace.yaml", "utf8")) as WorkspacePolicy;
+    const lockfile = yaml.load(await readFile("pnpm-lock.yaml", "utf8")) as WorkspacePolicy & {
+      packages?: Record<string, unknown>;
+    };
+    const resolved = workspace.overrides?.[selector];
+    const meetsFloor = (version: string) => {
+      expect(version).toMatch(/^\d+\.\d+\.\d+$/u);
+      const [m = 0, n = 0, p = 0] = version.split(".").map(Number);
+      expect(m === major && (n > minor || (n === minor && p >= patch))).toBe(true);
+    };
+    meetsFloor(resolved ?? "");
+    expect(lockfile.overrides?.[selector]).toBe(resolved);
+    const packages = Object.keys(lockfile.packages ?? {}).filter((key) => key.startsWith(`${name}@`));
+    expect(packages.length).toBeGreaterThan(0);
+    for (const key of packages) meetsFloor(key.slice(name.length + 1));
+  });
+
   it("keeps all resolved Hono Node Server packages on the patched 2.1 line", async () => {
     const workspace = yaml.load(await readFile("pnpm-workspace.yaml", "utf8")) as WorkspacePolicy;
     const lockfile = yaml.load(await readFile("pnpm-lock.yaml", "utf8")) as WorkspacePolicy & {
