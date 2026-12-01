@@ -536,9 +536,6 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 - `knip@6.32.3`
   - Description: Find and fix unused dependencies, exports and files in your TypeScript and JavaScript projects
   - Homepage: https://knip.dev
-- `lru-cache@5.1.1`
-  - Description: A cache object that deletes the least-recently-used items.
-  - Homepage: https://github.com/isaacs/node-lru-cache#readme
 - `lucide-react@1.35.0`
   - Description: A Lucide icon library package for React applications.
   - Homepage: https://lucide.dev
@@ -574,7 +571,7 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 - `proc-log@7.0.0`
   - Description: just emit 'log' events on the process object
   - Homepage: https://github.com/npm/proc-log#readme
-- `semver@6.3.1`, `semver@7.7.4`, `semver@7.8.5`
+- `semver@7.7.4`, `semver@7.8.5`
   - Description: The semantic version parser used by npm.
   - Homepage: https://github.com/npm/node-semver#readme
 - `setprototypeof@1.2.0`
@@ -610,7 +607,7 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 - `y18n@5.0.8`
   - Description: the bare-bones internationalization library used by yargs
   - Homepage: https://github.com/yargs/y18n
-- `yallist@3.1.1`, `yallist@4.0.0`
+- `yallist@4.0.0`
   - Description: Yet Another Linked List
   - Homepage: https://github.com/isaacs/yallist#readme
 - `yaml@2.9.0`
@@ -694,34 +691,34 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 - `@babel/code-frame@7.29.7`, `@babel/code-frame@8.0.6`
   - Description: Generate errors that contain a code frame that point to source locations.
   - Homepage: https://babel.dev/docs/en/next/babel-code-frame
-- `@babel/compat-data@7.29.7`, `@babel/compat-data@8.1.2`
+- `@babel/compat-data@8.1.2`
   - Description: The compat-data to determine required Babel plugins
   - Homepage: https://github.com/babel/babel#readme
-- `@babel/core@7.29.7`, `@babel/core@8.0.10`
+- `@babel/core@8.0.10`
   - Description: Babel compiler core.
   - Homepage: https://babel.dev/docs/en/next/babel-core
-- `@babel/generator@7.29.7`, `@babel/generator@8.0.10`, `@babel/generator@8.1.3`
+- `@babel/generator@8.0.10`, `@babel/generator@8.1.3`
   - Description: Turns an AST into code.
   - Homepage: https://babel.dev/docs/en/next/babel-generator
 - `@babel/helper-annotate-as-pure@8.0.0`
   - Description: Helper function to annotate paths and nodes with #__PURE__ comment
   - Homepage: https://babel.dev/docs/en/next/babel-helper-annotate-as-pure
-- `@babel/helper-compilation-targets@7.29.7`, `@babel/helper-compilation-targets@8.0.7`
+- `@babel/helper-compilation-targets@8.0.7`
   - Description: Helper functions on Babel compilation targets
   - Homepage: https://github.com/babel/babel#readme
 - `@babel/helper-create-class-features-plugin@8.0.10`
   - Description: Compile class public and private fields, private methods and decorators to ES6
   - Homepage: https://github.com/babel/babel#readme
-- `@babel/helper-globals@7.29.7`, `@babel/helper-globals@8.0.6`
+- `@babel/helper-globals@8.0.6`
   - Description: A collection of JavaScript globals for Babel internal usage
   - Homepage: https://github.com/babel/babel#readme
 - `@babel/helper-member-expression-to-functions@8.1.2`
   - Description: Helper function to replace certain member expressions with function calls
   - Homepage: https://babel.dev/docs/en/next/babel-helper-member-expression-to-functions
-- `@babel/helper-module-imports@7.29.7`, `@babel/helper-module-imports@8.0.0`
+- `@babel/helper-module-imports@8.0.0`
   - Description: Babel helper functions for inserting module loads
   - Homepage: https://babel.dev/docs/en/next/babel-helper-module-imports
-- `@babel/helper-module-transforms@7.29.7`, `@babel/helper-module-transforms@8.1.3`
+- `@babel/helper-module-transforms@8.1.3`
   - Description: Babel helper functions for implementing ES6 module transformations
   - Homepage: https://babel.dev/docs/en/next/babel-helper-module-transforms
 - `@babel/helper-optimise-call-expression@8.0.0`
@@ -742,10 +739,10 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 - `@babel/helper-validator-identifier@7.29.7`, `@babel/helper-validator-identifier@8.0.6`
   - Description: Validate identifier/keywords name
   - Homepage: https://github.com/babel/babel#readme
-- `@babel/helper-validator-option@7.29.7`, `@babel/helper-validator-option@8.0.0`
+- `@babel/helper-validator-option@8.0.0`
   - Description: Validate plugin/preset options
   - Homepage: https://github.com/babel/babel#readme
-- `@babel/helpers@7.29.7`, `@babel/helpers@8.1.3`
+- `@babel/helpers@8.1.3`
   - Description: Collection of helper functions used by Babel transforms.
   - Homepage: https://babel.dev/docs/en/next/babel-helpers
 - `@babel/parser@7.29.8`, `@babel/parser@8.0.10`, `@babel/parser@8.1.3`
@@ -793,10 +790,10 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 - `@babel/preset-typescript@8.0.7`
   - Description: Babel preset for TypeScript.
   - Homepage: https://babel.dev/docs/en/next/babel-preset-typescript
-- `@babel/template@7.29.7`, `@babel/template@8.1.2`
+- `@babel/template@8.1.2`
   - Description: Generate an AST from a string template.
   - Homepage: https://babel.dev/docs/en/next/babel-template
-- `@babel/traverse@7.29.7`, `@babel/traverse@8.0.10`, `@babel/traverse@8.1.3`
+- `@babel/traverse@8.0.10`, `@babel/traverse@8.1.3`
   - Description: The Babel Traverse module maintains the overall tree state, and is responsible for replacing, removing, and adding nodes
   - Homepage: https://babel.dev/docs/en/next/babel-traverse
 - `@babel/types@7.29.8`, `@babel/types@8.1.3`
@@ -962,7 +959,7 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 - `@jridgewell/source-map@0.3.11`
   - Description: Packages @jridgewell/trace-mapping and @jridgewell/gen-mapping into the familiar source-map API
   - Homepage: https://github.com/jridgewell/sourcemaps/tree/main/packages/source-map
-- `@jridgewell/sourcemap-codec@1.5.5`, `@jridgewell/sourcemap-codec@1.6.0`
+- `@jridgewell/sourcemap-codec@1.6.0`
   - Description: Encode/decode sourcemap mappings
   - Homepage: https://github.com/jridgewell/sourcemaps/tree/main/packages/sourcemap-codec
 - `@jridgewell/trace-mapping@0.3.31`
