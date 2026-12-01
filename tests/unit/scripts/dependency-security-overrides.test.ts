@@ -11,6 +11,10 @@ describe("dependency security overrides", () => {
   it.each([
     ["cross-spawn", "cross-spawn@>=7.0.0 <7.1.0", 7, 1, 0],
     ["glob", "glob@>=10.0.0 <14.0.6", 14, 0, 6],
+    ["minimatch", "minimatch@>=10.0.0 <11.0.9", 11, 0, 9],
+    ["terser", "terser@>=5 <5.51.3", 5, 51, 3],
+    ["ws", "ws@>=7 <7.5.14", 7, 5, 14],
+    ["ws", "ws@>=8 <8.23.0", 8, 23, 0],
   ] as const)("keeps resolved %s on its patched version floor", async (name, selector, major, minor, patch) => {
     const workspace = yaml.load(await readFile("pnpm-workspace.yaml", "utf8")) as WorkspacePolicy;
     const lockfile = yaml.load(await readFile("pnpm-lock.yaml", "utf8")) as WorkspacePolicy & {
@@ -24,9 +28,30 @@ describe("dependency security overrides", () => {
     };
     meetsFloor(resolved ?? "");
     expect(lockfile.overrides?.[selector]).toBe(resolved);
-    const packages = Object.keys(lockfile.packages ?? {}).filter((key) => key.startsWith(`${name}@`));
+    const packages = Object.keys(lockfile.packages ?? {}).filter((key) =>
+      key.startsWith(name === "ws" ? `${name}@${major}.` : `${name}@`),
+    );
     expect(packages.length).toBeGreaterThan(0);
     for (const key of packages) meetsFloor(key.slice(name.length + 1));
+  });
+
+  it("keeps the signed archive importer on patched tar releases", async () => {
+    const web = JSON.parse(await readFile("apps/web/package.json", "utf8")) as {
+      dependencies?: Record<string, string>;
+    };
+    const lockfile = yaml.load(await readFile("pnpm-lock.yaml", "utf8")) as {
+      packages?: Record<string, unknown>;
+    };
+    const meetsFloor = (version: string) => {
+      expect(version).toMatch(/^8\.\d+\.\d+$/u);
+      const [, minor = 0, patch = 0] = version.split(".").map(Number);
+      expect(minor > 0 || patch >= 4).toBe(true);
+    };
+    const declared = web.dependencies?.tar ?? "";
+    meetsFloor(declared);
+    const resolved = Object.keys(lockfile.packages ?? {}).filter((key) => key.startsWith("tar@"));
+    expect(resolved).toContain(`tar@${declared}`);
+    for (const key of resolved) meetsFloor(key.slice("tar@".length));
   });
 
   it("keeps all resolved Hono Node Server packages on the patched 2.1 line", async () => {

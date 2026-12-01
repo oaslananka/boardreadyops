@@ -2,7 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { gzipSync } from "node:zlib";
+import { gunzipSync, gzipSync } from "node:zlib";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   handleSignedManufacturingExportImport,
@@ -171,6 +171,15 @@ describe("signed manufacturing export import boundary", () => {
     expect(await fs.readFile(archivePath)).toEqual(Buffer.from(archive));
   });
 
+  it("rejects uncompressed tar presented as a gzip upload before verification", async () => {
+    const deps = dependencies();
+    const plain = new Uint8Array(gunzipSync(await archiveFixture()));
+    const response = await handleSignedManufacturingExportImport(request(plain), { runId, attemptId }, deps);
+    expect(response.status).toBe(400);
+    expect(deps.verifyArchive).not.toHaveBeenCalled();
+    expect(deps.query).not.toHaveBeenCalled();
+  });
+
   it("imports signed evidence without requiring a system tar executable", async () => {
     const deps = dependencies();
     const savedPath = process.env.PATH;
@@ -233,6 +242,25 @@ describe("signed manufacturing export import boundary", () => {
       tarEntry("build/boardreadyops-attested/manifest.json", Buffer.from("{}")),
       tarEntry("bundle.sigstore.json", Buffer.from("{}")),
       tarEntry("build/boardreadyops-attested/../../outside.txt", Buffer.from("unsafe")),
+      Buffer.alloc(1024),
+    ]);
+    const response = await handleSignedManufacturingExportImport(
+      request(new Uint8Array(gzipSync(tar))),
+      { runId, attemptId },
+      deps,
+    );
+    expect(response.status).toBe(400);
+    expect(deps.verifyArchive).not.toHaveBeenCalled();
+    expect(deps.query).not.toHaveBeenCalled();
+  });
+
+  it("rejects archive backslash paths before cryptographic verification on every host", async () => {
+    const deps = dependencies();
+    const tar = Buffer.concat([
+      tarEntry("build/boardreadyops-attested/", Buffer.alloc(0), "5"),
+      tarEntry("build/boardreadyops-attested/manifest.json", Buffer.from("{}")),
+      tarEntry("bundle.sigstore.json", Buffer.from("{}")),
+      tarEntry("build\\boardreadyops-attested\\unexpected.json", Buffer.from("{}")),
       Buffer.alloc(1024),
     ]);
     const response = await handleSignedManufacturingExportImport(

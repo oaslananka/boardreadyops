@@ -310,18 +310,15 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 
 ## BlueOak-1.0.0
 
-- `@isaacs/nonrecursive-glob-match@1.0.3`, `@isaacs/nonrecursive-glob-match@1.1.0`
+- `@isaacs/nonrecursive-glob-match@1.1.0`
   - Description: a single-path-portion glob matcher not subject to recursive backtracking ReDoS
-- `chownr@3.0.0`
-  - Description: like `chown -R`
-  - Homepage: https://github.com/isaacs/chownr#readme
 - `glob@14.0.6`
   - Description: the most correct and second fastest glob implementation in JavaScript
   - Homepage: https://github.com/isaacs/node-glob#readme
 - `lru-cache@11.5.2`
   - Description: A cache object that deletes the least-recently-used items.
   - Homepage: https://github.com/isaacs/node-lru-cache#readme
-- `minimatch@11.0.1`, `minimatch@11.0.9`
+- `minimatch@11.0.9`
   - Description: a glob matcher in javascript
   - Homepage: https://github.com/isaacs/minimatch#readme
 - `minipass@7.1.3`
@@ -333,12 +330,9 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 - `path-scurry@3.0.0`
   - Description: walk paths fast and efficiently
   - Homepage: https://github.com/isaacs/path-scurry#readme
-- `tar@7.5.22`
-  - Description: tar for node
+- `tar@8.0.4`
+  - Description: tar for JavaScript
   - Homepage: https://github.com/isaacs/node-tar#readme
-- `yallist@5.0.0`
-  - Description: Yet Another Linked List
-  - Homepage: https://github.com/isaacs/yallist#readme
 
 ## BSD-2-Clause
 
@@ -366,7 +360,7 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 - `json-schema-typed@8.0.2`
   - Description: JSON Schema TypeScript definitions with complete inline documentation.
   - Homepage: https://github.com/RemyRylan/json-schema-typed/tree/main/dist/node
-- `terser@5.49.0`
+- `terser@5.51.4`
   - Description: JavaScript parser, mangler/compressor and beautifier toolkit for ES6+
   - Homepage: https://terser.org
 - `webidl-conversions@3.0.1`
@@ -442,9 +436,6 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 
 ## ISC
 
-- `@isaacs/fs-minipass@4.0.1`
-  - Description: fs read and write streams based on minipass
-  - Homepage: https://github.com/npm/fs-minipass#readme
 - `@npmcli/agent@5.0.2`
   - Description: the http/https agent used by the npm cli
   - Homepage: https://github.com/npm/agent#readme
@@ -1520,7 +1511,7 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 - `bottleneck@2.19.5`
   - Description: Distributed task scheduler and rate limiter
   - Homepage: https://github.com/SGrondin/bottleneck#readme
-- `brace-expansion@5.0.12`
+- `brace-expansion@5.0.13`
   - Description: Brace expansion as known from sh/bash
   - Homepage: https://github.com/juliangruber/brace-expansion#readme
 - `browserslist@4.28.9`
@@ -2602,7 +2593,7 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 - `wrap-ansi@7.0.0`, `wrap-ansi@9.0.2`
   - Description: Wordwrap a string with ANSI escape codes
   - Homepage: https://github.com/chalk/wrap-ansi#readme
-- `ws@7.5.13`, `ws@8.21.3`
+- `ws@7.5.14`, `ws@8.23.0`
   - Description: Simple to use, blazing fast and thoroughly tested websocket client and server for Node.js
   - Homepage: https://github.com/websockets/ws
 - `xdg-basedir@5.1.0`
