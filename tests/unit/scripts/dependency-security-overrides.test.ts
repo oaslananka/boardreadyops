@@ -8,6 +8,45 @@ type WorkspacePolicy = {
 };
 
 describe("dependency security overrides", () => {
+  it.each([
+    ["cross-spawn", "cross-spawn@>=7.0.0 <7.1.0", 7, 1, 0],
+    ["glob", "glob@>=10.0.0 <14.0.6", 14, 0, 6],
+  ] as const)("keeps resolved %s on its patched version floor", async (name, selector, major, minor, patch) => {
+    const workspace = yaml.load(await readFile("pnpm-workspace.yaml", "utf8")) as WorkspacePolicy;
+    const lockfile = yaml.load(await readFile("pnpm-lock.yaml", "utf8")) as WorkspacePolicy & {
+      packages?: Record<string, unknown>;
+    };
+    const resolved = workspace.overrides?.[selector];
+    const meetsFloor = (version: string) => {
+      expect(version).toMatch(/^\d+\.\d+\.\d+$/u);
+      const [m = 0, n = 0, p = 0] = version.split(".").map(Number);
+      expect(m === major && (n > minor || (n === minor && p >= patch))).toBe(true);
+    };
+    meetsFloor(resolved ?? "");
+    expect(lockfile.overrides?.[selector]).toBe(resolved);
+    const packages = Object.keys(lockfile.packages ?? {}).filter((key) => key.startsWith(`${name}@`));
+    expect(packages.length).toBeGreaterThan(0);
+    for (const key of packages) meetsFloor(key.slice(name.length + 1));
+  });
+
+  it("keeps all resolved Hono Node Server packages on the patched 2.1 line", async () => {
+    const workspace = yaml.load(await readFile("pnpm-workspace.yaml", "utf8")) as WorkspacePolicy;
+    const lockfile = yaml.load(await readFile("pnpm-lock.yaml", "utf8")) as WorkspacePolicy & {
+      packages?: Record<string, unknown>;
+    };
+    const patched = workspace.overrides?.["@hono/node-server@<2.1.11"];
+    expect(patched).toMatch(/^2\.\d+\.\d+$/u);
+    const [, minor = 0, patch = 0] = (patched ?? "0.0.0").split(".").map(Number);
+    expect(minor > 1 || (minor === 1 && patch >= 11)).toBe(true);
+    expect(lockfile.overrides?.["@hono/node-server@<2.1.11"]).toBe(patched);
+    const resolved = Object.keys(lockfile.packages ?? {}).filter((key) => key.startsWith("@hono/node-server@"));
+    expect(resolved.length).toBeGreaterThan(0);
+    for (const key of resolved) {
+      expect(key).toMatch(/^@hono\/node-server@2\.\d+\.\d+$/u);
+      const [, resolvedMinor = "0", resolvedPatch = "0"] = key.match(/@2\.(\d+)\.(\d+)$/u) ?? [];
+      expect(Number(resolvedMinor) > 1 || (Number(resolvedMinor) === 1 && Number(resolvedPatch) >= 11)).toBe(true);
+    }
+  });
   it("keeps Pa11y on the audited Puppeteer 25 browser stack", async () => {
     const workspace = yaml.load(await readFile("pnpm-workspace.yaml", "utf8")) as WorkspacePolicy;
     const lockfile = await readFile("pnpm-lock.yaml", "utf8");

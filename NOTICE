@@ -310,18 +310,18 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 
 ## BlueOak-1.0.0
 
-- `@isaacs/nonrecursive-glob-match@1.0.3`
+- `@isaacs/nonrecursive-glob-match@1.0.3`, `@isaacs/nonrecursive-glob-match@1.1.0`
   - Description: a single-path-portion glob matcher not subject to recursive backtracking ReDoS
 - `chownr@3.0.0`
   - Description: like `chown -R`
   - Homepage: https://github.com/isaacs/chownr#readme
-- `glob@14.0.3`
+- `glob@14.0.6`
   - Description: the most correct and second fastest glob implementation in JavaScript
   - Homepage: https://github.com/isaacs/node-glob#readme
 - `lru-cache@11.5.2`
   - Description: A cache object that deletes the least-recently-used items.
   - Homepage: https://github.com/isaacs/node-lru-cache#readme
-- `minimatch@11.0.1`, `minimatch@11.0.3`
+- `minimatch@11.0.1`, `minimatch@11.0.9`
   - Description: a glob matcher in javascript
   - Homepage: https://github.com/isaacs/minimatch#readme
 - `minipass@7.1.3`
@@ -891,7 +891,7 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
   - Homepage: https://github.com/wraithgar/node-promise-retry#readme
 - `@gerrit0/mini-shiki@3.23.0`
   - Homepage: https://github.com/Gerrit0/mini-shiki#readme
-- `@hono/node-server@2.1.6`
+- `@hono/node-server@2.1.11`
   - Description: Node.js Adapter for Hono
   - Homepage: https://github.com/honojs/node-server
 - `@html-validate/stylish@6.0.0`
@@ -1630,7 +1630,7 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 - `crc32-stream@6.0.0`
   - Description: a streaming CRC32 checksumer
   - Homepage: https://github.com/archiverjs/node-crc32-stream
-- `cross-spawn@7.0.6`
+- `cross-spawn@7.1.0`
   - Description: Cross platform child_process#spawn and child_process#spawnSync
   - Homepage: https://github.com/moxystudio/node-cross-spawn
 - `csstype@3.2.3`

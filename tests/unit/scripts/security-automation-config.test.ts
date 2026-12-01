@@ -444,6 +444,7 @@ describe("dependency and security automation configuration", () => {
       "body-parser",
       "brace-expansion",
       "browserslist",
+      "cross-spawn",
       "deepmerge-ts",
       "diff",
       "effect",
