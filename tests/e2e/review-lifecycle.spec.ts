@@ -117,7 +117,13 @@ test.describe("Review lifecycle", () => {
     await openTab(page, "Evidence");
 
     await expect(page.getByText(/9f82c4bc98e1/).first()).toBeVisible();
-    await expect(page.getByText(/boardreadyops review verify/)).toBeVisible();
+    await expect(
+      page.getByText("This screen does not supply a complete local verification bundle.", { exact: false }),
+    ).toBeVisible();
+    await expect(
+      page.getByText("boardreadyops review verify . --ledger ./evidence-ledger.json --artifacts .", { exact: true }),
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "Copy example command" })).toBeVisible();
   });
 
   test("8. Evidence digest is copyable from the header", async ({ page }) => {

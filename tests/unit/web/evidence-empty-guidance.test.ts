@@ -16,6 +16,9 @@ describe("Evidence empty-state next action", () => {
     expect(markup).toContain('href="/runs"');
     expect(markup).toContain("Inspect runs");
     expect(markup).not.toContain('href="/reviews">Go to Reviews');
+    expect(markup).toContain("boardreadyops review verify . --ledger ./evidence-ledger.json --artifacts .");
+    expect(markup).toContain("This screen does not supply a complete local verification bundle");
+    expect(markup).not.toContain("boardreadyops release verify --ledger");
   });
 
   it("keeps sign-in guidance separate from an empty ledger", async () => {

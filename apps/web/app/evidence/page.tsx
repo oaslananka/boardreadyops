@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CopyButton } from "../../components/copy-button.js";
+import { OfflineReviewVerification } from "../../components/review/offline-review-verification.js";
 import { Button } from "../../components/ui/button.js";
 import { type DataColumn, DataTable } from "../../components/ui/data-table.js";
 import { AppShell, EmptyState, Panel, StatusBadge } from "../../components/ui.js";
@@ -9,7 +10,7 @@ import { viewerAuthorization } from "../../lib/viewer-authorization.js";
 
 export const metadata = {
   title: "Releases & Evidence",
-  description: "Signed evidence packs bound to review decisions, approvals and artifact digests.",
+  description: "Recorded review revisions, decisions and evidence digests.",
 };
 
 // Scoped to the viewer's installations, so it can never be prerendered.
@@ -57,8 +58,7 @@ const columns: readonly DataColumn<EvidenceLedgerEntry>[] = [
     header: "Evidence digest",
     cell: (entry) => (
       <span className="flex items-center gap-1.5">
-        {/* Twelve characters, not seven: this is what someone eyeballs against `release verify`
-            output, and a SHA-256 prefix needs more than a git short hash to be worth comparing. */}
+        {/* Short display identifier only; copy the complete digest for comparisons. */}
         <span className="font-mono">{entry.evidenceDigest.slice(0, 12)}</span>
         <CopyButton value={entry.evidenceDigest} label="Copy evidence digest" />
       </span>
@@ -96,8 +96,8 @@ export default async function EvidencePage() {
         <header>
           <h1 className="text-2xl font-bold text-foreground">Releases &amp; Evidence</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Every revision recorded against a review, with the evidence digest that pins it. Each digest is
-            deterministic and can be recomputed from the pack without this service.
+            Recorded review revisions and their evidence digests. These records help identify evidence associated with a
+            review; they are not proof of a verified local bundle.
           </p>
         </header>
 
@@ -111,23 +111,7 @@ export default async function EvidencePage() {
           />
         </Panel>
 
-        <Panel
-          title="Verify offline"
-          description="The digests above are reproducible; nothing here has to be trusted on our word."
-        >
-          <p className="text-sm text-foreground">
-            An evidence pack records base and head SHAs, tool versions, artifact digests and the decision history.
-            Recompute the ledger from a downloaded pack and compare the digest:
-          </p>
-          {/* A scrollable block needs keyboard access, or its overflow is unreachable without a pointer. */}
-          <pre
-            className="mt-3 overflow-x-auto rounded-md bg-muted p-3 font-mono text-sm"
-            // biome-ignore lint/a11y/noNoninteractiveTabindex: axe requires a scrollable region to be keyboard-reachable
-            tabIndex={0} // NOSONAR -- scrollable region must remain keyboard-focusable (axe scrollable-region-focusable).
-          >
-            boardreadyops release verify --ledger ./evidence-ledger.json
-          </pre>
-        </Panel>
+        <OfflineReviewVerification />
       </main>
     </AppShell>
   );
@@ -153,8 +137,8 @@ function LedgerEmptyState({ state }: Readonly<{ state: "signed-out" | "not-confi
     return (
       <EmptyState title="Evidence storage is not configured">
         <p>
-          This deployment has no control-plane database, so there is no ledger to read. Evidence packs produced by a run
-          can still be verified offline with the command below.
+          This deployment has no control-plane database, so there is no ledger to read. If you already have a compatible
+          local review ledger and its artifacts, you can check them offline.
         </p>
       </EmptyState>
     );

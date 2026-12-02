@@ -1,6 +1,7 @@
 import type { DemoReview } from "../../lib/demo-data.js";
 import { CopyButton } from "../copy-button.js";
 import { Panel } from "../ui.js";
+import { OfflineReviewVerification } from "./offline-review-verification.js";
 
 export function EvidenceTab({ review }: Readonly<{ review: DemoReview }>) {
   return (
@@ -33,7 +34,7 @@ export function EvidenceTab({ review }: Readonly<{ review: DemoReview }>) {
               {review.evidenceItems.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="py-4 text-center text-muted-foreground">
-                    No artifacts stored in metadata-only mode.
+                    No artifact records are available for this revision.
                   </td>
                 </tr>
               ) : (
@@ -60,30 +61,7 @@ export function EvidenceTab({ review }: Readonly<{ review: DemoReview }>) {
         </div>
       </Panel>
 
-      <Panel
-        title="Offline Verification & Governance"
-        description="Verify this hardware evidence package offline using the BoardReadyOps CLI."
-        tone="default"
-      >
-        <div className="rounded-md bg-muted p-3">
-          <div className="flex items-center justify-between text-xs uppercase text-muted-foreground">
-            <span>Terminal Command</span>
-            <CopyButton
-              value={`boardreadyops review verify --digest ${review.evidenceDigest} --repo ${review.repositoryName}`}
-              label="Copy Command"
-            />
-          </div>
-          <pre className="mt-2 overflow-x-auto text-sm">
-            <code>
-              {`# Run local deterministic verification of evidence pack
-boardreadyops review verify ${"\\"}
-  --digest ${review.evidenceDigest} ${"\\"}
-  --repo ${review.repositoryName} ${"\\"}
-  --head ${review.headCommitSha}`}
-            </code>
-          </pre>
-        </div>
-      </Panel>
+      <OfflineReviewVerification />
     </div>
   );
 }

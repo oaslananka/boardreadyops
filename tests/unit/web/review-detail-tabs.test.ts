@@ -560,6 +560,11 @@ describe("Review Detail Tabs", () => {
       "SHA-256 artifact digests and revision-bound evidence records for this hardware revision.",
     );
     expect(evidence).not.toContain("Immutable cryptographic records");
+    expect(evidence).toContain("boardreadyops review verify . --ledger ./evidence-ledger.json --artifacts .");
+    expect(evidence).toContain("This screen does not supply a complete local verification bundle");
+    expect(evidence).toContain("does not verify signer identity");
+    expect(evidence).not.toContain("--repo ");
+    expect(evidence).not.toContain("--head ");
   });
 
   it("describes approval records without claiming cryptographic signatures or append-only storage", () => {

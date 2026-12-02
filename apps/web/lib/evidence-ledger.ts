@@ -6,9 +6,8 @@ import type { UserSession } from "./user-session.js";
  * The evidence ledger: every revision of every review the viewer's installations reach.
  *
  * `review_revisions` is where the product's central claim lives. Each row pins one revision of a
- * review to a `evidence_digest` — the SHA-256 of the evidence pack — and to the commits it was
- * computed from. That digest is what `boardreadyops release verify` recomputes offline, so the
- * page's job is to show which digest belongs to which decision, not to re-explain the concept.
+ * review to a recorded `evidence_digest` and its associated source revisions. The page shows recorded revision metadata, not a complete offline ledger
+ * or a claim that an independently verified release bundle is available.
  *
  * Scoped through `reviews → repositories → installations` on `github_installation_id`, the same
  * tenant WHERE as `lib/run-listing.ts` and `lib/review-listing.ts`, down to the cancelled
