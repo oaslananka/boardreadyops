@@ -103,6 +103,13 @@ describe("reviewer assistant in the findings journey", () => {
     await act(async () => {
       key(runtime.document.body, "j");
     });
+    expect(host.querySelectorAll(".finding-triage-card")[0]?.getAttribute("data-selected")).toBe("true");
+    const selector = host.querySelector<HTMLButtonElement>("[data-finding-selector]");
+    if (!selector) throw new Error("Missing finding selector");
+    await act(async () => {
+      selector.focus();
+      key(selector, "j");
+    });
     expect(host.querySelectorAll(".finding-triage-card")[1]?.getAttribute("data-selected")).toBe("true");
     await click("Prepare AI prompt");
     const response = host.querySelector<HTMLTextAreaElement>('textarea[aria-label="Paste AI response JSON"]');

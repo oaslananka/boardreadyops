@@ -1,8 +1,8 @@
 "use client";
 
 import type { FindingDisposition } from "@boardreadyops/contracts";
-import type { Dispatch, SetStateAction } from "react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import type { KeyboardEvent } from "react";
+import { useCallback, useMemo, useState } from "react";
 import type { DemoFinding } from "../../lib/demo-data.js";
 import { recordedVirtualBomNotice } from "../../lib/finding-guidance.js";
 import { DecisionModal } from "./decision-modal.js";
@@ -42,77 +42,8 @@ function getDiffStateBadgeClass(diffState: string): string {
 
 type ModalFinding = { finding: DemoFinding; targetDisposition: FindingDisposition } | null;
 
-function useFindingKeyboardTriage({
-  filteredFindings,
-  selectedIndex,
-  modalFinding,
-  handleDirectDisposition,
-  readOnly,
-  setSelectedIndex,
-  setModalFinding,
-}: Readonly<{
-  filteredFindings: DemoFinding[];
-  selectedIndex: number;
-  modalFinding: ModalFinding;
-  handleDirectDisposition: (fingerprint: string, disposition: FindingDisposition) => void;
-  readOnly: boolean;
-  setSelectedIndex: Dispatch<SetStateAction<number>>;
-  setModalFinding: Dispatch<SetStateAction<ModalFinding>>;
-}>) {
-  // Keyboard triage shortcuts: J (next), K (prev), E (accept risk), F (false positive), O (open)
-  useEffect(() => {
-    function handleKeyDown(e: { key: string; preventDefault: () => void }) {
-      const doc = (globalThis as { document?: { activeElement?: { tagName?: string } } }).document;
-      const activeTag = doc?.activeElement?.tagName;
-      if (activeTag === "INPUT" || activeTag === "TEXTAREA" || modalFinding !== null) {
-        return;
-      }
-
-      if (e.key === "j" || e.key === "ArrowDown") {
-        e.preventDefault();
-        setSelectedIndex((prev) => Math.min(prev + 1, Math.max(0, filteredFindings.length - 1)));
-      } else if (e.key === "k" || e.key === "ArrowUp") {
-        e.preventDefault();
-        setSelectedIndex((prev) => Math.max(0, prev - 1));
-      } else if (e.key === "e" && !readOnly) {
-        const current = filteredFindings[selectedIndex];
-        if (current) {
-          e.preventDefault();
-          setModalFinding({ finding: current, targetDisposition: "accepted_risk" });
-        }
-      } else if (e.key === "f" && !readOnly) {
-        const current = filteredFindings[selectedIndex];
-        if (current) {
-          e.preventDefault();
-          setModalFinding({ finding: current, targetDisposition: "false_positive" });
-        }
-      } else if (e.key === "o" && !readOnly) {
-        const current = filteredFindings[selectedIndex];
-        if (current) {
-          e.preventDefault();
-          handleDirectDisposition(current.fingerprint, "open");
-        }
-      }
-    }
-
-    const win = globalThis as {
-      addEventListener?: (type: string, listener: (event: { key: string; preventDefault: () => void }) => void) => void;
-      removeEventListener?: (
-        type: string,
-        listener: (event: { key: string; preventDefault: () => void }) => void,
-      ) => void;
-    };
-    win.addEventListener?.("keydown", handleKeyDown);
-    return () => win.removeEventListener?.("keydown", handleKeyDown);
-  }, [
-    filteredFindings,
-    selectedIndex,
-    modalFinding,
-    handleDirectDisposition,
-    readOnly,
-    setSelectedIndex,
-    setModalFinding,
-  ]);
+function isOpenBlocker(finding: DemoFinding): boolean {
+  return finding.disposition === "open" && (finding.severity === "error" || finding.severity === "critical");
 }
 
 export function FindingsTab({
@@ -125,16 +56,19 @@ export function FindingsTab({
   const [selectedDiffState, setSelectedDiffState] = useState<string>("all");
   const [selectedSeverity, setSelectedSeverity] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const [blockersOnly, setBlockersOnly] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
   const [modalFinding, setModalFinding] = useState<ModalFinding>(null);
   const [assigneeDraft, setAssigneeDraft] = useState<Record<string, string>>({});
 
+  const blockerCount = findings.filter(isOpenBlocker).length;
   const filteredFindings = useMemo(() => {
     return findings.filter((f) => {
+      if (blockersOnly && !isOpenBlocker(f)) return false;
       if (selectedDiffState !== "all" && f.diffState !== selectedDiffState) return false;
       if (selectedSeverity !== "all" && f.severity !== selectedSeverity) return false;
       if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
+        const q = searchQuery.trim().toLowerCase();
         const matches =
           f.ruleId.toLowerCase().includes(q) ||
           f.message.toLowerCase().includes(q) ||
@@ -144,7 +78,8 @@ export function FindingsTab({
       }
       return true;
     });
-  }, [findings, selectedDiffState, selectedSeverity, searchQuery]);
+  }, [findings, blockersOnly, selectedDiffState, selectedSeverity, searchQuery]);
+  const activeIndex = Math.min(selectedIndex, Math.max(0, filteredFindings.length - 1));
 
   const handleDirectDisposition = useCallback(
     (fingerprint: string, disposition: FindingDisposition) => {
@@ -163,15 +98,39 @@ export function FindingsTab({
     [onAssign],
   );
 
-  useFindingKeyboardTriage({
-    filteredFindings,
-    selectedIndex,
-    modalFinding,
-    handleDirectDisposition,
-    readOnly,
-    setSelectedIndex,
-    setModalFinding,
-  });
+  function handleFindingKeyDown(event: KeyboardEvent<HTMLButtonElement>, finding: DemoFinding, index: number) {
+    if (
+      event.defaultPrevented ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.altKey ||
+      event.shiftKey ||
+      event.nativeEvent.isComposing ||
+      modalFinding !== null
+    )
+      return;
+
+    if (event.key === "j" || event.key === "ArrowDown" || event.key === "k" || event.key === "ArrowUp") {
+      event.preventDefault();
+      const step = event.key === "j" || event.key === "ArrowDown" ? 1 : -1;
+      const next = Math.max(0, Math.min(index + step, filteredFindings.length - 1));
+      event.currentTarget
+        .closest(".finding-triage-list")
+        ?.querySelectorAll<HTMLButtonElement>("[data-finding-selector]")
+        [next]?.focus();
+      setSelectedIndex(next);
+      return;
+    }
+
+    if (readOnly || event.repeat) return;
+    if (event.key === "e" || event.key === "f") {
+      event.preventDefault();
+      setModalFinding({ finding, targetDisposition: event.key === "e" ? "accepted_risk" : "false_positive" });
+    } else if (event.key === "o") {
+      event.preventDefault();
+      handleDirectDisposition(finding.fingerprint, "open");
+    }
+  }
 
   function handleModalConfirm(data: { reason: string; owner: string; expiresAt?: string }) {
     if (!modalFinding) return;
@@ -187,6 +146,10 @@ export function FindingsTab({
         selectedDiffState={selectedDiffState}
         selectedSeverity={selectedSeverity}
         searchQuery={searchQuery}
+        blockersOnly={blockersOnly}
+        blockerCount={blockerCount}
+        visibleCount={filteredFindings.length}
+        setBlockersOnly={setBlockersOnly}
         readOnly={readOnly}
         setSelectedDiffState={setSelectedDiffState}
         setSelectedSeverity={setSelectedSeverity}
@@ -196,14 +159,27 @@ export function FindingsTab({
 
       {/* Renders every filtered finding; not actually windowed yet, so a 10k-finding
           review will mount 10k DOM nodes. Needs real windowing before that scale is safe. */}
-      <div className="flex flex-col gap-2">
+      <div className="finding-triage-list flex flex-col gap-2">
         {filteredFindings.length === 0 ? (
           <div className="rounded-md border border-border bg-card p-6 text-center text-sm text-muted-foreground">
-            No findings match the current filter criteria.
+            <p>No findings match the current filters.</p>
+            <button
+              type="button"
+              className="mt-2 font-medium text-primary underline underline-offset-2"
+              onClick={() => {
+                setSelectedDiffState("all");
+                setSelectedSeverity("all");
+                setSearchQuery("");
+                setBlockersOnly(false);
+                setSelectedIndex(0);
+              }}
+            >
+              Clear filters
+            </button>
           </div>
         ) : (
           filteredFindings.map((finding, idx) => {
-            const isSelected = idx === selectedIndex;
+            const isSelected = idx === activeIndex;
             const isWaived = finding.disposition === "accepted_risk" || finding.disposition === "false_positive";
 
             return (
@@ -222,7 +198,11 @@ export function FindingsTab({
                     aria-pressed={isSelected}
                     aria-label={`Select finding ${finding.ruleId}`}
                     className="flex flex-wrap items-center gap-2 text-left"
+                    data-finding-selector
+                    aria-keyshortcuts={readOnly ? "J K ArrowUp ArrowDown" : "J K ArrowUp ArrowDown E F O"}
+                    onFocus={() => setSelectedIndex(idx)}
                     onClick={() => setSelectedIndex(idx)}
+                    onKeyDown={(event) => handleFindingKeyDown(event, finding, idx)}
                   >
                     <span
                       className={`rounded-sm px-1.5 py-0.5 text-xs uppercase ${getSeverityBadgeClass(finding.severity)}`}

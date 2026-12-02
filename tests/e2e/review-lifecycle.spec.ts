@@ -178,9 +178,21 @@ test.describe("Review lifecycle", () => {
   test("13. Keyboard finding selection cannot open a public waiver", async ({ page }) => {
     await openReviewAndWaitForHydration(page);
     await openTab(page, "Findings (6)");
-    await page.locator(".finding-triage-card").first().click();
+    const selectors = page.locator("[data-finding-selector]");
+    await selectors.first().focus();
     await page.keyboard.press("j");
+    await expect(selectors.nth(1)).toBeFocused();
     await expect(page.locator(".finding-triage-card.selected-row")).toHaveCount(1);
+    const blockers = page.getByRole("button", { name: "Show open blockers" });
+    await blockers.click();
+    await expect(blockers).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator(".finding-triage-card")).not.toHaveCount(6);
+    await page.getByLabel("Filter by severity").selectOption("warning");
+    await expect(page.getByText("No findings match the current filters.")).toBeVisible();
+    await page.getByRole("button", { name: "Clear filters" }).click();
+    await expect(page.locator(".finding-triage-card")).toHaveCount(6);
+    await expect(blockers).toHaveAttribute("aria-pressed", "false");
+    await selectors.first().focus();
     await page.keyboard.press("e");
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(page.locator(".disposition-select")).toHaveCount(0);
