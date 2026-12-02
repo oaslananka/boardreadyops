@@ -151,9 +151,9 @@ export function FindingFilterToolbar({
           ) : null}
         </div>
       </div>
-      <p role="status" className="text-xs text-muted-foreground">
+      <output className="text-xs text-muted-foreground">
         {visibleCount} of {findings.length} findings shown
-      </p>
+      </output>
     </div>
   );
 }
