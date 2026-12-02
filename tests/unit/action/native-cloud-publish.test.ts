@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ingestRunRequestSchema } from "../../../apps/web/app/api/v1/runs/route.js";
 import { publishActionRunToCloud } from "../../../src/action/cloud-publish.js";
 import type { ActionInputs } from "../../../src/action/inputs.js";
+import { createFinding } from "../../../src/core/findings.js";
 import type { Logger } from "../../../src/core/logger.js";
 import type { RunResult } from "../../../src/core/result.js";
 import { generateSnapshots } from "../../../src/kicad/snapshots.js";
@@ -137,6 +138,34 @@ describe("Action opt-in native artwork publication", () => {
         pcbFiles: [path.join(selected, "safe-basic.kicad_pcb")],
       }),
     );
+  });
+
+  it("minimizes symbol-library messages before native evidence rendering and cloud publication", async () => {
+    const finding = createFinding({
+      ruleId: "erc.lib_symbol_issues",
+      severity: "high",
+      message: "Library symbol changed: C:/Users/private-person/Private Library/a.kicad_sym",
+      resource: { path: "safe-basic.kicad_sch", kind: "schematic" },
+    });
+    const message = "KiCad reported a symbol library issue. Review the local ERC report for library details.";
+    vi.stubEnv("BOARDREADYOPS_TOKEN", "test-token");
+    vi.mocked(generateSnapshots).mockResolvedValue([fakeNative]);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(new Response(JSON.stringify({ ok: true, runId: "x" }), { status: 200 })),
+    );
+    await publishActionRunToCloud({ ...result, findings: [finding] }, inputs(), workspace, logger);
+    const { body } = expectCloudRequest();
+    expect(body.findings).toEqual([
+      expect.objectContaining({ message, fingerprint: finding.fingerprint, path: "safe-basic.kicad_sch" }),
+    ]);
+    expect(generateSnapshots).toHaveBeenCalledWith(
+      expect.objectContaining({
+        findings: [expect.objectContaining({ message, fingerprint: finding.fingerprint })],
+      }),
+    );
+    expect(JSON.stringify(body)).not.toContain("private-person");
+    expect(finding.message).toContain("private-person");
   });
 
   it.each([

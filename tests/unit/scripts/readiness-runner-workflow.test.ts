@@ -1,6 +1,9 @@
+import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { runInNewContext } from "node:vm";
 import { describe, expect, it } from "vitest";
+import { canonicalFingerprint } from "../../../packages/cloud-core/src/review-diff.js";
 
 const workflowPath = join(process.cwd(), ".github/workflows/readiness-runner.yml");
 
@@ -105,6 +108,143 @@ describe("readiness runner workflow security contract", () => {
     expect(workflow).toContain("...(hardwareImpact ? { hardwareImpact } : {})");
     expect(workflow).toContain("for (let attempt = 1; attempt <= 3; attempt += 1)");
     expect(workflow).toContain("core.setFailed(policyFailed");
+  });
+
+  it("projects symbol-library metadata from the actual hosted workflow mapper", async () => {
+    const workflow = await readFile(workflowPath, "utf8");
+    const start = workflow.indexOf("const rawFindings =");
+    const end = workflow.indexOf("// Forward only the already-computed", start);
+    expect(start).toBeGreaterThan(0);
+    expect(end).toBeGreaterThan(start);
+    const findings = [
+      {
+        ruleId: "erc.lib_symbol_issues",
+        severity: "high",
+        message: "Library symbol changed: C:/Users/private-person/Private Library/a.kicad_sym",
+        resource: { path: "hardware/main.kicad_sch" },
+        fingerprint: "a".repeat(64),
+      },
+      {
+        ruleId: "erc.lib_symbol_issues",
+        severity: "high",
+        message: "Library symbol missing: /home/private-person/b.kicad_sym",
+        resource: { path: "../../private-person/b.kicad_sym" },
+        fingerprint: "b".repeat(64),
+      },
+      {
+        ruleId: "erc.unconnected_pin",
+        severity: "medium",
+        message: "U1 pin 1 is unconnected.",
+        resource: { path: "hardware/main.kicad_sch" },
+      },
+    ];
+    const mapped: unknown = runInNewContext(
+      `${workflow.slice(start, end)}\nfindings;`,
+      { observedHardwareImpact: undefined, reportAvailable: true, report: { findings } },
+      { timeout: 1000 },
+    );
+    expect(mapped).toEqual([
+      {
+        ruleId: "erc.lib_symbol_issues",
+        severity: "high",
+        message: "KiCad reported a symbol library issue. Review the local ERC report for library details.",
+        path: "hardware/main.kicad_sch",
+        fingerprint: "a".repeat(64),
+      },
+      {
+        ruleId: "erc.lib_symbol_issues",
+        severity: "high",
+        message: "KiCad reported a symbol library issue. Review the local ERC report for library details.",
+        fingerprint: "b".repeat(64),
+      },
+      {
+        ruleId: "erc.unconnected_pin",
+        severity: "medium",
+        message: "U1 pin 1 is unconnected.",
+        path: "hardware/main.kicad_sch",
+      },
+    ]);
+  });
+
+  it("projects the actual hosted revision evidence without changing the comparison facts", async () => {
+    const workflow = await readFile(workflowPath, "utf8");
+    const start = workflow.indexOf("const rawFindings =");
+    const end = workflow.indexOf("// Forward only the already-computed", start);
+    const evidence = {
+      domain: "findings",
+      kind: "finding",
+      ruleId: "erc.lib_symbol_issues",
+      label: "Resolved finding: erc.lib_symbol_issues — /home/private-person/a.kicad_sym",
+      path: "../../private-person/a.kicad_sym",
+      fingerprint: "a".repeat(64),
+      severity: "high",
+    };
+    const other = { domain: "bom", kind: "bom-row", label: "Added BOM row U1" };
+    const observedHardwareImpact = { version: 1, facts: { findings: { resolved: 1 } }, evidence: [evidence, other] };
+    const mapped: unknown = runInNewContext(
+      `${workflow.slice(start, end)}\nJSON.parse(JSON.stringify(hardwareImpact));`,
+      { observedHardwareImpact, reportAvailable: true, report: { findings: [] } },
+      { timeout: 1000 },
+    );
+    const { path: _path, ...rest } = evidence;
+    expect(mapped).toEqual({
+      ...observedHardwareImpact,
+      evidence: [
+        {
+          ...rest,
+          label:
+            "Resolved finding: KiCad reported a symbol library issue. Review the local ERC report for library details.",
+        },
+        other,
+      ],
+    });
+    expect(observedHardwareImpact.evidence[0]).toEqual(evidence);
+  });
+
+  it("preserves distinct legacy library findings using the previous review diff identity", async () => {
+    const workflow = await readFile(workflowPath, "utf8");
+    const start = workflow.indexOf("const rawFindings =");
+    const end = workflow.indexOf("// Forward only the already-computed", start);
+    const messages = ["Missing /home/private-person/a.kicad_sym", "Missing /home/private-person/b.kicad_sym"];
+    const findings = messages.map((message) => ({
+      ruleId: "erc.lib_symbol_issues",
+      severity: "high",
+      message,
+      resource: { path: "hardware/main.kicad_sch" },
+    }));
+    const mapped: unknown = runInNewContext(
+      `${workflow.slice(start, end)}\nfindings;`,
+      {
+        observedHardwareImpact: undefined,
+        reportAvailable: true,
+        report: { findings },
+        require: () => ({ createHash }),
+      },
+      { timeout: 1000 },
+    );
+    expect(mapped).toEqual(
+      messages.map((message) => ({
+        ruleId: "erc.lib_symbol_issues",
+        severity: "high",
+        message: "KiCad reported a symbol library issue. Review the local ERC report for library details.",
+        path: "hardware/main.kicad_sch",
+        fingerprint: canonicalFingerprint({
+          ruleId: "erc.lib_symbol_issues",
+          path: "hardware/main.kicad_sch",
+          message,
+          severity: "high",
+        }),
+      })),
+    );
+  });
+
+  it("preserves valid report fingerprints without requiring them from older reports", async () => {
+    const workflow = await readFile(workflowPath, "utf8");
+    expect(workflow).toContain(
+      'typeof finding.fingerprint === "string" && /^[0-9a-f]{64}$/u.test(finding.fingerprint)',
+    );
+    expect(workflow).toContain("...(fingerprint ? { fingerprint } : {})");
+    expect(workflow).toContain("const findings = rawFindings.slice(0, 500)");
   });
 
   it("requires the target repository to configure the control-plane origin explicitly", async () => {

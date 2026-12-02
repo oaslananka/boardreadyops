@@ -485,7 +485,7 @@ jobs:
             };
             const policyFailed = reportAvailable && report.summary.failed === true;
             const operationalFailure = !reportAvailable || (readinessOutcome !== "success" && !policyFailed);
-            const hardwareImpact =
+            const observedHardwareImpact =
               reportAvailable && report.hardwareImpact && typeof report.hardwareImpact === "object"
                 ? report.hardwareImpact
                 : undefined;
@@ -500,14 +500,52 @@ jobs:
               const numeric = Number(value);
               return Number.isFinite(numeric) ? numeric : fallback;
             };
-            const findings = rawFindings.slice(0, 500).map((finding) => ({
-              ruleId: boundedText(finding.ruleId, "boardreadyops.unknown", 256),
-              severity: severity(finding.severity),
-              message: boundedText(finding.message, "BoardReadyOps reported an unspecified finding.", 4000),
-              ...(typeof finding.resource?.path === "string" && finding.resource.path.trim().length > 0
-                ? { path: boundedText(finding.resource.path, "unknown", 1024) }
-                : {}),
-            }));
+            // Match the CLI/Action projection for the known symbol-library privacy boundary.
+            const relativeMetadataPath = (value) =>
+              typeof value === "string" && value.length > 0 && value.length <= 1024 && value === value.trim() &&
+              !value.includes(":") && !value.includes("\\") &&
+              !Array.from(value).some((character) => (character.codePointAt(0) ?? 0) < 32 || character === String.fromCodePoint(127)) &&
+              value.split("/").every((segment) => segment && segment !== "." && segment !== "..");
+            const findings = rawFindings.slice(0, 500).map((finding) => {
+              const ruleId = boundedText(finding.ruleId, "boardreadyops.unknown", 256);
+              const findingSeverity = severity(finding.severity);
+              const libraryIssue = ruleId === "erc.lib_symbol_issues";
+              const rawPath = finding.resource?.path;
+              const path = typeof rawPath === "string" && rawPath.trim().length > 0
+                ? boundedText(rawPath, "unknown", 1024) : undefined;
+              const message = boundedText(finding.message, "BoardReadyOps reported an unspecified finding.", 4000);
+              const fingerprint = typeof finding.fingerprint === "string" && /^[0-9a-f]{64}$/u.test(finding.fingerprint)
+                ? finding.fingerprint
+                // Preserve the historical Review API comparison identity before minimizing legacy text.
+                : libraryIssue ? require("node:crypto").createHash("sha256")
+                  .update(JSON.stringify({ ruleId, path: path ?? "", project: "", message, severity: findingSeverity }))
+                  .digest("hex") : undefined;
+              return {
+                ruleId,
+                severity: findingSeverity,
+                message: libraryIssue
+                  ? "KiCad reported a symbol library issue. Review the local ERC report for library details."
+                  : message,
+                ...(path && (!libraryIssue || relativeMetadataPath(rawPath)) ? { path } : {}),
+                ...(fingerprint ? { fingerprint } : {}),
+              };
+            });
+            // Keep the structured revision facts and the known safe label prefix only.
+            const hardwareImpact = observedHardwareImpact && Array.isArray(observedHardwareImpact.evidence)
+              ? {
+                  ...observedHardwareImpact,
+                  evidence: observedHardwareImpact.evidence.map((item) => {
+                    if (item?.ruleId !== "erc.lib_symbol_issues" || typeof item.label !== "string") return item;
+                    const prefix = /^(Added finding|Resolved finding|(?:Worsened|Improved) finding \((?:critical|error|high|medium|low|info) → (?:critical|error|high|medium|low|info)\)): /u.exec(item.label)?.[1];
+                    const message = "KiCad reported a symbol library issue. Review the local ERC report for library details.";
+                    return {
+                      ...item,
+                      label: prefix ? `${prefix}: ${message}` : message,
+                      path: relativeMetadataPath(item.path) ? item.path : undefined,
+                    };
+                  }),
+                }
+              : observedHardwareImpact;
             // Forward only the already-computed, source-bound readiness verdict.
             // An untrusted or older report without a valid assessment stays unverified:
             // never synthesize 100/100, drop warnings, or forward profile/evidence metadata.

@@ -29,6 +29,74 @@ describe("mapFindingsForCloud", () => {
     ]);
   });
 
+  it("keeps symbol-library details local while retaining finding identity", () => {
+    const messages = [
+      "Library symbol changed: C:/Users/private-person/Private Library/a.kicad_sym",
+      "Library symbol missing: /home/private-person/Private Library/b.kicad_sym",
+    ];
+    const findings = messages.map((message, index) =>
+      createFinding({
+        ruleId: "erc.lib_symbol_issues",
+        severity: "high",
+        message,
+        project: "hardware/main.kicad_pro",
+        resource: {
+          path: index === 0 ? "hardware/main.kicad_sch" : "../../private-person/b.kicad_sym",
+          kind: "schematic",
+        },
+        details: { description: message },
+      }),
+    );
+    const mapped = mapFindingsForCloud(findings);
+    expect(mapped).toEqual([
+      expect.objectContaining({
+        ruleId: "erc.lib_symbol_issues",
+        severity: "high",
+        message: "KiCad reported a symbol library issue. Review the local ERC report for library details.",
+        path: "hardware/main.kicad_sch",
+        fingerprint: findings[0]?.fingerprint,
+      }),
+      expect.objectContaining({
+        ruleId: "erc.lib_symbol_issues",
+        severity: "high",
+        message: "KiCad reported a symbol library issue. Review the local ERC report for library details.",
+        fingerprint: findings[1]?.fingerprint,
+      }),
+    ]);
+    expect(mapped[1]?.path).toBeUndefined();
+    expect(mapped[0]?.fingerprint).not.toBe(mapped[1]?.fingerprint);
+    expect(JSON.stringify(mapped)).not.toContain("private-person");
+    expect(findings.map((finding) => finding.message)).toEqual(messages);
+    expect(findings[1]?.resource.path).toBe("../../private-person/b.kicad_sym");
+  });
+
+  it.each([
+    "/home/private-person/a.kicad_sym",
+    " /home/private-person/a.kicad_sym",
+    "C:/Users/private-person/a.kicad_sym",
+    String.raw`C:\Users\private-person\a.kicad_sym`,
+    String.raw`\\server\private-person\a.kicad_sym`,
+    "file:///home/private-person/a.kicad_sym",
+    "hardware/../private-person/a.kicad_sym",
+    "hardware//main.kicad_sch",
+    "hardware/./main.kicad_sch",
+    "hardware/main.kicad_sch ",
+    `hardware/${"x".repeat(1024)}`,
+    `hardware/${String.fromCodePoint(127)}main.kicad_sch`,
+  ])("omits noncanonical symbol-library metadata path %s", (path) => {
+    const finding = createFinding({
+      ruleId: "erc.lib_symbol_issues",
+      severity: "high",
+      message: "Library issue",
+      project: path,
+      resource: { path, kind: "schematic" },
+    });
+    const mapped = mapFindingsForCloud([finding])[0];
+    expect(mapped?.path).toBeUndefined();
+    expect(mapped?.project).toBeUndefined();
+    expect(mapped?.fingerprint).toBe(finding.fingerprint);
+  });
+
   it("passes non-critical severities through unchanged", () => {
     const finding = createFinding({
       ruleId: "rules.example",

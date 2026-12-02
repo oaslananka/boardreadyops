@@ -168,6 +168,60 @@ describe("POST /api/v1/runs persists review-canvas snapshots", () => {
     expect(mockQuery.mock.calls.some(([sql]) => String(sql).includes("insert into release_runs"))).toBe(false);
   });
 
+  it("minimizes legacy library finding anchor messages without rewriting SVG bytes", async () => {
+    const content = '<svg xmlns="http://www.w3.org/2000/svg"></svg>';
+    const sha256 = createHash("sha256").update(content).digest("hex");
+    const metadata = {
+      ruleId: "erc.lib_symbol_issues",
+      severity: "high",
+      fingerprint: "a".repeat(64),
+      message: "Missing /home/private-person/library.kicad_sym",
+    };
+    const response = await postRun(
+      new Request("https://boardreadyops.test/api/v1/runs", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          repositoryId: "repo-1",
+          commitSha: "a".repeat(40),
+          ref: "refs/heads/main",
+          snapshots: [
+            {
+              id: "snap",
+              name: "schematic_board.svg",
+              kind: "schematic",
+              format: "svg",
+              sheetOrLayer: "board",
+              width: 100,
+              height: 100,
+              content,
+              sha256,
+              anchors: [{ id: "anchor", kind: "finding", x: 0.2, y: 0.4, metadata }],
+            },
+          ],
+        }),
+      }),
+    );
+    expect(response.status).toBe(201);
+    const params = mockQuery.mock.calls.find(([sql]) =>
+      String(sql).includes("insert into run_snapshots"),
+    )?.[1] as unknown[];
+    expect(params[9]).toBe(content);
+    expect(params[10]).toBe(sha256);
+    expect(JSON.parse(String(params[11]))).toEqual([
+      {
+        id: "anchor",
+        kind: "finding",
+        x: 0.2,
+        y: 0.4,
+        metadata: {
+          ...metadata,
+          message: "KiCad reported a symbol library issue. Review the local ERC report for library details.",
+        },
+      },
+    ]);
+  });
+
   it("inserts a run_snapshots row for each published review-canvas snapshot", async () => {
     const request = new Request("https://boardreadyops.test/api/v1/runs", {
       method: "POST",
