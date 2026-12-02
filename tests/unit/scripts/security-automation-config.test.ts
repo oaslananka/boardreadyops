@@ -450,6 +450,7 @@ describe("dependency and security automation configuration", () => {
       "effect",
       "esbuild",
       "fast-uri",
+      "fast-xml-parser",
       "glob",
       "hono",
       "ip-address",

@@ -1771,10 +1771,10 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 - `fast-wrap-ansi@0.2.0`
   - Description: A tiny and fast text wrap library which takes ANSI escapes into account.
   - Homepage: https://github.com/43081j/fast-wrap-ansi#readme
-- `fast-xml-builder@1.3.1`
+- `fast-xml-builder@1.3.2`
   - Description: Build XML from JSON without C/C++ based libraries
   - Homepage: https://github.com/NaturalIntelligence/fast-xml-builder#readme
-- `fast-xml-parser@5.12.0`
+- `fast-xml-parser@5.12.1`
   - Description: Validate XML, Parse XML, Build XML without C/C++ based libraries
   - Homepage: https://github.com/NaturalIntelligence/fast-xml-parser#readme
 - `fd-package-json@2.0.0`
