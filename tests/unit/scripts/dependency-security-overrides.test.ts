@@ -12,6 +12,7 @@ describe("dependency security overrides", () => {
     ["cross-spawn", "cross-spawn@>=7.0.0 <7.1.0", 7, 1, 0],
     ["glob", "glob@>=10.0.0 <14.0.6", 14, 0, 6],
     ["minimatch", "minimatch@>=10.0.0 <11.0.9", 11, 0, 9],
+    ["fast-xml-parser", "fast-xml-parser@>=5 <5.12.1", 5, 12, 1],
     ["terser", "terser@>=5 <5.51.3", 5, 51, 3],
     ["ws", "ws@>=7 <7.5.14", 7, 5, 14],
     ["ws", "ws@>=8 <8.23.0", 8, 23, 0],
