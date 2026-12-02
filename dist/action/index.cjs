@@ -124529,6 +124529,27 @@ var billingPriceConfigSchema = external_exports2.object({
   businessYearlyPriceId: external_exports2.string().min(1)
 });
 
+// packages/contracts/src/cloud-finding-metadata.ts
+function cloudFindingMetadata(ruleId6, message, path60, project) {
+  if (ruleId6 !== "erc.lib_symbol_issues") return { message, path: path60, project };
+  return {
+    message: "KiCad reported a symbol library issue. Review the local ERC report for library details.",
+    path: relativeMetadataPath(path60),
+    project: relativeMetadataPath(project)
+  };
+}
+function relativeMetadataPath(value) {
+  if (!value || value.length > 1024 || value !== value.trim() || value.includes(":") || value.includes("\\")) {
+    return void 0;
+  }
+  if (Array.from(value).some(
+    (character) => (character.codePointAt(0) ?? 0) < 32 || character === String.fromCharCode(127)
+  ))
+    return void 0;
+  if (value.split("/").some((segment2) => !segment2 || segment2 === "." || segment2 === "..")) return void 0;
+  return value;
+}
+
 // packages/contracts/src/review.ts
 var findingDiffStates = ["new", "persistent", "regressed", "resolved"];
 var findingDiffStateSchema = external_exports2.enum(findingDiffStates);
@@ -125928,14 +125949,36 @@ var defaultReadinessWorkflowTemplate = [
   "              const numeric = Number(value);\n",
   "              return Number.isFinite(numeric) ? numeric : fallback;\n",
   "            };\n",
-  "            const findings = rawFindings.slice(0, 500).map((finding) => ({\n",
-  '              ruleId: boundedText(finding.ruleId, "boardreadyops.unknown", 256),\n',
-  "              severity: severity(finding.severity),\n",
-  '              message: boundedText(finding.message, "BoardReadyOps reported an unspecified finding.", 4000),\n',
-  '              ...(typeof finding.resource?.path === "string" && finding.resource.path.trim().length > 0\n',
-  '                ? { path: boundedText(finding.resource.path, "unknown", 1024) }\n',
-  "                : {}),\n",
-  "            }));\n",
+  "            // Match the CLI/Action projection for the known symbol-library privacy boundary.\n",
+  "            const relativeMetadataPath = (value) =>\n",
+  '              typeof value === "string" && value.length > 0 && value.length <= 1024 && value === value.trim() &&\n',
+  '              !value.includes(":") && !value.includes("\\\\") &&\n',
+  "              !Array.from(value).some((character) => (character.codePointAt(0) ?? 0) < 32 || character === String.fromCharCode(127)) &&\n",
+  '              value.split("/").every((segment) => segment && segment !== "." && segment !== "..");\n',
+  "            const findings = rawFindings.slice(0, 500).map((finding) => {\n",
+  '              const ruleId = boundedText(finding.ruleId, "boardreadyops.unknown", 256);\n',
+  "              const findingSeverity = severity(finding.severity);\n",
+  '              const libraryIssue = ruleId === "erc.lib_symbol_issues";\n',
+  "              const rawPath = finding.resource?.path;\n",
+  '              const path = typeof rawPath === "string" && rawPath.trim().length > 0\n',
+  '                ? boundedText(rawPath, "unknown", 1024) : undefined;\n',
+  '              const message = boundedText(finding.message, "BoardReadyOps reported an unspecified finding.", 4000);\n',
+  '              const fingerprint = typeof finding.fingerprint === "string" && /^[0-9a-f]{64}$/u.test(finding.fingerprint)\n',
+  "                ? finding.fingerprint\n",
+  "                // Preserve the historical Review API comparison identity before minimizing legacy text.\n",
+  '                : libraryIssue ? require("node:crypto").createHash("sha256")\n',
+  '                  .update(JSON.stringify({ ruleId, path: path ?? "", project: "", message, severity: findingSeverity }))\n',
+  '                  .digest("hex") : undefined;\n',
+  "              return {\n",
+  "                ruleId,\n",
+  "                severity: findingSeverity,\n",
+  "                message: libraryIssue\n",
+  '                  ? "KiCad reported a symbol library issue. Review the local ERC report for library details."\n',
+  "                  : message,\n",
+  "                ...(path && (!libraryIssue || relativeMetadataPath(rawPath)) ? { path } : {}),\n",
+  "                ...(fingerprint ? { fingerprint } : {}),\n",
+  "              };\n",
+  "            });\n",
   "            // Forward only the already-computed, source-bound readiness verdict.\n",
   "            // An untrusted or older report without a valid assessment stays unverified:\n",
   "            // never synthesize 100/100, drop warnings, or forward profile/evidence metadata.\n",
@@ -126405,12 +126448,11 @@ function mapFindingForCloud(finding2, categoryByRuleId) {
   const startLine = finding2.location?.region?.startLine ?? finding2.location?.line;
   const endLine = finding2.location?.region?.endLine ?? startLine;
   const category = categoryByRuleId.get(finding2.ruleId);
+  const metadata2 = cloudFindingMetadata(finding2.ruleId, finding2.message, finding2.resource.path, finding2.project);
   return {
     ruleId: finding2.ruleId,
     severity: finding2.severity === "critical" ? "error" : finding2.severity,
-    message: finding2.message,
-    path: finding2.resource.path,
-    project: finding2.project,
+    ...metadata2,
     fingerprint: finding2.fingerprint,
     ...startLine !== void 0 ? { startLine } : {},
     ...endLine !== void 0 ? { endLine } : {},
@@ -126863,7 +126905,7 @@ async function nativeEvidenceForAction(result, inputs, workspace, logger7) {
         fingerprint: finding2.fingerprint,
         ruleId: finding2.ruleId,
         severity: finding2.severity,
-        message: finding2.message,
+        message: cloudFindingMetadata(finding2.ruleId, finding2.message).message,
         ...finding2.details ? { details: finding2.details } : {}
       }))
     });

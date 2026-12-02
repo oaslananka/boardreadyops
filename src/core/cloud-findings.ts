@@ -1,3 +1,4 @@
+import { cloudFindingMetadata } from "@boardreadyops/contracts";
 import type { Finding } from "./findings.js";
 import { listRules, type RuleCategory } from "./rule-registry.js";
 
@@ -20,12 +21,11 @@ function mapFindingForCloud(finding: Finding, categoryByRuleId: ReadonlyMap<stri
   const startLine = finding.location?.region?.startLine ?? finding.location?.line;
   const endLine = finding.location?.region?.endLine ?? startLine;
   const category = categoryByRuleId.get(finding.ruleId);
+  const metadata = cloudFindingMetadata(finding.ruleId, finding.message, finding.resource.path, finding.project);
   return {
     ruleId: finding.ruleId,
     severity: finding.severity === "critical" ? "error" : finding.severity,
-    message: finding.message,
-    path: finding.resource.path,
-    project: finding.project,
+    ...metadata,
     fingerprint: finding.fingerprint,
     ...(startLine !== undefined ? { startLine } : {}),
     ...(endLine !== undefined ? { endLine } : {}),

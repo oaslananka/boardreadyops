@@ -3,7 +3,12 @@ import { createHash } from "node:crypto";
 import { existsSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { computeEvidenceDigest } from "@boardreadyops/cloud-core";
-import { releaseRunBoardBomSchema, type SnapshotArtifact, type UploadMode } from "@boardreadyops/contracts";
+import {
+  cloudFindingMetadata,
+  releaseRunBoardBomSchema,
+  type SnapshotArtifact,
+  type UploadMode,
+} from "@boardreadyops/contracts";
 import type { PcbFootprintSummary } from "@boardreadyops/contracts/pcb-footprint-summary";
 import { mapFindingsForCloud } from "../../core/cloud-findings.js";
 import { loadConfig } from "../../core/config.js";
@@ -462,7 +467,7 @@ export async function reviewPublishCommand(
         fingerprint: f.fingerprint,
         ruleId: f.ruleId,
         severity: f.severity,
-        message: f.message,
+        message: cloudFindingMetadata(f.ruleId, f.message).message,
         ...(f.details ? { details: f.details } : {}),
       })),
     });

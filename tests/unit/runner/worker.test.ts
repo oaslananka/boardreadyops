@@ -3,6 +3,7 @@ import { access, cp, mkdir, mkdtemp, readdir, readFile, realpath, rm, symlink, w
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { canonicalFingerprint } from "../../../packages/cloud-core/src/review-diff.js";
 import type {
   RunnerArtifactCapabilityRequest,
   RunnerClaimedJob,
@@ -132,6 +133,108 @@ afterEach(async () => {
 });
 
 describe("runRunnerWorkerOnce", () => {
+  it("keeps symbol-library paths out of metadata-only terminal results", async () => {
+    const workspace = await mkdtemp(path.join(os.tmpdir(), "boardreadyops-runner-symbol-privacy-"));
+    roots.push(workspace);
+    const runnerClient = client();
+    const overrides = dependencies(runnerClient.value);
+    const report: NonNullable<RunnerExecutionOutput["report"]> = {
+      findings: [
+        {
+          ruleId: "erc.lib_symbol_issues",
+          severity: "high",
+          message: "Library symbol changed: C:/Users/private-person/Private Library/a.kicad_sym",
+          resource: { path: "hardware/main.kicad_sch" },
+          fingerprint: "a".repeat(64),
+        },
+        {
+          ruleId: "erc.lib_symbol_issues",
+          severity: "high",
+          message: "Library symbol missing: /home/private-person/b.kicad_sym",
+          project: "/home/private-person/project.kicad_pro",
+          resource: { path: "../../private-person/b.kicad_sym" },
+          fingerprint: "b".repeat(64),
+        },
+      ],
+    };
+    Object.assign(overrides, {
+      checkoutSource: vi.fn(async () => workspace),
+      executePipeline: vi.fn(async () => ({ exitCode: 1, report, artifacts: [] })),
+    });
+    await runRunnerWorkerOnce(
+      { identityFile: "/identity/runner.json", runnerVersion: "1.75.0", artifactMode: "metadata-only" },
+      overrides,
+    );
+    const terminal = (
+      runnerClient.publishTerminalResult.mock.calls as unknown as Array<[RunnerTerminalResultRequest]>
+    )[0]?.[0];
+    expect(terminal?.result.findings).toEqual([
+      {
+        ruleId: "erc.lib_symbol_issues",
+        severity: "high",
+        message: "KiCad reported a symbol library issue. Review the local ERC report for library details.",
+        path: "hardware/main.kicad_sch",
+        fingerprint: "a".repeat(64),
+      },
+      {
+        ruleId: "erc.lib_symbol_issues",
+        severity: "high",
+        message: "KiCad reported a symbol library issue. Review the local ERC report for library details.",
+        fingerprint: "b".repeat(64),
+      },
+    ]);
+    expect(terminal?.result.decision).toBe("fail");
+    expect(runnerClient.issueArtifactCapabilities).not.toHaveBeenCalled();
+    expect(report.findings[1]?.message).toContain("private-person");
+  });
+
+  it("keeps legacy symbol-library findings distinct after metadata minimization", async () => {
+    const workspace = await mkdtemp(path.join(os.tmpdir(), "boardreadyops-runner-legacy-symbol-"));
+    roots.push(workspace);
+    const runnerClient = client();
+    const overrides = dependencies(runnerClient.value);
+    const messages = ["Missing /home/private-person/a.kicad_sym", "Missing /home/private-person/b.kicad_sym"];
+    Object.assign(overrides, {
+      checkoutSource: vi.fn(async () => workspace),
+      executePipeline: vi.fn(
+        async (): Promise<RunnerExecutionOutput> => ({
+          exitCode: 1,
+          artifacts: [],
+          report: {
+            findings: messages.map((message) => ({
+              ruleId: "erc.lib_symbol_issues",
+              severity: "high",
+              message,
+              resource: { path: "hardware/main.kicad_sch" },
+              fingerprint: "legacy",
+            })),
+          },
+        }),
+      ),
+    });
+    await runRunnerWorkerOnce(
+      { identityFile: "/identity/runner.json", runnerVersion: "1.75.0", artifactMode: "metadata-only" },
+      overrides,
+    );
+    const terminal = (
+      runnerClient.publishTerminalResult.mock.calls as unknown as Array<[RunnerTerminalResultRequest]>
+    )[0]?.[0];
+    expect(terminal?.result.findings).toEqual(
+      messages.map((message) => ({
+        ruleId: "erc.lib_symbol_issues",
+        severity: "high",
+        message: "KiCad reported a symbol library issue. Review the local ERC report for library details.",
+        path: "hardware/main.kicad_sch",
+        fingerprint: canonicalFingerprint({
+          ruleId: "erc.lib_symbol_issues",
+          path: "hardware/main.kicad_sch",
+          message,
+          severity: "high",
+        }),
+      })),
+    );
+  });
+
   it("returns an empty poll result without checking out source", async () => {
     const runnerClient = client(null);
     const overrides = dependencies(runnerClient.value);

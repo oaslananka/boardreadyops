@@ -3,6 +3,7 @@ import { isUnattestedManufacturingArchive } from "./manufacturing-archive-trust.
 import { artifactContentTypeSchema, runnerLeaseContextSchema } from "./runner-protocol.js";
 
 export * from "./billing.js";
+export * from "./cloud-finding-metadata.js";
 export * from "./evidence-ledger.js";
 export * from "./external-review.js";
 export * from "./manufacturing-archive-trust.js";

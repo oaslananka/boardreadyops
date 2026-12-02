@@ -27,6 +27,18 @@ Before cloud upload or customer-local artifact retention, the runner verifies th
 
 Neither mode uploads the checked-out workspace. Unexpected local execution errors relinquish the lease with a fixed failure message; inspect the customer runner locally for detailed diagnostics. Normalized findings and terminal-result diagnostics may still contain repository-relative paths or engineering details, so `metadata-only` is an artifact-transfer policy rather than an anonymous-results mode.
 
+For the KiCad `erc.lib_symbol_issues` diagnostic, current result producers send a
+fixed, actionable message instead of the raw library diagnostic and omit
+noncanonical resource and project paths. The local report and valid finding
+fingerprint retain their original identity. When a legacy terminal result
+contains no valid fingerprint for this rule, the producer preserves the
+existing Review API comparison hash of the original wire fields before
+minimizing the display text; this does not remap stored row IDs or decisions.
+This targeted minimization does
+not sanitize arbitrary rule messages, engineering metadata, existing hosted
+records, or explicitly transferred report artifacts. Inspect the execution
+environment's ERC report or rerun ERC locally for library-specific details.
+
 ## Prerequisites
 
 The runner host needs:
