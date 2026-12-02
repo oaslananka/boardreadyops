@@ -485,7 +485,7 @@ jobs:
             };
             const policyFailed = reportAvailable && report.summary.failed === true;
             const operationalFailure = !reportAvailable || (readinessOutcome !== "success" && !policyFailed);
-            const hardwareImpact =
+            const observedHardwareImpact =
               reportAvailable && report.hardwareImpact && typeof report.hardwareImpact === "object"
                 ? report.hardwareImpact
                 : undefined;
@@ -530,6 +530,22 @@ jobs:
                 ...(fingerprint ? { fingerprint } : {}),
               };
             });
+            // Keep the structured revision facts and the known safe label prefix only.
+            const hardwareImpact = observedHardwareImpact && Array.isArray(observedHardwareImpact.evidence)
+              ? {
+                  ...observedHardwareImpact,
+                  evidence: observedHardwareImpact.evidence.map((item) => {
+                    if (item?.ruleId !== "erc.lib_symbol_issues" || typeof item.label !== "string") return item;
+                    const prefix = /^(Added finding|Resolved finding|(?:Worsened|Improved) finding \((?:critical|error|high|medium|low|info) → (?:critical|error|high|medium|low|info)\)): /u.exec(item.label)?.[1];
+                    const message = "KiCad reported a symbol library issue. Review the local ERC report for library details.";
+                    return {
+                      ...item,
+                      label: prefix ? prefix + ": " + message : message,
+                      path: relativeMetadataPath(item.path) ? item.path : undefined,
+                    };
+                  }),
+                }
+              : observedHardwareImpact;
             // Forward only the already-computed, source-bound readiness verdict.
             // An untrusted or older report without a valid assessment stays unverified:
             // never synthesize 100/100, drop warnings, or forward profile/evidence metadata.

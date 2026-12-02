@@ -2,7 +2,7 @@ import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { planLimits, planTierOf } from "@boardreadyops/cloud-core/entitlements";
 import { findingsToCheckRunAnnotations } from "@boardreadyops/cloud-core/lifecycle-executor";
 import { emitTelemetryEvent, type TelemetryEvent } from "@boardreadyops/cloud-core/telemetry";
-import { type ReleaseRunResult, releaseRunResultSchema } from "@boardreadyops/contracts";
+import { cloudFindingEvidenceMetadata, type ReleaseRunResult, releaseRunResultSchema } from "@boardreadyops/contracts";
 import { createSqlBoardBomStore } from "@boardreadyops/db/board-bom-store";
 import { createSqlFirmwareSnapshotStore } from "@boardreadyops/db/firmware-snapshot-store";
 import type { SqlQueryExecutor } from "@boardreadyops/db/lifecycle-store";
@@ -13,6 +13,7 @@ import {
   createGitHubAppCheckRunClient,
   detailsUrl as githubDetailsUrl,
 } from "../../../../../lib/github-app-check-run-client.js";
+import { minimizeHostedFinding } from "../../../../../lib/hosted-finding-metadata.js";
 import { buildReadinessCheckOutput, buildReadinessPrComment } from "../../../../../lib/readiness-result-format.js";
 import { runOutcomeEvent } from "../../../../../lib/run-notifications.js";
 import { configuredSecretValue } from "../../../../../lib/secret-value.js";
@@ -708,10 +709,10 @@ async function persistRunnerResult(
   executor: ResultQueryExecutor,
   dependencies: ResultRouteDependencies,
   input: ParsedResultRequest,
+  digest: string,
 ): Promise<PersistedRunnerResult> {
   const { runId, executionAttemptId, result } = input;
   const completedAt = dependencies.now().toISOString();
-  const digest = resultDigest(result);
   const terminalDigest = terminalStatus(result.status) ? digest : null;
   const findingsJson = JSON.stringify(
     result.findings.map((finding) => ({
@@ -1521,7 +1522,25 @@ export async function handleResultRequest(
   const executor = dependencies.queryExecutor();
   if (!executor) return Response.json({ ok: false, error: "database is not configured" }, { status: 503 });
 
-  const persisted = await persistRunnerResult(executor, dependencies, requestRead.value);
+  // Authentication and replay identity bind to the original validated request.
+  // Only the retained/published metadata is projected; never re-hash the projection.
+  const digest = resultDigest(requestRead.value.result);
+  const hostedInput = {
+    ...requestRead.value,
+    result: {
+      ...requestRead.value.result,
+      findings: requestRead.value.result.findings.map(minimizeHostedFinding),
+      ...(requestRead.value.result.hardwareImpact
+        ? {
+            hardwareImpact: {
+              ...requestRead.value.result.hardwareImpact,
+              evidence: requestRead.value.result.hardwareImpact.evidence.map(cloudFindingEvidenceMetadata),
+            },
+          }
+        : {}),
+    },
+  };
+  const persisted = await persistRunnerResult(executor, dependencies, hostedInput, digest);
   if (!persisted.row) return Response.json({ ok: false, error: "release run not found" }, { status: 404 });
 
   const persistenceOutcome = stringCell(persisted.row, "persistence_outcome") ?? "accepted";
@@ -1535,7 +1554,7 @@ export async function handleResultRequest(
   // Enqueued on the same executor that just persisted the run: one cheap INSERT, and the
   // delivery itself is drained asynchronously by the worker, so a rate-limited Slack workspace
   // can never slow down or fail a runner's result submission.
-  await announceRunOutcome(executor, dependencies, requestRead.value, persisted.row, persistenceOutcome);
+  await announceRunOutcome(executor, dependencies, hostedInput, persisted.row, persistenceOutcome);
 
   const snapshotWarning = await recordBoardBomSnapshots(executor, dependencies, requestRead.value, persisted.row);
   const firmwareWarning = await recordFirmwareSnapshot(executor, dependencies, requestRead.value, persisted.row);
@@ -1543,7 +1562,7 @@ export async function handleResultRequest(
   const publication = await publishTerminalResult(
     executor,
     dependencies,
-    requestRead.value,
+    hostedInput,
     persisted.row,
     persisted.completedAt,
   );

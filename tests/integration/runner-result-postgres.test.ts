@@ -451,7 +451,7 @@ describeDatabase("runner result PostgreSQL integration", () => {
   it("persists the versioned result atomically and accepts exact replay", async () => {
     if (!executor) throw new Error("DATABASE_URL is required");
     const reportedVersions = { kicad: "10.0.6", boardReadyOps: "1.24.1" };
-    const message = "Review the local ERC library diagnostic.";
+    const message = "Missing /home/private-person/library.kicad_sym";
     const shared = { ruleId: "erc.lib_symbol_issues", severity: "high", message, path: "board.kicad_sch" };
     const findings = [
       { ...shared, fingerprint: "a".repeat(64) },
@@ -473,15 +473,34 @@ describeDatabase("runner result PostgreSQL integration", () => {
     await expect(replayed.json()).resolves.toMatchObject({ ok: true, status: "replayed", runId });
 
     const persisted = rows(
-      await executor.query("select fingerprint from findings where run_id = $1 order by fingerprint nulls last", [
-        runId,
-      ]),
+      await executor.query(
+        "select fingerprint, message from findings where run_id = $1 order by fingerprint nulls last",
+        [runId],
+      ),
     );
+    const minimized = "KiCad reported a symbol library issue. Review the local ERC report for library details.";
     expect(persisted).toEqual([
-      { fingerprint: "a".repeat(64) },
-      { fingerprint: "b".repeat(64) },
-      { fingerprint: null },
+      { fingerprint: "a".repeat(64), message: minimized },
+      { fingerprint: "b".repeat(64), message: minimized },
+      { fingerprint: null, message: "Legacy finding without fingerprint." },
     ]);
+    const storedResult = rows(
+      await executor.query("select payload, result_digest from release_run_results where run_id = $1", [runId]),
+    );
+    expect(JSON.stringify(storedResult)).not.toContain("private-person");
+
+    const changedDiagnostic = await handleResultRequest(
+      callbackRequest({
+        toolVersions: reportedVersions,
+        findings: [
+          { ...shared, message: "Missing /home/private-person/another.kicad_sym", fingerprint: "a".repeat(64) },
+          findings[1],
+          findings[2],
+        ],
+      }),
+      dependencies,
+    );
+    expect(changedDiagnostic.status).toBe(409);
 
     const conflicting = await handleResultRequest(
       callbackRequest({ status: "failed", decision: "error", findings: [], toolVersions: { kicad: "10.0.7" } }),

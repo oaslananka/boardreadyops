@@ -36859,6 +36859,14 @@ function legacyLibraryFindingIdentityPayload(ruleId6, severity, message, path88)
   if (ruleId6 !== "erc.lib_symbol_issues") return void 0;
   return JSON.stringify({ ruleId: ruleId6, path: path88 ?? "", project: "", message, severity });
 }
+function cloudFindingEvidenceMetadata(evidence) {
+  if (evidence.ruleId !== "erc.lib_symbol_issues") return evidence;
+  const metadata = cloudFindingMetadata(evidence.ruleId, evidence.label, evidence.path);
+  const prefix = /^(Added finding|Resolved finding|(?:Worsened|Improved) finding \((?:critical|error|high|medium|low|info) → (?:critical|error|high|medium|low|info)\)): /u.exec(
+    evidence.label
+  )?.[1];
+  return { ...evidence, label: prefix ? prefix + ": " + metadata.message : metadata.message, path: metadata.path };
+}
 var init_cloud_finding_metadata = __esm({
   "packages/contracts/src/cloud-finding-metadata.ts"() {
     "use strict";
@@ -82863,7 +82871,7 @@ var defaultReadinessWorkflowTemplate = [
   "            };\n",
   "            const policyFailed = reportAvailable && report.summary.failed === true;\n",
   '            const operationalFailure = !reportAvailable || (readinessOutcome !== "success" && !policyFailed);\n',
-  "            const hardwareImpact =\n",
+  "            const observedHardwareImpact =\n",
   '              reportAvailable && report.hardwareImpact && typeof report.hardwareImpact === "object"\n',
   "                ? report.hardwareImpact\n",
   "                : undefined;\n",
@@ -82908,6 +82916,22 @@ var defaultReadinessWorkflowTemplate = [
   "                ...(fingerprint ? { fingerprint } : {}),\n",
   "              };\n",
   "            });\n",
+  "            // Keep the structured revision facts and the known safe label prefix only.\n",
+  "            const hardwareImpact = observedHardwareImpact && Array.isArray(observedHardwareImpact.evidence)\n",
+  "              ? {\n",
+  "                  ...observedHardwareImpact,\n",
+  "                  evidence: observedHardwareImpact.evidence.map((item) => {\n",
+  '                    if (item?.ruleId !== "erc.lib_symbol_issues" || typeof item.label !== "string") return item;\n',
+  "                    const prefix = /^(Added finding|Resolved finding|(?:Worsened|Improved) finding \\((?:critical|error|high|medium|low|info) \u2192 (?:critical|error|high|medium|low|info)\\)): /u.exec(item.label)?.[1];\n",
+  '                    const message = "KiCad reported a symbol library issue. Review the local ERC report for library details.";\n',
+  "                    return {\n",
+  "                      ...item,\n",
+  '                      label: prefix ? prefix + ": " + message : message,\n',
+  "                      path: relativeMetadataPath(item.path) ? item.path : undefined,\n",
+  "                    };\n",
+  "                  }),\n",
+  "                }\n",
+  "              : observedHardwareImpact;\n",
   "            // Forward only the already-computed, source-bound readiness verdict.\n",
   "            // An untrusted or older report without a valid assessment stays unverified:\n",
   "            // never synthesize 100/100, drop warnings, or forward profile/evidence metadata.\n",
@@ -86683,7 +86707,12 @@ function terminalResultFromExecution(job, execution, artifacts, artifactMode, cu
     },
     ...execution.report?.readiness ? { readiness: execution.report.readiness } : {},
     ...execution.report?.waivers ? { waivers: execution.report.waivers } : {},
-    ...execution.report?.hardwareImpact ? { hardwareImpact: execution.report.hardwareImpact } : {},
+    ...execution.report?.hardwareImpact ? {
+      hardwareImpact: {
+        ...execution.report.hardwareImpact,
+        evidence: execution.report.hardwareImpact.evidence.map(cloudFindingEvidenceMetadata)
+      }
+    } : {},
     // Spread an empty object when there is nothing to report so `boms` stays absent rather
     // than becoming [], which would change the terminal result digest for every legacy run.
     ...execution.report?.boms?.length ? { boms: boundedBoms(execution.report.boms) } : {},

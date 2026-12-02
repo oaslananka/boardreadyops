@@ -73,6 +73,41 @@ describe("POST /api/v1/runs persists finding rule category", () => {
     expect(params).toContain("electrical");
   });
 
+  it("minimizes legacy library metadata without changing supplied fingerprint or severity", async () => {
+    const response = await postRun(
+      new Request("https://boardreadyops.test/api/v1/runs", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          repositoryId: "repo-1",
+          commitSha: "a".repeat(40),
+          ref: "refs/heads/main",
+          findings: [
+            {
+              ruleId: "erc.lib_symbol_issues",
+              severity: "high",
+              message: "Missing /home/private-person/library.kicad_sym",
+              path: "../../private-person/library.kicad_sym",
+              fingerprint: "a".repeat(64),
+              category: "electrical",
+            },
+          ],
+        }),
+      }),
+    );
+    expect(response.status).toBe(201);
+    await expect(response.json()).resolves.toMatchObject({ decision: "fail" });
+    const params = mockQuery.mock.calls.find(([sql]) => String(sql).includes("insert into findings"))?.[1] as unknown[];
+    expect(params.slice(2)).toEqual([
+      "erc.lib_symbol_issues",
+      "high",
+      "KiCad reported a symbol library issue. Review the local ERC report for library details.",
+      null,
+      "a".repeat(64),
+      "electrical",
+    ]);
+  });
+
   it("inserts a null category for an older CLI/Action finding that never sent one", async () => {
     const request = new Request("https://boardreadyops.test/api/v1/runs", {
       method: "POST",

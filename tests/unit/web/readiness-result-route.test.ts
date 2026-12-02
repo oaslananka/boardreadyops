@@ -1,7 +1,8 @@
-import { createHmac } from "node:crypto";
+import { createHash, createHmac } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { handleResultRequest, type ResultRouteDependencies } from "../../../apps/web/app/api/v1/runs/result/route.js";
 import { completeGitHubCheckRun, upsertReadinessComment } from "../../../apps/web/lib/github-app-check-run-client.js";
+import { hardwareImpactV1Schema } from "../../../packages/contracts/src/index.js";
 
 const query = vi.fn();
 const createPullRequestCheckRun = vi.fn(async () => ({ id: 1 }));
@@ -259,7 +260,11 @@ describe("readiness result route authentication and publication", () => {
         body: JSON.stringify({
           status: "completed",
           decision: "fail",
-          findings: [{ ...finding, fingerprint: "a".repeat(64) }, { ...finding, fingerprint: "b".repeat(64) }, finding],
+          findings: [
+            { ...finding, fingerprint: "a".repeat(64) },
+            { ...finding, fingerprint: "b".repeat(64) },
+            { ...finding, ruleId: "bom.legacy" },
+          ],
         }),
       }),
       dependencies,
@@ -274,6 +279,113 @@ describe("readiness result route authentication and publication", () => {
     expect(sql).toContain("insert into findings (run_id, rule_id, severity, message, path, fingerprint)");
     expect(sql).toContain("finding.fingerprint");
     expect(sql).toContain("fingerprint text");
+  });
+
+  it("minimizes legacy symbol-library metadata after authentication without changing replay identity", async () => {
+    const original = [
+      {
+        ruleId: "erc.lib_symbol_issues",
+        severity: "high",
+        message: "Missing /home/private-person/a.kicad_sym",
+        path: "board.kicad_sch",
+      },
+      {
+        ruleId: "erc.lib_symbol_issues",
+        severity: "high",
+        message: "Missing C:/Users/private-person/b.kicad_sym",
+        path: "../../private-person/b.kicad_sym",
+        fingerprint: "b".repeat(64),
+      },
+    ];
+    const hardwareImpact = {
+      ...validHardwareImpact(),
+      evidence: [
+        {
+          domain: "findings" as const,
+          kind: "finding" as const,
+          ruleId: "erc.lib_symbol_issues",
+          severity: "high" as const,
+          label: "Added finding: erc.lib_symbol_issues — Missing /home/private-person/a.kicad_sym",
+          path: "../../private-person/a.kicad_sym",
+          fingerprint: "b".repeat(64),
+        },
+      ],
+    };
+    query
+      .mockResolvedValueOnce({
+        rows: [
+          {
+            id: "run-123",
+            persistence_outcome: "accepted",
+            github_check_run_id: 987,
+            pull_request_number: 42,
+            owner: "octo-org",
+            name: "hardware-board",
+            github_installation_id: 12345,
+          },
+        ],
+      })
+      .mockResolvedValue({ rows: [] });
+    const response = await handleResultRequest(
+      resultRequest({
+        body: JSON.stringify({ status: "completed", decision: "fail", findings: original, hardwareImpact }),
+      }),
+      dependencies,
+    );
+    expect(response.status).toBe(202);
+    await expect(response.json()).resolves.toMatchObject({ result: { findings: original } });
+    expect(completeCheckRun).toHaveBeenCalledOnce();
+    expect(createPullRequestComment).toHaveBeenCalledOnce();
+    expect(JSON.stringify(completeCheckRun.mock.calls)).not.toContain("private-person");
+    expect(JSON.stringify(createPullRequestComment.mock.calls)).not.toContain("private-person");
+    const params = query.mock.calls[0]?.[1] as unknown[];
+    const message = "KiCad reported a symbol library issue. Review the local ERC report for library details.";
+    const legacy = createHash("sha256")
+      .update(
+        JSON.stringify({
+          ruleId: original[0]?.ruleId,
+          path: original[0]?.path,
+          project: "",
+          message: original[0]?.message,
+          severity: "high",
+        }),
+      )
+      .digest("hex");
+    expect(JSON.parse(String(params[5]))).toEqual([
+      { rule_id: "erc.lib_symbol_issues", severity: "high", message, path: "board.kicad_sch", fingerprint: legacy },
+      { rule_id: "erc.lib_symbol_issues", severity: "high", message, path: null, fingerprint: "b".repeat(64) },
+    ]);
+    expect(String(params[11])).not.toContain("private-person");
+    expect(JSON.parse(String(params[11])).hardwareImpact).toEqual({
+      ...hardwareImpact,
+      evidence: [
+        {
+          domain: "findings",
+          kind: "finding",
+          ruleId: "erc.lib_symbol_issues",
+          severity: "high",
+          fingerprint: "b".repeat(64),
+          label:
+            "Added finding: KiCad reported a symbol library issue. Review the local ERC report for library details.",
+        },
+      ],
+    });
+    const canonical = original
+      .map(({ ruleId, severity, message, path }) => ({ ruleId, severity, message, path }))
+      .sort((a, b) => (JSON.stringify(a) < JSON.stringify(b) ? -1 : 1));
+    const digest = createHash("sha256")
+      .update(
+        JSON.stringify({
+          executionAttemptId,
+          status: "completed",
+          decision: "fail",
+          findings: canonical,
+          hardwareImpact: hardwareImpactV1Schema.parse(hardwareImpact),
+        }),
+      )
+      .digest("hex");
+    expect(params[6]).toBe(digest);
+    expect(params[12]).toBe(digest);
   });
 
   it("records a first useful finding only after a completed published Check Run", async () => {

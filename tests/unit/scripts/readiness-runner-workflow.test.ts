@@ -140,7 +140,7 @@ describe("readiness runner workflow security contract", () => {
     ];
     const mapped: unknown = runInNewContext(
       workflow.slice(start, end) + "\nfindings;",
-      { reportAvailable: true, report: { findings } },
+      { observedHardwareImpact: undefined, reportAvailable: true, report: { findings } },
       { timeout: 1000 },
     );
     expect(mapped).toEqual([
@@ -166,6 +166,41 @@ describe("readiness runner workflow security contract", () => {
     ]);
   });
 
+  it("projects the actual hosted revision evidence without changing the comparison facts", async () => {
+    const workflow = await readFile(workflowPath, "utf8");
+    const start = workflow.indexOf("const rawFindings =");
+    const end = workflow.indexOf("// Forward only the already-computed", start);
+    const evidence = {
+      domain: "findings",
+      kind: "finding",
+      ruleId: "erc.lib_symbol_issues",
+      label: "Resolved finding: erc.lib_symbol_issues — /home/private-person/a.kicad_sym",
+      path: "../../private-person/a.kicad_sym",
+      fingerprint: "a".repeat(64),
+      severity: "high",
+    };
+    const other = { domain: "bom", kind: "bom-row", label: "Added BOM row U1" };
+    const observedHardwareImpact = { version: 1, facts: { findings: { resolved: 1 } }, evidence: [evidence, other] };
+    const mapped: unknown = runInNewContext(
+      workflow.slice(start, end) + "\nJSON.parse(JSON.stringify(hardwareImpact));",
+      { observedHardwareImpact, reportAvailable: true, report: { findings: [] } },
+      { timeout: 1000 },
+    );
+    const { path: _path, ...rest } = evidence;
+    expect(mapped).toEqual({
+      ...observedHardwareImpact,
+      evidence: [
+        {
+          ...rest,
+          label:
+            "Resolved finding: KiCad reported a symbol library issue. Review the local ERC report for library details.",
+        },
+        other,
+      ],
+    });
+    expect(observedHardwareImpact.evidence[0]).toEqual(evidence);
+  });
+
   it("preserves distinct legacy library findings using the previous review diff identity", async () => {
     const workflow = await readFile(workflowPath, "utf8");
     const start = workflow.indexOf("const rawFindings =");
@@ -179,7 +214,12 @@ describe("readiness runner workflow security contract", () => {
     }));
     const mapped: unknown = runInNewContext(
       workflow.slice(start, end) + "\nfindings;",
-      { reportAvailable: true, report: { findings }, require: () => ({ createHash }) },
+      {
+        observedHardwareImpact: undefined,
+        reportAvailable: true,
+        report: { findings },
+        require: () => ({ createHash }),
+      },
       { timeout: 1000 },
     );
     expect(mapped).toEqual(

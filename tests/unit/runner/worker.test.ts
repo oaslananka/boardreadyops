@@ -350,7 +350,17 @@ describe("runRunnerWorkerOnce", () => {
             manufacturing: { outputsAdded: 0, outputsRemoved: 0, outputsChanged: 0 },
           },
           assessment: { materialChange: true, riskDirection: "decreased", affectedDomains: ["readiness", "findings"] },
-          evidence: [],
+          evidence: [
+            {
+              domain: "findings",
+              kind: "finding",
+              ruleId: "erc.lib_symbol_issues",
+              label: "Resolved finding: erc.lib_symbol_issues — /home/private-person/a.kicad_sym",
+              path: "../../private-person/a.kicad_sym",
+              fingerprint: "b".repeat(64),
+              severity: "high",
+            },
+          ],
         },
         waivers: {
           active: [
@@ -466,6 +476,19 @@ describe("runRunnerWorkerOnce", () => {
         }),
       },
     });
+    expect(JSON.parse(JSON.stringify(terminal?.result.hardwareImpact?.evidence))).toEqual([
+      {
+        domain: "findings",
+        kind: "finding",
+        ruleId: "erc.lib_symbol_issues",
+        label:
+          "Resolved finding: KiCad reported a symbol library issue. Review the local ERC report for library details.",
+        fingerprint: "b".repeat(64),
+        severity: "high",
+      },
+    ]);
+    expect(JSON.stringify(terminal)).not.toContain("private-person");
+    expect(JSON.stringify(execution.report?.hardwareImpact)).toContain("private-person");
     expect(overrides.removeWorkspace).toHaveBeenCalledWith(workspace);
     expect(runnerClient.relinquish).not.toHaveBeenCalled();
   });

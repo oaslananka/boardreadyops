@@ -3,6 +3,7 @@ import { lstat, readdir, realpath, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import {
+  cloudFindingEvidenceMetadata,
   cloudFindingMetadata,
   legacyLibraryFindingIdentityPayload,
   type ReleaseRunResult,
@@ -671,7 +672,14 @@ function terminalResultFromExecution(
     },
     ...(execution.report?.readiness ? { readiness: execution.report.readiness } : {}),
     ...(execution.report?.waivers ? { waivers: execution.report.waivers } : {}),
-    ...(execution.report?.hardwareImpact ? { hardwareImpact: execution.report.hardwareImpact } : {}),
+    ...(execution.report?.hardwareImpact
+      ? {
+          hardwareImpact: {
+            ...execution.report.hardwareImpact,
+            evidence: execution.report.hardwareImpact.evidence.map(cloudFindingEvidenceMetadata),
+          },
+        }
+      : {}),
     // Spread an empty object when there is nothing to report so `boms` stays absent rather
     // than becoming [], which would change the terminal result digest for every legacy run.
     ...(execution.report?.boms?.length ? { boms: boundedBoms(execution.report.boms) } : {}),

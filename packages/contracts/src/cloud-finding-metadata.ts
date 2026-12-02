@@ -47,3 +47,20 @@ export function legacyLibraryFindingIdentityPayload(
   if (ruleId !== "erc.lib_symbol_issues") return undefined;
   return JSON.stringify({ ruleId, path: path ?? "", project: "", message, severity });
 }
+
+/** Keep the structured revision evidence, not the library diagnostic in its label. */
+export function cloudFindingEvidenceMetadata<
+  T extends {
+    ruleId?: string | undefined;
+    label: string;
+    path?: string | undefined;
+  },
+>(evidence: T): T {
+  if (evidence.ruleId !== "erc.lib_symbol_issues") return evidence;
+  const metadata = cloudFindingMetadata(evidence.ruleId, evidence.label, evidence.path);
+  const prefix =
+    /^(Added finding|Resolved finding|(?:Worsened|Improved) finding \((?:critical|error|high|medium|low|info) → (?:critical|error|high|medium|low|info)\)): /u.exec(
+      evidence.label,
+    )?.[1];
+  return { ...evidence, label: prefix ? prefix + ": " + metadata.message : metadata.message, path: metadata.path };
+}
