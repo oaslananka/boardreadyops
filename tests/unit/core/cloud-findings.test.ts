@@ -81,8 +81,8 @@ describe("mapFindingsForCloud", () => {
     "hardware//main.kicad_sch",
     "hardware/./main.kicad_sch",
     "hardware/main.kicad_sch ",
-    "hardware/" + "x".repeat(1024),
-    "hardware/" + String.fromCharCode(127) + "main.kicad_sch",
+    `hardware/${"x".repeat(1024)}`,
+    `hardware/${String.fromCodePoint(127)}main.kicad_sch`,
   ])("omits noncanonical symbol-library metadata path %s", (path) => {
     const finding = createFinding({
       ruleId: "erc.lib_symbol_issues",

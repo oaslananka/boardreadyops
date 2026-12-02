@@ -36849,7 +36849,7 @@ function relativeMetadataPath(value) {
     return void 0;
   }
   if (Array.from(value).some(
-    (character) => (character.codePointAt(0) ?? 0) < 32 || character === String.fromCharCode(127)
+    (character) => (character.codePointAt(0) ?? 0) < 32 || character === String.fromCodePoint(127)
   ))
     return void 0;
   if (value.split("/").some((segment2) => !segment2 || segment2 === "." || segment2 === "..")) return void 0;
@@ -36865,7 +36865,7 @@ function cloudFindingEvidenceMetadata(evidence) {
   const prefix = /^(Added finding|Resolved finding|(?:Worsened|Improved) finding \((?:critical|error|high|medium|low|info) → (?:critical|error|high|medium|low|info)\)): /u.exec(
     evidence.label
   )?.[1];
-  return { ...evidence, label: prefix ? prefix + ": " + metadata.message : metadata.message, path: metadata.path };
+  return { ...evidence, label: prefix ? `${prefix}: ${metadata.message}` : metadata.message, path: metadata.path };
 }
 var init_cloud_finding_metadata = __esm({
   "packages/contracts/src/cloud-finding-metadata.ts"() {
@@ -82890,7 +82890,7 @@ var defaultReadinessWorkflowTemplate = [
   "            const relativeMetadataPath = (value) =>\n",
   '              typeof value === "string" && value.length > 0 && value.length <= 1024 && value === value.trim() &&\n',
   '              !value.includes(":") && !value.includes("\\\\") &&\n',
-  "              !Array.from(value).some((character) => (character.codePointAt(0) ?? 0) < 32 || character === String.fromCharCode(127)) &&\n",
+  "              !Array.from(value).some((character) => (character.codePointAt(0) ?? 0) < 32 || character === String.fromCodePoint(127)) &&\n",
   '              value.split("/").every((segment) => segment && segment !== "." && segment !== "..");\n',
   "            const findings = rawFindings.slice(0, 500).map((finding) => {\n",
   '              const ruleId = boundedText(finding.ruleId, "boardreadyops.unknown", 256);\n',
@@ -82926,7 +82926,7 @@ var defaultReadinessWorkflowTemplate = [
   '                    const message = "KiCad reported a symbol library issue. Review the local ERC report for library details.";\n',
   "                    return {\n",
   "                      ...item,\n",
-  '                      label: prefix ? prefix + ": " + message : message,\n',
+  "                      label: prefix ? `${prefix}: ${message}` : message,\n",
   "                      path: relativeMetadataPath(item.path) ? item.path : undefined,\n",
   "                    };\n",
   "                  }),\n",

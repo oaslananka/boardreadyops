@@ -24,7 +24,7 @@ function relativeMetadataPath(value: string | undefined): string | undefined {
   }
   if (
     Array.from(value).some(
-      (character) => (character.codePointAt(0) ?? 0) < 32 || character === String.fromCharCode(127),
+      (character) => (character.codePointAt(0) ?? 0) < 32 || character === String.fromCodePoint(127),
     )
   )
     return undefined;
@@ -62,5 +62,5 @@ export function cloudFindingEvidenceMetadata<
     /^(Added finding|Resolved finding|(?:Worsened|Improved) finding \((?:critical|error|high|medium|low|info) → (?:critical|error|high|medium|low|info)\)): /u.exec(
       evidence.label,
     )?.[1];
-  return { ...evidence, label: prefix ? prefix + ": " + metadata.message : metadata.message, path: metadata.path };
+  return { ...evidence, label: prefix ? `${prefix}: ${metadata.message}` : metadata.message, path: metadata.path };
 }

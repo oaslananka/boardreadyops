@@ -504,7 +504,7 @@ jobs:
             const relativeMetadataPath = (value) =>
               typeof value === "string" && value.length > 0 && value.length <= 1024 && value === value.trim() &&
               !value.includes(":") && !value.includes("\\") &&
-              !Array.from(value).some((character) => (character.codePointAt(0) ?? 0) < 32 || character === String.fromCharCode(127)) &&
+              !Array.from(value).some((character) => (character.codePointAt(0) ?? 0) < 32 || character === String.fromCodePoint(127)) &&
               value.split("/").every((segment) => segment && segment !== "." && segment !== "..");
             const findings = rawFindings.slice(0, 500).map((finding) => {
               const ruleId = boundedText(finding.ruleId, "boardreadyops.unknown", 256);
@@ -540,7 +540,7 @@ jobs:
                     const message = "KiCad reported a symbol library issue. Review the local ERC report for library details.";
                     return {
                       ...item,
-                      label: prefix ? prefix + ": " + message : message,
+                      label: prefix ? `${prefix}: ${message}` : message,
                       path: relativeMetadataPath(item.path) ? item.path : undefined,
                     };
                   }),

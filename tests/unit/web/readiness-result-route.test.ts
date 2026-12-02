@@ -56,6 +56,39 @@ function validHardwareImpact(riskDirection: "increased" | "decreased" | "unchang
   };
 }
 
+function legacyLibraryResultFixture() {
+  const original = [
+    {
+      ruleId: "erc.lib_symbol_issues",
+      severity: "high",
+      message: "Missing /home/private-person/a.kicad_sym",
+      path: "board.kicad_sch",
+    },
+    {
+      ruleId: "erc.lib_symbol_issues",
+      severity: "high",
+      message: "Missing C:/Users/private-person/b.kicad_sym",
+      path: "../../private-person/b.kicad_sym",
+      fingerprint: "b".repeat(64),
+    },
+  ];
+  const hardwareImpact = {
+    ...validHardwareImpact(),
+    evidence: [
+      {
+        domain: "findings" as const,
+        kind: "finding" as const,
+        ruleId: "erc.lib_symbol_issues",
+        severity: "high" as const,
+        label: "Added finding: erc.lib_symbol_issues — Missing /home/private-person/a.kicad_sym",
+        path: "../../private-person/a.kicad_sym",
+        fingerprint: "b".repeat(64),
+      },
+    ],
+  };
+  return { original, hardwareImpact };
+}
+
 const originalEnvironment = {
   resultKey: process.env.BOARDREADYOPS_RUNNER_RESULT_KEY,
   requireSignature: process.env.BOARDREADYOPS_REQUIRE_RUNNER_SIGNATURE,
@@ -282,35 +315,7 @@ describe("readiness result route authentication and publication", () => {
   });
 
   it("minimizes legacy symbol-library metadata after authentication without changing replay identity", async () => {
-    const original = [
-      {
-        ruleId: "erc.lib_symbol_issues",
-        severity: "high",
-        message: "Missing /home/private-person/a.kicad_sym",
-        path: "board.kicad_sch",
-      },
-      {
-        ruleId: "erc.lib_symbol_issues",
-        severity: "high",
-        message: "Missing C:/Users/private-person/b.kicad_sym",
-        path: "../../private-person/b.kicad_sym",
-        fingerprint: "b".repeat(64),
-      },
-    ];
-    const hardwareImpact = {
-      ...validHardwareImpact(),
-      evidence: [
-        {
-          domain: "findings" as const,
-          kind: "finding" as const,
-          ruleId: "erc.lib_symbol_issues",
-          severity: "high" as const,
-          label: "Added finding: erc.lib_symbol_issues — Missing /home/private-person/a.kicad_sym",
-          path: "../../private-person/a.kicad_sym",
-          fingerprint: "b".repeat(64),
-        },
-      ],
-    };
+    const { original, hardwareImpact } = legacyLibraryResultFixture();
     query
       .mockResolvedValueOnce({
         rows: [

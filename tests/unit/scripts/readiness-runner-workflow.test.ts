@@ -139,7 +139,7 @@ describe("readiness runner workflow security contract", () => {
       },
     ];
     const mapped: unknown = runInNewContext(
-      workflow.slice(start, end) + "\nfindings;",
+      `${workflow.slice(start, end)}\nfindings;`,
       { observedHardwareImpact: undefined, reportAvailable: true, report: { findings } },
       { timeout: 1000 },
     );
@@ -182,7 +182,7 @@ describe("readiness runner workflow security contract", () => {
     const other = { domain: "bom", kind: "bom-row", label: "Added BOM row U1" };
     const observedHardwareImpact = { version: 1, facts: { findings: { resolved: 1 } }, evidence: [evidence, other] };
     const mapped: unknown = runInNewContext(
-      workflow.slice(start, end) + "\nJSON.parse(JSON.stringify(hardwareImpact));",
+      `${workflow.slice(start, end)}\nJSON.parse(JSON.stringify(hardwareImpact));`,
       { observedHardwareImpact, reportAvailable: true, report: { findings: [] } },
       { timeout: 1000 },
     );
@@ -213,7 +213,7 @@ describe("readiness runner workflow security contract", () => {
       resource: { path: "hardware/main.kicad_sch" },
     }));
     const mapped: unknown = runInNewContext(
-      workflow.slice(start, end) + "\nfindings;",
+      `${workflow.slice(start, end)}\nfindings;`,
       {
         observedHardwareImpact: undefined,
         reportAvailable: true,
