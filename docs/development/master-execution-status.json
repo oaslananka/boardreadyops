@@ -987,22 +987,27 @@
       "issues": [52],
       "evidence": {
         "code": [
-          "packages/cloud-core/src/assist/ai-assistant.ts",
+          "apps/web/lib/reviewer-assist.ts",
+          "apps/web/components/review/reviewer-assist-panel.tsx",
           "packages/cloud-core/src/assist/dfm-adapter.ts",
           "src/cli/commands/plan.ts"
         ],
-        "tests": ["tests/unit/assist/ai-assistant.test.ts", "tests/unit/cli/plan.test.ts"],
-        "docs": ["docs/agent-planning.md"],
+        "tests": [
+          "tests/unit/web/reviewer-assist.test.ts",
+          "tests/unit/web/reviewer-assist-panel.test.ts",
+          "tests/unit/cli/plan.test.ts"
+        ],
+        "docs": ["docs/agent-planning.md", "docs/review-app.md"],
         "deployed": [],
         "commits": [],
         "pullRequests": []
       },
       "verification": {
-        "command": "corepack pnpm vitest run tests/unit/assist/ai-assistant.test.ts tests/unit/cli/plan.test.ts",
+        "command": "corepack pnpm vitest run tests/unit/web/reviewer-assist.test.ts tests/unit/web/reviewer-assist-panel.test.ts",
         "result": "pass",
-        "checkedAt": "2026-09-01T17:57:55Z"
+        "checkedAt": "2026-12-02T07:41:20Z"
       },
-      "remaining": "No real model integration exists yet \u2014 NoOpAiAssistant is a hardcoded deterministic stub, off by default. No explain/prioritize/propose-fix action taxonomy, prompt-injection defense, tool allowlist/sandbox, agent audit log, or human-approval workflow for design-intent edits, beyond the single AI_ASSIST_ENABLED kill switch. boardreadyops plan itself (safeAutoFixPossible, commandsToVerify) is real. Matches open issue #52."
+      "remaining": "An optional browser-local manual AI explanation workflow prepares public-rule-only prompts and imports bounded, unverified suggestions; it never invokes a model or modifies decisions. NoOpAiAssistant remains an unused deterministic stub, off by default. No native hosted model integration exists. Native model-side prompt-injection defense, agent action taxonomy, tool sandbox, agent audit log and human approval workflow for design-intent edits remain unimplemented. boardreadyops plan itself (safeAutoFixPossible, commandsToVerify) is real. Matches open issue #52."
     },
     {
       "id": "W27",

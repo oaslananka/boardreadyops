@@ -50,7 +50,7 @@ Generate → Validate → Decide → Package → Optional Attestation → Review
 npm i -g boardreadyops
 ```
 
-**Repository-prepared version:** `boardreadyops@1.74.3`. This is the package version
+**Repository-prepared version:** `boardreadyops@1.74.4`. This is the package version
 in this source revision, **not evidence that it has been published**.
 Check [npm](https://www.npmjs.com/package/boardreadyops) and
 [GitHub Releases](https://github.com/oaslananka/boardreadyops/releases) for the
@@ -150,7 +150,7 @@ jobs:
       security-events: write
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-      - uses: oaslananka/boardreadyops@a293c6f28b7943a9e95f818c9d03e740b23775e5 # v1.74.3
+      - uses: oaslananka/boardreadyops@774b7c042b20bf24dd413fd9bc9e5ca376e78823 # v1.74.4
         with:
           config: boardreadyops.yml
           mode: enforce
@@ -167,7 +167,7 @@ Use the full container action when a workflow should carry KiCad CLI inside the
 BoardReadyOps runtime instead of installing KiCad separately:
 
 ```yaml
-      - uses: oaslananka/boardreadyops/apps/container@a293c6f28b7943a9e95f818c9d03e740b23775e5 # v1.74.3
+      - uses: oaslananka/boardreadyops/apps/container@774b7c042b20bf24dd413fd9bc9e5ca376e78823 # v1.74.4
         with:
           config: boardreadyops.yml
           require-kicad: "true"
