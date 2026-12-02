@@ -5,7 +5,7 @@ BoardReadyOps consumption channels. The current contract is version-derived and
 kept synchronized by `release:readme`; timestamped verification snapshots are
 immutable evidence and are not rewritten by release bumps.
 
-> **Source candidate:** `boardreadyops@1.74.3` (`v1.74.3`) is prepared
+> **Source candidate:** `boardreadyops@1.74.4` (`v1.74.4`) is prepared
 > in this repository revision, **not necessarily published**. Check
 > [npm](https://www.npmjs.com/package/boardreadyops) and
 > [GitHub Releases](https://github.com/oaslananka/boardreadyops/releases)
@@ -16,7 +16,7 @@ immutable evidence and are not rewritten by release bumps.
 
 | Surface | Current contract |
 | --- | --- |
-| Prepared source candidate | `v1.74.3` (not publication evidence) |
+| Prepared source candidate | `v1.74.4` (not publication evidence) |
 | Public release | Check [GitHub Releases](https://github.com/oaslananka/boardreadyops/releases) |
 | npm package | Check the registry's actual `latest` dist-tag |
 | Binary assets | Confirm platform binaries, `SHA256SUMS`, and `sbom.cyclonedx.json` on the published tag |
@@ -36,6 +36,38 @@ For a live public-channel audit **after publication**, run:
 ```bash
 BOARDREADY_VERIFY_PUBLIC_CHANNELS=1 corepack pnpm run verify:release-channels
 ```
+
+## Verified Public Snapshot — v1.74.4 (2026-12-02)
+
+The published release tag, npm tarball, asset digests and anonymous GHCR
+manifests were verified against the security patch release.
+
+| Field | Verified value |
+| --- | --- |
+| Release tag and recommended root/container Action commit | `774b7c042b20bf24dd413fd9bc9e5ca376e78823` |
+| npm version and latest dist-tag | `1.74.4` |
+| npm tarball integrity | `sha512-zUOjHfsd+QMm2rDK4hIK7FPGR9kp7k5MEFFnImdtOMlf15ovf3xrrQBXajbFhPitMAkgSPmyP71UFdTLiPMNVA==` |
+| npm provenance | Publish and SLSA v1 subject digests match the tarball; SLSA source and workflow invocation match the release |
+| GitHub Release | [v1.74.4](https://github.com/oaslananka/boardreadyops/releases/tag/v1.74.4), published 2026-12-02, stable |
+| Binary assets | All five SHA256SUMS entries match GitHub asset digests |
+| Checksum and SBOM downloads | Both downloaded SHA256 digests match asset digests; CycloneDX 1.6, 1,171 components |
+| GHCR `v1.74.4`, `v1`, `latest` | `sha256:e21506809604e1d5e62f295d730de6a3bc8755e4b9e954e481c78bd14a490682` |
+| GHCR linux/amd64 manifest | `sha256:3982533c0270d53268a2a6e4fc48b032f5bba6fbbdd1e05c7efca99b687e147f` |
+| GHCR linux/arm64 manifest | `sha256:99e22c09609dd3479003adc8a91279d42c10f56e35f8d53fb3e9ea20d2cf1f1d` |
+| Homebrew formula | Four platform checksums match the published SHA256SUMS |
+| Live channel verifier | All 24 checks passed on the synchronized checkout |
+
+Publication workflows: [npm](https://github.com/oaslananka/boardreadyops/actions/runs/46795296885),
+[binaries](https://github.com/oaslananka/boardreadyops/actions/runs/46795294238),
+[provenance](https://github.com/oaslananka/boardreadyops/actions/runs/46795292909)
+succeeded for the release commit. The [container workflow](https://github.com/oaslananka/boardreadyops/actions/runs/46795294378)
+completed successfully, including both architecture smoke tests, the published
+image scan, and the CycloneDX image SBOM artifact.
+The downloaded npm tarball passed integrity verification, and its bundled CLI
+returned version 1.74.4 and help. The anonymous image index bytes matched the
+registry digest for all three aliases. This snapshot does not claim independent
+Homebrew installation, full npm installation, execution of every binary, or
+independent cryptographic validation of the provenance signatures.
 
 ## Verified Public Snapshot — v1.74.3 (2026-11-30)
 

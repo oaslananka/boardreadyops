@@ -310,18 +310,15 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 
 ## BlueOak-1.0.0
 
-- `@isaacs/nonrecursive-glob-match@1.0.3`
+- `@isaacs/nonrecursive-glob-match@1.1.0`
   - Description: a single-path-portion glob matcher not subject to recursive backtracking ReDoS
-- `chownr@3.0.0`
-  - Description: like `chown -R`
-  - Homepage: https://github.com/isaacs/chownr#readme
-- `glob@14.0.3`
+- `glob@14.0.6`
   - Description: the most correct and second fastest glob implementation in JavaScript
   - Homepage: https://github.com/isaacs/node-glob#readme
 - `lru-cache@11.5.2`
   - Description: A cache object that deletes the least-recently-used items.
   - Homepage: https://github.com/isaacs/node-lru-cache#readme
-- `minimatch@11.0.1`, `minimatch@11.0.3`
+- `minimatch@11.0.9`
   - Description: a glob matcher in javascript
   - Homepage: https://github.com/isaacs/minimatch#readme
 - `minipass@7.1.3`
@@ -333,12 +330,9 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 - `path-scurry@3.0.0`
   - Description: walk paths fast and efficiently
   - Homepage: https://github.com/isaacs/path-scurry#readme
-- `tar@7.5.22`
-  - Description: tar for node
+- `tar@8.0.4`
+  - Description: tar for JavaScript
   - Homepage: https://github.com/isaacs/node-tar#readme
-- `yallist@5.0.0`
-  - Description: Yet Another Linked List
-  - Homepage: https://github.com/isaacs/yallist#readme
 
 ## BSD-2-Clause
 
@@ -366,7 +360,7 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 - `json-schema-typed@8.0.2`
   - Description: JSON Schema TypeScript definitions with complete inline documentation.
   - Homepage: https://github.com/RemyRylan/json-schema-typed/tree/main/dist/node
-- `terser@5.49.0`
+- `terser@5.51.4`
   - Description: JavaScript parser, mangler/compressor and beautifier toolkit for ES6+
   - Homepage: https://terser.org
 - `webidl-conversions@3.0.1`
@@ -442,9 +436,6 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 
 ## ISC
 
-- `@isaacs/fs-minipass@4.0.1`
-  - Description: fs read and write streams based on minipass
-  - Homepage: https://github.com/npm/fs-minipass#readme
 - `@npmcli/agent@5.0.2`
   - Description: the http/https agent used by the npm cli
   - Homepage: https://github.com/npm/agent#readme
@@ -536,9 +527,6 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 - `knip@6.32.3`
   - Description: Find and fix unused dependencies, exports and files in your TypeScript and JavaScript projects
   - Homepage: https://knip.dev
-- `lru-cache@5.1.1`
-  - Description: A cache object that deletes the least-recently-used items.
-  - Homepage: https://github.com/isaacs/node-lru-cache#readme
 - `lucide-react@1.35.0`
   - Description: A Lucide icon library package for React applications.
   - Homepage: https://lucide.dev
@@ -574,7 +562,7 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 - `proc-log@7.0.0`
   - Description: just emit 'log' events on the process object
   - Homepage: https://github.com/npm/proc-log#readme
-- `semver@6.3.1`, `semver@7.7.4`, `semver@7.8.5`
+- `semver@7.7.4`, `semver@7.8.5`
   - Description: The semantic version parser used by npm.
   - Homepage: https://github.com/npm/node-semver#readme
 - `setprototypeof@1.2.0`
@@ -610,7 +598,7 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 - `y18n@5.0.8`
   - Description: the bare-bones internationalization library used by yargs
   - Homepage: https://github.com/yargs/y18n
-- `yallist@3.1.1`, `yallist@4.0.0`
+- `yallist@4.0.0`
   - Description: Yet Another Linked List
   - Homepage: https://github.com/isaacs/yallist#readme
 - `yaml@2.9.0`
@@ -694,34 +682,34 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 - `@babel/code-frame@7.29.7`, `@babel/code-frame@8.0.6`
   - Description: Generate errors that contain a code frame that point to source locations.
   - Homepage: https://babel.dev/docs/en/next/babel-code-frame
-- `@babel/compat-data@7.29.7`, `@babel/compat-data@8.1.2`
+- `@babel/compat-data@8.1.2`
   - Description: The compat-data to determine required Babel plugins
   - Homepage: https://github.com/babel/babel#readme
-- `@babel/core@7.29.7`, `@babel/core@8.0.10`
+- `@babel/core@8.0.10`
   - Description: Babel compiler core.
   - Homepage: https://babel.dev/docs/en/next/babel-core
-- `@babel/generator@7.29.7`, `@babel/generator@8.0.10`, `@babel/generator@8.1.3`
+- `@babel/generator@8.0.10`, `@babel/generator@8.1.3`
   - Description: Turns an AST into code.
   - Homepage: https://babel.dev/docs/en/next/babel-generator
 - `@babel/helper-annotate-as-pure@8.0.0`
   - Description: Helper function to annotate paths and nodes with #__PURE__ comment
   - Homepage: https://babel.dev/docs/en/next/babel-helper-annotate-as-pure
-- `@babel/helper-compilation-targets@7.29.7`, `@babel/helper-compilation-targets@8.0.7`
+- `@babel/helper-compilation-targets@8.0.7`
   - Description: Helper functions on Babel compilation targets
   - Homepage: https://github.com/babel/babel#readme
 - `@babel/helper-create-class-features-plugin@8.0.10`
   - Description: Compile class public and private fields, private methods and decorators to ES6
   - Homepage: https://github.com/babel/babel#readme
-- `@babel/helper-globals@7.29.7`, `@babel/helper-globals@8.0.6`
+- `@babel/helper-globals@8.0.6`
   - Description: A collection of JavaScript globals for Babel internal usage
   - Homepage: https://github.com/babel/babel#readme
 - `@babel/helper-member-expression-to-functions@8.1.2`
   - Description: Helper function to replace certain member expressions with function calls
   - Homepage: https://babel.dev/docs/en/next/babel-helper-member-expression-to-functions
-- `@babel/helper-module-imports@7.29.7`, `@babel/helper-module-imports@8.0.0`
+- `@babel/helper-module-imports@8.0.0`
   - Description: Babel helper functions for inserting module loads
   - Homepage: https://babel.dev/docs/en/next/babel-helper-module-imports
-- `@babel/helper-module-transforms@7.29.7`, `@babel/helper-module-transforms@8.1.3`
+- `@babel/helper-module-transforms@8.1.3`
   - Description: Babel helper functions for implementing ES6 module transformations
   - Homepage: https://babel.dev/docs/en/next/babel-helper-module-transforms
 - `@babel/helper-optimise-call-expression@8.0.0`
@@ -742,10 +730,10 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 - `@babel/helper-validator-identifier@7.29.7`, `@babel/helper-validator-identifier@8.0.6`
   - Description: Validate identifier/keywords name
   - Homepage: https://github.com/babel/babel#readme
-- `@babel/helper-validator-option@7.29.7`, `@babel/helper-validator-option@8.0.0`
+- `@babel/helper-validator-option@8.0.0`
   - Description: Validate plugin/preset options
   - Homepage: https://github.com/babel/babel#readme
-- `@babel/helpers@7.29.7`, `@babel/helpers@8.1.3`
+- `@babel/helpers@8.1.3`
   - Description: Collection of helper functions used by Babel transforms.
   - Homepage: https://babel.dev/docs/en/next/babel-helpers
 - `@babel/parser@7.29.8`, `@babel/parser@8.0.10`, `@babel/parser@8.1.3`
@@ -793,10 +781,10 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 - `@babel/preset-typescript@8.0.7`
   - Description: Babel preset for TypeScript.
   - Homepage: https://babel.dev/docs/en/next/babel-preset-typescript
-- `@babel/template@7.29.7`, `@babel/template@8.1.2`
+- `@babel/template@8.1.2`
   - Description: Generate an AST from a string template.
   - Homepage: https://babel.dev/docs/en/next/babel-template
-- `@babel/traverse@7.29.7`, `@babel/traverse@8.0.10`, `@babel/traverse@8.1.3`
+- `@babel/traverse@8.0.10`, `@babel/traverse@8.1.3`
   - Description: The Babel Traverse module maintains the overall tree state, and is responsible for replacing, removing, and adding nodes
   - Homepage: https://babel.dev/docs/en/next/babel-traverse
 - `@babel/types@7.29.8`, `@babel/types@8.1.3`
@@ -894,7 +882,7 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
   - Homepage: https://github.com/wraithgar/node-promise-retry#readme
 - `@gerrit0/mini-shiki@3.23.0`
   - Homepage: https://github.com/Gerrit0/mini-shiki#readme
-- `@hono/node-server@2.1.6`
+- `@hono/node-server@2.1.11`
   - Description: Node.js Adapter for Hono
   - Homepage: https://github.com/honojs/node-server
 - `@html-validate/stylish@6.0.0`
@@ -962,7 +950,7 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 - `@jridgewell/source-map@0.3.11`
   - Description: Packages @jridgewell/trace-mapping and @jridgewell/gen-mapping into the familiar source-map API
   - Homepage: https://github.com/jridgewell/sourcemaps/tree/main/packages/source-map
-- `@jridgewell/sourcemap-codec@1.5.5`, `@jridgewell/sourcemap-codec@1.6.0`
+- `@jridgewell/sourcemap-codec@1.6.0`
   - Description: Encode/decode sourcemap mappings
   - Homepage: https://github.com/jridgewell/sourcemaps/tree/main/packages/sourcemap-codec
 - `@jridgewell/trace-mapping@0.3.31`
@@ -1523,7 +1511,7 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 - `bottleneck@2.19.5`
   - Description: Distributed task scheduler and rate limiter
   - Homepage: https://github.com/SGrondin/bottleneck#readme
-- `brace-expansion@5.0.12`
+- `brace-expansion@5.0.13`
   - Description: Brace expansion as known from sh/bash
   - Homepage: https://github.com/juliangruber/brace-expansion#readme
 - `browserslist@4.28.9`
@@ -1633,7 +1621,7 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 - `crc32-stream@6.0.0`
   - Description: a streaming CRC32 checksumer
   - Homepage: https://github.com/archiverjs/node-crc32-stream
-- `cross-spawn@7.0.6`
+- `cross-spawn@7.1.0`
   - Description: Cross platform child_process#spawn and child_process#spawnSync
   - Homepage: https://github.com/moxystudio/node-cross-spawn
 - `csstype@3.2.3`
@@ -1783,10 +1771,10 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 - `fast-wrap-ansi@0.2.0`
   - Description: A tiny and fast text wrap library which takes ANSI escapes into account.
   - Homepage: https://github.com/43081j/fast-wrap-ansi#readme
-- `fast-xml-builder@1.3.1`
+- `fast-xml-builder@1.3.2`
   - Description: Build XML from JSON without C/C++ based libraries
   - Homepage: https://github.com/NaturalIntelligence/fast-xml-builder#readme
-- `fast-xml-parser@5.12.0`
+- `fast-xml-parser@5.12.1`
   - Description: Validate XML, Parse XML, Build XML without C/C++ based libraries
   - Homepage: https://github.com/NaturalIntelligence/fast-xml-parser#readme
 - `fd-package-json@2.0.0`
@@ -2605,7 +2593,7 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 - `wrap-ansi@7.0.0`, `wrap-ansi@9.0.2`
   - Description: Wordwrap a string with ANSI escape codes
   - Homepage: https://github.com/chalk/wrap-ansi#readme
-- `ws@7.5.13`, `ws@8.21.3`
+- `ws@7.5.14`, `ws@8.23.0`
   - Description: Simple to use, blazing fast and thoroughly tested websocket client and server for Node.js
   - Homepage: https://github.com/websockets/ws
 - `xdg-basedir@5.1.0`

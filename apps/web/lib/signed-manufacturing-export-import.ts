@@ -149,14 +149,23 @@ async function inspectTar(archive: string): Promise<ReadonlySet<string> | undefi
   let expandedBytes = 0;
   let rejected = false;
   try {
-    // preservePaths is safe for a *read-only listing* so we can reject raw
-    // traversal names before using the extract API's default path protection.
+    // tar v8 detects compression automatically. Keep the signed upload contract
+    // restricted to gzip even when the library supports other formats.
+    const file = await open(archive, "r");
+    try {
+      const header = Buffer.alloc(3);
+      const { bytesRead } = await file.read(header, 0, header.length, 0);
+      if (bytesRead !== header.length || !header.equals(Buffer.from([0x1f, 0x8b, 0x08]))) return undefined;
+    } finally {
+      await file.close();
+    }
+    // Inspect archive names without Windows separator normalization before
+    // extracting with the filesystem's default path protections.
     await listTar({
       file: archive,
-      gzip: true,
       strict: true,
-      preservePaths: true,
-      onReadEntry: (entry) => {
+      platform: "posix",
+      onEntry: (entry) => {
         const pathname = entry.path;
         const name = archiveEntryName(pathname);
         const size = entry.size;
@@ -190,7 +199,6 @@ async function extractCheckedTar(
   await extractTar({
     file: archive,
     cwd: destination,
-    gzip: true,
     strict: true,
     noMtime: true,
     noChmod: true,
