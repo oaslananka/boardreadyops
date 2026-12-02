@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { writeFileSync } from "node:fs";
+import { existsSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { computeEvidenceDigest } from "@boardreadyops/cloud-core";
 import { releaseRunBoardBomSchema, type SnapshotArtifact, type UploadMode } from "@boardreadyops/contracts";
@@ -635,11 +635,7 @@ function resolveLedgerPath(target: string | undefined, root: string, explicitLed
     `${root}/.boardreadyops/evidence-ledger.json`,
   ];
   for (const candidate of candidates) {
-    try {
-      if (require("node:fs").existsSync(candidate)) return candidate;
-    } catch {
-      // ignore
-    }
+    if (existsSync(candidate)) return candidate;
   }
   return `${root}/evidence-ledger.json`;
 }
@@ -683,7 +679,7 @@ function writeVerificationResults(
   }
 
   if (result.verified) {
-    streams.stdout.write(`\n✔ Hardware Review Evidence Cryptographically Verified (PASS)!\n\n`);
+    streams.stdout.write(`\n✔ Review ledger and listed artifact integrity verified (PASS).\n\n`);
     return 0;
   }
 
@@ -698,13 +694,14 @@ export async function reviewVerifyCommand(
 ): Promise<number> {
   const root = target ?? process.cwd();
   const ledgerPath = resolveLedgerPath(target, root, options.ledger);
+  const artifactRoot = options.artifacts ?? (target && !target.endsWith(".json") ? target : path.dirname(ledgerPath));
 
   streams.stdout.write(`\n🔒 Verifying Hardware Review Evidence Ledger...\n`);
   streams.stdout.write(`  Ledger File: ${ledgerPath}\n`);
 
   try {
     const { verifyReviewEvidenceOffline } = await import("../../release/evidence.js");
-    const result = await verifyReviewEvidenceOffline(ledgerPath, options.artifacts ?? root);
+    const result = await verifyReviewEvidenceOffline(ledgerPath, artifactRoot);
 
     if (options.digest && options.digest.toLowerCase() !== result.expectedDigest.toLowerCase()) {
       result.errors.push(`Expected digest ${options.digest} does not match ledger digest ${result.expectedDigest}`);

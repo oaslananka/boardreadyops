@@ -677,11 +677,11 @@ var require_codegen = __commonJS({
         const rhs = this.rhs === void 0 ? "" : ` = ${this.rhs}`;
         return `${varKind} ${this.name}${rhs};` + _n;
       }
-      optimizeNames(names, constants4) {
+      optimizeNames(names, constants5) {
         if (!names[this.name.str])
           return;
         if (this.rhs)
-          this.rhs = optimizeExpr(this.rhs, names, constants4);
+          this.rhs = optimizeExpr(this.rhs, names, constants5);
         return this;
       }
       get names() {
@@ -698,10 +698,10 @@ var require_codegen = __commonJS({
       render({ _n }) {
         return `${this.lhs} = ${this.rhs};` + _n;
       }
-      optimizeNames(names, constants4) {
+      optimizeNames(names, constants5) {
         if (this.lhs instanceof code_1.Name && !names[this.lhs.str] && !this.sideEffects)
           return;
-        this.rhs = optimizeExpr(this.rhs, names, constants4);
+        this.rhs = optimizeExpr(this.rhs, names, constants5);
         return this;
       }
       get names() {
@@ -762,8 +762,8 @@ var require_codegen = __commonJS({
       optimizeNodes() {
         return `${this.code}` ? this : void 0;
       }
-      optimizeNames(names, constants4) {
-        this.code = optimizeExpr(this.code, names, constants4);
+      optimizeNames(names, constants5) {
+        this.code = optimizeExpr(this.code, names, constants5);
         return this;
       }
       get names() {
@@ -792,12 +792,12 @@ var require_codegen = __commonJS({
         }
         return nodes.length > 0 ? this : void 0;
       }
-      optimizeNames(names, constants4) {
+      optimizeNames(names, constants5) {
         const { nodes } = this;
         let i = nodes.length;
         while (i--) {
           const n = nodes[i];
-          if (n.optimizeNames(names, constants4))
+          if (n.optimizeNames(names, constants5))
             continue;
           subtractNames(names, n.names);
           nodes.splice(i, 1);
@@ -850,12 +850,12 @@ var require_codegen = __commonJS({
           return void 0;
         return this;
       }
-      optimizeNames(names, constants4) {
+      optimizeNames(names, constants5) {
         var _a5;
-        this.else = (_a5 = this.else) === null || _a5 === void 0 ? void 0 : _a5.optimizeNames(names, constants4);
-        if (!(super.optimizeNames(names, constants4) || this.else))
+        this.else = (_a5 = this.else) === null || _a5 === void 0 ? void 0 : _a5.optimizeNames(names, constants5);
+        if (!(super.optimizeNames(names, constants5) || this.else))
           return;
-        this.condition = optimizeExpr(this.condition, names, constants4);
+        this.condition = optimizeExpr(this.condition, names, constants5);
         return this;
       }
       get names() {
@@ -878,10 +878,10 @@ var require_codegen = __commonJS({
       render(opts) {
         return `for(${this.iteration})` + super.render(opts);
       }
-      optimizeNames(names, constants4) {
-        if (!super.optimizeNames(names, constants4))
+      optimizeNames(names, constants5) {
+        if (!super.optimizeNames(names, constants5))
           return;
-        this.iteration = optimizeExpr(this.iteration, names, constants4);
+        this.iteration = optimizeExpr(this.iteration, names, constants5);
         return this;
       }
       get names() {
@@ -917,10 +917,10 @@ var require_codegen = __commonJS({
       render(opts) {
         return `for(${this.varKind} ${this.name} ${this.loop} ${this.iterable})` + super.render(opts);
       }
-      optimizeNames(names, constants4) {
-        if (!super.optimizeNames(names, constants4))
+      optimizeNames(names, constants5) {
+        if (!super.optimizeNames(names, constants5))
           return;
-        this.iterable = optimizeExpr(this.iterable, names, constants4);
+        this.iterable = optimizeExpr(this.iterable, names, constants5);
         return this;
       }
       get names() {
@@ -962,11 +962,11 @@ var require_codegen = __commonJS({
         (_b = this.finally) === null || _b === void 0 ? void 0 : _b.optimizeNodes();
         return this;
       }
-      optimizeNames(names, constants4) {
+      optimizeNames(names, constants5) {
         var _a5, _b;
-        super.optimizeNames(names, constants4);
-        (_a5 = this.catch) === null || _a5 === void 0 ? void 0 : _a5.optimizeNames(names, constants4);
-        (_b = this.finally) === null || _b === void 0 ? void 0 : _b.optimizeNames(names, constants4);
+        super.optimizeNames(names, constants5);
+        (_a5 = this.catch) === null || _a5 === void 0 ? void 0 : _a5.optimizeNames(names, constants5);
+        (_b = this.finally) === null || _b === void 0 ? void 0 : _b.optimizeNames(names, constants5);
         return this;
       }
       get names() {
@@ -1267,7 +1267,7 @@ var require_codegen = __commonJS({
     function addExprNames(names, from) {
       return from instanceof code_1._CodeOrName ? addNames(names, from.names) : names;
     }
-    function optimizeExpr(expr, names, constants4) {
+    function optimizeExpr(expr, names, constants5) {
       if (expr instanceof code_1.Name)
         return replaceName(expr);
       if (!canOptimize(expr))
@@ -1282,14 +1282,14 @@ var require_codegen = __commonJS({
         return items;
       }, []));
       function replaceName(n) {
-        const c = constants4[n.str];
+        const c = constants5[n.str];
         if (c === void 0 || names[n.str] !== 1)
           return n;
         delete names[n.str];
         return c;
       }
       function canOptimize(e) {
-        return e instanceof code_1._Code && e._items.some((c) => c instanceof code_1.Name && names[c.str] === 1 && constants4[c.str] !== void 0);
+        return e instanceof code_1._Code && e._items.some((c) => c instanceof code_1.Name && names[c.str] === 1 && constants5[c.str] !== void 0);
       }
     }
     function subtractNames(names, from) {
@@ -14065,7 +14065,7 @@ var require_scan = __commonJS({
 var require_parse = __commonJS({
   "node_modules/picomatch/lib/parse.js"(exports2, module2) {
     "use strict";
-    var constants4 = require_constants();
+    var constants5 = require_constants();
     var utils = require_utils2();
     var {
       MAX_LENGTH,
@@ -14073,7 +14073,7 @@ var require_parse = __commonJS({
       REGEX_NON_SPECIAL_CHARS,
       REGEX_SPECIAL_CHARS_BACKREF,
       REPLACEMENTS
-    } = constants4;
+    } = constants5;
     var expandRange = (args, options) => {
       if (typeof options.expandRange === "function") {
         return options.expandRange(...args, options);
@@ -14282,7 +14282,7 @@ var require_parse = __commonJS({
       if (options.maxExtglobRecursion === false) {
         return { risky: false };
       }
-      const max = typeof options.maxExtglobRecursion === "number" ? options.maxExtglobRecursion : constants4.DEFAULT_MAX_EXTGLOB_RECURSION;
+      const max = typeof options.maxExtglobRecursion === "number" ? options.maxExtglobRecursion : constants5.DEFAULT_MAX_EXTGLOB_RECURSION;
       const branches = splitTopLevel(body).map((branch) => branch.trim());
       if (branches.length > 1) {
         if (branches.some((branch) => branch === "") || branches.some((branch) => /^[*?]+$/.test(branch)) || hasRepeatedCharPrefixOverlap(branches)) {
@@ -14328,8 +14328,8 @@ var require_parse = __commonJS({
       const bos = { type: "bos", value: "", output: opts.prepend || "" };
       const tokens = [bos];
       const capture = opts.capture ? "" : "?:";
-      const PLATFORM_CHARS = constants4.globChars(opts.windows);
-      const EXTGLOB_CHARS = constants4.extglobChars(PLATFORM_CHARS);
+      const PLATFORM_CHARS = constants5.globChars(opts.windows);
+      const EXTGLOB_CHARS = constants5.extglobChars(PLATFORM_CHARS);
       const {
         DOT_LITERAL,
         PLUS_LITERAL,
@@ -15025,7 +15025,7 @@ var require_parse = __commonJS({
         NO_DOTS_SLASH,
         STAR,
         START_ANCHOR
-      } = constants4.globChars(opts.windows);
+      } = constants5.globChars(opts.windows);
       const nodot = opts.dot ? NO_DOTS : NO_DOT;
       const slashDot = opts.dot ? NO_DOTS_SLASH : NO_DOT;
       const capture = opts.capture ? "" : "?:";
@@ -15083,7 +15083,7 @@ var require_picomatch = __commonJS({
     var scan2 = require_scan();
     var parse7 = require_parse();
     var utils = require_utils2();
-    var constants4 = require_constants();
+    var constants5 = require_constants();
     var isObject3 = (val) => val && typeof val === "object" && !Array.isArray(val);
     var picomatch2 = (glob, options, returnState = false) => {
       if (Array.isArray(glob)) {
@@ -15211,7 +15211,7 @@ var require_picomatch = __commonJS({
         return /$^/;
       }
     };
-    picomatch2.constants = constants4;
+    picomatch2.constants = constants5;
     module2.exports = picomatch2;
   }
 });
@@ -38261,48 +38261,93 @@ async function writeReviewEvidenceLedger(options) {
   await import_promises28.default.writeFile(manifestPath, JSON.stringify(options.manifest, null, 2), "utf8");
   return { ledgerPath, manifestPath, evidenceDigest };
 }
-async function resolveFileHash(item2, baseDir) {
-  const candidatePaths = [
-    import_node_path73.default.resolve(baseDir, item2.path),
-    import_node_path73.default.resolve(baseDir, item2.name),
-    import_node_path73.default.resolve(baseDir, "artifacts", item2.name),
-    import_node_path73.default.resolve(baseDir, "artifacts", item2.path)
-  ];
-  for (const candidate of candidatePaths) {
-    try {
-      const fileContent = await import_promises28.default.readFile(candidate);
-      return (0, import_node_crypto14.createHash)("sha256").update(fileContent).digest("hex");
-    } catch {
-    }
+function canonicalReviewArtifactPath(value) {
+  return !value.includes("\\") && !value.includes(":") && !Array.from(value).some((char) => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127) && value.split("/").every((part) => part !== "" && part !== "." && part !== ".." && !/[. ]$/u.test(part));
+}
+async function checkReviewArtifactPath(root, relative) {
+  let current = root;
+  for (const segment2 of relative.split("/")) {
+    current = import_node_path73.default.join(current, segment2);
+    const stat4 = await import_promises28.default.lstat(current);
+    if (stat4.isSymbolicLink()) throw new Error("Symbolic link in artifact path");
   }
-  return void 0;
+  if (import_node_path73.default.resolve(await import_promises28.default.realpath(current)) !== import_node_path73.default.resolve(current)) {
+    throw new Error("Noncanonical artifact path");
+  }
+  return current;
+}
+async function verifyReviewArtifact(root, item2) {
+  const absolute = await checkReviewArtifactPath(root, item2.path);
+  const before = await import_promises28.default.lstat(absolute);
+  if (!before.isFile()) throw new Error("Artifact is not a regular file");
+  if (before.size !== item2.sizeBytes) return false;
+  const handle = await import_promises28.default.open(
+    absolute,
+    import_node_fs11.constants.O_RDONLY | (process.platform === "win32" ? 0 : (import_node_fs11.constants.O_NOFOLLOW ?? 0) | (import_node_fs11.constants.O_NONBLOCK ?? 0))
+  );
+  try {
+    const opened = await handle.stat();
+    if (!opened.isFile() || opened.dev !== before.dev || opened.ino !== before.ino) {
+      throw new Error("Artifact changed identity");
+    }
+    await checkReviewArtifactPath(root, item2.path);
+    if (opened.size !== item2.sizeBytes) return false;
+    const hash3 = (0, import_node_crypto14.createHash)("sha256");
+    let bytes = 0;
+    for await (const chunk of handle.createReadStream({ autoClose: false })) {
+      bytes += chunk.length;
+      if (bytes > item2.sizeBytes) return false;
+      hash3.update(chunk);
+    }
+    await checkReviewArtifactPath(root, item2.path);
+    const after = await import_promises28.default.lstat(absolute);
+    if (!after.isFile() || after.dev !== opened.dev || after.ino !== opened.ino || after.size !== opened.size || after.mtimeMs !== opened.mtimeMs || after.ctimeMs !== opened.ctimeMs) {
+      throw new Error("Artifact changed while verifying");
+    }
+    return bytes === item2.sizeBytes && hash3.digest("hex") === item2.sha256.toLowerCase();
+  } finally {
+    await handle.close();
+  }
 }
 async function verifyReviewEvidenceOffline(ledgerFilePath, artifactsRootDir) {
   const content = await import_promises28.default.readFile(ledgerFilePath, "utf8");
-  const ledgerDoc = JSON.parse(content);
-  const fileHashes = {};
-  const baseDir = artifactsRootDir ?? import_node_path73.default.dirname(ledgerFilePath);
-  for (const item2 of ledgerDoc.manifest) {
-    const hash3 = await resolveFileHash(item2, baseDir);
-    if (hash3) {
-      fileHashes[item2.path] = hash3;
-      fileHashes[item2.name] = hash3;
-    }
+  const parsed = evidenceLedgerDocumentSchema.safeParse(JSON.parse(content));
+  if (!parsed.success || !/^[a-fA-F0-9]{64}$/u.test(parsed.data.evidenceDigest)) {
+    throw new Error("Invalid review evidence ledger");
   }
+  const ledgerDoc = parsed.data;
   const tamperedItems = [];
   const missingItems = [];
   const errors = [];
-  let manifestCheckPassed = true;
+  const paths = /* @__PURE__ */ new Set();
   for (const item2 of ledgerDoc.manifest) {
-    const actualHash = fileHashes[item2.path] ?? fileHashes[item2.name];
-    if (!actualHash) {
-      missingItems.push(item2.path);
-      manifestCheckPassed = false;
-    } else if (actualHash.toLowerCase() !== item2.sha256.toLowerCase()) {
-      tamperedItems.push(`${item2.path} (expected ${item2.sha256.slice(0, 8)}..., got ${actualHash.slice(0, 8)}...)`);
-      manifestCheckPassed = false;
+    if (!canonicalReviewArtifactPath(item2.path)) {
+      errors.push("Unsafe artifact path in review evidence ledger");
+    } else if (paths.has(item2.path.toLowerCase())) {
+      errors.push(`Duplicate artifact path: ${item2.path}`);
+    }
+    paths.add(item2.path.toLowerCase());
+    if (!/^[a-fA-F0-9]{64}$/u.test(item2.sha256) || !Number.isSafeInteger(item2.sizeBytes)) {
+      errors.push("Invalid artifact checksum or size");
     }
   }
+  if (errors.length === 0) {
+    const root = await import_promises28.default.realpath(artifactsRootDir ?? import_node_path73.default.dirname(ledgerFilePath));
+    for (const item2 of ledgerDoc.manifest) {
+      try {
+        if (!await verifyReviewArtifact(root, item2)) {
+          tamperedItems.push(`${item2.path} (checksum or size mismatch)`);
+        }
+      } catch (error123) {
+        if (error123.code === "ENOENT" || error123.code === "ENOTDIR") {
+          missingItems.push(item2.path);
+        } else {
+          errors.push(`Cannot safely verify artifact: ${item2.path}`);
+        }
+      }
+    }
+  }
+  const manifestCheckPassed = errors.length === 0 && tamperedItems.length === 0 && missingItems.length === 0;
   const calculatedDigest = calculateEvidenceDigest({
     manifest: ledgerDoc.manifest,
     decisions: ledgerDoc.decisions,
@@ -38330,11 +38375,12 @@ async function verifyReviewEvidenceOffline(ledgerFilePath, artifactsRootDir) {
     errors
   };
 }
-var import_node_crypto14, import_promises28, import_node_path73, FABRICATION_DIRS, MANUFACTURING_EXTENSIONS, BUNDLE_LAYOUT;
+var import_node_crypto14, import_node_fs11, import_promises28, import_node_path73, FABRICATION_DIRS, MANUFACTURING_EXTENSIONS, BUNDLE_LAYOUT;
 var init_evidence = __esm({
   "src/release/evidence.ts"() {
     "use strict";
     import_node_crypto14 = require("node:crypto");
+    import_node_fs11 = require("node:fs");
     import_promises28 = __toESM(require("node:fs/promises"), 1);
     import_node_path73 = __toESM(require("node:path"), 1);
     init_src();
@@ -82250,7 +82296,7 @@ async function gitState2(root) {
 // src/cli/commands/review.ts
 var import_node_child_process5 = require("node:child_process");
 var import_node_crypto21 = require("node:crypto");
-var import_node_fs11 = require("node:fs");
+var import_node_fs12 = require("node:fs");
 var import_node_path77 = __toESM(require("node:path"), 1);
 
 // packages/cloud-core/src/archive-sanitizer.ts
@@ -84261,7 +84307,7 @@ function saveLocalReviewBundle(input3) {
     return 2;
   }
   try {
-    (0, import_node_fs11.writeFileSync)(file3, encoded, { encoding: "utf8", flag: "wx", mode: 384 });
+    (0, import_node_fs12.writeFileSync)(file3, encoded, { encoding: "utf8", flag: "wx", mode: 384 });
   } catch {
     stderr.write("Could not create Review evidence file; choose a writable unused path.\n");
     return 2;
@@ -84585,10 +84631,7 @@ function resolveLedgerPath(target, root, explicitLedger) {
     `${root}/.boardreadyops/evidence-ledger.json`
   ];
   for (const candidate of candidates) {
-    try {
-      if (require("node:fs").existsSync(candidate)) return candidate;
-    } catch {
-    }
+    if ((0, import_node_fs12.existsSync)(candidate)) return candidate;
   }
   return `${root}/evidence-ledger.json`;
 }
@@ -84631,7 +84674,7 @@ function writeVerificationResults(result, streams) {
   }
   if (result.verified) {
     streams.stdout.write(`
-\u2714 Hardware Review Evidence Cryptographically Verified (PASS)!
+\u2714 Review ledger and listed artifact integrity verified (PASS).
 
 `);
     return 0;
@@ -84645,6 +84688,7 @@ function writeVerificationResults(result, streams) {
 async function reviewVerifyCommand(target, options, streams) {
   const root = target ?? process.cwd();
   const ledgerPath = resolveLedgerPath(target, root, options.ledger);
+  const artifactRoot = options.artifacts ?? (target && !target.endsWith(".json") ? target : import_node_path77.default.dirname(ledgerPath));
   streams.stdout.write(`
 \u{1F512} Verifying Hardware Review Evidence Ledger...
 `);
@@ -84652,7 +84696,7 @@ async function reviewVerifyCommand(target, options, streams) {
 `);
   try {
     const { verifyReviewEvidenceOffline: verifyReviewEvidenceOffline2 } = await Promise.resolve().then(() => (init_evidence(), evidence_exports));
-    const result = await verifyReviewEvidenceOffline2(ledgerPath, options.artifacts ?? root);
+    const result = await verifyReviewEvidenceOffline2(ledgerPath, artifactRoot);
     if (options.digest && options.digest.toLowerCase() !== result.expectedDigest.toLowerCase()) {
       result.errors.push(`Expected digest ${options.digest} does not match ledger digest ${result.expectedDigest}`);
       result.verified = false;
@@ -85227,7 +85271,7 @@ init_src();
 
 // src/runner/verified-artifact.ts
 var import_node_crypto24 = require("node:crypto");
-var import_node_fs12 = require("node:fs");
+var import_node_fs13 = require("node:fs");
 var import_promises33 = require("node:fs/promises");
 function sameArtifact(before, after) {
   return after.isFile() && after.size === before.size && after.dev === before.dev && after.ino === before.ino && after.mtimeMs === before.mtimeMs && after.ctimeMs === before.ctimeMs;
@@ -85279,7 +85323,7 @@ async function readVerifiedRunnerArtifact(filePath, byteLength, expectedSha256, 
   const pathInfo = await (0, import_promises33.lstat)(filePath);
   if (!pathInfo.isFile()) throw new Error("artifact is not a regular file");
   if (pathInfo.size !== byteLength) throw new Error("artifact size changed before transfer");
-  const handle = await (0, import_promises33.open)(filePath, import_node_fs12.constants.O_RDONLY | (import_node_fs12.constants.O_NOFOLLOW ?? 0) | (import_node_fs12.constants.O_NONBLOCK ?? 0));
+  const handle = await (0, import_promises33.open)(filePath, import_node_fs13.constants.O_RDONLY | (import_node_fs13.constants.O_NOFOLLOW ?? 0) | (import_node_fs13.constants.O_NONBLOCK ?? 0));
   let content;
   let verified = false;
   try {
@@ -86031,7 +86075,7 @@ async function persistCustomerRunnerArtifacts(input3) {
 
 // src/runner/draft-attestation.ts
 var import_node_crypto27 = require("node:crypto");
-var import_node_fs13 = require("node:fs");
+var import_node_fs14 = require("node:fs");
 var import_promises38 = require("node:fs/promises");
 var import_node_path82 = __toESM(require("node:path"), 1);
 var domain3 = "boardreadyops-runner-draft-receipt-v1\n";
@@ -86078,7 +86122,7 @@ async function createManufacturingDraftReceiptArtifact(input3) {
   if (!relative || relative.startsWith("..") || import_node_path82.default.isAbsolute(relative) || relative.split(import_node_path82.default.sep).includes("..")) {
     throw new Error("draft archive escaped the disposable runner checkout");
   }
-  const handle = await (0, import_promises38.open)(archivePath, import_node_fs13.constants.O_RDONLY | (import_node_fs13.constants.O_NOFOLLOW ?? 0));
+  const handle = await (0, import_promises38.open)(archivePath, import_node_fs14.constants.O_RDONLY | (import_node_fs14.constants.O_NOFOLLOW ?? 0));
   let data;
   try {
     const stats = await handle.stat();
