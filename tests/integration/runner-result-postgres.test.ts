@@ -451,13 +451,37 @@ describeDatabase("runner result PostgreSQL integration", () => {
   it("persists the versioned result atomically and accepts exact replay", async () => {
     if (!executor) throw new Error("DATABASE_URL is required");
     const reportedVersions = { kicad: "10.0.6", boardReadyOps: "1.24.1" };
-    const accepted = await handleResultRequest(callbackRequest({ toolVersions: reportedVersions }), dependencies);
+    const message = "Review the local ERC library diagnostic.";
+    const shared = { ruleId: "erc.lib_symbol_issues", severity: "high", message, path: "board.kicad_sch" };
+    const findings = [
+      { ...shared, fingerprint: "a".repeat(64) },
+      { ...shared, fingerprint: "b".repeat(64) },
+      { ruleId: "bom.missing-mpn", severity: "high", message: "Legacy finding without fingerprint." },
+    ];
+    const accepted = await handleResultRequest(
+      callbackRequest({ toolVersions: reportedVersions, findings }),
+      dependencies,
+    );
     expect(accepted.status).toBe(202);
     await expect(accepted.json()).resolves.toMatchObject({ ok: true, status: "accepted", runId });
 
-    const replayed = await handleResultRequest(callbackRequest({ toolVersions: reportedVersions }), dependencies);
+    const replayed = await handleResultRequest(
+      callbackRequest({ toolVersions: reportedVersions, findings }),
+      dependencies,
+    );
     expect(replayed.status).toBe(200);
     await expect(replayed.json()).resolves.toMatchObject({ ok: true, status: "replayed", runId });
+
+    const persisted = rows(
+      await executor.query("select fingerprint from findings where run_id = $1 order by fingerprint nulls last", [
+        runId,
+      ]),
+    );
+    expect(persisted).toEqual([
+      { fingerprint: "a".repeat(64) },
+      { fingerprint: "b".repeat(64) },
+      { fingerprint: null },
+    ]);
 
     const conflicting = await handleResultRequest(
       callbackRequest({ status: "failed", decision: "error", findings: [], toolVersions: { kicad: "10.0.7" } }),
@@ -575,7 +599,7 @@ describeDatabase("runner result PostgreSQL integration", () => {
     );
     expect(childRows).toEqual([
       {
-        findings: 1,
+        findings: 3,
         artifacts: 1,
         replaced_artifacts: 0,
         reused_artifacts: 0,
@@ -623,7 +647,7 @@ describeDatabase("runner result PostgreSQL integration", () => {
       activeWaiverCount: 1,
       expiredWaiverCount: 1,
       staleWaiverCount: 1,
-      findingCount: 1,
+      findingCount: 3,
       artifactCount: 1,
       artifactDeletionJobCount: 1,
       artifactDeletionSkippedCount: 2,

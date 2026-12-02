@@ -719,6 +719,7 @@ async function persistRunnerResult(
       severity: finding.severity,
       message: finding.message,
       path: finding.path ?? null,
+      fingerprint: finding.fingerprint ?? null,
     })),
   );
   const artifactsJson = JSON.stringify(
@@ -1066,19 +1067,21 @@ async function persistRunnerResult(
               (select count(*) from artifact_deletion_audit) as artifact_deletion_audit_count
      ),
      inserted_findings as (
-       insert into findings (run_id, rule_id, severity, message, path)
+       insert into findings (run_id, rule_id, severity, message, path, fingerprint)
        select updated.id,
               finding.rule_id,
               finding.severity,
               finding.message,
-              finding.path
+              finding.path,
+              finding.fingerprint
        from updated
        cross join cleared_children
        cross join jsonb_to_recordset($6::jsonb) as finding(
          rule_id text,
          severity text,
          message text,
-         path text
+         path text,
+         fingerprint text
        )
        returning id
      ),

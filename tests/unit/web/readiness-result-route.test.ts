@@ -242,6 +242,40 @@ describe("readiness result route authentication and publication", () => {
     );
   });
 
+  it("persists distinct reported fingerprints and keeps legacy findings without one", async () => {
+    const finding = {
+      ruleId: "erc.lib_symbol_issues",
+      severity: "high",
+      message: "Review the library issue in the local ERC report.",
+      path: "board.kicad_sch",
+    };
+    query
+      .mockResolvedValueOnce({
+        rows: [{ id: "run-123", persistence_outcome: "accepted" }],
+      })
+      .mockResolvedValue({ rows: [] });
+    const response = await handleResultRequest(
+      resultRequest({
+        body: JSON.stringify({
+          status: "completed",
+          decision: "fail",
+          findings: [{ ...finding, fingerprint: "a".repeat(64) }, { ...finding, fingerprint: "b".repeat(64) }, finding],
+        }),
+      }),
+      dependencies,
+    );
+    expect(response.status).toBe(202);
+    const [sql, params] = query.mock.calls[0] as [string, unknown[]];
+    expect(JSON.parse(String(params[5])).map((row: { fingerprint?: string }) => row.fingerprint)).toEqual([
+      "a".repeat(64),
+      "b".repeat(64),
+      null,
+    ]);
+    expect(sql).toContain("insert into findings (run_id, rule_id, severity, message, path, fingerprint)");
+    expect(sql).toContain("finding.fingerprint");
+    expect(sql).toContain("fingerprint text");
+  });
+
   it("records a first useful finding only after a completed published Check Run", async () => {
     const events = vi.fn();
     const queryForFinding = vi
@@ -720,12 +754,14 @@ describe("readiness result route authentication and publication", () => {
           severity: "high",
           message: "A production part is missing its MPN.",
           path: "board.kicad_sch",
+          fingerprint: null,
         },
         {
           rule_id: "pcb.unrouted",
           severity: "error",
           message: "Two tracks remain unrouted.",
           path: null,
+          fingerprint: null,
         },
       ]),
     ]);
