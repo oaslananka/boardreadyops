@@ -13457,6 +13457,30 @@ var init_path = __esm({
   }
 });
 
+// src/util/async.ts
+async function mapLimit(items, limit, worker) {
+  const results = [];
+  let cursor = 0;
+  const workers = Array.from({ length: Math.max(1, Math.min(limit, items.length || 1)) }, async () => {
+    for (; ; ) {
+      const index = cursor;
+      cursor += 1;
+      const item2 = items[index];
+      if (item2 === void 0) {
+        return;
+      }
+      results[index] = await worker(item2, index);
+    }
+  });
+  await Promise.all(workers);
+  return results;
+}
+var init_async = __esm({
+  "src/util/async.ts"() {
+    "use strict";
+  }
+});
+
 // node_modules/picomatch/lib/constants.js
 var require_constants = __commonJS({
   "node_modules/picomatch/lib/constants.js"(exports2, module2) {
@@ -38262,15 +38286,18 @@ async function writeReviewEvidenceLedger(options) {
   return { ledgerPath, manifestPath, evidenceDigest };
 }
 function canonicalReviewArtifactPath(value) {
-  return !value.includes("\\") && !value.includes(":") && !Array.from(value).some((char) => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127) && value.split("/").every((part) => part !== "" && part !== "." && part !== ".." && !/[. ]$/u.test(part));
+  return !value.includes("\\") && !value.includes(":") && !Array.from(value).some((char) => {
+    const point = char.codePointAt(0) ?? 0;
+    return point < 32 || point === 127;
+  }) && value.split("/").every((part) => part !== "" && part !== "." && part !== ".." && !/[. ]$/u.test(part));
 }
 async function checkReviewArtifactPath(root, relative) {
   let current = root;
-  for (const segment2 of relative.split("/")) {
+  await mapLimit(relative.split("/"), 1, async (segment2) => {
     current = import_node_path73.default.join(current, segment2);
     const stat4 = await import_promises28.default.lstat(current);
     if (stat4.isSymbolicLink()) throw new Error("Symbolic link in artifact path");
-  }
+  });
   if (import_node_path73.default.resolve(await import_promises28.default.realpath(current)) !== import_node_path73.default.resolve(current)) {
     throw new Error("Noncanonical artifact path");
   }
@@ -38309,6 +38336,51 @@ async function verifyReviewArtifact(root, item2) {
     await handle.close();
   }
 }
+function reviewInventoryErrors(manifest) {
+  const errors = [];
+  const paths = /* @__PURE__ */ new Set();
+  for (const item2 of manifest) {
+    const key = item2.path.toLowerCase();
+    if (!canonicalReviewArtifactPath(item2.path)) {
+      errors.push("Unsafe artifact path in review evidence ledger");
+    } else if (paths.has(key)) {
+      errors.push(`Duplicate artifact path: ${item2.path}`);
+    }
+    paths.add(key);
+    if (!/^[a-fA-F0-9]{64}$/u.test(item2.sha256) || !Number.isSafeInteger(item2.sizeBytes)) {
+      errors.push("Invalid artifact checksum or size");
+    }
+  }
+  return errors;
+}
+async function verifyReviewInventory(manifest, artifactRoot) {
+  const tamperedItems = [];
+  const missingItems = [];
+  const errors = reviewInventoryErrors(manifest);
+  if (errors.length === 0) {
+    const root = await import_promises28.default.realpath(artifactRoot);
+    await mapLimit(manifest, 1, async (item2) => {
+      try {
+        if (!await verifyReviewArtifact(root, item2)) {
+          tamperedItems.push(`${item2.path} (checksum or size mismatch)`);
+        }
+      } catch (error123) {
+        const code = error123.code;
+        if (code === "ENOENT" || code === "ENOTDIR") {
+          missingItems.push(item2.path);
+        } else {
+          errors.push(`Cannot safely verify artifact: ${item2.path}`);
+        }
+      }
+    });
+  }
+  return {
+    tamperedItems,
+    missingItems,
+    errors,
+    manifestCheckPassed: errors.length === 0 && tamperedItems.length === 0 && missingItems.length === 0
+  };
+}
 async function verifyReviewEvidenceOffline(ledgerFilePath, artifactsRootDir) {
   const content = await import_promises28.default.readFile(ledgerFilePath, "utf8");
   const parsed = evidenceLedgerDocumentSchema.safeParse(JSON.parse(content));
@@ -38316,38 +38388,10 @@ async function verifyReviewEvidenceOffline(ledgerFilePath, artifactsRootDir) {
     throw new Error("Invalid review evidence ledger");
   }
   const ledgerDoc = parsed.data;
-  const tamperedItems = [];
-  const missingItems = [];
-  const errors = [];
-  const paths = /* @__PURE__ */ new Set();
-  for (const item2 of ledgerDoc.manifest) {
-    if (!canonicalReviewArtifactPath(item2.path)) {
-      errors.push("Unsafe artifact path in review evidence ledger");
-    } else if (paths.has(item2.path.toLowerCase())) {
-      errors.push(`Duplicate artifact path: ${item2.path}`);
-    }
-    paths.add(item2.path.toLowerCase());
-    if (!/^[a-fA-F0-9]{64}$/u.test(item2.sha256) || !Number.isSafeInteger(item2.sizeBytes)) {
-      errors.push("Invalid artifact checksum or size");
-    }
-  }
-  if (errors.length === 0) {
-    const root = await import_promises28.default.realpath(artifactsRootDir ?? import_node_path73.default.dirname(ledgerFilePath));
-    for (const item2 of ledgerDoc.manifest) {
-      try {
-        if (!await verifyReviewArtifact(root, item2)) {
-          tamperedItems.push(`${item2.path} (checksum or size mismatch)`);
-        }
-      } catch (error123) {
-        if (error123.code === "ENOENT" || error123.code === "ENOTDIR") {
-          missingItems.push(item2.path);
-        } else {
-          errors.push(`Cannot safely verify artifact: ${item2.path}`);
-        }
-      }
-    }
-  }
-  const manifestCheckPassed = errors.length === 0 && tamperedItems.length === 0 && missingItems.length === 0;
+  const { tamperedItems, missingItems, errors, manifestCheckPassed } = await verifyReviewInventory(
+    ledgerDoc.manifest,
+    artifactsRootDir ?? import_node_path73.default.dirname(ledgerFilePath)
+  );
   const calculatedDigest = calculateEvidenceDigest({
     manifest: ledgerDoc.manifest,
     decisions: ledgerDoc.decisions,
@@ -38387,6 +38431,7 @@ var init_evidence = __esm({
     init_version();
     init_json();
     init_markdown();
+    init_async();
     init_path();
     init_release_output_cleanup();
     FABRICATION_DIRS = ["fab", "fabrication", "manufacturing", "gerbers", "gerber", "production"];
@@ -46956,24 +47001,8 @@ function firstListValue(model, head) {
   return list ? listValue(list) : void 0;
 }
 
-// src/util/async.ts
-async function mapLimit(items, limit, worker) {
-  const results = [];
-  let cursor = 0;
-  const workers = Array.from({ length: Math.max(1, Math.min(limit, items.length || 1)) }, async () => {
-    for (; ; ) {
-      const index = cursor;
-      cursor += 1;
-      const item2 = items[index];
-      if (item2 === void 0) {
-        return;
-      }
-      results[index] = await worker(item2, index);
-    }
-  });
-  await Promise.all(workers);
-  return results;
-}
+// src/rules/bom/shared.ts
+init_async();
 
 // src/rules/bom/project-files.ts
 var import_node_path9 = __toESM(require("node:path"), 1);
@@ -47193,6 +47222,7 @@ function boolValue(value) {
 }
 
 // src/rules/bom/schematic-rows.ts
+init_async();
 init_path();
 var MAX_SHEETS = 500;
 var MAX_TOTAL_BYTES = 128 * 1024 * 1024;
@@ -74018,6 +74048,7 @@ function registerBuiltInRules() {
 var import_node_crypto5 = __toESM(require("node:crypto"), 1);
 var import_node_fs3 = require("node:fs");
 var import_node_path47 = __toESM(require("node:path"), 1);
+init_async();
 init_path();
 var manufacturingPatterns = {
   gerber: ["**/*.gbr", "**/*.gbrjob"],
@@ -74192,6 +74223,7 @@ function bomRiskSummaryFromFindings(findings) {
 
 // src/core/concurrency.ts
 var import_node_os2 = __toESM(require("node:os"), 1);
+init_async();
 function defaultConcurrency() {
   return Math.max(1, typeof import_node_os2.default.availableParallelism === "function" ? import_node_os2.default.availableParallelism() : import_node_os2.default.cpus().length);
 }
