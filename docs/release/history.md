@@ -8,6 +8,20 @@ All notable changes to BoardReadyOps are recorded here.
 
 ## Unreleased
 
+## [1.75.0](https://github.com/oaslananka/boardreadyops/compare/v1.74.4...v1.75.0) (2026-12-02)
+
+
+### Features
+
+* **review:** add human-controlled AI explanation workflow ([#1683](https://github.com/oaslananka/boardreadyops/issues/1683)) ([ac375bd](https://github.com/oaslananka/boardreadyops/commit/ac375bd149f54fbd7393712380f646ff221445bb))
+
+
+### Bug Fixes
+
+* **evidence:** correct offline review verification guidance ([#1686](https://github.com/oaslananka/boardreadyops/issues/1686)) ([8d48a64](https://github.com/oaslananka/boardreadyops/commit/8d48a648ce4dee1f242d7aafbe5d8dc78a3e29b5))
+* **evidence:** verify exact review artifact paths and integrity ([#1687](https://github.com/oaslananka/boardreadyops/issues/1687)) ([5bb10bc](https://github.com/oaslananka/boardreadyops/commit/5bb10bcc6445c16c8ae3c80f85c205f78c953561))
+* **review:** focus triage on open blockers and safe keyboard navigation ([#1685](https://github.com/oaslananka/boardreadyops/issues/1685)) ([0a98c14](https://github.com/oaslananka/boardreadyops/commit/0a98c144c43762ef5152eb500a472f8f03de393f))
+
 ## [1.74.4](https://github.com/oaslananka/boardreadyops/compare/v1.74.3...v1.74.4) (2026-12-02)
 
 

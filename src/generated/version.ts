@@ -1,1 +1,1 @@
-export const boardReadyVersion = "1.74.4"; // x-release-please-version
+export const boardReadyVersion = "1.75.0"; // x-release-please-version
