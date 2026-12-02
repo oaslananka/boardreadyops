@@ -469,6 +469,7 @@ describe("dependency and security automation configuration", () => {
       "sharp",
       "smol-toml",
       "source-map-js",
+      "terser",
       "undici",
       "valibot",
       "vite",
@@ -651,7 +652,10 @@ describe("dependency and security automation configuration", () => {
       "'qs@>=6.7.0 <6.16.1':",
       "js-yaml@>=4 <4.3.2:",
       "linkify-it@>=5 <5.0.2:",
-      "ws@>=8 <8.21.1:",
+      "minimatch@>=10.0.0 <11.0.9:",
+      "terser@>=5 <5.51.3:",
+      "ws@>=7 <7.5.14:",
+      "ws@>=8 <8.23.0:",
     ]) {
       expect(workspace).toContain(override);
     }
