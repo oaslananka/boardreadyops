@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
+import { reviewVerifyCommand } from "../../../src/cli/commands/review.js";
 import { verifyReviewEvidenceOffline, writeReviewEvidenceLedger } from "../../../src/release/evidence.js";
 import { writeFixture } from "../rules/helpers.js";
 
@@ -107,6 +108,73 @@ describe("verifyReviewEvidenceOffline", () => {
     expect(result.missingItems).toContain("artifacts/mainboard_bom.csv");
   });
 
+  it("does not accept an unrelated same-name file when the declared artifact is missing", async () => {
+    const { root, written } = await ledgerFixture();
+    await fs.rename(path.join(root, "artifacts", "mainboard_bom.csv"), path.join(root, "mainboard_bom.csv"));
+    const result = await verifyReviewEvidenceOffline(written.ledgerPath, root);
+    expect(result.verified).toBe(false);
+    expect(result.missingItems).toContain("artifacts/mainboard_bom.csv");
+  });
+
+  it("checks declared byte length as well as digest", async () => {
+    const { root, written } = await ledgerFixture();
+    const doc = JSON.parse(await fs.readFile(written.ledgerPath, "utf8"));
+    doc.manifest[0].sizeBytes += 1;
+    const altered = await writeReviewEvidenceLedger({ ...doc, outputDir: root });
+    const result = await verifyReviewEvidenceOffline(altered.ledgerPath, root);
+    expect(result.verified).toBe(false);
+    expect(result.tamperedItems).toHaveLength(1);
+  });
+
+  it.each(["../sample.txt", "/sample.txt", "C:/sample.txt", "nested/../sample.txt", "nested\\sample.txt"])(
+    "rejects noncanonical manifest paths before artifact reads: %s",
+    async (unsafePath) => {
+      const { root, written } = await ledgerFixture();
+      const doc = JSON.parse(await fs.readFile(written.ledgerPath, "utf8"));
+      doc.manifest[0].path = unsafePath;
+      const altered = await writeReviewEvidenceLedger({ ...doc, outputDir: root });
+      const result = await verifyReviewEvidenceOffline(altered.ledgerPath, root);
+      expect(result.verified).toBe(false);
+      expect(result.errors).toEqual(expect.arrayContaining([expect.stringContaining("Unsafe artifact path")]));
+    },
+  );
+
+  it("rejects repeated manifest paths instead of allowing ambiguous evidence", async () => {
+    const { root, written } = await ledgerFixture();
+    const doc = JSON.parse(await fs.readFile(written.ledgerPath, "utf8"));
+    doc.manifest.push({ ...doc.manifest[0] });
+    const altered = await writeReviewEvidenceLedger({ ...doc, outputDir: root });
+    const result = await verifyReviewEvidenceOffline(altered.ledgerPath, root);
+    expect(result.verified).toBe(false);
+    expect(result.errors).toEqual(expect.arrayContaining([expect.stringContaining("Duplicate artifact path")]));
+  });
+
+  it.skipIf(process.platform === "win32")(
+    "does not follow a substituted symlink at the artifact or its parent",
+    async () => {
+      const { root, written } = await ledgerFixture();
+      const other = await writeFixture({});
+      roots.push(other);
+      await fs.rename(path.join(root, "artifacts", "mainboard_bom.csv"), path.join(other, "mainboard_bom.csv"));
+      await fs.symlink(path.join(other, "mainboard_bom.csv"), path.join(root, "artifacts", "mainboard_bom.csv"));
+      expect((await verifyReviewEvidenceOffline(written.ledgerPath, root)).verified).toBe(false);
+      await fs.unlink(path.join(root, "artifacts", "mainboard_bom.csv"));
+      await fs.rmdir(path.join(root, "artifacts"));
+      await fs.symlink(other, path.join(root, "artifacts"), "dir");
+      expect((await verifyReviewEvidenceOffline(written.ledgerPath, root)).verified).toBe(false);
+    },
+  );
+
+  it("rejects unsupported ledger versions instead of reporting a passing verification", async () => {
+    const { root, written } = await ledgerFixture();
+    const doc = JSON.parse(await fs.readFile(written.ledgerPath, "utf8"));
+    doc.version = 999;
+    await fs.writeFile(written.ledgerPath, JSON.stringify(doc));
+    await expect(verifyReviewEvidenceOffline(written.ledgerPath, root)).rejects.toThrow(
+      "Invalid review evidence ledger",
+    );
+  });
+
   it("detects the ledger digest itself being tampered with", async () => {
     const { root } = await ledgerFixture();
     const ledgerPath = path.join(root, "evidence-ledger.json");
@@ -130,5 +198,19 @@ describe("verifyReviewEvidenceOffline", () => {
     const result = await verifyReviewEvidenceOffline(ledgerPath, root);
 
     expect(result.errors.some((e) => e.includes("accepted_risk requires min 20 char reason"))).toBe(true);
+  });
+});
+
+describe("review verify CLI artifact root", () => {
+  it("uses the selected ledger file's directory unless an artifact root is explicit", async () => {
+    const { root, written } = await ledgerFixture();
+    const streams = {
+      stdout: { write: () => true } as unknown as NodeJS.WritableStream,
+      stderr: { write: () => true } as unknown as NodeJS.WritableStream,
+    };
+    expect(await reviewVerifyCommand(written.ledgerPath, {}, streams)).toBe(0);
+    expect(await reviewVerifyCommand(undefined, { ledger: written.ledgerPath }, streams)).toBe(0);
+    expect(await reviewVerifyCommand(root, { digest: written.evidenceDigest }, streams)).toBe(0);
+    expect(await reviewVerifyCommand(root, { digest: "0".repeat(64) }, streams)).toBe(1);
   });
 });

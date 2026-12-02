@@ -1,10 +1,12 @@
 import { createHash } from "node:crypto";
+import { constants } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import {
   calculateEvidenceDigest,
   type EvidenceItem,
   type EvidenceLedgerDocument,
+  evidenceLedgerDocumentSchema,
   type LedgerApprovalRecord,
   type LedgerChecklistRecord,
   type LedgerDecisionRecord,
@@ -14,6 +16,7 @@ import type { RunResult } from "../core/result.js";
 import { boardReadyVersion } from "../generated/version.js";
 import { formatJson } from "../report/json.js";
 import { formatMarkdown } from "../report/markdown.js";
+import { mapLimit } from "../util/async.js";
 import { normalizeRelative } from "../util/path.js";
 import { assertSafeReleaseOutputCleanup } from "./release-output-cleanup.js";
 
@@ -515,23 +518,123 @@ export async function writeReviewEvidenceLedger(options: {
   return { ledgerPath, manifestPath, evidenceDigest };
 }
 
-async function resolveFileHash(item: { path: string; name: string }, baseDir: string): Promise<string | undefined> {
-  const candidatePaths = [
-    path.resolve(baseDir, item.path),
-    path.resolve(baseDir, item.name),
-    path.resolve(baseDir, "artifacts", item.name),
-    path.resolve(baseDir, "artifacts", item.path),
-  ];
+// Manifest paths are portable, exact paths relative to the caller-selected
+// artifact root. Names are display metadata, never alternate lookup keys.
+function canonicalReviewArtifactPath(value: string): boolean {
+  return (
+    !value.includes("\\") &&
+    !value.includes(":") &&
+    !Array.from(value).some((char) => {
+      const point = char.codePointAt(0) ?? 0;
+      return point < 32 || point === 127;
+    }) &&
+    value.split("/").every((part) => part !== "" && part !== "." && part !== ".." && !/[. ]$/u.test(part))
+  );
+}
 
-  for (const candidate of candidatePaths) {
-    try {
-      const fileContent = await fs.readFile(candidate);
-      return createHash("sha256").update(fileContent).digest("hex");
-    } catch {
-      // Continue searching
+async function checkReviewArtifactPath(root: string, relative: string): Promise<string> {
+  let current = root;
+  // Check each ancestor before its children; do not fan out filesystem reads.
+  await mapLimit(relative.split("/"), 1, async (segment) => {
+    current = path.join(current, segment);
+    const stat = await fs.lstat(current);
+    if (stat.isSymbolicLink()) throw new Error("Symbolic link in artifact path");
+  });
+  if (path.resolve(await fs.realpath(current)) !== path.resolve(current)) {
+    throw new Error("Noncanonical artifact path");
+  }
+  return current;
+}
+
+async function verifyReviewArtifact(root: string, item: EvidenceItem): Promise<boolean> {
+  const absolute = await checkReviewArtifactPath(root, item.path);
+  const before = await fs.lstat(absolute);
+  if (!before.isFile()) throw new Error("Artifact is not a regular file");
+  if (before.size !== item.sizeBytes) return false;
+
+  const handle = await fs.open(
+    absolute,
+    constants.O_RDONLY | (process.platform === "win32" ? 0 : (constants.O_NOFOLLOW ?? 0) | (constants.O_NONBLOCK ?? 0)),
+  );
+  try {
+    const opened = await handle.stat();
+    if (!opened.isFile() || opened.dev !== before.dev || opened.ino !== before.ino) {
+      throw new Error("Artifact changed identity");
+    }
+    await checkReviewArtifactPath(root, item.path);
+    if (opened.size !== item.sizeBytes) return false;
+    const hash = createHash("sha256");
+    let bytes = 0;
+    for await (const chunk of handle.createReadStream({ autoClose: false })) {
+      bytes += chunk.length;
+      if (bytes > item.sizeBytes) return false;
+      hash.update(chunk);
+    }
+    await checkReviewArtifactPath(root, item.path);
+    const after = await fs.lstat(absolute);
+    if (
+      !after.isFile() ||
+      after.dev !== opened.dev ||
+      after.ino !== opened.ino ||
+      after.size !== opened.size ||
+      after.mtimeMs !== opened.mtimeMs ||
+      after.ctimeMs !== opened.ctimeMs
+    ) {
+      throw new Error("Artifact changed while verifying");
+    }
+    return bytes === item.sizeBytes && hash.digest("hex") === item.sha256.toLowerCase();
+  } finally {
+    await handle.close();
+  }
+}
+
+function reviewInventoryErrors(manifest: EvidenceItem[]): string[] {
+  const errors: string[] = [];
+  const paths = new Set<string>();
+  // Validate the entire inventory before reading any referenced files.
+  for (const item of manifest) {
+    const key = item.path.toLowerCase();
+    if (!canonicalReviewArtifactPath(item.path)) {
+      errors.push("Unsafe artifact path in review evidence ledger");
+    } else if (paths.has(key)) {
+      errors.push(`Duplicate artifact path: ${item.path}`);
+    }
+    paths.add(key);
+    if (!/^[a-fA-F0-9]{64}$/u.test(item.sha256) || !Number.isSafeInteger(item.sizeBytes)) {
+      errors.push("Invalid artifact checksum or size");
     }
   }
-  return undefined;
+  return errors;
+}
+
+async function verifyReviewInventory(manifest: EvidenceItem[], artifactRoot: string) {
+  const tamperedItems: string[] = [];
+  const missingItems: string[] = [];
+  const errors = reviewInventoryErrors(manifest);
+  if (errors.length === 0) {
+    const root = await fs.realpath(artifactRoot);
+    // Limit to one descriptor at a time even for a large ledger.
+    await mapLimit(manifest, 1, async (item) => {
+      try {
+        if (!(await verifyReviewArtifact(root, item))) {
+          tamperedItems.push(`${item.path} (checksum or size mismatch)`);
+        }
+      } catch (error) {
+        const code = (error as NodeJS.ErrnoException).code;
+        if (code === "ENOENT" || code === "ENOTDIR") {
+          missingItems.push(item.path);
+        } else {
+          errors.push(`Cannot safely verify artifact: ${item.path}`);
+        }
+      }
+    });
+  }
+  return {
+    tamperedItems,
+    missingItems,
+    errors,
+    manifestCheckPassed: errors.length === 0 && tamperedItems.length === 0 && missingItems.length === 0,
+  };
 }
 
 export async function verifyReviewEvidenceOffline(
@@ -539,34 +642,15 @@ export async function verifyReviewEvidenceOffline(
   artifactsRootDir?: string,
 ): Promise<LedgerVerificationResult> {
   const content = await fs.readFile(ledgerFilePath, "utf8");
-  const ledgerDoc = JSON.parse(content) as EvidenceLedgerDocument;
-
-  const fileHashes: Record<string, string> = {};
-  const baseDir = artifactsRootDir ?? path.dirname(ledgerFilePath);
-
-  for (const item of ledgerDoc.manifest) {
-    const hash = await resolveFileHash(item, baseDir);
-    if (hash) {
-      fileHashes[item.path] = hash;
-      fileHashes[item.name] = hash;
-    }
+  const parsed = evidenceLedgerDocumentSchema.safeParse(JSON.parse(content));
+  if (!parsed.success || !/^[a-fA-F0-9]{64}$/u.test(parsed.data.evidenceDigest)) {
+    throw new Error("Invalid review evidence ledger");
   }
-
-  const tamperedItems: string[] = [];
-  const missingItems: string[] = [];
-  const errors: string[] = [];
-
-  let manifestCheckPassed = true;
-  for (const item of ledgerDoc.manifest) {
-    const actualHash = fileHashes[item.path] ?? fileHashes[item.name];
-    if (!actualHash) {
-      missingItems.push(item.path);
-      manifestCheckPassed = false;
-    } else if (actualHash.toLowerCase() !== item.sha256.toLowerCase()) {
-      tamperedItems.push(`${item.path} (expected ${item.sha256.slice(0, 8)}..., got ${actualHash.slice(0, 8)}...)`);
-      manifestCheckPassed = false;
-    }
-  }
+  const ledgerDoc = parsed.data;
+  const { tamperedItems, missingItems, errors, manifestCheckPassed } = await verifyReviewInventory(
+    ledgerDoc.manifest,
+    artifactsRootDir ?? path.dirname(ledgerFilePath),
+  );
 
   const calculatedDigest = calculateEvidenceDigest({
     manifest: ledgerDoc.manifest,

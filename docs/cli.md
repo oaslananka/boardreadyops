@@ -108,6 +108,18 @@ Use `--format json` only for **local detailed inspection**: it includes object U
 
 Neither output publishes to the BoardReadyOps server or asserts DRC, risk, policy or manufacturing acceptance. Only the separately opted-in `review publish --share-footprint-summary` workflow can send the count-only v1 summary through the authenticated and commit-bound cloud ingestion route. The server verifies the persisted summary digest for integrity, **not** the truth of its client-reported PCB change counts. Comparison covers KiCad **footprints only**, not traces, vias, zones, schematic content or entire PCB geometry.
 
+## Offline review ledger integrity
+
+For a separately obtained, trusted, compatible version-1 review evidence ledger and its referenced files, run from the bundle directory:
+
+```bash
+boardreadyops review verify . --ledger ./evidence-ledger.json --artifacts .
+```
+
+You can also pass the ledger JSON file as the positional path. In that case, or when using only `--ledger`, the default artifact root is the ledger's directory. An explicit `--artifacts` overrides that root; a positional directory selects that directory. Manifest paths must be exact, portable relative paths under the selected artifact root. A display name is never a substitute for a missing file. Verification rejects ambiguous paths, symlinks, malformed ledgers, and missing, changed or size-mismatched files. Keep the local bundle stable while verifying it.
+
+Use `--digest <sha>` with an independently trusted expected composite digest from the same ledger. A passing result checks ledger content and the listed file bytes; it does not authenticate a signer, prove the Git source revision, establish a complete manufacturing inventory, or authorize fabrication. A hosted Review digest is not itself a local ledger or a downloadable bundle. Signed release bundles use the separate `release verify` command and its explicit trust options.
+
 ## Self-hosted runner operations
 
 `boardreadyops runner` provides the customer-worker lifecycle for the self-hosted execution plane.
