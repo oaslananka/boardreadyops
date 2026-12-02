@@ -115,6 +115,29 @@ describe("reviewer assistant in the findings journey", () => {
     expect(host.querySelector('[role="dialog"]')).toBeNull();
     expect(onUpdateDisposition).not.toHaveBeenCalled();
   });
+  it("discards the request when a keyboard filter selects another finding", async () => {
+    const findings: DemoFinding[] = [finding, { ...finding, fingerprint: "persistent-fp", diffState: "persistent" }];
+    await act(async () => root.render(createElement(FindingsTab, { findings, reviewEvidenceKey: "digest-1" })));
+    await click("Prepare AI prompt");
+    expect(host.querySelector('textarea[aria-label="AI prompt to copy"]')).not.toBeNull();
+    const persistentTab = host.querySelector<HTMLButtonElement>("#diff-state-tab-persistent");
+    if (!persistentTab) throw new Error("Missing persistent filter");
+    await act(async () => {
+      persistentTab.click();
+    });
+    expect(persistentTab.getAttribute("aria-selected")).toBe("true");
+    expect(host.querySelectorAll(".finding-triage-card")).toHaveLength(1);
+    expect(host.querySelector('textarea[aria-label="AI prompt to copy"]')).toBeNull();
+    persistentTab.focus();
+    await act(async () => {
+      persistentTab.dispatchEvent(
+        new runtime.KeyboardEvent("keydown", { key: "Home", bubbles: true, cancelable: true }),
+      );
+    });
+    expect(host.querySelector("#diff-state-tab-all")?.getAttribute("aria-selected")).toBe("true");
+    expect(runtime.document.activeElement?.id).toBe("diff-state-tab-all");
+    expect(host.querySelectorAll(".finding-triage-card")).toHaveLength(2);
+  });
   it("does not offer export to read-only viewers", async () => {
     await act(async () =>
       root.render(createElement(FindingsTab, { findings: [finding], readOnly: true, reviewEvidenceKey: "digest-1" })),
