@@ -711,6 +711,12 @@ export function ReviewView({
             onUpdateDisposition={handleUpdateDisposition}
             onAssign={handleAssign}
             readOnly={readOnly}
+            reviewEvidenceKey={JSON.stringify([
+              review.id,
+              review.evidenceDigest,
+              review.headCommitSha,
+              review.evidenceState,
+            ])}
           />
         ) : null}
         {rawActiveTab === "discussion" ? (

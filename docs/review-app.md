@@ -70,6 +70,16 @@ Hardware impact compares the pull request's **exact base SHA** with the **exact 
 
 Historical and current full JSON/report artifacts remain inside the target repository's GitHub Actions boundary. The hosted control plane receives only the bounded structured hardware-impact facts, assessment, and at most 12 evidence references; it does not receive the historical report artifact or source checkout.
 
+## Optional AI explanation (manual transfer)
+
+In an editable hosted review, select a finding in **Findings**, then choose **Prepare AI prompt**. This is a manual, provider-independent explanation workflow; it does not connect BoardReadyOps to a model service or execute an agent.
+
+1. Inspect the prompt before copying it to an AI tool permitted by your organization. The prompt contains only public catalogue rule metadata, the recorded severity, a random request identifier, and a local reference alias. The rule and severity themselves can reveal an issue with your design; do not share them if your organization's policy forbids it. Unknown/plugin-specific rules are not exported. Repository/tenant identifiers, commit hashes, fingerprints, paths, diagnostic messages, comments, assignees, decisions, and source files are not exported.
+2. Paste the tool's requested JSON response into the same finding and choose **Check AI response**. Version 1 requires the exact request identifier and `finding-1` reference, `confidence` (`normal`, `low`, or `unsupported`), and bounded plain-text `explanation`, `risk`, `nextStep`, and `reviewNote` fields. Extra fields (including approval, waiver, and tool-call fields), malformed responses, and mismatched request identities are rejected. Low/unsupported confidence produces no suggestion. A normal confidence label is the model's self-report, not verification.
+3. Compare any **Unverified AI suggestion** with the original finding. The displayed fingerprint is the locally selected evidence reference, not independent proof of the model's claim. The AI sees no board-specific evidence and may be wrong. Write and approve your own engineering justification using the existing human decision workflow. AI text is displayed only as plain text and is not executed, saved, applied, or automatically copied into a waiver or release decision.
+
+No provider API, new credentials, automatic data transmission, or persistent AI response storage is introduced. The browser-local request is discarded when the selected finding, review evidence, or recorded disposition changes, or when the user clears it. Read-only reviewers cannot prepare a prompt. The external AI tool's privacy and retention terms remain the user's responsibility. The deterministic BoardReadyOps gate and existing authorization/approval checks remain authoritative. This limited manual workflow is not a board-specific AI verification service, an autonomous remediation agent, or a native hosted model integration.
+
 ## Installation
 
 Add the BoardReadyOps Action to a pull request workflow and set `comment-format: review`:

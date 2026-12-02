@@ -6,12 +6,14 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { DemoFinding } from "../../lib/demo-data.js";
 import { recordedVirtualBomNotice } from "../../lib/finding-guidance.js";
 import { DecisionModal } from "./decision-modal.js";
+import { ReviewerAssistPanel } from "./reviewer-assist-panel.js";
 
 export interface FindingsTabProps {
   findings: DemoFinding[];
   onUpdateDisposition?: (fingerprint: string, disposition: FindingDisposition, reason?: string, owner?: string) => void;
   onAssign?: (fingerprint: string, assignee: string) => void;
   readOnly?: boolean | undefined;
+  reviewEvidenceKey?: string | undefined;
 }
 
 const diffStateOrder = ["all", "new", "persistent", "regressed", "resolved"] as const;
@@ -39,7 +41,13 @@ function getDiffStateBadgeClass(diffState: string): string {
   }
 }
 
-export function FindingsTab({ findings, onUpdateDisposition, onAssign, readOnly = false }: Readonly<FindingsTabProps>) {
+export function FindingsTab({
+  findings,
+  onUpdateDisposition,
+  onAssign,
+  readOnly = false,
+  reviewEvidenceKey,
+}: Readonly<FindingsTabProps>) {
   const [selectedDiffState, setSelectedDiffState] = useState<string>("all");
   const [selectedSeverity, setSelectedSeverity] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -438,6 +446,19 @@ export function FindingsTab({ findings, onUpdateDisposition, onAssign, readOnly 
                     ) : null}
                   </div>
                 </div>
+                {!readOnly && isSelected && reviewEvidenceKey ? (
+                  <ReviewerAssistPanel
+                    key={JSON.stringify([
+                      reviewEvidenceKey,
+                      finding.fingerprint,
+                      finding.ruleId,
+                      finding.severity,
+                      finding.diffState,
+                      finding.disposition,
+                    ])}
+                    finding={finding}
+                  />
+                ) : null}
               </article>
             );
           })
