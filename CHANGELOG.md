@@ -4,6 +4,14 @@ All notable changes to BoardReadyOps are recorded here.
 
 ## Unreleased
 
+## [1.74.4](https://github.com/oaslananka/boardreadyops/compare/v1.74.3...v1.74.4) (2026-12-02)
+
+
+### Bug Fixes
+
+* **deps:** patch XML parser advisory ([#1680](https://github.com/oaslananka/boardreadyops/issues/1680)) ([078270b](https://github.com/oaslananka/boardreadyops/commit/078270bee1ce9b970f8954dae013456fe7b0ae7f))
+* **deps:** resolve December security advisories ([#1679](https://github.com/oaslananka/boardreadyops/issues/1679)) ([0b9f118](https://github.com/oaslananka/boardreadyops/commit/0b9f118c3cf89f20c85e77ed4a23cfc98e9654c5))
+
 ## [1.74.3](https://github.com/oaslananka/boardreadyops/compare/v1.74.2...v1.74.3) (2026-11-30)
 
 
