@@ -133,6 +133,57 @@ describe("FindingsTab component (no local optimistic drift, accessible controls)
     expect(container.querySelector("select.disposition-select")?.value).toBe("fixed");
   });
 
+  it("shows only open error and critical findings with the blocker filter", async () => {
+    const inputs: DemoFinding[] = [
+      findings[0],
+      { ...findings[0], fingerprint: "critical", severity: "critical" },
+      { ...findings[0], fingerprint: "fixed", disposition: "fixed" },
+      { ...findings[0], fingerprint: "warning", severity: "warning" },
+    ];
+    await act(async () => {
+      root.render(createElement(FindingsTab, { findings: inputs, readOnly: true }));
+    });
+    const toggle = container.querySelector('button[aria-label="Show open blockers"]');
+    expect(toggle?.textContent).toContain("2");
+    await act(async () => {
+      toggle?.click();
+    });
+    expect(container.querySelectorAll(".finding-triage-card")).toHaveLength(2);
+    expect(toggle?.getAttribute?.("aria-pressed")).toBe("true");
+    await act(async () => {
+      toggle?.click();
+    });
+    expect(container.querySelectorAll(".finding-triage-card")).toHaveLength(4);
+  });
+
+  it("does not run finding shortcuts while operating a select or browser shortcut", async () => {
+    const onUpdateDisposition = vi.fn();
+    await act(async () => {
+      root.render(createElement(FindingsTab, { findings, onUpdateDisposition }));
+    });
+    const select = container.querySelector("select.disposition-select");
+    const KeyEvent = (
+      globalThis as unknown as {
+        KeyboardEvent: new (type: string, init: Record<string, unknown>) => unknown;
+      }
+    ).KeyboardEvent;
+    await act(async () => {
+      select?.focus?.();
+      select?.dispatchEvent?.(new KeyEvent("keydown", { key: "o", bubbles: true }));
+    });
+    expect(onUpdateDisposition).not.toHaveBeenCalled();
+    const row = container.querySelector('button[aria-label="Select finding clearance.min-trace-width"]');
+    await act(async () => {
+      row?.focus?.();
+      row?.dispatchEvent?.(new KeyEvent("keydown", { key: "o", ctrlKey: true, bubbles: true }));
+    });
+    expect(onUpdateDisposition).not.toHaveBeenCalled();
+    await act(async () => {
+      row?.dispatchEvent?.(new KeyEvent("keydown", { key: "o", bubbles: true }));
+    });
+    expect(onUpdateDisposition).toHaveBeenCalledWith("fp_1", "open");
+  });
+
   it("labels the search input, severity filter, disposition select, and assignee input", async () => {
     await act(async () => {
       root.render(createElement(FindingsTab, { findings }));

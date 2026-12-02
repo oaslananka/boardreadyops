@@ -17,6 +17,10 @@ export function FindingFilterToolbar({
   selectedDiffState,
   selectedSeverity,
   searchQuery,
+  blockersOnly,
+  blockerCount,
+  visibleCount,
+  setBlockersOnly,
   readOnly,
   setSelectedDiffState,
   setSelectedSeverity,
@@ -27,6 +31,10 @@ export function FindingFilterToolbar({
   selectedDiffState: string;
   selectedSeverity: string;
   searchQuery: string;
+  blockersOnly: boolean;
+  blockerCount: number;
+  visibleCount: number;
+  setBlockersOnly: Dispatch<SetStateAction<boolean>>;
   readOnly: boolean;
   setSelectedDiffState: Dispatch<SetStateAction<string>>;
   setSelectedSeverity: Dispatch<SetStateAction<string>>;
@@ -83,6 +91,18 @@ export function FindingFilterToolbar({
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          aria-label="Show open blockers"
+          aria-pressed={blockersOnly}
+          className={`rounded-sm border px-3 py-2 text-sm font-medium focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 ${blockersOnly ? "border-danger bg-danger-surface text-danger" : "border-border bg-background text-foreground"}`}
+          onClick={() => {
+            setBlockersOnly((previous) => !previous);
+            setSelectedIndex(0);
+          }}
+        >
+          Open blockers ({blockerCount})
+        </button>
         <input
           type="search"
           aria-label="Search findings"
@@ -114,7 +134,7 @@ export function FindingFilterToolbar({
         </select>
 
         <div className="text-xs text-muted-foreground">
-          <span>Shortcuts: </span>
+          <span>When a finding is focused: </span>
           <kbd className="rounded-sm border border-border bg-muted px-1">j</kbd>
           {" / "}
           <kbd className="rounded-sm border border-border bg-muted px-1">k</kbd>
@@ -131,6 +151,9 @@ export function FindingFilterToolbar({
           ) : null}
         </div>
       </div>
+      <output className="text-xs text-muted-foreground">
+        {visibleCount} of {findings.length} findings shown
+      </output>
     </div>
   );
 }
