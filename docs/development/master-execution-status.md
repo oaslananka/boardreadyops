@@ -241,9 +241,9 @@ Phase 8: Moat & Predictive Intelligence [P3, Data-Triggered] (W36)
 
 ### W26 — AI Reviewer & Agent Remediation Layer
 - **Status:** `Partial`
-- **Remaining:** No real model integration exists yet — NoOpAiAssistant is a hardcoded deterministic stub, off by default. No explain/prioritize/propose-fix action taxonomy, prompt-injection defense, tool allowlist/sandbox, agent audit log, or human-approval workflow for design-intent edits, beyond the single AI_ASSIST_ENABLED kill switch. boardreadyops plan itself (safeAutoFixPossible, commandsToVerify) is real. Matches open issue #52.
+- **Remaining:** An optional browser-local manual AI explanation workflow prepares public-rule-only prompts and imports bounded, unverified suggestions; it never invokes a model or modifies decisions. NoOpAiAssistant remains an unused deterministic stub, off by default. No native hosted model integration exists. Native model-side prompt-injection defense, agent action taxonomy, tool sandbox, agent audit log and human approval workflow for design-intent edits remain unimplemented. boardreadyops plan itself (safeAutoFixPossible, commandsToVerify) is real. Matches open issue #52.
 - **Scope:** Deterministic `boardreadyops plan` CLI remediation output, prompt-injection protected assistant adapters, and human-in-the-loop gates.
-- **Code & Test Evidence:** `schemas/agent-plan.schema.json`, `src/cli/commands/plan.ts`, `packages/cloud-core/src/assist/ai-assistant.ts`.
+- **Code & Test Evidence:** `schemas/agent-plan.schema.json`, `src/cli/commands/plan.ts`, `apps/web/lib/reviewer-assist.ts`, `apps/web/components/review/reviewer-assist-panel.tsx`.
 
 ### W27 — MCP / Agent API / Plugin SDK
 - **Status:** `Partial`
