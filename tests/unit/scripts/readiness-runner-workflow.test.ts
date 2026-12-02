@@ -107,6 +107,15 @@ describe("readiness runner workflow security contract", () => {
     expect(workflow).toContain("core.setFailed(policyFailed");
   });
 
+  it("preserves valid report fingerprints without requiring them from older reports", async () => {
+    const workflow = await readFile(workflowPath, "utf8");
+    expect(workflow).toContain(
+      'typeof finding.fingerprint === "string" && /^[0-9a-f]{64}$/u.test(finding.fingerprint)',
+    );
+    expect(workflow).toContain("? { fingerprint: finding.fingerprint }");
+    expect(workflow).toContain("const findings = rawFindings.slice(0, 500)");
+  });
+
   it("requires the target repository to configure the control-plane origin explicitly", async () => {
     const workflow = await readFile(workflowPath, "utf8");
 

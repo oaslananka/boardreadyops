@@ -507,6 +507,9 @@ jobs:
               ...(typeof finding.resource?.path === "string" && finding.resource.path.trim().length > 0
                 ? { path: boundedText(finding.resource.path, "unknown", 1024) }
                 : {}),
+              ...(typeof finding.fingerprint === "string" && /^[0-9a-f]{64}$/u.test(finding.fingerprint)
+                ? { fingerprint: finding.fingerprint }
+                : {}),
             }));
             // Forward only the already-computed, source-bound readiness verdict.
             // An untrusted or older report without a valid assessment stays unverified:
