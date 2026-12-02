@@ -16,7 +16,7 @@ const responseFields = [
   "reviewNote",
 ] as const;
 
-export type ReviewerSuggestion = {
+type ReviewerSuggestion = {
   schemaVersion: 1;
   requestId: string;
   reference: typeof reference;

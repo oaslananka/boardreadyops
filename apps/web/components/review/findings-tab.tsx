@@ -1,7 +1,7 @@
 "use client";
 
 import type { FindingDisposition } from "@boardreadyops/contracts";
-import type { KeyboardEvent } from "react";
+import type { Dispatch, KeyboardEvent, SetStateAction } from "react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { DemoFinding } from "../../lib/demo-data.js";
 import { recordedVirtualBomNotice } from "../../lib/finding-guidance.js";
@@ -41,6 +41,81 @@ function getDiffStateBadgeClass(diffState: string): string {
   }
 }
 
+type ModalFinding = { finding: DemoFinding; targetDisposition: FindingDisposition } | null;
+
+function useFindingKeyboardTriage({
+  filteredFindings,
+  selectedIndex,
+  modalFinding,
+  handleDirectDisposition,
+  readOnly,
+  setSelectedIndex,
+  setModalFinding,
+}: Readonly<{
+  filteredFindings: DemoFinding[];
+  selectedIndex: number;
+  modalFinding: ModalFinding;
+  handleDirectDisposition: (fingerprint: string, disposition: FindingDisposition) => void;
+  readOnly: boolean;
+  setSelectedIndex: Dispatch<SetStateAction<number>>;
+  setModalFinding: Dispatch<SetStateAction<ModalFinding>>;
+}>) {
+  // Keyboard triage shortcuts: J (next), K (prev), E (accept risk), F (false positive), O (open)
+  useEffect(() => {
+    function handleKeyDown(e: { key: string; preventDefault: () => void }) {
+      const doc = (globalThis as { document?: { activeElement?: { tagName?: string } } }).document;
+      const activeTag = doc?.activeElement?.tagName;
+      if (activeTag === "INPUT" || activeTag === "TEXTAREA" || modalFinding !== null) {
+        return;
+      }
+
+      if (e.key === "j" || e.key === "ArrowDown") {
+        e.preventDefault();
+        setSelectedIndex((prev) => Math.min(prev + 1, Math.max(0, filteredFindings.length - 1)));
+      } else if (e.key === "k" || e.key === "ArrowUp") {
+        e.preventDefault();
+        setSelectedIndex((prev) => Math.max(0, prev - 1));
+      } else if (e.key === "e" && !readOnly) {
+        const current = filteredFindings[selectedIndex];
+        if (current) {
+          e.preventDefault();
+          setModalFinding({ finding: current, targetDisposition: "accepted_risk" });
+        }
+      } else if (e.key === "f" && !readOnly) {
+        const current = filteredFindings[selectedIndex];
+        if (current) {
+          e.preventDefault();
+          setModalFinding({ finding: current, targetDisposition: "false_positive" });
+        }
+      } else if (e.key === "o" && !readOnly) {
+        const current = filteredFindings[selectedIndex];
+        if (current) {
+          e.preventDefault();
+          handleDirectDisposition(current.fingerprint, "open");
+        }
+      }
+    }
+
+    const win = globalThis as {
+      addEventListener?: (type: string, listener: (event: { key: string; preventDefault: () => void }) => void) => void;
+      removeEventListener?: (
+        type: string,
+        listener: (event: { key: string; preventDefault: () => void }) => void,
+      ) => void;
+    };
+    win.addEventListener?.("keydown", handleKeyDown);
+    return () => win.removeEventListener?.("keydown", handleKeyDown);
+  }, [
+    filteredFindings,
+    selectedIndex,
+    modalFinding,
+    handleDirectDisposition,
+    readOnly,
+    setSelectedIndex,
+    setModalFinding,
+  ]);
+}
+
 export function FindingsTab({
   findings,
   onUpdateDisposition,
@@ -52,10 +127,7 @@ export function FindingsTab({
   const [selectedSeverity, setSelectedSeverity] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
-  const [modalFinding, setModalFinding] = useState<{
-    finding: DemoFinding;
-    targetDisposition: FindingDisposition;
-  } | null>(null);
+  const [modalFinding, setModalFinding] = useState<ModalFinding>(null);
   const [assigneeDraft, setAssigneeDraft] = useState<Record<string, string>>({});
 
   function handleDiffStateTabKeyDown(e: KeyboardEvent<HTMLButtonElement>, currentState: string) {
@@ -108,52 +180,15 @@ export function FindingsTab({
     [onAssign],
   );
 
-  // Keyboard triage shortcuts: J (next), K (prev), E (accept risk), F (false positive), O (open)
-  useEffect(() => {
-    function handleKeyDown(e: { key: string; preventDefault: () => void }) {
-      const doc = (globalThis as { document?: { activeElement?: { tagName?: string } } }).document;
-      const activeTag = doc?.activeElement?.tagName;
-      if (activeTag === "INPUT" || activeTag === "TEXTAREA" || modalFinding !== null) {
-        return;
-      }
-
-      if (e.key === "j" || e.key === "ArrowDown") {
-        e.preventDefault();
-        setSelectedIndex((prev) => Math.min(prev + 1, Math.max(0, filteredFindings.length - 1)));
-      } else if (e.key === "k" || e.key === "ArrowUp") {
-        e.preventDefault();
-        setSelectedIndex((prev) => Math.max(0, prev - 1));
-      } else if (e.key === "e" && !readOnly) {
-        const current = filteredFindings[selectedIndex];
-        if (current) {
-          e.preventDefault();
-          setModalFinding({ finding: current, targetDisposition: "accepted_risk" });
-        }
-      } else if (e.key === "f" && !readOnly) {
-        const current = filteredFindings[selectedIndex];
-        if (current) {
-          e.preventDefault();
-          setModalFinding({ finding: current, targetDisposition: "false_positive" });
-        }
-      } else if (e.key === "o" && !readOnly) {
-        const current = filteredFindings[selectedIndex];
-        if (current) {
-          e.preventDefault();
-          handleDirectDisposition(current.fingerprint, "open");
-        }
-      }
-    }
-
-    const win = globalThis as {
-      addEventListener?: (type: string, listener: (event: { key: string; preventDefault: () => void }) => void) => void;
-      removeEventListener?: (
-        type: string,
-        listener: (event: { key: string; preventDefault: () => void }) => void,
-      ) => void;
-    };
-    win.addEventListener?.("keydown", handleKeyDown);
-    return () => win.removeEventListener?.("keydown", handleKeyDown);
-  }, [filteredFindings, selectedIndex, modalFinding, handleDirectDisposition, readOnly]);
+  useFindingKeyboardTriage({
+    filteredFindings,
+    selectedIndex,
+    modalFinding,
+    handleDirectDisposition,
+    readOnly,
+    setSelectedIndex,
+    setModalFinding,
+  });
 
   function handleModalConfirm(data: { reason: string; owner: string; expiresAt?: string }) {
     if (!modalFinding) return;

@@ -20,6 +20,7 @@ const runtime = globalThis as unknown as {
   IS_REACT_ACT_ENVIRONMENT?: boolean;
   HTMLTextAreaElement: typeof HTMLTextAreaElement;
   Event: typeof Event;
+  KeyboardEvent: typeof KeyboardEvent;
 };
 
 describe("reviewer assistant in the findings journey", () => {
@@ -89,6 +90,29 @@ describe("reviewer assistant in the findings journey", () => {
     await paste(response);
     await click("Check AI response");
     expect(host.textContent).toContain("Response does not match this request");
+    expect(onUpdateDisposition).not.toHaveBeenCalled();
+  });
+  it("preserves finding navigation shortcuts but never interprets AI response typing as a decision", async () => {
+    const onUpdateDisposition = vi.fn();
+    const findings: DemoFinding[] = [finding, { ...finding, fingerprint: "next-fp" }];
+    await act(async () =>
+      root.render(createElement(FindingsTab, { findings, onUpdateDisposition, reviewEvidenceKey: "digest-1" })),
+    );
+    const key = (target: EventTarget, value: string) =>
+      target.dispatchEvent(new runtime.KeyboardEvent("keydown", { key: value, bubbles: true, cancelable: true }));
+    await act(async () => {
+      key(runtime.document.body, "j");
+    });
+    expect(host.querySelectorAll(".finding-triage-card")[1]?.getAttribute("data-selected")).toBe("true");
+    await click("Prepare AI prompt");
+    const response = host.querySelector<HTMLTextAreaElement>('textarea[aria-label="Paste AI response JSON"]');
+    if (!response) throw new Error("Missing response field");
+    response.focus();
+    await act(async () => {
+      for (const value of ["j", "k", "e", "f", "o"]) key(response, value);
+    });
+    expect(host.querySelectorAll(".finding-triage-card")[1]?.getAttribute("data-selected")).toBe("true");
+    expect(host.querySelector('[role="dialog"]')).toBeNull();
     expect(onUpdateDisposition).not.toHaveBeenCalled();
   });
   it("does not offer export to read-only viewers", async () => {
