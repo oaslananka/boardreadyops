@@ -312,7 +312,7 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 
 - `@isaacs/nonrecursive-glob-match@1.1.0`
   - Description: a single-path-portion glob matcher not subject to recursive backtracking ReDoS
-- `glob@14.0.6`
+- `glob@14.0.7`
   - Description: the most correct and second fastest glob implementation in JavaScript
   - Homepage: https://github.com/isaacs/node-glob#readme
 - `lru-cache@11.5.2`
