@@ -1621,7 +1621,7 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 - `crc32-stream@6.0.0`
   - Description: a streaming CRC32 checksumer
   - Homepage: https://github.com/archiverjs/node-crc32-stream
-- `cross-spawn@7.1.0`
+- `cross-spawn@7.1.1`
   - Description: Cross platform child_process#spawn and child_process#spawnSync
   - Homepage: https://github.com/moxystudio/node-cross-spawn
 - `csstype@3.2.3`
