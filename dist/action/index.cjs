@@ -56578,7 +56578,7 @@ var require_index_min = __commonJS({
           let { seen: s } = this.#t;
           return s[e.id] === t2.gen ? false : (s[e.id] = t2.gen, true);
         }
-        #i(t2, e) {
+        #e(t2, e) {
           let { has: s } = this.#t;
           return s[e.id] === t2.gen ? false : (s[e.id] = t2.gen, t2.threads.push(e), true);
         }
@@ -56597,13 +56597,13 @@ var require_index_min = __commonJS({
               return this.add(n, e.sub, s, false), this.done(n), this.addRun(t2, { t: "run", neg: e, state: n }, s, i);
             case "star":
               if (this.restricted(s, i)) return;
-              this.#i(t2, e) && this.add(t2, e.next, s, i);
+              this.#e(t2, e) && this.add(t2, e.next, s, i);
               return;
             case "match":
               t2.match = true;
               return;
             default:
-              this.#i(t2, e);
+              this.#e(t2, e);
           }
         }
         addRun(t2, e, s, i) {
@@ -56643,42 +56643,42 @@ var require_index_min = __commonJS({
       }, en2 = 1 << 18, Pe = class {
         #t;
         #n = /* @__PURE__ */ new Map();
-        #i = 0;
-        #o;
+        #e = 0;
+        #a;
         #r;
         #d;
-        #f;
+        #l;
         constructor(t2, e) {
-          this.#t = t2, this.#d = new dt(false, false, e), this.#f = new dt(false, true, e);
+          this.#t = t2, this.#d = new dt(false, false, e), this.#l = new dt(false, true, e);
         }
-        #u(t2) {
+        #f(t2) {
           return { state: t2, match: t2.match, dead: t2.dead, next: /* @__PURE__ */ new Map() };
         }
-        #h(t2) {
+        #o(t2) {
           let e = Fs(t2), s = this.#n.get(e);
           if (s) return s;
-          this.#i > en2 && this.#m();
-          let i = this.#u(t2);
-          return this.#n.set(e, i), this.#i += e.length + 1, i;
+          this.#e > en2 && this.#m();
+          let i = this.#f(t2);
+          return this.#n.set(e, i), this.#e += e.length + 1, i;
         }
         #m() {
-          this.#n.clear(), this.#i = 0, this.#o = void 0, this.#r = void 0;
+          this.#n.clear(), this.#e = 0, this.#a = void 0, this.#r = void 0;
         }
         start(t2) {
           if (t2) {
             if (this.#r) return this.#r;
-            let s = this.#f.state();
-            return this.#f.add(s, this.#t, 0, true), this.#r = this.#u(this.#f.done(s));
+            let s = this.#l.state();
+            return this.#l.add(s, this.#t, 0, true), this.#r = this.#f(this.#l.done(s));
           }
-          if (this.#o) return this.#o;
+          if (this.#a) return this.#a;
           let e = this.#d.state();
-          return this.#d.add(e, this.#t, 0, true), this.#o = this.#h(this.#d.done(e));
+          return this.#d.add(e, this.#t, 0, true), this.#a = this.#o(this.#d.done(e));
         }
         next(t2, e) {
           let s = e.charCodeAt(0), i = s < 128 ? void 0 : t2.next.get(e);
           if (i) return i;
-          let n = t2 === this.#r ? this.#h(this.#f.step(t2.state, e, 0, true)) : this.#h(this.#d.step(t2.state, e, 1, true));
-          return s < 128 ? (t2.ascii || (t2.ascii = new Array(128), this.#i += 128), t2.ascii[s] = n) : t2.next.set(e, n), this.#i++, n;
+          let n = t2 === this.#r ? this.#o(this.#l.step(t2.state, e, 0, true)) : this.#o(this.#d.step(t2.state, e, 1, true));
+          return s < 128 ? (t2.ascii || (t2.ascii = new Array(128), this.#e += 128), t2.ascii[s] = n) : t2.next.set(e, n), this.#e++, n;
         }
       }, sn = (r) => {
         let t2 = [];
@@ -56728,17 +56728,17 @@ var require_index_min = __commonJS({
         options;
         #t;
         #n;
-        #i;
-        #o;
+        #e;
+        #a;
         #r;
         #d = false;
+        #l;
         #f;
-        #u;
-        #h = false;
+        #o = false;
         #m = 0;
-        #l = 1 / 0;
-        #a = [];
-        #s = [];
+        #c = 1 / 0;
+        #h = [];
+        #i = [];
         #b;
         #E;
         #y = false;
@@ -56758,16 +56758,16 @@ var require_index_min = __commonJS({
             for (let g of a) {
               let d = u(g);
               if (!d) break;
-              this.#a.push(d);
+              this.#h.push(d);
             }
             for (let g = a.length - 1; g >= 0; g--) {
               let d = u(a[g]);
               if (!d) break;
-              this.#s.unshift(d);
+              this.#i.unshift(d);
             }
-            this.#y = !!(this.#a.length || this.#s.length), s || (this.#b = this.#a.map((g) => g.ch).join(""), this.#E = this.#s.map((g) => g.ch).join("")), this.#u = sn(this.#t)?.slice(this.#a.length, -this.#s.length || void 0), this.#h = !!this.#u?.every((g) => g.t === "star" || g.t === "any");
+            this.#y = !!(this.#h.length || this.#i.length), s || (this.#b = this.#h.map((g) => g.ch).join(""), this.#E = this.#i.map((g) => g.ch).join("")), this.#f = sn(this.#t)?.slice(this.#h.length, -this.#i.length || void 0), this.#o = !!this.#f?.every((g) => g.t === "star" || g.t === "any");
             let [f, p] = js(a);
-            this.#m = f, this.#l = p;
+            this.#m = f, this.#c = p;
           }
         }
         test(t2) {
@@ -56777,40 +56777,40 @@ var require_index_min = __commonJS({
           return this.#p(this.#w ? t2.normalize(this.#w) : t2);
         }
         #p(t2, e) {
-          if (this.#r !== void 0) return this.#d ? (this.#f ??= ks(this.#r)).test(t2) : t2 === this.#r;
-          let s = this.#m, i = this.#l;
+          if (this.#r !== void 0) return this.#d ? (this.#l ??= ks(this.#r)).test(t2) : t2 === this.#r;
+          let s = this.#m, i = this.#c;
           if (e === void 0) {
             let c = t2.length, u = c + 1 >> 1;
             if (c < s || u > i) return false;
             (u < s || c > i) && (e = Lt(t2));
           }
           if (e !== void 0 && (e.length < s || e.length > i)) return false;
-          let n = this.#a.length;
+          let n = this.#h.length;
           if (this.#y) if (this.#b !== void 0 && this.#E !== void 0) {
             if (!t2.startsWith(this.#b) || !t2.endsWith(this.#E)) return false;
           } else {
             e ??= Lt(t2);
-            let c = e.length - this.#s.length;
-            if (!Cs(this.#a, e, 0) || !Cs(this.#s, e, c)) return false;
+            let c = e.length - this.#i.length;
+            if (!Cs(this.#h, e, 0) || !Cs(this.#i, e, c)) return false;
           }
           let o = !this.options.dot && t2.startsWith(".");
-          if (this.#u) {
+          if (this.#f) {
             if (t2 === "." || t2 === ".." || o && !n) return false;
-            if (this.#h) return true;
+            if (this.#o) return true;
             e ??= Lt(t2);
-            let c = e.length - this.#s.length;
-            return nn(this.#u, e, n, c);
+            let c = e.length - this.#i.length;
+            return nn(this.#f, e, n, c);
           }
           if (e ??= Lt(t2), t2 === "." || t2 === "..") {
-            this.#i ??= xs(this.#n);
-            let c = this.#o ??= new dt(true, false, this.#i), u = c.state();
+            this.#e ??= xs(this.#n);
+            let c = this.#a ??= new dt(true, false, this.#e), u = c.state();
             c.add(u, this.#t, 0, true);
             let f = c.done(u);
             for (let p = 0; p < e.length; p++) f = c.step(f, e[p], p, true);
             return f.match;
           }
-          this.#i ??= xs(this.#n);
-          let h = this.#g ??= new Pe(this.#t, this.#i), a = h.start(o), l = e === t2;
+          this.#e ??= xs(this.#n);
+          let h = this.#g ??= new Pe(this.#t, this.#e), a = h.start(o), l = e === t2;
           for (let c = 0; c < e.length; c++) {
             if (a.dead) return false;
             let u = l ? t2.charCodeAt(c) : e[c].charCodeAt(0);
@@ -56978,39 +56978,39 @@ var require_index_min = __commonJS({
         maxGlobstarRecursion;
         #t;
         #n;
-        #i;
-        #o;
+        #e;
+        #a;
         #r = [];
         #d = [];
-        #f = [];
-        #u = /* @__PURE__ */ new Map();
-        #h = false;
+        #l = [];
+        #f = /* @__PURE__ */ new Map();
+        #o = false;
         #m;
-        #l = /* @__PURE__ */ new WeakMap();
+        #c = /* @__PURE__ */ new WeakMap();
         constructor(t2, e = {}) {
           (0, Ut.assertValidPattern)(t2), e = e || {}, this.options = e, this.maxGlobstarRecursion = e.maxGlobstarRecursion ?? 200, this.pattern = t2, this.platform = e.platform || $s, this.isWindows = this.platform === "win32";
           let s = "allowWindowsEscape";
-          this.windowsPathsNoEscape = !!e.windowsPathsNoEscape || e[s] === false, this.windowsPathsNoEscape && (this.pattern = this.pattern.replace(/\\/g, "/")), this.preserveMultipleSlashes = !!e.preserveMultipleSlashes, this.negate = false, this.nonegate = !!e.nonegate, this.comment = false, this.empty = false, this.partial = !!e.partial, this.nocase = !!this.options.nocase, this.windowsNoMagicRoot = e.windowsNoMagicRoot !== void 0 ? e.windowsNoMagicRoot : !!(this.isWindows && this.nocase), this.globSet = [], this.globParts = [], this.set = [], this.#t = !this.preserveMultipleSlashes, this.#i = (e.optimizationLevel ?? 1) >= 2;
+          this.windowsPathsNoEscape = !!e.windowsPathsNoEscape || e[s] === false, this.windowsPathsNoEscape && (this.pattern = this.pattern.replace(/\\/g, "/")), this.preserveMultipleSlashes = !!e.preserveMultipleSlashes, this.negate = false, this.nonegate = !!e.nonegate, this.comment = false, this.empty = false, this.partial = !!e.partial, this.nocase = !!this.options.nocase, this.windowsNoMagicRoot = e.windowsNoMagicRoot !== void 0 ? e.windowsNoMagicRoot : !!(this.isWindows && this.nocase), this.globSet = [], this.globParts = [], this.set = [], this.#t = !this.preserveMultipleSlashes, this.#e = (e.optimizationLevel ?? 1) >= 2;
           let i = e.normalize;
-          this.#o = i === true ? "NFC" : i || void 0, this.make();
-          let n = this.set.map((o) => this.#s(o));
-          this.#f = this.set.map((o, h) => this.#t && o.length - 1 > n[h]), this.#r = this.set.map((o, h) => {
-            let a = this.#f[h] ? o.length - 1 : o.length, l = o.slice(n[h] + 1, a).filter((c) => typeof c == "string" && !!c);
+          this.#a = i === true ? "NFC" : i || void 0, this.make();
+          let n = this.set.map((o) => this.#i(o));
+          this.#l = this.set.map((o, h) => this.#t && o.length - 1 > n[h]), this.#r = this.set.map((o, h) => {
+            let a = this.#l[h] ? o.length - 1 : o.length, l = o.slice(n[h] + 1, a).filter((c) => typeof c == "string" && !!c);
             return [...new Set(l)];
           }), this.#n = this.#r.some((o) => o.length), this.#d = this.set.map((o, h) => {
             let [a, l, c] = o;
-            if (this.#f[h] && o.length === 2 && a === w.GLOBSTAR && l !== w.GLOBSTAR) return "tail";
-            if (this.#f[h] && e.matchBase && o.length === 1 && a !== w.GLOBSTAR && a !== "") return "base";
+            if (this.#l[h] && o.length === 2 && a === w.GLOBSTAR && l !== w.GLOBSTAR) return "tail";
+            if (this.#l[h] && e.matchBase && o.length === 1 && a !== w.GLOBSTAR && a !== "") return "base";
             if (!(!this.#t || n[h] !== -1)) {
               if (o.length === 3 && a === w.GLOBSTAR && c === w.GLOBSTAR && l !== w.GLOBSTAR && l !== "" && this.maxGlobstarRecursion > 0) return "mid";
               if (o.length === 2 && l === w.GLOBSTAR && a !== w.GLOBSTAR && a !== "") return "head";
             }
           });
         }
-        #a(t2) {
-          return this.#o ? t2.normalize(this.#o) : t2;
+        #h(t2) {
+          return this.#a ? t2.normalize(this.#a) : t2;
         }
-        #s(t2) {
+        #i(t2) {
           if (!this.isWindows) return -1;
           if (Le(t2[0])) return 0;
           if (t2[0] === "" && t2[1] === "" && t2[2] === "?" && Le(t2[3])) return 3;
@@ -57033,13 +57033,13 @@ var require_index_min = __commonJS({
             return;
           }
           this.parseNegate(), this.globSet = [...new Set(this.#M())];
-          let s = this.globSet.map((n) => this.#e(n));
-          this.globParts = this.preprocess(s), this.#h = true;
+          let s = this.globSet.map((n) => this.#s(n));
+          this.globParts = this.preprocess(s), this.#o = true;
           let i = this.globParts.map((n, o, h) => {
             if (this.isWindows && this.windowsNoMagicRoot) {
               let a = n[2] === "?" && $t(n[3]) ? 6 : 4, l = n[0] === "" && n[1] === "" && (n[2] === "?" || !zs.test(n[2])) && n.slice(3, a).every((u) => !zs.test(u)), c = /^[a-z]:/i.test(n[0]);
-              if (l) return [...n.slice(0, a).map((u) => this.#a(u)), ...n.slice(a).map((u) => this.parse(u))];
-              if (c) return [this.#a(n[0]), ...n.slice(1).map((u) => this.parse(u))];
+              if (l) return [...n.slice(0, a).map((u) => this.#h(u)), ...n.slice(a).map((u) => this.parse(u))];
+              if (c) return [this.#h(n[0]), ...n.slice(1).map((u) => this.parse(u))];
             }
             return n.map((a) => this.parse(a));
           });
@@ -57047,7 +57047,7 @@ var require_index_min = __commonJS({
             let o = this.set[n];
             o[0] === "" && o[1] === "" && this.globParts[n][2] === "?" && (Le(o[3]) || $t(this.globParts[n][3])) && ($t(this.globParts[n][3]) && (o[3] = "UNC"), o[2] = "?");
           }
-          e.noext || this.mergeRows(), this.#h = false, this.set.forEach((n, o) => {
+          e.noext || this.mergeRows(), this.#o = false, this.set.forEach((n, o) => {
             for (let h = 0; h < n.length; h++) n[h] === ze && (n[h] = this.parse(this.globParts[o][h]));
           });
         }
@@ -57094,7 +57094,7 @@ var require_index_min = __commonJS({
         }
         levelOneOptimize(t2) {
           return t2.map((e) => {
-            let s = this.#s(e) + 1;
+            let s = this.#i(e) + 1;
             return e = e.reduce((i, n) => {
               let o = i[i.length - 1];
               return n === "**" && o === "**" ? i : n === ".." && i.length > s && o && o !== ".." && o !== "." && o !== "**" ? (i.pop(), i) : (i.push(n), i);
@@ -57104,7 +57104,7 @@ var require_index_min = __commonJS({
         #b(t2) {
           let e = !this.isWindows || !t2.includes("\\") ? "/" : t2.includes("/") ? "both" : "\\", s = this.#t ? 0 : -1, i = "", n = 0, o, h = 0, a = !!this.options.dot;
           t: for (let l = 0; l < this.set.length; l++) {
-            let c = this.set[l], u = c[c.length - 1], f = s !== -1 && this.#f[l] && u !== w.GLOBSTAR;
+            let c = this.set[l], u = c[c.length - 1], f = s !== -1 && this.#l[l] && u !== w.GLOBSTAR;
             if (f && s === 0) {
               let d = Is(t2, t2.length, e);
               if (n = d + 1, i = t2.slice(n), i === "" && d >= 0) {
@@ -57112,7 +57112,7 @@ var require_index_min = __commonJS({
                 for (; m > 0 && qt(t2.charCodeAt(m - 1), e); ) m--;
                 h = m === 0 ? 0 : Is(t2, m - 1, e) + 1, o = t2.slice(h, m);
               }
-              let b = this.#i && (Be(i) || i === "" && o !== void 0 && Be(o));
+              let b = this.#e && (Be(i) || i === "" && o !== void 0 && Be(o));
               s = b ? -1 : 1, f = !b;
             }
             let p = -1;
@@ -57124,7 +57124,7 @@ var require_index_min = __commonJS({
             let g = this.#d[l];
             if (g === "base" && f) return "yes";
             if (g === "tail" && f) {
-              if (this.#i && pt(t2, 0, p, true, e)) return "maybe";
+              if (this.#e && pt(t2, 0, p, true, e)) return "maybe";
               if (!pt(t2, 0, p, a, e)) return "yes";
               continue;
             }
@@ -57162,7 +57162,7 @@ var require_index_min = __commonJS({
           return false;
         }
         #y(t2, e, s, i, n) {
-          if (this.#i && pt(t2, 0, t2.length, true, n)) return "maybe";
+          if (this.#e && pt(t2, 0, t2.length, true, n)) return "maybe";
           let o = e[s ? 0 : 1], h = 0;
           for (let a = Ge(t2, h, n); a !== -1; a = Ge(t2, h, n)) {
             let l = a + 1;
@@ -57175,10 +57175,10 @@ var require_index_min = __commonJS({
         }
         #g(t2) {
           let e = De;
-          return e?.f === t2 && e.isWindows === this.isWindows && e.preserveMultipleSlashes === this.preserveMultipleSlashes && e.normalize === this.#o ? e : void 0;
+          return e?.f === t2 && e.isWindows === this.isWindows && e.preserveMultipleSlashes === this.preserveMultipleSlashes && e.normalize === this.#a ? e : void 0;
         }
         #w(t2) {
-          let { isWindows: e, preserveMultipleSlashes: s } = this, i = this.#e(e ? t2.split("\\").join("/") : t2), n = this.#o;
+          let { isWindows: e, preserveMultipleSlashes: s } = this, i = this.#s(e ? t2.split("\\").join("/") : t2), n = this.#a;
           return n && (i = i.map((o) => o.normalize(n))), De = { f: t2, isWindows: e, preserveMultipleSlashes: s, normalize: n, parts: i }, De;
         }
         #p(t2) {
@@ -57191,7 +57191,7 @@ var require_index_min = __commonJS({
               }
               e[0] === "." && e.length === 2 && (e[1] === "." || e[1] === "") && (s = true, e.pop());
             }
-            let i = this.#s(e) + 1, n = i;
+            let i = this.#i(e) + 1, n = i;
             for (; (n = e.indexOf("..", n + 1)) !== -1; ) {
               let o = e[n - 1];
               o && o !== "." && o !== ".." && o !== "**" && (s = true, e.splice(n - 1, 2), n = Math.max(n - 2, i));
@@ -57224,7 +57224,7 @@ var require_index_min = __commonJS({
                 }
                 o[0] === "." && o.length === 2 && (o[1] === "." || o[1] === "") && (n = true, o.pop());
               }
-              let a = this.#s(o) + 1, l = a;
+              let a = this.#i(o) + 1, l = a;
               for (; (l = o.indexOf("..", l + 1)) !== -1; ) {
                 let c = o[l - 1];
                 if (c && c !== "." && c !== ".." && c !== "**") {
@@ -57316,8 +57316,8 @@ var require_index_min = __commonJS({
           return !!this.#_(t2, l, t2.length - c, i, 0, s, 0, !!c, /* @__PURE__ */ new Set());
         }
         #v(t2, e, s) {
-          let i = this.#l.get(t2);
-          i || (i = [], this.#l.set(t2, i));
+          let i = this.#c.get(t2);
+          i || (i = [], this.#c.set(t2, i));
           let n = s * 2 + (e ? 1 : 0), o = i[n];
           if (o) return o;
           let h = t2.indexOf(w.GLOBSTAR, s), a = t2.lastIndexOf(w.GLOBSTAR), l = t2.slice(s, h), c = t2.slice(h + 1, e ? void 0 : a), u = e ? [] : t2.slice(a + 1), f = [[[], 0]], p = f[0], g = 0, d = [0];
@@ -57391,12 +57391,12 @@ var require_index_min = __commonJS({
           if (t2 === "**") return w.GLOBSTAR;
           if (t2 === "") return "";
           let { nocase: s, nocaseMagicOnly: i, noext: n = false, dot: o, normalize: h } = e, a = this.#m, l = a && t2.includes(a) ? void 0 : On(t2, n);
-          if (l !== void 0 && !(s && !i && t2.toUpperCase() !== t2.toLowerCase())) return this.#a(l);
-          if (this.#h) return ze;
-          let c = this.#u.get(t2);
-          return c || (c = new Ls.Matcher(t2, { nocase: s, noext: n, dot: o, normalize: h, ...a && { rangeMark: a } }), this.#u.set(t2, c)), c;
+          if (l !== void 0 && !(s && !i && t2.toUpperCase() !== t2.toLowerCase())) return this.#h(l);
+          if (this.#o) return ze;
+          let c = this.#f.get(t2);
+          return c || (c = new Ls.Matcher(t2, { nocase: s, noext: n, dot: o, normalize: h, ...a && { rangeMark: a } }), this.#f.set(t2, c)), c;
         }
-        #e(t2) {
+        #s(t2) {
           return this.preserveMultipleSlashes ? t2.split("/") : this.isWindows && /^\/\/[^/]+/.test(t2) ? ["", ...t2.split(/\/+/)] : t2.split(/\/+/);
         }
         match(t2, e = this.partial) {
@@ -57405,7 +57405,7 @@ var require_index_min = __commonJS({
           if (t2 === "/" && e) return true;
           let s = this.options, i = this.#g(t2);
           if (!i) {
-            if (!e && !this.#o && (this.#t || this.#n) && Bs !== t2) {
+            if (!e && !this.#a && (this.#t || this.#n) && Bs !== t2) {
               Bs = t2;
               let l = this.#b(t2);
               if (l === "no") return s.flipNegate ? false : this.negate;
@@ -57413,7 +57413,7 @@ var require_index_min = __commonJS({
             }
             i = this.#w(t2);
           }
-          let n = i.parts, o = this.#i ? i.resolved ??= this.#p(n) : n, h = this.set, a = n[n.length - 1];
+          let n = i.parts, o = this.#e ? i.resolved ??= this.#p(n) : n, h = this.set, a = n[n.length - 1];
           if (!a) for (let l = n.length - 2; !a && l >= 0; l--) a = n[l];
           for (let l = 0; l < h.length; l++) {
             let c = h[l], u = e ? void 0 : this.#d[l];
@@ -57481,14 +57481,14 @@ var require_index_min = __commonJS({
       }, jn = class Vs {
         #t;
         #n;
-        #i;
-        #o;
+        #e;
+        #a;
         #r;
         #d;
+        #l;
         #f;
-        #u;
         get perf() {
-          return this.#u;
+          return this.#f;
         }
         ttl;
         ttlResolution;
@@ -57506,11 +57506,11 @@ var require_index_min = __commonJS({
         allowStaleOnFetchRejection;
         ignoreFetchAbort;
         backgroundFetchSize;
-        #h;
+        #o;
         #m;
-        #l;
-        #a;
-        #s;
+        #c;
+        #h;
+        #i;
         #b;
         #E;
         #y;
@@ -57523,14 +57523,14 @@ var require_index_min = __commonJS({
         #_;
         #S;
         #M;
-        #e;
+        #s;
         #P;
         static unsafeExposeInternals(t2) {
-          return { starts: t2.#x, ttls: t2.#v, autopurgeTimers: t2.#_, sizes: t2.#O, keyMap: t2.#l, keyList: t2.#a, valList: t2.#s, next: t2.#b, prev: t2.#E, get head() {
+          return { starts: t2.#x, ttls: t2.#v, autopurgeTimers: t2.#_, sizes: t2.#O, keyMap: t2.#c, keyList: t2.#h, valList: t2.#i, next: t2.#b, prev: t2.#E, get head() {
             return t2.#y;
           }, get tail() {
             return t2.#g;
-          }, free: t2.#w, isBackgroundFetch: (e) => t2.#c(e), backgroundFetch: (e, s, i, n) => t2.#L(e, s, i, n), moveToTail: (e) => t2.#K(e), indexes: (e) => t2.#A(e), rindexes: (e) => t2.#R(e), isStale: (e) => t2.#C(e) };
+          }, free: t2.#w, isBackgroundFetch: (e) => t2.#u(e), backgroundFetch: (e, s, i, n) => t2.#L(e, s, i, n), moveToTail: (e) => t2.#K(e), indexes: (e) => t2.#A(e), rindexes: (e) => t2.#R(e), isStale: (e) => t2.#C(e) };
         }
         get max() {
           return this.#t;
@@ -57542,19 +57542,19 @@ var require_index_min = __commonJS({
           return this.#m;
         }
         get size() {
-          return this.#h;
+          return this.#o;
         }
         get fetchMethod() {
           return this.#d;
         }
         get memoMethod() {
-          return this.#f;
+          return this.#l;
         }
         get dispose() {
-          return this.#i;
+          return this.#e;
         }
         get onInsert() {
-          return this.#o;
+          return this.#a;
         }
         get disposeAfter() {
           return this.#r;
@@ -57562,7 +57562,7 @@ var require_index_min = __commonJS({
         constructor(t2) {
           let { max: e = 0, ttl: s, ttlResolution: i = 1, ttlAutopurge: n, updateAgeOnGet: o, updateAgeOnHas: h, allowStale: a, dispose: l, onInsert: c, disposeAfter: u, noDisposeOnSet: f, noUpdateTTL: p, maxSize: g = 0, maxEntrySize: d = 0, sizeCalculation: b, fetchMethod: m, memoMethod: y, noDeleteOnFetchRejection: _2, noDeleteOnStaleGet: v, allowStaleOnFetchRejection: S, allowStaleOnFetchAbort: K, ignoreFetchAbort: B, backgroundFetchSize: U = 1, perf: rt } = t2;
           if (this.backgroundFetchSize = U, rt !== void 0 && typeof rt?.now != "function") throw new TypeError("perf option must have a now() method if specified");
-          if (this.#u = rt ?? Rn.defaultPerf, e !== 0 && !J(e)) throw new TypeError("max option must be a nonnegative integer");
+          if (this.#f = rt ?? Rn.defaultPerf, e !== 0 && !J(e)) throw new TypeError("max option must be a nonnegative integer");
           let Se = e ? Ks(e) : Array;
           if (!Se) throw new Error("invalid max value: " + e);
           if (this.#t = e, this.#n = g, this.maxEntrySize = d || this.#n, this.sizeCalculation = b, this.sizeCalculation) {
@@ -57570,8 +57570,8 @@ var require_index_min = __commonJS({
             if (typeof this.sizeCalculation != "function") throw new TypeError("sizeCalculation set to non-function");
           }
           if (y !== void 0 && typeof y != "function") throw new TypeError("memoMethod must be a function if defined");
-          if (this.#f = y, m !== void 0 && typeof m != "function") throw new TypeError("fetchMethod must be a function if specified");
-          if (this.#d = m, this.#M = !!m, this.#l = /* @__PURE__ */ new Map(), this.#a = Array.from({ length: e }).fill(void 0), this.#s = Array.from({ length: e }).fill(void 0), this.#b = new Se(e), this.#E = new Se(e), this.#y = 0, this.#g = 0, this.#w = Fn.create(e), this.#h = 0, this.#m = 0, typeof l == "function" && (this.#i = l), typeof c == "function" && (this.#o = c), typeof u == "function" ? (this.#r = u, this.#p = []) : (this.#r = void 0, this.#p = void 0), this.#S = !!this.#i, this.#P = !!this.#o, this.#e = !!this.#r, this.noDisposeOnSet = !!f, this.noUpdateTTL = !!p, this.noDeleteOnFetchRejection = !!_2, this.allowStaleOnFetchRejection = !!S, this.allowStaleOnFetchAbort = !!K, this.ignoreFetchAbort = !!B, this.maxEntrySize !== 0) {
+          if (this.#l = y, m !== void 0 && typeof m != "function") throw new TypeError("fetchMethod must be a function if specified");
+          if (this.#d = m, this.#M = !!m, this.#c = /* @__PURE__ */ new Map(), this.#h = Array.from({ length: e }).fill(void 0), this.#i = Array.from({ length: e }).fill(void 0), this.#b = new Se(e), this.#E = new Se(e), this.#y = 0, this.#g = 0, this.#w = Fn.create(e), this.#o = 0, this.#m = 0, typeof l == "function" && (this.#e = l), typeof c == "function" && (this.#a = c), typeof u == "function" ? (this.#r = u, this.#p = []) : (this.#r = void 0, this.#p = void 0), this.#S = !!this.#e, this.#P = !!this.#a, this.#s = !!this.#r, this.noDisposeOnSet = !!f, this.noUpdateTTL = !!p, this.noDeleteOnFetchRejection = !!_2, this.allowStaleOnFetchRejection = !!S, this.allowStaleOnFetchAbort = !!K, this.ignoreFetchAbort = !!B, this.maxEntrySize !== 0) {
             if (this.#n !== 0 && !J(this.#n)) throw new TypeError("maxSize must be a positive integer if specified");
             if (!J(this.maxEntrySize)) throw new TypeError("maxEntrySize must be a positive integer if specified");
             this.#U();
@@ -57587,21 +57587,21 @@ var require_index_min = __commonJS({
           }
         }
         getRemainingTTL(t2) {
-          return this.#l.has(t2) ? 1 / 0 : 0;
+          return this.#c.has(t2) ? 1 / 0 : 0;
         }
         #T() {
           let t2 = new Ht(this.#t), e = new Ht(this.#t);
           this.#v = t2, this.#x = e;
           let s = this.ttlAutopurge ? Array.from({ length: this.#t }) : void 0;
-          this.#_ = s, this.#z = (a, l, c = this.#u.now()) => {
+          this.#_ = s, this.#z = (a, l, c = this.#f.now()) => {
             e[a] = l !== 0 ? c : 0, t2[a] = l, i(a, l);
           }, this.#k = (a) => {
-            e[a] = t2[a] !== 0 ? this.#u.now() : 0, i(a, t2[a]);
+            e[a] = t2[a] !== 0 ? this.#f.now() : 0, i(a, t2[a]);
           };
           let i = this.ttlAutopurge ? (a, l) => {
             if (s?.[a] && (clearTimeout(s[a]), s[a] = void 0), l && l !== 0 && s) {
               let c = setTimeout(() => {
-                this.#C(a) ? (this.#W(this.#a[a], "expire"), s[a] = void 0) : i(a, h(a));
+                this.#C(a) ? (this.#W(this.#h[a], "expire"), s[a] = void 0) : i(a, h(a));
               }, l + 1);
               c.unref && c.unref(), s[a] = c;
             }
@@ -57617,7 +57617,7 @@ var require_index_min = __commonJS({
             }
           };
           let n = 0, o = () => {
-            let a = this.#u.now();
+            let a = this.#f.now();
             if (this.ttlResolution > 0) {
               n = a;
               let l = setTimeout(() => n = 0, this.ttlResolution);
@@ -57626,7 +57626,7 @@ var require_index_min = __commonJS({
             return a;
           };
           this.getRemainingTTL = (a) => {
-            let l = this.#l.get(a);
+            let l = this.#c.get(a);
             return l === void 0 ? 0 : h(l);
           };
           let h = (a) => {
@@ -57653,7 +57653,7 @@ var require_index_min = __commonJS({
             this.#m -= t2[e], t2[e] = 0;
           }, this.#B = (e, s, i, n) => {
             if (!J(i)) {
-              if (this.#c(s)) return this.backgroundFetchSize;
+              if (this.#u(s)) return this.backgroundFetchSize;
               if (n) {
                 if (typeof n != "function") throw new TypeError("sizeCalculation must be a function");
                 if (i = n(s, e), !J(i)) throw new TypeError("sizeCalculation return invalid (expect positive integer)");
@@ -57677,37 +57677,37 @@ var require_index_min = __commonJS({
           return 0;
         };
         *#A({ allowStale: t2 = this.allowStale } = {}) {
-          if (this.#h) for (let e = this.#g; this.#G(e) && ((t2 || !this.#C(e)) && (yield e), e !== this.#y); ) e = this.#E[e];
+          if (this.#o) for (let e = this.#g; this.#G(e) && ((t2 || !this.#C(e)) && (yield e), e !== this.#y); ) e = this.#E[e];
         }
         *#R({ allowStale: t2 = this.allowStale } = {}) {
-          if (this.#h) for (let e = this.#y; this.#G(e) && ((t2 || !this.#C(e)) && (yield e), e !== this.#g); ) e = this.#b[e];
+          if (this.#o) for (let e = this.#y; this.#G(e) && ((t2 || !this.#C(e)) && (yield e), e !== this.#g); ) e = this.#b[e];
         }
         #G(t2) {
-          return t2 !== void 0 && this.#l.get(this.#a[t2]) === t2;
+          return t2 !== void 0 && this.#c.get(this.#h[t2]) === t2;
         }
         *entries() {
-          for (let t2 of this.#A()) this.#s[t2] !== void 0 && this.#a[t2] !== void 0 && !this.#c(this.#s[t2]) && (yield [this.#a[t2], this.#s[t2]]);
+          for (let t2 of this.#A()) this.#i[t2] !== void 0 && this.#h[t2] !== void 0 && !this.#u(this.#i[t2]) && (yield [this.#h[t2], this.#i[t2]]);
         }
         *rentries() {
-          for (let t2 of this.#R()) this.#s[t2] !== void 0 && this.#a[t2] !== void 0 && !this.#c(this.#s[t2]) && (yield [this.#a[t2], this.#s[t2]]);
+          for (let t2 of this.#R()) this.#i[t2] !== void 0 && this.#h[t2] !== void 0 && !this.#u(this.#i[t2]) && (yield [this.#h[t2], this.#i[t2]]);
         }
         *keys() {
           for (let t2 of this.#A()) {
-            let e = this.#a[t2];
-            e !== void 0 && !this.#c(this.#s[t2]) && (yield e);
+            let e = this.#h[t2];
+            e !== void 0 && !this.#u(this.#i[t2]) && (yield e);
           }
         }
         *rkeys() {
           for (let t2 of this.#R()) {
-            let e = this.#a[t2];
-            e !== void 0 && !this.#c(this.#s[t2]) && (yield e);
+            let e = this.#h[t2];
+            e !== void 0 && !this.#u(this.#i[t2]) && (yield e);
           }
         }
         *values() {
-          for (let t2 of this.#A()) this.#s[t2] !== void 0 && !this.#c(this.#s[t2]) && (yield this.#s[t2]);
+          for (let t2 of this.#A()) this.#i[t2] !== void 0 && !this.#u(this.#i[t2]) && (yield this.#i[t2]);
         }
         *rvalues() {
-          for (let t2 of this.#R()) this.#s[t2] !== void 0 && !this.#c(this.#s[t2]) && (yield this.#s[t2]);
+          for (let t2 of this.#R()) this.#i[t2] !== void 0 && !this.#u(this.#i[t2]) && (yield this.#i[t2]);
         }
         [Symbol.iterator]() {
           return this.entries();
@@ -57715,37 +57715,37 @@ var require_index_min = __commonJS({
         [Symbol.toStringTag] = "LRUCache";
         find(t2, e = {}) {
           for (let s of this.#A()) {
-            let i = this.#s[s], n = this.#c(i) ? i.__staleWhileFetching : i;
-            if (n !== void 0 && t2(n, this.#a[s], this)) return this.#X(this.#a[s], e);
+            let i = this.#i[s], n = this.#u(i) ? i.__staleWhileFetching : i;
+            if (n !== void 0 && t2(n, this.#h[s], this)) return this.#X(this.#h[s], e);
           }
         }
         forEach(t2, e = this) {
           for (let s of this.#A()) {
-            let i = this.#s[s], n = this.#c(i) ? i.__staleWhileFetching : i;
-            n !== void 0 && t2.call(e, n, this.#a[s], this);
+            let i = this.#i[s], n = this.#u(i) ? i.__staleWhileFetching : i;
+            n !== void 0 && t2.call(e, n, this.#h[s], this);
           }
         }
         rforEach(t2, e = this) {
           for (let s of this.#R()) {
-            let i = this.#s[s], n = this.#c(i) ? i.__staleWhileFetching : i;
-            n !== void 0 && t2.call(e, n, this.#a[s], this);
+            let i = this.#i[s], n = this.#u(i) ? i.__staleWhileFetching : i;
+            n !== void 0 && t2.call(e, n, this.#h[s], this);
           }
         }
         purgeStale() {
           let t2 = false;
-          for (let e of this.#R({ allowStale: true })) this.#C(e) && (this.#W(this.#a[e], "expire"), t2 = true);
+          for (let e of this.#R({ allowStale: true })) this.#C(e) && (this.#W(this.#h[e], "expire"), t2 = true);
           return t2;
         }
         info(t2) {
-          let e = this.#l.get(t2);
+          let e = this.#c.get(t2);
           if (e === void 0) return;
-          let s = this.#s[e], i = this.#c(s) ? s.__staleWhileFetching : s;
+          let s = this.#i[e], i = this.#u(s) ? s.__staleWhileFetching : s;
           if (i === void 0) return;
           let n = { value: i };
           if (this.#v && this.#x) {
             let o = this.#v[e], h = this.#x[e];
             if (o && h) {
-              let a = o - (this.#u.now() - h);
+              let a = o - (this.#f.now() - h);
               n.ttl = a, n.start = Date.now();
             }
           }
@@ -57754,12 +57754,12 @@ var require_index_min = __commonJS({
         dump() {
           let t2 = [];
           for (let e of this.#A({ allowStale: true })) {
-            let s = this.#a[e], i = this.#s[e], n = this.#c(i) ? i.__staleWhileFetching : i;
+            let s = this.#h[e], i = this.#i[e], n = this.#u(i) ? i.__staleWhileFetching : i;
             if (n === void 0 || s === void 0) continue;
             let o = { value: n };
             if (this.#v && this.#x) {
               o.ttl = this.#v[e];
-              let h = this.#u.now() - this.#x[e];
+              let h = this.#f.now() - this.#x[e];
               o.start = Math.floor(Date.now() - h);
             }
             this.#O && (o.size = this.#O[e]), t2.unshift([s, o]);
@@ -57771,7 +57771,7 @@ var require_index_min = __commonJS({
           for (let [e, s] of t2) {
             if (s.start) {
               let i = Date.now() - s.start;
-              s.start = this.#u.now() - i;
+              s.start = this.#f.now() - i;
             }
             this.#D(e, s.value, s);
           }
@@ -57783,30 +57783,30 @@ var require_index_min = __commonJS({
           return i && O.metrics.hasSubscribers && O.metrics.publish(i), n;
         }
         #D(t2, e, s, i) {
-          let { ttl: n = this.ttl, start: o, noDisposeOnSet: h = this.noDisposeOnSet, sizeCalculation: a = this.sizeCalculation, status: l } = s, c = this.#c(e);
+          let { ttl: n = this.ttl, start: o, noDisposeOnSet: h = this.noDisposeOnSet, sizeCalculation: a = this.sizeCalculation, status: l } = s, c = this.#u(e);
           if (e === void 0) return l && (l.set = "deleted"), this.delete(t2), this;
           let { noUpdateTTL: u = this.noUpdateTTL } = s;
           l && !c && (l.value = e);
           let f = this.#B(t2, e, s.size || 0, a, l);
           if (this.maxEntrySize && f > this.maxEntrySize) return this.#W(t2, "set"), l && (l.set = "miss", l.maxEntrySizeExceeded = true), this;
-          let p = this.#h === 0 ? void 0 : this.#l.get(t2);
-          if (p === void 0) p = this.#h === 0 ? this.#g : this.#w.length !== 0 ? this.#w.pop() : this.#h === this.#t ? this.#$(false) : this.#h, this.#a[p] = t2, this.#s[p] = e, this.#l.set(t2, p), this.#b[this.#g] = p, this.#E[p] = this.#g, this.#g = p, this.#h++, this.#j(p, f, l), l && (l.set = "add"), u = false, this.#P && !c && this.#o?.(e, t2, "add");
+          let p = this.#o === 0 ? void 0 : this.#c.get(t2);
+          if (p === void 0) p = this.#o === 0 ? this.#g : this.#w.length !== 0 ? this.#w.pop() : this.#o === this.#t ? this.#$(false) : this.#o, this.#h[p] = t2, this.#i[p] = e, this.#c.set(t2, p), this.#b[this.#g] = p, this.#E[p] = this.#g, this.#g = p, this.#o++, this.#j(p, f, l), l && (l.set = "add"), u = false, this.#P && !c && this.#a?.(e, t2, "add");
           else {
             this.#K(p);
-            let g = this.#s[p];
+            let g = this.#i[p];
             if (e !== g) {
-              if (!h) if (this.#c(g)) {
+              if (!h) if (this.#u(g)) {
                 g !== i && g.__abortController.abort(new Error("replaced"));
                 let { __staleWhileFetching: d } = g;
-                d !== void 0 && d !== e && (this.#S && this.#i?.(d, t2, "set"), this.#e && this.#p?.push([d, t2, "set"]));
-              } else this.#S && this.#i?.(g, t2, "set"), this.#e && this.#p?.push([g, t2, "set"]);
-              if (this.#N(p), this.#j(p, f, l), this.#s[p] = e, !c) {
-                let d = g && this.#c(g) ? g.__staleWhileFetching : g, b = d === void 0 ? "add" : e !== d ? "replace" : "update";
+                d !== void 0 && d !== e && (this.#S && this.#e?.(d, t2, "set"), this.#s && this.#p?.push([d, t2, "set"]));
+              } else this.#S && this.#e?.(g, t2, "set"), this.#s && this.#p?.push([g, t2, "set"]);
+              if (this.#N(p), this.#j(p, f, l), this.#i[p] = e, !c) {
+                let d = g && this.#u(g) ? g.__staleWhileFetching : g, b = d === void 0 ? "add" : e !== d ? "replace" : "update";
                 l && (l.set = b, d !== void 0 && (l.oldValue = d)), this.#P && this.onInsert?.(e, t2, b);
               }
             } else c || (l && (l.set = "update"), this.#P && this.onInsert?.(e, t2, "update"));
           }
-          if (n !== 0 && !this.#v && this.#T(), this.#v && (u || this.#z(p, n, o), l && this.#F(l, p)), !h && this.#e && this.#p) {
+          if (n !== 0 && !this.#v && this.#T(), this.#v && (u || this.#z(p, n, o), l && this.#F(l, p)), !h && this.#s && this.#p) {
             let g = this.#p, d;
             for (; d = g?.shift(); ) this.#r?.(...d);
           }
@@ -57814,24 +57814,24 @@ var require_index_min = __commonJS({
         }
         pop() {
           try {
-            for (; this.#h; ) {
-              let t2 = this.#s[this.#y];
-              if (this.#$(true), this.#c(t2)) {
+            for (; this.#o; ) {
+              let t2 = this.#i[this.#y];
+              if (this.#$(true), this.#u(t2)) {
                 if (t2.__staleWhileFetching) return t2.__staleWhileFetching;
               } else if (t2 !== void 0) return t2;
             }
           } finally {
-            if (this.#e && this.#p) {
+            if (this.#s && this.#p) {
               let t2 = this.#p, e;
               for (; e = t2?.shift(); ) this.#r?.(...e);
             }
           }
         }
         #$(t2) {
-          let e = this.#y, s = this.#a[e], i = this.#s[e], n = this.#c(i);
+          let e = this.#y, s = this.#h[e], i = this.#i[e], n = this.#u(i);
           n && i.__abortController.abort(new Error("evicted"));
           let o = n ? i.__staleWhileFetching : i;
-          return (this.#S || this.#e) && o !== void 0 && (this.#S && this.#i?.(o, s, "evict"), this.#e && this.#p?.push([o, s, "evict"])), this.#N(e), this.#_?.[e] && (clearTimeout(this.#_[e]), this.#_[e] = void 0), t2 && (this.#a[e] = void 0, this.#s[e] = void 0, this.#w.push(e)), this.#h === 1 ? (this.#y = this.#g = 0, this.#w.length = 0) : this.#y = this.#b[e], this.#l.delete(s), this.#h--, e;
+          return (this.#S || this.#s) && o !== void 0 && (this.#S && this.#e?.(o, s, "evict"), this.#s && this.#p?.push([o, s, "evict"])), this.#N(e), this.#_?.[e] && (clearTimeout(this.#_[e]), this.#_[e] = void 0), t2 && (this.#h[e] = void 0, this.#i[e] = void 0, this.#w.push(e)), this.#o === 1 ? (this.#y = this.#g = 0, this.#w.length = 0) : this.#y = this.#b[e], this.#c.delete(s), this.#o--, e;
         }
         has(t2, e = {}) {
           let { status: s = O.metrics.hasSubscribers ? {} : void 0 } = e;
@@ -57840,10 +57840,10 @@ var require_index_min = __commonJS({
           return O.metrics.hasSubscribers && O.metrics.publish(s), i;
         }
         #V(t2, e = {}) {
-          let { updateAgeOnHas: s = this.updateAgeOnHas, status: i } = e, n = this.#l.get(t2);
+          let { updateAgeOnHas: s = this.updateAgeOnHas, status: i } = e, n = this.#c.get(t2);
           if (n !== void 0) {
-            let o = this.#s[n];
-            if (this.#c(o) && o.__staleWhileFetching === void 0) return false;
+            let o = this.#i[n];
+            if (this.#u(o) && o.__staleWhileFetching === void 0) return false;
             if (this.#C(n)) i && (i.has = "stale", this.#F(i, n));
             else return s && this.#k(n), i && (i.has = "hit", this.#F(i, n)), true;
           } else i && (i.has = "miss");
@@ -57856,27 +57856,27 @@ var require_index_min = __commonJS({
           return O.metrics.hasSubscribers && O.metrics.publish(s), i;
         }
         #q(t2, e) {
-          let { status: s, allowStale: i = this.allowStale } = e, n = this.#l.get(t2);
+          let { status: s, allowStale: i = this.allowStale } = e, n = this.#c.get(t2);
           if (n === void 0 || !i && this.#C(n)) {
             s && (s.peek = n === void 0 ? "miss" : "stale");
             return;
           }
-          let o = this.#s[n], h = this.#c(o) ? o.__staleWhileFetching : o;
+          let o = this.#i[n], h = this.#u(o) ? o.__staleWhileFetching : o;
           return s && (h !== void 0 ? (s.peek = "hit", s.value = h) : s.peek = "miss"), h;
         }
         #L(t2, e, s, i) {
-          let n = e === void 0 ? void 0 : this.#s[e];
-          if (this.#c(n)) return n;
+          let n = e === void 0 ? void 0 : this.#i[e];
+          if (this.#u(n)) return n;
           let o = new AbortController(), { signal: h } = s;
           h?.addEventListener("abort", () => o.abort(h.reason), { signal: o.signal });
           let a = { signal: o.signal, options: s, context: i }, l = (d, b = false) => {
             let { aborted: m } = o.signal, y = s.ignoreFetchAbort && d !== void 0, _2 = s.ignoreFetchAbort || !!(s.allowStaleOnFetchAbort && d !== void 0);
             if (s.status && (m && !b ? (s.status.fetchAborted = true, s.status.fetchError = o.signal.reason, y && (s.status.fetchAbortIgnored = true)) : s.status.fetchResolved = true), m && !y && !b) return u(o.signal.reason, _2);
-            let v = p, S = this.#s[e];
-            return (S === p || S === void 0 && y && b) && (d === void 0 ? v.__staleWhileFetching !== void 0 ? this.#s[e] = v.__staleWhileFetching : this.#W(t2, "fetch") : (s.status && (s.status.fetchUpdated = true), this.#D(t2, d, a.options, v))), d;
+            let v = p, S = this.#i[e];
+            return (S === p || S === void 0 && y && b) && (d === void 0 ? v.__staleWhileFetching !== void 0 ? this.#i[e] = v.__staleWhileFetching : this.#W(t2, "fetch") : (s.status && (s.status.fetchUpdated = true), this.#D(t2, d, a.options, v))), d;
           }, c = (d) => (s.status && (s.status.fetchRejected = true, s.status.fetchError = d), u(d, false)), u = (d, b) => {
             let { aborted: m } = o.signal, y = m && s.allowStaleOnFetchAbort, _2 = y || s.allowStaleOnFetchRejection, v = _2 || s.noDeleteOnFetchRejection, S = p;
-            if (this.#s[e] === p && (!v || !b && S.__staleWhileFetching === void 0 ? this.#W(t2, "fetch") : y || (this.#s[e] = S.__staleWhileFetching)), _2) return s.status && S.__staleWhileFetching !== void 0 && (s.status.returnedStale = true), S.__staleWhileFetching;
+            if (this.#i[e] === p && (!v || !b && S.__staleWhileFetching === void 0 ? this.#W(t2, "fetch") : y || (this.#i[e] = S.__staleWhileFetching)), _2) return s.status && S.__staleWhileFetching !== void 0 && (s.status.returnedStale = true), S.__staleWhileFetching;
             if (S.__returned === S) throw d;
           }, f = (d, b) => {
             let m = this.#d?.(t2, n, a);
@@ -57886,9 +57886,9 @@ var require_index_min = __commonJS({
           };
           s.status && (s.status.fetchDispatched = true);
           let p = new Promise(f).then(l, c), g = Object.assign(p, { __abortController: o, __staleWhileFetching: n, __returned: void 0 });
-          return e === void 0 ? (this.#D(t2, g, { ...a.options, status: void 0 }), e = this.#l.get(t2)) : this.#s[e] = g, g;
+          return e === void 0 ? (this.#D(t2, g, { ...a.options, status: void 0 }), e = this.#c.get(t2)) : this.#i[e] = g, g;
         }
-        #c(t2) {
+        #u(t2) {
           if (!this.#M) return false;
           let e = t2;
           return !!e && e instanceof Promise && e.hasOwnProperty("__staleWhileFetching") && e.__abortController instanceof AbortController;
@@ -57903,14 +57903,14 @@ var require_index_min = __commonJS({
         async #H(t2, e = {}) {
           let { allowStale: s = this.allowStale, updateAgeOnGet: i = this.updateAgeOnGet, noDeleteOnStaleGet: n = this.noDeleteOnStaleGet, ttl: o = this.ttl, noDisposeOnSet: h = this.noDisposeOnSet, size: a = 0, sizeCalculation: l = this.sizeCalculation, noUpdateTTL: c = this.noUpdateTTL, noDeleteOnFetchRejection: u = this.noDeleteOnFetchRejection, allowStaleOnFetchRejection: f = this.allowStaleOnFetchRejection, ignoreFetchAbort: p = this.ignoreFetchAbort, allowStaleOnFetchAbort: g = this.allowStaleOnFetchAbort, context: d, forceRefresh: b = false, status: m, signal: y } = e;
           if (m && (m.op = "fetch", m.key = t2, b && (m.forceRefresh = true), m.cache = this), !this.#M) return m && (m.fetch = "get"), this.#X(t2, { allowStale: s, updateAgeOnGet: i, noDeleteOnStaleGet: n, status: m });
-          let _2 = { allowStale: s, updateAgeOnGet: i, noDeleteOnStaleGet: n, ttl: o, noDisposeOnSet: h, size: a, sizeCalculation: l, noUpdateTTL: c, noDeleteOnFetchRejection: u, allowStaleOnFetchRejection: f, allowStaleOnFetchAbort: g, ignoreFetchAbort: p, status: m, signal: y }, v = this.#l.get(t2);
+          let _2 = { allowStale: s, updateAgeOnGet: i, noDeleteOnStaleGet: n, ttl: o, noDisposeOnSet: h, size: a, sizeCalculation: l, noUpdateTTL: c, noDeleteOnFetchRejection: u, allowStaleOnFetchRejection: f, allowStaleOnFetchAbort: g, ignoreFetchAbort: p, status: m, signal: y }, v = this.#c.get(t2);
           if (v === void 0) {
             m && (m.fetch = "miss");
             let S = this.#L(t2, v, _2, d);
             return S.__returned = S;
           } else {
-            let S = this.#s[v];
-            if (this.#c(S)) {
+            let S = this.#i[v];
+            if (this.#u(S)) {
               let rt = s && S.__staleWhileFetching !== void 0;
               return m && (m.fetch = "inflight", rt && (m.returnedStale = true)), rt ? S.__staleWhileFetching : S.__returned = S;
             }
@@ -57939,7 +57939,7 @@ var require_index_min = __commonJS({
           return s && (s.value = i), O.metrics.hasSubscribers && O.metrics.publish(s), i;
         }
         #Z(t2, e = {}) {
-          let s = this.#f;
+          let s = this.#l;
           if (!s) throw new Error("no memoMethod provided to constructor");
           let { context: i, status: n, forceRefresh: o, ...h } = e;
           n && o && (n.forceRefresh = true);
@@ -57955,12 +57955,12 @@ var require_index_min = __commonJS({
           return s && (i !== void 0 && (s.value = i), O.metrics.hasSubscribers && O.metrics.publish(s)), i;
         }
         #X(t2, e = {}) {
-          let { allowStale: s = this.allowStale, updateAgeOnGet: i = this.updateAgeOnGet, noDeleteOnStaleGet: n = this.noDeleteOnStaleGet, status: o } = e, h = this.#l.get(t2);
+          let { allowStale: s = this.allowStale, updateAgeOnGet: i = this.updateAgeOnGet, noDeleteOnStaleGet: n = this.noDeleteOnStaleGet, status: o } = e, h = this.#c.get(t2);
           if (h === void 0) {
             o && (o.get = "miss");
             return;
           }
-          let a = this.#s[h], l = this.#c(a);
+          let a = this.#i[h], l = this.#u(a);
           return o && this.#F(o, h), this.#C(h) ? l ? (o && (o.get = "stale-fetching"), s && a.__staleWhileFetching !== void 0 ? (o && (o.returnedStale = true), a.__staleWhileFetching) : void 0) : (n || this.#W(t2, "expire"), o && (o.get = "stale"), s ? (o && (o.returnedStale = true), a) : void 0) : (o && (o.get = l ? "fetching" : "hit"), this.#K(h), i && this.#k(h), l ? a.__staleWhileFetching : a);
         }
         #Y(t2, e) {
@@ -57975,13 +57975,13 @@ var require_index_min = __commonJS({
         #W(t2, e) {
           O.metrics.hasSubscribers && O.metrics.publish({ op: "delete", delete: e, key: t2, cache: this });
           let s = false;
-          if (this.#h !== 0) {
-            let i = this.#l.get(t2);
-            if (i !== void 0) if (this.#_?.[i] && (clearTimeout(this.#_[i]), this.#_[i] = void 0), s = true, this.#h === 1) this.#J(e);
+          if (this.#o !== 0) {
+            let i = this.#c.get(t2);
+            if (i !== void 0) if (this.#_?.[i] && (clearTimeout(this.#_[i]), this.#_[i] = void 0), s = true, this.#o === 1) this.#J(e);
             else {
               this.#N(i);
-              let n = this.#s[i];
-              if (this.#c(n) ? n.__abortController.abort(new Error("deleted")) : (this.#S || this.#e) && (this.#S && this.#i?.(n, t2, e), this.#e && this.#p?.push([n, t2, e])), this.#l.delete(t2), this.#a[i] = void 0, this.#s[i] = void 0, i === this.#g) this.#g = this.#E[i];
+              let n = this.#i[i];
+              if (this.#u(n) ? n.__abortController.abort(new Error("deleted")) : (this.#S || this.#s) && (this.#S && this.#e?.(n, t2, e), this.#s && this.#p?.push([n, t2, e])), this.#c.delete(t2), this.#h[i] = void 0, this.#i[i] = void 0, i === this.#g) this.#g = this.#E[i];
               else if (i === this.#y) this.#y = this.#b[i];
               else {
                 let o = this.#E[i];
@@ -57989,10 +57989,10 @@ var require_index_min = __commonJS({
                 let h = this.#b[i];
                 this.#E[h] = this.#E[i];
               }
-              this.#h--, this.#w.push(i);
+              this.#o--, this.#w.push(i);
             }
           }
-          if (this.#e && this.#p?.length) {
+          if (this.#s && this.#p?.length) {
             let i = this.#p, n;
             for (; n = i?.shift(); ) this.#r?.(...n);
           }
@@ -58003,19 +58003,19 @@ var require_index_min = __commonJS({
         }
         #J(t2) {
           for (let e of this.#R({ allowStale: true })) {
-            let s = this.#s[e];
-            if (this.#c(s)) s.__abortController.abort(new Error("deleted"));
+            let s = this.#i[e];
+            if (this.#u(s)) s.__abortController.abort(new Error("deleted"));
             else {
-              let i = this.#a[e];
-              this.#S && this.#i?.(s, i, t2), this.#e && this.#p?.push([s, i, t2]);
+              let i = this.#h[e];
+              this.#S && this.#e?.(s, i, t2), this.#s && this.#p?.push([s, i, t2]);
             }
           }
-          if (this.#l.clear(), this.#s.fill(void 0), this.#a.fill(void 0), this.#v && this.#x) {
+          if (this.#c.clear(), this.#i.fill(void 0), this.#h.fill(void 0), this.#v && this.#x) {
             this.#v.fill(0), this.#x.fill(0);
             for (let e of this.#_ ?? []) e !== void 0 && clearTimeout(e);
             this.#_?.fill(void 0);
           }
-          if (this.#O && this.#O.fill(0), this.#y = 0, this.#g = 0, this.#w.length = 0, this.#m = 0, this.#h = 0, this.#e && this.#p) {
+          if (this.#O && this.#O.fill(0), this.#y = 0, this.#g = 0, this.#w.length = 0, this.#m = 0, this.#o = 0, this.#s && this.#p) {
             let e = this.#p, s;
             for (; s = e?.shift(); ) this.#r?.(...s);
           }
@@ -58398,13 +58398,13 @@ var require_index_min = __commonJS({
         get dev() {
           return this.#n;
         }
-        #i;
+        #e;
         get mode() {
-          return this.#i;
+          return this.#e;
         }
-        #o;
+        #a;
         get nlink() {
-          return this.#o;
+          return this.#a;
         }
         #r;
         get uid() {
@@ -58414,33 +58414,33 @@ var require_index_min = __commonJS({
         get gid() {
           return this.#d;
         }
-        #f;
+        #l;
         get rdev() {
+          return this.#l;
+        }
+        #f;
+        get blksize() {
           return this.#f;
         }
-        #u;
-        get blksize() {
-          return this.#u;
-        }
-        #h;
+        #o;
         get ino() {
-          return this.#h;
+          return this.#o;
         }
         #m;
         get size() {
           return this.#m;
         }
-        #l;
+        #c;
         get blocks() {
-          return this.#l;
+          return this.#c;
         }
-        #a;
+        #h;
         get atimeMs() {
-          return this.#a;
+          return this.#h;
         }
-        #s;
+        #i;
         get mtimeMs() {
-          return this.#s;
+          return this.#i;
         }
         #b;
         get ctimeMs() {
@@ -58472,7 +58472,7 @@ var require_index_min = __commonJS({
         #_;
         #S;
         #M;
-        #e;
+        #s;
         #P;
         #T;
         #k;
@@ -58483,7 +58483,7 @@ var require_index_min = __commonJS({
           return this.parentPath;
         }
         constructor(t2, e = L, s, i, n, o, h) {
-          this.name = t2, this.#O = n ? ie(t2) : Ot(t2), this.#e = e & rr, this.nocase = n, this.roots = i, this.root = s || this, this.#P = o, this.#v = h.fullpath, this.#S = h.relative, this.#M = h.relativePosix, this.parent = h.parent, this.parent ? this.#t = this.parent.#t : this.#t = ai(h.fs);
+          this.name = t2, this.#O = n ? ie(t2) : Ot(t2), this.#s = e & rr, this.nocase = n, this.roots = i, this.root = s || this, this.#P = o, this.#v = h.fullpath, this.#S = h.relative, this.#M = h.relativePosix, this.parent = h.parent, this.parent ? this.#t = this.parent.#t : this.#t = ai(h.fs);
         }
         get fs() {
           return this.#t;
@@ -58508,7 +58508,7 @@ var require_index_min = __commonJS({
           let t2 = this.#P.get(this);
           if (t2) return t2;
           let e = Object.assign([], { provisional: 0 });
-          return this.#P.set(this, e), this.#e &= ~Je, e;
+          return this.#P.set(this, e), this.#s &= ~Je, e;
         }
         child(t2, e) {
           if (t2 === "" || t2 === ".") return this;
@@ -58516,7 +58516,7 @@ var require_index_min = __commonJS({
           let s = this.children(), i = this.nocase ? ie(t2) : Ot(t2);
           for (let a of s) if (a.#O === i) return a;
           let n = this.parent ? this.sep : "", o = this.#v ? this.#v + n + t2 : void 0, h = this.newChild(t2, L, { ...e, parent: this, fullpath: o });
-          return this.canReaddir() || (h.#e |= z3), s.push(h), h;
+          return this.canReaddir() || (h.#s |= z3), s.push(h), h;
         }
         relative() {
           if (this.isCWD) return "";
@@ -58553,7 +58553,7 @@ var require_index_min = __commonJS({
           return this.#_ = s;
         }
         isUnknown() {
-          return (this.#e & D) === L;
+          return (this.#s & D) === L;
         }
         isType(t2) {
           return this[`is${t2}`]();
@@ -58562,28 +58562,28 @@ var require_index_min = __commonJS({
           return this.isUnknown() ? "Unknown" : this.isDirectory() ? "Directory" : this.isFile() ? "File" : this.isSymbolicLink() ? "SymbolicLink" : this.isFIFO() ? "FIFO" : this.isCharacterDevice() ? "CharacterDevice" : this.isBlockDevice() ? "BlockDevice" : this.isSocket() ? "Socket" : "Unknown";
         }
         isFile() {
-          return (this.#e & D) === fi;
+          return (this.#s & D) === fi;
         }
         isDirectory() {
-          return (this.#e & D) === I;
+          return (this.#s & D) === I;
         }
         isCharacterDevice() {
-          return (this.#e & D) === ci;
+          return (this.#s & D) === ci;
         }
         isBlockDevice() {
-          return (this.#e & D) === ui;
+          return (this.#s & D) === ui;
         }
         isFIFO() {
-          return (this.#e & D) === li;
+          return (this.#s & D) === li;
         }
         isSocket() {
-          return (this.#e & D) === di;
+          return (this.#s & D) === di;
         }
         isSymbolicLink() {
-          return (this.#e & it) === it;
+          return (this.#s & it) === it;
         }
         lstatCached() {
-          return this.#e & ni ? this : void 0;
+          return this.#s & ni ? this : void 0;
         }
         readlinkCached() {
           return this.#T;
@@ -58598,14 +58598,14 @@ var require_index_min = __commonJS({
         canReadlink() {
           if (this.#T) return true;
           if (!this.parent) return false;
-          let t2 = this.#e & D;
-          return !(t2 !== L && t2 !== it || this.#e & se || this.#e & z3);
+          let t2 = this.#s & D;
+          return !(t2 !== L && t2 !== it || this.#s & se || this.#s & z3);
         }
         calledReaddir() {
-          return !!(this.#e & Je);
+          return !!(this.#s & Je);
         }
         isENOENT() {
-          return !!(this.#e & z3);
+          return !!(this.#s & z3);
         }
         isNamed(t2) {
           return this.nocase ? this.#O === ie(t2) : this.#O === Ot(t2);
@@ -58633,14 +58633,14 @@ var require_index_min = __commonJS({
           }
         }
         #z(t2) {
-          this.#e |= Je;
+          this.#s |= Je;
           for (let e = t2.provisional; e < t2.length; e++) {
             let s = t2[e];
             s && s.#C();
           }
         }
         #C() {
-          this.#e & z3 || (this.#e = (this.#e | z3) & St, this.#U());
+          this.#s & z3 || (this.#s = (this.#s | z3) & St, this.#U());
         }
         #U() {
           let t2 = this.children();
@@ -58648,12 +58648,12 @@ var require_index_min = __commonJS({
           for (let e of t2) e.#C();
         }
         #N() {
-          this.#e |= ne, this.#j();
+          this.#s |= ne, this.#j();
         }
         #j() {
-          if (this.#e & Et) return;
-          let t2 = this.#e;
-          (t2 & D) === I && (t2 &= St), this.#e = t2 | Et, this.#U();
+          if (this.#s & Et) return;
+          let t2 = this.#s;
+          (t2 & D) === I && (t2 &= St), this.#s = t2 | Et, this.#U();
         }
         #B(t2 = "") {
           t2 === "ENOTDIR" || t2 === "EPERM" ? this.#j() : t2 === "ENOENT" ? this.#C() : this.children().provisional = 0;
@@ -58662,15 +58662,15 @@ var require_index_min = __commonJS({
           t2 === "ENOTDIR" ? this.parent.#j() : t2 === "ENOENT" && this.#C();
         }
         #R(t2 = "") {
-          let e = this.#e;
-          e |= se, t2 === "ENOENT" && (e |= z3), (t2 === "EINVAL" || t2 === "UNKNOWN") && (e &= St), this.#e = e, t2 === "ENOTDIR" && this.parent && this.parent.#j();
+          let e = this.#s;
+          e |= se, t2 === "ENOENT" && (e |= z3), (t2 === "EINVAL" || t2 === "UNKNOWN") && (e &= St), this.#s = e, t2 === "ENOTDIR" && this.parent && this.parent.#j();
         }
         #G(t2, e) {
           return this.#$(t2, e) || this.#D(t2, e);
         }
         #D(t2, e) {
-          let s = Ze(t2), i = this.newChild(t2.name, s, { parent: this }), n = i.#e & D;
-          return n !== I && n !== it && n !== L && (i.#e |= Et), e.unshift(i), e.provisional++, i;
+          let s = Ze(t2), i = this.newChild(t2.name, s, { parent: this }), n = i.#s & D;
+          return n !== I && n !== it && n !== L && (i.#s |= Et), e.unshift(i), e.provisional++, i;
         }
         #$(t2, e) {
           for (let s = e.provisional; s < e.length; s++) {
@@ -58680,17 +58680,17 @@ var require_index_min = __commonJS({
         }
         #V(t2, e, s, i) {
           let n = e.name;
-          return e.#e = e.#e & St | Ze(t2), n !== t2.name && (e.name = t2.name), s !== i.provisional && (s === i.length - 1 ? i.pop() : i.splice(s, 1), i.unshift(e)), i.provisional++, e;
+          return e.#s = e.#s & St | Ze(t2), n !== t2.name && (e.name = t2.name), s !== i.provisional && (s === i.length - 1 ? i.pop() : i.splice(s, 1), i.unshift(e)), i.provisional++, e;
         }
         async lstat() {
-          if ((this.#e & z3) === 0) try {
+          if ((this.#s & z3) === 0) try {
             return this.#q(await this.#t.promises.lstat(this.fullpath())), this;
           } catch (t2) {
             this.#A(t2.code);
           }
         }
         lstatSync() {
-          if ((this.#e & z3) === 0) try {
+          if ((this.#s & z3) === 0) try {
             return this.#q(this.#t.lstatSync(this.fullpath())), this;
           } catch (t2) {
             this.#A(t2.code);
@@ -58698,14 +58698,14 @@ var require_index_min = __commonJS({
         }
         #q(t2) {
           let { atime: e, atimeMs: s, birthtime: i, birthtimeMs: n, blksize: o, blocks: h, ctime: a, ctimeMs: l, dev: c, gid: u, ino: f, mode: p, mtime: g, mtimeMs: d, nlink: b, rdev: m, size: y, uid: _2 } = t2;
-          this.#y = e, this.#a = s, this.#p = i, this.#E = n, this.#u = o, this.#l = h, this.#w = a, this.#b = l, this.#n = c, this.#d = u, this.#h = f, this.#i = p, this.#g = g, this.#s = d, this.#o = b, this.#f = m, this.#m = y, this.#r = _2;
+          this.#y = e, this.#h = s, this.#p = i, this.#E = n, this.#f = o, this.#c = h, this.#w = a, this.#b = l, this.#n = c, this.#d = u, this.#o = f, this.#e = p, this.#g = g, this.#i = d, this.#a = b, this.#l = m, this.#m = y, this.#r = _2;
           let v = Ze(t2);
-          this.#e = this.#e & St | v | ni, v !== L && v !== I && v !== it && (this.#e |= Et);
+          this.#s = this.#s & St | v | ni, v !== L && v !== I && v !== it && (this.#s |= Et);
         }
         #L = [];
-        #c = false;
+        #u = false;
         #H(t2) {
-          this.#c = false;
+          this.#u = false;
           let e = this.#L.slice();
           this.#L.length = 0, e.forEach((s) => s(null, t2));
         }
@@ -58720,8 +58720,8 @@ var require_index_min = __commonJS({
             e ? t2(null, n) : queueMicrotask(() => t2(null, n));
             return;
           }
-          if (this.#L.push(t2), this.#c) return;
-          this.#c = true;
+          if (this.#L.push(t2), this.#u) return;
+          this.#u = true;
           let i = this.fullpath();
           this.#t.readdir(i, { withFileTypes: true }, (n, o) => {
             if (n) this.#B(n.code), s.provisional = 0;
@@ -58767,16 +58767,16 @@ var require_index_min = __commonJS({
           return t2.slice(0, t2.provisional);
         }
         canReaddir() {
-          if (this.#e & ri) return false;
-          let t2 = D & this.#e;
+          if (this.#s & ri) return false;
+          let t2 = D & this.#s;
           return t2 === L || t2 === I || t2 === it;
         }
         shouldWalk(t2, e) {
-          return (this.#e & I) === I && !(this.#e & ri) && !t2.has(this) && (!e || e(this));
+          return (this.#s & I) === I && !(this.#s & ri) && !t2.has(this) && (!e || e(this));
         }
         async realpath() {
           if (this.#k) return this.#k;
-          if (!((ne | se | z3) & this.#e)) try {
+          if (!((ne | se | z3) & this.#s)) try {
             let t2 = await this.#t.promises.realpath(this.fullpath());
             return this.#k = this.resolve(t2);
           } catch {
@@ -58785,7 +58785,7 @@ var require_index_min = __commonJS({
         }
         realpathSync() {
           if (this.#k) return this.#k;
-          if (!((ne | se | z3) & this.#e)) try {
+          if (!((ne | se | z3) & this.#s)) try {
             let t2 = this.#t.realpathSync(this.fullpath());
             return this.#k = this.resolve(t2);
           } catch {
@@ -58847,16 +58847,16 @@ var require_index_min = __commonJS({
         cwd;
         #t;
         #n;
-        #i;
+        #e;
         nocase;
-        #o;
+        #a;
         constructor(t2 = process.cwd(), e, s, { nocase: i, childrenCacheSize: n = 16 * 1024, fs: o = _t } = {}) {
-          this.#o = ai(o), (t2 instanceof URL || t2.startsWith("file://")) && (t2 = (0, Vn.fileURLToPath)(t2));
+          this.#a = ai(o), (t2 instanceof URL || t2.startsWith("file://")) && (t2 = (0, Vn.fileURLToPath)(t2));
           let h = e.resolve(t2);
-          this.roots = /* @__PURE__ */ Object.create(null), this.rootPath = this.parseRootPath(h), this.#t = new xt(), this.#n = new xt(), this.#i = new oe(n);
+          this.roots = /* @__PURE__ */ Object.create(null), this.rootPath = this.parseRootPath(h), this.#t = new xt(), this.#n = new xt(), this.#e = new oe(n);
           let a = h.substring(this.rootPath.length).split(s);
           if (a.length === 1 && !a[0] && a.pop(), i === void 0) throw new TypeError("must provide nocase setting to PathScurryBase ctor");
-          this.nocase = i, this.root = this.newRoot(this.#o), this.roots[this.rootPath] = this.root;
+          this.nocase = i, this.root = this.newRoot(this.#a), this.roots[this.rootPath] = this.root;
           let l = this.root, c = a.length - 1, u = e.sep, f = this.rootPath, p = false;
           for (let g of a) {
             let d = c--;
@@ -58868,7 +58868,7 @@ var require_index_min = __commonJS({
           return typeof t2 == "string" && (t2 = this.cwd.resolve(t2)), t2.depth();
         }
         childrenCache() {
-          return this.#i;
+          return this.#e;
         }
         resolve(...t2) {
           let e = "";
@@ -59134,23 +59134,23 @@ var require_index_min = __commonJS({
       var or = Y(), hr = (r) => r.length >= 1, ar = (r) => r.length >= 1, lr = /* @__PURE__ */ Symbol.for("nodejs.util.inspect.custom"), Qe = class r {
         #t;
         #n;
-        #i;
+        #e;
         length;
-        #o;
+        #a;
         #r;
         #d;
+        #l;
         #f;
-        #u;
-        #h;
+        #o;
         #m = true;
         constructor(t2, e, s, i) {
           if (!hr(t2)) throw new TypeError("empty pattern list");
           if (!ar(e)) throw new TypeError("empty glob list");
           if (e.length !== t2.length) throw new TypeError("mismatched pattern list and glob list lengths");
           if (this.length = t2.length, s < 0 || s >= this.length) throw new TypeError("index out of range");
-          if (this.#t = t2, this.#n = e, this.#i = s, this.#o = i, this.#i === 0) {
+          if (this.#t = t2, this.#n = e, this.#e = s, this.#a = i, this.#e === 0) {
             if (this.isUNC()) {
-              let n = this.#l() ? 6 : 4, o = this.#t.slice(0, n), h = this.#n.slice(0, n), a = this.#t.slice(n), l = this.#n.slice(n);
+              let n = this.#c() ? 6 : 4, o = this.#t.slice(0, n), h = this.#n.slice(0, n), a = this.#t.slice(n), l = this.#n.slice(n);
               a[0] === "" && (a.shift(), l.shift());
               let c = [...o, ""].join("/"), u = [...h, ""].join("/");
               this.#t = [c, ...a], this.#n = [u, ...l], this.length = this.#t.length;
@@ -59163,54 +59163,54 @@ var require_index_min = __commonJS({
           }
         }
         [lr]() {
-          return `Pattern <${this.#n.slice(this.#i).join("/")}>`;
+          return `Pattern <${this.#n.slice(this.#e).join("/")}>`;
         }
         pattern() {
-          return this.#t[this.#i];
+          return this.#t[this.#e];
         }
         isString() {
-          return typeof this.#t[this.#i] == "string";
+          return typeof this.#t[this.#e] == "string";
         }
         isGlobstar() {
-          return this.#t[this.#i] === or.GLOBSTAR;
+          return this.#t[this.#e] === or.GLOBSTAR;
         }
         isMatcher() {
-          return typeof this.#t[this.#i] == "object";
+          return typeof this.#t[this.#e] == "object";
         }
         globString() {
-          return this.#d = this.#d || (this.#i === 0 ? this.isAbsolute() ? this.#n[0] + this.#n.slice(1).join("/") : this.#n.join("/") : this.#n.slice(this.#i).join("/"));
+          return this.#d = this.#d || (this.#e === 0 ? this.isAbsolute() ? this.#n[0] + this.#n.slice(1).join("/") : this.#n.join("/") : this.#n.slice(this.#e).join("/"));
         }
         hasMore() {
-          return this.length > this.#i + 1;
+          return this.length > this.#e + 1;
         }
         rest() {
-          return this.#r !== void 0 ? this.#r : this.hasMore() ? (this.#r = new r(this.#t, this.#n, this.#i + 1, this.#o), this.#r.#h = this.#h, this.#r.#u = this.#u, this.#r.#f = this.#f, this.#r) : this.#r = null;
+          return this.#r !== void 0 ? this.#r : this.hasMore() ? (this.#r = new r(this.#t, this.#n, this.#e + 1, this.#a), this.#r.#o = this.#o, this.#r.#f = this.#f, this.#r.#l = this.#l, this.#r) : this.#r = null;
         }
-        #l() {
+        #c() {
           let t2 = this.#t;
           return t2[2] === "?" && typeof t2[3] == "string" && /^unc$/i.test(t2[3]);
         }
         isUNC() {
-          let t2 = this.#t, e = this.#l() ? 4 : 2;
-          return this.#u !== void 0 ? this.#u : this.#u = this.#o === "win32" && this.#i === 0 && t2[0] === "" && t2[1] === "" && typeof t2[e] == "string" && !!t2[e] && typeof t2[e + 1] == "string" && !!t2[e + 1];
+          let t2 = this.#t, e = this.#c() ? 4 : 2;
+          return this.#f !== void 0 ? this.#f : this.#f = this.#a === "win32" && this.#e === 0 && t2[0] === "" && t2[1] === "" && typeof t2[e] == "string" && !!t2[e] && typeof t2[e + 1] == "string" && !!t2[e + 1];
         }
         isDrive() {
           let t2 = this.#t;
-          return this.#f !== void 0 ? this.#f : this.#f = this.#o === "win32" && this.#i === 0 && this.length > 1 && typeof t2[0] == "string" && /^[a-z]:$/i.test(t2[0]);
+          return this.#l !== void 0 ? this.#l : this.#l = this.#a === "win32" && this.#e === 0 && this.length > 1 && typeof t2[0] == "string" && /^[a-z]:$/i.test(t2[0]);
         }
         isAbsolute() {
           let t2 = this.#t;
-          return this.#h !== void 0 ? this.#h : this.#h = t2[0] === "" && t2.length > 1 || this.isDrive() || this.isUNC();
+          return this.#o !== void 0 ? this.#o : this.#o = t2[0] === "" && t2.length > 1 || this.isDrive() || this.isUNC();
         }
         root() {
           let t2 = this.#t[0];
-          return typeof t2 == "string" && this.isAbsolute() && this.#i === 0 ? t2 : "";
+          return typeof t2 == "string" && this.isAbsolute() && this.#e === 0 ? t2 : "";
         }
         checkFollowGlobstar() {
-          return !(this.#i === 0 || !this.isGlobstar() || !this.#m);
+          return !(this.#e === 0 || !this.isGlobstar() || !this.#m);
         }
         markFollowGlobstar() {
-          return this.#i === 0 || !this.isGlobstar() || !this.#m ? false : (this.#m = false, true);
+          return this.#e === 0 || !this.isGlobstar() || !this.#m ? false : (this.#m = false, true);
         }
       };
       le.Pattern = Qe;
@@ -59409,27 +59409,28 @@ var require_index_min = __commonJS({
         aborted = false;
         #t = [];
         #n;
-        #i;
+        #e;
+        #a;
         signal;
         maxDepth;
         includeChildMatches;
         constructor(t2, e, s) {
-          if (this.patterns = t2, this.path = e, this.opts = s, this.#i = !s.posix && s.platform === "win32" ? "\\" : "/", this.includeChildMatches = s.includeChildMatches !== false, (s.ignore || !this.includeChildMatches) && (this.#n = dr(s.ignore ?? [], s, e), !this.includeChildMatches && typeof this.#n.add != "function")) {
+          if (this.patterns = t2, this.path = e, this.opts = s, this.#a = !s.posix && s.platform === "win32" ? "\\" : "/", this.includeChildMatches = s.includeChildMatches !== false, (s.ignore || !this.includeChildMatches) && (this.#e = dr(s.ignore ?? [], s, e), !this.includeChildMatches && typeof this.#e.add != "function")) {
             let i = "cannot ignore child matches, ignore lacks add() method.";
             throw new Error(i);
           }
-          this.maxDepth = s.maxDepth || 1 / 0, s.signal && (this.signal = s.signal, this.signal.addEventListener("abort", () => {
-            this.#t.length = 0;
-          }));
-        }
-        #o(t2) {
-          return this.seen.has(t2) || !!this.#n?.ignored?.(t2);
+          this.maxDepth = s.maxDepth || 1 / 0, this.signal = s.signal;
         }
         #r(t2) {
-          return !!this.#n?.childrenIgnored?.(t2);
+          return this.seen.has(t2) || !!this.#e?.ignored?.(t2);
+        }
+        #d(t2) {
+          return !!this.#e?.childrenIgnored?.(t2);
         }
         pause() {
-          this.paused = true;
+          this.paused = true, this.signal && !this.#n && (this.#n = () => {
+            this.#t.length = 0;
+          }, this.signal.addEventListener("abort", this.#n, { once: true }));
         }
         resume() {
           if (this.signal?.aborted) return;
@@ -59455,7 +59456,7 @@ var require_index_min = __commonJS({
           return this.matchCheckTest(o, e);
         }
         matchCheckTest(t2, e) {
-          return t2 && (this.maxDepth === 1 / 0 || t2.depth() <= this.maxDepth) && (!e || t2.canReaddir()) && (!this.opts.nodir || !t2.isDirectory()) && (!this.opts.nodir || !this.opts.follow || !t2.isSymbolicLink() || !t2.realpathCached()?.isDirectory()) && !this.#o(t2) ? t2 : void 0;
+          return t2 && (this.maxDepth === 1 / 0 || t2.depth() <= this.maxDepth) && (!e || t2.canReaddir()) && (!this.opts.nodir || !t2.isDirectory()) && (!this.opts.nodir || !this.opts.follow || !t2.isSymbolicLink() || !t2.realpathCached()?.isDirectory()) && !this.#r(t2) ? t2 : void 0;
         }
         matchCheckSync(t2, e) {
           if (e && this.opts.nodir) return;
@@ -59472,22 +59473,22 @@ var require_index_min = __commonJS({
           return this.matchCheckTest(o, e);
         }
         matchFinish(t2, e) {
-          this.#o(t2) || this.#d(t2, e);
+          this.#r(t2) || this.#l(t2, e);
         }
-        #d(t2, e) {
-          if (!this.includeChildMatches && this.#n?.add) {
+        #l(t2, e) {
+          if (!this.includeChildMatches && this.#e?.add) {
             let n = `${t2.relativePosix()}/**`;
-            this.#n.add(n);
+            this.#e.add(n);
           }
           let s = this.opts.absolute === void 0 ? e : this.opts.absolute;
           this.seen.add(t2);
-          let i = this.opts.mark && t2.isDirectory() ? this.#i : "";
+          let i = this.opts.mark && t2.isDirectory() ? this.#a : "";
           if (this.opts.withFileTypes) this.matchEmit(t2);
           else if (s) {
             let n = this.opts.posix ? t2.fullpathPosix() : t2.fullpath();
             this.matchEmit(n + i);
           } else {
-            let n = this.opts.posix ? t2.relativePosix() : t2.relative(), o = this.opts.dotRelative && !n.startsWith(`..${this.#i}`) ? `.${this.#i}` : "";
+            let n = this.opts.posix ? t2.relativePosix() : t2.relative(), o = this.opts.dotRelative && !n.startsWith(`..${this.#a}`) ? `.${this.#a}` : "";
             this.matchEmit(n ? o + n + i : `.${i}`);
           }
         }
@@ -59497,14 +59498,14 @@ var require_index_min = __commonJS({
         }
         matchSync(t2, e, s) {
           let i = this.matchCheckSync(t2, s);
-          i && this.#d(i, e);
+          i && this.#l(i, e);
         }
         walkCB(t2, e, s) {
           if (this.signal?.aborted) return s();
           this.walkCB2(t2, e, new rs.Processor(this.opts), s);
         }
         walkCB2(t2, e, s, i) {
-          if (this.#r(t2) || this.signal?.aborted) return i();
+          if (this.#d(t2) || this.signal?.aborted) return i();
           if (this.paused) {
             this.onResume(() => this.walkCB2(t2, e, s, i));
             return;
@@ -59513,7 +59514,7 @@ var require_index_min = __commonJS({
           let n = 1, o = () => {
             --n === 0 && i();
           };
-          for (let [h, a] of s.matches.store) this.#o(h) || (n++, this.match(h, !!(a & pe), !!(a & me)).then(() => o()));
+          for (let [h, a] of s.matches.store) this.#r(h) || (n++, this.match(h, !!(a & pe), !!(a & me)).then(() => o()));
           for (let h of s.subwalkTargets()) {
             if (this.maxDepth !== 1 / 0 && h.depth() >= this.maxDepth) continue;
             n++;
@@ -59526,7 +59527,7 @@ var require_index_min = __commonJS({
           let n = s.filterEntries(t2, e), o = 1, h = () => {
             --o === 0 && i();
           };
-          for (let [a, l] of n.matches.store) this.#o(a) || (o++, this.match(a, !!(l & pe), !!(l & me)).then(() => h()));
+          for (let [a, l] of n.matches.store) this.#r(a) || (o++, this.match(a, !!(l & pe), !!(l & me)).then(() => h()));
           for (let [a, l] of n.subwalks.entries()) o++, this.walkCB2(a, l, n.child(), h);
           h();
         }
@@ -59535,7 +59536,7 @@ var require_index_min = __commonJS({
           this.walkCB2Sync(t2, e, new rs.Processor(this.opts), s);
         }
         walkCB2Sync(t2, e, s, i) {
-          if (this.#r(t2) || this.signal?.aborted) return i();
+          if (this.#d(t2) || this.signal?.aborted) return i();
           if (this.paused) {
             this.onResume(() => this.walkCB2Sync(t2, e, s, i));
             return;
@@ -59544,7 +59545,7 @@ var require_index_min = __commonJS({
           let n = 1, o = () => {
             --n === 0 && i();
           };
-          for (let [h, a] of s.matches.store) this.#o(h) || this.matchSync(h, !!(a & pe), !!(a & me));
+          for (let [h, a] of s.matches.store) this.#r(h) || this.matchSync(h, !!(a & pe), !!(a & me));
           for (let h of s.subwalkTargets()) {
             if (this.maxDepth !== 1 / 0 && h.depth() >= this.maxDepth) continue;
             n++;
@@ -59557,7 +59558,7 @@ var require_index_min = __commonJS({
           let n = s.filterEntries(t2, e), o = 1, h = () => {
             --o === 0 && i();
           };
-          for (let [a, l] of n.matches.store) this.#o(a) || this.matchSync(a, !!(l & pe), !!(l & me));
+          for (let [a, l] of n.matches.store) this.#r(a) || this.matchSync(a, !!(l & pe), !!(l & me));
           for (let [a, l] of n.subwalks.entries()) o++, this.walkCB2Sync(a, l, n.child(), h);
           h();
         }
