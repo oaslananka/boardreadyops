@@ -87,7 +87,7 @@ overrides:
   # CVE-2026-137196: patched ignore-pattern expansion limit.
   glob@>=10.0.0 <14.0.6: 14.0.6
   # CVE-2026-137199: patched Windows batch argument handling.
-  'cross-spawn@>=7.0.0 <7.1.0': 7.1.0
+  'cross-spawn@>=7.0.0 <7.1.0': 7.1.1
   # GHSA-cf2h-pxjq-68xw and GHSA-c859-jr93-m5j4.
   minimatch@>=10.0.0 <11.0.9: 11.0.9
   'qs@>=6.7.0 <6.16.1': 6.16.1
