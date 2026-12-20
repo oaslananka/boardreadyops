@@ -2593,7 +2593,7 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 - `wrap-ansi@7.0.0`, `wrap-ansi@9.0.2`
   - Description: Wordwrap a string with ANSI escape codes
   - Homepage: https://github.com/chalk/wrap-ansi#readme
-- `ws@7.5.14`, `ws@8.23.0`
+- `ws@7.5.14`, `ws@8.23.2`
   - Description: Simple to use, blazing fast and thoroughly tested websocket client and server for Node.js
   - Homepage: https://github.com/websockets/ws
 - `xdg-basedir@5.1.0`
