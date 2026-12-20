@@ -601,7 +601,7 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 - `yallist@4.0.0`
   - Description: Yet Another Linked List
   - Homepage: https://github.com/isaacs/yallist#readme
-- `yaml@2.9.0`
+- `yaml@2.9.1`
   - Description: JavaScript parser and stringifier for YAML
   - Homepage: https://eemeli.org/yaml/
 - `yargs-parser@21.1.1`, `yargs-parser@22.0.0`
