@@ -133,19 +133,19 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 - `@sigstore/bundle@5.0.1`
   - Description: Sigstore bundle type
   - Homepage: https://github.com/sigstore/sigstore-js/tree/main/packages/bundle#readme
-- `@sigstore/core@4.0.1`
+- `@sigstore/core@4.0.2`
   - Description: Base library for Sigstore
   - Homepage: https://github.com/sigstore/sigstore-js/tree/main/packages/core#readme
 - `@sigstore/protobuf-specs@0.5.2`
   - Description: code-signing for npm packages
   - Homepage: https://github.com/sigstore/protobuf-specs#readme
-- `@sigstore/sign@5.1.0`
+- `@sigstore/sign@5.1.2`
   - Description: Sigstore signing library
   - Homepage: https://github.com/sigstore/sigstore-js/tree/main/packages/sign#readme
 - `@sigstore/tuf@5.0.1`
   - Description: Client for the Sigstore TUF repository
   - Homepage: https://github.com/sigstore/sigstore-js/tree/main/packages/tuf#readme
-- `@sigstore/verify@4.1.3`
+- `@sigstore/verify@4.1.5`
   - Description: Verification of Sigstore signatures
   - Homepage: https://github.com/sigstore/sigstore-js/tree/main/packages/verify#readme
 - `@stryker-mutator/api@10.1.1`
@@ -284,7 +284,7 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 - `sharp@0.35.5`
   - Description: High performance Node.js image processing, the fastest module to resize JPEG, PNG, WebP, GIF, AVIF and TIFF images
   - Homepage: https://sharp.pixelplumbing.com
-- `sigstore@5.0.1`
+- `sigstore@5.0.2`
   - Description: code-signing for npm packages
   - Homepage: https://github.com/sigstore/sigstore-js/tree/main/packages/client#readme
 - `text-decoder@1.2.7`
@@ -447,7 +447,7 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
   - Homepage: https://github.com/npm/redact#readme
 - `@prisma/dev@0.24.17`
   - Description: A local Prisma Postgres server for development and testing
-- `cacache@21.0.1`
+- `cacache@21.0.2`
   - Description: Fast, fault-tolerant, cross-platform, disk-based, data-agnostic, content-addressable cache.
   - Homepage: https://github.com/npm/cacache#readme
 - `cli-width@4.1.0`
@@ -530,7 +530,7 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 - `lucide-react@1.35.0`
   - Description: A Lucide icon library package for React applications.
   - Homepage: https://lucide.dev
-- `make-fetch-happen@16.0.1`
+- `make-fetch-happen@16.0.2`
   - Description: Opinionated, caching, retrying fetch client
   - Homepage: https://github.com/npm/make-fetch-happen#readme
 - `minimalistic-assert@1.0.1`
