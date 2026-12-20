@@ -1,1 +1,6 @@
-Regenerate third-party NOTICE for the patched lockfile; license and NOTICE checks passed
+Revision history for #1708:
+
+rev 2 (content) 2026-12-20 03:31 UTC — Regenerate third-party NOTICE for the patched lockfile; license and NOTICE checks passed
+rev 1 (initial) 2026-12-20 03:31 UTC
+
+<!-- mergify-revision-data: {"schema_version":1,"pull_number":1708,"entries":[{"number":1,"change_type":"initial","old_sha":null,"new_sha":"ce7a9cecb8a2b18afa38840ffe608cefba875bb2","timestamp_iso":"2026-12-20T03:31:56Z","reason":"","replay_sha":null,"compare_url":null},{"number":2,"change_type":"content","old_sha":"ce7a9cecb8a2b18afa38840ffe608cefba875bb2","new_sha":"f6276bcc073cd4b30ef8a0c30b7582d125846b39","timestamp_iso":"2026-12-20T03:31:56Z","reason":"Regenerate third-party NOTICE for the patched lockfile; license and NOTICE checks passed","replay_sha":null,"compare_url":"https://github.com/oaslananka/boardreadyops/compare/ce7a9cecb8a2b18afa38840ffe608cefba875bb2...f6276bcc073cd4b30ef8a0c30b7582d125846b39"}]} -->
