@@ -173,7 +173,7 @@
     }
   },
   "devDependencies": {
-    "prisma": "7.9.1",
+    "prisma": "7.10.1",
     "@types/pg": "8.23.1"
   },
   "dependencies": {
