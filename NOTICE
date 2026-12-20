@@ -562,7 +562,7 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 - `proc-log@7.0.0`
   - Description: just emit 'log' events on the process object
   - Homepage: https://github.com/npm/proc-log#readme
-- `semver@7.7.4`, `semver@7.8.5`
+- `semver@7.8.6`
   - Description: The semantic version parser used by npm.
   - Homepage: https://github.com/npm/node-semver#readme
 - `setprototypeof@1.2.0`
@@ -1621,7 +1621,7 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 - `crc32-stream@6.0.0`
   - Description: a streaming CRC32 checksumer
   - Homepage: https://github.com/archiverjs/node-crc32-stream
-- `cross-spawn@7.1.0`
+- `cross-spawn@7.1.1`
   - Description: Cross platform child_process#spawn and child_process#spawnSync
   - Homepage: https://github.com/moxystudio/node-cross-spawn
 - `csstype@3.2.3`
@@ -2561,7 +2561,7 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 - `verkit@0.5.0`
   - Description: Fast, zero-dependency SemVer for ESM and TypeScript, with functional, tree-shakeable APIs.
   - Homepage: https://github.com/sxzz/verkit#readme
-- `vite@8.2.4`
+- `vite@8.2.6`
   - Description: Native-ESM powered web dev build tool
   - Homepage: https://vite.dev
 - `vitest@4.1.12`
