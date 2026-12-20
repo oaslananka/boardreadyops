@@ -330,7 +330,7 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 - `path-scurry@3.0.0`
   - Description: walk paths fast and efficiently
   - Homepage: https://github.com/isaacs/path-scurry#readme
-- `tar@8.0.4`
+- `tar@8.0.5`
   - Description: tar for JavaScript
   - Homepage: https://github.com/isaacs/node-tar#readme
 
