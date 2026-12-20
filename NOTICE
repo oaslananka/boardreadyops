@@ -281,7 +281,7 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 - `rxjs@7.8.2`
   - Description: Reactive Extensions for modern JavaScript
   - Homepage: https://rxjs.dev
-- `sharp@0.35.5`
+- `sharp@0.35.6`
   - Description: High performance Node.js image processing, the fastest module to resize JPEG, PNG, WebP, GIF, AVIF and TIFF images
   - Homepage: https://sharp.pixelplumbing.com
 - `sigstore@5.0.1`
@@ -562,7 +562,7 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 - `proc-log@7.0.0`
   - Description: just emit 'log' events on the process object
   - Homepage: https://github.com/npm/proc-log#readme
-- `semver@7.7.4`, `semver@7.8.5`
+- `semver@7.7.4`, `semver@7.8.6`
   - Description: The semantic version parser used by npm.
   - Homepage: https://github.com/npm/node-semver#readme
 - `setprototypeof@1.2.0`
