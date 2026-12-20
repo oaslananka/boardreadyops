@@ -77,7 +77,7 @@ overrides:
   sharp: 0.35.5
   '@modelcontextprotocol/sdk@<1.32.0': 1.32.2
   'proxy-addr@<2.0.8': 2.0.8
-  'source-map-js@<1.2.2': 1.2.2
+  'source-map-js@<1.2.2': 1.2.4
   '@octokit/plugin-paginate-rest@>=1.0.0 <9.2.2': '>=9.2.2'
   '@octokit/request-error@>=1.0.0 <5.1.1': '>=5.1.1'
   '@octokit/request@>=1.0.0 <8.4.1': '>=8.4.1'
