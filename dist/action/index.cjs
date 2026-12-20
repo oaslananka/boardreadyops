@@ -41843,9 +41843,9 @@ var require_unescape = __commonJS({
         return "!" + (0, exports2.unescape)(s.slice(4), { windowsPathsNoEscape, magicalBraces });
       }
       if (magicalBraces) {
-        return windowsPathsNoEscape ? s.replace(/\[([^/\\])\]/g, "$1") : s.replace(/((?!\\).|^)\[([^/\\])\]/g, "$1$2").replace(/\\([^/])/g, "$1");
+        return windowsPathsNoEscape ? s.replace(/\[([^/\\])\]/g, "$1") : s.replace(/\\.|\[([^/\\])\]/g, (match, value) => value ?? match).replace(/\\([^/])/g, "$1");
       }
-      return windowsPathsNoEscape ? s.replace(/\[([^/\\{}])\]/g, "$1") : s.replace(/((?!\\).|^)\[([^/\\{}])\]/g, "$1$2").replace(/\\([^/{}])/g, "$1");
+      return windowsPathsNoEscape ? s.replace(/\[([^/\\{}])\]/g, "$1") : s.replace(/\\.|\[([^/\\{}])\]/g, (match, value) => value ?? match).replace(/\\([^/{}])/g, "$1");
     };
     exports2.unescape = unescape;
   }
@@ -41864,6 +41864,7 @@ var require_commonjs6 = __commonJS({
     var unescape_js_1 = require_unescape();
     var DEFAULT_BRACE_EXPAND_MAX = 1e5;
     var DEFAULT_GLOB_STAR_RECURSION_MAX = 200;
+    var limit = (v) => Number.isFinite(v) ? v : void 0;
     var AWE_KEY = "allowWindowsEscape";
     var minimatch = (p, pattern, options) => {
       (0, assert_valid_pattern_js_1.assertValidPattern)(pattern);
@@ -41907,6 +41908,7 @@ var require_commonjs6 = __commonJS({
       preserveMultipleSlashes: 0,
       windowsNoMagicRoot: 0
     }).map((k, i) => [k, 24 * 3 ** i]));
+    var jsonKey = (o) => JSON.stringify(copyOptions(o), (_2, v) => typeof v === "string" ? "s" + v : typeof v === "number" && !Number.isFinite(v) ? "n" + v : v);
     var optionsKey = (o) => {
       let n = 0;
       let wpe = false;
@@ -41933,7 +41935,7 @@ var require_commonjs6 = __commonJS({
             else if (p === "linux")
               n += 9;
             else
-              return JSON.stringify(o);
+              return jsonKey(o);
             break;
           }
           case "optimizationLevel":
@@ -41941,19 +41943,20 @@ var require_commonjs6 = __commonJS({
               break;
             n += v >= 2 ? 1 : v >= 1 ? 0 : 2;
             break;
+          // the same test as Minimatch: only a finite number is a limit
           case "braceExpandMax":
-            if (v !== void 0 && v !== DEFAULT_BRACE_EXPAND_MAX) {
-              return JSON.stringify(o);
+            if ((limit(v) ?? DEFAULT_BRACE_EXPAND_MAX) !== DEFAULT_BRACE_EXPAND_MAX) {
+              return jsonKey(o);
             }
             break;
           case "maxGlobstarRecursion":
-            if (v !== void 0 && v !== DEFAULT_GLOB_STAR_RECURSION_MAX) {
-              return JSON.stringify(o);
+            if ((limit(v) ?? DEFAULT_GLOB_STAR_RECURSION_MAX) !== DEFAULT_GLOB_STAR_RECURSION_MAX) {
+              return jsonKey(o);
             }
             break;
           case "normalize":
             if (v !== void 0)
-              return JSON.stringify(o);
+              return jsonKey(o);
             break;
           default:
             n += (booleanWeights.get(k) ?? 0) * tri(v);
@@ -42044,7 +42047,7 @@ var require_commonjs6 = __commonJS({
       if (options.windowsPathsNoEscape || options[AWE_KEY] === false) {
         p = p.replace(/\[([{}])\]/g, "[\\$1]");
       }
-      return (0, brace_expansion_1.expand)(p, { max: options.braceExpandMax });
+      return (0, brace_expansion_1.expand)(p, { max: limit(options.braceExpandMax) });
     };
     exports2.braceExpand = braceExpand;
     exports2.minimatch.braceExpand = exports2.braceExpand;
@@ -42156,8 +42159,9 @@ var require_commonjs6 = __commonJS({
             return false;
         } else if (c === "[") {
           const close = classEnd(pattern, i);
-          if (close !== -1)
-            i = close;
+          if (close === -1)
+            return false;
+          i = close;
         } else if ("+@!?*".includes(c) && pattern.charAt(i + 1) === "(") {
           depth++;
           i++;
@@ -42259,7 +42263,7 @@ var require_commonjs6 = __commonJS({
         (0, assert_valid_pattern_js_1.assertValidPattern)(pattern);
         options = options || {};
         this.options = options;
-        this.maxGlobstarRecursion = options.maxGlobstarRecursion ?? DEFAULT_GLOB_STAR_RECURSION_MAX;
+        this.maxGlobstarRecursion = limit(options.maxGlobstarRecursion) ?? DEFAULT_GLOB_STAR_RECURSION_MAX;
         this.pattern = pattern;
         this.platform = options.platform || defaultPlatform;
         this.isWindows = this.platform === "win32";
@@ -42795,7 +42799,7 @@ var require_commonjs6 = __commonJS({
       // **/*/<rest> -> */**/<rest> <== not valid because ** doesn't follow
       // this WOULD be allowed if ** did follow symlinks, or * didn't
       firstPhasePreProcess(globParts) {
-        const { braceExpandMax = DEFAULT_BRACE_EXPAND_MAX } = this.options;
+        const braceExpandMax = limit(this.options.braceExpandMax) ?? DEFAULT_BRACE_EXPAND_MAX;
         let splitCells = 0;
         const maxSplitCells = 1e6;
         let didSomething = false;
@@ -43012,7 +43016,7 @@ var require_commonjs6 = __commonJS({
           }
           return partial3 || sawSome;
         }
-        return !!this.#matchGlobStarBodySections(file3, segments, file3.length - fileTailMatch, fileIndex, 0, partial3, 0, !!fileTailMatch, /* @__PURE__ */ new Set());
+        return !!this.#matchGlobStarBodySections(file3, segments, file3.length - fileTailMatch, fileIndex, 0, partial3, 0, !!fileTailMatch, new Array(segments.length).fill(-1));
       }
       // Split the pattern into head, tail, and middle of ** delimited
       // parts. The tail has to be at the end, and the others just have to
@@ -43074,10 +43078,9 @@ var require_commonjs6 = __commonJS({
         const [body2, need] = bs;
         const after = partial3 ? fileLength : fileLength - need;
         while (fileIndex <= after) {
-          const key = bodyIndex * (file3.length + 1) + fileIndex;
-          if (tried.has(key))
+          if (fileIndex <= tried[bodyIndex])
             return false;
-          tried.add(key);
+          tried[bodyIndex] = fileIndex;
           const m = this.#matchOne(file3, body2, partial3, fileIndex, 0, fileIndex + body2.length);
           if (m && globStarDepth < this.maxGlobstarRecursion) {
             const sub = this.#matchGlobStarBodySections(file3, bodySegments, fileLength, fileIndex + body2.length, bodyIndex + 1, partial3, globStarDepth + 1, sawTail, tried);
