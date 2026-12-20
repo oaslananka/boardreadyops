@@ -1231,12 +1231,14 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 - `@standard-schema/spec@1.1.0`
   - Description: A family of specs for interoperable TypeScript
   - Homepage: https://standardschema.dev
-- `@tailwindcss/node@4.3.3`
+- `@tailwindcss/node@4.3.5`
   - Description: A utility-first CSS framework for rapidly building custom user interfaces.
   - Homepage: https://tailwindcss.com
-- `@tailwindcss/oxide@4.3.3`
+- `@tailwindcss/oxide@4.3.5`
   - Homepage: https://github.com/tailwindlabs/tailwindcss#readme
-- `@tailwindcss/postcss@4.3.3`
+- `@tailwindcss/oxide-wasm32-wasi@4.3.5`
+  - Homepage: https://github.com/tailwindlabs/tailwindcss#readme
+- `@tailwindcss/postcss@4.3.5`
   - Description: PostCSS plugin for Tailwind CSS, a utility-first CSS framework for rapidly building custom user interfaces
   - Homepage: https://tailwindcss.com
 - `@tufjs/canonical-json@2.0.0`
@@ -2028,7 +2030,7 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 - `lunr@2.3.9`
   - Description: Simple full-text search in your browser.
   - Homepage: https://lunrjs.com
-- `magic-string@0.30.21`
+- `magic-string@0.30.21`, `magic-string@1.4.5`
   - Description: Modify strings, generate sourcemaps
   - Homepage: https://github.com/Rich-Harris/magic-string#readme
 - `magicast@0.5.3`
@@ -2215,7 +2217,7 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 - `pkg-types@2.3.1`
   - Description: Node.js utilities and TypeScript definitions for `package.json` and `tsconfig.json`
   - Homepage: https://github.com/unjs/pkg-types#readme
-- `postcss@8.5.23`, `postcss@8.5.31`, `postcss@8.5.35`
+- `postcss@8.5.23`, `postcss@8.5.35`
   - Description: Tool for transforming styles with JS plugins
   - Homepage: https://postcss.org/
 - `postgres-array@2.0.0`
@@ -2445,7 +2447,7 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 - `tailwind-merge@3.6.0`
   - Description: Merge Tailwind CSS classes without style conflicts
   - Homepage: https://github.com/dcastil/tailwind-merge
-- `tailwindcss@4.3.3`
+- `tailwindcss@4.3.5`
   - Description: A utility-first CSS framework for rapidly building custom user interfaces.
   - Homepage: https://tailwindcss.com
 - `tapable@2.3.3`
@@ -2650,7 +2652,7 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 - `axe-core@4.11.4`, `axe-core@4.13.0`
   - Description: Accessibility engine for automated Web UI testing
   - Homepage: https://www.deque.com/axe/
-- `lightningcss@1.32.0`, `lightningcss@1.33.0`
+- `lightningcss@1.33.0`
   - Description: A CSS parser, transformer, and minifier written in Rust
   - Homepage: https://github.com/parcel-bundler/lightningcss#readme
 
