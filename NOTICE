@@ -2424,7 +2424,7 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 - `strip-json-comments@5.0.3`
   - Description: Strip comments from JSON. Lets you use comments in your JSON files!
   - Homepage: https://github.com/sindresorhus/strip-json-comments#readme
-- `stripe@22.6.0`
+- `stripe@22.6.2`
   - Description: Stripe API wrapper
   - Homepage: https://github.com/stripe/stripe-node
 - `strnum@2.5.1`
