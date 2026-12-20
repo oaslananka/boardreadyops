@@ -288,8 +288,8 @@ importers:
         specifier: 4.3.3
         version: 4.3.3
       tar:
-        specifier: 8.0.4
-        version: 8.0.4
+        specifier: 8.0.5
+        version: 8.0.5
       tw-animate-css:
         specifier: 1.4.0
         version: 1.4.0
@@ -5819,8 +5819,8 @@ packages:
   tar-stream@3.2.0:
     resolution: {integrity: sha512-ojzvCvVaNp6aOTFmG7jaRD0meowIAuPc3cMMhSgKiVWws1GyHbGd/xvnyuRKcKlMpt3qvxx6r0hreCNITP9hIg==}
 
-  tar@8.0.4:
-    resolution: {integrity: sha512-efl2GHJOnqAV5jVrxbM8T3KrLyCAdcwtqF7tJOEJAe1S8rUJSkGrPu6nSZLJP6/KE7U2hDpMcktnKLx3iPwcZQ==}
+  tar@8.0.5:
+    resolution: {integrity: sha512-iYroSHv/iVs5Bfy7uXCZVTye64oecqEETP3jvxksDcJlf8E3hreHYyhT+Qu7b+JgniditLaQbk4ZujNAnPEX9w==}
     engines: {node: '>=22'}
 
   teex@1.0.1:
@@ -11885,7 +11885,7 @@ snapshots:
       - bare-buffer
       - react-native-b4a
 
-  tar@8.0.4: {}
+  tar@8.0.5: {}
 
   teex@1.0.1:
     dependencies:
