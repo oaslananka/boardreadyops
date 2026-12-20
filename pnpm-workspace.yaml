@@ -116,6 +116,6 @@ overrides:
   valibot: 1.4.2
   # GHSA-37g9-w4hg-h9qr: preserve each ws major.
   ws@>=7 <7.5.14: 7.5.14
-  ws@>=8 <8.23.0: 8.23.0
+  ws@>=8 <8.23.0: 8.23.2
   # GHSA-6jpm-p5cq-9q44.
   terser@>=5 <5.51.3: 5.51.4
