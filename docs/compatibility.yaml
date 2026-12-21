@@ -1,10 +1,10 @@
 source_checked:
-  date: "2026-11-03"
+  date: "2026-12-21"
   node:
     releases: "https://nodejs.org/en/about/previous-releases"
     schedule: "https://github.com/nodejs/Release#release-schedule"
     index: "https://nodejs.org/dist/index.json"
-    checkedAt: "2026-11-16"
+    checkedAt: "2026-12-21"
   kicad:
     release: "https://www.kicad.org/blog/2026/10/KiCad-10.0.8-Release/"
     linux_packages: "https://www.kicad.org/download/linux-distros/"
@@ -34,8 +34,8 @@ node:
   current: []
   ltsPending: ["26"]
   upstreamLatest:
-    "24": "24.23.0"
-    "26": "26.14.0"
+    "24": "24.24.0"
+    "26": "26.15.1"
   tested:
     "24": "24.22.1"
   policy:

@@ -19,8 +19,8 @@ Minimum supported Node.js: **24.0.0**. Recommended Node.js major: **24**.
 
 | Runtime | Version | Status | Tested latest | Latest upstream | Policy |
 | --- | --- | --- | --- | --- | --- |
-| Node.js | 24 | Minimum supported and recommended LTS runtime | 24.22.1 | 24.23.0 | Maintenance LTS and recommended runtime. Used by default CI jobs, binary builds, GitHub Action runtime, and KiCad 10.0 integration jobs. |
-| Node.js | 26 | LTS, validation pending (not supported) |  | 26.14.0 | Upstream LTS since October 2026; not supported until dependency/toolchain and cross-platform CI validation. Keep Node 24 as the only supported major. |
+| Node.js | 24 | Minimum supported and recommended LTS runtime | 24.22.1 | 24.24.0 | Maintenance LTS and recommended runtime. Used by default CI jobs, binary builds, GitHub Action runtime, and KiCad 10.0 integration jobs. |
+| Node.js | 26 | LTS, validation pending (not supported) |  | 26.15.1 | Upstream LTS since October 2026; not supported until dependency/toolchain and cross-platform CI validation. Keep Node 24 as the only supported major. |
 
 ## CycloneDX HBOM
 
