@@ -8,8 +8,8 @@ and squash-only merges. Force pushes and branch deletion are blocked.
 A separate commit-signature requirement is not enabled.
 
 CODEOWNERS records ownership, but CODEOWNERS approval is not required in the
-single-maintainer model. Mergify provides an explicit manual-only serial queue,
-without automatic admission or a ruleset bypass.
+single-maintainer model. Renovate pull requests merge through GitHub
+auto-merge, which waits for every strict required check and has no ruleset bypass.
 
 Only the repository owner has a PR-only emergency bypass. It is a human
 break-glass action in the GitHub UI, never an agent or automation capability.
