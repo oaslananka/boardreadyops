@@ -8,7 +8,7 @@
     ":dependencyDashboard",
     ":semanticCommits",
     "security:openssf-scorecard",
-    ":separatePatchReleases"
+    "group:allNonMajor"
   ],
   "enabledManagers": ["npm", "github-actions", "dockerfile", "docker-compose", "custom.regex"],
   "customManagers": [
@@ -34,15 +34,19 @@
       "autoReplaceStringTemplate": "# renovate: datasource=docker depName=fedora currentValue={{{newValue}}}\nFROM fedora@{{{newDigest}}}"
     }
   ],
-  "schedule": ["after 5am and before 8am every weekday"],
+  "schedule": ["* 3-6 * * 1"],
   "ignorePaths": ["**/.next/**", "**/node_modules/**", "**/dist/**", "**/coverage/**", "tests/fixtures/**", "tmp/**"],
   "labels": ["dependencies"],
   "rangeStrategy": "replace",
-  "rebaseWhen": "conflicted",
   "postUpdateOptions": ["pnpmDedupe"],
   "lockFileMaintenance": {
     "enabled": false
   },
+  "automerge": true,
+  "automergeType": "pr",
+  "automergeStrategy": "squash",
+  "platformAutomerge": true,
+  "gitIgnoredAuthors": ["oaslananka@users.noreply.github.com"],
   "packageRules": [
     {
       "description": "Enforce the seven-day quarantine for npm even though config:best-practices includes a shorter npm minimum age.",
@@ -50,98 +54,31 @@
       "minimumReleaseAge": "7 days"
     },
     {
-      "description": "Classify low-risk development dependency updates for manual Mergify queueing after required checks pass.",
-      "matchDepTypes": ["devDependencies"],
-      "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
-      "minimumReleaseAge": "7 days",
-      "groupName": "developer tooling (non-major)",
-      "addLabels": ["automerge"]
-    },
-    {
-      "description": "Treat TypeScript compiler updates as manual because they can change type-checking behavior.",
-      "matchPackageNames": ["typescript"],
-      "minimumReleaseAge": "7 days",
-      "automerge": false,
-      "addLabels": ["manual-review"]
-    },
-    {
-      "description": "Classify non-breaking type package updates for manual Mergify queueing after required checks pass.",
-      "matchPackageNames": ["/^@types\\//"],
-      "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
-      "minimumReleaseAge": "7 days",
-      "groupName": "type definitions (non-major)",
-      "addLabels": ["types", "automerge"]
-    },
-    {
-      "description": "Require manual review for core runtime and GitHub integration dependencies.",
-      "matchPackageNames": [
-        "next",
-        "react",
-        "react-dom",
-        "@octokit/auth-app",
-        "@octokit/rest",
-        "jose",
-        "pg",
-        "@actions/core",
-        "@actions/github",
-        "@actions/exec"
-      ],
-      "minimumReleaseAge": "7 days",
-      "automerge": false,
-      "addLabels": ["manual-review"]
-    },
-    {
-      "description": "Require explicit Dependency Dashboard approval for major upgrades.",
+      "description": "Batch major upgrades once a month after a 14-day quarantine; they auto-merge only when every required check passes.",
       "matchUpdateTypes": ["major"],
-      "dependencyDashboardApproval": true,
-      "automerge": false,
-      "addLabels": ["breaking-change", "manual-review"],
+      "schedule": ["* 3-6 1 * *"],
+      "minimumReleaseAge": "14 days",
+      "addLabels": ["breaking-change"],
       "prPriority": -5
     },
     {
-      "description": "Allow same-version GitHub Action digest refreshes outside protected workflows after required checks pass.",
-      "matchManagers": ["github-actions"],
-      "matchUpdateTypes": ["digest"],
-      "automerge": false,
+      "description": "Leave Node.js and pnpm major upgrades to the reviewed toolchain.json policy.",
+      "matchPackageNames": ["node", "@types/node", "pnpm"],
+      "matchUpdateTypes": ["major"],
+      "minimumReleaseAge": "7 days",
+      "enabled": false
+    },
+    {
+      "description": "Label GitHub Action and container image updates as supply-chain changes.",
+      "matchManagers": ["github-actions", "dockerfile", "docker-compose"],
       "addLabels": ["supply-chain"]
     },
     {
-      "description": "Require manual review for non-digest GitHub Action updates.",
-      "matchManagers": ["github-actions"],
-      "matchUpdateTypes": ["major", "minor", "patch", "pin", "pinDigest", "rollback", "bump", "replacement"],
-      "automerge": false,
-      "addLabels": ["supply-chain", "manual-review"]
-    },
-    {
-      "description": "Require manual review for Actions changes in security, release, provenance, and publication workflows.",
-      "matchManagers": ["github-actions"],
-      "matchFileNames": [
-        ".github/workflows/security.yml",
-        ".github/workflows/osv.yml",
-        ".github/workflows/trivy.yml",
-        ".github/workflows/release-please.yml",
-        ".github/workflows/provenance.yml",
-        ".github/workflows/container-build.yml",
-        ".github/workflows/publish-npm.yml",
-        ".github/workflows/binary-build.yml"
-      ],
-      "automerge": false,
-      "addLabels": ["supply-chain", "manual-review"]
-    },
-    {
-      "description": "Keep container base-image updates in the manual exception path.",
-      "matchManagers": ["dockerfile", "docker-compose"],
-      "pinDigests": true,
-      "automerge": false,
-      "addLabels": ["supply-chain", "manual-review"]
-    },
-    {
-      "description": "Require manual review for self-hosted Renovate runtime and validator upgrades.",
+      "description": "Group self-hosted Renovate validator image updates.",
       "matchPackageNames": ["ghcr.io/renovatebot/renovate", "renovate/renovate"],
       "minimumReleaseAge": "7 days",
       "groupName": "self-hosted Renovate",
-      "automerge": false,
-      "addLabels": ["supply-chain", "manual-review"]
+      "addLabels": ["supply-chain"]
     },
     {
       "description": "Prevent duplicate native Dockerfile updates for the digest-only Fedora container action image.",
@@ -150,20 +87,19 @@
       "enabled": false
     },
     {
-      "description": "Manually review the Fedora container action image custom digest updates.",
+      "description": "Label the Fedora container action image custom digest updates as supply-chain changes.",
       "matchManagers": ["custom.regex"],
       "matchFileNames": ["apps/container/Dockerfile"],
-      "automerge": false,
-      "addLabels": ["supply-chain", "manual-review"]
+      "addLabels": ["supply-chain"]
     }
   ],
   "vulnerabilityAlerts": {
     "enabled": true,
-    "labels": ["security", "dependencies", "manual-review"],
+    "labels": ["security", "dependencies"],
     "minimumReleaseAge": null,
     "schedule": [],
     "prCreation": "immediate",
-    "automerge": false,
+    "automerge": true,
     "vulnerabilityFixStrategy": "lowest"
   },
   "osvVulnerabilityAlerts": true,
@@ -171,6 +107,6 @@
   "minimumReleaseAge": "7 days",
   "internalChecksFilter": "strict",
   "prHourlyLimit": 2,
-  "prConcurrentLimit": 5,
+  "prConcurrentLimit": 3,
   "pinDigests": true
 }
