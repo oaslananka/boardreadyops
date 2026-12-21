@@ -12,6 +12,7 @@ import { ReviewStore, storeRunPcbFootprintSummary } from "@boardreadyops/db";
 import { createSqlBoardBomStore } from "@boardreadyops/db/board-bom-store";
 import { z } from "zod";
 import { authenticateApiRequest, resolveRepositoryApiContext } from "../../../../lib/api-auth.js";
+import { minimizeHostedFinding, minimizeHostedFindingAnchor } from "../../../../lib/hosted-finding-metadata.js";
 import { resolveReviewEffectivePolicy } from "../../../../lib/review-readiness.js";
 import { decodeRunListingCursor, loadViewerRuns, normalizedRunListingLimit } from "../../../../lib/run-listing.js";
 import { viewerAuthorization } from "../../../../lib/viewer-authorization.js";
@@ -242,7 +243,8 @@ async function insertRunEntities(
     ],
   );
 
-  for (const f of payload.findings) {
+  for (const finding of payload.findings) {
+    const f = minimizeHostedFinding(finding);
     const findingId = randomUUID();
     await executor.query(
       `insert into findings (
@@ -296,7 +298,7 @@ async function insertRunEntities(
         Math.ceil(s.height),
         s.content ?? "",
         s.sha256,
-        JSON.stringify(s.anchors),
+        JSON.stringify(s.anchors.map(minimizeHostedFindingAnchor)),
       ],
     );
   }

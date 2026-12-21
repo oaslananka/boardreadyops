@@ -1,7 +1,11 @@
+import { createHash } from "node:crypto";
 import { lstat, readdir, realpath, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import {
+  cloudFindingEvidenceMetadata,
+  cloudFindingMetadata,
+  legacyLibraryFindingIdentityPayload,
   type ReleaseRunResult,
   type RunnerArtifactCapabilityRequest,
   type RunnerClaimedJob,
@@ -608,13 +612,25 @@ function terminalResultFromExecution(
   const decision = execution.report ? decisionFromExitCode(execution.exitCode) : "error";
   const findings = execution.report
     ? execution.report.findings.slice(0, 500).map((finding) => {
-        const fingerprint = wireFingerprint(finding.fingerprint);
+        const severity = finding.severity === "critical" ? ("error" as const) : finding.severity;
+        const localFingerprint = wireFingerprint(finding.fingerprint);
+        const legacyIdentity = localFingerprint
+          ? undefined
+          : legacyLibraryFindingIdentityPayload(
+              finding.ruleId,
+              severity,
+              finding.message.slice(0, 4000),
+              finding.resource.path?.slice(0, 1024),
+            );
+        const fingerprint =
+          localFingerprint ?? (legacyIdentity ? createHash("sha256").update(legacyIdentity).digest("hex") : undefined);
+        const metadata = cloudFindingMetadata(finding.ruleId, finding.message, finding.resource.path, finding.project);
         return {
           ruleId: finding.ruleId.slice(0, 256),
-          severity: finding.severity === "critical" ? ("error" as const) : finding.severity,
-          message: finding.message.slice(0, 4000),
-          ...(finding.resource.path ? { path: finding.resource.path.slice(0, 1024) } : {}),
-          ...(finding.project ? { project: finding.project.slice(0, 1024) } : {}),
+          severity,
+          message: metadata.message.slice(0, 4000),
+          ...(metadata.path ? { path: metadata.path.slice(0, 1024) } : {}),
+          ...(metadata.project ? { project: metadata.project.slice(0, 1024) } : {}),
           ...(fingerprint ? { fingerprint } : {}),
           ...(finding.startLine !== undefined ? { startLine: finding.startLine } : {}),
           ...(finding.endLine !== undefined ? { endLine: finding.endLine } : {}),
@@ -656,7 +672,14 @@ function terminalResultFromExecution(
     },
     ...(execution.report?.readiness ? { readiness: execution.report.readiness } : {}),
     ...(execution.report?.waivers ? { waivers: execution.report.waivers } : {}),
-    ...(execution.report?.hardwareImpact ? { hardwareImpact: execution.report.hardwareImpact } : {}),
+    ...(execution.report?.hardwareImpact
+      ? {
+          hardwareImpact: {
+            ...execution.report.hardwareImpact,
+            evidence: execution.report.hardwareImpact.evidence.map(cloudFindingEvidenceMetadata),
+          },
+        }
+      : {}),
     // Spread an empty object when there is nothing to report so `boms` stays absent rather
     // than becoming [], which would change the terminal result digest for every legacy run.
     ...(execution.report?.boms?.length ? { boms: boundedBoms(execution.report.boms) } : {}),

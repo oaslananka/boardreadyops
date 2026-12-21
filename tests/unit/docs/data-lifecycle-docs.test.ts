@@ -16,7 +16,13 @@ describe("data lifecycle documentation", () => {
     expect(lifecycle).toContain("BOARDREADYOPS_EPHEMERAL_RECORD_RETENTION_DAYS");
     expect(lifecycle).toContain("30 days");
     expect(lifecycle).toContain("normalized actions are replaced with an empty array");
-    expect(lifecycle).toContain("raw normalized runner result payload");
+    expect(lifecycle).toContain("normalized accepted runner result payload");
+    expect(lifecycle).toContain("For new accepted findings tagged `erc.lib_symbol_issues`");
+    expect(lifecycle).toContain("privacy-minimized representation, not a byte-exact copy");
+    expect(lifecycle).toContain("terminal replay digest still binds the original validated request");
+    expect(lifecycle).toContain("Exact replays remain valid and changed terminal results still conflict");
+    expect(lifecycle).toContain("not a generic secret scrubber");
+    expect(lifecycle).toContain("explicitly uploaded SVG/report/artifact content are not rewritten");
     expect(lifecycle).toContain("No automatic age-based purge");
     expect(lifecycle).toContain("append-only");
     expect(lifecycle).toContain("ARTIFACT_STORAGE_DRIVER=local");

@@ -36835,6 +36835,44 @@ var init_billing = __esm({
   }
 });
 
+// packages/contracts/src/cloud-finding-metadata.ts
+function cloudFindingMetadata(ruleId6, message, path88, project) {
+  if (ruleId6 !== "erc.lib_symbol_issues") return { message, path: path88, project };
+  return {
+    message: "KiCad reported a symbol library issue. Review the local ERC report for library details.",
+    path: relativeMetadataPath(path88),
+    project: relativeMetadataPath(project)
+  };
+}
+function relativeMetadataPath(value) {
+  if (!value || value.length > 1024 || value !== value.trim() || value.includes(":") || value.includes("\\")) {
+    return void 0;
+  }
+  if (Array.from(value).some(
+    (character) => (character.codePointAt(0) ?? 0) < 32 || character === String.fromCodePoint(127)
+  ))
+    return void 0;
+  if (value.split("/").some((segment2) => !segment2 || segment2 === "." || segment2 === "..")) return void 0;
+  return value;
+}
+function legacyLibraryFindingIdentityPayload(ruleId6, severity, message, path88) {
+  if (ruleId6 !== "erc.lib_symbol_issues") return void 0;
+  return JSON.stringify({ ruleId: ruleId6, path: path88 ?? "", project: "", message, severity });
+}
+function cloudFindingEvidenceMetadata(evidence) {
+  if (evidence.ruleId !== "erc.lib_symbol_issues") return evidence;
+  const metadata = cloudFindingMetadata(evidence.ruleId, evidence.label, evidence.path);
+  const prefix = /^(Added finding|Resolved finding|(?:Worsened|Improved) finding \((?:critical|error|high|medium|low|info) → (?:critical|error|high|medium|low|info)\)): /u.exec(
+    evidence.label
+  )?.[1];
+  return { ...evidence, label: prefix ? `${prefix}: ${metadata.message}` : metadata.message, path: metadata.path };
+}
+var init_cloud_finding_metadata = __esm({
+  "packages/contracts/src/cloud-finding-metadata.ts"() {
+    "use strict";
+  }
+});
+
 // packages/contracts/src/review.ts
 var findingDiffStates, findingDiffStateSchema, findingDispositions, findingDispositionSchema, evidenceStates, evidenceStateSchema, reviewDecisions, reviewDecisionSchema, reviewStatuses, reviewStatusSchema, uploadModes, uploadModeSchema, sha256HexSchema, commitShaSchema, reviewSchema, reviewRevisionSchema, findingDecisionSchema, createFindingDecisionRequestSchema, findingAssignmentSchema, reviewCommentSchema, createReviewCommentRequestSchema, reviewApprovalSchema, createReviewApprovalRequestSchema, uploadManifestItemSchema, uploadManifestSchema, visualSnapshotSchema, externalReviewLinkSchema, createExternalReviewLinkRequestSchema, reviewFindingDiffItemSchema;
 var init_review = __esm({
@@ -37597,6 +37635,7 @@ var init_src = __esm({
     init_manufacturing_archive_trust();
     init_runner_protocol();
     init_billing();
+    init_cloud_finding_metadata();
     init_evidence_ledger();
     init_external_review();
     init_manufacturing_archive_trust();
@@ -82832,7 +82871,7 @@ var defaultReadinessWorkflowTemplate = [
   "            };\n",
   "            const policyFailed = reportAvailable && report.summary.failed === true;\n",
   '            const operationalFailure = !reportAvailable || (readinessOutcome !== "success" && !policyFailed);\n',
-  "            const hardwareImpact =\n",
+  "            const observedHardwareImpact =\n",
   '              reportAvailable && report.hardwareImpact && typeof report.hardwareImpact === "object"\n',
   "                ? report.hardwareImpact\n",
   "                : undefined;\n",
@@ -82847,14 +82886,52 @@ var defaultReadinessWorkflowTemplate = [
   "              const numeric = Number(value);\n",
   "              return Number.isFinite(numeric) ? numeric : fallback;\n",
   "            };\n",
-  "            const findings = rawFindings.slice(0, 500).map((finding) => ({\n",
-  '              ruleId: boundedText(finding.ruleId, "boardreadyops.unknown", 256),\n',
-  "              severity: severity(finding.severity),\n",
-  '              message: boundedText(finding.message, "BoardReadyOps reported an unspecified finding.", 4000),\n',
-  '              ...(typeof finding.resource?.path === "string" && finding.resource.path.trim().length > 0\n',
-  '                ? { path: boundedText(finding.resource.path, "unknown", 1024) }\n',
-  "                : {}),\n",
-  "            }));\n",
+  "            // Match the CLI/Action projection for the known symbol-library privacy boundary.\n",
+  "            const relativeMetadataPath = (value) =>\n",
+  '              typeof value === "string" && value.length > 0 && value.length <= 1024 && value === value.trim() &&\n',
+  '              !value.includes(":") && !value.includes("\\\\") &&\n',
+  "              !Array.from(value).some((character) => (character.codePointAt(0) ?? 0) < 32 || character === String.fromCodePoint(127)) &&\n",
+  '              value.split("/").every((segment) => segment && segment !== "." && segment !== "..");\n',
+  "            const findings = rawFindings.slice(0, 500).map((finding) => {\n",
+  '              const ruleId = boundedText(finding.ruleId, "boardreadyops.unknown", 256);\n',
+  "              const findingSeverity = severity(finding.severity);\n",
+  '              const libraryIssue = ruleId === "erc.lib_symbol_issues";\n',
+  "              const rawPath = finding.resource?.path;\n",
+  '              const path = typeof rawPath === "string" && rawPath.trim().length > 0\n',
+  '                ? boundedText(rawPath, "unknown", 1024) : undefined;\n',
+  '              const message = boundedText(finding.message, "BoardReadyOps reported an unspecified finding.", 4000);\n',
+  '              const fingerprint = typeof finding.fingerprint === "string" && /^[0-9a-f]{64}$/u.test(finding.fingerprint)\n',
+  "                ? finding.fingerprint\n",
+  "                // Preserve the historical Review API comparison identity before minimizing legacy text.\n",
+  '                : libraryIssue ? require("node:crypto").createHash("sha256")\n',
+  '                  .update(JSON.stringify({ ruleId, path: path ?? "", project: "", message, severity: findingSeverity }))\n',
+  '                  .digest("hex") : undefined;\n',
+  "              return {\n",
+  "                ruleId,\n",
+  "                severity: findingSeverity,\n",
+  "                message: libraryIssue\n",
+  '                  ? "KiCad reported a symbol library issue. Review the local ERC report for library details."\n',
+  "                  : message,\n",
+  "                ...(path && (!libraryIssue || relativeMetadataPath(rawPath)) ? { path } : {}),\n",
+  "                ...(fingerprint ? { fingerprint } : {}),\n",
+  "              };\n",
+  "            });\n",
+  "            // Keep the structured revision facts and the known safe label prefix only.\n",
+  "            const hardwareImpact = observedHardwareImpact && Array.isArray(observedHardwareImpact.evidence)\n",
+  "              ? {\n",
+  "                  ...observedHardwareImpact,\n",
+  "                  evidence: observedHardwareImpact.evidence.map((item) => {\n",
+  '                    if (item?.ruleId !== "erc.lib_symbol_issues" || typeof item.label !== "string") return item;\n',
+  "                    const prefix = /^(Added finding|Resolved finding|(?:Worsened|Improved) finding \\((?:critical|error|high|medium|low|info) \u2192 (?:critical|error|high|medium|low|info)\\)): /u.exec(item.label)?.[1];\n",
+  '                    const message = "KiCad reported a symbol library issue. Review the local ERC report for library details.";\n',
+  "                    return {\n",
+  "                      ...item,\n",
+  "                      label: prefix ? `${prefix}: ${message}` : message,\n",
+  "                      path: relativeMetadataPath(item.path) ? item.path : undefined,\n",
+  "                    };\n",
+  "                  }),\n",
+  "                }\n",
+  "              : observedHardwareImpact;\n",
   "            // Forward only the already-computed, source-bound readiness verdict.\n",
   "            // An untrusted or older report without a valid assessment stays unverified:\n",
   "            // never synthesize 100/100, drop warnings, or forward profile/evidence metadata.\n",
@@ -83431,16 +83508,16 @@ var ATTRIBUTE_NAME_CHARS = new Set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqr
 init_src();
 
 // src/core/cloud-findings.ts
+init_src();
 function mapFindingForCloud(finding2, categoryByRuleId) {
   const startLine = finding2.location?.region?.startLine ?? finding2.location?.line;
   const endLine = finding2.location?.region?.endLine ?? startLine;
   const category = categoryByRuleId.get(finding2.ruleId);
+  const metadata = cloudFindingMetadata(finding2.ruleId, finding2.message, finding2.resource.path, finding2.project);
   return {
     ruleId: finding2.ruleId,
     severity: finding2.severity === "critical" ? "error" : finding2.severity,
-    message: finding2.message,
-    path: finding2.resource.path,
-    project: finding2.project,
+    ...metadata,
     fingerprint: finding2.fingerprint,
     ...startLine !== void 0 ? { startLine } : {},
     ...endLine !== void 0 ? { endLine } : {},
@@ -84505,7 +84582,7 @@ async function reviewPublishCommand(target, options, streams) {
       fingerprint: f.fingerprint,
       ruleId: f.ruleId,
       severity: f.severity,
-      message: f.message,
+      message: cloudFindingMetadata(f.ruleId, f.message).message,
       ...f.details ? { details: f.details } : {}
     }))
   });
@@ -85983,6 +86060,7 @@ async function writeExclusive(filePath, content, mode) {
 }
 
 // src/runner/worker.ts
+var import_node_crypto28 = require("node:crypto");
 var import_promises39 = require("node:fs/promises");
 var import_node_os7 = __toESM(require("node:os"), 1);
 var import_node_path83 = __toESM(require("node:path"), 1);
@@ -86575,13 +86653,22 @@ function terminalResultFromExecution(job, execution, artifacts, artifactMode, cu
   const completed = execution.report !== void 0 && (execution.exitCode === 0 || execution.exitCode === 1);
   const decision = execution.report ? decisionFromExitCode(execution.exitCode) : "error";
   const findings = execution.report ? execution.report.findings.slice(0, 500).map((finding2) => {
-    const fingerprint = wireFingerprint(finding2.fingerprint);
+    const severity = finding2.severity === "critical" ? "error" : finding2.severity;
+    const localFingerprint = wireFingerprint(finding2.fingerprint);
+    const legacyIdentity = localFingerprint ? void 0 : legacyLibraryFindingIdentityPayload(
+      finding2.ruleId,
+      severity,
+      finding2.message.slice(0, 4e3),
+      finding2.resource.path?.slice(0, 1024)
+    );
+    const fingerprint = localFingerprint ?? (legacyIdentity ? (0, import_node_crypto28.createHash)("sha256").update(legacyIdentity).digest("hex") : void 0);
+    const metadata = cloudFindingMetadata(finding2.ruleId, finding2.message, finding2.resource.path, finding2.project);
     return {
       ruleId: finding2.ruleId.slice(0, 256),
-      severity: finding2.severity === "critical" ? "error" : finding2.severity,
-      message: finding2.message.slice(0, 4e3),
-      ...finding2.resource.path ? { path: finding2.resource.path.slice(0, 1024) } : {},
-      ...finding2.project ? { project: finding2.project.slice(0, 1024) } : {},
+      severity,
+      message: metadata.message.slice(0, 4e3),
+      ...metadata.path ? { path: metadata.path.slice(0, 1024) } : {},
+      ...metadata.project ? { project: metadata.project.slice(0, 1024) } : {},
       ...fingerprint ? { fingerprint } : {},
       ...finding2.startLine !== void 0 ? { startLine: finding2.startLine } : {},
       ...finding2.endLine !== void 0 ? { endLine: finding2.endLine } : {},
@@ -86620,7 +86707,12 @@ function terminalResultFromExecution(job, execution, artifacts, artifactMode, cu
     },
     ...execution.report?.readiness ? { readiness: execution.report.readiness } : {},
     ...execution.report?.waivers ? { waivers: execution.report.waivers } : {},
-    ...execution.report?.hardwareImpact ? { hardwareImpact: execution.report.hardwareImpact } : {},
+    ...execution.report?.hardwareImpact ? {
+      hardwareImpact: {
+        ...execution.report.hardwareImpact,
+        evidence: execution.report.hardwareImpact.evidence.map(cloudFindingEvidenceMetadata)
+      }
+    } : {},
     // Spread an empty object when there is nothing to report so `boms` stays absent rather
     // than becoming [], which would change the terminal result digest for every legacy run.
     ...execution.report?.boms?.length ? { boms: boundedBoms(execution.report.boms) } : {},
@@ -86712,7 +86804,7 @@ var RunnerShutdownError = class extends Error {
 };
 
 // src/cli/runner-pipeline.ts
-var import_node_crypto28 = require("node:crypto");
+var import_node_crypto29 = require("node:crypto");
 var import_promises41 = require("node:fs/promises");
 var import_node_path85 = __toESM(require("node:path"), 1);
 var import_node_stream = require("node:stream");
@@ -86841,7 +86933,7 @@ async function runnerArtifact(filePath, kind, name, role) {
     role,
     filePath,
     bytes: content.byteLength,
-    sha256: (0, import_node_crypto28.createHash)("sha256").update(content).digest("hex")
+    sha256: (0, import_node_crypto29.createHash)("sha256").update(content).digest("hex")
   };
 }
 function runnerReportFromResult(report) {

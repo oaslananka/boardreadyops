@@ -4,6 +4,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { computeEvidenceDigest } from "@boardreadyops/cloud-core";
 import type { SnapshotArtifact } from "@boardreadyops/contracts";
+import { cloudFindingMetadata } from "@boardreadyops/contracts";
 import { mapFindingsForCloud } from "../core/cloud-findings.js";
 import type { Logger } from "../core/logger.js";
 import type { RunResult } from "../core/result.js";
@@ -66,7 +67,7 @@ async function nativeEvidenceForAction(
         fingerprint: finding.fingerprint,
         ruleId: finding.ruleId,
         severity: finding.severity,
-        message: finding.message,
+        message: cloudFindingMetadata(finding.ruleId, finding.message).message,
         ...(finding.details ? { details: finding.details } : {}),
       })),
     });
