@@ -37,6 +37,40 @@ For a live public-channel audit **after publication**, run:
 BOARDREADY_VERIFY_PUBLIC_CHANNELS=1 corepack pnpm run verify:release-channels
 ```
 
+## Verified Public Snapshot — v1.75.0 (2026-12-02)
+
+The published release tag, npm tarball, asset digests and anonymous GHCR
+manifests were verified against the reviewed release commit.
+
+| Field | Verified value |
+| --- | --- |
+| Release tag and recommended root/container Action commit | `6ceccacf906676c221f80b75080667b918189795` |
+| npm version and latest dist-tag | `1.75.0` |
+| npm tarball integrity | `sha512-dykfwQnlC3c65FmCC69hjhJrCNfNAB6Ex4Up2qtaIJNgGX0tcK3XsBp6CWq0DcVxt0BryY5ujEuDiuZYUJlKsQ==` |
+| npm provenance | Publish and SLSA v1 subject digests match the tarball; SLSA source and workflow invocation match the release |
+| GitHub Release | [v1.75.0](https://github.com/oaslananka/boardreadyops/releases/tag/v1.75.0), published 2026-12-02, stable |
+| Binary assets | All five SHA256SUMS entries match GitHub asset digests |
+| Checksum and SBOM downloads | Both downloaded SHA256 digests match asset digests; 1,171 SBOM components |
+| GHCR `v1.75.0`, `v1`, `latest` | `sha256:08b9637b1cb3f7862cb160df1930debf20dea9c7df4347a6734aff126ace1cb9` |
+| GHCR linux/amd64 manifest | `sha256:5c390758746b7bdbfa797b5f4929a48baa489b8929a85d90d9ca3b57400ebba4` |
+| GHCR linux/arm64 manifest | `sha256:439ec73db57a9c208b5239fb5d71fafee7645521e1b00fdd6d71bc01af35062f` |
+| Homebrew formula | Four platform checksums match the published SHA256SUMS |
+| Live channel verifier | All 24 checks passed on the synchronized checkout |
+
+[Publish Release](https://github.com/oaslananka/boardreadyops/actions/runs/46915863628),
+[npm](https://github.com/oaslananka/boardreadyops/actions/runs/46915932573),
+[binaries](https://github.com/oaslananka/boardreadyops/actions/runs/46915924038),
+[provenance](https://github.com/oaslananka/boardreadyops/actions/runs/46915926184)
+and [container publication](https://github.com/oaslananka/boardreadyops/actions/runs/46915924094)
+all succeeded. Both architecture smoke tests, the image signing step, the
+published image scan, and container SBOM generation passed. The downloaded npm
+tarball passed integrity verification and its bundled CLI returned version
+1.75.0. The anonymous image index bytes matched the registry digest for all
+three aliases. The release API reported `immutable=false`; the version tag
+is separately protected by the repository's release-tag ruleset. This snapshot
+does not claim independent Homebrew installation, full npm installation,
+execution of every binary, or independent cryptographic signature verification.
+
 ## Verified Public Snapshot — v1.74.4 (2026-12-02)
 
 The published release tag, npm tarball, asset digests and anonymous GHCR

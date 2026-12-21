@@ -38,7 +38,7 @@ boardreadyops schema hbom
 Set the `hbom` input to write the hardware SBOM during an Action run. The empty default disables HBOM generation.
 
 ```yaml
-- uses: oaslananka/boardreadyops@774b7c042b20bf24dd413fd9bc9e5ca376e78823 # v1.74.4
+- uses: oaslananka/boardreadyops@6ceccacf906676c221f80b75080667b918189795 # v1.75.0
   with:
     config: boardreadyops.yml
     hbom: build/hbom.json
