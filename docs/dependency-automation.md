@@ -9,12 +9,12 @@ BoardReadyOps uses Renovate as the single source of truth for routine version-up
 - Mend's hosted Community plan cannot execute arbitrary repository `postUpgradeTasks`. `renovate.json` therefore does not request unsupported command execution. A two-job repository-owned `renovate-generated` workflow regenerates committed `NOTICE` and `dist` on Mend PRs without giving write credentials to the dependency build.
 - The **first** workflow runs on PRs authored by `renovate[bot]` from a same-repo `renovate/` branch, using a read-only `GITHUB_TOKEN`, checkout without persisted credentials, a frozen install with scripts ignored, and the existing tested generation entry point. It publishes a one-day artifact containing only `NOTICE`, both CLI/Action bundles and a SHA-256 manifest bound to the PR head.
 - The **second job** checks out the trusted base-branch generation verifier and runs no PR-controlled code: it checks a live open PR's bot identity, repository, `main` base, exact head SHA, and artifact hashes before copying **only three allowlisted output files**. A separate last step uses the preexisting `GH_AUTH_TOKEN` to push back to the original Renovate branch with an optimistic SHA lease. Using this existing credential for a branch update triggers the standard PR checks; no token enters the generation job. If the token is missing, access changes, or the branch advances, the step fails closed. Restrict its account permissions to BoardReadyOps branch/PR writes and rotate if compromised.
-- Branch policy and Mergify still require required checks, resolved reviews, and an intentional maintainer enqueue. Failed generation or provenance validation must **not** be masked by CI skip/continue-on-error or by weakening `verify:dist`/NOTICE correctness checks.
-- **Acceptance:** review that the Mend App retains access to BoardReadyOps, no self-hosted writer runs remain scheduled, and the old dashboard remains historical. Prove at least one non-major hosted Renovate PR is updated by `renovate-generated-apply`, passes the regenerated artifact / notice checks on its *new head SHA*, and can be queued under existing protection. Do not auto-approve major updates or launch bulk dashboard PRs to manufacture a test.
+- GitHub auto-merge still waits for every required check on an up-to-date branch and for resolved review conversations. Failed generation or provenance validation must **not** be masked by CI skip/continue-on-error or by weakening `verify:dist`/NOTICE correctness checks.
+- **Acceptance:** review that the Mend App retains access to BoardReadyOps, no self-hosted writer runs remain scheduled, and the old dashboard remains historical. Prove at least one non-major hosted Renovate PR is updated by `renovate-generated-apply`, passes the regenerated artifact / notice checks on its *new head SHA*, and merges through GitHub auto-merge under existing protection. Do not launch bulk dashboard PRs to manufacture a test.
 
 ## Policy layers
 
-`renovate.json` is self-contained. It directly carries the conservative baseline that BoardReadyOps previously inherited from `github>oaslananka/.github:renovate-config`: the Europe/Istanbul timezone, seven-day routine release quarantine, strict internal age filtering, two new PRs per hour, five concurrent PRs, digest pinning, targeted dependency updates, semantic commits, Dependency Dashboard, and explicit approval for major upgrades.
+`renovate.json` is self-contained. It directly carries the conservative baseline that BoardReadyOps previously inherited from `github>oaslananka/.github:renovate-config`: the Europe/Istanbul timezone, seven-day routine release quarantine, strict internal age filtering, two new PRs per hour, three concurrent PRs, digest pinning, grouped dependency updates, semantic commits, and the Dependency Dashboard.
 
 **Lockfile maintenance is paused; routine Renovate is not.** The October 10 hosted
 lockfile-maintenance PR #1039 refreshed 243 package/version identities while removing
@@ -33,17 +33,15 @@ CodeQL without suppressions or runtime regressions.
 
 This repository-local baseline replaced an unavailable shared preset after the October 2, 2026 validation failure. It remains authoritative for Mend-hosted package policy without requiring cross-repository token access. The schedule, package managers, protected groups, vulnerability-PR policy and merge routing remain local. Generated files are refreshed by the isolated, repository-owned GitHub Actions flow described above. Generated output, dependency trees, and test fixtures remain excluded from discovery.
 
-## Routine update path
+## Merge path
 
-Low-risk development dependency and `@types/*` non-major updates remain the routine path. Same-version GitHub Action digest refreshes are also routine when they do not touch security, release, provenance, publication, container-release, or binary-release workflows.
+Renovate opens one grouped pull request for all non-major updates each Monday morning (Europe/Istanbul) and one for major upgrades on the first day of each month. Major upgrades wait 14 days after release; everything else waits seven. Node.js and pnpm majors are disabled because `toolchain.json` owns the runtime policy.
 
-Routine classification never bypasses GitHub Rulesets. Required checks must pass and review conversations must be resolved before an explicit maintainer squash merge. The `automerge` label on low-risk dependency groups is classification metadata only; BoardReadyOps does not enable Renovate's own `automerge: true` path; Mergify queues and merges these pull requests only after an explicit maintainer request.
+Every Renovate pull request uses GitHub auto-merge (`platformAutomerge`). GitHub squash-merges it only after every required `main-standard` check passes on a branch that is up to date with `main`, so each update is tested against the latest `main` before it lands. Renovate rebases its branches when `main` moves; `gitIgnoredAuthors` lets it keep rebasing after `renovate-generated` pushes regenerated `NOTICE` and `dist` files. No merge bot is involved.
 
-## Exception path
+To hold a dependency pull request, turn off auto-merge on it in GitHub and add `do-not-merge`. A failing required check also holds it.
 
-Major updates, TypeScript, core runtime/GitHub integration dependencies, self-hosted Renovate runtime/validator upgrades, vulnerability-remediation PRs, non-digest GitHub Action updates, Actions changes in protected workflows, and Dockerfile/Docker Compose updates carry `manual-review` and remain on hold until a maintainer clears the exception.
-
-GitHub Actions and container references remain digest-pinned. Security vulnerability remediation bypasses the routine schedule and release-age wait, requests the lowest known-safe version, and remains manual-review only.
+GitHub Actions and container references remain digest-pinned and carry the `supply-chain` label. Security vulnerability remediation bypasses the routine schedule and release-age wait, requests the lowest known-safe version, and merges through the same required checks.
 
 ## Pull-request creation
 
@@ -55,7 +53,7 @@ Routine minimum-age waiting is enforced by Renovate's strict internal checks bef
 - `.github/workflows/renovate.yml` validates the policy only; Mend hosts the sole dependency updater.
 - `.github/workflows/renovate-generated.yml` generates allowlisted artifacts without write permissions.
 - `scripts/renovate-generated-artifacts.mjs` is the fail-closed artifact and PR authorization contract.
-- `.mergify.yml` provides pull-request classification plus a manual-only `main` merge queue; the GitHub `main` ruleset remains the merge authority.
+- The GitHub `main-standard` ruleset is the merge authority; Renovate enables GitHub auto-merge on its pull requests.
 - `tests/unit/scripts/security-automation-config.test.ts` prevents accidental weakening of the automation contract.
 - Version-update PR configuration must not be duplicated in another dependency updater.
 
@@ -64,7 +62,7 @@ Routine minimum-age waiting is enforced by Renovate's strict internal checks bef
 - On November 11, 2026, hosted non-major [PR #1461](https://github.com/oaslananka/boardreadyops/pull/1461) completed a real guarded write-back. [Run 42946004781](https://github.com/oaslananka/boardreadyops/actions/runs/42946004781) pushed generated commit `26639366664800cfab6145dbc28e5f0e5761e308` to the unchanged Renovate branch. The updated head passed required checks and was merged. This confirms the ordinary branch path, not every possible Renovate branch name.
 - A November 27 audit reproduced the rejection of valid grouped, advisory-range and scoped-dependency branch names containing parentheses, equals signs or at-signs. Earlier successful apply jobs could skip all actual artifact validation and write-back steps. The authorization helper now accepts these observed characters within the existing narrow Renovate ref namespace, rejects invalid ref components, and still requires matching event and live bot PR identity, repository, branch and SHA. The new local regression tests cover these cases; a naturally eligible hosted grouped PR is still needed to confirm live write-back.
 - As of November 27, the dashboard was last updated on November 18, 2026. A successful configuration validation run is not proof of a current hosted updater run. Verify the provider's actual repository access and recent run before declaring the hosted automation healthy.
-- On October 4, 2026, Mergify was configured as a manual-only queue: there is no auto-merge/auto-queue condition, and a maintainer must explicitly enqueue a PR with `@mergifyio queue`. GitHub Rulesets remain authoritative for merge eligibility and required checks.
+- On December 21, 2026, the manual merge-queue bot was removed. Renovate pull requests now merge through GitHub auto-merge once the strict `main-standard` checks pass.
 - On July 20, 2026, Renovate `43.272.4` completed a full dry-run under Node.js `24.18.0`.
 - The repository reported `activated`, `enabled`, and `onboarded`, and Renovate discovered 269 dependencies across npm, GitHub Actions, Dockerfiles, and Docker Compose.
 - After the workflow reached `main`, manual workflow run `29767533207` completed both `renovate / validate` and `renovate / run` successfully.
@@ -72,18 +70,17 @@ Routine minimum-age waiting is enforced by Renovate's strict internal checks bef
 - No update branches or pull requests were created outside the configured schedule or approval policy.
 - On September 17, 2026, the shared `oaslananka/.github` preset was verified at commit `c44946c82eeb6c5041dbc94f371c55015679cbe0` (`renovate-config.json` blob `6ad5d7c7232908a686a4b9e0404fb30f4d30c2da`).
 - On October 2, 2026, scheduled run `36992286708` failed before repository processing because that shared preset could no longer be resolved. BoardReadyOps therefore activated the documented repository-local recovery path instead of widening `GH_AUTH_TOKEN` access to another repository.
-- BoardReadyOps implementation PR `#819` merged through Mergify's `default` queue after the `main` Ruleset conditions, including `ci / risk-profile` and `security / gate`, were satisfied.
+- BoardReadyOps implementation PR `#819` merged after the `main` Ruleset conditions, including `ci / risk-profile` and `security / gate`, were satisfied.
 - Post-merge manual Renovate workflow run `35251461740` ran against merge commit `6e5a7b020a335a19b57ec251969d4dd8f84efa20`; both `renovate / validate` and `renovate / run` completed successfully.
 - Dependency Dashboard `#196` updated at `2026-09-17T17:16:35Z`. No Renovate or Dependabot PR remained open after the run; routine developer-tooling, type-definition, and lockfile updates were awaiting their schedule while major updates remained pending approval.
-- No representative low-risk dependency PR auto-entered Mergify during this verification because the run created no PR outside the configured schedule. The next naturally eligible low-risk Renovate PR remains the live queue/merge acceptance sample.
 
 ## Operations
 
 1. Confirm the repository-local conservative baseline remains present in `renovate.json`; do not reintroduce an external preset dependency without a separately verified availability and credential contract.
 2. Run `corepack pnpm run renovate:validate` after policy changes.
-3. Confirm `security-automation-config.test.ts` and `mergify-integration.test.ts` pass.
-4. Confirm `manual-review` is present on protected updates and absent from an eligible low-risk update.
+3. Confirm `security-automation-config.test.ts` and `merge-gates.test.ts` pass.
+4. Confirm Renovate pull requests show GitHub auto-merge as enabled.
 5. Confirm the PR receives the repository's required Ruleset checks and that review conversations are resolved.
-6. After the PR is intentionally approved for merge, enqueue it with [`@mergifyio queue`](https://docs.mergify.com/commands/queue/) (or the Mergify queue control). The command takes no queue name; Mergify selects the first matching queue rule. Do not enable Mergify auto-merge/auto-queue; an open green PR should remain open until a maintainer explicitly queues it.
+6. If a dependency pull request must wait, turn off its auto-merge and add `do-not-merge`; re-enable auto-merge when it may land.
 7. Confirm Mend-hosted Renovate updates canonical dashboard #978; the repository workflow is validation-only and must never run a second Renovate writer.
 8. Rotate `GH_AUTH_TOKEN` immediately if its owner or permissions change unexpectedly and verify restricted regenerated-file branch updates still work.

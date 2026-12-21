@@ -47,11 +47,12 @@ Every pull request targeting `main` must pass the required CI gates. Because the
 repository currently has one maintainer, the branch ruleset enforces zero
 required human approvals. All review conversations must still be resolved before
 merge. GitHub Rulesets are the merge authority, and a maintainer makes an explicit maintainer
-merge decision after the required checks pass. Mergify provides routing labels
-and an explicit, manual-only serial queue; it does not auto-merge or bypass
-GitHub Rulesets. `manual-review`
+merge decision after the required checks pass. Renovate dependency pull requests
+merge through GitHub auto-merge once every required check passes on an
+up-to-date branch; it never bypasses GitHub Rulesets. `manual-review`
 and `do-not-merge` remain explicit hold signals and must be cleared before a
-maintainer merges.
+pull request merges; to hold a dependency pull request, also turn off its
+auto-merge.
 
 When a second trusted maintainer with repository write access is onboarded,
 revisit this policy and consider requiring one independent approval. Until then,
@@ -69,9 +70,9 @@ open follow-up issues for any findings.
 
 Release Please, Renovate, and other automation may create and update pull
 requests. They are subject to the same GitHub Ruleset checks and resolved-
-conversation requirements as human-authored pull requests. Low-risk automation
-may be labelled for routing, but merge still requires an explicit maintainer
-decision. Maintainers use `manual-review` or `do-not-merge` to hold a pull request
+conversation requirements as human-authored pull requests. Renovate pull
+requests merge through GitHub auto-merge; other automation still requires an
+explicit maintainer decision. Maintainers use `manual-review` or `do-not-merge` to hold a pull request
 until the relevant exception or review is cleared.
 
 ## CODEOWNERS
@@ -115,7 +116,7 @@ review conversations, ten strict status checks, linear history, and squash-only
 merging. The repository owner alone retains a PR-only emergency bypass. The
 committed stale-review dismissal requirement is stronger than the live setting
 verified on 2026-11-27; this difference is explicitly reported until reconciled.
-Mergify's manual-only queue never bypasses ruleset enforcement.
+GitHub auto-merge never bypasses ruleset enforcement.
 
 Check the existing ruleset without writing from an authenticated administrator context:
 

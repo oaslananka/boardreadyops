@@ -18,7 +18,7 @@ minimumReleaseAgeExclude:
   - 'sharp@0.35.5'
   - 'proxy-addr@2.0.8'
   - 'source-map-js@1.2.2'
-  - 'vite@8.2.4'
+  - 'vite@8.2.6'
   # GHSA-5mp5-f8vr-fwgg: exact reviewed tar fix; remove after 2026-12-07 17:42 UTC.
   - 'tar@8.0.4'
   # Exact newly required transitive versions in patched glob 14.
@@ -33,8 +33,9 @@ minimumReleaseAgeExclude:
   # Renovate security update: qs@6.16.1
   - 'qs@6.16.1'
   - 'renovate@43.272.4'
-  # CVE-2026-137199: first patched 7.x release; remove exception after 2026-12-05 UTC.
-  - 'cross-spawn@7.1.0'
+  # Reviewed security releases; remove exceptions after the normal age window.
+  - 'cross-spawn@7.1.1'
+  - 'semver@7.8.6'
 trustPolicy: no-downgrade
 trustPolicyExclude:
   - '@yarnpkg/libzip@3.2.2'
@@ -85,16 +86,18 @@ overrides:
   esbuild@<=0.24.2: '>=0.25.0'
   # Oct 29 OSV DoS advisories: avoid the vulnerable glob 13/minimatch 10 tree.
   # CVE-2026-137196: patched ignore-pattern expansion limit.
-  glob@>=10.0.0 <14.0.6: 14.0.6
-  # CVE-2026-137199: patched Windows batch argument handling.
-  'cross-spawn@>=7.0.0 <7.1.0': 7.1.0
-  # GHSA-cf2h-pxjq-68xw and GHSA-c859-jr93-m5j4.
-  minimatch@>=10.0.0 <11.0.9: 11.0.9
+  glob@>=10.0.0 <14.0.6: 14.0.7
+  # CVE-2026-137197: first patched release in the 7.x line.
+  'cross-spawn@>=7.0.0 <7.1.1': 7.1.1
+  # Keep the existing minimatch policy at the patched release floor.
+  minimatch@>=10.0.0 <11.0.10: 11.0.10
+  # CVE-2026-137201: preserve the in-use major version.
+  'semver@>=7.0.0 <7.8.6': 7.8.6
   'qs@>=6.7.0 <6.16.1': 6.16.1
   'undici@>=8.0.0 <8.11.0': 8.12.3
   'undici@>=6 <6.29.1': 6.29.1
   vite@<=6.4.1: '>=6.4.2'
-  vite@^8.0.0: '8.2.4'
+  vite@^8.0.0: '8.2.6'
   '@babel/core@>=7.0.0 <7.29.1': '>=7.29.1'
   'brace-expansion@>=5 <5.0.12': 5.0.13
   'fast-uri@>=3 <3.1.9': 3.1.9

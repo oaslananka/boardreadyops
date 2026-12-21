@@ -296,40 +296,18 @@ describe("main branch governance ruleset", () => {
     }
   });
 
-  it("keeps GitHub rules authoritative while Mergify only merges explicitly queued PRs", async () => {
-    const mergifySource = await repositoryFile(".mergify.yml");
-    const mergify = (await import("js-yaml")).load(mergifySource) as {
-      merge_queue?: { mode: string; max_parallel_checks: number };
-      queue_rules?: Array<{
-        name: string;
-        merge_method?: string;
-        batch_size?: number;
-        checks_timeout?: string;
-        queue_conditions?: string[];
-      }>;
-      merge_protections_settings?: Record<string, unknown>;
-      scopes?: unknown;
-    };
+  it("keeps GitHub rules authoritative and merges through native auto-merge", async () => {
     const ruleset = JSON.parse(await repositoryFile(".github/rulesets/main.json")) as {
-      rules: Array<{ type: string }>;
+      rules: Array<{ type: string; parameters?: { strict_required_status_checks_policy?: boolean } }>;
       bypass_actors: Array<{ actor_id: number; actor_type: string; bypass_mode: string }>;
     };
 
-    expect(mergify.merge_queue).toEqual({ mode: "serial", max_parallel_checks: 1 });
-    expect(mergify.scopes).toBeUndefined();
-    expect(mergify.merge_protections_settings).toBeUndefined();
-    expect(mergify.queue_rules).toEqual([
-      {
-        name: "main",
-        merge_method: "squash",
-        batch_size: 1,
-        checks_timeout: "30 min",
-        queue_conditions: ["base = main", "-draft", "check-success = @github-actions/ci / unit-matrix-gate"],
-      },
-    ]);
-    expect(mergifySource).not.toContain("auto_merge_conditions");
+    await expect(repositoryFile(".mergify.yml")).rejects.toThrow();
     expect(ruleset.rules.some((rule) => rule.type === "pull_request")).toBe(true);
-    expect(ruleset.rules.some((rule) => rule.type === "required_status_checks")).toBe(true);
+    expect(
+      ruleset.rules.find((rule) => rule.type === "required_status_checks")?.parameters
+        ?.strict_required_status_checks_policy,
+    ).toBe(true);
     expect(ruleset.bypass_actors.some((actor) => actor.actor_type === "Integration")).toBe(false);
   });
 
@@ -371,7 +349,8 @@ describe("main branch governance ruleset", () => {
       expect(normalized).toContain("explicit maintainer merge decision");
       expect(normalized).toContain("manual-review");
       expect(normalized).toContain("do-not-merge");
-      expect(normalized).not.toContain("automatically enter the Mergify queue");
+      expect(normalized).toContain("GitHub auto-merge");
+      expect(normalized).not.toContain("Mergify");
       expect(normalized).toContain("PR-only emergency bypass");
       expect(normalized).toContain("retrospective review");
     }
