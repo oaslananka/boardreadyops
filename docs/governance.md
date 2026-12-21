@@ -34,9 +34,11 @@ Every pull request targeting `main` must pass the required checks. While
 `@oaslananka` is the sole maintainer, the ruleset uses zero required human
 approvals. Unresolved review conversations still block merge. GitHub Rulesets
 remain the source of truth, and a maintainer makes an explicit maintainer merge
-decision after required checks pass. Mergify supports routing labels and the
-explicit manual-only serial queue; it does not auto-merge or bypass rulesets. `manual-review` and `do-not-merge` are
-explicit hold signals that must be cleared before merge.
+decision after required checks pass. Renovate dependency pull requests are the
+exception: they merge through GitHub auto-merge once every required check passes
+on an up-to-date branch, without bypassing rulesets. `manual-review` and
+`do-not-merge` are explicit hold signals that must be cleared before merge; to
+hold a dependency pull request, also turn off its auto-merge.
 
 `CODEOWNERS` continues to identify responsible ownership. CODEOWNERS review is
 not required while `@oaslananka` is both the sole code owner and sole maintainer,
@@ -46,8 +48,9 @@ dedicated security owner is onboarded.
 
 Release Please, Renovate, Dependabot, GitHub Actions, and other automation may
 create or update pull requests. Those pull requests use the same required checks
-and resolved-conversation rules as all other changes. Mergify may add routing
-labels, but merge remains an explicit maintainer action. Maintainers apply
+and resolved-conversation rules as all other changes. Renovate pull requests
+merge through GitHub auto-merge; other automation pull requests still need an
+explicit maintainer merge. Maintainers apply
 `manual-review` or `do-not-merge` whenever a change must stay on hold.
 
 ## Branch Protection Baseline
@@ -64,8 +67,8 @@ The live `main-standard` ruleset protects the default branch. The committed
 - no force pushes or branch deletion; and
 - a PR-only emergency bypass for the repository owner alone.
 
-Mergify has no ruleset bypass; its serial queue requires an explicit maintainer
-decision and successful checks, with no automatic admission.
+GitHub auto-merge has no ruleset bypass: it merges only after every strict
+required check passes on a branch that is up to date with `main`.
 
 The stable required checks are:
 

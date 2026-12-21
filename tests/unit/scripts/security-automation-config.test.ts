@@ -69,6 +69,7 @@ type RenovateRule = {
   addLabels?: string[];
   automerge?: boolean;
   dependencyDashboardApproval?: boolean;
+  enabled?: boolean;
   minimumReleaseAge?: string | false;
   prPriority?: number;
 };
@@ -222,13 +223,14 @@ describe("dependency and security automation configuration", () => {
         ":dependencyDashboard",
         ":semanticCommits",
         "security:openssf-scorecard",
-        ":separatePatchReleases",
+        "group:allNonMajor",
       ]),
     );
+    expect(renovate.extends).not.toEqual(expect.arrayContaining([":separatePatchReleases"]));
     expect(renovate.extends).not.toEqual(expect.arrayContaining(["github>oaslananka/.github:renovate-config"]));
     expect(renovate.timezone).toBe("Europe/Istanbul");
     expect(renovate.prHourlyLimit).toBe(2);
-    expect(renovate.prConcurrentLimit).toBe(5);
+    expect(renovate.prConcurrentLimit).toBe(3);
     expect(renovate.branchConcurrentLimit).toBeUndefined();
     expect(renovate.minimumReleaseAge).toBe("7 days");
     expect(renovate.internalChecksFilter).toBe("strict");
@@ -237,7 +239,11 @@ describe("dependency and security automation configuration", () => {
     expect(renovate.enabledManagers).toEqual(
       expect.arrayContaining(["npm", "github-actions", "dockerfile", "docker-compose", "custom.regex"]),
     );
-    expect(renovate.schedule).toEqual(["after 5am and before 8am every weekday"]);
+    expect(renovate.schedule).toEqual(["* 3-6 * * 1"]);
+    expect(renovate.automerge).toBe(true);
+    expect(renovate.platformAutomerge).toBe(true);
+    // renovate-generated pushes NOTICE/dist with GH_AUTH_TOKEN; Renovate must keep rebasing that branch.
+    expect(renovate.gitIgnoredAuthors).toEqual(["oaslananka@users.noreply.github.com"]);
     expect(renovate.postUpdateOptions).toContain("pnpmDedupe");
     // Bulk lockfile refreshes skip per-transitive minimumReleaseAge and generated
     // a native-CodeQL-blocked Action bundle (#1039). Keep targeted updates active.
@@ -312,11 +318,12 @@ describe("dependency and security automation configuration", () => {
       matchFileNames: ["apps/container/Dockerfile"],
       enabled: false,
     });
-    expect(byDescription("Manually review the Fedora container action image custom digest updates.")).toMatchObject({
+    expect(
+      byDescription("Label the Fedora container action image custom digest updates as supply-chain changes."),
+    ).toMatchObject({
       matchManagers: ["custom.regex"],
       matchFileNames: ["apps/container/Dockerfile"],
-      automerge: false,
-      addLabels: ["supply-chain", "manual-review"],
+      addLabels: ["supply-chain"],
     });
 
     expect(
@@ -327,47 +334,34 @@ describe("dependency and security automation configuration", () => {
       matchDatasources: ["npm"],
       minimumReleaseAge: "7 days",
     });
-    expect(byDescription("Require explicit Dependency Dashboard approval for major upgrades.")).toMatchObject({
-      dependencyDashboardApproval: true,
-      automerge: false,
-      prPriority: -5,
-      addLabels: expect.arrayContaining(["breaking-change", "manual-review"]),
-    });
-
     expect(
       byDescription(
-        "Allow same-version GitHub Action digest refreshes outside protected workflows after required checks pass.",
+        "Batch major upgrades once a month after a 14-day quarantine; they auto-merge only when every required check passes.",
       ),
     ).toMatchObject({
-      matchManagers: ["github-actions"],
-      matchUpdateTypes: ["digest"],
-      automerge: false,
+      matchUpdateTypes: ["major"],
+      schedule: ["* 3-6 1 * *"],
+      minimumReleaseAge: "14 days",
+      prPriority: -5,
+      addLabels: ["breaking-change"],
     });
-    expect(
-      byDescription(
-        "Allow same-version GitHub Action digest refreshes outside protected workflows after required checks pass.",
-      )?.addLabels,
-    ).not.toContain("manual-review");
-
-    expect(byDescription("Require manual review for non-digest GitHub Action updates.")?.addLabels).toContain(
-      "manual-review",
+    expect(byDescription("Leave Node.js and pnpm major upgrades to the reviewed toolchain.json policy.")).toMatchObject(
+      {
+        matchPackageNames: ["node", "@types/node", "pnpm"],
+        matchUpdateTypes: ["major"],
+        enabled: false,
+      },
     );
-    expect(
-      byDescription(
-        "Require manual review for Actions changes in security, release, provenance, and publication workflows.",
-      )?.addLabels,
-    ).toContain("manual-review");
-    expect(byDescription("Keep container base-image updates in the manual exception path.")?.addLabels).toContain(
-      "manual-review",
-    );
-    expect(
-      byDescription("Require manual review for self-hosted Renovate runtime and validator upgrades."),
-    ).toMatchObject({
+    expect(byDescription("Group self-hosted Renovate validator image updates.")).toMatchObject({
       matchPackageNames: ["ghcr.io/renovatebot/renovate", "renovate/renovate"],
       groupName: "self-hosted Renovate",
-      automerge: false,
-      addLabels: expect.arrayContaining(["supply-chain", "manual-review"]),
+      addLabels: ["supply-chain"],
     });
+    for (const rule of rules) {
+      expect(rule.automerge, rule.description).not.toBe(false);
+      expect(rule.dependencyDashboardApproval, rule.description).toBeUndefined();
+      expect(rule.addLabels ?? [], rule.description).not.toContain("manual-review");
+    }
   });
 
   it("validates Renovate with an immutable network-isolated container", async () => {
@@ -467,6 +461,7 @@ describe("dependency and security automation configuration", () => {
       "puppeteer",
       "qs",
       "readdir-glob",
+      "semver",
       "sharp",
       "smol-toml",
       "source-map-js",
@@ -527,15 +522,13 @@ describe("dependency and security automation configuration", () => {
       minimumReleaseAge: null,
       schedule: [],
       prCreation: "immediate",
-      automerge: false,
+      automerge: true,
       vulnerabilityFixStrategy: "lowest",
     });
-    expect(renovate.vulnerabilityAlerts?.labels).toEqual(
-      expect.arrayContaining(["security", "dependencies", "manual-review"]),
-    );
+    expect(renovate.vulnerabilityAlerts?.labels).toEqual(["security", "dependencies"]);
     expect(renovate.packageRules).not.toHaveLength(0);
     const packageSelectorRules = (renovate.packageRules ?? []).filter(
-      (rule) => rule.matchDepTypes || rule.matchPackageNames || rule.matchPackagePatterns,
+      (rule) => rule.enabled !== false && (rule.matchDepTypes || rule.matchPackageNames || rule.matchPackagePatterns),
     );
     expect(packageSelectorRules).not.toHaveLength(0);
     for (const rule of packageSelectorRules) {
@@ -653,7 +646,10 @@ describe("dependency and security automation configuration", () => {
       "'qs@>=6.7.0 <6.16.1':",
       "js-yaml@>=4 <4.3.2:",
       "linkify-it@>=5 <5.0.2:",
-      "minimatch@>=10.0.0 <11.0.9:",
+      "minimatch@>=10.0.0 <11.0.10:",
+      "'cross-spawn@>=7.0.0 <7.1.1':",
+      "'semver@>=7.0.0 <7.8.6':",
+      "vite@^8.0.0:",
       "terser@>=5 <5.51.3:",
       "ws@>=7 <7.5.14:",
       "ws@>=8 <8.23.0:",

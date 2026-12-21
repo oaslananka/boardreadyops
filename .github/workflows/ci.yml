@@ -181,34 +181,11 @@ jobs:
         if: ${{ needs.risk-profile.outputs.needs_unit == 'true' }}
       - run: corepack pnpm run deps:install-ci
         if: ${{ needs.risk-profile.outputs.needs_unit == 'true' }}
-      - name: Detect Mergify CI Insights credential
-        if: ${{ needs.risk-profile.outputs.needs_unit == 'true' }}
-        id: mergify-token
-        shell: bash
-        env:
-          MERGIFY_TOKEN: ${{ secrets.MERGIFY_TOKEN }}
-        run: |
-          if [ -n "${MERGIFY_TOKEN}" ]; then
-            echo "enabled=true" >> "${GITHUB_OUTPUT}"
-          else
-            echo "enabled=false" >> "${GITHUB_OUTPUT}"
-            echo "::notice::Mergify CI Insights upload is disabled because MERGIFY_TOKEN is not configured."
-          fi
       - name: Run unit tests with JUnit report
         if: ${{ needs.risk-profile.outputs.needs_unit == 'true' }}
         id: tests
         run: pnpm run test:unit --reporter=default --reporter=junit --outputFile.junit=junit.xml
         continue-on-error: true
-      - name: Upload test results to Mergify CI Insights
-        if: ${{ needs.risk-profile.outputs.needs_unit == 'true' && (always() && steps.mergify-token.outputs.enabled == 'true') }}
-        uses: Mergifyio/gha-mergify-ci@f16859b8b4496abe98768bed352d5d9c969a2793
-        continue-on-error: true
-        with:
-          action: junit-process
-          report_path: junit.xml
-          token: ${{ secrets.MERGIFY_TOKEN }}
-          job_name: ci / test-unit
-          test_step_outcome: ${{ steps.tests.outcome }}
       - name: Enforce test result
         if: ${{ needs.risk-profile.outputs.needs_unit == 'true' && (always() && steps.tests.outcome != 'success') }}
         run: exit 1
@@ -274,32 +251,10 @@ jobs:
       - run: corepack enable
       - run: node scripts/toolchain.mjs corepack-install
       - run: corepack pnpm run deps:install-ci
-      - name: Detect Mergify CI Insights credential
-        id: mergify-token
-        shell: bash
-        env:
-          MERGIFY_TOKEN: ${{ secrets.MERGIFY_TOKEN }}
-        run: |
-          if [ -n "${MERGIFY_TOKEN}" ]; then
-            echo "enabled=true" >> "${GITHUB_OUTPUT}"
-          else
-            echo "enabled=false" >> "${GITHUB_OUTPUT}"
-            echo "::notice::Mergify CI Insights upload is disabled because MERGIFY_TOKEN is not configured."
-          fi
       - name: Run unit tests with JUnit report
         id: tests
         run: pnpm run test:unit --reporter=default --reporter=junit --outputFile.junit=junit.xml
         continue-on-error: true
-      - name: Upload test results to Mergify CI Insights
-        if: ${{ always() && steps.mergify-token.outputs.enabled == 'true' }}
-        uses: Mergifyio/gha-mergify-ci@f16859b8b4496abe98768bed352d5d9c969a2793
-        continue-on-error: true
-        with:
-          action: junit-process
-          report_path: junit.xml
-          token: ${{ secrets.MERGIFY_TOKEN }}
-          job_name: ci / test-unit-matrix (${{ matrix.os }}, Node ${{ matrix.node-version }})
-          test_step_outcome: ${{ steps.tests.outcome }}
       - name: Enforce test result
         if: ${{ always() && steps.tests.outcome != 'success' }}
         run: exit 1
@@ -380,18 +335,6 @@ jobs:
       - run: corepack pnpm run deps:install-ci
       - name: Apply cloud migrations
         run: pnpm --filter @boardreadyops/db db:migrate
-      - name: Detect Mergify CI Insights credential
-        id: mergify-token
-        shell: bash
-        env:
-          MERGIFY_TOKEN: ${{ secrets.MERGIFY_TOKEN }}
-        run: |
-          if [ -n "${MERGIFY_TOKEN}" ]; then
-            echo "enabled=true" >> "${GITHUB_OUTPUT}"
-          else
-            echo "enabled=false" >> "${GITHUB_OUTPUT}"
-            echo "::notice::Mergify CI Insights upload is disabled because MERGIFY_TOKEN is not configured."
-          fi
       - name: Run integration tests with JUnit report
         id: tests
         shell: bash
@@ -415,16 +358,6 @@ jobs:
             pnpm exec vitest run "${db_suites[@]}" --no-file-parallelism --reporter=default --reporter=junit --outputFile.junit=junit.xml
           fi
         continue-on-error: true
-      - name: Upload test results to Mergify CI Insights
-        if: ${{ always() && steps.mergify-token.outputs.enabled == 'true' }}
-        uses: Mergifyio/gha-mergify-ci@f16859b8b4496abe98768bed352d5d9c969a2793
-        continue-on-error: true
-        with:
-          action: junit-process
-          report_path: junit.xml
-          token: ${{ secrets.MERGIFY_TOKEN }}
-          job_name: ci / test-int (Node ${{ matrix.node-version }}, PG ${{ matrix.postgres-version }})
-          test_step_outcome: ${{ steps.tests.outcome }}
       - name: Enforce test result
         if: ${{ always() && steps.tests.outcome != 'success' }}
         run: exit 1
@@ -453,32 +386,10 @@ jobs:
       - run: corepack enable
       - run: node scripts/toolchain.mjs corepack-install
       - run: corepack pnpm run deps:install-ci
-      - name: Detect Mergify CI Insights credential
-        id: mergify-token
-        shell: bash
-        env:
-          MERGIFY_TOKEN: ${{ secrets.MERGIFY_TOKEN }}
-        run: |
-          if [ -n "${MERGIFY_TOKEN}" ]; then
-            echo "enabled=true" >> "${GITHUB_OUTPUT}"
-          else
-            echo "enabled=false" >> "${GITHUB_OUTPUT}"
-            echo "::notice::Mergify CI Insights upload is disabled because MERGIFY_TOKEN is not configured."
-          fi
       - name: Run cross-platform tests with JUnit report
         id: tests
         run: pnpm exec vitest run tests/integration/cross-platform-paths.test.ts --reporter=junit --outputFile=junit.xml
         continue-on-error: true
-      - name: Upload test results to Mergify CI Insights
-        if: ${{ always() && steps.mergify-token.outputs.enabled == 'true' }}
-        uses: Mergifyio/gha-mergify-ci@f16859b8b4496abe98768bed352d5d9c969a2793
-        continue-on-error: true
-        with:
-          action: junit-process
-          report_path: junit.xml
-          token: ${{ secrets.MERGIFY_TOKEN }}
-          job_name: ci / cross-platform-paths (${{ matrix.os }})
-          test_step_outcome: ${{ steps.tests.outcome }}
       - name: Enforce test result
         if: ${{ always() && steps.tests.outcome != 'success' }}
         run: exit 1
@@ -500,32 +411,10 @@ jobs:
       - run: corepack enable
       - run: node scripts/toolchain.mjs corepack-install
       - run: corepack pnpm run deps:install-ci
-      - name: Detect Mergify CI Insights credential
-        id: mergify-token
-        shell: bash
-        env:
-          MERGIFY_TOKEN: ${{ secrets.MERGIFY_TOKEN }}
-        run: |
-          if [ -n "${MERGIFY_TOKEN}" ]; then
-            echo "enabled=true" >> "${GITHUB_OUTPUT}"
-          else
-            echo "enabled=false" >> "${GITHUB_OUTPUT}"
-            echo "::notice::Mergify CI Insights upload is disabled because MERGIFY_TOKEN is not configured."
-          fi
       - name: Run action tests with JUnit report
         id: tests
         run: pnpm run test:action --reporter=junit --outputFile=junit.xml
         continue-on-error: true
-      - name: Upload test results to Mergify CI Insights
-        if: ${{ always() && steps.mergify-token.outputs.enabled == 'true' }}
-        uses: Mergifyio/gha-mergify-ci@f16859b8b4496abe98768bed352d5d9c969a2793
-        continue-on-error: true
-        with:
-          action: junit-process
-          report_path: junit.xml
-          token: ${{ secrets.MERGIFY_TOKEN }}
-          job_name: ci / test-action
-          test_step_outcome: ${{ steps.tests.outcome }}
       - name: Enforce test result
         if: ${{ always() && steps.tests.outcome != 'success' }}
         run: exit 1

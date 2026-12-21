@@ -34,8 +34,8 @@ node:
   current: []
   ltsPending: ["26"]
   upstreamLatest:
-    "24": "24.22.3"
-    "26": "26.13.1"
+    "24": "24.23.0"
+    "26": "26.14.0"
   tested:
     "24": "24.22.1"
   policy:
