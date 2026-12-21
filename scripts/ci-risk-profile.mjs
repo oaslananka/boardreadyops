@@ -265,7 +265,9 @@ export function classifyChangedFiles(files, options = {}) {
     report_changed: reportChanged,
     needs_lint: true,
     needs_typecheck: codeChanged || workflowChanged || dependencyChanged,
-    needs_unit: codeChanged || dependencyChanged,
+    // Many unit tests read docs/ (compatibility matrix, support matrix, docs contracts),
+    // so a docs-only change still runs them; otherwise it can merge and turn main red.
+    needs_unit: codeChanged || dependencyChanged || docsChanged,
     needs_unit_matrix: forceFull || pathSensitiveChanged || dependencyChanged || workflowChanged,
     needs_integration: needsIntegration,
     needs_kicad: needsKiCad,

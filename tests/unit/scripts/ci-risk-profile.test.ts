@@ -5,14 +5,14 @@ import { describe, expect, it } from "vitest";
 import { classifyChangedFiles, readFilesFromArg } from "../../../scripts/ci-risk-profile.mjs";
 
 describe("ci-risk-profile", () => {
-  it("keeps docs-only pull requests on the docs path without heavy runtime gates", () => {
+  it("keeps docs-only pull requests on the docs path and still runs the unit tests that read docs", () => {
     const profile = classifyChangedFiles(["docs/integrations/kibot.md", "README.md"], {
       eventName: "pull_request",
     });
 
     expect(profile.docs_only).toBe(true);
     expect(profile.needs_docs).toBe(true);
-    expect(profile.needs_unit).toBe(false);
+    expect(profile.needs_unit).toBe(true);
     expect(profile.needs_coverage).toBe(false);
     expect(profile.needs_mutation).toBe(false);
     expect(profile.needs_security).toBe(false);
