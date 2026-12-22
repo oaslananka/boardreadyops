@@ -30,7 +30,7 @@ check or duplicate scanner. The policy still skips CodeQL for documentation-only
 changes and fork pull requests, whose untrusted code cannot publish SARIF using
 the repository token; the existing post-merge scan remains authoritative there.
 
-Every repository-owned required CI job executes on each PR. For a low-risk changed-file
+Every repository-owned required CI job executes on each PR. Lint runs once per pull request through the required `ci / lint` job rather than a separate PR lint workflow. For a low-risk changed-file
 classification, its first step checks that classification succeeded and explicitly
 records that the heavyweight test is not applicable. It must never be job-skipped:
 GitHub accepts `skipped` jobs as passing required checks, which hides whether the

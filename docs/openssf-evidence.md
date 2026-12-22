@@ -24,7 +24,7 @@ file is the maintainer-facing evidence register.
 | Code of conduct | Passed | `CODE_OF_CONDUCT.md`. |
 | Security reporting | Passed | `SECURITY.md`, `docs/security/disclosure.md`. |
 | Supported versions | Passed | `docs/support-matrix.md`, README runtime support section. |
-| CI tests | Passed | `.github/workflows/ci.yml`, `lint-fast.yml`, `self-smoke.yml`, `dist-check.yml`. |
+| CI tests | Passed | `.github/workflows/ci.yml`, `self-smoke.yml`, `dist-check.yml`. |
 | Static analysis | Passed | CodeQL through `security.yml`; Biome and TypeScript checks. |
 | Dependency scanning | Passed | OSV/audit/dependency-review workflow coverage, Renovate policy, and GitHub security update settings. |
 | Secret scanning in CI | Passed | Gitleaks workflow coverage. |

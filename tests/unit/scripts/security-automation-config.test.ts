@@ -699,7 +699,6 @@ describe("dependency and security automation configuration", () => {
       "dependency-review.yml",
       "dist-check.yml",
       "docs.yml",
-      "lint-fast.yml",
       "mutation-nightly.yml",
       "osv.yml",
       "provenance.yml",
