@@ -20,10 +20,10 @@ interface DiffOperation {
  * Format a file location string from optional line/column values.
  */
 export function formatLocation(file: string, line: number | undefined, column: number | undefined): string {
-  if (line && column) {
+  if (line !== undefined && column !== undefined) {
     return `${file}:${line}:${column}`;
   }
-  if (line) {
+  if (line !== undefined) {
     return `${file}:${line}`;
   }
   return file;
