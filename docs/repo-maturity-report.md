@@ -86,7 +86,7 @@ conditions become true:
 | Maintained | Passed | Recent commits, releases, and scheduled workflows are active. |
 | Security policy | Passed | `SECURITY.md` exists. |
 | License | Passed | MIT license present. |
-| CI tests | Passed | `ci.yml`, `lint-fast.yml`, `self-smoke.yml`, `dist-check.yml`, docs, container, and validation workflows exist. |
+| CI tests | Passed | `ci.yml`, `self-smoke.yml`, `dist-check.yml`, docs, container, and validation workflows exist. |
 | Dependency update tool | Passed | Dependabot-style update activity/workflow evidence exists in recent runs; verify repository settings. |
 | Pinned dependencies | Passed | Workflows use pinned actions and tests enforce action pinning. |
 | Token permissions | Passed | Workflows use constrained permissions in reviewed files. |
@@ -199,7 +199,7 @@ Files intentionally not added:
 ## Missing workflows
 
 No new workflow was added in this PR because the repository already has a broad
-workflow set: CI, lint-fast, security, trivy, CodeQL within security, gitleaks
+workflow set: CI, security, trivy, CodeQL within security, gitleaks
 within security, dependency review within security, release-please, publish-npm,
 provenance, docs, container build, dist-check, mutation-nightly, self-smoke, and
 self-validation.
