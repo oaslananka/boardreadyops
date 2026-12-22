@@ -78764,10 +78764,10 @@ function isDnpValue(value) {
 
 // src/cli/fix-diff.ts
 function formatLocation(file3, line, column) {
-  if (line && column) {
+  if (line !== void 0 && column !== void 0) {
     return `${file3}:${line}:${column}`;
   }
-  if (line) {
+  if (line !== void 0) {
     return `${file3}:${line}`;
   }
   return file3;

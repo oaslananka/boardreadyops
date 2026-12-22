@@ -105,226 +105,227 @@ function expectDiffToReconstruct(change: DiffChange, context: string): ParsedDif
   return parsed;
 }
 
-describe("formatUnifiedDiff", () => {
-  const fixedCases: { name: string; change: DiffChange }[] = [
-    {
-      name: "new file",
-      change: { path: "CHANGELOG.md", after: "# Changelog\n\n## 1.0.0\n" },
+const fixedCases: { name: string; change: DiffChange }[] = [
+  {
+    name: "new file",
+    change: { path: "CHANGELOG.md", after: "# Changelog\n\n## 1.0.0\n" },
+  },
+  {
+    name: "new empty file",
+    change: { path: "empty.md", after: "" },
+  },
+  {
+    name: "new file containing one empty line",
+    change: { path: "empty.md", after: "\n" },
+  },
+  {
+    name: "existing empty file gaining content",
+    change: { path: "notes.txt", before: "", after: "alpha\nbeta\n" },
+  },
+  {
+    name: "full deletion",
+    change: { path: "old.txt", before: "alpha\nbeta\n", after: "" },
+  },
+  {
+    name: "both texts empty",
+    change: { path: "empty.txt", before: "", after: "" },
+  },
+  {
+    name: "identical texts with a trailing newline",
+    change: { path: "same.txt", before: "alpha\nbeta\n", after: "alpha\nbeta\n" },
+  },
+  {
+    name: "identical texts without a trailing newline",
+    change: { path: "same.txt", before: "alpha\nbeta", after: "alpha\nbeta" },
+  },
+  {
+    name: "texts differing only in the final newline",
+    change: { path: "same.txt", before: "alpha\nbeta\n", after: "alpha\nbeta" },
+  },
+  {
+    name: "single line replaced",
+    change: { path: "f.txt", before: "alpha\n", after: "beta\n" },
+  },
+  {
+    name: "single line without trailing newline replaced",
+    change: { path: "f.txt", before: "alpha", after: "beta" },
+  },
+  {
+    name: "complete replacement with no common lines",
+    change: { path: "f.txt", before: "alpha\nbeta\n", after: "gamma\ndelta\nepsilon\n" },
+  },
+  {
+    name: "insertion at the beginning",
+    change: { path: "f.txt", before: "beta\ngamma\n", after: "alpha\nbeta\ngamma\n" },
+  },
+  {
+    name: "insertion at the end",
+    change: { path: "f.txt", before: "alpha\nbeta\n", after: "alpha\nbeta\ngamma\n" },
+  },
+  {
+    name: "insertion of an empty line in the middle",
+    change: { path: "f.txt", before: "alpha\nbeta\n", after: "alpha\n\nbeta\n" },
+  },
+  {
+    name: "deletion at the beginning",
+    change: { path: "f.txt", before: "alpha\nbeta\ngamma\n", after: "beta\ngamma\n" },
+  },
+  {
+    name: "deletion at the end",
+    change: { path: "f.txt", before: "alpha\nbeta\ngamma\n", after: "alpha\nbeta\n" },
+  },
+  {
+    name: "repeated lines losing one copy",
+    change: { path: "f.txt", before: "x\nx\nx\n", after: "x\nx\n" },
+  },
+  {
+    name: "repeated lines gaining one copy",
+    change: { path: "f.txt", before: "x\nx\n", after: "x\nx\nx\n" },
+  },
+  {
+    name: "repeated line removed between distinct neighbours",
+    change: { path: "f.txt", before: "a\nx\nx\nb\n", after: "a\nx\nb\n" },
+  },
+  {
+    name: "alternating repeated pattern",
+    change: { path: "f.txt", before: "a\nb\na\nb\n", after: "b\na\nb\na\n" },
+  },
+  {
+    name: "trailing empty line added",
+    change: { path: "f.txt", before: "alpha\n", after: "alpha\n\n" },
+  },
+  {
+    name: "trailing empty line removed",
+    change: { path: "f.txt", before: "alpha\n\n", after: "alpha\n" },
+  },
+  {
+    name: "one of several trailing empty lines removed",
+    change: { path: "f.txt", before: "alpha\n\n\n", after: "alpha\n\n" },
+  },
+  {
+    name: "texts made only of empty lines",
+    change: { path: "f.txt", before: "\n\n\n", after: "\n" },
+  },
+  {
+    name: "lines starting with diff markers unchanged",
+    change: {
+      path: "f.txt",
+      before: "+added\n-removed\n@@ hunk header\n",
+      after: "+added\n-removed\n@@ hunk header\n",
     },
-    {
-      name: "new empty file",
-      change: { path: "empty.md", after: "" },
+  },
+  {
+    name: "lines starting with diff markers changed",
+    change: {
+      path: "f.txt",
+      before: "+added\n-removed\n@@ hunk header\n",
+      after: "+added\n-removed changed\n@@ hunk header\n@@ second hunk\n",
     },
-    {
-      name: "new file containing one empty line",
-      change: { path: "empty.md", after: "\n" },
+  },
+  {
+    name: "lines looking like diff headers as content",
+    change: {
+      path: "f.txt",
+      before: "--- not a header\n+++ also content\n@@ -1,1 +1,1 @@\n",
+      after: "--- not a header\n+++ also content\n@@ -1,2 +1,2 @@\n",
     },
-    {
-      name: "existing empty file gaining content",
-      change: { path: "notes.txt", before: "", after: "alpha\nbeta\n" },
+  },
+  {
+    name: "lines starting with a space or tab",
+    change: { path: "f.txt", before: " indented\n\ttabbed\n", after: " indented\n    tabbed\n" },
+  },
+  {
+    name: "whitespace-only lines",
+    change: { path: "f.txt", before: " \n  \n", after: " \n   \n" },
+  },
+  {
+    name: "CRLF before against LF after with equal content",
+    change: { path: "f.txt", before: "alpha\r\nbeta\r\n", after: "alpha\nbeta\n" },
+  },
+  {
+    name: "CRLF on both sides with one changed line",
+    change: { path: "f.txt", before: "alpha\r\nbeta\r\n", after: "alpha\r\nBETA\r\n" },
+  },
+  {
+    name: "mixed CRLF and LF terminators",
+    change: { path: "f.txt", before: "alpha\r\nbeta\ngamma\r\n", after: "alpha\nbeta\ngamma\n" },
+  },
+  {
+    name: "swapped lines",
+    change: { path: "f.txt", before: "alpha\nbeta\n", after: "beta\nalpha\n" },
+  },
+  {
+    name: "moved block",
+    change: { path: "f.txt", before: "a\nb\nc\nd\n", after: "c\nd\na\nb\n" },
+  },
+  {
+    name: "insertion aligned around unchanged lines",
+    change: {
+      path: "CHANGELOG.md",
+      before: "# Changelog\n\n## 1.0.0\n\n- Existing entry.\n",
+      after: "# Changelog\n\n## 1.1.0\n\n- Added entry.\n\n## 1.0.0\n\n- Existing entry.\n",
     },
-    {
-      name: "full deletion",
-      change: { path: "old.txt", before: "alpha\nbeta\n", after: "" },
-    },
-    {
-      name: "both texts empty",
-      change: { path: "empty.txt", before: "", after: "" },
-    },
-    {
-      name: "identical texts with a trailing newline",
-      change: { path: "same.txt", before: "alpha\nbeta\n", after: "alpha\nbeta\n" },
-    },
-    {
-      name: "identical texts without a trailing newline",
-      change: { path: "same.txt", before: "alpha\nbeta", after: "alpha\nbeta" },
-    },
-    {
-      name: "texts differing only in the final newline",
-      change: { path: "same.txt", before: "alpha\nbeta\n", after: "alpha\nbeta" },
-    },
-    {
-      name: "single line replaced",
-      change: { path: "f.txt", before: "alpha\n", after: "beta\n" },
-    },
-    {
-      name: "single line without trailing newline replaced",
-      change: { path: "f.txt", before: "alpha", after: "beta" },
-    },
-    {
-      name: "complete replacement with no common lines",
-      change: { path: "f.txt", before: "alpha\nbeta\n", after: "gamma\ndelta\nepsilon\n" },
-    },
-    {
-      name: "insertion at the beginning",
-      change: { path: "f.txt", before: "beta\ngamma\n", after: "alpha\nbeta\ngamma\n" },
-    },
-    {
-      name: "insertion at the end",
-      change: { path: "f.txt", before: "alpha\nbeta\n", after: "alpha\nbeta\ngamma\n" },
-    },
-    {
-      name: "insertion of an empty line in the middle",
-      change: { path: "f.txt", before: "alpha\nbeta\n", after: "alpha\n\nbeta\n" },
-    },
-    {
-      name: "deletion at the beginning",
-      change: { path: "f.txt", before: "alpha\nbeta\ngamma\n", after: "beta\ngamma\n" },
-    },
-    {
-      name: "deletion at the end",
-      change: { path: "f.txt", before: "alpha\nbeta\ngamma\n", after: "alpha\nbeta\n" },
-    },
-    {
-      name: "repeated lines losing one copy",
-      change: { path: "f.txt", before: "x\nx\nx\n", after: "x\nx\n" },
-    },
-    {
-      name: "repeated lines gaining one copy",
-      change: { path: "f.txt", before: "x\nx\n", after: "x\nx\nx\n" },
-    },
-    {
-      name: "repeated line removed between distinct neighbours",
-      change: { path: "f.txt", before: "a\nx\nx\nb\n", after: "a\nx\nb\n" },
-    },
-    {
-      name: "alternating repeated pattern",
-      change: { path: "f.txt", before: "a\nb\na\nb\n", after: "b\na\nb\na\n" },
-    },
-    {
-      name: "trailing empty line added",
-      change: { path: "f.txt", before: "alpha\n", after: "alpha\n\n" },
-    },
-    {
-      name: "trailing empty line removed",
-      change: { path: "f.txt", before: "alpha\n\n", after: "alpha\n" },
-    },
-    {
-      name: "one of several trailing empty lines removed",
-      change: { path: "f.txt", before: "alpha\n\n\n", after: "alpha\n\n" },
-    },
-    {
-      name: "texts made only of empty lines",
-      change: { path: "f.txt", before: "\n\n\n", after: "\n" },
-    },
-    {
-      name: "lines starting with diff markers unchanged",
-      change: {
-        path: "f.txt",
-        before: "+added\n-removed\n@@ hunk header\n",
-        after: "+added\n-removed\n@@ hunk header\n",
-      },
-    },
-    {
-      name: "lines starting with diff markers changed",
-      change: {
-        path: "f.txt",
-        before: "+added\n-removed\n@@ hunk header\n",
-        after: "+added\n-removed changed\n@@ hunk header\n@@ second hunk\n",
-      },
-    },
-    {
-      name: "lines looking like diff headers as content",
-      change: {
-        path: "f.txt",
-        before: "--- not a header\n+++ also content\n@@ -1,1 +1,1 @@\n",
-        after: "--- not a header\n+++ also content\n@@ -1,2 +1,2 @@\n",
-      },
-    },
-    {
-      name: "lines starting with a space or tab",
-      change: { path: "f.txt", before: " indented\n\ttabbed\n", after: " indented\n    tabbed\n" },
-    },
-    {
-      name: "whitespace-only lines",
-      change: { path: "f.txt", before: " \n  \n", after: " \n   \n" },
-    },
-    {
-      name: "CRLF before against LF after with equal content",
-      change: { path: "f.txt", before: "alpha\r\nbeta\r\n", after: "alpha\nbeta\n" },
-    },
-    {
-      name: "CRLF on both sides with one changed line",
-      change: { path: "f.txt", before: "alpha\r\nbeta\r\n", after: "alpha\r\nBETA\r\n" },
-    },
-    {
-      name: "mixed CRLF and LF terminators",
-      change: { path: "f.txt", before: "alpha\r\nbeta\ngamma\r\n", after: "alpha\nbeta\ngamma\n" },
-    },
-    {
-      name: "swapped lines",
-      change: { path: "f.txt", before: "alpha\nbeta\n", after: "beta\nalpha\n" },
-    },
-    {
-      name: "moved block",
-      change: { path: "f.txt", before: "a\nb\nc\nd\n", after: "c\nd\na\nb\n" },
-    },
-    {
-      name: "insertion aligned around unchanged lines",
-      change: {
-        path: "CHANGELOG.md",
-        before: "# Changelog\n\n## 1.0.0\n\n- Existing entry.\n",
-        after: "# Changelog\n\n## 1.1.0\n\n- Added entry.\n\n## 1.0.0\n\n- Existing entry.\n",
-      },
-    },
-  ];
+  },
+];
 
+const exactCases: { name: string; change: DiffChange; expected: string[] }[] = [
+  {
+    name: "new file uses the /dev/null header",
+    change: { path: "CHANGELOG.md", after: "# Changelog\n\n## 1.0.0\n" },
+    expected: ["--- /dev/null", "+++ CHANGELOG.md", "@@ -0,0 +1,3 @@", "+# Changelog", "+", "+## 1.0.0"],
+  },
+  {
+    name: "new empty file has only headers",
+    change: { path: "empty.md", after: "" },
+    expected: ["--- /dev/null", "+++ empty.md", "@@ -0,0 +0,0 @@"],
+  },
+  {
+    name: "existing empty file keeps its path in the header",
+    change: { path: "f.txt", before: "", after: "alpha\n" },
+    expected: ["--- f.txt", "+++ f.txt", "@@ -0,0 +1,1 @@", "+alpha"],
+  },
+  {
+    name: "full deletion",
+    change: { path: "old.txt", before: "alpha\nbeta\n", after: "" },
+    expected: ["--- old.txt", "+++ old.txt", "@@ -1,2 +0,0 @@", "-alpha", "-beta"],
+  },
+  {
+    name: "identical texts are all context lines",
+    change: { path: "same.txt", before: "alpha\nbeta\n", after: "alpha\nbeta\n" },
+    expected: ["--- same.txt", "+++ same.txt", "@@ -1,2 +1,2 @@", " alpha", " beta"],
+  },
+  {
+    name: "single changed line",
+    change: { path: "f.txt", before: "alpha\nbeta\ngamma\n", after: "alpha\nBETA\ngamma\n" },
+    expected: ["--- f.txt", "+++ f.txt", "@@ -1,3 +1,3 @@", " alpha", "-beta", "+BETA", " gamma"],
+  },
+  {
+    name: "insertion at the beginning",
+    change: { path: "f.txt", before: "beta\ngamma\n", after: "alpha\nbeta\ngamma\n" },
+    expected: ["--- f.txt", "+++ f.txt", "@@ -1,2 +1,3 @@", "+alpha", " beta", " gamma"],
+  },
+  {
+    name: "trailing empty line added",
+    change: { path: "f.txt", before: "alpha\n", after: "alpha\n\n" },
+    expected: ["--- f.txt", "+++ f.txt", "@@ -1,1 +1,2 @@", " alpha", "+"],
+  },
+  {
+    name: "inserted lines starting with diff markers",
+    change: { path: "f.txt", before: "a\n", after: "+plus\n-minus\n@@ hunk\na\n" },
+    expected: ["--- f.txt", "+++ f.txt", "@@ -1,1 +1,4 @@", "++plus", "+-minus", "+@@ hunk", " a"],
+  },
+];
+
+describe("formatUnifiedDiff reconstruction", () => {
   it.each(fixedCases)("$name reconstructs both texts", ({ name, change }) => {
     expectDiffToReconstruct(change, name);
   });
+});
 
-  const exactCases: { name: string; change: DiffChange; expected: string[] }[] = [
-    {
-      name: "new file uses the /dev/null header",
-      change: { path: "CHANGELOG.md", after: "# Changelog\n\n## 1.0.0\n" },
-      expected: ["--- /dev/null", "+++ CHANGELOG.md", "@@ -0,0 +1,3 @@", "+# Changelog", "+", "+## 1.0.0"],
-    },
-    {
-      name: "new empty file has only headers",
-      change: { path: "empty.md", after: "" },
-      expected: ["--- /dev/null", "+++ empty.md", "@@ -0,0 +0,0 @@"],
-    },
-    {
-      name: "existing empty file keeps its path in the header",
-      change: { path: "f.txt", before: "", after: "alpha\n" },
-      expected: ["--- f.txt", "+++ f.txt", "@@ -0,0 +1,1 @@", "+alpha"],
-    },
-    {
-      name: "full deletion",
-      change: { path: "old.txt", before: "alpha\nbeta\n", after: "" },
-      expected: ["--- old.txt", "+++ old.txt", "@@ -1,2 +0,0 @@", "-alpha", "-beta"],
-    },
-    {
-      name: "identical texts are all context lines",
-      change: { path: "same.txt", before: "alpha\nbeta\n", after: "alpha\nbeta\n" },
-      expected: ["--- same.txt", "+++ same.txt", "@@ -1,2 +1,2 @@", " alpha", " beta"],
-    },
-    {
-      name: "single changed line",
-      change: { path: "f.txt", before: "alpha\nbeta\ngamma\n", after: "alpha\nBETA\ngamma\n" },
-      expected: ["--- f.txt", "+++ f.txt", "@@ -1,3 +1,3 @@", " alpha", "-beta", "+BETA", " gamma"],
-    },
-    {
-      name: "insertion at the beginning",
-      change: { path: "f.txt", before: "beta\ngamma\n", after: "alpha\nbeta\ngamma\n" },
-      expected: ["--- f.txt", "+++ f.txt", "@@ -1,2 +1,3 @@", "+alpha", " beta", " gamma"],
-    },
-    {
-      name: "trailing empty line added",
-      change: { path: "f.txt", before: "alpha\n", after: "alpha\n\n" },
-      expected: ["--- f.txt", "+++ f.txt", "@@ -1,1 +1,2 @@", " alpha", "+"],
-    },
-    {
-      name: "inserted lines starting with diff markers",
-      change: { path: "f.txt", before: "a\n", after: "+plus\n-minus\n@@ hunk\na\n" },
-      expected: ["--- f.txt", "+++ f.txt", "@@ -1,1 +1,4 @@", "++plus", "+-minus", "+@@ hunk", " a"],
-    },
-  ];
-
+describe("formatUnifiedDiff exact output", () => {
   it.each(exactCases)("$name produces the exact diff", ({ change, expected }) => {
     expect(formatUnifiedDiff(change)).toBe(expected.join("\n"));
   });
-
   it("keeps unchanged lines as context around an insertion", () => {
     const diff = formatUnifiedDiff({
       path: "CHANGELOG.md",
@@ -347,7 +348,9 @@ describe("formatUnifiedDiff", () => {
     expect(deletions).toBe(removed);
     expect(insertions).toBe(expectedLines(after).length - expectedLines(before).length + removed);
   });
+});
 
+describe("formatUnifiedDiff seeded reconstruction", () => {
   it("reconstructs both texts for deterministic seeded random pairs", () => {
     const random = mulberry32(0xc0ffee);
     const vocabulary = ["alpha", "beta", "gamma", "", "+plus", "-minus", "@@ hunk", " indented", "alpha", "beta"];
