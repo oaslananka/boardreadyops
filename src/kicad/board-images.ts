@@ -116,7 +116,6 @@ const LAYER_GROUPS: { group: BoardLayerGroup; front: string; back: string }[] = 
   { group: "fabrication", front: "F.Fab", back: "B.Fab" },
   { group: "courtyard", front: "F.CrtYd", back: "B.CrtYd" },
 ];
-const SIDES: BoardSide[] = ["front", "back"];
 
 /** KiCad 10 mode-multi filename suffixes when a board does not name its layers. */
 const DEFAULT_LAYER_FILE_NAMES = new Map<string, string>([
@@ -301,17 +300,18 @@ interface LayerRequest {
 function collectLayerRequests(declared: Map<string, string | undefined>): LayerRequest[] {
   const requests: LayerRequest[] = [];
   for (const { group, front, back } of LAYER_GROUPS) {
-    for (const side of SIDES) {
-      const layer = side === "front" ? front : back;
-      if (!declared.has(layer)) continue;
-      requests.push(layerRequest(group, layer, side, declared.get(layer), group === "copper" ? "2" : "0"));
-    }
+    const drillShape = group === "copper" ? "2" : "0";
+    const sides = [
+      layerRequest(group, front, "front", declared, drillShape),
+      layerRequest(group, back, "back", declared, drillShape),
+    ];
+    requests.push(...sides.filter((request) => declared.has(request.layer)));
   }
-  for (const [layer, userName] of declared) {
-    if (INNER_COPPER.test(layer)) requests.push(layerRequest("copper", layer, "inner", userName, "2"));
+  for (const layer of declared.keys()) {
+    if (INNER_COPPER.test(layer)) requests.push(layerRequest("copper", layer, "inner", declared, "2"));
   }
   if (declared.has("Edge.Cuts")) {
-    requests.push(layerRequest("outline", "Edge.Cuts", "outline", declared.get("Edge.Cuts"), "0"));
+    requests.push(layerRequest("outline", "Edge.Cuts", "outline", declared, "0"));
   }
   return requests;
 }
@@ -320,10 +320,10 @@ function layerRequest(
   group: BoardLayerGroup | "outline",
   layer: string,
   side: LayerRequest["side"],
-  userName: string | undefined,
+  declared: Map<string, string | undefined>,
   drillShape: "0" | "2",
 ): LayerRequest {
-  return { group, layer, side, drillShape, fileSuffix: layerFileSuffix(layer, userName) };
+  return { group, layer, side, drillShape, fileSuffix: layerFileSuffix(layer, declared.get(layer)) };
 }
 
 interface LayerExportContext {

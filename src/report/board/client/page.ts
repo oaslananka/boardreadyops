@@ -32,14 +32,20 @@ export class Page {
       });
     }
     this.#panel = new Panel(data, this.#state, area !== undefined, {
-      choose: (entry) => this.#choose(entry),
+      choose: (entry) => {
+        this.#choose(entry);
+      },
       choosePart: (part) => {
         this.#state.part = part;
         this.#state.group = undefined;
         this.#show(true);
       },
-      step: (by) => this.#step(by),
-      filter: (change) => this.#filter(change),
+      step: (by) => {
+        this.#step(by);
+      },
+      filter: (change) => {
+        this.#filter(change);
+      },
     });
   }
 
@@ -54,7 +60,9 @@ export class Page {
     listenToPointers(find(".stage"), stage, () => {
       if (this.#state.group || this.#state.part) this.#choose(undefined, false);
     });
-    new ResizeObserver(() => stage.resized()).observe(find(".stage"));
+    new ResizeObserver(() => {
+      stage.resized();
+    }).observe(find(".stage"));
   }
 
   #fillHeader(): void {
@@ -85,7 +93,7 @@ export class Page {
     this.#panel.draw();
     if (travel) {
       if (this.#state.group || this.#state.part) this.#stage?.goToSelection();
-      else this.#stage?.fit();
+      else this.#stage?.showAll();
     }
     this.#panel.revealSelection();
   }
@@ -139,28 +147,40 @@ export class Page {
   #zoom(direction: string | undefined): void {
     if (direction === "in") this.#stage?.zoom(ZOOM_STEP, undefined, true);
     else if (direction === "out") this.#stage?.zoom(1 / ZOOM_STEP, undefined, true);
-    else this.#stage?.fit();
+    else this.#stage?.showAll();
   }
 
   #listenToControls(): void {
     for (const control of findAll("[data-side]")) {
-      control.addEventListener("click", () => this.#turn(control.dataset.side === "back" ? "back" : "front"));
+      control.addEventListener("click", () => {
+        this.#turn(control.dataset.side === "back" ? "back" : "front");
+      });
     }
     for (const control of findAll("[data-view]")) {
-      control.addEventListener("click", () => this.#look(control.dataset.view === "photo" ? "photo" : "layers"));
+      control.addEventListener("click", () => {
+        this.#look(control.dataset.view === "photo" ? "photo" : "layers");
+      });
     }
     for (const control of findAll("[data-zoom]")) {
-      control.addEventListener("click", () => this.#zoom(control.dataset.zoom));
+      control.addEventListener("click", () => {
+        this.#zoom(control.dataset.zoom);
+      });
     }
     const search = find<HTMLInputElement>(".find input");
     search.addEventListener("input", () => {
       this.#state.query = search.value;
       this.#panel.draw();
     });
-    find(".keys").addEventListener("click", () => this.#keys.showModal());
+    find(".keys").addEventListener("click", () => {
+      this.#keys.showModal();
+    });
     find(".theme").addEventListener("click", switchTheme);
-    addEventListener("beforeprint", () => this.#print(true));
-    addEventListener("afterprint", () => this.#print(false));
+    addEventListener("beforeprint", () => {
+      this.#print(true);
+    });
+    addEventListener("afterprint", () => {
+      this.#print(false);
+    });
     this.#listenToTabs();
   }
 
@@ -173,7 +193,9 @@ export class Page {
   #listenToTabs(): void {
     const tabs = findAll("[data-tab]");
     for (const [index, tab] of tabs.entries()) {
-      tab.addEventListener("click", () => this.#open(toTab(tab.dataset.tab)));
+      tab.addEventListener("click", () => {
+        this.#open(toTab(tab.dataset.tab));
+      });
       tab.addEventListener("keydown", (event) => {
         const target = tabTarget(event.key, index, tabs.length);
         if (target === undefined) return;
@@ -187,16 +209,66 @@ export class Page {
 
   #listenToKeys(): void {
     const actions = new Map<string, () => void>([
-      ["j", () => this.#step(1)],
-      ["k", () => this.#step(-1)],
-      ["f", () => this.#turn(this.#state.side === "front" ? "back" : "front")],
-      ["l", () => this.#look(this.#state.view === "photo" ? "layers" : "photo")],
-      ["+", () => this.#zoom("in")],
-      ["=", () => this.#zoom("in")],
-      ["-", () => this.#zoom("out")],
-      ["0", () => this.#zoom("fit")],
-      ["?", () => this.#keys.showModal()],
-      ["Escape", () => this.#choose(undefined)],
+      [
+        "j",
+        () => {
+          this.#step(1);
+        },
+      ],
+      [
+        "k",
+        () => {
+          this.#step(-1);
+        },
+      ],
+      [
+        "f",
+        () => {
+          this.#turn(this.#state.side === "front" ? "back" : "front");
+        },
+      ],
+      [
+        "l",
+        () => {
+          this.#look(this.#state.view === "photo" ? "layers" : "photo");
+        },
+      ],
+      [
+        "+",
+        () => {
+          this.#zoom("in");
+        },
+      ],
+      [
+        "=",
+        () => {
+          this.#zoom("in");
+        },
+      ],
+      [
+        "-",
+        () => {
+          this.#zoom("out");
+        },
+      ],
+      [
+        "0",
+        () => {
+          this.#zoom("fit");
+        },
+      ],
+      [
+        "?",
+        () => {
+          this.#keys.showModal();
+        },
+      ],
+      [
+        "Escape",
+        () => {
+          this.#choose(undefined);
+        },
+      ],
       [
         "/",
         () => {

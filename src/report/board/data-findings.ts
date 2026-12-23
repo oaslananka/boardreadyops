@@ -153,8 +153,7 @@ function itemSide(
 ): "front" | "back" | "both" {
   const layers = item?.layers ?? (layer === undefined ? [] : [layer]);
   const sides = new Set(layers.map(layerSide));
-  const [only] = sides;
-  if (sides.size === 1 && only !== undefined) return only;
+  if (sides.size === 1) return layers.map(layerSide)[0] ?? "both";
   if (sides.size === 0 && item?.kind === "footprint" && item.reference !== undefined) {
     return parts.get(item.reference)?.side ?? "both";
   }
@@ -174,7 +173,8 @@ function placeText(finding: Finding): string {
   if (items.length === 0) return finding.message;
   const named = items.slice(0, MAX_NAMED_ITEMS).map(shortItem);
   const more = items.length - named.length;
-  return `${named.join(" and ")}${more > 0 ? ` and ${more} more` : ""}`;
+  if (more > 0) named.push(`${more} more`);
+  return named.join(" and ");
 }
 
 function itemDescriptions(value: unknown): string[] {
@@ -222,9 +222,11 @@ function fileWithLine(finding: Finding): string {
   if (region) return `${finding.resource.path}, lines ${region.startLine} to ${region.endLine}`;
   const { line, column } = finding.location ?? {};
   if (line === undefined) return finding.resource.path;
-  return `${finding.resource.path}, line ${line}${column === undefined ? "" : `, column ${column}`}`;
+  const place = `${finding.resource.path}, line ${line}`;
+  return column === undefined ? place : `${place}, column ${column}`;
 }
 
 function detailText(value: unknown): string {
-  return typeof value === "string" ? value : (JSON.stringify(value) ?? "");
+  if (value === undefined) return "";
+  return typeof value === "string" ? value : JSON.stringify(value);
 }

@@ -59,7 +59,8 @@ function severityText(findings: readonly Finding[]): string {
     count: findings.filter((finding) => finding.severity === severity).length,
   })).filter((entry) => entry.count > 0);
   if (parts.length === 0) return "0";
-  return `${findings.length}: ${parts.map((entry) => `${entry.count} ${entry.severity}`).join(", ")}`;
+  const counts = parts.map((entry) => `${entry.count} ${entry.severity}`).join(", ");
+  return `${findings.length}: ${counts}`;
 }
 
 function projectRows(result: RunResult): Rows {

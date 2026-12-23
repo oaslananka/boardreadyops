@@ -92,8 +92,8 @@ function joinPrimitives(primitives: readonly OpenPrimitive[]): string | undefine
 /** Removes the item that starts or ends at the point and returns it in the direction of travel. */
 function takeNext(rest: OpenPrimitive[], from: Point): OpenPrimitive | undefined {
   const index = rest.findIndex((primitive) => ends(primitive).some((end) => near(end, from)));
-  const [found] = index < 0 ? [] : rest.splice(index, 1);
-  if (!found) return undefined;
+  const found = index < 0 ? undefined : rest.splice(index, 1).at(0);
+  if (found === undefined) return undefined;
   return near(ends(found)[0], from) ? found : reversed(found);
 }
 

@@ -1,9 +1,6 @@
-import { readFile } from "node:fs/promises";
-import { createRequire } from "node:module";
 import type { Page } from "@playwright/test";
+import axe from "axe-core";
 import { type TouchTargetCandidate, touchTargetName } from "./touch-target-name.js";
-
-const require = createRequire(import.meta.url);
 
 export type AxeViolation = {
   id: string;
@@ -54,7 +51,7 @@ export function collectConsoleIssues(page: Page): () => ConsoleIssue[] {
 /** Runs axe-core (already a repo devDependency) against the current page. WCAG 2 A/AA only. */
 export async function runAxe(page: Page): Promise<AxeViolation[]> {
   // Evaluated instead of added as a script element, which a strict content security policy forbids.
-  await page.evaluate(await readFile(require.resolve("axe-core/axe.min.js"), "utf8"));
+  await page.evaluate(axe.source);
   const results = await page.evaluate(async () => {
     // @ts-expect-error injected by the script tag above, not a module import
     return window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa"] } });

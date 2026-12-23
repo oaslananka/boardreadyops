@@ -6,9 +6,7 @@ import * as yaml from "js-yaml";
 import { readPnpmLicenseReport } from "./lib/pnpm-licenses.mjs";
 
 const OUTPUT_FILE = "NOTICE";
-const FONT_LICENSE = readFileSync(new URL("../LICENSES/OFL-1.1.txt", import.meta.url), "utf8")
-  .replaceAll("\r\n", "\n")
-  .trimEnd();
+const FONT_LICENSE = readFileSync("LICENSES/OFL-1.1.txt", "utf8").replaceAll("\r\n", "\n").trimEnd();
 const HOST_NATIVE_PACKAGE_PATTERNS = Object.freeze([
   /^@biomejs\/cli-/,
   /^@esbuild\//,

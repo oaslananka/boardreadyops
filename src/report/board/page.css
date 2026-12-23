@@ -706,9 +706,6 @@ ol {
 .checks dd {
   padding: 6px 8px 6px 0;
   border-top: 1px solid var(--line);
-}
-.checks dt,
-.checks dd {
   overflow-wrap: anywhere;
 }
 .checks dd {
@@ -800,6 +797,8 @@ dialog dt {
     left: 8px;
     right: 8px;
     bottom: 8px;
+    gap: 6px;
+    flex-wrap: nowrap;
   }
   .legend {
     display: none;
@@ -813,10 +812,6 @@ dialog dt {
   }
   .answer h2 {
     font-size: 22px;
-  }
-  .tools {
-    gap: 6px;
-    flex-wrap: nowrap;
   }
   .seg {
     padding: 2px;

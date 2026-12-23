@@ -63,7 +63,7 @@ function fontFaces(): string {
 
 /** Without a "<" the text cannot end the script element that holds it. */
 function embeddedJson(data: BoardPageData): string {
-  return JSON.stringify(data).replaceAll("<", "\\u003c");
+  return JSON.stringify(data).replaceAll("<", String.raw`\u003c`);
 }
 
 function escapeText(text: string): string {

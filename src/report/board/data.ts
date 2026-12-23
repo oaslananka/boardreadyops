@@ -136,15 +136,20 @@ function missingChecks(result: RunResult): MissingCheck[] {
     .map((finding) => ({ ruleId: `${finding.ruleId.slice(0, -UNAVAILABLE.length)}.kicad`, reason: finding.message }));
   const skipped = result.findings
     .filter((finding) => finding.details?.skipped === true)
-    .map((finding) => ({ ruleId: finding.ruleId, reason: String(finding.details?.reason ?? finding.message) }));
+    .map((finding) => ({ ruleId: finding.ruleId, reason: skipReason(finding) }));
   return [...failed, ...unavailable, ...skipped];
 }
 
-const INACTIVE: Record<Exclude<RuleCheck["state"], "ran">, string> = {
-  off: "Switched off in the settings",
-  "opt-in": "Runs only when the settings switch it on",
-  "not-selected": "Left out of this run",
-};
+function skipReason(finding: Finding): string {
+  const reason = finding.details?.reason;
+  return typeof reason === "string" ? reason : finding.message;
+}
+
+const INACTIVE = new Map<RuleCheck["state"], string>([
+  ["off", "Switched off in the settings"],
+  ["opt-in", "Runs only when the settings switch it on"],
+  ["not-selected", "Left out of this run"],
+]);
 
 interface CheckLists {
   checked: BoardPageData["checked_list"];
@@ -165,7 +170,7 @@ function checkLists(input: BoardPageInput): CheckLists {
     const name = checkName(ruleId);
     if (missingNames.includes(name)) continue;
     if (state === "ran") lists.checked.push([name, resultText(counts.get(ruleId) ?? 0)]);
-    else lists.notChecked.push([name, INACTIVE[state]]);
+    else lists.notChecked.push([name, INACTIVE.get(state) ?? state]);
   }
   return lists;
 }

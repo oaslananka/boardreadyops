@@ -579,14 +579,15 @@ export async function releaseDiffCommand(
   if (options.output) {
     await writeTextFile(path.resolve(root, normalizePathInput(options.output)), `${JSON.stringify(diff, null, 2)}\n`);
   }
-  if (options.html) {
+  const { html: reportTarget } = options;
+  if (reportTarget) {
     const report = await createBoardReport(result, {
       root,
       checks,
       kicadCli: options.kicadCli,
       changes: diff.fabrication,
     });
-    await writeTextFile(path.resolve(root, normalizePathInput(options.html)), report);
+    await writeTextFile(path.resolve(root, normalizePathInput(reportTarget)), report);
   }
   if (options.format === "json") {
     streams.stdout.write(`${JSON.stringify(diff, null, 2)}\n`);

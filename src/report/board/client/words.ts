@@ -73,13 +73,16 @@ const SIDES = { front: "Front", back: "Back", both: "Both sides" };
 
 export function placeWhere(place: BoardPagePlace, box: BoardPageData["box"]): string {
   if (place.x === undefined || place.y === undefined) {
-    const sheet =
-      place.sheet === undefined ? undefined : `Schematic sheet ${place.sheet === "/" ? "(main)" : place.sheet}`;
-    return [sheet ?? place.file, place.value].filter(Boolean).join(", ");
+    const source = place.sheet === undefined ? place.file : sheetWords(place.sheet);
+    return [source, place.value].filter(Boolean).join(", ");
   }
   const [left, top] = box ?? [0, 0];
   const position = `${(place.x - left).toFixed(2)} × ${(place.y - top).toFixed(2)} mm`;
   return [layerWords(place), position, place.value].filter(Boolean).join(", ");
+}
+
+function sheetWords(sheet: string): string {
+  return `Schematic sheet ${sheet === "/" ? "(main)" : sheet}`;
 }
 
 function layerWords(place: BoardPagePlace): string {
@@ -90,7 +93,7 @@ function layerWords(place: BoardPagePlace): string {
 }
 
 export function partWords(part: BoardPagePart): string {
-  const side = part.side === undefined ? "not on the board" : part.side;
+  const side = part.side ?? "not on the board";
   return [part.fp, part.mpn || "no part number", part.dnp ? "not fitted" : "", side].filter(Boolean).join(", ");
 }
 

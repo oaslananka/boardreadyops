@@ -119,7 +119,7 @@ export class Stage {
         const box = el("input", { type: "checkbox", "data-key": `layer ${row.key}` });
         box.checked = row.shown;
         box.addEventListener("change", () => {
-          this.#layers.show(row.key, box.checked);
+          this.#layers.toggle(row.key);
           this.#drawFace();
         });
         const label = el("label", {}, box, row.title);
@@ -143,7 +143,9 @@ export class Stage {
       else if (dimmed && entry.group !== this.#state.group) classes.push("dim");
       const element = button(
         { class: classes.join(" "), tabindex: "-1", "aria-hidden": "true", title: entry.group.title },
-        () => this.#actions.choose(entry),
+        () => {
+          this.#actions.choose(entry);
+        },
         levelIcon(entry.group.level),
       );
       return { element, x: entry.place.x ?? 0, y: entry.place.y ?? 0 };
@@ -249,7 +251,7 @@ export class Stage {
     this.#travel = requestAnimationFrame(step);
   }
 
-  fit(instantly = false): void {
+  showAll(instantly = false): void {
     const camera = fitCamera(this.#frame, this.#area.box);
     if (instantly) this.#jump(camera);
     else this.#fly(camera);
@@ -258,7 +260,7 @@ export class Stage {
   /** Follows a change of the window. Without a selection the whole board stays in view. */
   resized(): void {
     if (measuredPoint(this.#state)) this.#place();
-    else this.fit(true);
+    else this.showAll(true);
   }
 
   drag(dx: number, dy: number): void {

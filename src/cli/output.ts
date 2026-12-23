@@ -57,9 +57,10 @@ export async function writeReports(
     written.junit = await writeOrStdout(root, targets.junit, formatJunit(result), stdout);
   }
   if (targets.html) {
-    const artifacts = targets.html === "-" ? [] : htmlArtifactLinks(root, targets, targets.html);
+    const { html: target } = targets;
+    const artifacts = target === "-" ? [] : htmlArtifactLinks(root, targets, target);
     const report = await createBoardReport(result, { ...board, root, artifacts });
-    written.html = await writeOrStdout(root, targets.html, report, stdout);
+    written.html = await writeOrStdout(root, target, report, stdout);
   }
   return written;
 }

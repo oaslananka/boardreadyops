@@ -81,7 +81,9 @@ export class Panel {
       const open = this.#state.printing || !this.#state.closed.has(level);
       const heading = button(
         { "aria-expanded": String(open), "data-key": `level ${level}` },
-        () => this.#actions.filter({ level }),
+        () => {
+          this.#actions.filter({ level });
+        },
         levelIcon(level),
         title,
         el("span", { class: "n" }, String(groups.reduce((sum, { places }) => sum + places.length, 0))),
@@ -96,7 +98,9 @@ export class Panel {
   #sideFilter(): Node {
     const box = el("input", { type: "checkbox", "data-key": "side filter" });
     box.checked = this.#state.onlyThisSide;
-    box.addEventListener("change", () => this.#actions.filter({ onlyThisSide: box.checked }));
+    box.addEventListener("change", () => {
+      this.#actions.filter({ onlyThisSide: box.checked });
+    });
     return el("label", { class: "only" }, box, "Only the side that is shown");
   }
 
@@ -105,7 +109,9 @@ export class Panel {
     const first = places.at(0);
     const title = button(
       { "aria-expanded": String(open), "data-key": `group ${group.level} ${group.key}` },
-      () => this.#actions.choose(group === this.#state.group ? undefined : first),
+      () => {
+        this.#actions.choose(group === this.#state.group ? undefined : first);
+      },
       el("span", {}, group.title),
       el("span", { class: "n" }, String(places.length)),
     );
@@ -136,8 +142,20 @@ export class Panel {
       "div",
       { class: "walk" },
       el("span", {}, `Place ${position} of ${count}`),
-      button({ class: "btn", "data-key": "previous" }, () => this.#actions.step(-1), "Previous"),
-      button({ class: "btn", "data-key": "next" }, () => this.#actions.step(1), "Next"),
+      button(
+        { class: "btn", "data-key": "previous" },
+        () => {
+          this.#actions.step(-1);
+        },
+        "Previous",
+      ),
+      button(
+        { class: "btn", "data-key": "next" },
+        () => {
+          this.#actions.step(1);
+        },
+        "Next",
+      ),
     );
   }
 
@@ -149,7 +167,9 @@ export class Panel {
         "data-key": `place ${entry.group.key} ${entry.index}`,
         ...(chosen ? { "aria-current": "true" } : {}),
       },
-      () => this.#actions.choose(entry),
+      () => {
+        this.#actions.choose(entry);
+      },
       entry.place.text,
       el("small", {}, placeWhere(entry.place, this.#data.box)),
     );
@@ -166,7 +186,9 @@ export class Panel {
           "data-key": `part ${part.ref}`,
           ...(part === this.#state.part ? { "aria-current": "true" } : {}),
         },
-        () => this.#actions.choosePart(part),
+        () => {
+          this.#actions.choosePart(part);
+        },
         el("b", {}, part.ref),
         el("span", {}, part.value || "No value"),
         el("small", {}, partWords(part)),

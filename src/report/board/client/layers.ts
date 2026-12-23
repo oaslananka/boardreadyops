@@ -57,9 +57,8 @@ export class Layers {
     }));
   }
 
-  show(key: string, shown: boolean): void {
-    if (shown) this.#shown.add(key);
-    else this.#shown.delete(key);
+  toggle(key: string): void {
+    if (!this.#shown.delete(key)) this.#shown.add(key);
   }
 
   /** Addresses of the drawings to lay over each other for a side, lowest first. */
