@@ -13,6 +13,8 @@ export function selectBinaryTargets(argv: string[]): readonly BinaryTarget[];
 
 export function compileCommand(target: BinaryTarget): string[];
 
+export function runInRoot(root: string, command: string, args: string[]): boolean;
+
 export function binaryTargetForId(id: string): BinaryTarget | undefined;
 
 export function binaryTargetIds(targets: readonly BinaryTarget[]): string[];
