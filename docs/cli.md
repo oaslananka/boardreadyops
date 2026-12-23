@@ -18,6 +18,7 @@ A configuration file is not needed. Without one, missing part numbers and releas
 | --- | --- |
 | `--html [path]` | Writes the report to this file instead, `boardreadyops.report.html` by default. `check` writes and opens a report only with this option. |
 | `--no-open` | Never opens a browser. Without `--html` the board is not drawn either, which is faster. |
+| `--safe-mode` | For a project that you do not know. Its plugins do not run, its notifications are not sent, and only the reports named in the command are written. |
 | `--color never` | No colours. `NO_COLOR` does the same. |
 
 No browser is opened in CI, in a remote shell (SSH), on Linux without a desktop, when the output goes to a file or a pipe, or when only other reports were asked for with `--json`, `--sarif` or `--markdown`. When the output goes to a file or a pipe and no report was asked for, `run` and `check` print the Markdown report. GitHub annotations are printed only inside GitHub Actions. Exit codes are the same in every case.

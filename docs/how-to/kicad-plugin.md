@@ -50,6 +50,9 @@ downloads this version from npm the first time. The check uses the command line 
 On macOS and Linux, the plugin also looks in the usual folders of Homebrew, npm, Volta and nvm, because KiCad does not
 see the settings of your terminal.
 
+The check runs in [safe mode](../cli.md): plugins, notifications and report files from the `boardreadyops.yml` of the
+project are off, because a board can come from anybody. All other settings in that file count.
+
 The report, the result as JSON and the output are in a new folder in the temporary folder of your computer.
 
 ## Build the package

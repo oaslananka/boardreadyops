@@ -168,6 +168,7 @@ class RunsTheCheck(InTemporaryFolder):
         self.assertEqual(result.report, self.output / "board-report.html")
         words = json.loads((self.project / "words.json").read_text(encoding="utf-8"))
         self.assertEqual(words[:2], ["run", str(self.project)])
+        self.assertIn("--safe-mode", words)
         self.assertEqual(words[-2:], ["--kicad-cli", "/kicad cli"])
 
     def test_findings_and_missing_checks_are_results(self) -> None:

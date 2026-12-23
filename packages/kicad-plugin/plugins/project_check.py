@@ -109,7 +109,8 @@ def check_command(program: Sequence[str], project: Path, output: Path, kicad_cli
         "--json",
         str(output / RESULT_NAME),
     ]
-    command += ["--quiet", "--color", "never"]
+    # A board can come from anybody, so the check runs no code from its folder and writes nothing there.
+    command += ["--safe-mode", "--quiet", "--color", "never"]
     return [*command, "--kicad-cli", kicad_cli] if kicad_cli else command
 
 
@@ -183,7 +184,7 @@ class ProjectCheck:
         if code in RESULT_CODES and report.is_file():
             return CheckResult(report=report)
         said = log.read_text(encoding="utf-8", errors="replace").strip()
-        if "unknown option '--html'" in said:
+        if "unknown option '--" in said:
             return CheckResult(problem=OLD_VERSION_TEXT)
         last = "\n".join(said.splitlines()[-SHOWN_LINES:]) or "It wrote no message."
         return CheckResult(problem=f"The check ended with exit code {code}.\n\n{last}\n\nThe whole output: {log}")
