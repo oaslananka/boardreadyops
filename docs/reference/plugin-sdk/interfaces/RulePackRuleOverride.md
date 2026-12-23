@@ -25,4 +25,4 @@ without writing their own boardreadyops.yml rule overrides.
 
 ### severity?
 
-> `optional` **severity?**: `"critical"` \| `"high"` \| `"medium"` \| `"low"` \| `"info"`
+> `optional` **severity?**: `"high"` \| `"medium"` \| `"low"` \| `"info"` \| `"critical"`
