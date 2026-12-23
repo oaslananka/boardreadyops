@@ -146,8 +146,12 @@ const STANDARD_LAYER_FILES: Record<string, string> = {
 
 const OK_SVG = '<svg viewBox="0 0 100 100"><path d="M 0 0 L 1 1"/></svg>';
 
+/** A value as a literal inside generated code, with the characters that JSON leaves open escaped. */
 function js(value: unknown): string {
-  return JSON.stringify(value);
+  return JSON.stringify(value).replaceAll(
+    /[<>\u2028\u2029]/gu,
+    (character) => `\\u${(character.codePointAt(0) ?? 0).toString(16).padStart(4, "0")}`,
+  );
 }
 
 function baseCliLines(layerFiles: Record<string, string> = STANDARD_LAYER_FILES): string[] {
