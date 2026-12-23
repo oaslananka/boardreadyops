@@ -165,7 +165,7 @@ describe("KiCad CLI adapters", () => {
     const passing = await writeExecutable(root, "passing-report-cli", [
       `const fs = await import("node:fs");`,
       `const out = args[args.indexOf("--output") + 1];`,
-      `fs.writeFileSync(out, "{}");`,
+      `fs.writeFileSync(out, JSON.stringify({ $schema: "https://schemas.kicad.org/drc.v1.json", violations: [], unconnected_items: [], schematic_parity: [], ignored_checks: [{ key: "missing_courtyard", description: "ignored" }] }));`,
       `process.exit(0);`,
     ]);
     const withDiagnostics = await writeExecutable(root, "diagnostic-report-cli", [
@@ -288,27 +288,47 @@ describe("KiCad parsers", () => {
     expect(malformed.ast.errors.map((error) => error.message)).toContain("Unclosed list");
   });
 
-  it("normalizes KiCad report shapes and recursive fallback diagnostics", () => {
+  it("normalizes KiCad report shapes and rejects unknown documents", () => {
     expect(parseKicadDiagnostics("", "drc")).toEqual([]);
+
+    // KiCad-shaped report: read only known KiCad fields, never loose warnings/ignored_checks.
     expect(
       parseKicadDiagnostics(
         JSON.stringify({
           violations: [{ rule: "too_close", message: "clearance" }],
           warnings: [{ key: "warn", description: "warning", path: "board.kicad_pcb" }],
+          ignored_checks: [{ key: "missing_courtyard", description: "ignored" }],
         }),
         "drc",
       ).map((diagnostic) => diagnostic.ruleId),
-    ).toEqual(["too_close", "warn"]);
+    ).toEqual(["too_close"]);
 
+    // Explicit loose diagnostics/errors/warnings format is still supported.
     expect(
-      parseKicadDiagnostics(JSON.stringify({ nested: { item: { message: "deep", type: "deep_rule" } } }), "erc")[0],
-    ).toMatchObject({ ruleId: "deep_rule", message: "deep" });
-    expect(parseKicadDiagnostics(JSON.stringify([{ message: "array item" }, null, "text"]), "drc")[0]).toMatchObject({
-      ruleId: "drc",
-      message: "array item",
-    });
-    expect(parseKicadDiagnostics(JSON.stringify({ a: { b: { c: primitiveNest(20) } } }), "erc")).toEqual([]);
-    expect(parseKicadDiagnostics(JSON.stringify({ nested: { message: undefined } }), "erc")).toEqual([]);
+      parseKicadDiagnostics(
+        JSON.stringify({
+          diagnostics: [{ ruleId: "d", message: "diag" }],
+          errors: [{ ruleId: "e", message: "err" }],
+          warnings: [{ key: "w", description: "warn", path: "board.kicad_pcb" }],
+        }),
+        "erc",
+      ).map((diagnostic) => [diagnostic.ruleId, diagnostic.message]),
+    ).toEqual([
+      ["d", "diag"],
+      ["e", "err"],
+      ["w", "warn"],
+    ]);
+
+    // Unknown JSON documents must fail loudly, not look like a clean report.
+    expect(() =>
+      parseKicadDiagnostics(JSON.stringify({ nested: { item: { message: "deep", type: "deep_rule" } } }), "erc"),
+    ).toThrow(/unsupported|not a.*kicad|report format/i);
+    expect(() => parseKicadDiagnostics(JSON.stringify([{ message: "array item" }, null, "text"]), "drc")).toThrow(
+      /unsupported|not a.*kicad|report format/i,
+    );
+    expect(() => parseKicadDiagnostics(JSON.stringify({ a: { b: { c: primitiveNest(20) } } }), "erc")).toThrow(
+      /unsupported|not a.*kicad|report format/i,
+    );
   });
 
   it("parses project metadata from JSON and S-expressions", async () => {

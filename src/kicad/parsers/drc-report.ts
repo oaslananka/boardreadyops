@@ -16,9 +16,8 @@ const kicadDiagnosticSchema = z
   })
   .passthrough();
 
-const kicadReportSchema = z
+const looseReportSchema = z
   .object({
-    violations: z.array(kicadDiagnosticSchema).optional(),
     diagnostics: z.array(kicadDiagnosticSchema).optional(),
     errors: z.array(kicadDiagnosticSchema).optional(),
     warnings: z.array(kicadDiagnosticSchema).optional(),
@@ -35,61 +34,125 @@ export interface KicadDiagnostic {
   raw: Record<string, unknown>;
 }
 
+const KICAD_REPORT_FIELDS = [
+  "violations",
+  "unconnected_items",
+  "schematic_parity",
+  "sheets",
+  "ignored_checks",
+  "coordinate_units",
+  "kicad_version",
+] as const;
+
 export function parseKicadDiagnostics(reportText: string, fallbackRule: string): KicadDiagnostic[] {
   if (!reportText.trim()) {
     return [];
   }
   const parsed = JSON.parse(reportText) as unknown;
+
+  if (isKicadReport(parsed)) {
+    return parseKicadReport(parsed, fallbackRule);
+  }
+  if (isLooseDiagnosticReport(parsed)) {
+    return parseLooseReport(parsed, fallbackRule);
+  }
+  throw new Error(
+    `Unsupported KiCad ${fallbackRule.toUpperCase()} report format: expected a KiCad JSON report ($schema or known report fields) or a diagnostics/errors/warnings object.`,
+  );
+}
+
+function isKicadReport(value: unknown): value is Record<string, unknown> {
+  if (!isRecord(value)) {
+    return false;
+  }
+  if (typeof value.$schema === "string") {
+    return true;
+  }
+  return KICAD_REPORT_FIELDS.some((field) => field in value);
+}
+
+function isLooseDiagnosticReport(value: unknown): value is Record<string, unknown> {
+  if (!isRecord(value)) {
+    return false;
+  }
+  // Explicit loose format: only diagnostics/errors/warnings containers.
+  return ["diagnostics", "errors", "warnings"].some((field) => Array.isArray(value[field]));
+}
+
+function parseKicadReport(report: Record<string, unknown>, fallbackRule: string): KicadDiagnostic[] {
   const diagnostics: KicadDiagnostic[] = [];
-  const report = kicadReportSchema.safeParse(parsed);
-  if (report.success) {
-    // KiCad 10 declares physical units at report root, not per violation.
-    const coordinateUnits =
-      parsed && typeof parsed === "object" && "coordinate_units" in parsed
-        ? (parsed as { coordinate_units?: unknown }).coordinate_units
-        : undefined;
-    for (const key of ["violations", "diagnostics", "errors", "warnings"] as const) {
-      for (const diagnostic of report.data[key] ?? []) {
-        const normalized = normalizeDiagnostic(diagnostic, fallbackRule);
-        if (normalized) {
-          // Only explicit millimeter metadata qualifies for real PCB object anchors.
-          if (coordinateUnits === "mm") normalized.raw.coordinate_units = "mm";
-          diagnostics.push(normalized);
-        }
+  const coordinateUnits = typeof report.coordinate_units === "string" ? report.coordinate_units : undefined;
+
+  // DRC report: top-level violations, unconnected_items, schematic_parity.
+  collectDiagnosticArray(report.violations, diagnostics, fallbackRule, coordinateUnits);
+  collectDiagnosticArray(report.unconnected_items, diagnostics, fallbackRule, coordinateUnits);
+  collectDiagnosticArray(report.schematic_parity, diagnostics, fallbackRule, coordinateUnits);
+
+  // ERC report: per-sheet violations.
+  if (Array.isArray(report.sheets)) {
+    for (const sheet of report.sheets) {
+      if (!isRecord(sheet)) {
+        continue;
       }
-    }
-    if (diagnostics.length > 0) {
-      return diagnostics;
+      const sheetPath = typeof sheet.path === "string" ? sheet.path : undefined;
+      const sheetUuidPath = typeof sheet.uuid_path === "string" ? sheet.uuid_path : undefined;
+      collectDiagnosticArray(sheet.violations, diagnostics, fallbackRule, coordinateUnits, {
+        ...(sheetPath !== undefined ? { sheet: sheetPath } : {}),
+        ...(sheetUuidPath !== undefined ? { sheet_uuid_path: sheetUuidPath } : {}),
+      });
     }
   }
-  collect(parsed, diagnostics, fallbackRule);
+
+  // Never read ignored_checks. Never walk the document generically.
   return diagnostics;
 }
 
-function collect(value: unknown, output: KicadDiagnostic[], fallbackRule: string, depth = 0): void {
-  if (depth > 16 || output.length > 1000) {
-    return;
+function parseLooseReport(report: Record<string, unknown>, fallbackRule: string): KicadDiagnostic[] {
+  const parsed = looseReportSchema.safeParse(report);
+  if (!parsed.success) {
+    throw new Error(`Unsupported KiCad ${fallbackRule.toUpperCase()} report format: invalid diagnostics payload.`);
   }
-  if (Array.isArray(value)) {
-    for (const item of value) {
-      collect(item, output, fallbackRule, depth + 1);
+  const diagnostics: KicadDiagnostic[] = [];
+  for (const key of ["diagnostics", "errors", "warnings"] as const) {
+    for (const diagnostic of parsed.data[key] ?? []) {
+      const normalized = normalizeDiagnostic(diagnostic, fallbackRule);
+      if (normalized) {
+        diagnostics.push(normalized);
+      }
     }
+  }
+  return diagnostics;
+}
+
+function collectDiagnosticArray(
+  value: unknown,
+  output: KicadDiagnostic[],
+  fallbackRule: string,
+  coordinateUnits: string | undefined,
+  extraRaw: Record<string, unknown> = {},
+): void {
+  if (!Array.isArray(value)) {
     return;
   }
-  if (!value || typeof value !== "object") {
-    return;
-  }
-  const row = value as Record<string, unknown>;
-  const candidate = kicadDiagnosticSchema.safeParse(row);
-  if (candidate.success) {
+  for (const item of value) {
+    if (!isRecord(item)) {
+      continue;
+    }
+    const candidate = kicadDiagnosticSchema.safeParse(item);
+    if (!candidate.success) {
+      continue;
+    }
     const normalized = normalizeDiagnostic(candidate.data, fallbackRule);
-    if (normalized) {
-      output.push(normalized);
-      return;
+    if (!normalized) {
+      continue;
     }
-  }
-  for (const nested of Object.values(row)) {
-    collect(nested, output, fallbackRule, depth + 1);
+    if (coordinateUnits === "mm") {
+      normalized.raw.coordinate_units = "mm";
+    }
+    for (const [key, extraValue] of Object.entries(extraRaw)) {
+      normalized.raw[key] = extraValue;
+    }
+    output.push(normalized);
   }
 }
 
@@ -108,6 +171,10 @@ function normalizeDiagnostic(
     file: row.file ?? row.path,
     line: row.line,
     column: row.column,
-    raw: row,
+    raw: { ...row },
   };
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }

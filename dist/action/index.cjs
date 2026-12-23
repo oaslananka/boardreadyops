@@ -79745,7 +79745,7 @@ function handleIntersectionResults(result, left, right) {
   const unrecKeys = /* @__PURE__ */ new Map();
   let unrecIssue;
   const keyIssues = /* @__PURE__ */ new Map();
-  const collect2 = (iss, side) => {
+  const collect = (iss, side) => {
     let keys;
     if (iss.code === "unrecognized_keys" && !iss.path?.length) {
       unrecIssue ?? (unrecIssue = iss);
@@ -79766,11 +79766,11 @@ function handleIntersectionResults(result, left, right) {
     return true;
   };
   for (const iss of left.issues) {
-    if (!collect2(iss, "l"))
+    if (!collect(iss, "l"))
       result.issues.push(iss);
   }
   for (const iss of right.issues) {
-    if (!collect2(iss, "r"))
+    if (!collect(iss, "r"))
       result.issues.push(iss);
   }
   const bothKeys = [...unrecKeys].filter(([, f]) => f.l && f.r).map(([k]) => k);
@@ -95456,61 +95456,110 @@ var kicadDiagnosticSchema = external_exports.object({
   line: external_exports.number().int().positive().optional(),
   column: external_exports.number().int().positive().optional()
 }).passthrough();
-var kicadReportSchema = external_exports.object({
-  violations: external_exports.array(kicadDiagnosticSchema).optional(),
+var looseReportSchema = external_exports.object({
   diagnostics: external_exports.array(kicadDiagnosticSchema).optional(),
   errors: external_exports.array(kicadDiagnosticSchema).optional(),
   warnings: external_exports.array(kicadDiagnosticSchema).optional()
 }).passthrough();
+var KICAD_REPORT_FIELDS = [
+  "violations",
+  "unconnected_items",
+  "schematic_parity",
+  "sheets",
+  "ignored_checks",
+  "coordinate_units",
+  "kicad_version"
+];
 function parseKicadDiagnostics(reportText, fallbackRule) {
   if (!reportText.trim()) {
     return [];
   }
   const parsed = JSON.parse(reportText);
+  if (isKicadReport(parsed)) {
+    return parseKicadReport(parsed, fallbackRule);
+  }
+  if (isLooseDiagnosticReport(parsed)) {
+    return parseLooseReport(parsed, fallbackRule);
+  }
+  throw new Error(
+    `Unsupported KiCad ${fallbackRule.toUpperCase()} report format: expected a KiCad JSON report ($schema or known report fields) or a diagnostics/errors/warnings object.`
+  );
+}
+function isKicadReport(value) {
+  if (!isRecord(value)) {
+    return false;
+  }
+  if (typeof value.$schema === "string") {
+    return true;
+  }
+  return KICAD_REPORT_FIELDS.some((field) => field in value);
+}
+function isLooseDiagnosticReport(value) {
+  if (!isRecord(value)) {
+    return false;
+  }
+  return ["diagnostics", "errors", "warnings"].some((field) => Array.isArray(value[field]));
+}
+function parseKicadReport(report, fallbackRule) {
   const diagnostics = [];
-  const report = kicadReportSchema.safeParse(parsed);
-  if (report.success) {
-    const coordinateUnits = parsed && typeof parsed === "object" && "coordinate_units" in parsed ? parsed.coordinate_units : void 0;
-    for (const key of ["violations", "diagnostics", "errors", "warnings"]) {
-      for (const diagnostic of report.data[key] ?? []) {
-        const normalized = normalizeDiagnostic(diagnostic, fallbackRule);
-        if (normalized) {
-          if (coordinateUnits === "mm") normalized.raw.coordinate_units = "mm";
-          diagnostics.push(normalized);
-        }
+  const coordinateUnits = typeof report.coordinate_units === "string" ? report.coordinate_units : void 0;
+  collectDiagnosticArray(report.violations, diagnostics, fallbackRule, coordinateUnits);
+  collectDiagnosticArray(report.unconnected_items, diagnostics, fallbackRule, coordinateUnits);
+  collectDiagnosticArray(report.schematic_parity, diagnostics, fallbackRule, coordinateUnits);
+  if (Array.isArray(report.sheets)) {
+    for (const sheet of report.sheets) {
+      if (!isRecord(sheet)) {
+        continue;
       }
-    }
-    if (diagnostics.length > 0) {
-      return diagnostics;
+      const sheetPath = typeof sheet.path === "string" ? sheet.path : void 0;
+      const sheetUuidPath = typeof sheet.uuid_path === "string" ? sheet.uuid_path : void 0;
+      collectDiagnosticArray(sheet.violations, diagnostics, fallbackRule, coordinateUnits, {
+        ...sheetPath !== void 0 ? { sheet: sheetPath } : {},
+        ...sheetUuidPath !== void 0 ? { sheet_uuid_path: sheetUuidPath } : {}
+      });
     }
   }
-  collect(parsed, diagnostics, fallbackRule);
   return diagnostics;
 }
-function collect(value, output3, fallbackRule, depth = 0) {
-  if (depth > 16 || output3.length > 1e3) {
-    return;
+function parseLooseReport(report, fallbackRule) {
+  const parsed = looseReportSchema.safeParse(report);
+  if (!parsed.success) {
+    throw new Error(`Unsupported KiCad ${fallbackRule.toUpperCase()} report format: invalid diagnostics payload.`);
   }
-  if (Array.isArray(value)) {
-    for (const item of value) {
-      collect(item, output3, fallbackRule, depth + 1);
+  const diagnostics = [];
+  for (const key of ["diagnostics", "errors", "warnings"]) {
+    for (const diagnostic of parsed.data[key] ?? []) {
+      const normalized = normalizeDiagnostic(diagnostic, fallbackRule);
+      if (normalized) {
+        diagnostics.push(normalized);
+      }
     }
+  }
+  return diagnostics;
+}
+function collectDiagnosticArray(value, output3, fallbackRule, coordinateUnits, extraRaw = {}) {
+  if (!Array.isArray(value)) {
     return;
   }
-  if (!value || typeof value !== "object") {
-    return;
-  }
-  const row = value;
-  const candidate = kicadDiagnosticSchema.safeParse(row);
-  if (candidate.success) {
+  for (const item of value) {
+    if (!isRecord(item)) {
+      continue;
+    }
+    const candidate = kicadDiagnosticSchema.safeParse(item);
+    if (!candidate.success) {
+      continue;
+    }
     const normalized = normalizeDiagnostic(candidate.data, fallbackRule);
-    if (normalized) {
-      output3.push(normalized);
-      return;
+    if (!normalized) {
+      continue;
     }
-  }
-  for (const nested of Object.values(row)) {
-    collect(nested, output3, fallbackRule, depth + 1);
+    if (coordinateUnits === "mm") {
+      normalized.raw.coordinate_units = "mm";
+    }
+    for (const [key, extraValue] of Object.entries(extraRaw)) {
+      normalized.raw[key] = extraValue;
+    }
+    output3.push(normalized);
   }
 }
 function normalizeDiagnostic(row, fallbackRule) {
@@ -95525,8 +95574,11 @@ function normalizeDiagnostic(row, fallbackRule) {
     file: row.file ?? row.path,
     line: row.line,
     column: row.column,
-    raw: row
+    raw: { ...row }
   };
+}
+function isRecord(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 // src/kicad/paths.ts
@@ -95598,6 +95650,7 @@ async function runKicadReport(cliPath, kind, inputFile, options = {}) {
   } finally {
     await import_promises8.default.rm(tempDir, { recursive: true, force: true }).catch(() => void 0);
   }
+  let parseError;
   try {
     const diagnostics = parseKicadDiagnostics(reportText, kind);
     if (result.code === 0) {
@@ -95606,15 +95659,17 @@ async function runKicadReport(cliPath, kind, inputFile, options = {}) {
     if (diagnostics.length > 0) {
       return { status: "failed", diagnostics };
     }
-  } catch {
+  } catch (cause) {
+    parseError = cause instanceof Error ? cause.message : String(cause);
   }
   const outputText = redactControlCharacters(`${result.stdout}
 ${result.stderr}
 ${reportText}`).trim();
+  const error124 = result.timedOut ? `${kind.toUpperCase()} timed out` : [parseError, outputText].filter(Boolean).join("\n") || `${kind.toUpperCase()} report could not be parsed.`;
   return {
-    status: result.code === 0 ? "passed" : "failed",
+    status: "failed",
     diagnostics: [],
-    error: result.timedOut ? `${kind.toUpperCase()} timed out` : outputText
+    error: error124
   };
 }
 function kicadReportArgs(kind, output3, inputFile, options = {}) {
@@ -108553,7 +108608,7 @@ function handleIntersectionResults2(result, left, right) {
   const unrecKeys = /* @__PURE__ */ new Map();
   let unrecIssue;
   const keyIssues = /* @__PURE__ */ new Map();
-  const collect2 = (iss, side) => {
+  const collect = (iss, side) => {
     let keys;
     if (iss.code === "unrecognized_keys" && !iss.path?.length) {
       unrecIssue ?? (unrecIssue = iss);
@@ -108574,11 +108629,11 @@ function handleIntersectionResults2(result, left, right) {
     return true;
   };
   for (const iss of left.issues) {
-    if (!collect2(iss, "l"))
+    if (!collect(iss, "l"))
       result.issues.push(iss);
   }
   for (const iss of right.issues) {
-    if (!collect2(iss, "r"))
+    if (!collect(iss, "r"))
       result.issues.push(iss);
   }
   const bothKeys = [...unrecKeys].filter(([, f]) => f.l && f.r).map(([k]) => k);
@@ -166943,27 +166998,27 @@ async function findComparisonRunResultArtifact(root) {
   return sawUnsupported ? { status: "unsupported" } : { status: "invalid" };
 }
 function classifyComparisonPayload(payload) {
-  if (!isRecord(payload)) return { status: "invalid" };
+  if (!isRecord2(payload)) return { status: "invalid" };
   const tool = payload.tool;
-  if (!isRecord(tool) || tool.name !== "boardreadyops") return { status: "invalid" };
+  if (!isRecord2(tool) || tool.name !== "boardreadyops") return { status: "invalid" };
   return isComparisonRunResult(payload) ? { status: "supported", result: payload } : { status: "unsupported" };
 }
 function isComparisonRunResult(payload) {
-  return payload.schemaVersion === 1 && isTool(payload.tool) && typeof payload.generatedAt === "string" && payload.generatedAt.length > 0 && isRecord(payload.summary) && Array.isArray(payload.projects) && Array.isArray(payload.findings) && payload.findings.every(isComparisonFinding) && isFabricationSnapshot(payload.fabrication) && optionalStatus(payload.status) && optionalReleaseMode(payload.releaseMode) && optionalReadiness(payload.readiness);
+  return payload.schemaVersion === 1 && isTool(payload.tool) && typeof payload.generatedAt === "string" && payload.generatedAt.length > 0 && isRecord2(payload.summary) && Array.isArray(payload.projects) && Array.isArray(payload.findings) && payload.findings.every(isComparisonFinding) && isFabricationSnapshot(payload.fabrication) && optionalStatus(payload.status) && optionalReleaseMode(payload.releaseMode) && optionalReadiness(payload.readiness);
 }
 function isTool(value) {
-  return isRecord(value) && value.name === "boardreadyops" && typeof value.version === "string" && value.version.length > 0;
+  return isRecord2(value) && value.name === "boardreadyops" && typeof value.version === "string" && value.version.length > 0;
 }
 function isComparisonFinding(value) {
-  if (!isRecord(value) || !isRecord(value.resource)) return false;
+  if (!isRecord2(value) || !isRecord2(value.resource)) return false;
   return typeof value.fingerprint === "string" && value.fingerprint.length > 0 && typeof value.ruleId === "string" && value.ruleId.length > 0 && isFindingSeverity(value.severity) && typeof value.message === "string" && typeof value.resource.path === "string" && value.resource.path.length > 0 && isResourceKind(value.resource.kind);
 }
 function isFabricationSnapshot(value) {
-  if (!isRecord(value) || !Array.isArray(value.bom) || !Array.isArray(value.outputs)) return false;
+  if (!isRecord2(value) || !Array.isArray(value.bom) || !Array.isArray(value.outputs)) return false;
   return value.bom.every(isBomEntry) && value.outputs.every(isFabricationOutput);
 }
 function isBomEntry(value) {
-  if (!isRecord(value) || typeof value.reference !== "string" || value.reference.length === 0) return false;
+  if (!isRecord2(value) || typeof value.reference !== "string" || value.reference.length === 0) return false;
   const optionalStrings = ["sourcePath", "value", "footprint", "manufacturer", "mpn", "lifecycle", "compliance"];
   if (optionalStrings.some((key) => value[key] !== void 0 && typeof value[key] !== "string")) return false;
   if (value.suppliers !== void 0 && (!Array.isArray(value.suppliers) || !value.suppliers.every((item) => typeof item === "string"))) {
@@ -166973,13 +167028,13 @@ function isBomEntry(value) {
   return value.quantity === void 0 || typeof value.quantity === "number" && Number.isFinite(value.quantity);
 }
 function isFabricationOutput(value) {
-  return isRecord(value) && typeof value.kind === "string" && value.kind.length > 0 && Array.isArray(value.files) && value.files.every(
-    (file3) => isRecord(file3) && typeof file3.path === "string" && file3.path.length > 0 && typeof file3.digest === "string"
+  return isRecord2(value) && typeof value.kind === "string" && value.kind.length > 0 && Array.isArray(value.files) && value.files.every(
+    (file3) => isRecord2(file3) && typeof file3.path === "string" && file3.path.length > 0 && typeof file3.digest === "string"
   );
 }
 function optionalReadiness(value) {
   if (value === void 0) return true;
-  if (!isRecord(value)) return false;
+  if (!isRecord2(value)) return false;
   return typeof value.score === "number" && Number.isFinite(value.score) && value.score >= 0 && value.score <= 100 && (value.status === "ready" || value.status === "at-risk" || value.status === "blocked");
 }
 function optionalStatus(value) {
@@ -166994,7 +167049,7 @@ function isFindingSeverity(value) {
 function isResourceKind(value) {
   return value === "project" || value === "schematic" || value === "pcb" || value === "bom" || value === "pinmap" || value === "firmware" || value === "manifest";
 }
-function isRecord(value) {
+function isRecord2(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 async function artifactFiles(root) {

@@ -84,6 +84,7 @@ export async function runKicadReport(
   } finally {
     await fs.rm(tempDir, { recursive: true, force: true }).catch(() => undefined);
   }
+  let parseError: string | undefined;
   try {
     const diagnostics = parseKicadDiagnostics(reportText, kind);
     if (result.code === 0) {
@@ -92,14 +93,18 @@ export async function runKicadReport(
     if (diagnostics.length > 0) {
       return { status: "failed", diagnostics };
     }
-  } catch {
+  } catch (cause) {
+    parseError = cause instanceof Error ? cause.message : String(cause);
     // Fall through to textual error.
   }
   const outputText = redactControlCharacters(`${result.stdout}\n${result.stderr}\n${reportText}`).trim();
+  const error = result.timedOut
+    ? `${kind.toUpperCase()} timed out`
+    : [parseError, outputText].filter(Boolean).join("\n") || `${kind.toUpperCase()} report could not be parsed.`;
   return {
-    status: result.code === 0 ? "passed" : "failed",
+    status: "failed",
     diagnostics: [],
-    error: result.timedOut ? `${kind.toUpperCase()} timed out` : outputText,
+    error,
   };
 }
 

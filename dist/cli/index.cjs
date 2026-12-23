@@ -18616,7 +18616,7 @@ function handleIntersectionResults2(result, left, right) {
   const unrecKeys = /* @__PURE__ */ new Map();
   let unrecIssue;
   const keyIssues = /* @__PURE__ */ new Map();
-  const collect3 = (iss, side) => {
+  const collect2 = (iss, side) => {
     let keys;
     if (iss.code === "unrecognized_keys" && !iss.path?.length) {
       unrecIssue ?? (unrecIssue = iss);
@@ -18637,11 +18637,11 @@ function handleIntersectionResults2(result, left, right) {
     return true;
   };
   for (const iss of left.issues) {
-    if (!collect3(iss, "l"))
+    if (!collect2(iss, "l"))
       result.issues.push(iss);
   }
   for (const iss of right.issues) {
-    if (!collect3(iss, "r"))
+    if (!collect2(iss, "r"))
       result.issues.push(iss);
   }
   const bothKeys = [...unrecKeys].filter(([, f]) => f.l && f.r).map(([k]) => k);
@@ -52442,7 +52442,7 @@ function handleIntersectionResults(result, left, right) {
   const unrecKeys = /* @__PURE__ */ new Map();
   let unrecIssue;
   const keyIssues = /* @__PURE__ */ new Map();
-  const collect3 = (iss, side) => {
+  const collect2 = (iss, side) => {
     let keys;
     if (iss.code === "unrecognized_keys" && !iss.path?.length) {
       unrecIssue ?? (unrecIssue = iss);
@@ -52463,11 +52463,11 @@ function handleIntersectionResults(result, left, right) {
     return true;
   };
   for (const iss of left.issues) {
-    if (!collect3(iss, "l"))
+    if (!collect2(iss, "l"))
       result.issues.push(iss);
   }
   for (const iss of right.issues) {
-    if (!collect3(iss, "r"))
+    if (!collect2(iss, "r"))
       result.issues.push(iss);
   }
   const bothKeys = [...unrecKeys].filter(([, f]) => f.l && f.r).map(([k]) => k);
@@ -68153,61 +68153,110 @@ var kicadDiagnosticSchema = external_exports.object({
   line: external_exports.number().int().positive().optional(),
   column: external_exports.number().int().positive().optional()
 }).passthrough();
-var kicadReportSchema = external_exports.object({
-  violations: external_exports.array(kicadDiagnosticSchema).optional(),
+var looseReportSchema = external_exports.object({
   diagnostics: external_exports.array(kicadDiagnosticSchema).optional(),
   errors: external_exports.array(kicadDiagnosticSchema).optional(),
   warnings: external_exports.array(kicadDiagnosticSchema).optional()
 }).passthrough();
+var KICAD_REPORT_FIELDS = [
+  "violations",
+  "unconnected_items",
+  "schematic_parity",
+  "sheets",
+  "ignored_checks",
+  "coordinate_units",
+  "kicad_version"
+];
 function parseKicadDiagnostics(reportText, fallbackRule) {
   if (!reportText.trim()) {
     return [];
   }
   const parsed = JSON.parse(reportText);
+  if (isKicadReport(parsed)) {
+    return parseKicadReport(parsed, fallbackRule);
+  }
+  if (isLooseDiagnosticReport(parsed)) {
+    return parseLooseReport(parsed, fallbackRule);
+  }
+  throw new Error(
+    `Unsupported KiCad ${fallbackRule.toUpperCase()} report format: expected a KiCad JSON report ($schema or known report fields) or a diagnostics/errors/warnings object.`
+  );
+}
+function isKicadReport(value) {
+  if (!isRecord(value)) {
+    return false;
+  }
+  if (typeof value.$schema === "string") {
+    return true;
+  }
+  return KICAD_REPORT_FIELDS.some((field) => field in value);
+}
+function isLooseDiagnosticReport(value) {
+  if (!isRecord(value)) {
+    return false;
+  }
+  return ["diagnostics", "errors", "warnings"].some((field) => Array.isArray(value[field]));
+}
+function parseKicadReport(report, fallbackRule) {
   const diagnostics = [];
-  const report = kicadReportSchema.safeParse(parsed);
-  if (report.success) {
-    const coordinateUnits = parsed && typeof parsed === "object" && "coordinate_units" in parsed ? parsed.coordinate_units : void 0;
-    for (const key of ["violations", "diagnostics", "errors", "warnings"]) {
-      for (const diagnostic of report.data[key] ?? []) {
-        const normalized = normalizeDiagnostic(diagnostic, fallbackRule);
-        if (normalized) {
-          if (coordinateUnits === "mm") normalized.raw.coordinate_units = "mm";
-          diagnostics.push(normalized);
-        }
+  const coordinateUnits = typeof report.coordinate_units === "string" ? report.coordinate_units : void 0;
+  collectDiagnosticArray(report.violations, diagnostics, fallbackRule, coordinateUnits);
+  collectDiagnosticArray(report.unconnected_items, diagnostics, fallbackRule, coordinateUnits);
+  collectDiagnosticArray(report.schematic_parity, diagnostics, fallbackRule, coordinateUnits);
+  if (Array.isArray(report.sheets)) {
+    for (const sheet of report.sheets) {
+      if (!isRecord(sheet)) {
+        continue;
       }
-    }
-    if (diagnostics.length > 0) {
-      return diagnostics;
+      const sheetPath = typeof sheet.path === "string" ? sheet.path : void 0;
+      const sheetUuidPath = typeof sheet.uuid_path === "string" ? sheet.uuid_path : void 0;
+      collectDiagnosticArray(sheet.violations, diagnostics, fallbackRule, coordinateUnits, {
+        ...sheetPath !== void 0 ? { sheet: sheetPath } : {},
+        ...sheetUuidPath !== void 0 ? { sheet_uuid_path: sheetUuidPath } : {}
+      });
     }
   }
-  collect(parsed, diagnostics, fallbackRule);
   return diagnostics;
 }
-function collect(value, output3, fallbackRule, depth = 0) {
-  if (depth > 16 || output3.length > 1e3) {
-    return;
+function parseLooseReport(report, fallbackRule) {
+  const parsed = looseReportSchema.safeParse(report);
+  if (!parsed.success) {
+    throw new Error(`Unsupported KiCad ${fallbackRule.toUpperCase()} report format: invalid diagnostics payload.`);
   }
-  if (Array.isArray(value)) {
-    for (const item2 of value) {
-      collect(item2, output3, fallbackRule, depth + 1);
+  const diagnostics = [];
+  for (const key of ["diagnostics", "errors", "warnings"]) {
+    for (const diagnostic of parsed.data[key] ?? []) {
+      const normalized = normalizeDiagnostic(diagnostic, fallbackRule);
+      if (normalized) {
+        diagnostics.push(normalized);
+      }
     }
+  }
+  return diagnostics;
+}
+function collectDiagnosticArray(value, output3, fallbackRule, coordinateUnits, extraRaw = {}) {
+  if (!Array.isArray(value)) {
     return;
   }
-  if (!value || typeof value !== "object") {
-    return;
-  }
-  const row = value;
-  const candidate = kicadDiagnosticSchema.safeParse(row);
-  if (candidate.success) {
+  for (const item2 of value) {
+    if (!isRecord(item2)) {
+      continue;
+    }
+    const candidate = kicadDiagnosticSchema.safeParse(item2);
+    if (!candidate.success) {
+      continue;
+    }
     const normalized = normalizeDiagnostic(candidate.data, fallbackRule);
-    if (normalized) {
-      output3.push(normalized);
-      return;
+    if (!normalized) {
+      continue;
     }
-  }
-  for (const nested of Object.values(row)) {
-    collect(nested, output3, fallbackRule, depth + 1);
+    if (coordinateUnits === "mm") {
+      normalized.raw.coordinate_units = "mm";
+    }
+    for (const [key, extraValue] of Object.entries(extraRaw)) {
+      normalized.raw[key] = extraValue;
+    }
+    output3.push(normalized);
   }
 }
 function normalizeDiagnostic(row, fallbackRule) {
@@ -68222,8 +68271,11 @@ function normalizeDiagnostic(row, fallbackRule) {
     file: row.file ?? row.path,
     line: row.line,
     column: row.column,
-    raw: row
+    raw: { ...row }
   };
+}
+function isRecord(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 // src/kicad/paths.ts
@@ -68295,6 +68347,7 @@ async function runKicadReport(cliPath, kind, inputFile, options = {}) {
   } finally {
     await import_promises9.default.rm(tempDir, { recursive: true, force: true }).catch(() => void 0);
   }
+  let parseError;
   try {
     const diagnostics = parseKicadDiagnostics(reportText, kind);
     if (result.code === 0) {
@@ -68303,15 +68356,17 @@ async function runKicadReport(cliPath, kind, inputFile, options = {}) {
     if (diagnostics.length > 0) {
       return { status: "failed", diagnostics };
     }
-  } catch {
+  } catch (cause) {
+    parseError = cause instanceof Error ? cause.message : String(cause);
   }
   const outputText = redactControlCharacters(`${result.stdout}
 ${result.stderr}
 ${reportText}`).trim();
+  const error123 = result.timedOut ? `${kind.toUpperCase()} timed out` : [parseError, outputText].filter(Boolean).join("\n") || `${kind.toUpperCase()} report could not be parsed.`;
   return {
-    status: result.code === 0 ? "passed" : "failed",
+    status: "failed",
     diagnostics: [],
-    error: result.timedOut ? `${kind.toUpperCase()} timed out` : outputText
+    error: error123
   };
 }
 function kicadReportArgs(kind, output3, inputFile, options = {}) {
@@ -77711,9 +77766,9 @@ function isFileRelevant(filename) {
   return normalized.endsWith(".kicad_pro") || normalized.endsWith(".kicad_sch") || normalized.endsWith(".kicad_pcb") || normalized.endsWith("boardreadyops.yml") || normalized.endsWith("boardreadyops.yaml") || normalized.endsWith(".csv") || normalized.endsWith(".json");
 }
 function addCommonOptions(command) {
-  return command.option("--config <path>", "boardreadyops.yml location").option("--watch", "watch files for changes and re-run checks").option("--project <path>", "specific .kicad_pro").option("--mode <mode>", "warn or enforce", "warn").option("--release-mode <mode>", "prototype|pilot|production release context").option("--require-kicad", "exit non-zero if kicad-cli missing").option("--kicad-cli <path>", "explicit kicad-cli path").option("--bom <path>", "BOM source path or auto").option("--pinmap <path>", "pinmap file path").option("--variant <name>", "KiCad variant name").option("--concurrency <count>", "max projects to check in parallel", positiveInteger2).option("--gate <name>", "gate from boardreadyops.yml").option("--sarif [path]", "write SARIF report").option("--json [path]", "write JSON report").option("--markdown [path]", "write Markdown report").option("--fail-on <level>", "critical|high|medium|low|never", "high").option("--rule <id>", "restrict to rule", collect2, []).option("--skip <id>", "skip rule", collect2, []).option("--no-annotations", "disable GitHub annotations").option("--quiet", "suppress informational output").option("--verbose", "verbose output").option("--color <mode>", "auto|always|never", "auto").option("--format <format>", "output format: text or json", outputFormatInput).option("--log-format <format>", "text or json", logFormatInput).option("--log-level <level>", "debug|info|warn|error|critical|silent", logLevelInput).option("--log-file <path>", "write structured logs to a file").option("--log-file-max-bytes <bytes>", "rotate log file after this many bytes", positiveInteger2).option("--log-file-retention <count>", "number of rotated log files to keep", nonNegativeInteger);
+  return command.option("--config <path>", "boardreadyops.yml location").option("--watch", "watch files for changes and re-run checks").option("--project <path>", "specific .kicad_pro").option("--mode <mode>", "warn or enforce", "warn").option("--release-mode <mode>", "prototype|pilot|production release context").option("--require-kicad", "exit non-zero if kicad-cli missing").option("--kicad-cli <path>", "explicit kicad-cli path").option("--bom <path>", "BOM source path or auto").option("--pinmap <path>", "pinmap file path").option("--variant <name>", "KiCad variant name").option("--concurrency <count>", "max projects to check in parallel", positiveInteger2).option("--gate <name>", "gate from boardreadyops.yml").option("--sarif [path]", "write SARIF report").option("--json [path]", "write JSON report").option("--markdown [path]", "write Markdown report").option("--fail-on <level>", "critical|high|medium|low|never", "high").option("--rule <id>", "restrict to rule", collect, []).option("--skip <id>", "skip rule", collect, []).option("--no-annotations", "disable GitHub annotations").option("--quiet", "suppress informational output").option("--verbose", "verbose output").option("--color <mode>", "auto|always|never", "auto").option("--format <format>", "output format: text or json", outputFormatInput).option("--log-format <format>", "text or json", logFormatInput).option("--log-level <level>", "debug|info|warn|error|critical|silent", logLevelInput).option("--log-file <path>", "write structured logs to a file").option("--log-file-max-bytes <bytes>", "rotate log file after this many bytes", positiveInteger2).option("--log-file-retention <count>", "number of rotated log files to keep", nonNegativeInteger);
 }
-function collect2(value, previous) {
+function collect(value, previous) {
   return [...previous, value];
 }
 function positiveInteger2(value) {
@@ -78572,13 +78627,13 @@ function validExpectation(e) {
   // A signed push/tag/PR run cannot fulfill the target-repository contract.
   /^refs\/heads\/[^\r\n]+$/u.test(e.sourceRef) && /^\.github\/workflows\/[a-zA-Z0-9_.-]+\.ya?ml$/u.test(e.workflowPath) && e.event === "workflow_dispatch" && /^[1-9]\d*$/u.test(e.runId) && Number.isSafeInteger(e.runAttempt) && e.runAttempt > 0;
 }
-function isRecord(value) {
+function isRecord2(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 function recordAt(value, ...keys) {
   let current = value;
-  for (const key of keys) current = isRecord(current) ? current[key] : void 0;
-  return isRecord(current) ? current : void 0;
+  for (const key of keys) current = isRecord2(current) ? current[key] : void 0;
+  return isRecord2(current) ? current : void 0;
 }
 function matchesVerifiedResult(value, e, inventory) {
   const verification = recordAt(value, "verificationResult");
@@ -78593,7 +78648,7 @@ function matchesVerifiedResult(value, e, inventory) {
     return false;
   const remaining = new Map(inventory.names);
   for (const subject of subjects) {
-    if (!isRecord(subject) || typeof subject.name !== "string") return false;
+    if (!isRecord2(subject) || typeof subject.name !== "string") return false;
     const digest3 = recordAt(subject, "digest")?.sha256;
     if (remaining.get(subject.name) !== digest3) return false;
     remaining.delete(subject.name);
@@ -85145,7 +85200,7 @@ async function runPsql(input3) {
     let stderr = "";
     let bytes = 0;
     let exceeded = false;
-    const collect3 = (current, chunk) => {
+    const collect2 = (current, chunk) => {
       bytes += Buffer.byteLength(chunk, "utf8");
       if (bytes > maximumPsqlOutputBytes) {
         exceeded = true;
@@ -85157,10 +85212,10 @@ async function runPsql(input3) {
     child.stdout.setEncoding("utf8");
     child.stderr.setEncoding("utf8");
     child.stdout.on("data", (chunk) => {
-      stdout = collect3(stdout, chunk);
+      stdout = collect2(stdout, chunk);
     });
     child.stderr.on("data", (chunk) => {
-      stderr = collect3(stderr, chunk);
+      stderr = collect2(stderr, chunk);
     });
     child.once("error", (error123) => reject(new Error(`failed to start psql: ${error123.message}`)));
     child.once("close", (code, signal) => {
@@ -85797,7 +85852,7 @@ async function executeRunnerCommand(command, args, options) {
     let outputBytes = 0;
     let outputExceeded = false;
     let abortError;
-    const collect3 = (current, chunk) => {
+    const collect2 = (current, chunk) => {
       outputBytes += Buffer.byteLength(chunk, "utf8");
       if (outputBytes > maximumCommandOutputBytes) {
         outputExceeded = true;
@@ -85809,10 +85864,10 @@ async function executeRunnerCommand(command, args, options) {
     child.stdout.setEncoding("utf8");
     child.stderr.setEncoding("utf8");
     child.stdout.on("data", (chunk) => {
-      stdout = collect3(stdout, chunk);
+      stdout = collect2(stdout, chunk);
     });
     child.stderr.on("data", (chunk) => {
-      stderr = collect3(stderr, chunk);
+      stderr = collect2(stderr, chunk);
     });
     child.once("error", (error123) => {
       if (options.signal?.aborted) {
