@@ -85,6 +85,16 @@ describe("kicad help", () => {
     expect(help?.description).not.toContain("actual");
   });
 
+  it("handles a long message quickly and ignores values beyond the first 1000 characters", () => {
+    const started = performance.now();
+    const help = explainKicadFinding("clearance", "1.".repeat(40000));
+    const elapsed = performance.now() - started;
+    expect(help?.description).toBe(
+      "Copper closer than the net clearance. Too little gap between nets can cause solder bridges or leakage on the finished board.",
+    );
+    expect(elapsed).toBeLessThan(1000);
+  });
+
   it("fills in nets, references and required values when the message contains them", () => {
     expect(explainKicadFinding("shorting_items", "Items shorting two nets (nets N1 and N2)")?.description).toContain(
       "nets N1 and N2",
