@@ -3,7 +3,13 @@ import path from "node:path";
 import * as github from "@actions/github";
 import { buildHardwareImpact, type HardwareImpactV1 } from "../core/diff/hardware-impact.js";
 import type { RunResult } from "../core/result.js";
-import { loadExactBaseRunResult } from "./previous-result.js";
+import type { ReviewBase } from "../report/review-comment.js";
+import {
+  type ExactBaseRunResultInput,
+  type ExactBaseRunResultLookup,
+  loadCommitRunResult,
+  loadExactBaseRunResult,
+} from "./previous-result.js";
 
 const readinessCheckName = "BoardReadyOps / release readiness";
 const fullLowercaseSha = /^[0-9a-f]{40}$/u;
@@ -14,63 +20,91 @@ export interface BuildActionHardwareImpactContext {
   artifactName?: string | undefined;
 }
 
-type PullRequestBinding = { baseSha: string; headSha: string };
+export interface BaseComparison {
+  hardwareImpact?: HardwareImpactV1;
+  /** The result to compare findings with, or why there is none. Missing when nothing asks for a comparison. */
+  base?: (ReviewBase & { result?: RunResult }) | undefined;
+}
 
-export async function buildActionHardwareImpact(
+type PullRequestBinding = { baseSha: string; headSha: string; fromFork?: boolean };
+
+/** Finds the result of the base branch and says how the board changed since then. */
+export async function compareWithBase(
   result: RunResult,
   context: BuildActionHardwareImpactContext,
-): Promise<HardwareImpactV1 | undefined> {
+): Promise<BaseComparison> {
   const token = process.env.GITHUB_TOKEN;
   const repository = process.env.GITHUB_REPOSITORY;
   const currentRunId = numericRunId(process.env.GITHUB_RUN_ID);
-  if (!token || !repository || currentRunId === undefined) return undefined;
+  if (!token || !repository || currentRunId === undefined) return {};
 
   const [owner, repo] = repository.split("/");
-  if (!owner || !repo) return undefined;
+  if (!owner || !repo) return {};
 
   const binding = directPullRequestBinding(repository) ?? (await hostedPullRequestBinding(token, owner, repo));
-  if (!binding) return undefined;
+  if (!binding) return {};
 
-  const analyzedSha = await checkoutSha(context.workspace);
-  const lookup = await loadExactBaseRunResult({
+  const input = {
     token,
     owner,
     repo,
     artifactName: context.artifactName ?? "boardreadyops",
     baseSha: binding.baseSha,
     candidateSha: binding.headSha,
-    analyzedSha,
+    analyzedSha: await checkoutSha(context.workspace),
     currentRunId,
-  });
+  };
+  const lookup = await loadExactBaseRunResult(input);
+  const mismatch = lookup.status === "unavailable" && lookup.reason === "candidate-mismatch";
+  const base = mismatch ? await mergedBase(input).catch(() => ({ missing: "failed" as const })) : reviewBase(lookup);
+  if (binding.fromFork) return { base };
 
+  const candidate = { sha: binding.headSha, result };
+  const hardwareImpact =
+    lookup.status === "available"
+      ? buildHardwareImpact({
+          baseline: { status: "available", sha: lookup.baseSha, result: lookup.result },
+          candidate,
+        })
+      : buildHardwareImpact({
+          baseline: { status: "unavailable", sha: lookup.baseSha, reason: lookup.reason },
+          candidate,
+        });
+  return { hardwareImpact, base };
+}
+
+function reviewBase(lookup: ExactBaseRunResultLookup): NonNullable<BaseComparison["base"]> {
   return lookup.status === "available"
-    ? buildHardwareImpact({
-        baseline: { status: "available", sha: lookup.baseSha, result: lookup.result },
-        candidate: { sha: binding.headSha, result },
-      })
-    : buildHardwareImpact({
-        baseline: { status: "unavailable", sha: lookup.baseSha, reason: lookup.reason },
-        candidate: { sha: binding.headSha, result },
-      });
+    ? { sha: lookup.baseSha, result: lookup.result }
+    : { sha: lookup.baseSha, missing: lookup.reason };
+}
+
+/**
+ * A pull request workflow checks out the merge of the base branch and the pull request. The findings of that merge
+ * belong next to those of its first parent, which is the base branch without the pull request.
+ */
+async function mergedBase(input: ExactBaseRunResultInput): Promise<NonNullable<BaseComparison["base"]>> {
+  const { owner, repo, analyzedSha } = input;
+  const commit = await github.getOctokit(input.token).rest.git.getCommit({ owner, repo, commit_sha: analyzedSha });
+  const [base, head, ...more] = commit.data.parents.map(({ sha }) => sha);
+  if (base === undefined || head !== input.candidateSha || more.length > 0) return { missing: "candidate-mismatch" };
+  return reviewBase(await loadCommitRunResult({ ...input, baseSha: base }));
 }
 
 function directPullRequestBinding(repository: string): PullRequestBinding | undefined {
   const pull = github.context.payload.pull_request;
   const baseSha = pull?.base?.sha;
   const headSha = pull?.head?.sha;
-  const baseRepository = pull?.base?.repo?.full_name;
-  const headRepository = pull?.head?.repo?.full_name;
   if (
     typeof baseSha !== "string" ||
     typeof headSha !== "string" ||
     !fullLowercaseSha.test(baseSha) ||
     !fullLowercaseSha.test(headSha) ||
-    baseRepository !== repository ||
-    headRepository !== repository
+    pull?.base?.repo?.full_name !== repository
   ) {
     return undefined;
   }
-  return { baseSha, headSha };
+  return pull.head?.repo?.full_name === repository ? { baseSha, headSha } : { baseSha, headSha, fromFork: true };
 }
 
 async function hostedPullRequestBinding(

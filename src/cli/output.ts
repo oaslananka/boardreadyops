@@ -1,4 +1,5 @@
 import path from "node:path";
+import { type BoardReportOptions, createBoardReport } from "../board/board-report.js";
 import type { LoadedConfig } from "../core/config.js";
 import type { RunResult } from "../core/result.js";
 import type { Locale } from "../i18n/t.js";
@@ -9,7 +10,6 @@ import { formatMarkdown } from "../report/markdown.js";
 import { formatSarif } from "../report/sarif.js";
 import { writeTextFile } from "../util/fs.js";
 import { normalizePathInput } from "../util/path.js";
-import { type BoardReportOptions, createBoardReport } from "./board-report.js";
 
 export interface OutputOptions {
   json?: string | undefined;
@@ -47,12 +47,12 @@ export async function writeReports(
   return written;
 }
 
-function reportText(
+async function reportText(
   format: ReportFormat,
   result: RunResult,
   locale: Locale,
   page: () => BoardReportOptions,
-): string | Promise<string> {
+): Promise<string> {
   switch (format) {
     case "json":
       return formatJson(result);
@@ -63,7 +63,7 @@ function reportText(
     case "junit":
       return formatJunit(result);
     case "html":
-      return createBoardReport(result, page());
+      return (await createBoardReport(result, page())).page;
   }
 }
 

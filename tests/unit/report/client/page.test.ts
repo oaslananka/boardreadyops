@@ -613,3 +613,77 @@ describe("new results in an open page", () => {
     press("+");
   });
 });
+
+describe("a report that is compared with an earlier one", () => {
+  const at = (x: number) => ({ x, y: 60, side: "front" as const, layer: "F.Cu" });
+  const compared = () =>
+    sampleData({
+      compared: "commit 1a2b3c4",
+      groups: [
+        group("drc.clearance", "block", [
+          place("Old one", { ...at(105), change: "unchanged" }),
+          place("New one", { ...at(110), change: "new" }),
+          place("Fixed one", { ...at(115), change: "fixed" }),
+        ]),
+        group("drc.hole", "look", [place("Fixed hole", { ...at(120), change: "fixed" })]),
+      ],
+    });
+  const choices = () => all("[data-change]");
+  const choose = (change: string) => {
+    click(`[data-change="${change}"]`);
+  };
+
+  it("counts what is open and says what is fixed", () => {
+    open(compared());
+    expect(get(".answer h2").textContent).toBe("1 problem to fix before you order");
+    expect(get(".answer p").textContent).toContain("in 2 places");
+    expect(choices().map((choice) => [choice.textContent, choice.getAttribute("aria-pressed")])).toEqual([
+      ["All", "true"],
+      ["New 1", "false"],
+      ["Fixed 2", "false"],
+    ]);
+    expect(texts(".group .n")).toEqual(["2", "Fixed"]);
+    expect(all(".pin")).toHaveLength(4);
+    expect(all(".pin.fixed")).toHaveLength(2);
+    click(".group button");
+    expect(texts(".item small").map((text) => text?.split(",").at(0))).toEqual(["Front", "New", "Fixed"]);
+  });
+
+  it("limits the list and the markers to new or to fixed places", () => {
+    open(compared());
+    choose("new");
+    expect(texts(".group > button > span:first-child")).toEqual(["Title of drc.clearance"]);
+    expect(texts(".group .n")).toEqual(["1"]);
+    expect(all(".pin")).toHaveLength(1);
+    choose("fixed");
+    expect(texts(".group .n")).toEqual(["1", "1"]);
+    expect(all(".pin.fixed")).toHaveLength(2);
+    choose("all");
+    expect(all(".pin")).toHaveLength(4);
+  });
+
+  it("clears a selection that the choice hides, and steps only through what is listed", () => {
+    open(compared());
+    click(".group button");
+    choose("fixed");
+    expect(all(".group.open")).toHaveLength(0);
+    press("j");
+    expect(get("[aria-current]").textContent).toContain("Fixed one");
+    expect(get("#say").textContent).toBe("Title of drc.clearance, fixed, 3 of 3. Fixed one");
+  });
+
+  it("says that nothing is new or fixed", () => {
+    open(
+      sampleData({ compared: "commit 1a2b3c4", groups: [group("a", "look", [place("x", { change: "unchanged" })])] }),
+    );
+    choose("new");
+    expect(get("#list .empty").textContent).toBe("Nothing is new.");
+    choose("fixed");
+    expect(get("#list .empty").textContent).toBe("Nothing was fixed.");
+  });
+
+  it("offers no such choice without a comparison", () => {
+    open();
+    expect(choices()).toHaveLength(0);
+  });
+});

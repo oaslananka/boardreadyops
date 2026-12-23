@@ -66,6 +66,7 @@ component_management:
     - component_id: reporting_notifications
       name: Reporting and notifications
       paths:
+        - src/board/**
         - src/report/**
         - src/notifiers/**
     - component_id: action_inputs

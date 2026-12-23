@@ -88,7 +88,10 @@ Add the BoardReadyOps Action to a pull request workflow and set `comment-format:
 # .github/workflows/boardreadyops.yml
 on:
   pull_request:
+  push:
+    branches: [main]
 permissions:
+  actions: read
   contents: read
   pull-requests: write
 jobs:
@@ -101,7 +104,7 @@ jobs:
           comment-format: review
 ```
 
-The job needs `pull-requests: write` so the Action can post and update the review comment. Leave `comment-format` unset (or `report`) to keep the full Markdown report comment.
+The job needs `pull-requests: write` so the Action can post and update the review comment, and `actions: read` to read the result of the base branch. The run on `main` creates that result. With `comment-format: report` the comment is the full Markdown report. See [Pull request comments](action.md#pull-request-comments) for what the comment says and where the board report is kept.
 
 ## See also
 

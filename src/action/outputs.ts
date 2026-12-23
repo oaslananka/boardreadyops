@@ -9,6 +9,8 @@ export function setActionOutputs(
     json?: string;
     markdown?: string;
     hbom?: string;
+    boardReport?: string | undefined;
+    reportUrl?: string | undefined;
     reviewUrl?: string;
     cloudRunId?: string;
     evidencePackId?: string;
@@ -26,6 +28,8 @@ export function setActionOutputs(
   core.setOutput("json-path", paths.json ?? "");
   core.setOutput("markdown-path", paths.markdown ?? "");
   core.setOutput("hbom-path", paths.hbom ?? "");
+  core.setOutput("html-path", paths.boardReport ?? "");
+  core.setOutput("report-url", paths.reportUrl ?? "");
   core.setOutput("review-url", paths.reviewUrl ?? "");
   core.setOutput("cloud-run-id", paths.cloudRunId ?? "");
   core.setOutput("evidence-pack-id", paths.evidencePackId ?? "");

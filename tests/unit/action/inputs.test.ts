@@ -47,6 +47,7 @@ describe("action gate detection", () => {
     vi.stubEnv("INPUT_JSON", "reports/findings.json");
     vi.stubEnv("INPUT_MARKDOWN", "reports/findings.md");
     vi.stubEnv("INPUT_HBOM", "reports/hbom.json");
+    vi.stubEnv("INPUT_HTML", "reports/board.html");
     vi.stubEnv("INPUT_UPLOAD-SARIF", "0");
     vi.stubEnv("INPUT_UPLOAD-ARTIFACTS", "1");
     vi.stubEnv("INPUT_COMMENT-PR", "false");
@@ -78,6 +79,7 @@ describe("action gate detection", () => {
         json: path.join(workspace, "reports/findings.json"),
         markdown: path.join(workspace, "reports/findings.md"),
         hbom: path.join(workspace, "reports/hbom.json"),
+        boardReport: path.join(workspace, "reports/board.html"),
       },
       uploadSarif: false,
       uploadArtifacts: true,

@@ -74,12 +74,18 @@ inputs:
     description: Output CycloneDX hardware SBOM path. Empty disables.
     required: false
     default: ""
+  html:
+    description: >-
+      Output path of the board report, one HTML file that shows every problem on the board.
+      In a matrix, give each job its own file name. Empty disables.
+    required: false
+    default: boardreadyops.report.html
   upload-sarif:
     description: Upload SARIF to GitHub Code Scanning.
     required: false
     default: "true"
   upload-artifacts:
-    description: Upload reports as workflow artifacts.
+    description: Upload reports as workflow artifacts. The board report is a file of its own that opens in the browser.
     required: false
     default: "true"
   github-token:
@@ -94,9 +100,11 @@ inputs:
     required: false
     default: "true"
   comment-format:
-    description: Pull request comment style. One of report (full Markdown report) or review (compact release-review summary).
+    description: >-
+      Pull request comment style. One of review (whether the board can be ordered, what changed, what to fix first)
+      or report (full Markdown report).
     required: false
-    default: report
+    default: review
   artifact-name:
     description: Workflow artifact name.
     required: false
@@ -167,6 +175,10 @@ outputs:
     description: Markdown output path if produced.
   hbom-path:
     description: CycloneDX hardware SBOM output path if produced.
+  html-path:
+    description: Path of the board report if produced.
+  report-url:
+    description: Address of the uploaded board report. Empty when it was not uploaded.
   review-url:
     description: URL of the created or updated cloud hardware review.
   cloud-run-id:

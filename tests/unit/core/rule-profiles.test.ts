@@ -365,10 +365,12 @@ describe("named rule profiles", () => {
 
     expect(formatMarkdown(result)).toContain(FIRST_RUN_NOTICE);
     expect(boardPageHtml(boardPageData({ result }))).toContain(FIRST_RUN_NOTICE);
-    expect(formatReviewComment(result)).toContain(FIRST_RUN_NOTICE);
+    expect(formatReviewComment({ result, data: boardPageData({ result }) })).toContain(FIRST_RUN_NOTICE);
     expect(formatMarkdown(result)).not.toContain("**Rule Profile:**");
     expect(boardPageHtml(boardPageData({ result }))).not.toContain("Rule profile:");
-    expect(formatReviewComment(result)).not.toContain("rule profile First-run default");
+    expect(formatReviewComment({ result, data: boardPageData({ result }) })).not.toContain(
+      "rule profile First-run default",
+    );
 
     const io = capturingStreams();
     const exitCode = await runCli(
@@ -391,7 +393,7 @@ describe("named rule profiles", () => {
     for (const output of [
       formatMarkdown(result),
       boardPageHtml(boardPageData({ result })),
-      formatReviewComment(result),
+      formatReviewComment({ result, data: boardPageData({ result }) }),
     ]) {
       expect(output).not.toContain(FIRST_RUN_NOTICE);
       expect(output).not.toContain("Rule Profile");

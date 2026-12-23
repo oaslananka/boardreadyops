@@ -12,6 +12,20 @@ export function plural(count: number, word: string): string {
   return `${count} ${word}${count === 1 ? "" : "s"}`;
 }
 
+/** The places of a group that are a problem now. */
+export function openPlaces(group: BoardPageGroup): BoardPagePlace[] {
+  return group.places.filter((place) => place.change !== "fixed");
+}
+
+export type ChangeCounts = Record<NonNullable<BoardPagePlace["change"]>, number>;
+
+/** How many places are new, fixed and the same as in the earlier result. */
+export function changeCounts(data: Pick<BoardPageData, "groups">): ChangeCounts {
+  const places = data.groups.flatMap((group) => group.places);
+  const count = (change: keyof ChangeCounts) => places.filter((place) => place.change === change).length;
+  return { new: count("new"), fixed: count("fixed"), unchanged: count("unchanged") };
+}
+
 export interface Answer {
   /** Colour of the headline: red, green, or neutral when the answer is open. */
   tone: "block" | "clear" | "open";
@@ -21,11 +35,11 @@ export interface Answer {
 
 /** The first thing on the page: can this board be ordered? */
 export function answer(data: BoardPageData, hasBoard: boolean): Answer {
-  const blocking = data.groups.filter((group) => group.level === "block");
+  const blocking = data.groups.filter((group) => group.level === "block" && openPlaces(group).length > 0);
   const missing = data.missing.length > 0 ? `Could not be checked: ${data.missing.join(", ")}.` : "";
   if (blocking.length > 0) {
-    const places = blocking.reduce((sum, group) => sum + group.places.length, 0);
-    const onBoard = hasBoard && blocking.some((group) => group.places.some((place) => place.x !== undefined));
+    const places = blocking.reduce((sum, group) => sum + openPlaces(group).length, 0);
+    const onBoard = hasBoard && blocking.some((group) => openPlaces(group).some((place) => place.x !== undefined));
     const next = onBoard ? "Choose one to see it on the board." : "Choose one for the details.";
     return {
       tone: "block",
@@ -67,6 +81,12 @@ export function boardFacts(data: BoardPageData): string[] {
 export function sourceLine(data: BoardPageData): string {
   const tools = [data.kicad ? `KiCad ${data.kicad}` : "", `BoardReadyOps ${data.tool}`].filter(Boolean).join(" and ");
   return `Made with ${tools}. This report does not replace the manufacturer's own check.`;
+}
+
+/** The change of a place since the earlier result, when there is something to say. */
+export function changeWord({ change }: BoardPagePlace): string {
+  if (change === "new") return "New";
+  return change === "fixed" ? "Fixed" : "";
 }
 
 const SIDES = { front: "Front", back: "Back", both: "Both sides" };
