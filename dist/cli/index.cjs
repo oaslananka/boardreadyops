@@ -80872,7 +80872,8 @@ function statusLine({ exitCode, findings }, colors) {
   if (exitCode !== 0) return `\u274C ${colors.red("Preflight Failed!")}`;
   if (findings.length === 0) return `\u2728 ${colors.green("Preflight Passed!")}`;
   const words = findings.length === 1 ? "finding requires" : "findings require";
-  return `\u26A0\uFE0F ${colors.yellow(`Scan complete: ${findings.length} ${words} review (non-blocking).`)}`;
+  const text = `Scan complete: ${findings.length} ${words} review (non-blocking).`;
+  return `\u26A0\uFE0F ${colors.yellow(text)}`;
 }
 function annotate(result, { annotations, streams }) {
   if (annotations && process.env.GITHUB_ACTIONS === "true") emitAnnotations(result.findings, streams.stderr);

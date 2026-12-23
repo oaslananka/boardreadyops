@@ -22,7 +22,8 @@ function stream(isTTY: boolean) {
 }
 
 async function workspace(files: Record<string, string>) {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "boardreadyops-one-command-"));
+  // The command shows the real path, and the temporary folder can have a short name or be a link.
+  const dir = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "boardreadyops-one-command-")));
   onTestFinished(() => fs.rm(dir, { recursive: true, force: true }));
   for (const [name, text] of Object.entries(files)) await fs.writeFile(path.join(dir, name), text, "utf8");
   return dir;

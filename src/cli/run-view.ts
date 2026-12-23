@@ -107,7 +107,8 @@ function statusLine({ exitCode, findings }: RunResult, colors: ReturnType<typeof
   if (exitCode !== 0) return `❌ ${colors.red("Preflight Failed!")}`;
   if (findings.length === 0) return `✨ ${colors.green("Preflight Passed!")}`;
   const words = findings.length === 1 ? "finding requires" : "findings require";
-  return `⚠️ ${colors.yellow(`Scan complete: ${findings.length} ${words} review (non-blocking).`)}`;
+  const text = `Scan complete: ${findings.length} ${words} review (non-blocking).`;
+  return `⚠️ ${colors.yellow(text)}`;
 }
 
 /** Only GitHub Actions reads annotations; everywhere else they are noise. */
