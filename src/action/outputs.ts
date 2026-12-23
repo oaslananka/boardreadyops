@@ -1,6 +1,6 @@
 import * as core from "@actions/core";
+import { runResultIsNonPass } from "../core/not-checked.js";
 import type { RunResult } from "../core/result.js";
-import { runResultIsNonPass } from "../core/result.js";
 
 export function setActionOutputs(
   result: RunResult,

@@ -236,8 +236,7 @@ describe("pipeline not-checked rules", () => {
       const message = result.notChecked?.[0]?.message ?? "";
       expect(message).toContain("[path]");
       expect(message).not.toContain("alice");
-      // biome-ignore lint/suspicious/noControlCharactersInRegex: intentional control-char assertion
-      expect(/[\x00-\x1f\x7f-\x9f\u2028\u2029]/u.test(message)).toBe(false);
+      expect(/[\p{Cc}\u2028\u2029]/u.test(message)).toBe(false);
     } finally {
       clearRulesForTests();
     }
@@ -323,7 +322,10 @@ describe("pipeline not-checked rules", () => {
         },
       };
       registerRule(badRule);
+      const temp = await fs.mkdtemp(path.join(os.tmpdir(), "boardreadyops prepare "));
       try {
+        const projectDir = path.join(temp, "project");
+        await fs.cp(fixtureDir, projectDir, { recursive: true });
         const streams = {
           stdout: {
             write(_chunk: string) {
@@ -337,12 +339,12 @@ describe("pipeline not-checked rules", () => {
           } as unknown as NodeJS.WritableStream,
         };
         const code = await releasePrepareCommand(
-          fixtureDir,
+          projectDir,
           { skipGenerate: true, rule: ["custom.prepare-bad"], quiet: true },
           streams,
         );
         expect(code).toBe(1);
-        const summaryPath = path.join(fixtureDir, "build", "boardreadyops-release", "release-prepare.json");
+        const summaryPath = path.join(projectDir, "build", "boardreadyops-release", "release-prepare.json");
         const summary = JSON.parse(await fs.readFile(summaryPath, "utf8")) as {
           decision: { status: string };
           stages: {
@@ -354,6 +356,7 @@ describe("pipeline not-checked rules", () => {
         expect(summary.stages.validate.notChecked).toHaveLength(1);
         expect(summary.stages.validate.notChecked?.[0]?.ruleId).toBe("custom.prepare-bad");
       } finally {
+        await fs.rm(temp, { recursive: true, force: true });
         clearRulesForTests();
       }
     });

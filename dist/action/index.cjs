@@ -69231,27 +69231,7 @@ function isNoEntry(error124) {
   return error124 instanceof Error && "code" in error124 && error124.code === "ENOENT";
 }
 
-// src/core/pipeline.ts
-var import_promises18 = __toESM(require("node:fs/promises"), 1);
-var import_node_path51 = __toESM(require("node:path"), 1);
-
-// src/generated/version.ts
-var boardReadyVersion = "1.75.0";
-
-// src/core/result.ts
-function projectBomComponent(row) {
-  return {
-    reference: row.reference,
-    ...row.value === void 0 ? {} : { value: row.value },
-    ...row.footprint === void 0 ? {} : { footprint: row.footprint },
-    ...row.manufacturer === void 0 ? {} : { manufacturer: row.manufacturer },
-    ...row.mpn === void 0 ? {} : { mpn: row.mpn },
-    ...row.lifecycle === void 0 ? {} : { lifecycle: row.lifecycle },
-    ...row.dnp === void 0 ? {} : { dnp: row.dnp },
-    ...row.quantity === void 0 ? {} : { quantity: row.quantity },
-    ...row.identityKey === void 0 ? {} : { identityKey: row.identityKey }
-  };
-}
+// src/core/not-checked.ts
 function notCheckedList(input3) {
   return [...input3.notChecked ?? []];
 }
@@ -69276,10 +69256,7 @@ function notCheckedWarningList(notChecked) {
 }
 function applyNotCheckedOutcome(summary2, readiness, notChecked) {
   if (notChecked.length === 0) {
-    return {
-      summary: summary2,
-      readiness
-    };
+    return { summary: summary2, readiness };
   }
   return {
     summary: { ...summary2, failed: true },
@@ -69290,6 +69267,13 @@ function applyNotCheckedOutcome(summary2, readiness, notChecked) {
     }
   };
 }
+
+// src/core/pipeline.ts
+var import_promises18 = __toESM(require("node:fs/promises"), 1);
+var import_node_path51 = __toESM(require("node:path"), 1);
+
+// src/generated/version.ts
+var boardReadyVersion = "1.75.0";
 
 // src/core/findings.ts
 var import_node_crypto2 = __toESM(require("node:crypto"), 1);
@@ -69768,7 +69752,7 @@ function notificationPayloadFromResult(result, links = {}) {
   const severity = result.summary.maxSeverity === "none" ? "info" : result.summary.maxSeverity;
   const notChecked = result.notChecked ?? [];
   const nonPass = runResultIsNonPass(result);
-  const title = result.summary.total === 0 && notChecked.length > 0 ? `BoardReadyOps could not check ${notChecked.length} rule(s)` : result.summary.total === 0 ? "BoardReadyOps passed" : `BoardReadyOps found ${result.summary.total} ${findingWord(result.summary.total)}`;
+  const title = notificationTitle(result.summary.total, notChecked.length);
   const summary2 = nonPass && notChecked.length > 0 ? `${summaryText(result.summary.total, severity)} ${notChecked.length} rule(s) could not be checked.` : summaryText(result.summary.total, severity);
   return {
     title,
@@ -69805,6 +69789,15 @@ function summaryText(total, severity) {
 }
 function findingWord(total) {
   return total === 1 ? "finding" : "findings";
+}
+function notificationTitle(total, notCheckedCount) {
+  if (total === 0 && notCheckedCount > 0) {
+    return `BoardReadyOps could not check ${notCheckedCount} rule(s)`;
+  }
+  if (total === 0) {
+    return "BoardReadyOps passed";
+  }
+  return `BoardReadyOps found ${total} ${findingWord(total)}`;
 }
 function notifierFailureReason(error124) {
   const message = error124 instanceof Error ? error124.message : "notification failed";
@@ -103648,6 +103641,21 @@ function computeReadiness(input3) {
     missingRequired,
     missingRecommended,
     warnings
+  };
+}
+
+// src/core/result.ts
+function projectBomComponent(row) {
+  return {
+    reference: row.reference,
+    ...row.value === void 0 ? {} : { value: row.value },
+    ...row.footprint === void 0 ? {} : { footprint: row.footprint },
+    ...row.manufacturer === void 0 ? {} : { manufacturer: row.manufacturer },
+    ...row.mpn === void 0 ? {} : { mpn: row.mpn },
+    ...row.lifecycle === void 0 ? {} : { lifecycle: row.lifecycle },
+    ...row.dnp === void 0 ? {} : { dnp: row.dnp },
+    ...row.quantity === void 0 ? {} : { quantity: row.quantity },
+    ...row.identityKey === void 0 ? {} : { identityKey: row.identityKey }
   };
 }
 

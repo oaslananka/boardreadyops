@@ -416,7 +416,6 @@ export async function POST(request: Request): Promise<Response> {
       const hasBlockers = payload.findings.some((f) => f.severity === "error" || f.severity === "high");
       let decision = payload.notChecked?.length ? "fail" : (payload.decision ?? "pass");
       if (hasBlockers && decision === "pass") decision = "fail";
-      if ((payload.notChecked?.length ?? 0) > 0) decision = "fail";
 
       await insertRunEntities(transaction, runId, repositoryId, idempotencyKey, payload, now, decision);
       const reviewUrl = await syncReviewForRun(transaction, repositoryId, runId, payload, auth.actorId);

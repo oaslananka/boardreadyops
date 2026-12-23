@@ -1,5 +1,5 @@
+import { runResultIsNonPass } from "../not-checked.js";
 import type { RunResult } from "../result.js";
-import { runResultIsNonPass } from "../result.js";
 import type { HardwareImpactBaselineReason, HardwareImpactV1 } from "./hardware-impact.types.js";
 import { diffRuns, type RunDiff } from "./run.js";
 

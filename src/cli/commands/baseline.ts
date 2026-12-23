@@ -2,8 +2,8 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { createBaseline, diffBaseline, readBaseline, resolveBaselinePath, writeBaseline } from "../../core/baseline.js";
 import { loadConfig } from "../../core/config.js";
+import { runResultIsNonPass } from "../../core/not-checked.js";
 import { canonicalRoot, runPipeline } from "../../core/pipeline.js";
-import { runResultIsNonPass } from "../../core/result.js";
 import { resolveLocale, t } from "../../i18n/t.js";
 
 type Streams = { stdout: NodeJS.WritableStream; stderr: NodeJS.WritableStream };

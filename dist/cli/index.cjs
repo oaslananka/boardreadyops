@@ -13458,20 +13458,7 @@ var init_path = __esm({
   }
 });
 
-// src/core/result.ts
-function projectBomComponent(row) {
-  return {
-    reference: row.reference,
-    ...row.value === void 0 ? {} : { value: row.value },
-    ...row.footprint === void 0 ? {} : { footprint: row.footprint },
-    ...row.manufacturer === void 0 ? {} : { manufacturer: row.manufacturer },
-    ...row.mpn === void 0 ? {} : { mpn: row.mpn },
-    ...row.lifecycle === void 0 ? {} : { lifecycle: row.lifecycle },
-    ...row.dnp === void 0 ? {} : { dnp: row.dnp },
-    ...row.quantity === void 0 ? {} : { quantity: row.quantity },
-    ...row.identityKey === void 0 ? {} : { identityKey: row.identityKey }
-  };
-}
+// src/core/not-checked.ts
 function notCheckedList(input3) {
   return [...input3.notChecked ?? []];
 }
@@ -13491,10 +13478,7 @@ function notCheckedWarningList(notChecked) {
 }
 function applyNotCheckedOutcome(summary, readiness, notChecked) {
   if (notChecked.length === 0) {
-    return {
-      summary,
-      readiness
-    };
+    return { summary, readiness };
   }
   return {
     summary: { ...summary, failed: true },
@@ -13505,8 +13489,8 @@ function applyNotCheckedOutcome(summary, readiness, notChecked) {
     }
   };
 }
-var init_result = __esm({
-  "src/core/result.ts"() {
+var init_not_checked = __esm({
+  "src/core/not-checked.ts"() {
     "use strict";
   }
 });
@@ -38537,7 +38521,7 @@ var init_evidence = __esm({
     import_promises28 = __toESM(require("node:fs/promises"), 1);
     import_node_path73 = __toESM(require("node:path"), 1);
     init_src();
-    init_result();
+    init_not_checked();
     init_version();
     init_json();
     init_markdown();
@@ -45451,13 +45435,16 @@ function validateLoaded(config3, file3) {
   return { config: candidate, path: file3, errors: [] };
 }
 
+// src/cli/commands/baseline.ts
+init_not_checked();
+
 // src/core/pipeline.ts
 var import_promises18 = __toESM(require("node:fs/promises"), 1);
 var import_node_path52 = __toESM(require("node:path"), 1);
 init_version();
 
 // src/notifiers/dispatch.ts
-init_result();
+init_not_checked();
 
 // src/notifiers/Notifier.ts
 function isNotifierEnabled(config3) {
@@ -45838,7 +45825,7 @@ function notificationPayloadFromResult(result, links = {}) {
   const severity = result.summary.maxSeverity === "none" ? "info" : result.summary.maxSeverity;
   const notChecked = result.notChecked ?? [];
   const nonPass = runResultIsNonPass(result);
-  const title = result.summary.total === 0 && notChecked.length > 0 ? `BoardReadyOps could not check ${notChecked.length} rule(s)` : result.summary.total === 0 ? "BoardReadyOps passed" : `BoardReadyOps found ${result.summary.total} ${findingWord(result.summary.total)}`;
+  const title = notificationTitle(result.summary.total, notChecked.length);
   const summary = nonPass && notChecked.length > 0 ? `${summaryText(result.summary.total, severity)} ${notChecked.length} rule(s) could not be checked.` : summaryText(result.summary.total, severity);
   return {
     title,
@@ -45875,6 +45862,15 @@ function summaryText(total, severity) {
 }
 function findingWord(total) {
   return total === 1 ? "finding" : "findings";
+}
+function notificationTitle(total, notCheckedCount) {
+  if (total === 0 && notCheckedCount > 0) {
+    return `BoardReadyOps could not check ${notCheckedCount} rule(s)`;
+  }
+  if (total === 0) {
+    return "BoardReadyOps passed";
+  }
+  return `BoardReadyOps found ${total} ${findingWord(total)}`;
 }
 function notifierFailureReason(error123) {
   const message = error123 instanceof Error ? error123.message : "notification failed";
@@ -75892,6 +75888,9 @@ function isNoEntry(error123) {
   return error123 instanceof Error && "code" in error123 && error123.code === "ENOENT";
 }
 
+// src/core/pipeline.ts
+init_not_checked();
+
 // src/core/plugin-loader.ts
 var import_promises17 = __toESM(require("node:fs/promises"), 1);
 var import_node_module = require("node:module");
@@ -76485,8 +76484,20 @@ function computeReadiness(input3) {
   };
 }
 
-// src/core/pipeline.ts
-init_result();
+// src/core/result.ts
+function projectBomComponent(row) {
+  return {
+    reference: row.reference,
+    ...row.value === void 0 ? {} : { value: row.value },
+    ...row.footprint === void 0 ? {} : { footprint: row.footprint },
+    ...row.manufacturer === void 0 ? {} : { manufacturer: row.manufacturer },
+    ...row.mpn === void 0 ? {} : { mpn: row.mpn },
+    ...row.lifecycle === void 0 ? {} : { lifecycle: row.lifecycle },
+    ...row.dnp === void 0 ? {} : { dnp: row.dnp },
+    ...row.quantity === void 0 ? {} : { quantity: row.quantity },
+    ...row.identityKey === void 0 ? {} : { identityKey: row.identityKey }
+  };
+}
 
 // src/core/suppressions.ts
 init_path();
@@ -77300,7 +77311,6 @@ function projectShapeFindings(projects) {
 }
 
 // src/cli/commands/baseline.ts
-init_result();
 init_t();
 var captureBaselineCommand = async (pathInput, options, streams) => {
   return withBaselineRoot(pathInput, options.config, streams, async (root, file3) => {
@@ -77403,7 +77413,7 @@ function baselineDisplayPath(root, file3) {
 // src/cli/commands/run.ts
 var import_node_fs5 = __toESM(require("node:fs"), 1);
 var import_node_path55 = __toESM(require("node:path"), 1);
-init_result();
+init_not_checked();
 init_version();
 init_t();
 
@@ -82276,7 +82286,7 @@ async function releaseArchiveCommand(pathInput, options, streams) {
 
 // src/cli/commands/plan.ts
 var import_node_path70 = __toESM(require("node:path"), 1);
-init_result();
+init_not_checked();
 init_version();
 init_path();
 async function planCommand(pathInput, options, streams) {
@@ -82532,7 +82542,7 @@ var import_node_child_process3 = require("node:child_process");
 var import_promises30 = __toESM(require("node:fs/promises"), 1);
 var import_node_path75 = __toESM(require("node:path"), 1);
 var import_node_util3 = require("node:util");
-init_result();
+init_not_checked();
 init_t();
 
 // src/release/passport.ts
@@ -83053,7 +83063,7 @@ function renderHandoffReadme(profile, plan, generatedAt) {
 }
 
 // src/release/prepare.ts
-init_result();
+init_not_checked();
 init_version();
 function decideRelease(generate, validate4) {
   const reasons = [];

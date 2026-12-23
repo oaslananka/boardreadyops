@@ -1,5 +1,5 @@
 import type { FindingSummary } from "../core/findings.js";
-import { type NotCheckedRule, notCheckedList, notCheckedWarningList } from "../core/result.js";
+import { type NotCheckedRule, notCheckedList, notCheckedWarningList } from "../core/not-checked.js";
 import { boardReadyVersion } from "../generated/version.js";
 
 export interface PrepareGenerationStage {

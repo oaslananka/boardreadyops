@@ -13,7 +13,8 @@
  * diff commands.
  */
 
-import { type RunResult, runResultIsNonPass } from "./result.js";
+import { runResultIsNonPass } from "./not-checked.js";
+import type { RunResult } from "./result.js";
 
 /** Readiness score snapshot for a single run. */
 interface ReadinessDataPoint {

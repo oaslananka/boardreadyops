@@ -27,16 +27,11 @@ import { discoverProjects } from "./discovery.js";
 import { createFinding, type FailOn, type Finding, sortFindings, summarizeFindings } from "./findings.js";
 import { gateRequirementFindings, requiredGateRules, requiredManufacturingOutputs } from "./gates/requirements.js";
 import { createLogger, type Logger } from "./logger.js";
+import { applyNotCheckedOutcome, type NotCheckedRule } from "./not-checked.js";
 import { loadPlugins } from "./plugin-loader.js";
 import { evaluatePolicy } from "./policy.js";
 import { computeReadiness, type ReadinessScore } from "./readiness.js";
-import {
-  applyNotCheckedOutcome,
-  type NotCheckedRule,
-  type ProjectBom,
-  projectBomComponent,
-  type RunResult,
-} from "./result.js";
+import { type ProjectBom, projectBomComponent, type RunResult } from "./result.js";
 import { categorizeFindings, checkRuleCapabilities, listRules, summarizeFindingEvidence } from "./rule-registry.js";
 import { applySuppressions } from "./suppressions.js";
 import { applyWaivers, type FalsePositiveSignal } from "./waivers.js";
@@ -373,7 +368,7 @@ async function validatePhase(
 /**
  * Emits one structured log event per finding waived with a "false positive"-worded reason,
  * enriched with the waiving rule's category/evidenceType (src/core/rule-registry.ts) so
- * false-positive rate becomes queryable per rule category/evidenceType from the logs.
+ * false-positive rate becomes queryable per rule category/evidence-type from the logs.
  */
 function logFalsePositiveSignals(ctx: PipelineContext, signals: FalsePositiveSignal[]): void {
   if (signals.length === 0) {

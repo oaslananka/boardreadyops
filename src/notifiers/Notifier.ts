@@ -1,6 +1,6 @@
 import type { BaseNotifierConfig } from "../core/config.js";
 import { type Finding, type Severity, severityRankValue } from "../core/findings.js";
-import type { NotCheckedRule } from "../core/result.js";
+import type { NotCheckedRule } from "../core/not-checked.js";
 
 export type NotifierId = "slack" | "teams" | "telegram" | "discord" | "email";
 

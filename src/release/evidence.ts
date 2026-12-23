@@ -12,7 +12,8 @@ import {
   type LedgerDecisionRecord,
   type LedgerVerificationResult,
 } from "@boardreadyops/contracts";
-import { notCheckedList, notCheckedWarningList, type RunResult, runResultIsNonPass } from "../core/result.js";
+import { notCheckedList, notCheckedWarningList, runResultIsNonPass } from "../core/not-checked.js";
+import type { RunResult } from "../core/result.js";
 import { boardReadyVersion } from "../generated/version.js";
 import { formatJson } from "../report/json.js";
 import { formatMarkdown } from "../report/markdown.js";

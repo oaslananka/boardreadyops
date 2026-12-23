@@ -1,7 +1,7 @@
 import type { PolicyConfig, PolicyRuleConfig } from "./config.js";
 import { type FindingSummary, type Severity, severityRankValue } from "./findings.js";
+import type { NotCheckedRule } from "./not-checked.js";
 import type { ReadinessScore } from "./readiness.js";
-import type { NotCheckedRule } from "./result.js";
 
 /** User-facing provenance classification; cryptographic elevation is performed at the CLI boundary. */
 export interface SourceBoundPolicyEvidence {

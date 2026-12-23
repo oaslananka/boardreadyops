@@ -13,7 +13,8 @@
  */
 
 import { type Finding, severityRankValue } from "../findings.js";
-import { type RunResult, runResultIsNonPass } from "../result.js";
+import { runResultIsNonPass } from "../not-checked.js";
+import type { RunResult } from "../result.js";
 import { diffFabrication, type FabricationDiff, type FabricationDiffOptions } from "./fabrication.js";
 
 /** Delta in readiness score and status between two runs. */
