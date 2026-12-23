@@ -6,8 +6,10 @@ import { registerBuiltInRules } from "../rules/_index.js";
 import { loadBomContext } from "../rules/bom/shared.js";
 import { captureFabricationSnapshot } from "../rules/fabrication-snapshot.js";
 import { captureFirmwareSnapshot } from "../rules/firmware-snapshot.js";
+import { UnsafeConfigPatternError } from "../util/errors.js";
 import { globFiles } from "../util/glob.js";
-import { normalizePathInput } from "../util/path.js";
+import { normalizePathInput, toPosixPath } from "../util/path.js";
+import { redactControlCharacters } from "../util/strings.js";
 import { VENDOR_OUTPUT_KINDS, VENDOR_OUTPUT_PATTERNS } from "../vendor/outputs.js";
 import { resolveVendorProfile } from "../vendor/profiles.js";
 import { applyBaseline, readBaseline, resolveBaselinePath } from "./baseline.js";
@@ -29,7 +31,7 @@ import { createLogger, type Logger } from "./logger.js";
 import { loadPlugins } from "./plugin-loader.js";
 import { evaluatePolicy } from "./policy.js";
 import { computeReadiness, type ReadinessScore } from "./readiness.js";
-import { type ProjectBom, projectBomComponent, type RunResult } from "./result.js";
+import { type NotCheckedRule, type ProjectBom, projectBomComponent, type RunResult } from "./result.js";
 import { categorizeFindings, checkRuleCapabilities, listRules, summarizeFindingEvidence } from "./rule-registry.js";
 import { applySuppressions } from "./suppressions.js";
 import { applyWaivers, type FalsePositiveSignal } from "./waivers.js";
@@ -43,7 +45,22 @@ interface PipelineContext {
   gate: GateConfig | undefined;
   missingExplicitGate: string | undefined;
   loaded: LoadedConfig;
-  _notCheckedRules?: unknown[];
+  notChecked: NotCheckedRule[];
+}
+
+function sanitizeRuleErrorMessage(error: unknown): string {
+  const raw = error instanceof Error ? error.message : String(error);
+  const firstLine = raw.split(/\r?\n/, 1)[0] ?? "";
+  let message = firstLine.replace(/file:\/\/[^\s)"'`]+/gi, "<path>");
+  message = message.replace(/[A-Za-z]:[\\/][^\s)"'`]*/g, "<path>");
+  message = message.replace(/\\\\[^\s)"'`]*/g, "<path>");
+  message = message.replace(
+    /(^|[\s("'`])\/(?:Users|home|tmp|var|opt|srv|etc|private|Volumes|mnt|root|build|workspace|work)\/[^\s)"'`]*/g,
+    "$1<path>",
+  );
+  message = message.replace(/(^|[\s("'`])\/(?:[^\s"'`/]+\/){2,}[^\s"'`]*/g, "$1<path>");
+  message = redactControlCharacters(message).trim();
+  return message.length > 0 ? message : "Rule execution failed.";
 }
 
 export async function runPipeline(
@@ -138,6 +155,7 @@ async function initializePipelineContext(
     gate,
     missingExplicitGate,
     loaded,
+    notChecked: [],
   };
 }
 
@@ -258,27 +276,20 @@ async function validatePhase(
           latency_ms: Math.round(performance.now() - startedAt),
         });
       } catch (error) {
+        if (ctx.options.signal?.aborted || error instanceof UnsafeConfigPatternError) {
+          throw error;
+        }
         ctx.logger.error("pipeline.rule.error", {
           rule: rule.meta.id,
           project: project.projectFile,
           latency_ms: Math.round(performance.now() - startedAt),
           error,
         });
-        // Record the rule as "not checked" so other rules can still run
-        // Store on the context for later inclusion in RunResult
-        ctx._notCheckedRules = ctx._notCheckedRules || [];
-        ctx._notCheckedRules.push({
+        ctx.notChecked.push({
           ruleId: rule.meta.id,
-          project: project.projectFile.split("/").slice(-3).join("/"),
-          message:
-            error instanceof Error
-              ? error.message
-                  .split("\n")
-                  .find((line) => !line.startsWith("/") || line.includes("boardreadyops"))
-                  ?.trim()
-              : String(error),
+          project: toPosixPath(project.projectFile),
+          message: sanitizeRuleErrorMessage(error),
         });
-        // Do NOT rethrow - continue with other rules
       }
     }
     return output;
@@ -313,6 +324,25 @@ function logFalsePositiveSignals(ctx: PipelineContext, signals: FalsePositiveSig
   }
 }
 
+function applyNotCheckedOutcome(
+  summary: ReturnType<typeof summarizeFindings>,
+  readiness: ReadinessScore,
+  notChecked: NotCheckedRule[],
+): { summary: ReturnType<typeof summarizeFindings>; readiness: ReadinessScore } {
+  if (notChecked.length === 0) return { summary, readiness };
+  const warnings = notChecked.map(
+    (entry) => `Rule ${entry.ruleId} could not be checked for ${entry.project}: ${entry.message}`,
+  );
+  return {
+    summary: { ...summary, failed: true },
+    readiness: {
+      ...readiness,
+      status: "blocked",
+      warnings: [...readiness.warnings, ...warnings],
+    },
+  };
+}
+
 async function postProcessPhase(ctx: PipelineContext, findings: Finding[], projects: ProjectContext[]) {
   const gatedFindings = sortFindings([
     ...findings,
@@ -324,7 +354,7 @@ async function postProcessPhase(ctx: PipelineContext, findings: Finding[], proje
   const effectiveFindings = waiverResult.findings;
   const fabrication = await captureFabricationSnapshot(ctx.root, projects, ctx.options, ctx.config);
   const firmware = await captureFirmwareSnapshot(ctx.root);
-  const readiness = await computeRunReadiness(
+  const baseReadiness = await computeRunReadiness(
     ctx.root,
     ctx.config,
     ctx.options.failOn,
@@ -332,7 +362,8 @@ async function postProcessPhase(ctx: PipelineContext, findings: Finding[], proje
     ctx.options.releaseMode,
     waiverResult.expired.length,
   );
-  const summary = summarizeFindings(effectiveFindings, ctx.options.failOn);
+  const baseSummary = summarizeFindings(effectiveFindings, ctx.options.failOn);
+  const { summary, readiness } = applyNotCheckedOutcome(baseSummary, baseReadiness, ctx.notChecked);
   const boms = await resolveProjectBoms(ctx, projects);
 
   const policy = ctx.config.policy
@@ -455,7 +486,7 @@ function assembleRunResult({
 }: AssembleRunResultOptions): RunResult {
   const bomRisk = bomRiskSummaryFromFindings(effectiveFindings);
   const releaseMode = ctx.options.releaseMode;
-  const notChecked = ctx._notCheckedRules as Array<{ ruleId: string; project: string; message: string }> | undefined;
+  const notChecked = ctx.notChecked.length > 0 ? ctx.notChecked : undefined;
   return {
     schemaVersion: 1,
     tool: {

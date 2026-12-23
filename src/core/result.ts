@@ -38,6 +38,13 @@ export interface ProjectBom {
   components: ProjectBomComponent[];
 }
 
+/** A rule that could not be executed, recorded instead of aborting the run. */
+export interface NotCheckedRule {
+  ruleId: string;
+  project: string;
+  message: string;
+}
+
 /**
  * Narrows a resolved BOM row to the publishable component fields.
  *
@@ -90,5 +97,5 @@ export interface RunResult {
   plugins?: LoadedPlugin[] | undefined;
   generatedAt: string;
   /** Rules that could not run, recorded as "not checked" entries. */
-  notChecked?: Array<{ ruleId: string; project: string; message: string }> | undefined;
+  notChecked?: NotCheckedRule[] | undefined;
 }

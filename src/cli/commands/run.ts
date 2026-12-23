@@ -183,7 +183,9 @@ export async function runCommand(
           },
           logger,
         );
-        const resultExitCode = result.summary.failed ? 1 : 0;
+        const hasNotChecked = (result.notChecked?.length ?? 0) > 0;
+        const resultExitCode =
+          hasNotChecked && (options.mode ?? "warn") === "enforce" ? 5 : result.summary.failed ? 1 : 0;
         const cliResult = withCliStatus(result, resultExitCode);
 
         if (spinner) {

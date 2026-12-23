@@ -7,3 +7,12 @@
 export class HostileInputError extends Error {
   override readonly name: string = "HostileInputError";
 }
+
+/**
+ * Raised when repository-controlled configuration contains an unsafe pattern that must be
+ * refused before execution (for example, a repeated extglob). Configuration refusals remain
+ * fatal pipeline errors.
+ */
+export class UnsafeConfigPatternError extends Error {
+  override readonly name: string = "UnsafeConfigPatternError";
+}

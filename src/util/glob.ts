@@ -2,6 +2,7 @@ import type { Dirent } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import picomatch from "picomatch";
+import { UnsafeConfigPatternError } from "./errors.js";
 import { toPosixPath } from "./path.js";
 
 const ignoredDirectoryNames = new Set(["node_modules", ".git", "dist", "coverage"]);
@@ -21,7 +22,7 @@ function assertSafeGlobPatterns(patterns: readonly string[]): void {
         continue;
       }
       if ((token === "+" || token === "*") && pattern[index + 1] === "(") {
-        throw new Error("Unsafe repeated extglob pattern rejected.");
+        throw new UnsafeConfigPatternError("Unsafe repeated extglob pattern rejected.");
       }
     }
   }

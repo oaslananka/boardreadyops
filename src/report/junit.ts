@@ -3,7 +3,8 @@ import type { RunResult } from "../core/result.js";
 import { reportFindingContext } from "./finding-context.js";
 
 export function formatJunit(result: RunResult): string {
-  const cases = result.findings
+  const notChecked = result.notChecked ?? [];
+  const findingCases = result.findings
     .map((finding) => {
       const context = reportFindingContext(finding);
       const failure =
@@ -15,8 +16,19 @@ export function formatJunit(result: RunResult): string {
       )}" id="${xml(context.stableId)}">${failure}</testcase>`;
     })
     .join("");
+  const notCheckedCases = notChecked
+    .map(
+      (entry) =>
+        `<testcase classname="${xml(entry.ruleId)}" name="${xml(entry.project)}"><error message="${xml(
+          `Not checked: ${entry.message}`,
+        )}">${xml(entry.message)}</error></testcase>`,
+    )
+    .join("");
   const timestamp = result.generatedAt ? ` timestamp="${xml(result.generatedAt)}"` : "";
-  return `<?xml version="1.0" encoding="UTF-8"?><testsuite name="boardreadyops" tests="${result.findings.length}" failures="${result.summary.total - result.summary.info}"${timestamp}>${cases}</testsuite>\n`;
+  const tests = result.findings.length + notChecked.length;
+  const failures = result.summary.total - result.summary.info;
+  const errors = notChecked.length;
+  return `<?xml version="1.0" encoding="UTF-8"?><testsuite name="boardreadyops" tests="${tests}" failures="${failures}" errors="${errors}"${timestamp}>${findingCases}${notCheckedCases}</testsuite>\n`;
 }
 
 function xml(value: string): string {
