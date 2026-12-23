@@ -202,7 +202,7 @@ describe("KiCad CLI adapters", () => {
 
   it("reports a timed-out run when the report cannot be read", async () => {
     const root = await writeFixture({ "board.kicad_pcb": "(kicad_pcb)" });
-    const cli = await writeExecutable(root, "timeout-report-cli", [`setInterval(() => {}, 1000);`]);
+    const cli = await writeExecutable(root, "timeout-report-cli", [`setTimeout(() => process.exit(1), 3000);`]);
 
     const result = await runKicadReport(cli, "drc", path.join(root, "board.kicad_pcb"), { timeoutMs: 200 });
 

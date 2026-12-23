@@ -95667,9 +95667,7 @@ function firstUsableText(item) {
   return void 0;
 }
 function firstZodIssueMessage(error124) {
-  const issue4 = error124.issues[0];
-  const path60 = issue4.path.map((segment2) => String(segment2)).join(".");
-  return `field "${path60}": ${issue4.message}`;
+  return error124.issues.slice(0, 1).map((issue4) => `field "${issue4.path.map(String).join(".")}": ${issue4.message}`).join("");
 }
 function optionalString(value) {
   return typeof value === "string" ? value : void 0;

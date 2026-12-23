@@ -301,9 +301,10 @@ function firstUsableText(item: Record<string, unknown>): string | undefined {
 }
 
 function firstZodIssueMessage(error: z.ZodError): string {
-  const issue = error.issues[0] as (typeof error.issues)[number] & {};
-  const path = issue.path.map((segment) => String(segment)).join(".");
-  return `field "${path}": ${issue.message}`;
+  return error.issues
+    .slice(0, 1)
+    .map((issue) => `field "${issue.path.map(String).join(".")}": ${issue.message}`)
+    .join("");
 }
 
 function optionalString(value: unknown): string | undefined {
