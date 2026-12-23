@@ -147,17 +147,19 @@ function foldedFixes(data: BoardPageData): string {
 
 function folded(summary: string, items: readonly string[], limit: number): string {
   if (items.length === 0) return "";
-  const more = items.length - limit;
-  const list = more > 0 ? [...items.slice(0, limit), `${more} more in the board report`] : items;
-  return `<details><summary>${summary}</summary>\n\n${bullets(list)}\n\n</details>`;
+  return `<details><summary>${summary}</summary>\n\n${bullets(firstOf(items, limit))}\n\n</details>`;
 }
 
 function notChecked(result: RunResult): string {
   const reasons = missingByReason(result);
   if (reasons.length === 0) return "";
-  const shown = reasons.slice(0, REASON_LINES).map(([reason, names]) => `${plain(names.join(", "))}: ${plain(reason)}`);
-  const more = reasons.length - shown.length;
-  return `Not checked:\n\n${bullets(more > 0 ? [...shown, `${more} more in the board report`] : shown)}`;
+  const lines = reasons.map(([reason, names]) => `${plain(names.join(", "))}: ${plain(reason)}`);
+  return `Not checked:\n\n${bullets(firstOf(lines, REASON_LINES))}`;
+}
+
+function firstOf(items: readonly string[], limit: number): readonly string[] {
+  const more = items.length - limit;
+  return more > 0 ? [...items.slice(0, limit), `${more} more in the board report`] : items;
 }
 
 function links({ reportUrl, runUrl }: ReviewComment): string {

@@ -135592,22 +135592,23 @@ function foldedFixes(data) {
 }
 function folded(summary2, items, limit) {
   if (items.length === 0) return "";
-  const more = items.length - limit;
-  const list = more > 0 ? [...items.slice(0, limit), `${more} more in the board report`] : items;
   return `<details><summary>${summary2}</summary>
 
-${bullets(list)}
+${bullets(firstOf(items, limit))}
 
 </details>`;
 }
 function notChecked(result) {
   const reasons = missingByReason(result);
   if (reasons.length === 0) return "";
-  const shown = reasons.slice(0, REASON_LINES).map(([reason, names]) => `${plain(names.join(", "))}: ${plain(reason)}`);
-  const more = reasons.length - shown.length;
+  const lines = reasons.map(([reason, names]) => `${plain(names.join(", "))}: ${plain(reason)}`);
   return `Not checked:
 
-${bullets(more > 0 ? [...shown, `${more} more in the board report`] : shown)}`;
+${bullets(firstOf(lines, REASON_LINES))}`;
+}
+function firstOf(items, limit) {
+  const more = items.length - limit;
+  return more > 0 ? [...items.slice(0, limit), `${more} more in the board report`] : items;
 }
 function links({ reportUrl, runUrl }) {
   const report = reportUrl && link("Open the board report", reportUrl);
