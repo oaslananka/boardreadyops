@@ -23,14 +23,15 @@ const FONT_NOTICE =
  */
 export function boardPageHtml(data: BoardPageData, live?: { version: number }): string {
   const scripts = live ? [page.script, page.liveScript] : [page.script];
+  const styles = `${fontFaces()}${page.css}`;
   return `<!DOCTYPE html>
 <html lang="en"${live ? ` data-version="${live.version}"` : ""}>
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="${contentPolicy(scripts, live !== undefined)}">
+<meta http-equiv="Content-Security-Policy" content="${contentPolicy(scripts, styles, live !== undefined)}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 ${live ? NO_ICON_HTML : ""}<title>${escapeText(data.project)} board report</title>
-<style>${fontFaces()}${page.css}</style>
+<style>${styles}</style>
 </head>
 <body>
 ${page.body}
@@ -44,14 +45,17 @@ ${scripts.map((script) => `<script>${script}</script>`).join("\n")}
 /** Without this the browser asks the local server for an icon that it does not have. */
 const NO_ICON_HTML = '<link rel="icon" href="data:,">\n';
 
-/** The page runs only its own scripts and loads nothing, whatever the names in a design contain. */
-function contentPolicy(scripts: readonly string[], live: boolean): string {
-  const allowed = scripts.map((script) => `'sha256-${createHash("sha256").update(script, "utf8").digest("base64")}'`);
+/**
+ * The page runs only its own scripts and style sheet and loads nothing, whatever the names in a design contain.
+ * The script sets positions through `element.style`, which the policy does not restrict.
+ */
+function contentPolicy(scripts: readonly string[], styles: string, live: boolean): string {
+  const hashOf = (text: string): string => `'sha256-${createHash("sha256").update(text, "utf8").digest("base64")}'`;
   return [
     "default-src 'none'",
-    `script-src ${allowed.join(" ")}`,
+    `script-src ${scripts.map(hashOf).join(" ")}`,
     ...(live ? ["connect-src 'self'"] : []),
-    "style-src 'unsafe-inline'",
+    `style-src ${hashOf(styles)}`,
     "img-src data: blob:",
     "font-src data:",
     "base-uri 'none'",
