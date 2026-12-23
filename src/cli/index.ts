@@ -49,6 +49,7 @@ function rewriteDefaultCommand(argv: string[]): string[] {
     "explain",
     "schema",
     "release",
+    "order",
     "policy",
     "vendor",
     "sbom",

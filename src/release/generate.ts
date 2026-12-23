@@ -66,6 +66,7 @@ export interface GeneratePlanStep {
   artifactKind: GeneratedArtifactKind;
   isDirectory: boolean;
   output: string;
+  options?: string[] | undefined;
 }
 
 interface SkippedGenerateStep {
@@ -83,7 +84,14 @@ export interface GenerateAvailability {
   schematic: boolean;
 }
 
-export function buildGeneratePlan(recipe: GenerateRecipe, available: GenerateAvailability): GeneratePlan {
+/** Extra kicad-cli arguments per step, set by the program and never by a recipe file. */
+export type GenerateStepOptions = Partial<Record<GenerateOutputKind, string[]>>;
+
+export function buildGeneratePlan(
+  recipe: GenerateRecipe,
+  available: GenerateAvailability,
+  stepOptions?: GenerateStepOptions,
+): GeneratePlan {
   const byKind = new Map<GenerateOutputKind, GenerateRecipeStep>();
   for (const step of recipe.steps) {
     byKind.set(step.kind, step);
@@ -114,6 +122,7 @@ export function buildGeneratePlan(recipe: GenerateRecipe, available: GenerateAva
       artifactKind: spec.artifactKind,
       isDirectory: spec.isDirectory,
       output: toPosix(step.output ?? spec.defaultOutput),
+      ...(stepOptions?.[kind] ? { options: [...stepOptions[kind]] } : {}),
     });
   }
   return { steps, skipped };
@@ -132,15 +141,19 @@ export function generateStepArgs(step: GeneratePlanStep, context: GenerateStepAr
     throw new Error(`generate step ${step.kind} requires a ${step.source} input file`);
   }
   const variantArgs = context.variant ? ["--define-var", `BOARDREADYOPS_VARIANT=${context.variant}`] : [];
+  let args: string[] = [];
   switch (step.kind) {
     case "gerbers":
-      return ["pcb", "export", "gerbers", "--output", context.outputPath, ...variantArgs, input];
+      args = ["pcb", "export", "gerbers", "--output", context.outputPath, ...variantArgs];
+      break;
     case "drill":
-      return ["pcb", "export", "drill", "--output", context.outputPath, ...variantArgs, input];
+      args = ["pcb", "export", "drill", "--output", context.outputPath, ...variantArgs];
+      break;
     case "bom":
-      return ["sch", "export", "bom", "--output", context.outputPath, ...variantArgs, input];
+      args = ["sch", "export", "bom", "--output", context.outputPath, ...variantArgs];
+      break;
     case "positions":
-      return [
+      args = [
         "pcb",
         "export",
         "pos",
@@ -153,13 +166,20 @@ export function generateStepArgs(step: GeneratePlanStep, context: GenerateStepAr
         "--side",
         "both",
         ...variantArgs,
-        input,
       ];
+      break;
     case "schematic-pdf":
-      return ["sch", "export", "pdf", "--output", context.outputPath, ...variantArgs, input];
+      args = ["sch", "export", "pdf", "--output", context.outputPath, ...variantArgs];
+      break;
     case "board-pdf":
-      return ["pcb", "export", "pdf", "--output", context.outputPath, ...variantArgs, input];
+      args = ["pcb", "export", "pdf", "--output", context.outputPath, ...variantArgs];
+      break;
   }
+  if (step.options?.length) {
+    args.push(...step.options);
+  }
+  args.push(input);
+  return args;
 }
 
 interface GenerateRunnerResult {
@@ -202,6 +222,7 @@ export interface GenerateOptions {
    * the caller must independently authenticate the reviewed source SHA.
    */
   reviewedSourceSha?: string | undefined;
+  stepOptions?: GenerateStepOptions | undefined;
 }
 
 interface GenerateStepOutcome {
@@ -543,7 +564,7 @@ export async function runGenerate(recipe: GenerateRecipe, inputOptions: Generate
     board: Boolean(options.boardFile),
     schematic: Boolean(options.schematicFile),
   };
-  const plan = buildGeneratePlan(recipe, available);
+  const plan = buildGeneratePlan(recipe, available, options.stepOptions);
   const reviewedSource = await prepareReviewedSource(options, plan, outputDir);
   const sourceFingerprintBefore = await sourceInputFingerprint(options);
   if (reviewedSource && !sourceFingerprintBefore) {
