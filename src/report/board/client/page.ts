@@ -1,5 +1,5 @@
 import type { BoardPageData } from "../types.js";
-import { answer, boardFacts } from "../words.js";
+import { answer, boardFacts, changeWord } from "../words.js";
 import { el, find, findAll } from "./dom.js";
 import type { Camera, Side } from "./geometry.js";
 import { listenToPointers } from "./input.js";
@@ -111,8 +111,9 @@ export class Page {
     if (entry) this.#state.closed.delete(entry.group.level);
     this.#show(travel);
     if (!entry) return;
-    const count = entry.group.places.length;
-    this.#say.textContent = `${entry.group.title}, ${entry.index + 1} of ${count}. ${entry.place.text}`;
+    const change = changeWord(entry.place).toLowerCase();
+    const title = [entry.group.title, change, `${entry.index + 1} of ${entry.group.places.length}`];
+    this.#say.textContent = `${title.filter(Boolean).join(", ")}. ${entry.place.text}`;
   }
 
   #show(travel: boolean): void {
@@ -139,6 +140,7 @@ export class Page {
   #filter(change: Parameters<ConstructorParameters<typeof Panel>[3]["filter"]>[0]): void {
     const { closed } = this.#state;
     if ("onlyThisSide" in change) this.#state.onlyThisSide = change.onlyThisSide;
+    else if ("change" in change) this.#state.change = change.change;
     else if (!closed.delete(change.level)) closed.add(change.level);
     this.#dropHiddenSelection();
     this.#stage?.drawPins();

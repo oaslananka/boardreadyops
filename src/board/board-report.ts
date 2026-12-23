@@ -10,6 +10,7 @@ import {
   layerFileSuffix,
 } from "../kicad/board-images.js";
 import { type BoardPlan, readBoardPlan } from "../kicad/board-plan.js";
+import type { EarlierResult } from "../report/board/comparison.js";
 import { boardPageData, type DrawnBoard, projectToDraw } from "../report/board/data.js";
 import type { ReportArtifact } from "../report/board/data-evidence.js";
 import { boardPageHtml } from "../report/board/page.js";
@@ -25,15 +26,20 @@ export interface BoardReportOptions {
   artifacts?: readonly ReportArtifact[] | undefined;
   /** Changes since the previous release. */
   changes?: FabricationDiff | undefined;
+  /** An earlier result, to show what is new and what is fixed. */
+  base?: EarlierResult | undefined;
   /** Called before the board is drawn, which takes several seconds. */
   onDraw?: (() => void) | undefined;
 }
 
-/** Draws the board of the run and returns the report as one HTML file. */
-export async function createBoardReport(result: RunResult, options: BoardReportOptions): Promise<string> {
+/** Draws the board of the run and returns the report as one HTML file, with the data that it shows. */
+export async function createBoardReport(
+  result: RunResult,
+  options: BoardReportOptions,
+): Promise<{ data: BoardPageData; page: string }> {
   const project = projectToDraw(result);
-  const board = project ? await drawBoard(project, options) : undefined;
-  return boardPageHtml(pageData(result, board, options));
+  const data = pageData(result, project ? await drawBoard(project, options) : undefined, options);
+  return { data, page: boardPageHtml(data) };
 }
 
 export function pageData(result: RunResult, board: DrawnBoard | undefined, options: BoardReportOptions): BoardPageData {
@@ -41,6 +47,7 @@ export function pageData(result: RunResult, board: DrawnBoard | undefined, optio
     result,
     board,
     changes: options.changes,
+    base: options.base,
     ...(options.checks ? { checks: options.checks } : {}),
     ...(options.artifacts ? { artifacts: options.artifacts } : {}),
   });

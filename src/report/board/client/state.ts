@@ -16,6 +16,8 @@ export interface PageState {
   /** Levels whose list is closed and whose markers are hidden. */
   closed: Set<Level>;
   onlyThisSide: boolean;
+  /** Limits a comparison to its new or its fixed places. */
+  change: "all" | "new" | "fixed";
   group?: BoardPageGroup | undefined;
   /** Index in the places of the chosen group. */
   place: number;
@@ -32,6 +34,7 @@ export function firstState(data: BoardPageData): PageState {
     query: "",
     closed: new Set(),
     onlyThisSide: false,
+    change: "all",
     place: 0,
     printing: false,
   };
@@ -82,11 +85,15 @@ function onSide(place: BoardPagePlace, side: Side): boolean {
   return place.side === "both" || place.side === side;
 }
 
+function hasChange(place: BoardPagePlace, { change }: PageState): boolean {
+  return change === "all" || place.change === change;
+}
+
 /** The places of a group that the list shows. */
 export function listedPlaces(group: BoardPageGroup, state: PageState): ListedPlace[] {
   return group.places
     .map((place, index) => ({ group, place, index }))
-    .filter((entry) => !state.onlyThisSide || onSide(entry.place, state.side));
+    .filter(({ place }) => hasChange(place, state) && (!state.onlyThisSide || onSide(place, state.side)));
 }
 
 /** The places with a marker on the visible side. The chosen place always has one. */
@@ -95,7 +102,7 @@ export function markedPlaces(data: BoardPageData, state: PageState): ListedPlace
   return data.groups
     .filter((group) => !state.closed.has(group.level))
     .flatMap((group) => group.places.map((place, index) => ({ group, place, index })))
-    .filter(({ place }) => place.x !== undefined && place.y !== undefined)
+    .filter(({ place }) => place.x !== undefined && place.y !== undefined && hasChange(place, state))
     .filter((entry) => onSide(entry.place, state.side) || isChosen(entry, state))
     .sort((a, b) => order.indexOf(a.group.level) - order.indexOf(b.group.level));
 }

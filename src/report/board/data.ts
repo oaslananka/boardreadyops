@@ -1,14 +1,15 @@
 import type { RuleCheck } from "../../core/context.js";
 import type { FabricationDiff } from "../../core/diff/fabrication.js";
 import type { Finding, Severity } from "../../core/findings.js";
-import { notCheckedList } from "../../core/not-checked.js";
 import type { ProjectBom, ProjectBomComponent, RunResult } from "../../core/result.js";
-import { listRules } from "../../core/rule-registry.js";
 import { splitRefs } from "../../util/strings.js";
 import { checkName } from "./check-names.js";
+import { compareResults, comparisonSection, type EarlierResult } from "./comparison.js";
 import { evidenceSections, type ReportArtifact } from "./data-evidence.js";
 import { findingGroups, type PartPosition } from "./data-findings.js";
+import { isNotCheckedNote, type MissingCheck, missingChecks, ruleFinder } from "./missing-checks.js";
 import type { BoardPageData, BoardPagePart } from "./types.js";
+import { changeCounts } from "./words.js";
 
 /** A part on the drawn board. */
 interface DrawnPart extends PartPosition {
@@ -37,6 +38,8 @@ export interface BoardPageInput {
   artifacts?: readonly ReportArtifact[];
   /** Changes since the previous release. */
   changes?: FabricationDiff | undefined;
+  /** With it every place says whether it is new or fixed. */
+  base?: EarlierResult | undefined;
 }
 
 /** The project whose board is worth drawing: the one with the most problems that have a position. */
@@ -54,16 +57,25 @@ export function boardPageData(input: BoardPageInput): BoardPageData {
   const { result, board } = input;
   const project = board?.project ?? result.projects.at(0)?.projectFile;
   const checks = checkLists(input);
+  const comparison = input.base && compareResults(input.base, result, input.checks ?? []);
   const parts = new Map(board?.parts.map((part) => [part.ref, { x: part.x, y: part.y, side: part.side }]));
+  const groups = findingGroups(
+    [...result.findings.filter((finding) => !isNotCheckedNote(finding)), ...(comparison?.fixed ?? [])],
+    {
+      project,
+      parts,
+      severalProjects: result.projects.length > 1,
+      blockFrom: blockingSeverity(result),
+      changeOf: comparison?.changeOf,
+    },
+  );
   return {
     project: projectName(project),
     checked: utcMinutes(result.generatedAt),
     tool: result.tool.version,
     ...drawing(board),
-    groups: findingGroups(
-      result.findings.filter((finding) => !isNotCheckedNote(finding)),
-      { project, parts, severalProjects: result.projects.length > 1, blockFrom: blockingSeverity(result) },
-    ),
+    ...(comparison ? { compared: comparison.name } : {}),
+    groups,
     parts: partList(
       result.boms?.find((bom) => bom.project === project),
       board?.parts ?? [],
@@ -71,7 +83,11 @@ export function boardPageData(input: BoardPageInput): BoardPageData {
     checked_list: checks.checked,
     not_checked: checks.notChecked,
     missing: checks.missing,
-    evidence: [...drawingNotes(input), ...evidenceSections(result, input.artifacts ?? [], input.changes)],
+    evidence: [
+      ...(comparison ? [comparisonSection(comparison, changeCounts({ groups }))] : []),
+      ...drawingNotes(input),
+      ...evidenceSections(result, input.artifacts ?? [], input.changes),
+    ],
   };
 }
 
@@ -117,34 +133,6 @@ function blockingSeverity(result: RunResult): Severity {
   return from;
 }
 
-const UNAVAILABLE = ".kicad-cli-unavailable";
-
-/** Results that only say that a check did not run. They are listed under Checks, not as problems. */
-function isNotCheckedNote(finding: Finding): boolean {
-  return finding.severity === "info" && (finding.ruleId.endsWith(UNAVAILABLE) || finding.details?.skipped === true);
-}
-
-interface MissingCheck {
-  ruleId: string;
-  reason: string;
-}
-
-function missingChecks(result: RunResult): MissingCheck[] {
-  const failed = notCheckedList(result).map((entry) => ({ ruleId: entry.ruleId, reason: entry.message }));
-  const unavailable = result.findings
-    .filter((finding) => finding.ruleId.endsWith(UNAVAILABLE))
-    .map((finding) => ({ ruleId: `${finding.ruleId.slice(0, -UNAVAILABLE.length)}.kicad`, reason: finding.message }));
-  const skipped = result.findings
-    .filter((finding) => finding.details?.skipped === true)
-    .map((finding) => ({ ruleId: finding.ruleId, reason: skipReason(finding) }));
-  return [...failed, ...unavailable, ...skipped];
-}
-
-function skipReason(finding: Finding): string {
-  const reason = finding.details?.reason;
-  return typeof reason === "string" ? reason : finding.message;
-}
-
 const INACTIVE = new Map<RuleCheck["state"], string>([
   ["off", "Switched off in the settings"],
   ["opt-in", "Runs only when the settings switch it on"],
@@ -186,11 +174,10 @@ function missingRows(missing: readonly MissingCheck[]): CheckLists["notChecked"]
 }
 
 function resultCounts(findings: readonly Finding[]): Map<string, number> {
-  const rules = new Set(listRules().map((rule) => rule.meta.id));
+  const ruleOf = ruleFinder();
   const counts = new Map<string, number>();
   for (const finding of findings) {
-    // KiCad results are named after the kind of violation, for example drc.clearance.
-    const ruleId = rules.has(finding.ruleId) ? finding.ruleId : `${finding.ruleId.split(".").at(0)}.kicad`;
+    const ruleId = ruleOf(finding);
     counts.set(ruleId, (counts.get(ruleId) ?? 0) + 1);
   }
   return counts;

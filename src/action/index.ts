@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import * as core from "@actions/core";
+import type { RuleCheck } from "../core/context.js";
 import { createLogger, type Logger } from "../core/logger.js";
 import { runResultIsNonPass } from "../core/not-checked.js";
 import { runPipeline } from "../core/pipeline.js";
@@ -11,12 +12,13 @@ import { formatJson } from "../report/json.js";
 import { formatMarkdown } from "../report/markdown.js";
 import { formatSarif } from "../report/sarif.js";
 import { writeTextFile } from "../util/fs.js";
+import { writeBoardReport } from "./board-report.js";
 import { publishActionRunToCloud } from "./cloud-publish.js";
-import { upsertPullRequestComment } from "./comment.js";
-import { buildActionHardwareImpact } from "./hardware-impact.js";
-import { readActionInputs, resolveActionConfig } from "./inputs.js";
+import { boardReportLinks, upsertPullRequestComment } from "./comment.js";
+import { type BaseComparison, compareWithBase } from "./hardware-impact.js";
+import { type ActionInputs, readActionInputs, resolveActionConfig } from "./inputs.js";
 import { setActionOutputs } from "./outputs.js";
-import { uploadArtifacts, uploadSarif } from "./upload.js";
+import { uploadArtifacts, uploadBoardReport, uploadSarif, workflowRunUrl } from "./upload.js";
 
 export async function runAction(): Promise<void> {
   const workspace = process.env.GITHUB_WORKSPACE ?? process.cwd();
@@ -46,52 +48,56 @@ export async function runAction(): Promise<void> {
     path: inputs.path,
     gate: inputs.gate,
   });
+  const checks: RuleCheck[] = [];
   const pipelineResult = await runPipeline(
     {
       ...inputs,
       notificationLinks: {
-        runUrl: githubRunUrl(),
+        runUrl: workflowRunUrl(),
       },
+      onCheck: (check) => checks.push(check),
     },
     logger,
   );
-  const result = await attachHardwareImpact(pipelineResult, workspace, inputs.artifactName, logger);
-  const written: { sarif?: string; json?: string; markdown?: string; hbom?: string } = {};
-  if (inputs.outputs.json) {
-    written.json = inputs.outputs.json;
-    await writeTextFile(written.json, formatJson(result));
-  }
-  if (inputs.outputs.sarif) {
-    written.sarif = inputs.outputs.sarif;
-    await writeTextFile(written.sarif, formatSarif(result));
-  }
-  if (inputs.outputs.markdown) {
-    written.markdown = inputs.outputs.markdown;
-    await writeTextFile(written.markdown, formatMarkdown(result));
-  }
-  if (inputs.outputs.hbom) {
-    written.hbom = inputs.outputs.hbom;
-    await writeTextFile(written.hbom, formatHbom(result));
-  }
+  const { hardwareImpact, base } = await comparison(pipelineResult, workspace, inputs.artifactName, logger);
+  const result = hardwareImpact ? { ...pipelineResult, hardwareImpact } : pipelineResult;
+  const written = await writeReports(result, inputs.outputs);
+  const report = await writeBoardReport(result, inputs.outputs.boardReport, {
+    root: inputs.path ?? workspace,
+    checks,
+    kicadCli: inputs.kicadCli,
+    base,
+  });
   if (inputs.annotations) {
     emitAnnotations(result.findings);
   }
   const cloudOutputs = await publishActionRunToCloud(result, inputs, workspace, logger);
-  setActionOutputs(result, { ...written, ...cloudOutputs });
-  await core.summary.addRaw(formatMarkdown(result)).write();
   const trustedWritesAllowed = inputs.executionPolicy !== "safe";
-  if (trustedWritesAllowed && inputs.uploadArtifacts) {
-    await uploadArtifacts(
-      inputs.artifactName,
-      Object.values(written).filter((entry): entry is string => Boolean(entry)),
-      workspace,
-    );
+  const uploads = trustedWritesAllowed && inputs.uploadArtifacts;
+  const reportUrl = uploads && report.file ? await uploadBoardReport(report.file, workspace) : undefined;
+  setActionOutputs(result, {
+    ...written,
+    ...cloudOutputs,
+    boardReport: report.file,
+    reportUrl,
+  });
+  await core.summary.addRaw(formatMarkdown(result, boardReportLinks(reportUrl))).write();
+  if (uploads) {
+    // The report has its own artifact. It only goes into the archive when that did not work.
+    const files = [...Object.values(written), reportUrl ? "" : (report.file ?? "")].filter(Boolean);
+    await uploadArtifacts(inputs.artifactName, files, workspace);
   }
   if (trustedWritesAllowed && inputs.uploadSarif && written.sarif) {
     await uploadSarif(written.sarif);
   }
   if (trustedWritesAllowed && inputs.commentPr) {
-    await upsertPullRequestComment(result, inputs.artifactName, inputs.commentFormat);
+    await upsertPullRequestComment(result, {
+      artifactName: inputs.artifactName,
+      format: inputs.commentFormat,
+      data: report.data,
+      base,
+      reportUrl,
+    });
   }
   logger.info("action.finish", {
     findings: result.summary.total,
@@ -110,20 +116,43 @@ runAction().catch((error) => {
   core.setFailed(error instanceof Error ? error.message : "BoardReadyOps failed.");
 });
 
-async function attachHardwareImpact(
-  pipelineResult: RunResult,
+async function writeReports(
+  result: RunResult,
+  outputs: ActionInputs["outputs"],
+): Promise<{ sarif?: string; json?: string; markdown?: string; hbom?: string }> {
+  const written: { sarif?: string; json?: string; markdown?: string; hbom?: string } = {};
+  if (outputs.json) {
+    written.json = outputs.json;
+    await writeTextFile(written.json, formatJson(result));
+  }
+  if (outputs.sarif) {
+    written.sarif = outputs.sarif;
+    await writeTextFile(written.sarif, formatSarif(result));
+  }
+  if (outputs.markdown) {
+    written.markdown = outputs.markdown;
+    await writeTextFile(written.markdown, formatMarkdown(result));
+  }
+  if (outputs.hbom) {
+    written.hbom = outputs.hbom;
+    await writeTextFile(written.hbom, formatHbom(result));
+  }
+  return written;
+}
+
+async function comparison(
+  result: RunResult,
   workspace: string,
   artifactName: string,
   logger: Logger,
-): Promise<RunResult> {
+): Promise<BaseComparison> {
   try {
-    const hardwareImpact = await buildActionHardwareImpact(pipelineResult, { workspace, artifactName });
-    return hardwareImpact ? { ...pipelineResult, hardwareImpact } : pipelineResult;
+    return await compareWithBase(result, { workspace, artifactName });
   } catch (error) {
     logger.warn("action.hardware_impact.unavailable", {
       errorClass: error instanceof Error ? error.name || "Error" : "UnknownError",
     });
-    return pipelineResult;
+    return { base: { missing: "failed" } };
   }
 }
 
@@ -133,11 +162,4 @@ async function ensureRunnerFile(file: string | undefined): Promise<void> {
   }
   await fs.mkdir(path.dirname(file), { recursive: true });
   await fs.appendFile(file, "", "utf8");
-}
-
-function githubRunUrl(): string | undefined {
-  const server = process.env.GITHUB_SERVER_URL;
-  const repository = process.env.GITHUB_REPOSITORY;
-  const runId = process.env.GITHUB_RUN_ID;
-  return server && repository && runId ? `${server}/${repository}/actions/runs/${runId}` : undefined;
 }

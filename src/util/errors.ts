@@ -16,3 +16,8 @@ export class HostileInputError extends Error {
 export class UnsafeConfigPatternError extends Error {
   override readonly name: string = "UnsafeConfigPatternError";
 }
+
+/** The words of an error, whatever was thrown. */
+export function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}

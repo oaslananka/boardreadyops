@@ -12,6 +12,8 @@ export interface ActionInputs extends Partial<PipelineOptions> {
     json?: string | undefined;
     markdown?: string | undefined;
     hbom?: string | undefined;
+    /** One HTML file. */
+    boardReport?: string | undefined;
   };
   /** Empty when a workflow explicitly clears it, which disables the writes that need a token. */
   githubToken: string;
@@ -61,12 +63,13 @@ export function readActionInputs(workspace = process.env.GITHUB_WORKSPACE ?? pro
       json: optionalPath(root, core.getInput("json")),
       markdown: optionalPath(root, core.getInput("markdown")),
       hbom: optionalPath(root, core.getInput("hbom")),
+      boardReport: optionalPath(root, core.getInput("html")),
     },
     uploadSarif: boolInput("upload-sarif", true),
     uploadArtifacts: boolInput("upload-artifacts", true),
     githubToken: core.getInput("github-token").trim(),
     commentPr: boolInput("comment-pr", true),
-    commentFormat: commentFormatInput(core.getInput("comment-format") || "report"),
+    commentFormat: commentFormatInput(core.getInput("comment-format") || "review"),
     artifactName: artifactName(core.getInput("artifact-name") || "boardreadyops"),
     logLevel: logLevelInput(core.getInput("log-level") || process.env.BOARDREADY_LOG_LEVEL || "info"),
     logFormat: logFormatInput(core.getInput("log-format") || process.env.BOARDREADY_LOG_FORMAT || "text"),

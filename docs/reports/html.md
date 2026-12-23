@@ -15,6 +15,7 @@ report:
 - **The answer first.** How many problems to fix before you order, or that nothing found blocks an order. If a check could not run, the answer names it.
 - **The board** on a millimetre grid between two rulers, from the front and the back, as a photo or as layers. Choose a problem and the board moves to that place and measures it from the front left corner.
 - **Problems**, grouped by check. Each group explains why it matters, how to fix it in KiCad, and every place where it occurs. Levels can be closed, and the list can be limited to the side that is shown.
+- **New and fixed**, when the report is compared with an earlier result. The [GitHub Action](../action.md#pull-request-comments) does this for a pull request: choose New or Fixed to see only those places on the board.
 - **Parts**, with a search by reference, value, footprint or part number.
 - **Checks**: what ran, what did not run and why, the limit and policy of the run, release readiness, waivers, changes since the previous release, and links to other report files of the same run.
 

@@ -1,310 +1,202 @@
-import type { BomRiskSummary } from "../core/bom-risk.js";
-import type { ReleaseMode } from "../core/config.types.js";
-import type { Finding, Severity } from "../core/findings.js";
+import type { HardwareImpactBaselineReason } from "../core/diff/hardware-impact.js";
 import type { RunResult } from "../core/result.js";
-import type { RuleCategory } from "../core/rule-registry.js";
 import { type Locale, t } from "../i18n/t.js";
+import { missingByReason } from "./board/missing-checks.js";
+import type { BoardPageData, BoardPageGroup, BoardPagePlace } from "./board/types.js";
+import { answer, changeCounts, type Level, openPlaces, placeWhere, plural, sourceLine } from "./board/words.js";
 import { stickyMarker } from "./markdown.js";
 
-export interface ReviewReportLink {
-  label: string;
-  url: string;
+/** The result of the branch that a pull request changes, or why there is none. */
+export interface ReviewBase {
+  sha?: string | undefined;
+  missing?: HardwareImpactBaselineReason | "failed" | undefined;
 }
 
-const SEVERITY_ORDER: Severity[] = ["critical", "high", "medium", "low", "info"];
-const TOP_PER_SEVERITY = 3;
+export interface ReviewComment {
+  result: RunResult;
+  /** The same data as the board report, so that both say the same. */
+  data: BoardPageData;
+  base?: ReviewBase | undefined;
+  /** The uploaded board report. */
+  reportUrl?: string | undefined;
+  runUrl?: string | undefined;
+  locale?: Locale | undefined;
+}
 
-/**
- * Render a compact, app-style release-review comment: a single decision line, a severity
- * breakdown, the top findings grouped by severity, report links, and install guidance.
- * Shares the sticky marker with the full Markdown report so the Action upserts one comment.
- */
-export function formatReviewComment(
-  result: RunResult,
-  reports: ReviewReportLink[] = [],
-  locale: Locale = "en",
-): string {
-  const lines: string[] = [
-    stickyMarker,
-    "",
-    "## BoardReadyOps release review",
-    "",
-    decisionLine(result),
-    ...firstRunNoticeLines(result, locale),
-    "",
-    ...severityTable(result, locale),
-    "",
-    ...topFindings(result, locale),
+const SHOWN_PROBLEMS = 5;
+const FOLDED_LINES = 30;
+const FIXED_LINES = 10;
+const REASON_LINES = 5;
+const MAX_TEXT = 160;
+const SHORT_SHA = 7;
+
+/** The comment on a pull request: can this board be ordered, what changed, what to fix first, where to see it. */
+export function formatReviewComment(comment: ReviewComment): string {
+  const { result, data } = comment;
+  const blocking = data.groups
+    .filter((group) => group.level === "block" && openPlaces(group).length > 0)
+    .sort((left, right) => Number(hasNew(right)) - Number(hasNew(left)));
+  const paragraphs = [
+    `${stickyMarker}\n### ${headline(comment)}`,
+    result.ruleProfile?.id === "first-run" ? t("report.ruleProfile.firstRunNotice", {}, comment.locale ?? "en") : "",
+    [comparisonLine(comment), ...notCompared(data), alsoChanged(result)].filter(Boolean).join("\n"),
+    blocking
+      .slice(0, SHOWN_PROBLEMS)
+      .map((group, index) => problem(group, index + 1, data))
+      .join("\n"),
+    foldedProblems(data, blocking.slice(SHOWN_PROBLEMS)),
+    foldedFixes(data),
+    notChecked(result),
+    links(comment),
+    `<sub>${sourceLine(data)}</sub>`,
   ];
-  const notCheckedSection = formatNotChecked(result);
-  if (notCheckedSection.length > 0) {
-    lines.push("", ...notCheckedSection);
+  return `${paragraphs.filter(Boolean).join("\n\n")}\n`;
+}
+
+function headline({ result, data }: ReviewComment): string {
+  const { tone, title } = answer(data, false);
+  const policyFailed = result.policy?.enforced === true && result.policy.status === "fail";
+  return policyFailed && tone !== "block" ? "The policy of this project is not met" : title;
+}
+
+function comparisonLine({ data, base }: ReviewComment): string {
+  if (!base) return "";
+  const commit = base.sha?.slice(0, SHORT_SHA);
+  if (data.compared !== undefined) {
+    const counts = changeCounts(data);
+    return `Compared with ${commit ?? data.compared}: ${counts.new} new, ${counts.fixed} fixed, ${counts.unchanged} unchanged.`;
   }
-  if (result.categoryBreakdown) {
-    const section = categoryBreakdownSection(result.categoryBreakdown);
-    if (section.length > 0) {
-      lines.push("", ...section);
-    }
+  const what = commit ? `earlier result for ${commit}` : "earlier result";
+  const unknown = "so this comment cannot say what is new.";
+  if (base.missing === "not-found") {
+    return `There is no ${what}, ${unknown} Run this workflow on pushes to the base branch too.`;
   }
-  if (result.hardwareImpact) {
-    lines.push("", ...hardwareImpactSection(result.hardwareImpact));
+  if (base.missing === "candidate-mismatch") {
+    return `The checked files are not the ones of this pull request, ${unknown}`;
   }
-  if (result.bomRisk && result.bomRisk.overallRiskScore > 0) {
-    lines.push("", ...bomRiskSection(result.bomRisk));
-  }
-  if (reports.length > 0) {
-    lines.push("", "### Reports", ...reports.map((report) => `- [${report.label}](${report.url})`));
-  }
-  lines.push(
-    "",
-    "---",
-    "Add the BoardReadyOps GitHub Action to post this review on every pull request — see the review app guide for the prototype workflow.",
+  return `The ${what} could not be ${base.missing === "failed" ? "loaded" : "read"}, ${unknown}`;
+}
+
+function notCompared(data: BoardPageData): string[] {
+  const rows = data.evidence.find((section) => section.title === "Comparison")?.rows ?? [];
+  return rows.filter(([name]) => name === "Not compared").map(([name, text]) => `${name}: ${plain(text)}.`);
+}
+
+function alsoChanged({ hardwareImpact: impact }: RunResult): string {
+  if (impact?.baseline.status !== "available") return "";
+  const { bom, manufacturing } = impact.facts;
+  const rows = bom.added + bom.removed + bom.changed;
+  const outputs = manufacturing.outputsAdded + manufacturing.outputsRemoved + manufacturing.outputsChanged;
+  const changed = [
+    rows > 0 ? `${plural(rows, "row")} of the parts list` : "",
+    outputs > 0 ? plural(outputs, "manufacturing output") : "",
+  ].filter(Boolean);
+  return changed.length > 0 ? `Also changed: ${changed.join(", ")}.` : "";
+}
+
+function hasNew(group: BoardPageGroup): boolean {
+  return group.places.some((place) => place.change === "new");
+}
+
+/** One problem with its place and the first thing to do. The backslashes keep it one list item with three lines. */
+function problem(group: BoardPageGroup, number: number, data: BoardPageData): string {
+  const places = openPlaces(group);
+  const added = places.filter((place) => place.change === "new");
+  const count = [plural(places.length, "place"), added.length > 0 ? `${added.length} new` : ""];
+  const shown = added.at(0) ?? places.at(0);
+  const step = group.steps.at(0);
+  return [
+    `${number}. **${plain(group.title)}** in ${count.filter(Boolean).join(", ")}`,
+    shown ? placeLine(shown, data) : "",
+    step ? `First step: ${plain(step)}` : "",
+  ]
+    .filter(Boolean)
+    .join("\\\n   ");
+}
+
+function placeLine(place: BoardPagePlace, data: BoardPageData): string {
+  return [place.text.replace(/\.$/u, ""), placeWhere(place, data.box)].filter(Boolean).map(plain).join(", ");
+}
+
+const REST: readonly [level: Level, words: string][] = [
+  ["block", "more to fix"],
+  ["look", "to look at"],
+  ["note", "good to know"],
+];
+
+function foldedProblems(data: BoardPageData, moreBlocking: readonly BoardPageGroup[]): string {
+  const levels = REST.map(([level, words]) => {
+    const groups = level === "block" ? moreBlocking : data.groups.filter((group) => group.level === level);
+    return { words, groups: groups.filter((group) => openPlaces(group).length > 0) };
+  }).filter(({ groups }) => groups.length > 0);
+  const summary = levels.map(({ words, groups }) => `${groups.length} ${words}`).join(", ");
+  const items = levels
+    .flatMap(({ groups }) => groups)
+    .map((group) => `${plain(group.title)}: ${plural(openPlaces(group).length, "place")}`);
+  return folded(summary, items, FOLDED_LINES);
+}
+
+function foldedFixes(data: BoardPageData): string {
+  const items = data.groups.flatMap((group) =>
+    group.places
+      .filter((place) => place.change === "fixed")
+      .map((place) => `${plain(group.title)}: ${placeLine(place, data)}`),
   );
-  return `${lines.join("\n")}\n`;
+  return folded(`${items.length} fixed`, items, FIXED_LINES);
 }
 
-function firstRunNoticeLines(result: RunResult, locale: Locale): string[] {
-  if (result.ruleProfile?.id !== "first-run") {
-    return [];
-  }
-  return ["", t("report.ruleProfile.firstRunNotice", {}, locale)];
+function folded(summary: string, items: readonly string[], limit: number): string {
+  if (items.length === 0) return "";
+  return `<details><summary>${summary}</summary>\n\n${bullets(firstOf(items, limit))}\n\n</details>`;
 }
 
-function reviewDecisionFailed(result: RunResult): boolean {
-  return result.summary.failed || (result.policy?.enforced === true && result.policy.status === "fail");
+function notChecked(result: RunResult): string {
+  const reasons = missingByReason(result);
+  if (reasons.length === 0) return "";
+  const lines = reasons.map(([reason, names]) => `${plain(names.join(", "))}: ${plain(reason)}`);
+  return `Not checked:\n\n${bullets(firstOf(lines, REASON_LINES))}`;
 }
 
-function decisionLine(result: RunResult): string {
-  const failed = reviewDecisionFailed(result);
-  const parts: string[] = [
-    result.summary.total > 0
-      ? `${result.summary.total} finding(s), max severity ${result.summary.maxSeverity}`
-      : "no findings",
-  ];
-  const notCheckedCount = result.notChecked?.length ?? 0;
-  if (notCheckedCount > 0) {
-    parts.push(`${notCheckedCount} check(s) could not run`);
-  }
-  if (result.readiness) {
-    parts.push(`readiness ${result.readiness.score}/100 (${result.readiness.status})`);
-  }
-  if (result.policy?.enforced) {
-    parts.push(`policy ${result.policy.status}`);
-  }
-  const modeBadge = result.releaseMode ? `${releaseModeEmoji(result.releaseMode)} ${result.releaseMode} | ` : "";
-  return `**Decision: ${failed ? "❌ FAIL" : "✅ PASS"}** — ${modeBadge}${parts.join("; ")}`;
+function firstOf(items: readonly string[], limit: number): readonly string[] {
+  const more = items.length - limit;
+  return more > 0 ? [...items.slice(0, limit), `${more} more in the board report`] : items;
 }
 
-const RELEASE_MODE_EMOJI: Record<ReleaseMode, string> = {
-  prototype: "🔬",
-  pilot: "🧪",
-  production: "🏭",
-};
-
-function releaseModeEmoji(mode: ReleaseMode): string {
-  return RELEASE_MODE_EMOJI[mode];
+function links({ reportUrl, runUrl }: ReviewComment): string {
+  const report = reportUrl && link("Open the board report", reportUrl);
+  if (!runUrl) return report ?? "";
+  return report
+    ? [report, link("see all results of this run", runUrl)].join(" or ")
+    : link("See all results of this run", runUrl);
 }
 
-function severityTable(result: RunResult, locale: Locale): string[] {
-  const rows: string[] = ["| Severity | Count |", "| --- | ---: |"];
-  for (const severity of SEVERITY_ORDER) {
-    const count = result.summary[severity];
-    if (severity === "info" && count === 0) {
-      continue;
-    }
-    rows.push(`| ${severityLabel(severity, locale)} | ${count} |`);
-  }
-  return rows;
+function link(words: string, address: string): string {
+  return `[${words}](${address})`;
 }
 
-function topFindings(result: RunResult, locale: Locale): string[] {
-  if (result.findings.length === 0) {
-    return ["No blocking findings — this board is ready for the next release step."];
-  }
-  const lines: string[] = ["### Top findings"];
-  for (const severity of SEVERITY_ORDER) {
-    const group = result.findings.filter((finding) => finding.severity === severity);
-    if (group.length === 0) {
-      continue;
-    }
-    lines.push("", `**${severityLabel(severity, locale)}** (${group.length})`);
-    for (const finding of group.slice(0, TOP_PER_SEVERITY)) {
-      lines.push(`- \`${finding.ruleId}\` — ${finding.message} (${location(finding)})`);
-    }
-    if (group.length > TOP_PER_SEVERITY) {
-      lines.push(`- …and ${group.length - TOP_PER_SEVERITY} more.`);
-    }
-  }
-  return lines;
+function bullets(items: readonly string[]): string {
+  return items.map((item) => `- ${item}`).join("\n");
 }
 
-function formatNotChecked(result: RunResult): string[] {
-  const entries = result.notChecked ?? [];
-  if (entries.length === 0) return [];
-  const grouped = new Map<string, { project: string; message: string; ruleIds: string[] }>();
-  for (const entry of entries) {
-    const key = `${entry.project}\0${entry.message}`;
-    const existing = grouped.get(key);
-    if (existing) {
-      existing.ruleIds.push(entry.ruleId);
-    } else {
-      grouped.set(key, { project: entry.project, message: entry.message, ruleIds: [entry.ruleId] });
-    }
-  }
-  const lines: string[] = ["### Not checked"];
-  for (const group of grouped.values()) {
-    const rules = group.ruleIds.map((id) => `\`${escapeCommentCode(id)}\``).join(", ");
-    lines.push(`- ${escapeCommentText(group.message)} — ${rules} (\`${escapeCommentCode(group.project)}\`)`);
-  }
-  return lines;
-}
+const ENTITIES = new Map([...`&<>[]\\*_~|\``].map((sign) => [sign, `&#${sign.codePointAt(0)};`]));
+/** GitHub looks for names, issues and addresses after it has read the entities, so only a gap stops it. */
+const GAP = "&#8203;";
 
-function escapeCommentText(value: string): string {
-  return value
-    .replaceAll(/[\r\n]+/g, " ")
-    .replaceAll("&", "&amp;")
-    .replaceAll("\\", "&#92;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll("[", "&#91;")
-    .replaceAll("]", "&#93;")
-    .replaceAll("@", "&#64;")
-    .replaceAll("://", ":&#8203;//");
-}
+/** GitHub also reads a dollar sign as the start of a formula after a backslash or as an entity. */
+const DOLLAR = ["span", "/span"].map((tag) => `<${tag}>`).join("$");
 
-function escapeCommentCode(value: string): string {
-  return value.replace(/[\r\n`]+/g, " ").trim();
-}
-
-function location(finding: Finding): string {
-  const line = finding.location?.line ? `:${finding.location.line}` : "";
-  return `\`${finding.resource.path}${line}\``;
-}
-
-function severityLabel(severity: Severity, locale: Locale): string {
-  return t(`severity.${severity}`, {}, locale);
-}
-
-const CATEGORY_LABEL: Record<RuleCategory, string> = {
-  electrical: "Electrical",
-  manufacturability: "Manufacturability (DFM)",
-  assembly: "Assembly (DFA)",
-  testability: "Testability (DFT)",
-  sourcing: "Sourcing / BOM",
-  release: "Release",
-  unclassified: "Other",
-};
-
-/** Only domains with at least one finding, so a comment with mostly-clean domains stays scannable. */
-function categoryBreakdownSection(breakdown: NonNullable<RunResult["categoryBreakdown"]>): string[] {
-  const withFindings = breakdown.filter((category) => category.total > 0);
-  if (withFindings.length === 0) {
-    return [];
-  }
-  const lines = ["### By domain", "", "| Domain | Findings | Blocking |", "| --- | ---: | ---: |"];
-  for (const category of withFindings) {
-    const blocking = category.critical + category.high;
-    lines.push(`| ${CATEGORY_LABEL[category.category]} | ${category.total} | ${blocking} |`);
-  }
-  return lines;
-}
-
-function hardwareImpactSection(impact: NonNullable<RunResult["hardwareImpact"]>): string[] {
-  const lines = ["### Hardware impact"];
-  if (impact.baseline.status === "unavailable") {
-    lines.push(
-      "",
-      "Exact base SHA evidence unavailable; the current run result is still valid, but no authoritative PR change comparison was produced.",
-    );
-    return lines;
-  }
-
-  const domains = impact.assessment.affectedDomains.length;
-  lines.push(
-    "",
-    `${impact.assessment.materialChange ? "Material change" : "No material change"} · risk ${impact.assessment.riskDirection} · ${domains} affected ${domains === 1 ? "domain" : "domains"}`,
-    "",
-    "#### Changed facts",
-    "",
-    ...hardwareImpactFactLines(impact),
-    "",
-    "#### Impact assessment",
-    "",
-    `- Risk direction: ${impact.assessment.riskDirection}`,
-    `- Material change: ${impact.assessment.materialChange ? "yes" : "no"}`,
-    `- Affected domains: ${impact.assessment.affectedDomains.length > 0 ? impact.assessment.affectedDomains.join(", ") : "none"}`,
-  );
-  return lines;
-}
-
-function hardwareImpactFactLines(impact: NonNullable<RunResult["hardwareImpact"]>): string[] {
-  const lines: string[] = [];
-  const readiness = impact.facts.readiness;
-  if (readiness.conclusion?.changed) {
-    lines.push(`- Release conclusion: ${readiness.conclusion.previous} → ${readiness.conclusion.current}`);
-  }
-  if (readiness.scoreDelta !== 0 || readiness.statusChanged) {
-    lines.push(
-      `- Readiness: ${score(readiness.previousScore)} → ${score(readiness.currentScore)} (${delta(readiness.scoreDelta)})`,
-    );
-  }
-  const findings = impact.facts.findings;
-  if (findings.added > 0 || findings.resolved > 0 || (findings.worsened ?? 0) > 0 || (findings.improved ?? 0) > 0) {
-    const blocker = blockerSuffix(findings.addedBlocking, "new");
-    const resolved = blockerSuffix(findings.resolvedBlocking, "resolved");
-    const severityChanges =
-      (findings.worsened ?? 0) > 0 || (findings.improved ?? 0) > 0
-        ? `; severity ↑${findings.worsened ?? 0} / ↓${findings.improved ?? 0}`
-        : "";
-    lines.push(`- Findings: +${findings.added} / -${findings.resolved}${blocker}${resolved}${severityChanges}`);
-  }
-  const bomChanged = impact.facts.bom.added + impact.facts.bom.removed + impact.facts.bom.changed;
-  if (bomChanged > 0) {
-    lines.push(`- BOM: ${bomChanged} changed ${bomChanged === 1 ? "row" : "rows"}`);
-  }
-  const outputChanged =
-    impact.facts.manufacturing.outputsAdded +
-    impact.facts.manufacturing.outputsRemoved +
-    impact.facts.manufacturing.outputsChanged;
-  if (outputChanged > 0) {
-    lines.push(`- Manufacturing: ${outputChanged} changed ${outputChanged === 1 ? "output" : "outputs"}`);
-  }
-  return lines.length > 0 ? lines : ["- No supported v1 facts changed."];
-}
-
-function blockerSuffix(count: number, state: "new" | "resolved"): string {
-  if (count <= 0) return "";
-  const noun = count === 1 ? "blocker" : "blockers";
-  return `; ${count} ${state} ${noun}`;
-}
-
-function score(value: number | null): string {
-  return value === null ? "n/a" : String(value);
-}
-
-function delta(value: number | null): string {
-  if (value === null) return "n/a";
-  return value > 0 ? `+${value}` : String(value);
-}
-
-function bomRiskSection(risk: BomRiskSummary): string[] {
-  const atRisk = risk.components.filter((c) => c.riskLevel !== "none");
-  const lines: string[] = [
-    "### BOM Supply-Chain Risk",
-    "",
-    `Overall risk score: **${risk.overallRiskScore}/100** (${risk.overallRiskLevel}) — ` +
-      `${risk.totalComponents} component(s) evaluated, ${atRisk.length} at risk.`,
-  ];
-  if (atRisk.length > 0) {
-    lines.push("", "| Component | Score | Level | Factors |", "| --- | ---: | --- | --- |");
-    for (const c of atRisk) {
-      const parts: string[] = [];
-      if (c.factors.missingMpn) parts.push("no MPN");
-      if (c.factors.missingManufacturer) parts.push("no manufacturer");
-      if (c.factors.noSuppliers) parts.push("no suppliers");
-      else if (c.factors.singleSourceNoAlternates) parts.push("single source");
-      lines.push(`| \`${c.reference}\` | ${c.riskScore} | ${c.riskLevel} | ${parts.join(", ") || "—"} |`);
-    }
-  }
-  return lines;
+/** Text of a design as plain text: no mention, link, formula or markup comes out of it. */
+function plain(text: string): string {
+  const line = text.replaceAll(/\s+/gu, " ").trim();
+  const signs = [...line];
+  const short = signs.length > MAX_TEXT ? `${signs.slice(0, MAX_TEXT).join("")}…` : line;
+  return short
+    .replaceAll(/[&<>[\]\\*_~|`]/gu, (sign) => ENTITIES.get(sign) ?? "")
+    .replaceAll("@", `@${GAP}`)
+    .replaceAll(/#(?=\d)(?!\d+;)/gu, `#${GAP}`)
+    .replaceAll(/\bGH-/giu, (start) => `${start.slice(0, 2)}${GAP}-`)
+    .replaceAll("://", `:${GAP}//`)
+    .replaceAll(/\bwww\./giu, (start) => `${start.slice(0, 3)}${GAP}.`)
+    .split("$")
+    .join(DOLLAR);
 }

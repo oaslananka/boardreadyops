@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { HtmlValidate } from "html-validate";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createBoardReport } from "../../../src/cli/board-report.js";
+import { createBoardReport } from "../../../src/board/board-report.js";
 import { writeReports } from "../../../src/cli/output.js";
 import { validateConfig } from "../../../src/core/config.js";
 import { createFinding, summarizeFindings } from "../../../src/core/findings.js";
@@ -134,7 +134,7 @@ describe("writing the HTML report", () => {
   it("draws the board from its file when KiCad is missing and says what is not shown", async () => {
     const root = await writeProject();
     const onDraw = vi.fn();
-    const data = dataOf(await createBoardReport(result(), { root, kicadCli: NO_KICAD, onDraw }));
+    const data = dataOf((await createBoardReport(result(), { root, kicadCli: NO_KICAD, onDraw })).page);
     expect(onDraw).toHaveBeenCalledOnce();
     expect(data).toMatchObject({
       project: "main",
@@ -154,7 +154,7 @@ describe("writing the HTML report", () => {
 
   it("still lists the problems when the board cannot be read", async () => {
     const root = await writeProject("not a board");
-    const data = dataOf(await createBoardReport(result(), { root, kicadCli: NO_KICAD }));
+    const data = dataOf((await createBoardReport(result(), { root, kicadCli: NO_KICAD })).page);
     expect(data.groups).toHaveLength(1);
     expect(data).not.toHaveProperty("box");
     expect(data.evidence[0]?.rows).toEqual([["Missing", "hw/main.kicad_pcb could not be read"]]);

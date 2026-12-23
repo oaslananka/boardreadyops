@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   stat: vi.fn(),
   readFile: vi.fn(),
   loadExactBaseRunResult: vi.fn(),
+  loadCommitRunResult: vi.fn(),
 }));
 
 vi.mock("@actions/github", () => ({
@@ -25,9 +26,10 @@ vi.mock("node:fs/promises", () => ({
 
 vi.mock("../../../src/action/previous-result.js", () => ({
   loadExactBaseRunResult: mocks.loadExactBaseRunResult,
+  loadCommitRunResult: mocks.loadCommitRunResult,
 }));
 
-import { buildActionHardwareImpact } from "../../../src/action/hardware-impact.js";
+import { compareWithBase } from "../../../src/action/hardware-impact.js";
 
 const baseSha = "a".repeat(40);
 const headSha = "b".repeat(40);
@@ -71,6 +73,7 @@ beforeEach(() => {
   mocks.stat.mockReset();
   mocks.readFile.mockReset();
   mocks.loadExactBaseRunResult.mockReset();
+  mocks.loadCommitRunResult.mockReset();
   mocks.execFile.mockImplementation((_command, _args, _options, callback) => callback(null, `${headSha}\n`, ""));
   mocks.stat.mockResolvedValue({ isDirectory: () => true, isFile: () => false });
   mocks.readFile.mockResolvedValue(`${headSha}\n`);
@@ -90,7 +93,7 @@ afterEach(() => {
   }
 });
 
-describe("buildActionHardwareImpact", () => {
+describe("hardware impact of a pull request", () => {
   it("uses trusted pull_request base/head SHAs", async () => {
     mocks.context.payload = {
       pull_request: {
@@ -99,7 +102,10 @@ describe("buildActionHardwareImpact", () => {
       },
     };
 
-    const impact = await buildActionHardwareImpact(run(71), { workspace: "/workspace", artifactName: "boardreadyops" });
+    const { hardwareImpact: impact } = await compareWithBase(run(71), {
+      workspace: "/workspace",
+      artifactName: "boardreadyops",
+    });
 
     expect(mocks.loadExactBaseRunResult).toHaveBeenCalledWith({
       token: "token",
@@ -136,7 +142,7 @@ describe("buildActionHardwareImpact", () => {
       throw new Error(`unexpected read: ${String(file)}`);
     });
 
-    await buildActionHardwareImpact(run(), { workspace: "/workspace", artifactName: "boardreadyops" });
+    await compareWithBase(run(), { workspace: "/workspace", artifactName: "boardreadyops" });
 
     expect(mocks.loadExactBaseRunResult).toHaveBeenCalledWith(expect.objectContaining({ analyzedSha: headSha }));
     expect(mocks.execFile).not.toHaveBeenCalled();
@@ -157,7 +163,7 @@ describe("buildActionHardwareImpact", () => {
       throw new Error(`unexpected read: ${String(file)}`);
     });
 
-    await buildActionHardwareImpact(run(), { workspace: "/workspace", artifactName: "boardreadyops" });
+    await compareWithBase(run(), { workspace: "/workspace", artifactName: "boardreadyops" });
 
     expect(mocks.loadExactBaseRunResult).toHaveBeenCalledWith(expect.objectContaining({ analyzedSha: headSha }));
     expect(mocks.execFile).not.toHaveBeenCalled();
@@ -177,7 +183,10 @@ describe("buildActionHardwareImpact", () => {
     ]);
     mocks.getOctokit.mockReturnValue({ rest: { checks: { listForRef } }, paginate });
 
-    const impact = await buildActionHardwareImpact(run(71), { workspace: "/workspace", artifactName: "boardreadyops" });
+    const { hardwareImpact: impact } = await compareWithBase(run(71), {
+      workspace: "/workspace",
+      artifactName: "boardreadyops",
+    });
 
     expect(paginate).toHaveBeenCalledWith(listForRef, {
       owner: "octo",
@@ -262,17 +271,17 @@ describe("buildActionHardwareImpact", () => {
     const paginate = vi.fn(async () => checks);
     mocks.getOctokit.mockReturnValue({ rest: { checks: { listForRef } }, paginate });
 
-    await expect(
-      buildActionHardwareImpact(run(), { workspace: "/workspace", artifactName: "boardreadyops" }),
-    ).resolves.toBeUndefined();
+    await expect(compareWithBase(run(), { workspace: "/workspace", artifactName: "boardreadyops" })).resolves.toEqual(
+      {},
+    );
     expect(mocks.loadExactBaseRunResult).not.toHaveBeenCalled();
     expect(mocks.execFile).not.toHaveBeenCalled();
   });
 
   it("returns undefined when there is no PR comparison context", async () => {
-    await expect(
-      buildActionHardwareImpact(run(), { workspace: "/workspace", artifactName: "boardreadyops" }),
-    ).resolves.toBeUndefined();
+    await expect(compareWithBase(run(), { workspace: "/workspace", artifactName: "boardreadyops" })).resolves.toEqual(
+      {},
+    );
     expect(mocks.execFile).not.toHaveBeenCalled();
     expect(mocks.loadExactBaseRunResult).not.toHaveBeenCalled();
   });
@@ -286,10 +295,83 @@ describe("buildActionHardwareImpact", () => {
       },
     };
 
-    await expect(
-      buildActionHardwareImpact(run(), { workspace: "/workspace", artifactName: "boardreadyops" }),
-    ).resolves.toBeUndefined();
+    await expect(compareWithBase(run(), { workspace: "/workspace", artifactName: "boardreadyops" })).resolves.toEqual(
+      {},
+    );
     expect(mocks.execFile).not.toHaveBeenCalled();
     expect(mocks.loadExactBaseRunResult).not.toHaveBeenCalled();
+  });
+});
+
+describe("result to compare a pull request with", () => {
+  const options = { workspace: "/workspace", artifactName: "boardreadyops" };
+  const mergeSha = "c".repeat(40);
+  const firstParent = "d".repeat(40);
+  const getCommit = vi.fn();
+  const mismatch = { status: "unavailable", baseSha, reason: "candidate-mismatch" };
+
+  function pullRequest(headRepository = "octo/board") {
+    mocks.context.payload = {
+      pull_request: {
+        base: { sha: baseSha, repo: { full_name: "octo/board" } },
+        head: { sha: headSha, repo: { full_name: headRepository } },
+      },
+    };
+  }
+
+  beforeEach(() => {
+    pullRequest();
+    getCommit.mockReset();
+    getCommit.mockResolvedValue({ data: { parents: [{ sha: firstParent }, { sha: headSha }] } });
+    mocks.getOctokit.mockReturnValue({ rest: { git: { getCommit } } });
+  });
+
+  it("is the one of the base commit when the pull request itself was checked", async () => {
+    const { base } = await compareWithBase(run(), options);
+    expect(base).toEqual({ sha: baseSha, result: run(82) });
+    expect(getCommit).not.toHaveBeenCalled();
+  });
+
+  it("is the one of the first parent when the merge was checked", async () => {
+    mocks.readFile.mockResolvedValue(`${mergeSha}\n`);
+    mocks.loadExactBaseRunResult.mockResolvedValue(mismatch);
+    mocks.loadCommitRunResult.mockResolvedValue({
+      status: "available",
+      baseSha: firstParent,
+      runId: 1,
+      result: run(60),
+    });
+    const { base, hardwareImpact } = await compareWithBase(run(), options);
+    expect(getCommit).toHaveBeenCalledWith({ owner: "octo", repo: "board", commit_sha: mergeSha });
+    expect(mocks.loadCommitRunResult).toHaveBeenCalledWith(expect.objectContaining({ baseSha: firstParent }));
+    expect(base).toEqual({ sha: firstParent, result: run(60) });
+    expect(hardwareImpact?.baseline).toEqual({ status: "unavailable", sha: baseSha, reason: "candidate-mismatch" });
+  });
+
+  it.each([
+    ["another commit", [{ sha: firstParent }]],
+    ["the merge of another commit", [{ sha: firstParent }, { sha: "e".repeat(40) }]],
+    ["a merge of three commits", [{ sha: firstParent }, { sha: headSha }, { sha: "e".repeat(40) }]],
+  ])("does not exist when %s was checked", async (_name, parents) => {
+    mocks.loadExactBaseRunResult.mockResolvedValue(mismatch);
+    getCommit.mockResolvedValue({ data: { parents } });
+    await expect(compareWithBase(run(), options)).resolves.toMatchObject({ base: { missing: "candidate-mismatch" } });
+    expect(mocks.loadCommitRunResult).not.toHaveBeenCalled();
+  });
+
+  it("says why there is none", async () => {
+    mocks.loadExactBaseRunResult.mockResolvedValue({ status: "unavailable", baseSha, reason: "not-found" });
+    await expect(compareWithBase(run(), options)).resolves.toMatchObject({
+      base: { sha: baseSha, missing: "not-found" },
+    });
+    mocks.loadExactBaseRunResult.mockResolvedValue(mismatch);
+    getCommit.mockRejectedValue(new Error("offline"));
+    await expect(compareWithBase(run(), options)).resolves.toMatchObject({ base: { missing: "failed" } });
+  });
+
+  it("is also there for a pull request from a fork, without the hardware impact", async () => {
+    pullRequest("someone/board");
+    const comparison = await compareWithBase(run(), options);
+    expect(comparison).toEqual({ base: { sha: baseSha, result: run(82) } });
   });
 });

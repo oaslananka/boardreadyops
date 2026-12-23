@@ -152,6 +152,7 @@ export class Stage {
     this.#pinPlaces = markedPlaces(this.#data, this.#state).map((entry) => {
       const chosen = isChosen(entry, this.#state);
       const classes = ["pin", `l-${entry.group.level}`];
+      if (entry.place.change === "fixed") classes.push("fixed");
       if (chosen) classes.push("on");
       else if (dimmed && entry.group !== this.#state.group) classes.push("dim");
       const element = button(

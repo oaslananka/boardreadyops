@@ -13,6 +13,7 @@ flowchart LR
   core["Core orchestration"]
   rules["Rule modules"]
   report["Report emitters"]
+  board["Board report"]
   notifiers["Notifier dispatch"]
   kicad["KiCad parsers"]
   bom["BOM loaders"]
@@ -23,6 +24,10 @@ flowchart LR
 
   action --> core
   action --> report
+  action --> board
+  cli --> board
+  board --> kicad
+  board --> report
   cli --> core
   cli --> report
   cli --> kicad
@@ -58,6 +63,7 @@ The structure check enforces these constraints:
 - `src/core` owns orchestration and may call generated contracts, registered rules, notifier dispatch, and utilities.
 - `src/notifiers` owns best-effort notification delivery. It may consume core finding/config types and utilities, but notifier failures must not block pipeline results.
 - `src/rules` may use core types plus the BOM, KiCad, pinmap, and utility layers needed to evaluate hardware checks.
+- `src/board` draws a board with KiCad and puts it into the HTML report. The CLI and the Action share it.
 - `src/report` consumes core results and formats output. It does not import rule implementations.
 - `src/bom`, `src/kicad`, and `src/pinmap` stay parser-focused. Their cross-layer imports are limited to the parser dependencies encoded by the structure verifier.
 - `src/util` and `src/generated` are leaf dependencies. `src/types` is reserved for ambient declarations and is not a shared import target unless the verifier is updated with an explicit dependency edge.

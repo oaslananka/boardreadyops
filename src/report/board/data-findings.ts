@@ -4,6 +4,7 @@ import { listRules, type RuleMetadata } from "../../core/rule-registry.js";
 import { compareCodePoints } from "../../util/strings.js";
 import { readableId } from "./check-names.js";
 import type { BoardPageGroup, BoardPagePlace } from "./types.js";
+import { openPlaces } from "./words.js";
 
 type Level = BoardPageGroup["level"];
 type AffectedItem = NonNullable<Finding["affectedItems"]>[number];
@@ -23,6 +24,8 @@ export interface FindingPlacement {
   severalProjects: boolean;
   /** Lowest severity that stops the order. */
   blockFrom: Severity;
+  /** What happened to a finding since an earlier result. */
+  changeOf?: ((finding: Finding) => BoardPagePlace["change"]) | undefined;
 }
 
 const LEVEL_ORDER: Record<Level, number> = { block: 0, look: 1, note: 2 };
@@ -44,14 +47,18 @@ export function findingGroups(findings: readonly Finding[], placement: FindingPl
       key: group.ruleId,
       level: group.level,
       ...groupText(group.ruleId, group.findings, rules.get(group.ruleId)),
-      places: group.findings.map((finding) => findingPlace(finding, placement)),
+      places: openFirst(group.findings.map((finding) => findingPlace(finding, placement))),
     }))
     .sort(
       (a, b) =>
         LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level] ||
-        b.places.length - a.places.length ||
+        openPlaces(b).length - openPlaces(a).length ||
         compareCodePoints(a.key, b.key),
     );
+}
+
+function openFirst(places: BoardPagePlace[]): BoardPagePlace[] {
+  return places.toSorted((a, b) => Number(a.change === "fixed") - Number(b.change === "fixed"));
 }
 
 function findingLevel(finding: Finding, blockFrom: Severity): Level {
@@ -107,8 +114,10 @@ function findingPlace(finding: Finding, placement: FindingPlacement): BoardPageP
   const onOtherBoard = placement.severalProjects && finding.project !== placement.project;
   const position = onOtherBoard ? undefined : boardPosition(finding, placement.parts);
   const sheet = finding.location?.sheet;
+  const change = placement.changeOf?.(finding);
   return {
     text: `${placeText(finding)}${finding.suppressed ? " (accepted for this project)" : ""}`,
+    ...(change === undefined ? {} : { change }),
     ...position,
     ...(sheet === undefined ? {} : { sheet }),
     ...(value === undefined ? {} : { value }),

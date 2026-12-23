@@ -106,7 +106,29 @@ describe("action bundle", () => {
       "INPUT_FAIL-ON": "never",
     });
     expect(result.status, `${result.stdout}\n${result.stderr}`).toBe(0);
-    expect(await outputValue(path.join(workspace, "github-output.txt"), "findings")).toBe("1");
+    const outputs = path.join(workspace, "github-output.txt");
+    expect(await outputValue(outputs, "findings")).toBe("1");
+    expect(await outputValue(outputs, "html-path")).toBe("");
+    expect(await outputValue(outputs, "report-url")).toBe("");
+  });
+
+  it("writes the board report without KiCad and reports its path", async () => {
+    const workspace = await workspaceFromFixture("pinmap-mismatch");
+    const result = runActionBundle(workspace, {
+      INPUT_PATH: ".",
+      INPUT_CONFIG: "boardreadyops.yml",
+      INPUT_HTML: "out/report.html",
+      "INPUT_KICAD-CLI": path.join(os.tmpdir(), "boardreadyops-no-such-kicad-cli"),
+      "INPUT_UPLOAD-SARIF": "false",
+      "INPUT_UPLOAD-ARTIFACTS": "false",
+      "INPUT_COMMENT-PR": "false",
+      INPUT_ANNOTATIONS: "false",
+      "INPUT_FAIL-ON": "never",
+    });
+    expect(result.status, `${result.stdout}\n${result.stderr}`).toBe(0);
+    const file = path.join(workspace, "out", "report.html");
+    expect(await outputValue(path.join(workspace, "github-output.txt"), "html-path")).toBe(file);
+    expect(await fs.readFile(file, "utf8")).toMatch(/^<!doctype html>/iu);
   });
 
   it("writes HBOM output and reports the action output path", async () => {

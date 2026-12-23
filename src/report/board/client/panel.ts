@@ -1,5 +1,14 @@
 import type { BoardPageData, BoardPageEvidence, BoardPageGroup } from "../types.js";
-import { LEVELS, type Level, partMatches, partWords, placeWhere, sourceLine } from "../words.js";
+import {
+  changeCounts,
+  changeWord,
+  LEVELS,
+  type Level,
+  partMatches,
+  partWords,
+  placeWhere,
+  sourceLine,
+} from "../words.js";
 import { button, el, find, findAll } from "./dom.js";
 import { levelIcon } from "./icon.js";
 import { type ListedPlace, listedPlaces, type PageState, type Tab } from "./state.js";
@@ -12,8 +21,8 @@ interface PanelActions {
   choosePart(part: Part): void;
   /** Goes to the next or the previous place of the open problem. */
   step(by: 1 | -1): void;
-  /** Opens or closes a level, or limits the list to the visible side. */
-  filter(change: { level: Level } | { onlyThisSide: boolean }): void;
+  /** Opens or closes a level, or limits the list to the visible side or to one kind of change. */
+  filter(change: { level: Level } | { onlyThisSide: boolean } | Pick<PageState, "change">): void;
 }
 
 /** The lists beside the board. They reach every place without a mouse. */
@@ -92,13 +101,58 @@ export class Panel {
         },
         levelIcon(level),
         title,
-        el("span", { class: "n" }, String(groups.reduce((sum, { places }) => sum + places.length, 0))),
+        this.#count(groups.flatMap(({ places }) => places)),
       );
       const list = open ? groups.map(({ group, places }) => this.#group(group, places)) : [];
       return [el("h3", { class: `level l-${level}` }, heading), ...list];
     });
-    if (levels.length === 0) levels.push(el("p", { class: "empty" }, "There are no problems on this side."));
-    return this.#hasBoard ? [this.#sideFilter(), ...levels] : levels;
+    if (levels.length === 0) levels.push(el("p", { class: "empty" }, this.#nothingListed()));
+    const filters = [
+      ...(this.#data.compared === undefined ? [] : [this.#changeFilter()]),
+      ...(this.#hasBoard ? [this.#sideFilter()] : []),
+    ];
+    return [...filters, ...levels];
+  }
+
+  #nothingListed(): string {
+    const { change, onlyThisSide } = this.#state;
+    const nothingFixed = change === "fixed" ? "Nothing was fixed" : "There are no problems";
+    const what = change === "new" ? "Nothing is new" : nothingFixed;
+    return onlyThisSide ? `${what} on this side.` : `${what}.`;
+  }
+
+  /** The number of problems. What is fixed is not a problem any more and only counts when nothing else is listed. */
+  #count(places: readonly ListedPlace[]): Node {
+    const open = places.filter(({ place }) => place.change !== "fixed").length;
+    const onlyFixed = this.#state.change === "fixed" ? String(places.length) : "Fixed";
+    return el("span", { class: "n" }, open > 0 ? String(open) : onlyFixed);
+  }
+
+  #changeFilter(): Node {
+    const counts = changeCounts(this.#data);
+    const choices = [
+      ["all", "All"],
+      ["new", `New ${counts.new}`],
+      ["fixed", `Fixed ${counts.fixed}`],
+    ] as const;
+    return el(
+      "fieldset",
+      { class: "seg changes" },
+      el("legend", { class: "vh" }, `Compared with ${this.#data.compared ?? ""}`),
+      ...choices.map(([change, label]) =>
+        button(
+          {
+            "data-change": change,
+            "data-key": `change ${change}`,
+            "aria-pressed": String(this.#state.change === change),
+          },
+          () => {
+            this.#actions.filter({ change });
+          },
+          label,
+        ),
+      ),
+    );
   }
 
   #sideFilter(): Node {
@@ -119,7 +173,7 @@ export class Panel {
         this.#actions.choose(group === this.#state.group ? undefined : first);
       },
       el("span", {}, group.title),
-      el("span", { class: "n" }, String(places.length)),
+      this.#count(places),
     );
     const box = el("div", { class: open ? "group open" : "group" }, title);
     if (open) box.append(this.#groupDetail(group, places));
@@ -177,7 +231,7 @@ export class Panel {
         this.#actions.choose(entry);
       },
       entry.place.text,
-      el("small", {}, placeWhere(entry.place, this.#data.box)),
+      el("small", {}, [changeWord(entry.place), placeWhere(entry.place, this.#data.box)].filter(Boolean).join(", ")),
     );
   }
 

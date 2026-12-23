@@ -44,11 +44,12 @@ update channel. Select a newer reviewed full release tag or commit SHA to upgrad
 | `json` | `boardreadyops.findings.json` | Output JSON findings path. Empty disables. |
 | `markdown` | `boardreadyops.report.md` | Output Markdown report path. Empty disables. |
 | `hbom` | `` | Output CycloneDX hardware SBOM path. Empty disables. |
+| `html` | `boardreadyops.report.html` | Output path of the board report, one HTML file that shows every problem on the board. In a matrix, give each job its own file name. Empty disables. |
 | `upload-sarif` | `true` | Upload SARIF to GitHub Code Scanning. |
-| `upload-artifacts` | `true` | Upload reports as workflow artifacts. |
+| `upload-artifacts` | `true` | Upload reports as workflow artifacts. The board report is a file of its own that opens in the browser. |
 | `github-token` | `${{ github.token }}` | Token used to comment on pull requests, upload SARIF, and read the earlier run that the fabrication diff compares against. Defaults to the workflow's own token; override only to post as a different identity. |
 | `comment-pr` | `true` | Post a sticky Markdown comment on pull requests. |
-| `comment-format` | `report` | Pull request comment style. One of report (full Markdown report) or review (compact release-review summary). |
+| `comment-format` | `review` | Pull request comment style. One of review (whether the board can be ordered, what changed, what to fix first) or report (full Markdown report). |
 | `artifact-name` | `boardreadyops` | Workflow artifact name. |
 | `fail-on` | `high` | Severity threshold above which the action exits non-zero. One of critical, high, medium, low, never. |
 | `annotations` | `true` | Emit ::error/::warning workflow annotations. |
@@ -76,15 +77,51 @@ update channel. Select a newer reviewed full release tag or commit SHA to upgrad
 | `json-path` | JSON output path if produced. |
 | `markdown-path` | Markdown output path if produced. |
 | `hbom-path` | CycloneDX hardware SBOM output path if produced. |
+| `html-path` | Path of the board report if produced. |
+| `report-url` | Address of the uploaded board report. Empty when it was not uploaded. |
 | `review-url` | URL of the created or updated cloud hardware review. |
 | `cloud-run-id` | Ingested cloud release run identifier. |
 | `evidence-pack-id` | Deterministic SHA-256 evidence digest for this review revision. |
 
 ## Pull request comments
 
-When `comment-pr` is enabled, the sticky pull request comment summarizes the current findings. With `comment-format: review`, BoardReadyOps also attempts an exact-base hardware-impact comparison: the exact pull request base SHA is compared with the exact analyzed head SHA using a BoardReadyOps JSON artifact from the same workflow identity. There is no latest-run or same-branch fallback. If exact-base evidence is unavailable, the comment says so and the current-run decision remains valid. The default `report` format keeps its existing fabrication-diff behavior when a prior report artifact can be discovered.
+With `comment-pr`, which is on by default, the Action writes one comment on the pull request and updates it with every run. It answers four questions, in this order:
 
-Exact-base artifact discovery uses the job-scoped repository `GITHUB_TOKEN` and needs `actions: read`. The historical/current detailed report artifacts remain in the target repository; only the bounded structured impact summary is eligible for hosted result publication.
+1. Can this board be ordered, or how many problems are there to fix first?
+2. What changed: how many findings are new, fixed and unchanged.
+3. What to fix first: up to five problems that block an order, with a place and the first step. New ones come first. Everything else is folded.
+4. Where to see it: a link to the board report.
+
+`comment-format: report` writes the full Markdown report instead. The comment needs `pull-requests: write`. If it cannot be written, the Action warns and its result stays the same.
+
+### Board report
+
+The Action writes the [HTML report](reports/html.md) to `html` and uploads it as an artifact of its own, not as an archive, so the link in the comment opens it in the browser. Only people who can read the repository can open it, and GitHub deletes it after 14 days. It is not published anywhere else.
+
+- The drawing needs KiCad on the runner, for example with the [container Action](github-action.md). Without KiCad the report shows the outline and the markers.
+- An artifact takes the name of its file, and a name can be used once per workflow run. In a matrix, give each job its own file, for example `html: report-${{ matrix.board }}.html`. When the report cannot be uploaded on its own, it goes into the archive with the other reports.
+- With `upload-artifacts: "false"` nothing is uploaded and the comment has no link to the report. The path is in the output `html-path`.
+- An empty `html` switches the report off.
+
+### What is new and what is fixed
+
+The Action compares the findings with the result of the base branch, which it takes from an earlier run of the same workflow. For that:
+
+- run the workflow on pushes to the base branch too,
+- keep `json` and `upload-artifacts` on,
+- give the job `actions: read`, which a private repository needs.
+
+By default a pull request workflow checks out the merge of the base branch and the pull request. The Action then compares with exactly that commit of the base branch. When the head commit of the pull request is checked out, it compares with the base commit that GitHub names for the pull request. There is no other fallback: without a result for that commit the comment says so and gives no numbers. Findings of a check that did not run this time are neither fixed nor unchanged; the comment names them.
+
+### Changed parts and manufacturing files
+
+When the head commit of the pull request is checked out, the comment also says how many rows of the parts list and how many manufacturing outputs changed. The JSON report has the details in `hardwareImpact`. The `report` format keeps its comparison with the last run of the branch.
+
+### Pull requests from forks
+
+GitHub gives these runs a token that can only read, so there is no comment. The report and the summary of the workflow run are still there. With `safe-mode: "true"` the Action uploads nothing and writes no comment.
+
+All reports stay in the target repository; only the bounded structured impact summary is eligible for hosted result publication.
 
 ### Native visual publication (explicit opt-in)
 
