@@ -312,6 +312,33 @@ describe("BOM attribution on the run result", () => {
     const result = await runPipeline({ path: root, rules: ["release.revision-set"], failOn: "never" });
     expect(result.fabrication.bom).toEqual([]);
     expect(result.boms?.[0]?.components).toEqual([]);
+    expect(result.notChecked).toEqual([
+      expect.objectContaining({
+        ruleId: "bom.evidence",
+        project: "main.kicad_pro",
+        message: expect.stringContaining("maximum sheet count"),
+      }),
+    ]);
+    expect(result.summary.failed).toBe(true);
+    expect(result.readiness?.status).toBe("blocked");
+  });
+
+  it("does not add a duplicate BOM-evidence not-checked entry when a full run already reported the hierarchy", async () => {
+    const root = await writeFixture({
+      "main.kicad_pro": "{}",
+      "main.kicad_sch": `(kicad_sch ${Array.from({ length: 500 }, (_, index) => `(sheet (property "Sheetfile" "child${index}.kicad_sch"))`).join(" ")})`,
+      "main.kicad_pcb": emptyBoard,
+    });
+    const result = await runPipeline({ path: root, failOn: "never" });
+    const notChecked = result.notChecked ?? [];
+    const bomEvidence = notChecked.filter((entry) => entry.ruleId === "bom.evidence");
+    const bomRuleEntries = notChecked.filter(
+      (entry) => entry.ruleId.startsWith("bom.") && entry.ruleId !== "bom.evidence",
+    );
+    expect(bomRuleEntries.length).toBeGreaterThan(0);
+    expect(bomEvidence).toEqual([]);
+    expect(result.summary.failed).toBe(true);
+    expect(result.readiness?.status).toBe("blocked");
   });
 
   it("rejects non-file and oversized schematic pages before reading their contents", async () => {

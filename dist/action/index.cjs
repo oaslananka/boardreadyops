@@ -101485,7 +101485,8 @@ var manufacturingPatterns = {
 };
 async function captureFabricationSnapshot(root, projects, options, config3) {
   const loadedBoms = await loadBomRows(await resolveProjectBomPaths(root, projects, options, config3));
-  const bomRows = loadedBoms.paths.length > 0 ? loadedBoms.rows : await loadSchematicRows(root, projects);
+  const schematic = loadedBoms.paths.length > 0 ? { rows: [], errors: [] } : await loadSchematicRows(root, projects);
+  const bomRows = loadedBoms.paths.length > 0 ? loadedBoms.rows : schematic.rows;
   const snapshotBom = bomRows.map((row) => snapshotBomRow(root, row));
   const outputs = await Promise.all(
     [
@@ -101496,8 +101497,11 @@ async function captureFabricationSnapshot(root, projects, options, config3) {
     ].filter((entry) => Boolean(entry))
   );
   return {
-    bom: snapshotBom.toSorted(compareSnapshotBomRows),
-    outputs: outputs.toSorted((a, b) => a.kind.localeCompare(b.kind))
+    snapshot: {
+      bom: snapshotBom.toSorted(compareSnapshotBomRows),
+      outputs: outputs.toSorted((a, b) => a.kind.localeCompare(b.kind))
+    },
+    bomEvidenceErrors: schematic.errors
   };
 }
 async function loadBomRows(paths) {
@@ -101514,14 +101518,14 @@ async function loadBomRows(paths) {
 }
 async function loadSchematicRows(root, projects) {
   const rows = [];
-  try {
-    await mapLimit(projects, 1, async (project) => {
+  for (const project of projects) {
+    try {
       for (const row of await loadProjectSchematicRows(root, project)) rows.push(row);
-    });
-  } catch {
-    return [];
+    } catch (error124) {
+      return { rows: [], errors: [{ project: toPosixPath2(project.projectFile), error: error124 }] };
+    }
   }
-  return rows;
+  return { rows, errors: [] };
 }
 function snapshotBomRow(root, row) {
   return {
@@ -102844,7 +102848,20 @@ async function postProcessPhase(ctx, findings, projects) {
   const waiverResult = applyWaivers(sorted, ctx.config.waivers ?? []);
   logFalsePositiveSignals(ctx, waiverResult.falsePositiveSignals);
   const effectiveFindings = waiverResult.findings;
-  const fabrication = await captureFabricationSnapshot(ctx.root, projects, ctx.options, ctx.config);
+  const fabricationCapture = await captureFabricationSnapshot(ctx.root, projects, ctx.options, ctx.config);
+  const fabrication = fabricationCapture.snapshot;
+  for (const entry of fabricationCapture.bomEvidenceErrors) {
+    const hasBomNotChecked = ctx.notChecked.some(
+      (item) => item.project === entry.project && item.ruleId.startsWith("bom.")
+    );
+    if (!hasBomNotChecked) {
+      ctx.notChecked.push({
+        ruleId: "bom.evidence",
+        project: entry.project,
+        message: sanitizeRuleErrorMessage(entry.error, ctx.root)
+      });
+    }
+  }
   const firmware = await captureFirmwareSnapshot(ctx.root);
   const baseReadiness = await computeRunReadiness(
     ctx.root,
@@ -131220,6 +131237,10 @@ function formatReviewComment(result, reports = [], locale = "en") {
     "",
     ...topFindings2(result, locale)
   ];
+  const notCheckedSection = formatNotChecked(result);
+  if (notCheckedSection.length > 0) {
+    lines.push("", ...notCheckedSection);
+  }
   if (result.categoryBreakdown) {
     const section = categoryBreakdownSection(result.categoryBreakdown);
     if (section.length > 0) {
@@ -131251,6 +131272,10 @@ function decisionLine(result) {
   const parts = [
     result.summary.total > 0 ? `${result.summary.total} finding(s), max severity ${result.summary.maxSeverity}` : "no findings"
   ];
+  const notCheckedCount = result.notChecked?.length ?? 0;
+  if (notCheckedCount > 0) {
+    parts.push(`${notCheckedCount} check(s) could not run`);
+  }
   if (result.readiness) {
     parts.push(`readiness ${result.readiness.score}/100 (${result.readiness.status})`);
   }
@@ -131298,6 +131323,32 @@ function topFindings2(result, locale) {
     }
   }
   return lines;
+}
+function formatNotChecked(result) {
+  const entries = result.notChecked ?? [];
+  if (entries.length === 0) return [];
+  const grouped = /* @__PURE__ */ new Map();
+  for (const entry of entries) {
+    const key = `${entry.project}\0${entry.message}`;
+    const existing = grouped.get(key);
+    if (existing) {
+      existing.ruleIds.push(entry.ruleId);
+    } else {
+      grouped.set(key, { project: entry.project, message: entry.message, ruleIds: [entry.ruleId] });
+    }
+  }
+  const lines = ["### Not checked"];
+  for (const group of grouped.values()) {
+    const rules = group.ruleIds.map((id) => `\`${escapeCommentCode(id)}\``).join(", ");
+    lines.push(`- ${escapeCommentText(group.message)} \u2014 ${rules} (\`${escapeCommentCode(group.project)}\`)`);
+  }
+  return lines;
+}
+function escapeCommentText(value) {
+  return value.replace(/[\r\n]+/g, " ").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\[/g, "\\[").replace(/\]/g, "\\]").replace(/@/g, "&#64;");
+}
+function escapeCommentCode(value) {
+  return value.replace(/[\r\n`]+/g, " ").trim();
 }
 function location(finding2) {
   const line = finding2.location?.line ? `:${finding2.location.line}` : "";

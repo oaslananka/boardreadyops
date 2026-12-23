@@ -400,7 +400,20 @@ async function postProcessPhase(ctx: PipelineContext, findings: Finding[], proje
   const waiverResult = applyWaivers(sorted, ctx.config.waivers ?? []);
   logFalsePositiveSignals(ctx, waiverResult.falsePositiveSignals);
   const effectiveFindings = waiverResult.findings;
-  const fabrication = await captureFabricationSnapshot(ctx.root, projects, ctx.options, ctx.config);
+  const fabricationCapture = await captureFabricationSnapshot(ctx.root, projects, ctx.options, ctx.config);
+  const fabrication = fabricationCapture.snapshot;
+  for (const entry of fabricationCapture.bomEvidenceErrors) {
+    const hasBomNotChecked = ctx.notChecked.some(
+      (item) => item.project === entry.project && item.ruleId.startsWith("bom."),
+    );
+    if (!hasBomNotChecked) {
+      ctx.notChecked.push({
+        ruleId: "bom.evidence",
+        project: entry.project,
+        message: sanitizeRuleErrorMessage(entry.error, ctx.root),
+      });
+    }
+  }
   const firmware = await captureFirmwareSnapshot(ctx.root);
   const baseReadiness = await computeRunReadiness(
     ctx.root,
@@ -508,7 +521,7 @@ async function resolveProjectBoms(ctx: PipelineContext, projects: ProjectContext
 interface AssembleRunResultOptions {
   ctx: PipelineContext;
   effectiveFindings: Finding[];
-  fabrication: Awaited<ReturnType<typeof captureFabricationSnapshot>>;
+  fabrication: Awaited<ReturnType<typeof captureFabricationSnapshot>>["snapshot"];
   firmware: Awaited<ReturnType<typeof captureFirmwareSnapshot>>;
   readiness: ReadinessScore;
   summary: ReturnType<typeof summarizeFindings>;

@@ -35,6 +35,10 @@ export function formatReviewComment(
     "",
     ...topFindings(result, locale),
   ];
+  const notCheckedSection = formatNotChecked(result);
+  if (notCheckedSection.length > 0) {
+    lines.push("", ...notCheckedSection);
+  }
   if (result.categoryBreakdown) {
     const section = categoryBreakdownSection(result.categoryBreakdown);
     if (section.length > 0) {
@@ -69,6 +73,10 @@ function decisionLine(result: RunResult): string {
       ? `${result.summary.total} finding(s), max severity ${result.summary.maxSeverity}`
       : "no findings",
   ];
+  const notCheckedCount = result.notChecked?.length ?? 0;
+  if (notCheckedCount > 0) {
+    parts.push(`${notCheckedCount} check(s) could not run`);
+  }
   if (result.readiness) {
     parts.push(`readiness ${result.readiness.score}/100 (${result.readiness.status})`);
   }
@@ -120,6 +128,42 @@ function topFindings(result: RunResult, locale: Locale): string[] {
     }
   }
   return lines;
+}
+
+function formatNotChecked(result: RunResult): string[] {
+  const entries = result.notChecked ?? [];
+  if (entries.length === 0) return [];
+  const grouped = new Map<string, { project: string; message: string; ruleIds: string[] }>();
+  for (const entry of entries) {
+    const key = `${entry.project}\0${entry.message}`;
+    const existing = grouped.get(key);
+    if (existing) {
+      existing.ruleIds.push(entry.ruleId);
+    } else {
+      grouped.set(key, { project: entry.project, message: entry.message, ruleIds: [entry.ruleId] });
+    }
+  }
+  const lines: string[] = ["### Not checked"];
+  for (const group of grouped.values()) {
+    const rules = group.ruleIds.map((id) => `\`${escapeCommentCode(id)}\``).join(", ");
+    lines.push(`- ${escapeCommentText(group.message)} — ${rules} (\`${escapeCommentCode(group.project)}\`)`);
+  }
+  return lines;
+}
+
+function escapeCommentText(value: string): string {
+  return value
+    .replace(/[\r\n]+/g, " ")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/\[/g, "\\[")
+    .replace(/\]/g, "\\]")
+    .replace(/@/g, "&#64;");
+}
+
+function escapeCommentCode(value: string): string {
+  return value.replace(/[\r\n`]+/g, " ").trim();
 }
 
 function location(finding: Finding): string {

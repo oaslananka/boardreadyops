@@ -74095,7 +74095,6 @@ function registerBuiltInRules() {
 var import_node_crypto5 = __toESM(require("node:crypto"), 1);
 var import_node_fs3 = require("node:fs");
 var import_node_path47 = __toESM(require("node:path"), 1);
-init_async();
 init_path();
 var manufacturingPatterns = {
   gerber: ["**/*.gbr", "**/*.gbrjob"],
@@ -74104,7 +74103,8 @@ var manufacturingPatterns = {
 };
 async function captureFabricationSnapshot(root, projects, options, config3) {
   const loadedBoms = await loadBomRows(await resolveProjectBomPaths(root, projects, options, config3));
-  const bomRows = loadedBoms.paths.length > 0 ? loadedBoms.rows : await loadSchematicRows(root, projects);
+  const schematic = loadedBoms.paths.length > 0 ? { rows: [], errors: [] } : await loadSchematicRows(root, projects);
+  const bomRows = loadedBoms.paths.length > 0 ? loadedBoms.rows : schematic.rows;
   const snapshotBom = bomRows.map((row) => snapshotBomRow(root, row));
   const outputs = await Promise.all(
     [
@@ -74115,8 +74115,11 @@ async function captureFabricationSnapshot(root, projects, options, config3) {
     ].filter((entry) => Boolean(entry))
   );
   return {
-    bom: snapshotBom.toSorted(compareSnapshotBomRows),
-    outputs: outputs.toSorted((a, b) => a.kind.localeCompare(b.kind))
+    snapshot: {
+      bom: snapshotBom.toSorted(compareSnapshotBomRows),
+      outputs: outputs.toSorted((a, b) => a.kind.localeCompare(b.kind))
+    },
+    bomEvidenceErrors: schematic.errors
   };
 }
 async function loadBomRows(paths) {
@@ -74133,14 +74136,14 @@ async function loadBomRows(paths) {
 }
 async function loadSchematicRows(root, projects) {
   const rows2 = [];
-  try {
-    await mapLimit(projects, 1, async (project) => {
+  for (const project of projects) {
+    try {
       for (const row of await loadProjectSchematicRows(root, project)) rows2.push(row);
-    });
-  } catch {
-    return [];
+    } catch (error123) {
+      return { rows: [], errors: [{ project: toPosixPath(project.projectFile), error: error123 }] };
+    }
   }
-  return rows2;
+  return { rows: rows2, errors: [] };
 }
 function snapshotBomRow(root, row) {
   return {
@@ -75665,7 +75668,20 @@ async function postProcessPhase(ctx, findings, projects) {
   const waiverResult = applyWaivers(sorted, ctx.config.waivers ?? []);
   logFalsePositiveSignals(ctx, waiverResult.falsePositiveSignals);
   const effectiveFindings = waiverResult.findings;
-  const fabrication = await captureFabricationSnapshot(ctx.root, projects, ctx.options, ctx.config);
+  const fabricationCapture = await captureFabricationSnapshot(ctx.root, projects, ctx.options, ctx.config);
+  const fabrication = fabricationCapture.snapshot;
+  for (const entry of fabricationCapture.bomEvidenceErrors) {
+    const hasBomNotChecked = ctx.notChecked.some(
+      (item2) => item2.project === entry.project && item2.ruleId.startsWith("bom.")
+    );
+    if (!hasBomNotChecked) {
+      ctx.notChecked.push({
+        ruleId: "bom.evidence",
+        project: entry.project,
+        message: sanitizeRuleErrorMessage(entry.error, ctx.root)
+      });
+    }
+  }
   const firmware = await captureFirmwareSnapshot(ctx.root);
   const baseReadiness = await computeRunReadiness(
     ctx.root,

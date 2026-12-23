@@ -6,7 +6,6 @@ import type { BomRow } from "../bom/types.js";
 import type { BoardReadyOpsConfig } from "../core/config.js";
 import type { PipelineOptions, ProjectContext } from "../core/context.js";
 import type { FabricationSnapshot } from "../core/diff/fabrication.js";
-import { mapLimit } from "../util/async.js";
 import { toPosixPath } from "../util/path.js";
 import { resolveProjectBomPaths } from "./bom/project-files.js";
 import { loadProjectSchematicRows } from "./bom/schematic-rows.js";
@@ -18,14 +17,28 @@ const manufacturingPatterns: Record<string, string[]> = {
   position: ["**/*.pos", "**/*position*.csv"],
 };
 
+export interface BomEvidenceCaptureError {
+  project: string;
+  error: unknown;
+}
+
+export interface FabricationSnapshotCapture {
+  snapshot: FabricationSnapshot;
+  bomEvidenceErrors: BomEvidenceCaptureError[];
+}
+
 export async function captureFabricationSnapshot(
   root: string,
   projects: ProjectContext[],
   options: PipelineOptions,
   config: BoardReadyOpsConfig,
-): Promise<FabricationSnapshot> {
+): Promise<FabricationSnapshotCapture> {
   const loadedBoms = await loadBomRows(await resolveProjectBomPaths(root, projects, options, config));
-  const bomRows = loadedBoms.paths.length > 0 ? loadedBoms.rows : await loadSchematicRows(root, projects);
+  const schematic =
+    loadedBoms.paths.length > 0
+      ? { rows: [] as BomRow[], errors: [] as BomEvidenceCaptureError[] }
+      : await loadSchematicRows(root, projects);
+  const bomRows = loadedBoms.paths.length > 0 ? loadedBoms.rows : schematic.rows;
   const snapshotBom = bomRows.map((row) => snapshotBomRow(root, row));
   const outputs = await Promise.all(
     [
@@ -37,8 +50,11 @@ export async function captureFabricationSnapshot(
   );
 
   return {
-    bom: snapshotBom.toSorted(compareSnapshotBomRows),
-    outputs: outputs.toSorted((a, b) => a.kind.localeCompare(b.kind)),
+    snapshot: {
+      bom: snapshotBom.toSorted(compareSnapshotBomRows),
+      outputs: outputs.toSorted((a, b) => a.kind.localeCompare(b.kind)),
+    },
+    bomEvidenceErrors: schematic.errors,
   };
 }
 
@@ -56,18 +72,22 @@ async function loadBomRows(paths: string[]): Promise<{ paths: string[]; rows: Bo
   return { paths: loadedPaths, rows };
 }
 
-async function loadSchematicRows(root: string, projects: ProjectContext[]): Promise<BomRow[]> {
+async function loadSchematicRows(
+  root: string,
+  projects: ProjectContext[],
+): Promise<{ rows: BomRow[]; errors: BomEvidenceCaptureError[] }> {
   const rows: BomRow[] = [];
-  try {
-    await mapLimit(projects, 1, async (project) => {
+  for (const project of projects) {
+    try {
       for (const row of await loadProjectSchematicRows(root, project)) rows.push(row);
-    });
-  } catch {
-    // Non-BOM scans remain available, but an incomplete or hostile hierarchy cannot
-    // provide a trustworthy BOM snapshot. The BOM rules report the same issue as not checked.
-    return [];
+    } catch (error) {
+      // Non-BOM scans remain available, but an incomplete or hostile hierarchy cannot
+      // provide a trustworthy BOM snapshot. The pipeline records this as not checked
+      // when no BOM rule already reported the same project.
+      return { rows: [], errors: [{ project: toPosixPath(project.projectFile), error }] };
+    }
   }
-  return rows;
+  return { rows, errors: [] };
 }
 
 function snapshotBomRow(root: string, row: BomRow): FabricationSnapshot["bom"][number] {
