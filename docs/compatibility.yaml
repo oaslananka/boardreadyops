@@ -23,9 +23,12 @@ kicad:
     - "9.0"
   tested:
     - "10.0"
+  localVerified:
+    - "11.0"
   notes:
     "9.0": "Upstream EOL since April 2026. Removed from CI in May 2026 — may still work but is untested."
     "10.0": "Current recommended stable line. Hosted readiness CI uses the official digest-pinned KiCad 10 OCI image and verifies kicad-cli 10.0.x."
+    "11.0": "Supported line, not yet recommended. KiCad 11.0.0-rc1 on Linux (AppImage; kicad-cli reports 11.0.0) was locally verified with `review footprint-diff` and `release archive`; not CI-tested."
 node:
   minimum: "24"
   minimumVersion: "24.0.0"

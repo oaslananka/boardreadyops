@@ -67,8 +67,10 @@ but remains **unvalidated and unsupported** in engines.node and CI until the
 dependency and cross-platform validation is completed.
 
 KiCad CLI compatibility is CI-tested on KiCad 10.0, with 10.0.8 as the latest
-verified patch (native CLI netlist and PCB DRC smoke on 2026-11-03). KiCad 9.0
-remains the minimum supported line but is upstream EOL and no longer CI-tested. The machine-readable policy and generated support table
+verified patch (native CLI netlist and PCB DRC smoke on 2026-11-03). KiCad 11.x
+is supported: KiCad 11.0.0-rc1 on Linux was locally verified with
+`review footprint-diff` and `release archive`, but it is not yet recommended or
+CI-tested. KiCad 9.0 remains the minimum supported line but is upstream EOL and no longer CI-tested. The machine-readable policy and generated support table
 live in [docs/support-matrix.md](docs/support-matrix.md).
 
 ### Install Via Script
@@ -123,7 +125,7 @@ boardreadyops release verify build/release
 boardreadyops handoff create build/release --profile jlcpcb
 
 # Optional: export actual Gerber/Excellon bytes as an unsigned, locally verified ZIP
-# Requires KiCad CLI 10, exactly one PCB project and a clean checkout; ignore build/ in Git
+# Requires KiCad CLI 10.0.x or 11.x, exactly one PCB project and a clean checkout; ignore build/ in Git
 boardreadyops release archive . --reviewed-source-sha "$(git rev-parse HEAD)"
 ```
 

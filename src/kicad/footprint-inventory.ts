@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { HostileInputError } from "../util/errors.js";
+import { verifiedFootprintPlacement } from "./footprint-placement.js";
 import { directChildLists, listHead, listValue, parseKicadDocument } from "./project-model.js";
 import type { SexprListNode } from "./sexpr.js";
 
@@ -27,30 +28,8 @@ function singleChild(node: SexprListNode, name: string): SexprListNode | undefin
   return matches.length === 1 ? matches[0] : undefined;
 }
 
-const DECIMAL = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/u;
-
 function scalarArgumentCount(node: SexprListNode): number {
   return node.children.slice(1).filter((child) => child.kind !== "list").length;
-}
-
-function parseDecimal(raw: string | undefined): number | undefined {
-  if (raw === undefined || !DECIMAL.test(raw)) return undefined;
-  const value = Number(raw);
-  return Number.isFinite(value) ? value : undefined;
-}
-
-function verifiedPlacement(node: SexprListNode): { x: number; y: number; rotation?: number } | undefined {
-  // Exact source placement must be scalar x/y and optional scalar rotation.
-  // A nested S-expression in the rotation slot is not an omitted angle.
-  if (node.children.length < 3 || node.children.length > 4 || node.children.some((child) => child.kind === "list")) {
-    return undefined;
-  }
-  const x = parseDecimal(listValue(node, 1));
-  const y = parseDecimal(listValue(node, 2));
-  const rotationRaw = listValue(node, 3);
-  const rotation = rotationRaw === undefined ? undefined : parseDecimal(rotationRaw);
-  if (x === undefined || y === undefined || (rotationRaw !== undefined && rotation === undefined)) return undefined;
-  return { x, y, ...(rotation === undefined ? {} : { rotation }) };
 }
 
 function validLibraryFootprintId(value: string | undefined): value is string {
@@ -61,9 +40,8 @@ function validLibraryFootprintId(value: string | undefined): value is string {
 
 function sourceFootprint(node: SexprListNode): VerifiedPcbFootprint | undefined {
   const uuidNode = singleChild(node, "uuid");
-  const positionNode = singleChild(node, "at");
   const layerNode = singleChild(node, "layer");
-  if (!uuidNode || !positionNode || !layerNode) return undefined;
+  if (!uuidNode || !layerNode) return undefined;
   const rawUuid = listValue(uuidNode);
   const references = directChildLists(node, "property").filter((child) => listValue(child, 1) === "Reference");
   const referenceProperty = references.length === 1 ? references[0] : undefined;
@@ -82,7 +60,7 @@ function sourceFootprint(node: SexprListNode): VerifiedPcbFootprint | undefined 
   ) {
     return undefined;
   }
-  const place = verifiedPlacement(positionNode);
+  const place = verifiedFootprintPlacement(node);
   if (!place) return undefined;
   return {
     sourceUuid: rawUuid.toLowerCase(),

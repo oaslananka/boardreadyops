@@ -69,7 +69,7 @@ export function buildMonorepoIntegrationPlan({ environment = process.env, kicadA
 }
 
 export function isSupportedKicadVersion(version) {
-  return /^(9|10)\./u.test(version.trim());
+  return /^(9|10|11)\./u.test(version.trim());
 }
 
 export function buildKicadCliCandidates({ environment = process.env, platform = process.platform } = {}) {

@@ -451,6 +451,7 @@ function normalizeCompatibilityConfig(input) {
       latestVerified: stringValue(kicad.latestVerified, "kicad.latestVerified"),
       eol: stringArray(kicad.eol ?? [], "kicad.eol"),
       tested: stringArray(kicad.tested, "kicad.tested"),
+      localVerified: stringArray(kicad.localVerified ?? [], "kicad.localVerified"),
       notes: stringRecord(kicad.notes ?? {}, "kicad.notes"),
     },
     node: {
@@ -483,8 +484,8 @@ function kicadLatestVerifiedCell(config, version) {
 }
 
 function kicadMatrixVersions(config) {
-  return [...new Set([...config.kicad.eol, ...config.kicad.tested])].sort((left, right) =>
-    compareSeries(parseSeries(left), parseSeries(right)),
+  return [...new Set([...config.kicad.eol, ...config.kicad.tested, ...config.kicad.localVerified])].sort(
+    (left, right) => compareSeries(parseSeries(left), parseSeries(right)),
   );
 }
 
@@ -494,6 +495,9 @@ function kicadSupportStatus(config, version) {
   }
   if (config.kicad.tested.includes(version)) {
     return "CI-tested line";
+  }
+  if (config.kicad.localVerified.includes(version)) {
+    return "Supported, locally verified only";
   }
   if (config.kicad.eol.includes(version) && version === config.kicad.minimum) {
     return "Minimum supported, upstream EOL, not CI-tested";
