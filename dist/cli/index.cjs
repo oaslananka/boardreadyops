@@ -78281,7 +78281,9 @@ function openCommand(file3, platform = process.platform, env = process.env) {
 function openFile(file3, { command, args } = openCommand(file3)) {
   return new Promise((resolve) => {
     const child = (0, import_node_child_process3.spawn)(command, args, { detached: true, stdio: "ignore", windowsHide: true });
-    child.once("error", () => resolve(false));
+    child.once("error", () => {
+      resolve(false);
+    });
     child.once("spawn", () => {
       child.unref();
       resolve(true);
@@ -80505,7 +80507,7 @@ async function writeReports(result, root, outputs, loaded, stdout, locale = "en"
     }));
     written.set(format, await writeOrStdout(root, target, text, stdout));
   }
-  return Object.fromEntries(written);
+  return written;
 }
 function reportText(format, result, locale, page) {
   switch (format) {
@@ -80649,7 +80651,9 @@ var Progress = class {
     if (!this.active) return;
     this.text = text;
     if (this.timer) return;
-    this.timer = setInterval(() => this.draw(), 80);
+    this.timer = setInterval(() => {
+      this.draw();
+    }, 80);
     this.timer.unref();
     this.draw();
   }
@@ -80857,10 +80861,18 @@ function progressOf({ streams, color, quiet }) {
   const colors = terminalColors(streams.stderr, color);
   const line = new Progress(streams.stderr, colors, quiet);
   return {
-    start: () => line.show("Reading the KiCad files"),
-    progress: (done, total) => line.show(`Checked ${done} of ${total}`),
-    drawing: () => line.show("Drawing the board for the report"),
-    stop: () => line.clear(),
+    start: () => {
+      line.show("Reading the KiCad files");
+    },
+    progress: (done, total) => {
+      line.show(`Checked ${done} of ${total}`);
+    },
+    drawing: () => {
+      line.show("Drawing the board for the report");
+    },
+    stop: () => {
+      line.clear();
+    },
     failed: () => {
       line.clear();
       if (!quiet) streams.stderr.write(`\u{1F4A5} ${colors.red("Analysis Error!")}
@@ -81000,11 +81012,11 @@ async function runCommand(pathInput, options, streams, commandName = "run", runt
       nextScope = createRunScope(onStep);
       return scope.run(analyze);
     };
-    const { html: configuredPage } = loaded.config.report ?? {};
+    const configured = new Map(Object.entries(loaded.config.report ?? {}));
     const { page: namedPage } = outputOptions(options);
     const namesPage = namedPage !== void 0;
     const page = pageTarget({
-      named: namesPage || configuredPage !== void 0,
+      named: namesPage || configured.get("html") !== void 0,
       // `run` shows the board without being asked, unless only other reports are wanted.
       byItself: commandName === "run" && !hasExplicitReportOutput(options),
       mayOpen: (commandName === "run" || namesPage) && options.open !== false && options.watch !== true && showsSummary(options, loaded, streams)
@@ -81037,9 +81049,9 @@ async function runCommand(pathInput, options, streams, commandName = "run", runt
         });
         view.written(
           cliResult,
-          Object.values(files).filter((file3) => file3 !== "-")
+          [...files.values()].filter((file3) => file3 !== "-")
         );
-        const { html: pageFile } = files;
+        const pageFile = files.get("html");
         if (page.opens && hasProject && pageFile) view.opened(await (runtime.openFile ?? openFile)(pageFile));
         return resultExitCode;
       } catch (err) {
@@ -81216,12 +81228,12 @@ function resolveOptionalPath(root, value) {
   return trimmed ? import_node_path60.default.resolve(root, normalizePathInput(trimmed)) : void 0;
 }
 function outputOptions(options) {
-  const { html: page } = options;
+  const given = new Map(Object.entries(options));
   return {
     json: writesJsonToStdout(options) ? "-" : optionPath(options.json, "boardreadyops.findings.json"),
     sarif: optionPath(options.sarif, "boardreadyops.sarif.json"),
     markdown: optionPath(options.markdown, "boardreadyops.report.md"),
-    page: optionPath(page, "boardreadyops.report.html")
+    page: optionPath(given.get("html"), "boardreadyops.report.html")
   };
 }
 function optionPath(value, fallback) {

@@ -39,7 +39,9 @@ export function openCommand(
 export function openFile(file: string, { command, args }: OpenCommand = openCommand(file)): Promise<boolean> {
   return new Promise((resolve) => {
     const child = spawn(command, args, { detached: true, stdio: "ignore", windowsHide: true });
-    child.once("error", () => resolve(false));
+    child.once("error", () => {
+      resolve(false);
+    });
     child.once("spawn", () => {
       child.unref();
       resolve(true);

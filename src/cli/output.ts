@@ -33,7 +33,7 @@ export async function writeReports(
   stdout: NodeJS.WritableStream,
   locale: Locale = "en",
   board: BoardReportInput = {},
-): Promise<Partial<Record<ReportFormat, string>>> {
+): Promise<ReadonlyMap<ReportFormat, string>> {
   const targets = reportTargets(outputs, loaded);
   const written = new Map<ReportFormat, string>();
   for (const [format, target] of targets) {
@@ -44,7 +44,7 @@ export async function writeReports(
     }));
     written.set(format, await writeOrStdout(root, target, text, stdout));
   }
-  return Object.fromEntries(written);
+  return written;
 }
 
 function reportText(

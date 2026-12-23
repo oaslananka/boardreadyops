@@ -22,7 +22,9 @@ export class Progress {
     if (!this.active) return;
     this.text = text;
     if (this.timer) return;
-    this.timer = setInterval(() => this.draw(), 80);
+    this.timer = setInterval(() => {
+      this.draw();
+    }, 80);
     this.timer.unref();
     this.draw();
   }

@@ -9,9 +9,9 @@ import { type ColorMode, terminalColors, terminalColumns } from "./terminal.js";
 
 /** What a run says while it works and when it is done. */
 export interface RunView {
-  start(): void;
-  progress(done: number, total: number): void;
-  drawing(): void;
+  start: () => void;
+  progress: (done: number, total: number) => void;
+  drawing: () => void;
   /** The checks are done. Reports are written afterwards, which can take several seconds. */
   checked(result: RunResult, checks: readonly RuleCheck[]): void;
   /** All reports are written. `files` are their places without the ones on standard output. */
@@ -92,10 +92,18 @@ function progressOf({ streams, color, quiet }: RunViewOptions) {
   const colors = terminalColors(streams.stderr, color);
   const line = new Progress(streams.stderr, colors, quiet);
   return {
-    start: () => line.show("Reading the KiCad files"),
-    progress: (done: number, total: number) => line.show(`Checked ${done} of ${total}`),
-    drawing: () => line.show("Drawing the board for the report"),
-    stop: () => line.clear(),
+    start: () => {
+      line.show("Reading the KiCad files");
+    },
+    progress: (done: number, total: number) => {
+      line.show(`Checked ${done} of ${total}`);
+    },
+    drawing: () => {
+      line.show("Drawing the board for the report");
+    },
+    stop: () => {
+      line.clear();
+    },
     failed: () => {
       line.clear();
       if (!quiet) streams.stderr.write(`💥 ${colors.red("Analysis Error!")}\n`);

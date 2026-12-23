@@ -217,11 +217,11 @@ export async function runCommand(
       nextScope = createRunScope(onStep);
       return scope.run(analyze);
     };
-    const { html: configuredPage } = loaded.config.report ?? {};
+    const configured = new Map(Object.entries(loaded.config.report ?? {}));
     const { page: namedPage } = outputOptions(options);
     const namesPage = namedPage !== undefined;
     const page = pageTarget({
-      named: namesPage || configuredPage !== undefined,
+      named: namesPage || configured.get("html") !== undefined,
       // `run` shows the board without being asked, unless only other reports are wanted.
       byItself: commandName === "run" && !hasExplicitReportOutput(options),
       mayOpen:
@@ -259,9 +259,9 @@ export async function runCommand(
         });
         view.written(
           cliResult,
-          Object.values(files).filter((file) => file !== "-"),
+          [...files.values()].filter((file) => file !== "-"),
         );
-        const { html: pageFile } = files;
+        const pageFile = files.get("html");
         if (page.opens && hasProject && pageFile) view.opened(await (runtime.openFile ?? openFile)(pageFile));
         return resultExitCode;
       } catch (err) {
@@ -508,16 +508,16 @@ function resolveOptionalPath(root: string, value: string | undefined): string | 
 }
 
 function outputOptions(options: CommonCliOptions): OutputOptions {
-  const { html: page } = options;
+  const given = new Map(Object.entries(options));
   return {
     json: writesJsonToStdout(options) ? "-" : optionPath(options.json, "boardreadyops.findings.json"),
     sarif: optionPath(options.sarif, "boardreadyops.sarif.json"),
     markdown: optionPath(options.markdown, "boardreadyops.report.md"),
-    page: optionPath(page, "boardreadyops.report.html"),
+    page: optionPath(given.get("html"), "boardreadyops.report.html"),
   };
 }
 
-function optionPath(value: string | boolean | undefined, fallback: string): string | undefined {
+function optionPath(value: unknown, fallback: string): string | undefined {
   if (value === true) {
     return fallback;
   }
