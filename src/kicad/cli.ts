@@ -8,6 +8,17 @@ import { type KicadDiagnostic, parseKicadDiagnostics } from "./parsers/drc-repor
 import { defaultKicadCliCandidates } from "./paths.js";
 import { parseKicadMajor } from "./version.js";
 
+const NEWER_FILE_PATTERN = /created with a more recent version/iu;
+const REQUIRED_KICAD_PATTERN = /upgrade KiCad to version ([0-9.]+) or later/iu;
+
+function newerFileError(stderr: string, inputFile: string, installedVersion: string | undefined): string | undefined {
+  if (!NEWER_FILE_PATTERN.test(stderr)) return undefined;
+  const installed = installedVersion?.trim() || "an unknown version";
+  const match = REQUIRED_KICAD_PATTERN.exec(stderr);
+  if (!match?.[1]) return `${inputFile} requires a newer KiCad version than the installed ${installed}.`;
+  return `${inputFile} requires KiCad ${match[1]} or later; installed KiCad is ${installed}.`;
+}
+
 export interface KicadCli {
   found: boolean;
   path?: string;
@@ -99,6 +110,10 @@ export async function runKicadReport(
   }
   if (result.timedOut) {
     return { status: "failed", diagnostics: [], error: `${kind.toUpperCase()} timed out` };
+  }
+  const newerFile = newerFileError(result.stderr, inputFile, options.version);
+  if (newerFile) {
+    return { status: "failed", diagnostics: [], error: newerFile };
   }
   if (parseError !== undefined) {
     // The report could not be understood: the finding message is the parse
