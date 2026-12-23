@@ -3,6 +3,7 @@ import path from "node:path";
 import type { RunnerClaimedJob } from "../../packages/contracts/src/index.js";
 import { discoverProjects } from "../core/discovery.js";
 import { detectKicadCli } from "../kicad/cli.js";
+import { kicadCliVersionDecision, SUPPORTED_KICAD_CLI_VERSIONS } from "../kicad/version.js";
 import { createKicadCliRunner, runGenerate } from "../release/generate.js";
 import { createVerifiedManufacturingZip } from "../release/manufacturing-archive.js";
 import type { RunnerExecutionArtifact } from "../runner/worker.js";
@@ -30,8 +31,14 @@ export async function prepareRunnerManufacturingDraft(
     throw new Error("Manufacturing draft requires exactly one KiCad project with a PCB");
   }
   const cli = await detectKicadCli();
-  if (!cli.path || !cli.found || !/^10[.]0[.]/u.test(cli.version ?? "")) {
-    throw new Error("Manufacturing draft requires KiCad CLI version 10.0.x");
+  if (!cli.path) {
+    throw new Error(
+      `KiCad CLI version ${SUPPORTED_KICAD_CLI_VERSIONS} is required; installed version was not found or could not be read.`,
+    );
+  }
+  const decision = kicadCliVersionDecision(cli.version);
+  if (!decision.supported) {
+    throw new Error(decision.message);
   }
   options.signal?.throwIfAborted();
   // The runner owns this disposable checkout, created with git init. Keep *only*
@@ -49,7 +56,7 @@ export async function prepareRunnerManufacturingDraft(
       boardFile: path.resolve(workspace, projects[0].boardFiles[0]),
       gitRoot: workspace,
       reviewedSourceSha: job.repository.commitSha,
-      kicadVersion: cli.version,
+      kicadVersion: decision.fullVersion,
       runner: createKicadCliRunner(cli.path),
     },
   );

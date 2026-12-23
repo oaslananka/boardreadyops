@@ -243,6 +243,10 @@ boardreadyops release prepare . --require-kicad
 
 The generation stage is best-effort by default: when `kicad-cli` is not installed it is reported as `skipped` and the workflow still validates and decides, which keeps the command usable in GitHub Actions runners that do not provide KiCad. Pass `--require-kicad` to fail with exit code `3` when `kicad-cli` is missing, or `--skip-generate` to validate without generating. The decision is `pass` only when validation reports no blocking findings and no generation step failed.
 
+## Manufacturing archive
+
+`boardreadyops release archive [path] --reviewed-source-sha <sha>` generates real Gerber and Excellon outputs from a clean, commit-pinned checkout and packages them as an **unsigned**, locally verified manufacturing ZIP with provenance. It requires exactly one KiCad project with a PCB and supports KiCad CLI `10.0.x` or `11.x`, matching the local runner draft path; unsupported or unreadable versions fail before generation. Use `--kicad-cli <path>` to choose an explicit executable when multiple KiCad lines are installed. The archive is not a signed release, vendor approval or cloud delivery.
+
 ## Manufacturer handoff
 
 `boardreadyops release handoff [path]` assembles a clean, vendor-specific package for fabrication and assembly handoff. It lays discovered manufacturing outputs into a stable directory structure, writes a receiver `README.md` and a `handoff-manifest.json`, and reports any outputs the selected vendor profile requires but that are missing. The JLCPCB profile is the default; exit code is `1` when required outputs are missing and `0` otherwise. See [release/manufacturer-handoff.md](release/manufacturer-handoff.md).

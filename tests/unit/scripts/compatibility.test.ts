@@ -15,6 +15,7 @@ type CompatibilityConfig = {
     latestVerified: string;
     eol?: string[];
     tested: string[];
+    localVerified?: string[];
     notes?: Record<string, string>;
   };
   node: {
@@ -104,6 +105,9 @@ describe("compatibility matrix", () => {
     expect(supportMatrix).toContain("| KiCad | 10.0 | Recommended CI-tested line |");
     expect(supportMatrix).toContain("Latest verified patch: **10.0.8**");
     expect(supportMatrix).toContain("| KiCad | 10.0 | Recommended CI-tested line | 10.0.8 |");
+    expect(supportMatrix).toContain(
+      "| KiCad | 11.0 | Supported, locally verified only |  | Supported line, not yet recommended. KiCad 11.0.0-rc1 on Linux (AppImage; kicad-cli reports 11.0.0) was locally verified with `review footprint-diff` and `release archive`; not CI-tested. |",
+    );
     expect(supportMatrix).not.toContain("| KiCad | 9.1 | Supported |");
     expect(supportMatrix).not.toContain("| KiCad | 10.1 | Supported |");
     expect(supportMatrix).not.toContain("| Node.js | 22 |");
@@ -507,6 +511,7 @@ describe("compatibility matrix", () => {
     expect(kicadInstall?.if).toContain("matrix.node-version == 24");
     expect(kicadInstall?.if).toContain("matrix.postgres-version == '17'");
     expect(config.kicad.tested).toEqual(["10.0"]);
+    expect(config.kicad.localVerified).toEqual(["11.0"]);
     expect(config.kicad.eol).toEqual(["9.0"]);
     expect(config.source_checked.date).toBe("2026-12-21");
     expect(config.source_checked.kicad.release).toBe("https://www.kicad.org/blog/2026/10/KiCad-10.0.8-Release/");

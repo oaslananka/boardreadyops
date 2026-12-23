@@ -44,6 +44,20 @@ being surfaced. Default CLI configuration errors display paths relative to the
 repository root when possible, avoiding absolute workspace prefixes in routine
 output.
 
+## Choosing a KiCad CLI
+
+When no explicit path is supplied, BoardReadyOps probes `kicad-cli` on `PATH`
+first. On Windows it then checks the default install folders in this order:
+`C:\Program Files\KiCad\10.1\bin\kicad-cli.exe`,
+`C:\Program Files\KiCad\10.0\bin\kicad-cli.exe`, and
+`C:\Program Files\KiCad\11.0\bin\kicad-cli.exe`. Because versioned folders
+are tried after `PATH`, an older KiCad on `PATH` can win over a newer default
+install. When multiple KiCad lines are installed, select the intended
+executable explicitly with `--kicad-cli <path>` on commands that accept it,
+or with the Action `kicad-cli` input for readiness checks, instead of relying
+on discovery order. Supported release archive and self-hosted runner
+manufacturing versions are KiCad CLI `10.0.x` and `11.x`.
+
 ## CI Coverage
 
 The `ci / cross-platform-paths` job runs

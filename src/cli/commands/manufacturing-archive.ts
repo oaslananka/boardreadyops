@@ -2,6 +2,7 @@ import path from "node:path";
 import { discoverProjects } from "../../core/discovery.js";
 import { canonicalRoot } from "../../core/pipeline.js";
 import { detectKicadCli } from "../../kicad/cli.js";
+import { kicadCliVersionDecision, SUPPORTED_KICAD_CLI_VERSIONS } from "../../kicad/version.js";
 import { createKicadCliRunner, runGenerate } from "../../release/generate.js";
 import { createVerifiedManufacturingZip } from "../../release/manufacturing-archive.js";
 import { normalizePathInput } from "../../util/path.js";
@@ -10,6 +11,7 @@ export interface ReleaseArchiveOptions {
   reviewedSourceSha: string;
   generated?: string;
   output?: string;
+  kicadCli?: string | undefined;
 }
 
 /**
@@ -33,9 +35,16 @@ export async function releaseArchiveCommand(
       streams.stderr.write("Exactly one KiCad project with a PCB is required for this local fabrication ZIP.\n");
       return 2;
     }
-    const cli = await detectKicadCli();
-    if (!cli.found || !cli.path || !/^10[.]0[.]/u.test(cli.version ?? "")) {
-      streams.stderr.write("KiCad CLI version 10.0.x is required for this manufacturing export.\n");
+    const cli = await detectKicadCli(options.kicadCli);
+    if (!cli.path) {
+      streams.stderr.write(
+        `KiCad CLI version ${SUPPORTED_KICAD_CLI_VERSIONS} is required; installed version was not found or could not be read.\n`,
+      );
+      return 3;
+    }
+    const decision = kicadCliVersionDecision(cli.version);
+    if (!decision.supported) {
+      streams.stderr.write(`${decision.message}\n`);
       return 3;
     }
     const generated = await runGenerate(
@@ -48,7 +57,7 @@ export async function releaseArchiveCommand(
         boardFile: path.resolve(root, projects[0].boardFiles[0]),
         gitRoot: root,
         reviewedSourceSha: options.reviewedSourceSha,
-        kicadVersion: cli.version,
+        kicadVersion: decision.fullVersion,
         runner: createKicadCliRunner(cli.path),
       },
     );
