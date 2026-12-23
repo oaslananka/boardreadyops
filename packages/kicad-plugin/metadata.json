@@ -1,0 +1,34 @@
+{
+  "$schema": "https://go.kicad.org/pcm/schemas/v1",
+  "name": "BoardReadyOps",
+  "description": "Run BoardReadyOps on the open board and open the HTML report.",
+  "description_full": "Adds a Check board button to the KiCad PCB editor. The action runs BoardReadyOps on the project that contains the open board, writes the HTML and JSON reports to a temporary folder, and opens the HTML report. It uses the saved board file and does not save or modify the board. BoardReadyOps must already be installed, or npx must be available; the plugin does not install software.",
+  "identifier": "com.github.oaslananka.boardreadyops",
+  "type": "plugin",
+  "author": {
+    "name": "Osman Aslan",
+    "contact": {
+      "web": "https://github.com/oaslananka/boardreadyops"
+    }
+  },
+  "maintainer": {
+    "name": "Osman Aslan",
+    "contact": {
+      "web": "https://github.com/oaslananka/boardreadyops"
+    }
+  },
+  "license": "AGPL-3.0-only",
+  "resources": {
+    "homepage": "https://github.com/oaslananka/boardreadyops"
+  },
+  "tags": ["boardreadyops", "manufacturing", "quality", "report"],
+  "versions": [
+    {
+      "version": "1.75.0",
+      "status": "stable",
+      "kicad_version": "9.0",
+      "runtime": "ipc",
+      "platforms": ["linux", "macos", "windows"]
+    }
+  ]
+}
