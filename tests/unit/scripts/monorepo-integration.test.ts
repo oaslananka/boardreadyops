@@ -86,7 +86,7 @@ describe("complete monorepo integration", () => {
   it("reports KiCad as tested only for supported major versions", () => {
     expect(isSupportedKicadVersion("10.0.2")).toBe(true);
     expect(isSupportedKicadVersion("9.0.5")).toBe(true);
-    expect(isSupportedKicadVersion("11.0.0")).toBe(false);
+    expect(isSupportedKicadVersion("11.0.0")).toBe(true);
     expect(isSupportedKicadVersion("not installed")).toBe(false);
   });
 

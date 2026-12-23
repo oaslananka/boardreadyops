@@ -7,16 +7,25 @@ export interface OrderZipEntry {
 
 const FIXED_DATE = "1980-01-01T00:00:00+00:00";
 
+// Exact date shapes only; the trailing "*" / "*%" and line ends are kept so
+// Gerber files stay valid across runs and time zones.
+const TF_CREATION_DATE = /(%TF\.CreationDate,)(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2})(\*%)/g;
+const KICAD_DATE_COMMENT = /(G04 Created by KiCad \([^)]*\) date )(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})(\*)/g;
+const DRILL_HEADER_DATE = /(; DRILL file[^\n]*date )(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})([+-]\d{2}:\d{2})?/g;
+const DRILL_TF_DATE = /(; #@! TF\.CreationDate,)(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2})/g;
+const JOB_CREATION_DATE = /("CreationDate":\s*)"(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2})(")/g;
+
 /**
  * Replaces only creation-date values with the fixed date.
  * Every other byte of the file stays the same.
  */
 export function normalizeOrderFileData(data: Buffer): Buffer {
-  const text = data.toString("utf8");
-  let normalized = text.replace(/(%TF\.CreationDate,)[^,]*(\*)/g, `$1${FIXED_DATE}$2`);
-  normalized = normalized.replace(/(G04 Created by KiCad \([^)]*\) date )\S+ \S+/g, `$1${FIXED_DATE}`);
-  normalized = normalized.replace(/(date )\S+ \S+/g, `$1${FIXED_DATE}`);
-  normalized = normalized.replace(/("CreationDate":\s*")[^"]*(")/g, `$1${FIXED_DATE}$2`);
+  let normalized = data.toString("utf8");
+  normalized = normalized.replace(TF_CREATION_DATE, `$1${FIXED_DATE}$3`);
+  normalized = normalized.replace(KICAD_DATE_COMMENT, `$1${FIXED_DATE}$3`);
+  normalized = normalized.replace(DRILL_HEADER_DATE, `$1${FIXED_DATE}`);
+  normalized = normalized.replace(DRILL_TF_DATE, `$1${FIXED_DATE}`);
+  normalized = normalized.replace(JOB_CREATION_DATE, `$1"${FIXED_DATE}"$3`);
   return Buffer.from(normalized, "utf8");
 }
 

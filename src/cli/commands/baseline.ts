@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { createBaseline, diffBaseline, readBaseline, resolveBaselinePath, writeBaseline } from "../../core/baseline.js";
 import { loadConfig } from "../../core/config.js";
+import { runResultIsNonPass } from "../../core/not-checked.js";
 import { canonicalRoot, runPipeline } from "../../core/pipeline.js";
 import { resolveLocale, t } from "../../i18n/t.js";
 
@@ -20,7 +21,7 @@ export const captureBaselineCommand: BaselineHandler = async (pathInput, options
     streams.stdout.write(
       `${t("cli.baseline.captured", { count: baseline.findings.length, path: baselineDisplayPath(root, file) })}\n`,
     );
-    return 0;
+    return runResultIsNonPass(result) ? 1 : 0;
   });
 };
 

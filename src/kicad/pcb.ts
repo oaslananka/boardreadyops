@@ -1,3 +1,4 @@
+import { verifiedFootprintPlacement } from "./footprint-placement.js";
 import { readDesignFile } from "./parsers/project-files.js";
 import type { KiCadDocumentModel } from "./project-model.js";
 import {
@@ -127,17 +128,7 @@ function footprintMountType(footprint: SexprListNode, attributes: Set<string>): 
 }
 
 function footprintPosition(footprint: SexprListNode): PcbFootprint["at"] {
-  const at = directChildLists(footprint, "at")[0];
-  if (!at) {
-    return undefined;
-  }
-  const x = Number(listValue(at, 1));
-  const y = Number(listValue(at, 2));
-  if (!Number.isFinite(x) || !Number.isFinite(y)) {
-    return undefined;
-  }
-  const rotation = Number(listValue(at, 3));
-  return { x, y, ...(Number.isFinite(rotation) ? { rotation } : {}) };
+  return verifiedFootprintPlacement(footprint);
 }
 
 function revision(model: KiCadDocumentModel): string | undefined {

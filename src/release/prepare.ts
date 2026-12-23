@@ -1,4 +1,5 @@
 import type { FindingSummary } from "../core/findings.js";
+import { type NotCheckedRule, notCheckedList, notCheckedWarningList } from "../core/not-checked.js";
 import { boardReadyVersion } from "../generated/version.js";
 
 export interface PrepareGenerationStage {
@@ -12,6 +13,8 @@ export interface PrepareGenerationStage {
 export interface PrepareValidationStage {
   status: "passed" | "failed";
   summary: FindingSummary;
+  /** Rules that could not run; a non-empty list fails the release decision. */
+  notChecked?: readonly NotCheckedRule[] | undefined;
 }
 
 export interface PrepareDecision {
@@ -33,6 +36,10 @@ export function decideRelease(generate: PrepareGenerationStage, validate: Prepar
     reasons.push(
       `validation reported ${validate.summary.total} finding(s) (max severity ${validate.summary.maxSeverity})`,
     );
+  }
+  const notChecked = notCheckedList(validate);
+  if (notChecked.length > 0) {
+    reasons.push(...notCheckedWarningList(notChecked));
   }
   if (generate.status === "failed") {
     reasons.push(`generation failed for ${generate.failures ?? 0} output step(s)`);

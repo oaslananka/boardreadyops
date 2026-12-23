@@ -2,7 +2,7 @@
 
 `boardreadyops run [path]` runs the full pipeline. `boardreadyops check [path]` is the concise preflight form for local and CI use. `boardreadyops check <rule-id> [path]` runs one rule. `boardreadyops fix [path]` plans and applies safe automated fixes. `boardreadyops generate [path]` produces first-party KiCad manufacturing outputs. `boardreadyops sbom [path]` emits a CycloneDX hardware SBOM from the captured fabrication BOM. `boardreadyops explain <rule-id> [path]` prints rule-specific diagnostics when that rule exposes an explainer.
 
-`boardreadyops order --for <jlcpcb|pcbway|generic> [--out <file.zip>]` creates a fabrication order package ZIP for a chosen manufacturer, with Gerber, drill, BOM, placement files and an ORDER.txt summary. The order command requires KiCad 9 or newer because it reads `pcb export stats` for board facts. `doctor`, `schema`, `vendor`, and `init` support setup and automation.
+`boardreadyops order --for <jlcpcb|pcbway|generic> [--out <file.zip>]` creates a fabrication order package ZIP for a chosen manufacturer, with Gerber, drill, BOM, placement files and an ORDER.txt summary. The order command requires KiCad 10 or newer because it reads `pcb export stats` for board facts. `doctor`, `schema`, `vendor`, and `init` support setup and automation.
 
 Use `--project <path>` with `run` or `check` to restrict a workspace scan to one project directory or `.kicad_pro` file. Use `--concurrency <count>` to cap concurrent project execution when a workspace contains multiple boards.
 
@@ -244,6 +244,10 @@ boardreadyops release prepare . --require-kicad
 ```
 
 The generation stage is best-effort by default: when `kicad-cli` is not installed it is reported as `skipped` and the workflow still validates and decides, which keeps the command usable in GitHub Actions runners that do not provide KiCad. Pass `--require-kicad` to fail with exit code `3` when `kicad-cli` is missing, or `--skip-generate` to validate without generating. The decision is `pass` only when validation reports no blocking findings and no generation step failed.
+
+## Manufacturing archive
+
+`boardreadyops release archive [path] --reviewed-source-sha <sha>` generates real Gerber and Excellon outputs from a clean, commit-pinned checkout and packages them as an **unsigned**, locally verified manufacturing ZIP with provenance. It requires exactly one KiCad project with a PCB and supports KiCad CLI `10.0.x` or `11.x`, matching the local runner draft path; unsupported or unreadable versions fail before generation. Use `--kicad-cli <path>` to choose an explicit executable when multiple KiCad lines are installed. The archive is not a signed release, vendor approval or cloud delivery.
 
 ## Manufacturer handoff
 

@@ -37,7 +37,7 @@ function changedFields(before: VerifiedFootprint, after: VerifiedFootprint): Ver
   if (before.positionMm.x !== after.positionMm.x || before.positionMm.y !== after.positionMm.y) {
     fields.push("positionMm");
   }
-  if (before.rotationDeg !== after.rotationDeg) fields.push("rotationDeg");
+  if ((before.rotationDeg ?? 0) !== (after.rotationDeg ?? 0)) fields.push("rotationDeg");
   return fields;
 }
 

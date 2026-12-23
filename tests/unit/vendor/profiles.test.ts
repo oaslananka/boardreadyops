@@ -14,7 +14,6 @@ describe("vendor profiles", () => {
       "generic-prototype",
       "generic-assembly-ready",
       "generic-production",
-      "generic",
     ]);
     expect(findVendorProfile("JLCPCB")?.id).toBe("jlcpcb");
   });

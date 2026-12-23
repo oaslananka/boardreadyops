@@ -15,6 +15,37 @@ import type { SexprListNode } from "./sexpr.js";
 
 export { extractBlocks } from "./sexpr.js";
 
+/**
+ * Reads the requested schematic symbol fields per reference, returning the
+ * first field that is present on each symbol. Used to look up part numbers
+ * (e.g. LCSC) per reference for vendor order files.
+ */
+export async function readComponentPartNumbers(
+  file: string,
+  fieldNames: readonly string[],
+): Promise<Map<string, string>> {
+  const partNumbers = new Map<string, string>();
+  if (fieldNames.length === 0) {
+    return partNumbers;
+  }
+  const text = (await readDesignFile(file)) ?? "";
+  const model = parseKicadDocument(text, "schematic");
+  for (const symbol of findKiCadLists(model, "symbol")) {
+    const reference = propertyValue(symbol, "Reference");
+    if (!reference) {
+      continue;
+    }
+    for (const field of fieldNames) {
+      const value = propertyValue(symbol, field);
+      if (value !== undefined && value !== "") {
+        partNumbers.set(reference, value);
+        break;
+      }
+    }
+  }
+  return partNumbers;
+}
+
 export interface SchematicSheetReference {
   sheetName?: string | undefined;
   fileName: string;

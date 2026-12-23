@@ -21,8 +21,6 @@ interface GenerateRecipeStep {
   kind: GenerateOutputKind;
   enabled?: boolean;
   output?: string;
-  /** Extra kicad-cli arguments for this step, inserted before the input file. */
-  options?: string[];
 }
 
 export interface GenerateRecipe {
@@ -86,7 +84,11 @@ export interface GenerateAvailability {
   schematic: boolean;
 }
 
-export function buildGeneratePlan(recipe: GenerateRecipe, available: GenerateAvailability): GeneratePlan {
+export function buildGeneratePlan(
+  recipe: GenerateRecipe,
+  available: GenerateAvailability,
+  stepOptions?: Record<GenerateOutputKind, string[]>,
+): GeneratePlan {
   const byKind = new Map<GenerateOutputKind, GenerateRecipeStep>();
   for (const step of recipe.steps) {
     byKind.set(step.kind, step);
@@ -117,7 +119,7 @@ export function buildGeneratePlan(recipe: GenerateRecipe, available: GenerateAva
       artifactKind: spec.artifactKind,
       isDirectory: spec.isDirectory,
       output: toPosix(step.output ?? spec.defaultOutput),
-      ...(step.options ? { options: [...step.options] } : {}),
+      ...(stepOptions?.[kind] ? { options: [...stepOptions[kind]] } : {}),
     });
   }
   return { steps, skipped };
@@ -217,6 +219,12 @@ export interface GenerateOptions {
    * the caller must independently authenticate the reviewed source SHA.
    */
   reviewedSourceSha?: string | undefined;
+  /**
+   * Per-step extra kicad-cli arguments applied internally by the code that
+   * runs the steps. A recipe file from a repository must not pass free
+   * kicad-cli arguments, so these are kept separate from the recipe.
+   */
+  stepOptions?: Record<GenerateOutputKind, string[]> | undefined;
 }
 
 interface GenerateStepOutcome {
@@ -558,7 +566,7 @@ export async function runGenerate(recipe: GenerateRecipe, inputOptions: Generate
     board: Boolean(options.boardFile),
     schematic: Boolean(options.schematicFile),
   };
-  const plan = buildGeneratePlan(recipe, available);
+  const plan = buildGeneratePlan(recipe, available, options.stepOptions);
   const reviewedSource = await prepareReviewedSource(options, plan, outputDir);
   const sourceFingerprintBefore = await sourceInputFingerprint(options);
   if (reviewedSource && !sourceFingerprintBefore) {

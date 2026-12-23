@@ -167,6 +167,7 @@ export function registerAllCommands(
     .requiredOption("--reviewed-source-sha <sha>", "exact reviewed Git commit SHA")
     .option("--generated <path>", "directory for KiCad output files", "build/boardreadyops-manufacturing/outputs")
     .option("--output <path>", "unsigned manufacturing ZIP path", "build/boardreadyops-manufacturing.zip")
+    .option("--kicad-cli <path>", "explicit kicad-cli executable path")
     .action(async (pathInput: string | undefined, options: ReleaseArchiveOptions) => {
       process.exitCode = await releaseArchiveCommand(pathInput, options, streams);
     });

@@ -2,13 +2,12 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { discoverProjects } from "../../core/discovery.js";
-import type { FailOn, Finding } from "../../core/findings.js";
-import { shouldFail } from "../../core/findings.js";
+import { hasNotChecked } from "../../core/not-checked.js";
 import { canonicalRoot, runPipeline } from "../../core/pipeline.js";
 import { resolveLocale, t } from "../../i18n/t.js";
 import { detectKicadCli } from "../../kicad/cli.js";
 import { parsePcb } from "../../kicad/pcb.js";
-import { parseSchematic } from "../../kicad/schematic.js";
+import { readComponentPartNumbers } from "../../kicad/schematic.js";
 import { parseKicadMajor } from "../../kicad/version.js";
 import { type OrderPackageContext, runOrderPackage } from "../../release/order-package.js";
 import type { OrderBoardFacts } from "../../release/order-package-board.js";
@@ -82,35 +81,53 @@ export async function orderCommand(
     streams.stderr.write(`No .kicad_pcb board file found in ${root}.\n`);
     return 2;
   }
+  let target: string | undefined;
   if (options.out !== undefined) {
-    const target = path.resolve(options.out);
-    if (!target.endsWith(".zip")) {
+    const resolved = path.resolve(options.out);
+    if (!resolved.endsWith(".zip")) {
       streams.stderr.write(`--out must be a ZIP file path (ending in .zip).\n`);
       return 2;
     }
-    const stat = await statOptional(target);
+    const stat = await statOptional(resolved);
     if (stat?.isDirectory()) {
-      streams.stderr.write(`--out must not be an existing folder: ${target}\n`);
+      streams.stderr.write(`--out must not be an existing folder: ${resolved}\n`);
       return 2;
     }
+    target = resolved;
   }
   const cli = await detectKicadCli(options.kicadCli);
   if (!cli.found || !cli.path) {
     streams.stderr.write(`${t("cli.error.environment.kicadMissing", {}, locale)}\n`);
     return 3;
   }
-  if (!kicadCliHasStatsSupport(cli.version)) {
-    streams.stderr.write("order requires KiCad 9 or newer (pcb export stats is required).\n");
+  if (!(await kicadCliSupportsStats(cli.path, cli.version))) {
+    streams.stderr.write("order requires KiCad 10 or newer (pcb export stats is required).\n");
     return 3;
   }
   const schematicFile = project.schematicFiles[0] ? path.resolve(root, project.schematicFiles[0]) : undefined;
-  const facts = await collectOrderBoardFacts(cli.path, boardFile);
-  const partNumbers = await collectPartNumbers(schematicFile);
+
+  // Check the findings before exporting. A result with rules that could not be
+  // checked is also not passed: print them too.
   const pipelineResult = await runPipeline(pipelineInputFromCli(root, options, false));
-  if (pipelineResult.summary.failed) {
-    printBlockingFindings(pipelineResult.findings, options.failOn ?? "high", streams.stderr);
+  if (pipelineResult.summary.failed || hasNotChecked(pipelineResult)) {
+    printBlockingFindings(pipelineResult.findings, streams.stderr);
+    for (const unchecked of pipelineResult.notChecked ?? []) {
+      streams.stderr.write(`Rule could not be checked: ${unchecked.ruleId}: ${unchecked.message}\n`);
+    }
     return 1;
   }
+
+  let facts: OrderBoardFacts;
+  try {
+    facts = await collectOrderBoardFacts(cli.path, boardFile);
+  } catch (error) {
+    streams.stderr.write(
+      `Cannot read board or statistics: ${error instanceof Error ? error.message : String(error)}\n`,
+    );
+    return 1;
+  }
+  const partNumbers = await collectPartNumbers(schematicFile, profile.partNumberFields);
+
   const context: OrderPackageContext = {
     root,
     profile,
@@ -123,16 +140,20 @@ export async function orderCommand(
   if (schematicFile) {
     context.schematicFile = schematicFile;
   }
-  if (options.variant !== undefined) {
+  if (variantDefined(options.variant)) {
     context.variant = options.variant;
   }
-  if (options.out !== undefined) {
-    context.out = options.out;
+  if (target !== undefined) {
+    context.out = target;
   }
   if (options.dryRun) {
     context.dryRun = true;
   }
   return await runOrderPackage(context);
+}
+
+function variantDefined(value: string | undefined): value is string {
+  return value !== undefined && value.trim() !== "";
 }
 
 async function statOptional(target: string): Promise<{ isDirectory(): boolean } | undefined> {
@@ -143,55 +164,55 @@ async function statOptional(target: string): Promise<{ isDirectory(): boolean } 
   }
 }
 
-export function kicadCliHasStatsSupport(version?: string): boolean {
-  if (version === undefined || version.trim() === "") {
-    return true;
+/**
+ * `pcb export stats` exists since KiCad 10. When the version is unknown, try
+ * the command and treat it as missing when it is not available.
+ */
+async function kicadCliSupportsStats(cliPath: string, version?: string): Promise<boolean> {
+  const major = version === undefined || version.trim() === "" ? undefined : parseKicadMajor(version);
+  if (major === undefined) {
+    return await kicadCliHasStatsSubcommand(cliPath);
   }
-  const major = parseKicadMajor(version);
-  return major === undefined || major >= 9;
+  return major >= 10;
+}
+
+async function kicadCliHasStatsSubcommand(cliPath: string): Promise<boolean> {
+  try {
+    const result = await runProcess(cliPath, ["pcb", "export", "stats", "--help"], {
+      timeoutMs: 10_000,
+      maxStdoutBytes: 64 * 1024,
+      maxStderrBytes: 64 * 1024,
+    });
+    return result.code === 0;
+  } catch {
+    return false;
+  }
 }
 
 async function collectOrderBoardFacts(cliPath: string, boardFile: string): Promise<OrderBoardFacts> {
-  try {
-    const board = await parsePcb(boardFile);
-    const stats = await collectOrderBoardStats(cliPath, boardFile);
-    return {
-      layerNames: board.layerNames,
-      copperLayers: board.copperLayers,
-      requiredGerberLayers: requiredOrderGerberLayers(board.layerNames),
-      revision: board.revision,
-      width: stats.width,
-      height: stats.height,
-      thickness: stats.thickness,
-      componentCounts: {
-        tht: stats.components.tht ?? 0,
-        smd: stats.components.smd ?? 0,
-        unspecified: stats.components.unspecified ?? 0,
-      },
-      drillHoles: (stats.drillHoles ?? []).map((hole) => ({
-        count: hole.count ?? 0,
-        plated: hole.plated ?? false,
-        ...(hole.start_layer ? { startLayer: hole.start_layer } : {}),
-        ...(hole.stop_layer ? { stopLayer: hole.stop_layer } : {}),
-      })),
-      footprints: board.footprints,
-    };
-  } catch {
-    // Unreadable board or stats: report "not stated in the board file"
-    // instead of guessing.
-    return {
-      layerNames: [],
-      copperLayers: [],
-      requiredGerberLayers: [],
-      revision: undefined,
-      width: undefined,
-      height: undefined,
-      thickness: undefined,
-      componentCounts: { tht: 0, smd: 0, unspecified: 0 },
-      drillHoles: [],
-      footprints: [],
-    };
-  }
+  const board = await parsePcb(boardFile);
+  const stats = await collectOrderBoardStats(cliPath, boardFile);
+  return {
+    layerNames: board.layerNames,
+    copperLayers: board.copperLayers,
+    requiredGerberLayers: requiredOrderGerberLayers(board.layerNames),
+    revision: board.revision,
+    width: stats.width,
+    height: stats.height,
+    thickness: stats.thickness,
+    componentCounts: {
+      tht: stats.components.tht ?? 0,
+      smd: stats.components.smd ?? 0,
+      unspecified: stats.components.unspecified ?? 0,
+    },
+    drillHoles: (stats.drillHoles ?? []).map((hole) => ({
+      count: hole.count ?? 0,
+      plated: hole.plated ?? false,
+      ...(hole.start_layer ? { startLayer: hole.start_layer } : {}),
+      ...(hole.stop_layer ? { stopLayer: hole.stop_layer } : {}),
+    })),
+    footprints: board.footprints,
+  };
 }
 
 async function collectOrderBoardStats(
@@ -245,25 +266,23 @@ async function collectOrderBoardStats(
   }
 }
 
-async function collectPartNumbers(schematicFile?: string): Promise<Map<string, string>> {
-  const partNumbers = new Map<string, string>();
+async function collectPartNumbers(
+  schematicFile: string | undefined,
+  partNumberFields: readonly string[],
+): Promise<Map<string, string>> {
   if (!schematicFile) {
-    return partNumbers;
+    return new Map();
   }
-  const schematic = await parseSchematic(schematicFile);
-  for (const component of schematic.components) {
-    if (component.reference && component.mpn) {
-      partNumbers.set(component.reference, component.mpn);
-    }
-  }
-  return partNumbers;
+  return readComponentPartNumbers(schematicFile, partNumberFields);
 }
 
-function printBlockingFindings(findings: Finding[], failOn: FailOn, stream: NodeJS.WritableStream): void {
-  for (const finding of findings) {
-    if (!shouldFail([finding], failOn)) {
-      continue;
-    }
+function printBlockingFindings(
+  findings: { ruleId: string; message: string; severity: string; resource: { path: string } }[],
+  stream: NodeJS.WritableStream,
+): void {
+  const blocking = findings.filter((finding) => finding.severity === "error");
+  const toPrint = blocking.length > 0 ? blocking : findings;
+  for (const finding of toPrint) {
     stream.write(`Blocking finding: ${finding.ruleId}: ${finding.message} (${finding.resource.path})\n`);
   }
 }

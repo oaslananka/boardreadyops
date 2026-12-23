@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  DEFAULT_BOM_COLUMNS,
-  DEFAULT_POSITION_COLUMNS,
-  listOrderProfiles,
-  orderProfile,
-} from "../../../src/release/order-package-profiles.js";
+import { listOrderProfiles, orderProfile } from "../../../src/release/order-package-profiles.js";
 
 describe("order profile heading specifications", () => {
   it("exposes the three order profiles", () => {
@@ -25,16 +20,16 @@ describe("order profile heading specifications", () => {
   it("resolves pcbway with source and checkedAt and the PCBWay headings", () => {
     const profile = orderProfile("pcbway");
     expect(profile).toBeDefined();
-    expect(profile?.source).toBe("https://www.pcbway.com/assembly-file-requirements.html");
-    expect(profile?.checkedAt).toBe("2026-12-23");
+    expect(profile?.source).toBeUndefined();
+    expect(profile?.checkedAt).toBeUndefined();
     expect(profile?.bomColumns).toEqual(["Designator", "Qty", "Package", "Value", "Part Number"]);
     expect(profile?.positionColumns).toEqual(["Designator", "X", "Y", "Rotation", "Side"]);
   });
 
   it("uses the plain KiCad column names for the generic profile", () => {
     const profile = orderProfile("generic");
-    expect(profile?.bomColumns).toEqual(DEFAULT_BOM_COLUMNS);
-    expect(profile?.positionColumns).toEqual(DEFAULT_POSITION_COLUMNS);
+    expect(profile?.bomColumns).toEqual(["Refs", "Value", "Footprint", "Qty"]);
+    expect(profile?.positionColumns).toEqual(["Ref", "Val", "Package", "PosX", "PosY", "Rot", "Side"]);
     expect(profile?.source).toBeUndefined();
     expect(profile?.checkedAt).toBeUndefined();
   });

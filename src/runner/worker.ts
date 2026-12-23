@@ -67,6 +67,7 @@ type RunnerExecutionReport = {
   hardwareImpact?: NonNullable<ReleaseRunResult["hardwareImpact"]>;
   boms?: NonNullable<ReleaseRunResult["boms"]>;
   firmware?: NonNullable<ReleaseRunResult["firmware"]>;
+  notChecked?: NonNullable<ReleaseRunResult["notChecked"]>;
   findings: Array<{
     ruleId: string;
     severity: "critical" | "high" | "medium" | "low" | "info";
@@ -608,7 +609,9 @@ function terminalResultFromExecution(
   artifactMode: RunnerArtifactMode,
   customerStored = 0,
 ): ReleaseRunResult {
-  const completed = execution.report !== undefined && (execution.exitCode === 0 || execution.exitCode === 1);
+  const completed =
+    execution.report !== undefined &&
+    (execution.exitCode === 0 || execution.exitCode === 1 || execution.exitCode === 5);
   const decision = execution.report ? decisionFromExitCode(execution.exitCode) : "error";
   const findings = execution.report
     ? execution.report.findings.slice(0, 500).map((finding) => {
@@ -753,7 +756,7 @@ function boundedSeconds(value: number, name: string, minimum: number, maximum: n
 
 function decisionFromExitCode(exitCode: number): "pass" | "fail" | "error" {
   if (exitCode === 0) return "pass";
-  if (exitCode === 1) return "fail";
+  if (exitCode === 1 || exitCode === 5) return "fail";
   return "error";
 }
 

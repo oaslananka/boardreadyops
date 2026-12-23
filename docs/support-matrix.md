@@ -12,6 +12,7 @@ Minimum supported KiCad: **9.0**. Recommended KiCad line: **10.0**. Latest verif
 | --- | --- | --- | --- | --- |
 | KiCad | 9.0 | Minimum supported, upstream EOL, not CI-tested |  | Upstream EOL since April 2026. Removed from CI in May 2026 — may still work but is untested. |
 | KiCad | 10.0 | Recommended CI-tested line | 10.0.8 | Current recommended stable line. Hosted readiness CI uses the official digest-pinned KiCad 10 OCI image and verifies kicad-cli 10.0.x. |
+| KiCad | 11.0 | Supported, locally verified only |  | Supported line, not yet recommended. KiCad 11.0.0-rc1 on Linux (AppImage; kicad-cli reports 11.0.0) was locally verified with `review footprint-diff` and `release archive`; not CI-tested. |
 
 ## Node.js
 

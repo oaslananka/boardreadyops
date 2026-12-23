@@ -42,7 +42,11 @@ function isMaskLayer(name: string): boolean {
 }
 
 function isSilkscreenLayer(name: string): boolean {
-  return name.includes(".Silks") || name.includes(".Silkscreen");
+  return name.endsWith(".SilkS") || name.endsWith(".Silkscreen");
+}
+
+function isPasteLayer(name: string): boolean {
+  return name.endsWith(".Paste");
 }
 
 function isEdgeCutsLayer(name: string): boolean {
@@ -50,14 +54,19 @@ function isEdgeCutsLayer(name: string): boolean {
 }
 
 /**
- * Layer names that must have a Gerber file: copper layers, both mask layers,
- * both silkscreen layers and the board edge layer.
+ * Layer names that must have a Gerber file: copper layers, mask layers,
+ * silkscreen layers, paste layers, and the board edge layer.
  */
 export function requiredOrderGerberLayers(layerNames: readonly string[]): string[] {
   return [
     ...new Set(
       layerNames.filter(
-        (name) => isCopperLayer(name) || isMaskLayer(name) || isSilkscreenLayer(name) || isEdgeCutsLayer(name),
+        (name) =>
+          isCopperLayer(name) ||
+          isMaskLayer(name) ||
+          isSilkscreenLayer(name) ||
+          isPasteLayer(name) ||
+          isEdgeCutsLayer(name),
       ),
     ),
   ];

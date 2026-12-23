@@ -6,6 +6,13 @@
  * date record where the headings were taken from. They are not invented:
  * when a page cannot be opened, the profile reports the headings as
  * unconfirmed instead of guessing.
+ *
+ * Each profile keeps one table per output kind: pairs of
+ * `[output heading, source field]`. The source field names a column in the
+ * KiCad export (BOM or position). `bomColumnMap`, `positionColumnMap` and
+ * a single `partNumberProperty` are deliberately absent: one table per
+ * profile is enough, and part numbers are looked up per reference from the
+ * schematic fields listed in `partNumberFields`.
  */
 
 export type OrderProfileId = "jlcpcb" | "pcbway" | "generic";
@@ -22,25 +29,24 @@ export interface OrderProfile {
   /** Output placement header columns, in order. */
   positionColumns: string[];
   /**
-   * Maps default KiCad BOM column names to output column names.
-   * An empty string drops the column.
+   * Maps each output BOM heading to the KiCad BOM column that feeds it.
+   * One `[heading, source field]` pair per column.
    */
-  bomColumnMap: Record<string, string>;
+  bomColumnSource: readonly [string, string][];
   /**
-   * Maps default KiCad placement column names to output column names.
-   * An empty string drops the column.
+   * Maps each output placement heading to the KiCad position column that
+   * feeds it. One `[heading, source field]` pair per column.
    */
-  positionColumnMap: Record<string, string>;
+  positionColumnSource: readonly [string, string][];
   /**
-   * Schematic property (or field) name used as the manufacturer part number.
+   * Schematic field names (case-insensitive) read as the part number, in
+   * preference order. The first field present on a symbol wins. Empty when
+   * the profile does not order by a vendor part number.
    */
-  partNumberProperty?: string;
+  partNumberFields: readonly string[];
 }
 
 export const ORDER_PROFILE_IDS: readonly OrderProfileId[] = ["jlcpcb", "pcbway", "generic"];
-
-export const DEFAULT_BOM_COLUMNS = ["Refs", "Value", "Footprint", "Qty", "DNP"];
-export const DEFAULT_POSITION_COLUMNS = ["Ref", "Val", "Package", "PosX", "PosY", "Rot", "Side"];
 
 const jlcpcbProfile: OrderProfile = {
   id: "jlcpcb",
@@ -49,58 +55,67 @@ const jlcpcbProfile: OrderProfile = {
   checkedAt: "2026-12-23",
   bomColumns: ["Comment", "Designator", "Footprint", "JLCPCB Part #"],
   positionColumns: ["Designator", "Mid X", "Mid Y", "Layer", "Rotation"],
-  bomColumnMap: {
-    Refs: "Designator",
-    Value: "Comment",
-    Footprint: "Footprint",
-    Qty: "",
-    DNP: "",
-  },
-  positionColumnMap: {
-    Ref: "Designator",
-    Val: "",
-    Package: "",
-    PosX: "Mid X",
-    PosY: "Mid Y",
-    Rot: "Rotation",
-    Side: "Layer",
-  },
-  partNumberProperty: "LCSC Part #",
+  bomColumnSource: [
+    ["Comment", "Value"],
+    ["Designator", "Refs"],
+    ["Footprint", "Footprint"],
+    ["JLCPCB Part #", "Part Number"],
+  ],
+  positionColumnSource: [
+    ["Designator", "Ref"],
+    ["Mid X", "PosX"],
+    ["Mid Y", "PosY"],
+    ["Layer", "Side"],
+    ["Rotation", "Rot"],
+  ],
+  partNumberFields: ["LCSC", "LCSC Part #", "LCSC Part Number", "JLCPCB Part #", "JLCPCB Part"],
 };
 
 const pcbwayProfile: OrderProfile = {
   id: "pcbway",
   name: "PCBWay",
-  source: "https://www.pcbway.com/assembly-file-requirements.html",
-  checkedAt: "2026-12-23",
+  // The PCBWay requirements page lists which fields are needed but does not
+  // publish exact column headings, so source/checkedAt are not claimed here.
   bomColumns: ["Designator", "Qty", "Package", "Value", "Part Number"],
   positionColumns: ["Designator", "X", "Y", "Rotation", "Side"],
-  bomColumnMap: {
-    Refs: "Designator",
-    Value: "Value",
-    Footprint: "Package",
-    Qty: "Qty",
-    DNP: "",
-  },
-  positionColumnMap: {
-    Ref: "Designator",
-    Val: "",
-    Package: "",
-    PosX: "X",
-    PosY: "Y",
-    Rot: "Rotation",
-    Side: "Side",
-  },
-  partNumberProperty: "Part Number",
+  bomColumnSource: [
+    ["Designator", "Refs"],
+    ["Qty", "Qty"],
+    ["Package", "Footprint"],
+    ["Value", "Value"],
+    ["Part Number", "Part Number"],
+  ],
+  positionColumnSource: [
+    ["Designator", "Ref"],
+    ["X", "PosX"],
+    ["Y", "PosY"],
+    ["Rotation", "Rot"],
+    ["Side", "Side"],
+  ],
+  partNumberFields: ["Part Number", "MPN", "Manufacturer Part Number"],
 };
 
 const genericProfile: OrderProfile = {
   id: "generic",
   name: "Generic",
-  bomColumns: [...DEFAULT_BOM_COLUMNS],
-  positionColumns: [...DEFAULT_POSITION_COLUMNS],
-  bomColumnMap: {},
-  positionColumnMap: {},
+  bomColumns: ["Refs", "Value", "Footprint", "Qty"],
+  positionColumns: ["Ref", "Val", "Package", "PosX", "PosY", "Rot", "Side"],
+  bomColumnSource: [
+    ["Refs", "Refs"],
+    ["Value", "Value"],
+    ["Footprint", "Footprint"],
+    ["Qty", "Qty"],
+  ],
+  positionColumnSource: [
+    ["Ref", "Ref"],
+    ["Val", "Value"],
+    ["Package", "Footprint"],
+    ["PosX", "PosX"],
+    ["PosY", "PosY"],
+    ["Rot", "Rot"],
+    ["Side", "Side"],
+  ],
+  partNumberFields: [],
 };
 
 const PROFILES: readonly OrderProfile[] = [jlcpcbProfile, pcbwayProfile, genericProfile];
@@ -114,9 +129,5 @@ export function orderProfile(id: string | undefined): OrderProfile | undefined {
 }
 
 export function listOrderProfiles(): OrderProfile[] {
-  return PROFILES.map((profile) => ({
-    ...profile,
-    bomColumnMap: { ...profile.bomColumnMap },
-    positionColumnMap: { ...profile.positionColumnMap },
-  }));
+  return [...PROFILES];
 }

@@ -5,6 +5,7 @@ import type { FabricationSnapshot } from "./diff/fabrication.js";
 import type { HardwareImpactV1 } from "./diff/hardware-impact.types.js";
 import type { Finding, FindingSummary } from "./findings.js";
 import type { FirmwareSnapshot } from "./firmware.js";
+import type { NotCheckedRule } from "./not-checked.js";
 import type { LoadedPlugin } from "./plugin-loader.js";
 import type { PolicyEvaluation } from "./policy.js";
 import type { ReadinessScore } from "./readiness.js";
@@ -89,4 +90,6 @@ export interface RunResult {
   hardwareImpact?: HardwareImpactV1 | undefined;
   plugins?: LoadedPlugin[] | undefined;
   generatedAt: string;
+  /** Rules that could not run, recorded as "not checked" entries. */
+  notChecked?: NotCheckedRule[] | undefined;
 }
