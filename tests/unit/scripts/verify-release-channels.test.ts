@@ -30,6 +30,8 @@ function healthySnapshot(overrides: Record<string, unknown> = {}) {
       commit: releaseCommit,
       assets: [
         ...Object.entries(binaryDigests).map(([name, digest]) => ({ name, digest: `sha256:${digest}` })),
+        { name: `boardreadyops-kicad-plugin-${version}.zip` },
+        { name: `boardreadyops-kicad-plugin-${version}.zip.sha256` },
         {
           name: "SHA256SUMS",
           digest: "sha256:90be0ca72010506a3b895db251130ff0708eed120fb2f6a969a55018ebae1ee8",
