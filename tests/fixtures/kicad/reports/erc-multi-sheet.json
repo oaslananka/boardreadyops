@@ -1,0 +1,62 @@
+{
+  "$schema": "https://schemas.kicad.org/erc.v1.json",
+  "coordinate_units": "mm",
+  "date": "2026-12-23T02:11:47",
+  "ignored_checks": [
+    {
+      "description": "Global label only appears once in the schematic",
+      "key": "single_global_label"
+    },
+    {
+      "description": "Four connection points are joined together",
+      "key": "four_way_junction"
+    }
+  ],
+  "included_severities": ["error", "warning", "exclusion"],
+  "kicad_version": "10.0.9",
+  "sheets": [
+    {
+      "path": "/",
+      "uuid_path": "/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+      "violations": [
+        {
+          "description": "Label not connected",
+          "items": [
+            {
+              "description": "Label 'DANGLING'",
+              "pos": {
+                "x": 100.0,
+                "y": 100.0
+              },
+              "uuid": "dddddddd-dddd-dddd-dddd-dddddddddddd"
+            }
+          ],
+          "severity": "error",
+          "type": "label_dangling"
+        }
+      ]
+    },
+    {
+      "path": "/Child/",
+      "uuid_path": "/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa/bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+      "violations": [
+        {
+          "description": "Label not connected",
+          "items": [
+            {
+              "description": "Label 'ALSO_DANGLING'",
+              "pos": {
+                "x": 120.0,
+                "y": 100.0
+              },
+              "uuid": "eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee"
+            }
+          ],
+          "severity": "error",
+          "type": "label_dangling"
+        }
+      ]
+    }
+  ],
+  "source": "root2.kicad_sch"
+}

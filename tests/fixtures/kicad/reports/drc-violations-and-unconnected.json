@@ -1,0 +1,57 @@
+{
+  "$schema": "https://schemas.kicad.org/drc.v1.json",
+  "coordinate_units": "mm",
+  "date": "2026-12-23T02:10:42",
+  "ignored_checks": [
+    {
+      "description": "Footprint has no courtyard defined",
+      "key": "missing_courtyard"
+    }
+  ],
+  "included_severities": ["error", "warning"],
+  "kicad_version": "10.0.9",
+  "schematic_parity": [],
+  "source": "unconn.kicad_pcb",
+  "unconnected_items": [
+    {
+      "description": "Missing connection between items",
+      "items": [
+        {
+          "description": "Pad 1 [GND] of R1 on F.Cu",
+          "pos": {
+            "x": 9.0,
+            "y": 10.0
+          },
+          "uuid": "11111111-1111-1111-1111-111111111121"
+        },
+        {
+          "description": "Pad 2 [GND] of R1 on F.Cu",
+          "pos": {
+            "x": 11.0,
+            "y": 10.0
+          },
+          "uuid": "11111111-1111-1111-1111-111111111122"
+        }
+      ],
+      "severity": "error",
+      "type": "unconnected_items"
+    }
+  ],
+  "violations": [
+    {
+      "description": "The current configuration does not include the footprint library 'Test'",
+      "items": [
+        {
+          "description": "Footprint R1",
+          "pos": {
+            "x": 10.0,
+            "y": 10.0
+          },
+          "uuid": "11111111-1111-1111-1111-111111111111"
+        }
+      ],
+      "severity": "warning",
+      "type": "lib_footprint_issues"
+    }
+  ]
+}

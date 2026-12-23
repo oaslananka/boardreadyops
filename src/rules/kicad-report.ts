@@ -4,6 +4,7 @@ import type { Finding, Severity } from "../core/findings.js";
 import { detectKicadCli, runKicadReport } from "../kicad/cli.js";
 import { kicadSeverityToFindingSeverity } from "./drc/severity-map.js";
 import { configuredSeverity, finding } from "./helpers.js";
+import { explainKicadFinding } from "./kicad-help.js";
 
 export interface KicadReportRuleOptions {
   command: "drc" | "erc";
@@ -53,6 +54,7 @@ async function processDesignFileReport(
   });
   for (const diagnostic of result.diagnostics) {
     const severity = options.severity(context, diagnostic.ruleId, kicadSeverityToFindingSeverity(diagnostic.severity));
+    const help = explainKicadFinding(diagnostic.ruleId, diagnostic.message);
     output.push(
       finding(context, {
         ruleId: `${options.command}.${diagnostic.ruleId ?? "violation"}`,
@@ -63,6 +65,7 @@ async function processDesignFileReport(
         line: diagnostic.line,
         column: diagnostic.column,
         details: diagnostic.raw,
+        fix: help ?? { description: diagnostic.message },
       }),
     );
   }

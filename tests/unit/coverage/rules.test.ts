@@ -493,7 +493,7 @@ const output = args[args.indexOf("--output") + 1];
 const isDrc = args.includes("drc");
 const payload = isDrc
   ? { violations: [{ rule: "track_too_close", severity: "error", message: "clearance", file: args.at(-1), line: 12, column: 3 }] }
-  : { diagnostics: [{ rule: "unconnected_pin", severity: "warning", message: "pin", file: args.at(-1), line: 7, column: 1 }] };
+  : { sheets: [{ path: "/", violations: [{ rule: "unconnected_pin", severity: "warning", message: "pin", file: args.at(-1), line: 7, column: 1 }] }] };
 fs.writeFileSync(output, JSON.stringify(payload));
 process.exit(1);
 `,
