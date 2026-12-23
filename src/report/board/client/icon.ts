@@ -1,5 +1,5 @@
+import { LEVELS, type Level } from "../words.js";
 import { svg } from "./dom.js";
-import { LEVELS, type Level } from "./words.js";
 
 /** Every level has its own shape, so that colour is never the only difference. */
 export function levelIcon(level: Level): SVGSVGElement {

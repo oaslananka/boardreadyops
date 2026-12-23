@@ -104471,10 +104471,14 @@ async function runRules(jobs, options) {
     ...entries.filter(({ job }) => usesKicad(job.rule)),
     ...entries.filter(({ job }) => !usesKicad(job.rule))
   ];
+  let done = 0;
   const finished = await mapLimit(queue, options.limit, async ({ job, position }) => {
     signal.throwIfAborted();
     try {
-      return { position, outcome: await runRule(withSignal(job, signal), job, options.logger, signal) };
+      const outcome = await runRule(withSignal(job, signal), job, options.logger, signal);
+      done += 1;
+      options.onProgress?.(done, jobs.length);
+      return { position, outcome };
     } catch (error124) {
       stop.abort(error124);
       throw error124;
@@ -104823,7 +104827,8 @@ async function validatePhase(ctx, loadedWithPluginErrors, projects) {
   const outcomes = await runRules(jobs, {
     limit: Math.min(MAX_PARALLEL_RULES, defaultConcurrency(), ctx.options.concurrency),
     logger: ctx.logger,
-    ...ctx.options.signal ? { signal: ctx.options.signal } : {}
+    ...ctx.options.signal ? { signal: ctx.options.signal } : {},
+    ...ctx.options.onProgress ? { onProgress: ctx.options.onProgress } : {}
   });
   for (const project of projects) {
     reportInactiveRules(ctx.options, configForProject(ctx.root, ctx.config, project), project);
@@ -105107,6 +105112,7 @@ function normalizeOptions(cwd, root, config3, input3, gate, forceFailOn) {
     requireKicad: input3.requireKicad ?? false,
     kicadCli: input3.kicadCli,
     ...input3.onCheck ? { onCheck: input3.onCheck } : {},
+    ...input3.onProgress ? { onProgress: input3.onProgress } : {},
     bom: input3.bom,
     pinmap: input3.pinmap,
     variant: input3.variant,
@@ -106081,7 +106087,7 @@ var en = {
   "cli.baseline.removed": "Removed {path}.",
   "cli.error.configuration": "Configuration error: {error}",
   "cli.error.concurrencyPositiveInteger": "concurrency must be a positive integer",
-  "cli.error.environment.kicadMissing": "Environment error: kicad-cli not available.",
+  "cli.error.environment.kicadMissing": "Environment error: kicad-cli not available. Install KiCad from https://www.kicad.org/download/ or name it with --kicad-cli <path>.",
   "cli.error.unexpected": "unexpected CLI error",
   "cli.explain.error.unknownRule": "Unknown rule: {ruleId}",
   "cli.explain.error.unsupportedRule": "Rule {ruleId} does not support explanation.",
@@ -106090,6 +106096,11 @@ var en = {
   "cli.init.invalidProfile": "Unknown profile: {profile}. Available: basic, ci, manufacturing, strict",
   "cli.init.workflowCreated": "created GitHub Actions workflow",
   "cli.init.workflowExists": "GitHub Actions workflow already exists",
+  "cli.run.installKicad": "Install it from https://www.kicad.org/download/ or pass --kicad-cli <path>.",
+  "cli.run.noProject": "No KiCad project was found in this folder:",
+  "cli.run.noProjectHint": "Go to the folder with the .kicad_pro file, or name it:",
+  "cli.run.openYourself": "No browser could be started. Open this file in a browser.",
+  "cli.run.pageHint": "Add --html <path> to write the report with the drawing of the board.",
   "doctor.check.action": "Action / Workflow",
   "doctor.check.adapters": "Adapters",
   "doctor.check.kicad": "KiCad",

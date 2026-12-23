@@ -1,13 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  answer,
-  boardFacts,
-  partMatches,
-  partWords,
-  placeWhere,
-  sourceLine,
-} from "../../../../src/report/board/client/words.js";
-import { group, place, sampleData } from "./sample.js";
+import { answer, boardFacts, partMatches, partWords, placeWhere, sourceLine } from "../../../src/report/board/words.js";
+import { group, place, sampleData } from "./client/sample.js";
 
 const NO_PROBLEMS = { groups: [] };
 

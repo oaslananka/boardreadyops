@@ -1,4 +1,4 @@
-import type { BoardPageData, BoardPageGroup, BoardPagePart, BoardPagePlace } from "../types.js";
+import type { BoardPageData, BoardPageGroup, BoardPagePart, BoardPagePlace } from "./types.js";
 
 export type Level = BoardPageGroup["level"];
 
@@ -8,7 +8,7 @@ export const LEVELS: readonly { level: Level; title: string; shape: string }[] =
   { level: "note", title: "Good to know", shape: "M6 0A6 6 0 1 1 6 12 6 6 0 0 1 6 0Z" },
 ];
 
-function plural(count: number, word: string): string {
+export function plural(count: number, word: string): string {
   return `${count} ${word}${count === 1 ? "" : "s"}`;
 }
 

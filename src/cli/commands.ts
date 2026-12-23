@@ -41,7 +41,7 @@ import {
   reviewVerifyCommand,
 } from "./commands/review.js";
 import { type ReviewFootprintDiffOptions, reviewFootprintDiffCommand } from "./commands/review-footprint-diff.js";
-import { addCommonOptions, type CommonCliOptions, runCommand } from "./commands/run.js";
+import { addCommonOptions, addRunOptions, type CommonCliOptions, runCommand } from "./commands/run.js";
 import {
   type RunnerActivateCliOptions,
   type RunnerIssueEnrollmentCliOptions,
@@ -71,13 +71,13 @@ export function registerAllCommands(
   program: Command,
   streams: { stdout: NodeJS.WritableStream; stderr: NodeJS.WritableStream },
 ): void {
-  addCommonOptions(program.command("run").argument("[path]", "directory to scan")).action(
+  addRunOptions(program.command("run").argument("[path]", "directory to scan")).action(
     async (pathInput: string | undefined, options: CommonCliOptions) => {
       process.exitCode = await runCommand(pathInput, options, streams);
     },
   );
 
-  addCommonOptions(program.command("check").argument("[rule-or-path]").argument("[path]", "directory to scan")).action(
+  addRunOptions(program.command("check").argument("[rule-or-path]").argument("[path]", "directory to scan")).action(
     async (ruleOrPath: string | undefined, pathInput: string | undefined, options: CommonCliOptions) => {
       process.exitCode = await checkCommand(ruleOrPath, pathInput, options, streams);
     },

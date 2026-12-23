@@ -58,7 +58,13 @@ boardreadyops doctor
 ## 4. Four Core Onboarding Paths
 
 ### Path A: Local First Check
-Run a non-blocking scan on your KiCad project directory to discover findings without failing your shell. An exit code of 0 in this mode means the scan completed, **not** that the design passed release-readiness checks; review any reported findings before fabrication.
+The shortest way is one command in the folder of your KiCad project. It shows a summary, writes a report with a drawing of the board and opens it in your browser:
+
+```bash
+npx boardreadyops
+```
+
+To keep the settings and the reports with the project, add a configuration file. Run a non-blocking scan on your KiCad project directory to discover findings without failing your shell. An exit code of 0 in this mode means the scan completed, **not** that the design passed release-readiness checks; review any reported findings before fabrication.
 
 ```bash
 cd /path/to/kicad/project

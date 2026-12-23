@@ -11,11 +11,13 @@ import type { RunResult } from "../../core/result.js";
 import { boardReadyVersion } from "../../generated/version.js";
 import { resolveLocale, t } from "../../i18n/t.js";
 import { detectKicadCli } from "../../kicad/cli.js";
-import { emitAnnotations } from "../../report/annotations.js";
-import { formatMarkdown } from "../../report/markdown.js";
 import { normalizePathInput, normalizeRelative } from "../../util/path.js";
 import { createRunScope } from "../../util/run-scope.js";
+import { openFile } from "../open-file.js";
 import { type OutputOptions, writeReports } from "../output.js";
+import { pageTarget, temporaryPage } from "../report-page.js";
+import { plainView, type RunView, terminalView } from "../run-view.js";
+import { isTerminal } from "../terminal.js";
 
 type CliOutputFormat = "text" | "json";
 
@@ -35,6 +37,9 @@ export interface CommonCliOptions {
   sarif?: string | boolean;
   json?: string | boolean;
   markdown?: string | boolean;
+  html?: string | boolean;
+  /** False for --no-open. */
+  open?: boolean;
   failOn?: FailOn;
   rule?: string[];
   skip?: string[];
@@ -143,11 +148,35 @@ function resolveResultExitCode(result: RunResult, mode: CommonCliOptions["mode"]
   return runResultIsNonPass(result) ? 1 : 0;
 }
 
-function preflightStatusMessage(exitCode: number, findingCount: number): string {
-  if (exitCode !== 0) return "❌ \x1b[31mPreflight Failed!\x1b[0m";
-  if (findingCount === 0) return "✨ \x1b[32mPreflight Passed!\x1b[0m";
-  const findings = findingCount === 1 ? "finding requires" : "findings require";
-  return `⚠️ \x1b[33mScan complete: ${findingCount} ${findings} review (non-blocking).\x1b[0m`;
+type Streams = { stdout: NodeJS.WritableStream; stderr: NodeJS.WritableStream };
+
+/** A person reads the output, and no report takes its place. */
+function showsSummary(options: CommonCliOptions, loaded: LoadedConfig, streams: Streams): boolean {
+  const targets = [...Object.values(loaded.config.report ?? {}), ...Object.values(outputOptions(options))];
+  return isTerminal(streams.stdout) && !targets.includes("-");
+}
+
+function runView(
+  root: string,
+  options: CommonCliOptions,
+  loaded: LoadedConfig,
+  streams: Streams,
+  locale: ReturnType<typeof resolveLocale>,
+  hasPage: boolean,
+): RunView {
+  const shared = {
+    streams,
+    color: options.color,
+    quiet: options.quiet === true,
+    annotations: options.annotations !== false,
+    locale,
+  };
+  if (showsSummary(options, loaded, streams)) return terminalView({ ...shared, root, pageHint: !hasPage });
+  return plainView({
+    ...shared,
+    markdown: !hasExplicitReportOutput(options),
+    notice: !writesReportToStdout(options),
+  });
 }
 
 export async function runCommand(
@@ -155,7 +184,7 @@ export async function runCommand(
   options: CommonCliOptions,
   streams: { stdout: NodeJS.WritableStream; stderr: NodeJS.WritableStream },
   commandName = "run",
-  runtime: { signal?: AbortSignal } = {},
+  runtime: { signal?: AbortSignal; openFile?: (file: string) => Promise<boolean> } = {},
 ): Promise<number> {
   runtime.signal?.throwIfAborted();
   const locale = resolveLocale();
@@ -188,51 +217,55 @@ export async function runCommand(
       nextScope = createRunScope(onStep);
       return scope.run(analyze);
     };
+    const { html: configuredPage } = loaded.config.report ?? {};
+    const { page: namedPage } = outputOptions(options);
+    const namesPage = namedPage !== undefined;
+    const page = pageTarget({
+      named: namesPage || configuredPage !== undefined,
+      // `run` shows the board without being asked, unless only other reports are wanted.
+      byItself: commandName === "run" && !hasExplicitReportOutput(options),
+      mayOpen:
+        (commandName === "run" || namesPage) &&
+        options.open !== false &&
+        options.watch !== true &&
+        showsSummary(options, loaded, streams),
+    });
     const analyze = async () => {
-      let spinner: Spinner | undefined;
-      if (options.quiet !== true) {
-        spinner = new Spinner(streams.stderr, "Analyzing KiCad files...");
-        spinner.start();
-      }
+      const view = runView(root, options, loaded, streams, locale, page.wanted);
+      view.start();
       try {
         const checks: RuleCheck[] = [];
         const result = await runPipeline(
           {
             ...pipelineInputFromCli(root, options, options.annotations ?? true),
             onCheck: (check) => checks.push(check),
+            onProgress: view.progress,
             ...(runtime.signal ? { signal: runtime.signal } : {}),
           },
           logger,
         );
         const resultExitCode = resolveResultExitCode(result, options.mode);
         const cliResult = withCliStatus(result, resultExitCode);
+        view.checked(cliResult, checks);
 
-        if (spinner) {
-          spinner.stop(preflightStatusMessage(resultExitCode, result.findings.length));
-          if (result.ruleProfile?.id === "first-run" && !writesReportToStdout(options)) {
-            streams.stderr.write(`${t("report.ruleProfile.firstRunNotice", {}, locale)}\n`);
-          }
-        }
-
-        await writeReports(cliResult, root, outputOptions(options), loaded, streams.stdout, locale, {
+        const hasProject = result.projects.length > 0;
+        const outputs = outputOptions(options);
+        if (page.temporary && hasProject) outputs.page = await temporaryPage();
+        const files = await writeReports(cliResult, root, outputs, loaded, streams.stdout, locale, {
           checks,
           kicadCli: options.kicadCli,
           signal: runtime.signal,
-          onDraw: () => {
-            if (options.quiet !== true) streams.stderr.write("Drawing the board for the HTML report…\n");
-          },
+          onDraw: view.drawing,
         });
-        if (!hasExplicitReportOutput(options)) {
-          streams.stdout.write(formatMarkdown(cliResult, [], undefined, locale));
-        }
-        if (options.annotations !== false) {
-          emitAnnotations(cliResult.findings, streams.stderr);
-        }
+        view.written(
+          cliResult,
+          Object.values(files).filter((file) => file !== "-"),
+        );
+        const { html: pageFile } = files;
+        if (page.opens && hasProject && pageFile) view.opened(await (runtime.openFile ?? openFile)(pageFile));
         return resultExitCode;
       } catch (err) {
-        if (spinner) {
-          spinner.stop("💥 \x1b[31mAnalysis Error!\x1b[0m");
-        }
+        view.failed();
         throw err;
       }
     };
@@ -304,43 +337,6 @@ export async function runCommand(
   }
 }
 
-class Spinner {
-  private timer: NodeJS.Timeout | null = null;
-  private readonly frames = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
-  private idx = 0;
-  private readonly isTTY: boolean;
-
-  constructor(
-    private readonly stream: NodeJS.WritableStream,
-    private readonly text: string,
-  ) {
-    this.isTTY = "isTTY" in stream && (stream as { isTTY?: boolean }).isTTY === true;
-  }
-
-  start() {
-    if (!this.isTTY) return;
-    this.stream.write("\x1b[?25l"); // hide cursor
-    this.timer = setInterval(() => {
-      const frame = this.frames[this.idx % this.frames.length];
-      this.idx++;
-      this.stream.write(`\r\x1b[36m${frame}\x1b[0m ${this.text}`);
-    }, 80);
-  }
-
-  stop(finalText: string) {
-    if (!this.isTTY) {
-      this.stream.write(`${finalText}\n`);
-      return;
-    }
-    if (this.timer) {
-      clearInterval(this.timer);
-      this.timer = null;
-    }
-    this.stream.write(`\r\x1b[K${finalText}\n`);
-    this.stream.write("\x1b[?25h"); // show cursor
-  }
-}
-
 function isFileRelevant(filename: string): boolean {
   const normalized = filename.replaceAll("\\", "/");
   if (
@@ -366,6 +362,13 @@ function isFileRelevant(filename: string): boolean {
     normalized.endsWith(".csv") ||
     normalized.endsWith(".json")
   );
+}
+
+/** Options of the commands that show the result to a person. */
+export function addRunOptions(command: Command): Command {
+  return addCommonOptions(command)
+    .option("--html [path]", "write the HTML report with the drawing of the board")
+    .option("--no-open", "do not open the HTML report in the browser");
 }
 
 export function addCommonOptions(command: Command): Command {
@@ -443,7 +446,7 @@ function logLevelInput(value: string): LogLevel {
 
 function createCliLogger(root: string, options: CommonCliOptions, stream: NodeJS.WritableStream) {
   return createLogger({
-    level: effectiveLogLevel(options),
+    level: effectiveLogLevel(options, stream),
     format: options.logFormat ?? envLogFormat(),
     stream,
     projectRoot: root,
@@ -453,7 +456,7 @@ function createCliLogger(root: string, options: CommonCliOptions, stream: NodeJS
   });
 }
 
-function effectiveLogLevel(options: CommonCliOptions): LogLevel {
+function effectiveLogLevel(options: CommonCliOptions, stream: NodeJS.WritableStream): LogLevel {
   if (options.logLevel) {
     return options.logLevel;
   }
@@ -467,7 +470,9 @@ function effectiveLogLevel(options: CommonCliOptions): LogLevel {
   if (options.verbose) {
     return "debug";
   }
-  return "info";
+  // A person gets the summary; the start and the end of a command are of use only in a log.
+  const logged = options.logFormat ?? options.logFile ?? process.env.BOARDREADY_LOG_FILE;
+  return isTerminal(stream) && !logged ? "warn" : "info";
 }
 
 function envLogFormat(): LogFormat {
@@ -503,10 +508,12 @@ function resolveOptionalPath(root: string, value: string | undefined): string | 
 }
 
 function outputOptions(options: CommonCliOptions): OutputOptions {
+  const { html: page } = options;
   return {
     json: writesJsonToStdout(options) ? "-" : optionPath(options.json, "boardreadyops.findings.json"),
     sarif: optionPath(options.sarif, "boardreadyops.sarif.json"),
     markdown: optionPath(options.markdown, "boardreadyops.report.md"),
+    page: optionPath(page, "boardreadyops.report.html"),
   };
 }
 
@@ -518,7 +525,7 @@ function optionPath(value: string | boolean | undefined, fallback: string): stri
 }
 
 function hasExplicitReportOutput(options: CommonCliOptions): boolean {
-  return Boolean(writesJsonToStdout(options) || options.json || options.sarif || options.markdown);
+  return Object.values(outputOptions(options)).some(Boolean);
 }
 
 /** The report carries the first-run notice itself, so the terminal must not repeat it. */

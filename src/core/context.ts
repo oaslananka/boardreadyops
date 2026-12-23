@@ -52,6 +52,8 @@ export interface PipelineOptions {
   signal?: AbortSignal;
   /** Called once per project and rule, for reports that list what was covered. */
   onCheck?: ((check: RuleCheck) => void) | undefined;
+  /** Called after every rule with the number of finished rules and of all rules. */
+  onProgress?: ((done: number, total: number) => void) | undefined;
   notificationLinks?: {
     reportUrl?: string | undefined;
     runUrl?: string | undefined;

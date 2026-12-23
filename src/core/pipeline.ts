@@ -293,6 +293,7 @@ async function validatePhase(
     limit: Math.min(MAX_PARALLEL_RULES, defaultConcurrency(), ctx.options.concurrency),
     logger: ctx.logger,
     ...(ctx.options.signal ? { signal: ctx.options.signal } : {}),
+    ...(ctx.options.onProgress ? { onProgress: ctx.options.onProgress } : {}),
   });
 
   for (const project of projects) {
@@ -671,6 +672,7 @@ function normalizeOptions(
     requireKicad: input.requireKicad ?? false,
     kicadCli: input.kicadCli,
     ...(input.onCheck ? { onCheck: input.onCheck } : {}),
+    ...(input.onProgress ? { onProgress: input.onProgress } : {}),
     bom: input.bom,
     pinmap: input.pinmap,
     variant: input.variant,
