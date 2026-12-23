@@ -8,7 +8,7 @@ The board lies on a millimetre grid between two rulers, like on a measuring benc
 
 ## Layout
 
-- Header: project name, size, copper layers, number of parts, revision, time of the check.
+- Header: project name, size, copper layers, number of parts, revision, time of the check, and a quiet link to BoardReadyOps, so that whoever receives the file can find the tool. Following it is the reader's choice; the page itself requests nothing.
 - Left: the board with rulers, markers and tools. The layer list lies in the upper right corner of the board area. Right: the answer, then Problems, Parts, Checks.
 - Up to 860 px wide: board on top, panel below, no rulers.
 - Without a drawing: only the panel, centred.
@@ -24,7 +24,7 @@ The board lies on a millimetre grid between two rulers, like on a measuring benc
 
 - Zero on the rulers is the front left corner of the board on both sides, so on the back the numbers run to the left.
 - Markers show the problems of the visible side. A selected place on the other side turns the board over.
-- A level can be closed: its list and its markers disappear. The list can be limited to the visible side.
+- A level can be closed: its list and its markers disappear. "Good to know" starts closed when the report also lists something to fix or to look at. The list can be limited to the visible side.
 - A report that was compared with an earlier result starts the list with a choice: all, new, fixed. It limits the list and the markers together. A fixed place keeps the shape of its level but is only an outline, and says "Fixed" in words. Numbers count what is still a problem. Without a comparison the choice is not there.
 - If a check that should have run could not run and nothing blocks an order, the answer is "Not fully checked" in the neutral colour. Green needs a complete run.
 - Keys: J and K next and previous place, F other side, L photo or layers, + - 0 zoom, / find a part, Escape clears.

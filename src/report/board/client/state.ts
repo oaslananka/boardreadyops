@@ -32,12 +32,18 @@ export function firstState(data: BoardPageData): PageState {
     viewChosen: false,
     tab: "problems",
     query: "",
-    closed: new Set(),
+    closed: closedAtStart(data),
     onlyThisSide: false,
     change: "all",
     place: 0,
     printing: false,
   };
+}
+
+/** Notes start closed when something more important is listed, so the first view shows what matters. */
+function closedAtStart(data: BoardPageData): Set<Level> {
+  const listsMore = data.groups.some((group) => group.level !== "note");
+  return new Set(listsMore ? ["note"] : []);
 }
 
 /** How far a place may move between two runs and still be the same one. */

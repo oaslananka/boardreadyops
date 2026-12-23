@@ -267,10 +267,10 @@ describe("board page checks", () => {
       board: BOARD,
     });
     expect(data.checked_list).toEqual([
-      ["KiCad design rules", "2 results"],
-      ["Manufacturer part numbers", "1 result"],
-      ["Board outline", "No results"],
-      ["Lifecycle of parts", "No results"],
+      ["KiCad design rules", "2 findings"],
+      ["Manufacturer part numbers", "1 finding"],
+      ["Board outline", "Nothing found"],
+      ["Lifecycle of parts", "Nothing found"],
     ]);
     expect(data.not_checked).toEqual([
       ["Discontinued parts", "Switched off in the settings"],
@@ -302,7 +302,7 @@ describe("board page checks", () => {
       ["KiCad design rules", "KiCad was not found."],
       ["Lifecycle of parts", "No parts list"],
     ]);
-    expect(data.checked_list).toEqual([["KiCad electrical rules", "No results"]]);
+    expect(data.checked_list).toEqual([["KiCad electrical rules", "Nothing found"]]);
     expect(data.groups).toEqual([]);
   });
 

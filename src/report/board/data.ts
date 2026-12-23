@@ -184,8 +184,8 @@ function resultCounts(findings: readonly Finding[]): Map<string, number> {
 }
 
 function resultText(count: number): string {
-  if (count === 0) return "No results";
-  return count === 1 ? "1 result" : `${count} results`;
+  if (count === 0) return "Nothing found";
+  return count === 1 ? "1 finding" : `${count} findings`;
 }
 
 /** What the drawing does not show. A missing picture is not a missing check. */
