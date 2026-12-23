@@ -65,53 +65,52 @@ function parseItem(
   units: CoordinateUnits | undefined,
 ): FindingAffectedItem | undefined {
   const description = boundedText(entry.description);
+  const item = itemTextFields(entry, description);
+  addDefinedValues(item, itemPosition(entry.pos, units));
+  return Object.keys(item).length > 0 ? item : undefined;
+}
+
+function itemTextFields(entry: Record<string, unknown>, description: string | undefined): FindingAffectedItem {
   const schematic = schematicInfo(description);
   const kind = itemKind(description) ?? schematic?.kind;
-  const item: FindingAffectedItem = {};
-  const uuid = itemUuid(entry.uuid);
-  if (uuid) {
-    item.uuid = uuid;
-  }
-  if (kind) {
-    item.kind = kind;
-  }
-  if (hasNetKind(kind)) {
-    const net = netValue(description);
-    if (net) {
-      item.net = net;
-    }
-  }
+  const layers = itemLayer(description);
+  return definedValues({
+    uuid: itemUuid(entry.uuid),
+    kind,
+    net: hasNetKind(kind) ? netValue(description) : undefined,
+    pad: itemPad(description, kind, schematic),
+    reference: schematic?.reference ?? itemReference(description, kind),
+    layer: layers.layer,
+    layers: layers.layers,
+  });
+}
+
+function itemPad(
+  description: string | undefined,
+  kind: ItemKind | undefined,
+  schematic: SchematicInfo | undefined,
+): string | undefined {
   if (kind === "pad") {
-    const pad = padNumber(description);
-    if (pad) {
-      item.pad = pad;
-    }
+    return padNumber(description);
   }
   if (kind === "pin") {
-    const pad = schematic?.pad;
-    if (pad) {
-      item.pad = pad;
+    return schematic?.pad;
+  }
+  return undefined;
+}
+
+function definedValues(values: FindingAffectedItem): FindingAffectedItem {
+  const defined: FindingAffectedItem = {};
+  addDefinedValues(defined, values);
+  return defined;
+}
+
+function addDefinedValues(target: FindingAffectedItem, values: FindingAffectedItem): void {
+  for (const [key, value] of Object.entries(values)) {
+    if (value !== undefined) {
+      (target as Record<string, unknown>)[key] = value;
     }
   }
-  const reference = schematic?.reference ?? itemReference(description, kind);
-  if (reference) {
-    item.reference = reference;
-  }
-  const layers = itemLayer(description);
-  if (layers.layer !== undefined) {
-    item.layer = layers.layer;
-  }
-  if (layers.layers !== undefined) {
-    item.layers = layers.layers;
-  }
-  const position = itemPosition(entry.pos, units);
-  if (position.x !== undefined) {
-    item.x = position.x;
-  }
-  if (position.y !== undefined) {
-    item.y = position.y;
-  }
-  return Object.keys(item).length > 0 ? item : undefined;
 }
 
 function itemKind(description: string | undefined): ItemKind | undefined {
@@ -162,11 +161,11 @@ function netBounds(description: string | undefined): { net?: string | undefined 
     return {};
   }
   let cut = description.length;
-  const ofIndex = description.lastIndexOf(" of ");
+  const ofIndex = markerIndex(description, " of ");
   if (ofIndex >= 0 && ofIndex < cut) {
     cut = ofIndex;
   }
-  const onIndex = description.lastIndexOf(" on ");
+  const onIndex = markerIndex(description, " on ");
   if (onIndex >= 0 && onIndex < cut) {
     cut = onIndex;
   }
@@ -180,6 +179,11 @@ function netBounds(description: string | undefined): { net?: string | undefined 
     return {};
   }
   return { net: boundedText(prefix.slice(open + 1, close)) };
+}
+
+function markerIndex(description: string, marker: string): number {
+  const boundary = Math.max(description.lastIndexOf("]"), description.lastIndexOf("'"));
+  return description.indexOf(marker, boundary + 1);
 }
 
 function padNumber(description: string | undefined): string | undefined {
@@ -201,7 +205,7 @@ function itemReference(description: string | undefined, kind: ItemKind | undefin
   if (marker === undefined) {
     return undefined;
   }
-  const index = description.indexOf(marker);
+  const index = markerIndex(description, marker);
   if (index < 0) {
     return undefined;
   }
@@ -217,7 +221,7 @@ function itemReference(description: string | undefined, kind: ItemKind | undefin
 }
 
 function referenceMarker(description: string, kind: ItemKind | undefined): string | undefined {
-  if (description.includes(" of ")) {
+  if (markerIndex(description, " of ") >= 0) {
     return " of ";
   }
   if (kind === "footprint") {
@@ -230,7 +234,7 @@ function itemLayer(description: string | undefined): LayerFields {
   if (!description) {
     return {};
   }
-  const index = description.lastIndexOf(" on ");
+  const index = markerIndex(description, " on ");
   if (index < 0) {
     return {};
   }
@@ -258,17 +262,29 @@ function itemLayer(description: string | undefined): LayerFields {
   return { layers: names };
 }
 
+const LAYER_SEPARATORS = [", ", " and ", " - "] as const;
+
 function layerNamesFromSpec(spec: string): string[] {
   const names: string[] = [];
-  for (const part of spec.split(",")) {
-    for (const token of part.split(/\s+-\s+|\s+and\s+/)) {
-      const name = token.trim();
-      if (name.length > 0 && !name.includes(" ") && !isPlaceholder(name)) {
-        names.push(name);
-      }
+  for (const raw of splitLayerParts(spec, LAYER_SEPARATORS)) {
+    const name = raw.trim();
+    if (name.length > 0 && !isPlaceholder(name) && !isMoreCount(name)) {
+      names.push(name);
     }
   }
   return names;
+}
+
+function splitLayerParts(value: string, separators: readonly string[]): string[] {
+  let parts = [value];
+  for (const separator of separators) {
+    parts = parts.flatMap((part) => part.split(separator));
+  }
+  return parts;
+}
+
+function isMoreCount(value: string): boolean {
+  return /^[0-9]+ more$/u.test(value);
 }
 
 function itemPosition(

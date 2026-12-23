@@ -68,7 +68,7 @@ function kicadFindingLocation(
     return sheet === undefined ? base : { ...base, sheet };
   }
   const item = boardItem(items);
-  if (item?.x === undefined || item?.y === undefined) {
+  if (item === undefined) {
     return base;
   }
   const layer = item.layer ?? item.layers?.[0];
@@ -83,7 +83,9 @@ function kicadFindingLocation(
   };
 }
 
-function boardItem(items: FindingAffectedItem[]): FindingAffectedItem | undefined {
+type PositionedAffectedItem = FindingAffectedItem & { x: number; y: number };
+
+function boardItem(items: FindingAffectedItem[]): PositionedAffectedItem | undefined {
   const positioned = items.filter(hasPosition);
   return (
     positioned.find((item) => item.kind !== "zone" && item.layer !== "Edge.Cuts") ??
@@ -91,7 +93,7 @@ function boardItem(items: FindingAffectedItem[]): FindingAffectedItem | undefine
   );
 }
 
-function hasPosition(item: FindingAffectedItem): boolean {
+function hasPosition(item: FindingAffectedItem): item is PositionedAffectedItem {
   return item.x !== undefined && item.y !== undefined;
 }
 

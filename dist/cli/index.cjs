@@ -68598,53 +68598,44 @@ function parseKicadReportItems(raw, coordinateUnits) {
 }
 function parseItem(entry, units) {
   const description = boundedText(entry.description);
+  const item2 = itemTextFields(entry, description);
+  addDefinedValues(item2, itemPosition(entry.pos, units));
+  return Object.keys(item2).length > 0 ? item2 : void 0;
+}
+function itemTextFields(entry, description) {
   const schematic = schematicInfo(description);
   const kind = itemKind(description) ?? schematic?.kind;
-  const item2 = {};
-  const uuid9 = itemUuid(entry.uuid);
-  if (uuid9) {
-    item2.uuid = uuid9;
-  }
-  if (kind) {
-    item2.kind = kind;
-  }
-  if (hasNetKind(kind)) {
-    const net2 = netValue(description);
-    if (net2) {
-      item2.net = net2;
-    }
-  }
+  const layers = itemLayer(description);
+  return definedValues({
+    uuid: itemUuid(entry.uuid),
+    kind,
+    net: hasNetKind(kind) ? netValue(description) : void 0,
+    pad: itemPad(description, kind, schematic),
+    reference: schematic?.reference ?? itemReference(description, kind),
+    layer: layers.layer,
+    layers: layers.layers
+  });
+}
+function itemPad(description, kind, schematic) {
   if (kind === "pad") {
-    const pad = padNumber(description);
-    if (pad) {
-      item2.pad = pad;
-    }
+    return padNumber(description);
   }
   if (kind === "pin") {
-    const pad = schematic?.pad;
-    if (pad) {
-      item2.pad = pad;
+    return schematic?.pad;
+  }
+  return void 0;
+}
+function definedValues(values) {
+  const defined = {};
+  addDefinedValues(defined, values);
+  return defined;
+}
+function addDefinedValues(target, values) {
+  for (const [key, value] of Object.entries(values)) {
+    if (value !== void 0) {
+      target[key] = value;
     }
   }
-  const reference = schematic?.reference ?? itemReference(description, kind);
-  if (reference) {
-    item2.reference = reference;
-  }
-  const layers = itemLayer(description);
-  if (layers.layer !== void 0) {
-    item2.layer = layers.layer;
-  }
-  if (layers.layers !== void 0) {
-    item2.layers = layers.layers;
-  }
-  const position = itemPosition(entry.pos, units);
-  if (position.x !== void 0) {
-    item2.x = position.x;
-  }
-  if (position.y !== void 0) {
-    item2.y = position.y;
-  }
-  return Object.keys(item2).length > 0 ? item2 : void 0;
 }
 function itemKind(description) {
   if (!description) {
@@ -68691,11 +68682,11 @@ function netBounds(description) {
     return {};
   }
   let cut = description.length;
-  const ofIndex = description.lastIndexOf(" of ");
+  const ofIndex = markerIndex(description, " of ");
   if (ofIndex >= 0 && ofIndex < cut) {
     cut = ofIndex;
   }
-  const onIndex = description.lastIndexOf(" on ");
+  const onIndex = markerIndex(description, " on ");
   if (onIndex >= 0 && onIndex < cut) {
     cut = onIndex;
   }
@@ -68709,6 +68700,10 @@ function netBounds(description) {
     return {};
   }
   return { net: boundedText(prefix.slice(open7 + 1, close)) };
+}
+function markerIndex(description, marker) {
+  const boundary = Math.max(description.lastIndexOf("]"), description.lastIndexOf("'"));
+  return description.indexOf(marker, boundary + 1);
 }
 function padNumber(description) {
   if (!description) {
@@ -68728,7 +68723,7 @@ function itemReference(description, kind) {
   if (marker === void 0) {
     return void 0;
   }
-  const index = description.indexOf(marker);
+  const index = markerIndex(description, marker);
   if (index < 0) {
     return void 0;
   }
@@ -68743,7 +68738,7 @@ function itemReference(description, kind) {
   return boundedText(token);
 }
 function referenceMarker(description, kind) {
-  if (description.includes(" of ")) {
+  if (markerIndex(description, " of ") >= 0) {
     return " of ";
   }
   if (kind === "footprint") {
@@ -68755,7 +68750,7 @@ function itemLayer(description) {
   if (!description) {
     return {};
   }
-  const index = description.lastIndexOf(" on ");
+  const index = markerIndex(description, " on ");
   if (index < 0) {
     return {};
   }
@@ -68782,17 +68777,26 @@ function itemLayer(description) {
   }
   return { layers: names };
 }
+var LAYER_SEPARATORS = [", ", " and ", " - "];
 function layerNamesFromSpec(spec) {
   const names = [];
-  for (const part of spec.split(",")) {
-    for (const token of part.split(/\s+-\s+|\s+and\s+/)) {
-      const name = token.trim();
-      if (name.length > 0 && !name.includes(" ") && !isPlaceholder(name)) {
-        names.push(name);
-      }
+  for (const raw of splitLayerParts(spec, LAYER_SEPARATORS)) {
+    const name = raw.trim();
+    if (name.length > 0 && !isPlaceholder(name) && !isMoreCount(name)) {
+      names.push(name);
     }
   }
   return names;
+}
+function splitLayerParts(value, separators) {
+  let parts = [value];
+  for (const separator of separators) {
+    parts = parts.flatMap((part) => part.split(separator));
+  }
+  return parts;
+}
+function isMoreCount(value) {
+  return /^[0-9]+ more$/u.test(value);
 }
 function itemPosition(pos, units) {
   if (!isRecord2(pos) || !units) {
@@ -69851,7 +69855,7 @@ function kicadFindingLocation(base, diagnostic, command, items) {
     return sheet === void 0 ? base : { ...base, sheet };
   }
   const item2 = boardItem(items);
-  if (item2?.x === void 0 || item2?.y === void 0) {
+  if (item2 === void 0) {
     return base;
   }
   const layer = item2.layer ?? item2.layers?.[0];

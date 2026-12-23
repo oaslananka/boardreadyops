@@ -146,6 +146,42 @@ const table: Array<{ description: string; expected: Record<string, unknown> }> =
     description: "Mystery object",
     expected: { uuid, x: 1.5, y: 2.5 },
   },
+  {
+    description: "PCB text 'made of wood' on F.Silkscreen",
+    expected: { uuid, layer: "F.Silkscreen", x: 1.5, y: 2.5 },
+  },
+  {
+    description: "Text 'REV of board' of U1 on F.Fab",
+    expected: { uuid, reference: "U1", layer: "F.Fab", x: 1.5, y: 2.5 },
+  },
+  {
+    description: "Pad 1 [Net of A] of J1 on F.Cu",
+    expected: {
+      uuid,
+      kind: "pad",
+      pad: "1",
+      net: "Net of A",
+      reference: "J1",
+      layer: "F.Cu",
+      x: 1.5,
+      y: 2.5,
+    },
+  },
+  {
+    description: "Track [GND] on Bestückung oben, length 1 mm",
+    expected: { uuid, kind: "track", net: "GND", layer: "Bestückung oben", x: 1.5, y: 2.5 },
+  },
+  {
+    description: "Zone [GND] on Bestückung oben and B.Cu, priority 0",
+    expected: {
+      uuid,
+      kind: "zone",
+      net: "GND",
+      layers: ["Bestückung oben", "B.Cu"],
+      x: 1.5,
+      y: 2.5,
+    },
+  },
 ];
 
 describe("parseKicadReportItems", () => {
