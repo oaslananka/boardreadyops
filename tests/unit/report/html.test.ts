@@ -178,7 +178,7 @@ describe("writing the HTML report", () => {
       "en",
       { kicadCli: NO_KICAD },
     );
-    expect(written).toMatchObject({ html: path.join(root, "build/report.html") });
+    expect(written.get("html")).toBe(path.join(root, "build/report.html"));
     const data = dataOf(await fs.readFile(path.join(root, "build/report.html"), "utf8"));
     expect(data.evidence.flatMap((section) => section.links ?? [])).toEqual([["JSON report", "report.json"]]);
   });

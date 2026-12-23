@@ -111,6 +111,14 @@ See [Release readiness and KiBot integration](docs/integrations/kibot.md) for th
 
 ## Quick Start
 
+In a folder with a KiCad project:
+
+```bash
+npx boardreadyops
+```
+
+This runs the checks, shows the result on one screen and opens a report with a drawing of the board in your browser. It needs no configuration file and changes nothing in the project. See [One command](docs/cli.md#one-command).
+
 ```bash
 # Validate existing manufacturing outputs
 boardreadyops check .
@@ -131,7 +139,7 @@ boardreadyops release archive . --reviewed-source-sha "$(git rev-parse HEAD)"
 
 The `release archive` command verifies local source and output bytes and reports the resulting ZIP checksum. It does **not** produce a trusted workflow attestation, a cryptographic signature, vendor sign-off, or a cloud delivery link.
 
-`npx boardreadyops --help` also works when npm can resolve the package.
+`npx boardreadyops --help` lists all commands.
 
 ## GitHub Action
 

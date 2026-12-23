@@ -1,8 +1,8 @@
 import type { BoardPageData, BoardPageEvidence, BoardPageGroup } from "../types.js";
+import { LEVELS, type Level, partMatches, partWords, placeWhere, sourceLine } from "../words.js";
 import { button, el, find, findAll } from "./dom.js";
 import { levelIcon } from "./icon.js";
 import { type ListedPlace, listedPlaces, type PageState, type Tab } from "./state.js";
-import { LEVELS, type Level, partMatches, partWords, placeWhere, sourceLine } from "./words.js";
 
 type Part = BoardPageData["parts"][number];
 

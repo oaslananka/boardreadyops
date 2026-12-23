@@ -16,10 +16,11 @@ export interface OutputOptions {
   sarif?: string | undefined;
   markdown?: string | undefined;
   junit?: string | undefined;
-  html?: string | undefined;
+  /** The HTML report. */
+  page?: string | undefined;
 }
 
-type ReportFormat = keyof OutputOptions;
+type ReportFormat = Exclude<keyof OutputOptions, "page"> | "html";
 
 /** What the HTML report needs besides the result. */
 export type BoardReportInput = Pick<BoardReportOptions, "checks" | "kicadCli" | "signal" | "onDraw">;
@@ -32,7 +33,7 @@ export async function writeReports(
   stdout: NodeJS.WritableStream,
   locale: Locale = "en",
   board: BoardReportInput = {},
-): Promise<Partial<Record<ReportFormat, string>>> {
+): Promise<ReadonlyMap<ReportFormat, string>> {
   const targets = reportTargets(outputs, loaded);
   const written = new Map<ReportFormat, string>();
   for (const [format, target] of targets) {
@@ -43,7 +44,7 @@ export async function writeReports(
     }));
     written.set(format, await writeOrStdout(root, target, text, stdout));
   }
-  return Object.fromEntries(written);
+  return written;
 }
 
 function reportText(
@@ -89,9 +90,11 @@ const REPORT_FORMATS: readonly ReportFormat[] = ["json", "sarif", "markdown", "j
 /** Where each wanted report goes. An option of the command wins over the configuration. */
 function reportTargets(outputs: OutputOptions, loaded: LoadedConfig): Map<ReportFormat, string> {
   const chosen = new Map<string, string>();
-  for (const [format, target] of [...Object.entries(loaded.config.report ?? {}), ...Object.entries(outputs)]) {
+  const { page, ...others } = outputs;
+  for (const [format, target] of [...Object.entries(loaded.config.report ?? {}), ...Object.entries(others)]) {
     if (typeof target === "string") chosen.set(format, target);
   }
+  if (page) chosen.set("html", page);
   const targets = new Map<ReportFormat, string>();
   for (const format of REPORT_FORMATS) {
     const target = chosen.get(format);

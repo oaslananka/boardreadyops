@@ -1,6 +1,6 @@
 import type { BoardPageData, BoardPageGroup, BoardPagePart, BoardPagePlace } from "../types.js";
+import type { Level } from "../words.js";
 import type { Side } from "./geometry.js";
-import type { Level } from "./words.js";
 
 export type Tab = "problems" | "parts" | "checks";
 type View = "photo" | "layers";

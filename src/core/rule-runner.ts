@@ -26,6 +26,7 @@ interface RunRulesOptions {
   limit: number;
   logger: Logger;
   signal?: AbortSignal;
+  onProgress?: (done: number, total: number) => void;
 }
 
 /**
@@ -41,10 +42,14 @@ export async function runRules(jobs: readonly RuleJob[], options: RunRulesOption
     ...entries.filter(({ job }) => usesKicad(job.rule)),
     ...entries.filter(({ job }) => !usesKicad(job.rule)),
   ];
+  let done = 0;
   const finished = await mapLimit(queue, options.limit, async ({ job, position }) => {
     signal.throwIfAborted();
     try {
-      return { position, outcome: await runRule(withSignal(job, signal), job, options.logger, signal) };
+      const outcome = await runRule(withSignal(job, signal), job, options.logger, signal);
+      done += 1;
+      options.onProgress?.(done, jobs.length);
+      return { position, outcome };
     } catch (error) {
       stop.abort(error);
       throw error;

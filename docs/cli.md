@@ -4,6 +4,28 @@
 
 `boardreadyops order [path] --for <jlcpcb|pcbway|generic> [--out <file.zip>]` checks the board and then writes one ZIP with the Gerber, drill, BOM and placement files and a summary in `ORDER.txt`. The default file is `build/<board>-<manufacturer>.zip`. Nothing is written when a finding reaches `--fail-on`, when a rule could not be checked, or when the exported files do not agree with the board: every copper, mask, silkscreen, paste and outline layer, the number of plated and non-plated holes, and every fitted part must be there. `--dry-run` lists the files without writing the package. The command needs KiCad 10 or newer, because it reads KiCad's board statistics. The package is a result of the checks that ran, not an approval by the manufacturer: check its preview before you order.
 
+## One command
+
+`npx boardreadyops` in a folder with a KiCad project is the same as `boardreadyops run .`. In a terminal it
+
+- shows how many checks are done,
+- prints a summary that fits one screen: whether something blocks an order, what to fix first, and which checks could not run,
+- writes the [HTML report](reports/html.md) to a new temporary folder and opens it in the browser.
+
+A configuration file is not needed. Without one, missing part numbers and release files do not block; `boardreadyops init` adds the file for the strict checks.
+
+| Option | Effect |
+| --- | --- |
+| `--html [path]` | Writes the report to this file instead, `boardreadyops.report.html` by default. `check` writes and opens a report only with this option. |
+| `--no-open` | Never opens a browser. Without `--html` the board is not drawn either, which is faster. |
+| `--color never` | No colours. `NO_COLOR` does the same. |
+
+No browser is opened in CI, in a remote shell (SSH), on Linux without a desktop, with `--watch`, when the output goes to a file or a pipe, or when only other reports were asked for with `--json`, `--sarif` or `--markdown`. When the output goes to a file or a pipe and no report was asked for, `run` and `check` print the Markdown report. GitHub annotations are printed only inside GitHub Actions. Exit codes are the same in every case.
+
+Without KiCad the other checks still run, and the summary names the ones that did not. In a folder without a `.kicad_pro` file the command says so and ends with exit code `1`.
+
+## Checks
+
 Use `--project <path>` with `run` or `check` to restrict a workspace scan to one project directory or `.kicad_pro` file. Use `--concurrency <count>` to run fewer checks at the same time; the most is four.
 
 The paths in these examples are placeholders for a real KiCad project in the
@@ -388,7 +410,7 @@ Use `fix.allow` in `boardreadyops.yml` to restrict which safe fix categories may
 
 ## Logging
 
-`run` and `check` emit command lifecycle logs through the shared logger. The default is text output at `info` level on stderr. Use JSON Lines when another tool ingests logs:
+`run` and `check` emit command lifecycle logs through the shared logger. The default is text output at `info` level on stderr. In a terminal the default is `warn`, because the summary takes the place of these lines; `--log-format`, `--log-file` or `--log-level info` bring them back. Use JSON Lines when another tool ingests logs:
 
 ```bash
 boardreadyops run . --log-format json --log-level debug --log-file build/boardreadyops.jsonl

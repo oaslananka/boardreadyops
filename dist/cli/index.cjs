@@ -65,7 +65,7 @@ var init_en = __esm({
       "cli.baseline.removed": "Removed {path}.",
       "cli.error.configuration": "Configuration error: {error}",
       "cli.error.concurrencyPositiveInteger": "concurrency must be a positive integer",
-      "cli.error.environment.kicadMissing": "Environment error: kicad-cli not available.",
+      "cli.error.environment.kicadMissing": "Environment error: kicad-cli not available. Install KiCad from https://www.kicad.org/download/ or name it with --kicad-cli <path>.",
       "cli.error.unexpected": "unexpected CLI error",
       "cli.explain.error.unknownRule": "Unknown rule: {ruleId}",
       "cli.explain.error.unsupportedRule": "Rule {ruleId} does not support explanation.",
@@ -74,6 +74,11 @@ var init_en = __esm({
       "cli.init.invalidProfile": "Unknown profile: {profile}. Available: basic, ci, manufacturing, strict",
       "cli.init.workflowCreated": "created GitHub Actions workflow",
       "cli.init.workflowExists": "GitHub Actions workflow already exists",
+      "cli.run.installKicad": "Install it from https://www.kicad.org/download/ or pass --kicad-cli <path>.",
+      "cli.run.noProject": "No KiCad project was found in this folder:",
+      "cli.run.noProjectHint": "Go to the folder with the .kicad_pro file, or name it:",
+      "cli.run.openYourself": "No browser could be started. Open this file in a browser.",
+      "cli.run.pageHint": "Add --html <path> to write the report with the drawing of the board.",
       "doctor.check.action": "Action / Workflow",
       "doctor.check.adapters": "Adapters",
       "doctor.check.kicad": "KiCad",
@@ -3458,8 +3463,8 @@ var require_utils = __commonJS({
       }
       return ind;
     }
-    function removeDotSegments(path94) {
-      let input3 = path94;
+    function removeDotSegments(path96) {
+      let input3 = path96;
       const output3 = [];
       let nextSlash = -1;
       let len = 0;
@@ -3533,11 +3538,11 @@ var require_utils = __commonJS({
       }
       return output3.join("");
     }
-    function removeDotSegmentsRelative(path94) {
-      if (path94 === "" || path94[0] === "/") {
-        return removeDotSegments(path94);
+    function removeDotSegmentsRelative(path96) {
+      if (path96 === "" || path96[0] === "/") {
+        return removeDotSegments(path96);
       }
-      const segments = path94.split("/");
+      const segments = path96.split("/");
       const last = segments.length - 1;
       const output3 = [];
       let trailingDirectory = false;
@@ -3900,8 +3905,8 @@ var require_schemes = __commonJS({
       }
       if (wsComponent.resourceName) {
         const queryIndex = wsComponent.resourceName.indexOf("?");
-        const path94 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
-        wsComponent.path = path94 && path94 !== "/" ? path94 : void 0;
+        const path96 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
+        wsComponent.path = path96 && path96 !== "/" ? path96 : void 0;
         wsComponent.query = queryIndex === -1 ? void 0 : wsComponent.resourceName.slice(queryIndex + 1);
         wsComponent.resourceName = void 0;
       }
@@ -8262,12 +8267,12 @@ var require_dist = __commonJS({
         throw new Error(`Unknown format "${name}"`);
       return f;
     };
-    function addFormats2(ajv3, list, fs34, exportName) {
+    function addFormats2(ajv3, list, fs35, exportName) {
       var _a5;
       var _b;
       (_a5 = (_b = ajv3.opts.code).formats) !== null && _a5 !== void 0 ? _a5 : _b.formats = (0, codegen_1._)`require("ajv-formats/dist/formats").${exportName}`;
       for (const f of list)
-        ajv3.addFormat(f, fs34[f]);
+        ajv3.addFormat(f, fs35[f]);
     }
     module2.exports = exports2 = formatsPlugin;
     Object.defineProperty(exports2, "__esModule", { value: true });
@@ -8279,9 +8284,9 @@ var require_dist = __commonJS({
 var require_resolve_from = __commonJS({
   "node_modules/resolve-from/index.js"(exports2, module2) {
     "use strict";
-    var path94 = require("path");
+    var path96 = require("path");
     var Module = require("module");
-    var fs34 = require("fs");
+    var fs35 = require("fs");
     var resolveFrom = (fromDir, moduleId, silent) => {
       if (typeof fromDir !== "string") {
         throw new TypeError(`Expected \`fromDir\` to be of type \`string\`, got \`${typeof fromDir}\``);
@@ -8290,17 +8295,17 @@ var require_resolve_from = __commonJS({
         throw new TypeError(`Expected \`moduleId\` to be of type \`string\`, got \`${typeof moduleId}\``);
       }
       try {
-        fromDir = fs34.realpathSync(fromDir);
+        fromDir = fs35.realpathSync(fromDir);
       } catch (err) {
         if (err.code === "ENOENT") {
-          fromDir = path94.resolve(fromDir);
+          fromDir = path96.resolve(fromDir);
         } else if (silent) {
           return null;
         } else {
           throw err;
         }
       }
-      const fromFile = path94.join(fromDir, "noop.js");
+      const fromFile = path96.join(fromDir, "noop.js");
       const resolveFileName = () => Module._resolveFilename(moduleId, {
         id: fromFile,
         filename: fromFile,
@@ -8372,7 +8377,7 @@ var require_parent_module = __commonJS({
 var require_import_fresh = __commonJS({
   "node_modules/import-fresh/index.js"(exports2, module2) {
     "use strict";
-    var path94 = require("path");
+    var path96 = require("path");
     var resolveFrom = require_resolve_from();
     var parentModule = require_parent_module();
     module2.exports = (moduleId) => {
@@ -8380,7 +8385,7 @@ var require_import_fresh = __commonJS({
         throw new TypeError("Expected a string");
       }
       const parentPath = parentModule(__filename);
-      const cwd = parentPath ? path94.dirname(parentPath) : __dirname;
+      const cwd = parentPath ? path96.dirname(parentPath) : __dirname;
       const filePath = resolveFrom(cwd, moduleId);
       const oldModule = require.cache[filePath];
       if (oldModule && oldModule.parent) {
@@ -9275,11 +9280,11 @@ var require_exception = __commonJS({
       }
       return message + " " + where;
     }
-    function YAMLException3(reason, mark2) {
+    function YAMLException3(reason, mark3) {
       Error.call(this);
       this.name = "YAMLException";
       this.reason = reason;
-      this.mark = mark2;
+      this.mark = mark3;
       this.message = formatError4(this, false);
       if (Error.captureStackTrace) {
         Error.captureStackTrace(this, this.constructor);
@@ -9322,9 +9327,9 @@ var require_snippet = __commonJS({
     function padStart2(string7, max) {
       return common.repeat(" ", max - string7.length) + string7;
     }
-    function makeSnippet2(mark2, options) {
+    function makeSnippet2(mark3, options) {
       options = Object.create(options || null);
-      if (!mark2.buffer) return null;
+      if (!mark3.buffer) return null;
       if (!options.maxLength) options.maxLength = 79;
       if (typeof options.indent !== "number") options.indent = 1;
       if (typeof options.linesBefore !== "number") options.linesBefore = 3;
@@ -9334,41 +9339,41 @@ var require_snippet = __commonJS({
       const lineEnds = [];
       let match;
       let foundLineNo = -1;
-      while (match = re.exec(mark2.buffer)) {
+      while (match = re.exec(mark3.buffer)) {
         lineEnds.push(match.index);
         lineStarts.push(match.index + match[0].length);
-        if (mark2.position <= match.index && foundLineNo < 0) {
+        if (mark3.position <= match.index && foundLineNo < 0) {
           foundLineNo = lineStarts.length - 2;
         }
       }
       if (foundLineNo < 0) foundLineNo = lineStarts.length - 1;
       let result = "";
-      const lineNoLength = Math.min(mark2.line + options.linesAfter, lineEnds.length).toString().length;
+      const lineNoLength = Math.min(mark3.line + options.linesAfter, lineEnds.length).toString().length;
       const maxLineLength = options.maxLength - (options.indent + lineNoLength + 3);
       for (let i = 1; i <= options.linesBefore; i++) {
         if (foundLineNo - i < 0) break;
         const line2 = getLine2(
-          mark2.buffer,
+          mark3.buffer,
           lineStarts[foundLineNo - i],
           lineEnds[foundLineNo - i],
-          mark2.position - (lineStarts[foundLineNo] - lineStarts[foundLineNo - i]),
+          mark3.position - (lineStarts[foundLineNo] - lineStarts[foundLineNo - i]),
           maxLineLength
         );
-        result = common.repeat(" ", options.indent) + padStart2((mark2.line - i + 1).toString(), lineNoLength) + " | " + line2.str + "\n" + result;
+        result = common.repeat(" ", options.indent) + padStart2((mark3.line - i + 1).toString(), lineNoLength) + " | " + line2.str + "\n" + result;
       }
-      const line = getLine2(mark2.buffer, lineStarts[foundLineNo], lineEnds[foundLineNo], mark2.position, maxLineLength);
-      result += common.repeat(" ", options.indent) + padStart2((mark2.line + 1).toString(), lineNoLength) + " | " + line.str + "\n";
+      const line = getLine2(mark3.buffer, lineStarts[foundLineNo], lineEnds[foundLineNo], mark3.position, maxLineLength);
+      result += common.repeat(" ", options.indent) + padStart2((mark3.line + 1).toString(), lineNoLength) + " | " + line.str + "\n";
       result += common.repeat("-", options.indent + lineNoLength + 3 + line.pos) + "^\n";
       for (let i = 1; i <= options.linesAfter; i++) {
         if (foundLineNo + i >= lineEnds.length) break;
         const line2 = getLine2(
-          mark2.buffer,
+          mark3.buffer,
           lineStarts[foundLineNo + i],
           lineEnds[foundLineNo + i],
-          mark2.position - (lineStarts[foundLineNo] - lineStarts[foundLineNo + i]),
+          mark3.position - (lineStarts[foundLineNo] - lineStarts[foundLineNo + i]),
           maxLineLength
         );
-        result += common.repeat(" ", options.indent) + padStart2((mark2.line + i + 1).toString(), lineNoLength) + " | " + line2.str + "\n";
+        result += common.repeat(" ", options.indent) + padStart2((mark3.line + i + 1).toString(), lineNoLength) + " | " + line2.str + "\n";
       }
       return result.replace(/\n$/, "");
     }
@@ -10339,7 +10344,7 @@ var require_loader = __commonJS({
       this.anchorMapTransactions = [];
     }
     function generateError(state, message) {
-      const mark2 = {
+      const mark3 = {
         name: state.filename,
         buffer: state.input.slice(0, -1),
         // omit trailing \0
@@ -10347,8 +10352,8 @@ var require_loader = __commonJS({
         line: state.line,
         column: state.position - state.lineStart
       };
-      mark2.snippet = makeSnippet2(mark2);
-      return new YAMLException3(message, mark2);
+      mark3.snippet = makeSnippet2(mark3);
+      return new YAMLException3(message, mark3);
     }
     function throwError2(state, message) {
       throw generateError(state, message);
@@ -12388,7 +12393,7 @@ ${error123.message}`;
         return typescript.sys.fileExists(fileName);
       });
       if (filePath !== void 0) {
-        const { config: config3, error: error123 } = typescript.readConfigFile(filePath, (path94) => typescript.sys.readFile(path94));
+        const { config: config3, error: error123 } = typescript.readConfigFile(filePath, (path96) => typescript.sys.readFile(path96));
         if (error123) {
           throw new Error(`Error in ${filePath}: ${error123.messageText.toString()}`);
         }
@@ -12511,42 +12516,42 @@ var require_defaults2 = __commonJS({
 var require_env_paths = __commonJS({
   "node_modules/env-paths/index.js"(exports2, module2) {
     "use strict";
-    var path94 = require("path");
-    var os10 = require("os");
-    var homedir = os10.homedir();
-    var tmpdir = os10.tmpdir();
+    var path96 = require("path");
+    var os11 = require("os");
+    var homedir = os11.homedir();
+    var tmpdir = os11.tmpdir();
     var { env } = process;
     var macos = (name) => {
-      const library = path94.join(homedir, "Library");
+      const library = path96.join(homedir, "Library");
       return {
-        data: path94.join(library, "Application Support", name),
-        config: path94.join(library, "Preferences", name),
-        cache: path94.join(library, "Caches", name),
-        log: path94.join(library, "Logs", name),
-        temp: path94.join(tmpdir, name)
+        data: path96.join(library, "Application Support", name),
+        config: path96.join(library, "Preferences", name),
+        cache: path96.join(library, "Caches", name),
+        log: path96.join(library, "Logs", name),
+        temp: path96.join(tmpdir, name)
       };
     };
     var windows = (name) => {
-      const appData = env.APPDATA || path94.join(homedir, "AppData", "Roaming");
-      const localAppData = env.LOCALAPPDATA || path94.join(homedir, "AppData", "Local");
+      const appData = env.APPDATA || path96.join(homedir, "AppData", "Roaming");
+      const localAppData = env.LOCALAPPDATA || path96.join(homedir, "AppData", "Local");
       return {
         // Data/config/cache/log are invented by me as Windows isn't opinionated about this
-        data: path94.join(localAppData, name, "Data"),
-        config: path94.join(appData, name, "Config"),
-        cache: path94.join(localAppData, name, "Cache"),
-        log: path94.join(localAppData, name, "Log"),
-        temp: path94.join(tmpdir, name)
+        data: path96.join(localAppData, name, "Data"),
+        config: path96.join(appData, name, "Config"),
+        cache: path96.join(localAppData, name, "Cache"),
+        log: path96.join(localAppData, name, "Log"),
+        temp: path96.join(tmpdir, name)
       };
     };
     var linux = (name) => {
-      const username = path94.basename(homedir);
+      const username = path96.basename(homedir);
       return {
-        data: path94.join(env.XDG_DATA_HOME || path94.join(homedir, ".local", "share"), name),
-        config: path94.join(env.XDG_CONFIG_HOME || path94.join(homedir, ".config"), name),
-        cache: path94.join(env.XDG_CACHE_HOME || path94.join(homedir, ".cache"), name),
+        data: path96.join(env.XDG_DATA_HOME || path96.join(homedir, ".local", "share"), name),
+        config: path96.join(env.XDG_CONFIG_HOME || path96.join(homedir, ".config"), name),
+        cache: path96.join(env.XDG_CACHE_HOME || path96.join(homedir, ".cache"), name),
         // https://wiki.debian.org/XDGBaseDirectorySpecification#state
-        log: path94.join(env.XDG_STATE_HOME || path94.join(homedir, ".local", "state"), name),
-        temp: path94.join(tmpdir, username, name)
+        log: path96.join(env.XDG_STATE_HOME || path96.join(homedir, ".local", "state"), name),
+        temp: path96.join(tmpdir, username, name)
       };
     };
     var envPaths = (name, options) => {
@@ -12627,11 +12632,11 @@ var require_util2 = __commonJS({
       map3.set(key, result);
       return result;
     }
-    function getPropertyByPath(source, path94) {
-      if (typeof path94 === "string" && Object.prototype.hasOwnProperty.call(source, path94)) {
-        return source[path94];
+    function getPropertyByPath(source, path96) {
+      if (typeof path96 === "string" && Object.prototype.hasOwnProperty.call(source, path96)) {
+        return source[path96];
       }
-      const parsedPath = typeof path94 === "string" ? path94.split(".") : path94;
+      const parsedPath = typeof path96 === "string" ? path96.split(".") : path96;
       return parsedPath.reduce((previous, key) => {
         if (previous === void 0) {
           return previous;
@@ -12642,9 +12647,9 @@ var require_util2 = __commonJS({
     function removeUndefinedValuesFromObject(options) {
       return Object.fromEntries(Object.entries(options).filter(([, value]) => value !== void 0));
     }
-    async function isDirectory(path94) {
+    async function isDirectory(path96) {
       try {
-        const stat4 = await fs_1.promises.stat(path94);
+        const stat4 = await fs_1.promises.stat(path96);
         return stat4.isDirectory();
       } catch (e) {
         if (e.code === "ENOENT") {
@@ -12653,9 +12658,9 @@ var require_util2 = __commonJS({
         throw e;
       }
     }
-    function isDirectorySync(path94) {
+    function isDirectorySync(path96) {
       try {
-        const stat4 = fs_1.default.statSync(path94);
+        const stat4 = fs_1.default.statSync(path96);
         return stat4.isDirectory();
       } catch (e) {
         if (e.code === "ENOENT") {
@@ -12753,7 +12758,7 @@ var require_ExplorerBase = __commonJS({
           const idx = importStack.indexOf(fullPath);
           if (idx !== -1) {
             throw new Error(`Circular import detected:
-${[...importStack, fullPath].map((path94, i) => `${i + 1}. ${path94}`).join("\n")} (same as ${idx + 1}.)`);
+${[...importStack, fullPath].map((path96, i) => `${i + 1}. ${path96}`).join("\n")} (same as ${idx + 1}.)`);
           }
         }
       }
@@ -12940,9 +12945,9 @@ var require_Explorer = __commonJS({
           throw error123;
         }
       }
-      async #fileExists(path94) {
+      async #fileExists(path96) {
         try {
-          await promises_1.default.stat(path94);
+          await promises_1.default.stat(path96);
           return true;
         } catch (e) {
           return false;
@@ -13102,9 +13107,9 @@ var require_ExplorerSync = __commonJS({
           throw error123;
         }
       }
-      #fileExists(path94) {
+      #fileExists(path96) {
         try {
-          fs_1.default.statSync(path94);
+          fs_1.default.statSync(path96);
           return true;
         } catch (e) {
           return false;
@@ -13230,7 +13235,7 @@ var require_dist2 = __commonJS({
       };
     }
     function getResolvedSearchPlaces(moduleName, toolDefinedSearchPlaces, userConfiguredOptions) {
-      const userConfiguredSearchPlaces = userConfiguredOptions.searchPlaces?.map((path94) => path94.replace("{name}", moduleName));
+      const userConfiguredSearchPlaces = userConfiguredOptions.searchPlaces?.map((path96) => path96.replace("{name}", moduleName));
       if (userConfiguredOptions.mergeSearchPlaces) {
         return [...userConfiguredSearchPlaces ?? [], ...toolDefinedSearchPlaces];
       }
@@ -13708,8 +13713,8 @@ var require_utils2 = __commonJS({
       }
       return output3;
     };
-    exports2.basename = (path94, { windows } = {}) => {
-      const segs = path94.split(windows ? /[\\/]/ : "/");
+    exports2.basename = (path96, { windows } = {}) => {
+      const segs = path96.split(windows ? /[\\/]/ : "/");
       const last = segs[segs.length - 1];
       if (last === "") {
         return segs[segs.length - 2];
@@ -15347,6 +15352,80 @@ var init_generated_output_inventory = __esm({
   }
 });
 
+// src/report/json.ts
+function formatJson(result) {
+  return `${JSON.stringify(result, null, 2)}
+`;
+}
+var init_json = __esm({
+  "src/report/json.ts"() {
+    "use strict";
+  }
+});
+
+// src/report/finding-context.ts
+function reportFindingContext(finding2) {
+  return {
+    stableId: finding2.fingerprint.slice(0, 12),
+    fingerprint: finding2.fingerprint,
+    location: reportLocation(finding2),
+    help: reportHelp(finding2)
+  };
+}
+function reportLocation(finding2) {
+  const base = finding2.resource.path;
+  if (finding2.location?.region) {
+    const region = finding2.location.region;
+    const colSuffix = region.startColumn ? `:${region.startColumn}` : "";
+    const start = `:${region.startLine}${colSuffix}`;
+    const end = region.endLine !== region.startLine ? `-${region.endLine}` : "";
+    return `${base}${start}${end}`;
+  }
+  if (finding2.location?.line) {
+    const column = finding2.location.column ? `:${finding2.location.column}` : "";
+    return `${base}:${finding2.location.line}${column}`;
+  }
+  if (finding2.location?.boardCoordinates) {
+    const coordinates = finding2.location.boardCoordinates;
+    return `${base}:${coordinates.layer ?? "board"}@${reportCoordinate(coordinates.x)}${coordinates.units},${reportCoordinate(
+      coordinates.y
+    )}${coordinates.units}`;
+  }
+  return base;
+}
+function reportHelp(finding2) {
+  if (finding2.fix?.description) {
+    return finding2.fix.description;
+  }
+  if (finding2.references?.[0]) {
+    return finding2.references[0];
+  }
+  return "See the BoardReadyOps rule documentation for remediation guidance.";
+}
+function reportCoordinate(value) {
+  if (Object.is(value, -0)) {
+    return "0";
+  }
+  if (Number.isInteger(value)) {
+    return value.toString();
+  }
+  const formatted = value.toFixed(6);
+  let end = formatted.length;
+  while (end > 0 && formatted[end - 1] === "0") {
+    end -= 1;
+  }
+  const trimmed = formatted.slice(0, end);
+  return trimmed.endsWith(".") ? trimmed.slice(0, -1) : trimmed;
+}
+function reportCoordinateWithUnits(value, units) {
+  return `${reportCoordinate(value)}${units}`;
+}
+var init_finding_context = __esm({
+  "src/report/finding-context.ts"() {
+    "use strict";
+  }
+});
+
 // node_modules/mustache/mustache.mjs
 function isFunction(object3) {
   return typeof object3 === "function";
@@ -15824,69 +15903,6 @@ var init_fabrication_summary = __esm({
   }
 });
 
-// src/report/finding-context.ts
-function reportFindingContext(finding2) {
-  return {
-    stableId: finding2.fingerprint.slice(0, 12),
-    fingerprint: finding2.fingerprint,
-    location: reportLocation(finding2),
-    help: reportHelp(finding2)
-  };
-}
-function reportLocation(finding2) {
-  const base = finding2.resource.path;
-  if (finding2.location?.region) {
-    const region = finding2.location.region;
-    const colSuffix = region.startColumn ? `:${region.startColumn}` : "";
-    const start = `:${region.startLine}${colSuffix}`;
-    const end = region.endLine !== region.startLine ? `-${region.endLine}` : "";
-    return `${base}${start}${end}`;
-  }
-  if (finding2.location?.line) {
-    const column = finding2.location.column ? `:${finding2.location.column}` : "";
-    return `${base}:${finding2.location.line}${column}`;
-  }
-  if (finding2.location?.boardCoordinates) {
-    const coordinates = finding2.location.boardCoordinates;
-    return `${base}:${coordinates.layer ?? "board"}@${reportCoordinate(coordinates.x)}${coordinates.units},${reportCoordinate(
-      coordinates.y
-    )}${coordinates.units}`;
-  }
-  return base;
-}
-function reportHelp(finding2) {
-  if (finding2.fix?.description) {
-    return finding2.fix.description;
-  }
-  if (finding2.references?.[0]) {
-    return finding2.references[0];
-  }
-  return "See the BoardReadyOps rule documentation for remediation guidance.";
-}
-function reportCoordinate(value) {
-  if (Object.is(value, -0)) {
-    return "0";
-  }
-  if (Number.isInteger(value)) {
-    return value.toString();
-  }
-  const formatted = value.toFixed(6);
-  let end = formatted.length;
-  while (end > 0 && formatted[end - 1] === "0") {
-    end -= 1;
-  }
-  const trimmed = formatted.slice(0, end);
-  return trimmed.endsWith(".") ? trimmed.slice(0, -1) : trimmed;
-}
-function reportCoordinateWithUnits(value, units) {
-  return `${reportCoordinate(value)}${units}`;
-}
-var init_finding_context = __esm({
-  "src/report/finding-context.ts"() {
-    "use strict";
-  }
-});
-
 // src/report/templates/pr-comment.mustache
 var pr_comment_default;
 var init_pr_comment = __esm({
@@ -15956,10 +15972,10 @@ function formatFabricationDiff(diff, locale) {
     bom: {
       ...diff.bom,
       hasRows: diff.bom.addedCount + diff.bom.removedCount + diff.bom.changedCount > 0,
-      rows: diff.bom.rows.map((row) => ({
-        ...row,
-        previous: row.previous || "-",
-        current: row.current || "-"
+      rows: diff.bom.rows.map((row2) => ({
+        ...row2,
+        previous: row2.previous || "-",
+        current: row2.current || "-"
       }))
     },
     outputs: diff.outputs.map((output3) => ({
@@ -16090,17 +16106,6 @@ var init_markdown = __esm({
       pilot: "\u{1F9EA} Pilot",
       production: "\u{1F3ED} Production"
     };
-  }
-});
-
-// src/report/json.ts
-function formatJson(result) {
-  return `${JSON.stringify(result, null, 2)}
-`;
-}
-var init_json = __esm({
-  "src/report/json.ts"() {
-    "use strict";
   }
 });
 
@@ -16289,7 +16294,7 @@ function putProp2(target, key, value) {
   else
     target[key] = value;
 }
-function mirrorShape2(target, source, keys, wrap) {
+function mirrorShape2(target, source, keys, wrap2) {
   const raw = sourceShape2(source);
   for (const key of keys) {
     const desc = Object.getOwnPropertyDescriptor(raw, key);
@@ -16298,10 +16303,10 @@ function mirrorShape2(target, source, keys, wrap) {
     if (desc.get) {
       deferProp2(target, key, () => {
         const value = source._zod.def.shape[key];
-        return wrap ? wrap(value, key) : value;
+        return wrap2 ? wrap2(value, key) : value;
       });
     } else
-      putProp2(target, key, wrap ? wrap(desc.value, key) : desc.value);
+      putProp2(target, key, wrap2 ? wrap2(desc.value, key) : desc.value);
   }
 }
 function mirrorProps2(target, source) {
@@ -16326,10 +16331,10 @@ function mergeDefs2(...defs) {
 function cloneDef2(schema) {
   return mergeDefs2(schema._zod.def);
 }
-function getElementAtPath2(obj, path94) {
-  if (!path94)
+function getElementAtPath2(obj, path96) {
+  if (!path96)
     return obj;
-  return path94.reduce((acc, key) => acc?.[key], obj);
+  return path96.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject2(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -16588,11 +16593,11 @@ function explicitlyAborted2(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues2(path94, issues) {
+function prefixIssues2(path96, issues) {
   return issues.map((iss) => {
     var _a5;
     (_a5 = iss).path ?? (_a5.path = []);
-    iss.path.unshift(path94);
+    iss.path.unshift(path96);
     return iss;
   });
 }
@@ -17125,16 +17130,16 @@ function flattenError2(error123, mapper = (issue3) => issue3.message) {
 }
 function formatError3(error123, mapper = (issue3) => issue3.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error124, path94 = []) => {
+  const processError = (error124, path96 = []) => {
     for (const issue3 of error124.issues) {
       if (issue3.code === "invalid_union" && issue3.errors.length) {
-        issue3.errors.map((issues) => processError({ issues }, [...path94, ...issue3.path]));
+        issue3.errors.map((issues) => processError({ issues }, [...path96, ...issue3.path]));
       } else if (issue3.code === "invalid_key") {
-        processError({ issues: issue3.issues }, [...path94, ...issue3.path]);
+        processError({ issues: issue3.issues }, [...path96, ...issue3.path]);
       } else if (issue3.code === "invalid_element") {
-        processError({ issues: issue3.issues }, [...path94, ...issue3.path]);
+        processError({ issues: issue3.issues }, [...path96, ...issue3.path]);
       } else {
-        const fullpath = [...path94, ...issue3.path];
+        const fullpath = [...path96, ...issue3.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue3));
         } else {
@@ -17173,17 +17178,17 @@ function formatError3(error123, mapper = (issue3) => issue3.message) {
 }
 function treeifyError2(error123, mapper = (issue3) => issue3.message) {
   const result = { errors: [] };
-  const processError = (error124, path94 = []) => {
+  const processError = (error124, path96 = []) => {
     var _a5;
     for (const issue3 of error124.issues) {
       if (issue3.code === "invalid_union" && issue3.errors.length) {
-        issue3.errors.map((issues) => processError({ issues }, [...path94, ...issue3.path]));
+        issue3.errors.map((issues) => processError({ issues }, [...path96, ...issue3.path]));
       } else if (issue3.code === "invalid_key") {
-        processError({ issues: issue3.issues }, [...path94, ...issue3.path]);
+        processError({ issues: issue3.issues }, [...path96, ...issue3.path]);
       } else if (issue3.code === "invalid_element") {
-        processError({ issues: issue3.issues }, [...path94, ...issue3.path]);
+        processError({ issues: issue3.issues }, [...path96, ...issue3.path]);
       } else {
-        const fullpath = [...path94, ...issue3.path];
+        const fullpath = [...path96, ...issue3.path];
         if (fullpath.length === 0) {
           result.errors.push(mapper(issue3));
           continue;
@@ -17222,8 +17227,8 @@ function treeifyError2(error123, mapper = (issue3) => issue3.message) {
 }
 function toDotPath2(_path) {
   const segs = [];
-  const path94 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path94) {
+  const path96 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path96) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -20651,26 +20656,26 @@ function isRecursive2(inst, stack, resolve) {
   let result = NONE2;
   const check3 = (child) => {
     if (result !== PROVEN2 && child?._zod) {
-      const answer = isRecursive2(child, stack, resolve);
-      if (answer > result)
-        result = answer;
+      const answer2 = isRecursive2(child, stack, resolve);
+      if (answer2 > result)
+        result = answer2;
     }
   };
   const shape = (sh, spread) => {
-    let answer = NONE2;
+    let answer2 = NONE2;
     for (const key of Reflect.ownKeys(sh)) {
       const desc = Object.getOwnPropertyDescriptor(sh, key);
       if (spread && !desc.enumerable)
         continue;
       const child = desc.get ? ASSUMED2 : desc.value?._zod ? isRecursive2(desc.value, stack, resolve) : NONE2;
-      if (child > answer)
-        answer = child;
+      if (child > answer2)
+        answer2 = child;
     }
-    return answer;
+    return answer2;
   };
-  const merge3 = (answer) => {
-    if (answer > result)
-      result = answer;
+  const merge3 = (answer2) => {
+    if (answer2 > result)
+      result = answer2;
   };
   const def = inst._zod.def;
   const kind = def.type;
@@ -20773,10 +20778,10 @@ function isRecursive2(inst, stack, resolve) {
   stack.delete(inst);
   return settle2(inst, result);
 }
-function settle2(inst, answer) {
-  if (answer !== ASSUMED2)
-    recursive2.set(inst, answer === PROVEN2);
-  return answer;
+function settle2(inst, answer2) {
+  if (answer2 !== ASSUMED2)
+    recursive2.set(inst, answer2 === PROVEN2);
+  return answer2;
 }
 function isRecursiveSchema2(inst) {
   return isRecursive2(inst, /* @__PURE__ */ new Set(), true) !== NONE2;
@@ -26500,8 +26505,8 @@ var init_pt = __esm({
           case "not_multiple_of":
             return `N\xFAmero inv\xE1lido: deve ser m\xFAltiplo de ${issue3.divisor}`;
           case "unrecognized_keys": {
-            const plural4 = issue3.keys.length > 1 ? "s" : "";
-            return `Chave${plural4} inv\xE1lida${plural4}: ${joinValues2(issue3.keys, ", ")}`;
+            const plural5 = issue3.keys.length > 1 ? "s" : "";
+            return `Chave${plural5} inv\xE1lida${plural5}: ${joinValues2(issue3.keys, ", ")}`;
           }
           case "invalid_key":
             return `Entrada inv\xE1lida n${translateOriginWithArticle(issue3.origin, "definite")}`;
@@ -26651,8 +26656,8 @@ var init_pt_BR = __esm({
           case "not_multiple_of":
             return `N\xFAmero inv\xE1lido: deve ser m\xFAltiplo de ${issue3.divisor}`;
           case "unrecognized_keys": {
-            const plural4 = issue3.keys.length > 1 ? "s" : "";
-            return `Chave${plural4} inv\xE1lida${plural4}: ${joinValues2(issue3.keys, ", ")}`;
+            const plural5 = issue3.keys.length > 1 ? "s" : "";
+            return `Chave${plural5} inv\xE1lida${plural5}: ${joinValues2(issue3.keys, ", ")}`;
           }
           case "invalid_key":
             return `Entrada inv\xE1lida n${translateOriginWithArticle(issue3.origin, "definite")}`;
@@ -35255,13 +35260,13 @@ function resolveRef2(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path94 = ref.slice(1).split("/").filter(Boolean);
-  if (path94.length === 0) {
+  const path96 = ref.slice(1).split("/").filter(Boolean);
+  if (path96.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path94[0] === defsKey) {
-    const key = path94[1] === void 0 ? void 0 : decodeJSONPointerSegment2(path94[1]);
+  if (path96[0] === defsKey) {
+    const key = path96[1] === void 0 ? void 0 : decodeJSONPointerSegment2(path96[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -35369,7 +35374,7 @@ function containsRef2(value) {
     return Object.values(sub).some(containsRef2);
   });
 }
-function plural3(n) {
+function plural4(n) {
   return n === 1 ? "element" : "elements";
 }
 function checkArrayGuards2(arraySchema, guards) {
@@ -35408,7 +35413,7 @@ function checkArrayGuards2(arraySchema, guards) {
       if (matches < minContains) {
         payload.issues.push({
           code: "custom",
-          message: `Array must contain at least ${minContains} matching ${plural3(minContains)}; found ${matches}`,
+          message: `Array must contain at least ${minContains} matching ${plural4(minContains)}; found ${matches}`,
           input: items,
           continue: true
         });
@@ -35416,7 +35421,7 @@ function checkArrayGuards2(arraySchema, guards) {
       if (guards.maxContains !== void 0 && matches > guards.maxContains) {
         payload.issues.push({
           code: "custom",
-          message: `Array must contain at most ${guards.maxContains} matching ${plural3(guards.maxContains)}`,
+          message: `Array must contain at most ${guards.maxContains} matching ${plural4(guards.maxContains)}`,
           input: items,
           continue: true
         });
@@ -36815,11 +36820,11 @@ var init_billing = __esm({
 });
 
 // packages/contracts/src/cloud-finding-metadata.ts
-function cloudFindingMetadata(ruleId6, message, path94, project) {
-  if (ruleId6 !== "erc.lib_symbol_issues") return { message, path: path94, project };
+function cloudFindingMetadata(ruleId6, message, path96, project) {
+  if (ruleId6 !== "erc.lib_symbol_issues") return { message, path: path96, project };
   return {
     message: "KiCad reported a symbol library issue. Review the local ERC report for library details.",
-    path: relativeMetadataPath(path94),
+    path: relativeMetadataPath(path96),
     project: relativeMetadataPath(project)
   };
 }
@@ -36834,9 +36839,9 @@ function relativeMetadataPath(value) {
   if (value.split("/").some((segment3) => !segment3 || segment3 === "." || segment3 === "..")) return void 0;
   return value;
 }
-function legacyLibraryFindingIdentityPayload(ruleId6, severity, message, path94) {
+function legacyLibraryFindingIdentityPayload(ruleId6, severity, message, path96) {
   if (ruleId6 !== "erc.lib_symbol_issues") return void 0;
-  return JSON.stringify({ ruleId: ruleId6, path: path94 ?? "", project: "", message, severity });
+  return JSON.stringify({ ruleId: ruleId6, path: path96 ?? "", project: "", message, severity });
 }
 function cloudFindingEvidenceMetadata(evidence) {
   if (evidence.ruleId !== "erc.lib_symbol_issues") return evidence;
@@ -37351,9 +37356,9 @@ function createSchematicSvg(sheetName2, components, nets) {
   let elementsSvg = "";
   components.forEach((comp, idx) => {
     const col = idx % cols;
-    const row = Math.floor(idx / cols);
+    const row2 = Math.floor(idx / cols);
     const x = paddingX + col * (compWidth + 70);
-    const y = paddingY + row * (compHeight + 50);
+    const y = paddingY + row2 * (compHeight + 50);
     const anchorId = `anchor_comp_${comp.reference}`;
     anchors.push({
       id: anchorId,
@@ -37897,17 +37902,17 @@ function isExpectedArtifact(value) {
   return typeof item2.sha256 === "string" && /^[a-f0-9]{64}$/iu.test(item2.sha256) && typeof item2.bytes === "number" && Number.isSafeInteger(item2.bytes) && item2.bytes >= 0;
 }
 async function assertSafeReleaseOutputCleanup(root, outputDirectory2, kind) {
-  const output3 = import_node_path78.default.resolve(outputDirectory2);
-  const realRoot = await resolveExistingPathAlias(import_node_path78.default.resolve(root));
+  const output3 = import_node_path80.default.resolve(outputDirectory2);
+  const realRoot = await resolveExistingPathAlias(import_node_path80.default.resolve(root));
   const realOutput = await resolveExistingPathAlias(output3);
-  if (isInside(realOutput, realRoot) || output3.split(import_node_path78.default.sep).some((segment3) => segment3.toLowerCase() === ".git") || realOutput.split(import_node_path78.default.sep).some((segment3) => segment3.toLowerCase() === ".git")) {
+  if (isInside(realOutput, realRoot) || output3.split(import_node_path80.default.sep).some((segment3) => segment3.toLowerCase() === ".git") || realOutput.split(import_node_path80.default.sep).some((segment3) => segment3.toLowerCase() === ".git")) {
     throw new Error(
       "Release output overlaps a project, Git metadata, or a filesystem ancestor; choose a safe --output path."
     );
   }
   let stat4;
   try {
-    stat4 = await import_promises28.default.lstat(output3);
+    stat4 = await import_promises29.default.lstat(output3);
   } catch (error123) {
     if (error123.code === "ENOENT") return;
     throw error123;
@@ -37915,14 +37920,14 @@ async function assertSafeReleaseOutputCleanup(root, outputDirectory2, kind) {
   if (!stat4.isDirectory() || stat4.isSymbolicLink()) {
     throw new Error("Release output must be a real directory, not a file or symlink.");
   }
-  if ((await import_promises28.default.readdir(output3)).length === 0) return;
+  if ((await import_promises29.default.readdir(output3)).length === 0) return;
   const manifestName = kind === "evidence" ? "manifest.json" : "handoff-manifest.json";
-  const manifestPath = import_node_path78.default.join(output3, manifestName);
+  const manifestPath = import_node_path80.default.join(output3, manifestName);
   let record3;
   try {
-    const info = await import_promises28.default.lstat(manifestPath);
+    const info = await import_promises29.default.lstat(manifestPath);
     if (!info.isFile() || info.size > 8 * 1024 * 1024) throw new Error("unsafe manifest");
-    record3 = JSON.parse(await import_promises28.default.readFile(manifestPath, "utf8"));
+    record3 = JSON.parse(await import_promises29.default.readFile(manifestPath, "utf8"));
     if (!record3 || typeof record3 !== "object" || Array.isArray(record3)) throw new Error("invalid manifest");
   } catch {
     throw new Error("Existing output is not a valid BoardReadyOps release package; choose a fresh --output path.");
@@ -37945,7 +37950,7 @@ async function assertSafeReleaseOutputCleanup(root, outputDirectory2, kind) {
   const extras = kind === "evidence" ? ["checksums.txt"] : ["README.md"];
   if (kind === "evidence") {
     try {
-      await import_promises28.default.lstat(import_node_path78.default.join(output3, "manifest.sig"));
+      await import_promises29.default.lstat(import_node_path80.default.join(output3, "manifest.sig"));
       throw new Error("Signed release evidence is immutable; choose a fresh --output path.");
     } catch (error123) {
       if (error123.code !== "ENOENT") throw error123;
@@ -37959,7 +37964,7 @@ async function assertSafeReleaseOutputCleanup(root, outputDirectory2, kind) {
     throw new Error("Existing release output contains unsafe or undeclared files; choose a fresh --output path.");
   }
   for (const entry of fileEntries) {
-    const filename = import_node_path78.default.resolve(output3, entry.path);
+    const filename = import_node_path80.default.resolve(output3, entry.path);
     if (filename === output3 || !isInside(output3, filename)) {
       throw new Error("Release artifact escaped output directory; choose a safe --output path.");
     }
@@ -37974,14 +37979,14 @@ async function assertSafeReleaseOutputCleanup(root, outputDirectory2, kind) {
     }
   }
 }
-var import_node_crypto15, import_node_fs10, import_promises28, import_node_path78, maximumReleaseArtifacts;
+var import_node_crypto15, import_node_fs10, import_promises29, import_node_path80, maximumReleaseArtifacts;
 var init_release_output_cleanup = __esm({
   "src/release/release-output-cleanup.ts"() {
     "use strict";
     import_node_crypto15 = require("node:crypto");
     import_node_fs10 = require("node:fs");
-    import_promises28 = __toESM(require("node:fs/promises"), 1);
-    import_node_path78 = __toESM(require("node:path"), 1);
+    import_promises29 = __toESM(require("node:fs/promises"), 1);
+    import_node_path80 = __toESM(require("node:path"), 1);
     init_generated_output_inventory();
     init_path();
     maximumReleaseArtifacts = 4096;
@@ -37999,11 +38004,11 @@ __export(evidence_exports, {
   writeReviewEvidenceLedger: () => writeReviewEvidenceLedger
 });
 async function writeReleaseEvidenceBundle(root, result, options) {
-  const outputDir = import_node_path79.default.resolve(root, options.outputDir);
+  const outputDir = import_node_path81.default.resolve(root, options.outputDir);
   await assertSafeReleaseOutputCleanup(root, outputDir, "evidence");
-  await import_promises29.default.rm(outputDir, { recursive: true, force: true });
-  await import_promises29.default.mkdir(import_node_path79.default.join(outputDir, BUNDLE_LAYOUT.reports), { recursive: true });
-  await import_promises29.default.mkdir(import_node_path79.default.join(outputDir, BUNDLE_LAYOUT.artifacts), { recursive: true });
+  await import_promises30.default.rm(outputDir, { recursive: true, force: true });
+  await import_promises30.default.mkdir(import_node_path81.default.join(outputDir, BUNDLE_LAYOUT.reports), { recursive: true });
+  await import_promises30.default.mkdir(import_node_path81.default.join(outputDir, BUNDLE_LAYOUT.artifacts), { recursive: true });
   const artifacts = [];
   artifacts.push(
     await writeReport(outputDir, "reports/boardreadyops-report.json", formatJson(result)),
@@ -38031,11 +38036,11 @@ async function writeReleaseEvidenceBundle(root, result, options) {
     provenance: cleanObject(options.provenance ?? {}),
     verification: { algorithm: "sha256", artifactCount: artifacts.length }
   };
-  const manifestPath = import_node_path79.default.join(outputDir, "manifest.json");
-  await import_promises29.default.writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}
+  const manifestPath = import_node_path81.default.join(outputDir, "manifest.json");
+  await import_promises30.default.writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}
 `, "utf8");
-  const checksumsPath = import_node_path79.default.join(outputDir, "checksums.txt");
-  await import_promises29.default.writeFile(checksumsPath, formatChecksumsTxt(artifacts), "utf8");
+  const checksumsPath = import_node_path81.default.join(outputDir, "checksums.txt");
+  await import_promises30.default.writeFile(checksumsPath, formatChecksumsTxt(artifacts), "utf8");
   return { outputDir, manifestPath, checksumsPath, manifest };
 }
 function evidenceDecision(result, gaps) {
@@ -38058,14 +38063,14 @@ function formatChecksumsTxt(artifacts) {
 `;
 }
 async function verifyManifestCoverage(bundleDir) {
-  const outputDir = import_node_path79.default.resolve(bundleDir);
-  const manifestPath = import_node_path79.default.join(outputDir, "manifest.json");
+  const outputDir = import_node_path81.default.resolve(bundleDir);
+  const manifestPath = import_node_path81.default.join(outputDir, "manifest.json");
   const readResult = await readBundleManifest(manifestPath);
   if (!readResult.ok) {
     return { ok: false, manifestPath, uncovered: [], errors: readResult.errors };
   }
   const manifest = readResult.manifest;
-  const covered = new Set((manifest.artifacts ?? []).map((artifact) => import_node_path79.default.resolve(outputDir, artifact.path)));
+  const covered = new Set((manifest.artifacts ?? []).map((artifact) => import_node_path81.default.resolve(outputDir, artifact.path)));
   const rootSidecars = /* @__PURE__ */ new Set(["manifest.json", "checksums.txt", "manifest.sig"]);
   const allFiles = [];
   const symlinks = /* @__PURE__ */ new Set();
@@ -38080,14 +38085,14 @@ async function verifyManifestCoverage(bundleDir) {
     };
   }
   const uncovered = allFiles.filter((file3) => {
-    const relative = import_node_path79.default.relative(outputDir, file3).split(import_node_path79.default.sep).join("/");
+    const relative = import_node_path81.default.relative(outputDir, file3).split(import_node_path81.default.sep).join("/");
     return symlinks.has(file3) || !rootSidecars.has(relative) && !covered.has(file3);
-  }).map((file3) => import_node_path79.default.relative(outputDir, file3).split(import_node_path79.default.sep).join("/")).sort((left, right) => left.localeCompare(right));
+  }).map((file3) => import_node_path81.default.relative(outputDir, file3).split(import_node_path81.default.sep).join("/")).sort((left, right) => left.localeCompare(right));
   return { ok: uncovered.length === 0, manifestPath, uncovered, errors: [] };
 }
 async function verifyReleaseEvidenceBundle(bundleDir) {
-  const outputDir = import_node_path79.default.resolve(bundleDir);
-  const manifestPath = import_node_path79.default.join(outputDir, "manifest.json");
+  const outputDir = import_node_path81.default.resolve(bundleDir);
+  const manifestPath = import_node_path81.default.join(outputDir, "manifest.json");
   const readResult = await readBundleManifest(manifestPath);
   if (!readResult.ok) {
     return { ok: false, manifestPath, checked: 0, errors: readResult.errors };
@@ -38095,7 +38100,7 @@ async function verifyReleaseEvidenceBundle(bundleDir) {
   const manifest = readResult.manifest;
   const errors = [];
   for (const artifact of manifest.artifacts ?? []) {
-    const artifactPath = import_node_path79.default.resolve(outputDir, artifact.path);
+    const artifactPath = import_node_path81.default.resolve(outputDir, artifact.path);
     if (!isInside2(outputDir, artifactPath)) {
       errors.push(`${artifact.path}: path escapes bundle directory`);
       continue;
@@ -38145,7 +38150,7 @@ function isManifestArtifact(value) {
 }
 async function readBundleManifest(manifestPath) {
   try {
-    const value = JSON.parse(await import_promises29.default.readFile(manifestPath, "utf8"));
+    const value = JSON.parse(await import_promises30.default.readFile(manifestPath, "utf8"));
     if (!value || typeof value !== "object" || !Array.isArray(value.artifacts) || !value.artifacts.every(isManifestArtifact)) {
       return { ok: false, errors: ["manifest has invalid artifact inventory"] };
     }
@@ -38158,9 +38163,9 @@ async function readBundleManifest(manifestPath) {
   }
 }
 async function writeReport(outputDir, relativePath, content) {
-  const target = import_node_path79.default.join(outputDir, relativePath);
-  await import_promises29.default.mkdir(import_node_path79.default.dirname(target), { recursive: true });
-  await import_promises29.default.writeFile(target, content, "utf8");
+  const target = import_node_path81.default.join(outputDir, relativePath);
+  await import_promises30.default.mkdir(import_node_path81.default.dirname(target), { recursive: true });
+  await import_promises30.default.writeFile(target, content, "utf8");
   const digest3 = await fileDigest2(target);
   return { path: relativePath, kind: "report", ...digest3 };
 }
@@ -38169,17 +38174,17 @@ async function copyManufacturingArtifacts(root, outputDir) {
   const artifacts = [];
   for (const source of files) {
     const relativeSource = normalizeRelative(root, source);
-    const targetRelative = import_node_path79.default.join("artifacts", relativeSource).split(import_node_path79.default.sep).join("/");
-    const target = import_node_path79.default.join(outputDir, targetRelative);
-    await import_promises29.default.mkdir(import_node_path79.default.dirname(target), { recursive: true });
-    await import_promises29.default.copyFile(source, target);
+    const targetRelative = import_node_path81.default.join("artifacts", relativeSource).split(import_node_path81.default.sep).join("/");
+    const target = import_node_path81.default.join(outputDir, targetRelative);
+    await import_promises30.default.mkdir(import_node_path81.default.dirname(target), { recursive: true });
+    await import_promises30.default.copyFile(source, target);
     const digest3 = await fileDigest2(target);
     artifacts.push({ path: targetRelative, sourcePath: relativeSource, kind: artifactKind(source), ...digest3 });
   }
   return artifacts;
 }
 async function copyGeneratedOutputs(root, outputDir, includeGenerated) {
-  const sourceDir = import_node_path79.default.resolve(root, includeGenerated);
+  const sourceDir = import_node_path81.default.resolve(root, includeGenerated);
   if (sourceDir === outputDir || isInside2(outputDir, sourceDir) || isInside2(sourceDir, outputDir)) {
     return [];
   }
@@ -38189,10 +38194,10 @@ async function copyGeneratedOutputs(root, outputDir, includeGenerated) {
   const artifacts = [];
   for (const source of files) {
     const relativeSource = normalizeRelative(sourceDir, source);
-    const targetRelative = import_node_path79.default.join(BUNDLE_LAYOUT.generated, relativeSource).split(import_node_path79.default.sep).join("/");
-    const target = import_node_path79.default.join(outputDir, targetRelative);
-    await import_promises29.default.mkdir(import_node_path79.default.dirname(target), { recursive: true });
-    await import_promises29.default.copyFile(source, target);
+    const targetRelative = import_node_path81.default.join(BUNDLE_LAYOUT.generated, relativeSource).split(import_node_path81.default.sep).join("/");
+    const target = import_node_path81.default.join(outputDir, targetRelative);
+    await import_promises30.default.mkdir(import_node_path81.default.dirname(target), { recursive: true });
+    await import_promises30.default.copyFile(source, target);
     const digest3 = await fileDigest2(target);
     artifacts.push({
       path: targetRelative,
@@ -38206,22 +38211,22 @@ async function copyGeneratedOutputs(root, outputDir, includeGenerated) {
 async function discoverManufacturingArtifacts(root) {
   const discovered = [];
   for (const directory of FABRICATION_DIRS) {
-    await collectFiles2(import_node_path79.default.join(root, directory), discovered);
+    await collectFiles2(import_node_path81.default.join(root, directory), discovered);
   }
   return [...new Set(discovered)].filter(
-    (file3) => MANUFACTURING_EXTENSIONS.has(import_node_path79.default.extname(file3).toLowerCase()) || import_node_path79.default.basename(file3).toLowerCase().includes("readme")
+    (file3) => MANUFACTURING_EXTENSIONS.has(import_node_path81.default.extname(file3).toLowerCase()) || import_node_path81.default.basename(file3).toLowerCase().includes("readme")
   ).sort((left, right) => left.localeCompare(right));
 }
 async function collectFiles2(directory, output3, symlinks = /* @__PURE__ */ new Set(), strict = false) {
   let entries;
   try {
-    entries = await import_promises29.default.readdir(directory, { withFileTypes: true });
+    entries = await import_promises30.default.readdir(directory, { withFileTypes: true });
   } catch (error123) {
     if (strict) throw error123;
     return;
   }
   for (const entry of entries) {
-    const target = import_node_path79.default.join(directory, entry.name);
+    const target = import_node_path81.default.join(directory, entry.name);
     if (entry.isDirectory()) {
       await collectFiles2(target, output3, symlinks, strict);
     } else if (entry.isFile() || entry.isSymbolicLink()) {
@@ -38262,8 +38267,8 @@ function evidenceGaps(root, result, artifacts) {
   return gaps;
 }
 function artifactKind(file3) {
-  const lower = import_node_path79.default.basename(file3).toLowerCase();
-  const extension = import_node_path79.default.extname(lower);
+  const lower = import_node_path81.default.basename(file3).toLowerCase();
+  const extension = import_node_path81.default.extname(lower);
   if (extension === ".drl" || extension === ".xln") {
     return "drill";
   }
@@ -38276,24 +38281,24 @@ function artifactKind(file3) {
   if (lower.includes("cpl") || lower.includes("pos") || lower.includes("centroid")) {
     return "cpl";
   }
-  if (FABRICATION_DIRS.some((name) => file3.split(import_node_path79.default.sep).includes(name))) {
+  if (FABRICATION_DIRS.some((name) => file3.split(import_node_path81.default.sep).includes(name))) {
     return "fabrication";
   }
   return "other";
 }
 async function fileDigest2(file3) {
-  const content = await import_promises29.default.readFile(file3);
+  const content = await import_promises30.default.readFile(file3);
   return { sha256: (0, import_node_crypto16.createHash)("sha256").update(content).digest("hex"), bytes: content.byteLength };
 }
 function cleanObject(value) {
   return Object.fromEntries(Object.entries(value).filter(([, entry]) => entry !== void 0));
 }
 function isInside2(root, target) {
-  const relative = import_node_path79.default.relative(root, target);
-  return Boolean(relative) && !relative.startsWith("..") && !import_node_path79.default.isAbsolute(relative);
+  const relative = import_node_path81.default.relative(root, target);
+  return Boolean(relative) && !relative.startsWith("..") && !import_node_path81.default.isAbsolute(relative);
 }
 async function writeReviewEvidenceLedger(options) {
-  await import_promises29.default.mkdir(options.outputDir, { recursive: true });
+  await import_promises30.default.mkdir(options.outputDir, { recursive: true });
   const evidenceDigest = calculateEvidenceDigest({
     manifest: options.manifest,
     decisions: options.decisions,
@@ -38313,10 +38318,10 @@ async function writeReviewEvidenceLedger(options) {
     checklist: options.checklist,
     createdAt: (/* @__PURE__ */ new Date()).toISOString()
   };
-  const ledgerPath = import_node_path79.default.join(options.outputDir, "evidence-ledger.json");
-  const manifestPath = import_node_path79.default.join(options.outputDir, "manifest.json");
-  await import_promises29.default.writeFile(ledgerPath, JSON.stringify(ledgerDoc, null, 2), "utf8");
-  await import_promises29.default.writeFile(manifestPath, JSON.stringify(options.manifest, null, 2), "utf8");
+  const ledgerPath = import_node_path81.default.join(options.outputDir, "evidence-ledger.json");
+  const manifestPath = import_node_path81.default.join(options.outputDir, "manifest.json");
+  await import_promises30.default.writeFile(ledgerPath, JSON.stringify(ledgerDoc, null, 2), "utf8");
+  await import_promises30.default.writeFile(manifestPath, JSON.stringify(options.manifest, null, 2), "utf8");
   return { ledgerPath, manifestPath, evidenceDigest };
 }
 function canonicalReviewArtifactPath(value) {
@@ -38328,21 +38333,21 @@ function canonicalReviewArtifactPath(value) {
 async function checkReviewArtifactPath(root, relative) {
   let current = root;
   await mapLimit(relative.split("/"), 1, async (segment3) => {
-    current = import_node_path79.default.join(current, segment3);
-    const stat4 = await import_promises29.default.lstat(current);
+    current = import_node_path81.default.join(current, segment3);
+    const stat4 = await import_promises30.default.lstat(current);
     if (stat4.isSymbolicLink()) throw new Error("Symbolic link in artifact path");
   });
-  if (import_node_path79.default.resolve(await import_promises29.default.realpath(current)) !== import_node_path79.default.resolve(current)) {
+  if (import_node_path81.default.resolve(await import_promises30.default.realpath(current)) !== import_node_path81.default.resolve(current)) {
     throw new Error("Noncanonical artifact path");
   }
   return current;
 }
 async function verifyReviewArtifact(root, item2) {
   const absolute = await checkReviewArtifactPath(root, item2.path);
-  const before = await import_promises29.default.lstat(absolute);
+  const before = await import_promises30.default.lstat(absolute);
   if (!before.isFile()) throw new Error("Artifact is not a regular file");
   if (before.size !== item2.sizeBytes) return false;
-  const handle = await import_promises29.default.open(
+  const handle = await import_promises30.default.open(
     absolute,
     import_node_fs11.constants.O_RDONLY | (process.platform === "win32" ? 0 : (import_node_fs11.constants.O_NOFOLLOW ?? 0) | (import_node_fs11.constants.O_NONBLOCK ?? 0))
   );
@@ -38361,7 +38366,7 @@ async function verifyReviewArtifact(root, item2) {
       hash3.update(chunk);
     }
     await checkReviewArtifactPath(root, item2.path);
-    const after = await import_promises29.default.lstat(absolute);
+    const after = await import_promises30.default.lstat(absolute);
     if (!after.isFile() || after.dev !== opened.dev || after.ino !== opened.ino || after.size !== opened.size || after.mtimeMs !== opened.mtimeMs || after.ctimeMs !== opened.ctimeMs) {
       throw new Error("Artifact changed while verifying");
     }
@@ -38392,7 +38397,7 @@ async function verifyReviewInventory(manifest, artifactRoot) {
   const missingItems = [];
   const errors = reviewInventoryErrors(manifest);
   if (errors.length === 0) {
-    const root = await import_promises29.default.realpath(artifactRoot);
+    const root = await import_promises30.default.realpath(artifactRoot);
     await mapLimit(manifest, 1, async (item2) => {
       try {
         if (!await verifyReviewArtifact(root, item2)) {
@@ -38416,7 +38421,7 @@ async function verifyReviewInventory(manifest, artifactRoot) {
   };
 }
 async function verifyReviewEvidenceOffline(ledgerFilePath, artifactsRootDir) {
-  const content = await import_promises29.default.readFile(ledgerFilePath, "utf8");
+  const content = await import_promises30.default.readFile(ledgerFilePath, "utf8");
   const parsed = evidenceLedgerDocumentSchema.safeParse(JSON.parse(content));
   if (!parsed.success || !/^[a-fA-F0-9]{64}$/u.test(parsed.data.evidenceDigest)) {
     throw new Error("Invalid review evidence ledger");
@@ -38424,7 +38429,7 @@ async function verifyReviewEvidenceOffline(ledgerFilePath, artifactsRootDir) {
   const ledgerDoc = parsed.data;
   const { tamperedItems, missingItems, errors, manifestCheckPassed } = await verifyReviewInventory(
     ledgerDoc.manifest,
-    artifactsRootDir ?? import_node_path79.default.dirname(ledgerFilePath)
+    artifactsRootDir ?? import_node_path81.default.dirname(ledgerFilePath)
   );
   const calculatedDigest = calculateEvidenceDigest({
     manifest: ledgerDoc.manifest,
@@ -38453,14 +38458,14 @@ async function verifyReviewEvidenceOffline(ledgerFilePath, artifactsRootDir) {
     errors
   };
 }
-var import_node_crypto16, import_node_fs11, import_promises29, import_node_path79, FABRICATION_DIRS, MANUFACTURING_EXTENSIONS, BUNDLE_LAYOUT;
+var import_node_crypto16, import_node_fs11, import_promises30, import_node_path81, FABRICATION_DIRS, MANUFACTURING_EXTENSIONS, BUNDLE_LAYOUT;
 var init_evidence = __esm({
   "src/release/evidence.ts"() {
     "use strict";
     import_node_crypto16 = require("node:crypto");
     import_node_fs11 = require("node:fs");
-    import_promises29 = __toESM(require("node:fs/promises"), 1);
-    import_node_path79 = __toESM(require("node:path"), 1);
+    import_promises30 = __toESM(require("node:fs/promises"), 1);
+    import_node_path81 = __toESM(require("node:path"), 1);
     init_src();
     init_not_checked();
     init_version();
@@ -38501,7 +38506,7 @@ __export(index_exports, {
   runCli: () => runCli
 });
 module.exports = __toCommonJS(index_exports);
-var import_node_path95 = __toESM(require("node:path"), 1);
+var import_node_path97 = __toESM(require("node:path"), 1);
 
 // node_modules/commander/lib/error.js
 var CommanderError = class extends Error {
@@ -41614,9 +41619,9 @@ Expecting one of '${allowedValues.join("', '")}'`);
    * @param {string} [path]
    * @return {(string|null|Command)}
    */
-  executableDir(path94) {
-    if (path94 === void 0) return this._executableDir;
-    this._executableDir = path94;
+  executableDir(path96) {
+    if (path96 === void 0) return this._executableDir;
+    this._executableDir = path96;
     return this;
   }
   /**
@@ -42880,8 +42885,8 @@ function getLine(buffer, lineStart, lineEnd, position, maxLineLength) {
 function padStart(string7, max) {
   return " ".repeat(Math.max(max - string7.length, 0)) + string7;
 }
-function makeSnippet(mark2, options) {
-  if (!mark2.buffer) return null;
+function makeSnippet(mark3, options) {
+  if (!mark3.buffer) return null;
   const opts = {
     ...DEFAULT_SNIPPET_OPTIONS,
     ...options
@@ -42891,30 +42896,30 @@ function makeSnippet(mark2, options) {
   const lineEnds = [];
   let match;
   let foundLineNo = -1;
-  while (match = re.exec(mark2.buffer)) {
+  while (match = re.exec(mark3.buffer)) {
     lineEnds.push(match.index);
     lineStarts.push(match.index + match[0].length);
-    if (mark2.position <= match.index && foundLineNo < 0) foundLineNo = lineStarts.length - 2;
+    if (mark3.position <= match.index && foundLineNo < 0) foundLineNo = lineStarts.length - 2;
   }
   if (foundLineNo < 0) foundLineNo = lineStarts.length - 1;
   let result = "";
-  const lineNoLength = Math.min(mark2.line + opts.linesAfter, lineEnds.length).toString().length;
+  const lineNoLength = Math.min(mark3.line + opts.linesAfter, lineEnds.length).toString().length;
   const maxLineLength = opts.maxLength - (opts.indent + lineNoLength + 3);
   for (let i = 1; i <= opts.linesBefore; i++) {
     if (foundLineNo - i < 0) break;
-    const line2 = getLine(mark2.buffer, lineStarts[foundLineNo - i], lineEnds[foundLineNo - i], mark2.position - (lineStarts[foundLineNo] - lineStarts[foundLineNo - i]), maxLineLength);
-    result = `${" ".repeat(opts.indent)}${padStart((mark2.line - i + 1).toString(), lineNoLength)} | ${line2.str}
+    const line2 = getLine(mark3.buffer, lineStarts[foundLineNo - i], lineEnds[foundLineNo - i], mark3.position - (lineStarts[foundLineNo] - lineStarts[foundLineNo - i]), maxLineLength);
+    result = `${" ".repeat(opts.indent)}${padStart((mark3.line - i + 1).toString(), lineNoLength)} | ${line2.str}
 ${result}`;
   }
-  const line = getLine(mark2.buffer, lineStarts[foundLineNo], lineEnds[foundLineNo], mark2.position, maxLineLength);
-  result += `${" ".repeat(opts.indent)}${padStart((mark2.line + 1).toString(), lineNoLength)} | ${line.str}
+  const line = getLine(mark3.buffer, lineStarts[foundLineNo], lineEnds[foundLineNo], mark3.position, maxLineLength);
+  result += `${" ".repeat(opts.indent)}${padStart((mark3.line + 1).toString(), lineNoLength)} | ${line.str}
 `;
   result += `${"-".repeat(opts.indent + lineNoLength + 3 + line.pos)}^
 `;
   for (let i = 1; i <= opts.linesAfter; i++) {
     if (foundLineNo + i >= lineEnds.length) break;
-    const line2 = getLine(mark2.buffer, lineStarts[foundLineNo + i], lineEnds[foundLineNo + i], mark2.position - (lineStarts[foundLineNo] - lineStarts[foundLineNo + i]), maxLineLength);
-    result += `${" ".repeat(opts.indent)}${padStart((mark2.line + i + 1).toString(), lineNoLength)} | ${line2.str}
+    const line2 = getLine(mark3.buffer, lineStarts[foundLineNo + i], lineEnds[foundLineNo + i], mark3.position - (lineStarts[foundLineNo] - lineStarts[foundLineNo + i]), maxLineLength);
+    result += `${" ".repeat(opts.indent)}${padStart((mark3.line + i + 1).toString(), lineNoLength)} | ${line2.str}
 `;
   }
   return result.replace(/\n$/, "");
@@ -42936,11 +42941,11 @@ var YAMLException = class YAMLException2 extends Error {
   * Optional `mark` contains source snippet data. Usually, use
   * {@link YAMLException.throwAt} instead of passing it directly.
   */
-  constructor(reason, mark2) {
+  constructor(reason, mark3) {
     super();
     this.name = "YAMLException";
     this.reason = reason;
-    this.mark = mark2;
+    this.mark = mark3;
     this.message = formatError(this, false);
     if (Error.captureStackTrace) Error.captureStackTrace(this, this.constructor);
   }
@@ -42968,15 +42973,15 @@ var YAMLException = class YAMLException2 extends Error {
         lineStart = index + 1;
       }
     }
-    const mark2 = {
+    const mark3 = {
       name: filename,
       buffer: source,
       position,
       line,
       column: position - lineStart
     };
-    mark2.snippet = makeSnippet(mark2);
-    throw new YAMLException2(message, mark2);
+    mark3.snippet = makeSnippet(mark3);
+    throw new YAMLException2(message, mark3);
   }
 };
 var EVENT_ID = {
@@ -46126,7 +46131,7 @@ function parseDelimitedRows(text, delimiter, options = {}) {
   const maxColumns = positiveLimit(options.maxColumns, "maxColumns");
   const maxCellLength = positiveLimit(options.maxCellLength, "maxCellLength");
   const rows2 = [];
-  let row = [];
+  let row2 = [];
   let cell = "";
   let quoted = false;
   const append = (value) => {
@@ -46136,16 +46141,16 @@ function parseDelimitedRows(text, delimiter, options = {}) {
     }
   };
   const pushCell = () => {
-    row.push(cell);
+    row2.push(cell);
     cell = "";
-    if (maxColumns !== void 0 && row.length > maxColumns) {
+    if (maxColumns !== void 0 && row2.length > maxColumns) {
       throw new DelimitedParseError("column_limit", `Delimited row exceeds ${maxColumns} columns`);
     }
   };
   const pushRow = () => {
     pushCell();
-    rows2.push(row);
-    row = [];
+    rows2.push(row2);
+    row2 = [];
     if (maxRows !== void 0 && rows2.length > maxRows) {
       throw new DelimitedParseError("row_limit", `Delimited input exceeds ${maxRows} rows`);
     }
@@ -46178,7 +46183,7 @@ function parseDelimitedRows(text, delimiter, options = {}) {
   if (quoted && options.rejectUnterminatedQuote === true) {
     throw new DelimitedParseError("unterminated_quote", "Delimited input contains an unterminated quoted field");
   }
-  if (cell.length > 0 || row.length > 0 || !text.endsWith("\n")) {
+  if (cell.length > 0 || row2.length > 0 || !text.endsWith("\n")) {
     cell = cell.replace(/\r$/u, "");
     pushRow();
   }
@@ -46295,8 +46300,8 @@ function buildProvenance(normalized) {
   }
   return provenance;
 }
-function supplierValues(row) {
-  return Object.entries(row).filter(([key, value]) => /supplier|vendor|distributor/i.test(key) && value.trim() !== "").map(([, value]) => value.trim());
+function supplierValues(row2) {
+  return Object.entries(row2).filter(([key, value]) => /supplier|vendor|distributor/i.test(key) && value.trim() !== "").map(([, value]) => value.trim());
 }
 function isDnp(value) {
   if (!value) {
@@ -46318,7 +46323,7 @@ function parseDelimited(text, delimiter = ",") {
   const rows2 = parseDelimitedRows(text, delimiter);
   const rawHeader = rows2.shift()?.map((cell) => cell.trim()) ?? [];
   const header = dedupeHeaderNames(rawHeader);
-  return rows2.filter((row) => row.some((cell) => cell.trim() !== "")).map((row) => Object.fromEntries(header.map((key, index) => [key, row[index]?.trim() ?? ""])));
+  return rows2.filter((row2) => row2.some((cell) => cell.trim() !== "")).map((row2) => Object.fromEntries(header.map((key, index) => [key, row2[index]?.trim() ?? ""])));
 }
 function dedupeHeaderNames(header) {
   const seen = /* @__PURE__ */ new Map();
@@ -47525,7 +47530,7 @@ async function loadBomContext(context, includeSchematicWithBom = false) {
   const pcbFootprints = /* @__PURE__ */ new Map();
   await mapLimit(context.projects, 1, async (project) => {
     if (includeSchematicWithBom || bomRows.length === 0) {
-      for (const row of await loadProjectSchematicRows(context.root, project)) schematicRows.push(row);
+      for (const row2 of await loadProjectSchematicRows(context.root, project)) schematicRows.push(row2);
     }
     for (const board of project.boardFiles) {
       const parsed = await parsePcb(import_node_path11.default.resolve(context.root, board));
@@ -47570,22 +47575,22 @@ var complianceRule = rule(
     const requireCompliance = config3.require === true;
     const { bomRows } = await loadBomContext(context);
     const output3 = [];
-    for (const row of bomRows) {
-      if (row.dnp) {
+    for (const row2 of bomRows) {
+      if (row2.dnp) {
         continue;
       }
-      const status = row.compliance?.trim();
+      const status = row2.compliance?.trim();
       if (!status) {
         if (requireCompliance) {
           output3.push(
             finding(context, {
               ruleId: "bom.compliance",
               severity: configuredSeverity(context, "bom.compliance", "high"),
-              message: `${row.reference} has no RoHS/REACH compliance data.`,
-              path: row.sourcePath,
+              message: `${row2.reference} has no RoHS/REACH compliance data.`,
+              path: row2.sourcePath,
               kind: "bom",
-              line: row.line,
-              details: { reference: row.reference, mpn: row.mpn }
+              line: row2.line,
+              details: { reference: row2.reference, mpn: row2.mpn }
             })
           );
         }
@@ -47596,11 +47601,11 @@ var complianceRule = rule(
           finding(context, {
             ruleId: "bom.compliance",
             severity: configuredSeverity(context, "bom.compliance", "high"),
-            message: `${row.reference} is not compliant: ${status}.`,
-            path: row.sourcePath,
+            message: `${row2.reference} is not compliant: ${status}.`,
+            path: row2.sourcePath,
             kind: "bom",
-            line: row.line,
-            details: { reference: row.reference, mpn: row.mpn, compliance: status }
+            line: row2.line,
+            details: { reference: row2.reference, mpn: row2.mpn, compliance: status }
           })
         );
       }
@@ -47629,19 +47634,19 @@ var dnpConsistencyRule = rule(
     }
     const { bomRows, pcbFootprints } = await loadBomContext(context);
     return bomRows.filter(
-      (row) => pcbFootprints.has(row.reference) && Boolean(row.dnp) !== Boolean(pcbFootprints.get(row.reference)?.dnp)
+      (row2) => pcbFootprints.has(row2.reference) && Boolean(row2.dnp) !== Boolean(pcbFootprints.get(row2.reference)?.dnp)
     ).map(
-      (row) => finding(context, {
+      (row2) => finding(context, {
         ruleId: "bom.dnp-consistency",
         severity: configuredSeverity(context, "bom.dnp-consistency", "medium"),
-        message: `${row.reference} has inconsistent DNP state between BOM and PCB.`,
-        path: row.sourcePath,
+        message: `${row2.reference} has inconsistent DNP state between BOM and PCB.`,
+        path: row2.sourcePath,
         kind: "bom",
-        line: row.line,
+        line: row2.line,
         details: {
-          reference: row.reference,
-          bomDnp: Boolean(row.dnp),
-          pcbDnp: Boolean(pcbFootprints.get(row.reference)?.dnp)
+          reference: row2.reference,
+          bomDnp: Boolean(row2.dnp),
+          pcbDnp: Boolean(pcbFootprints.get(row2.reference)?.dnp)
         }
       })
     );
@@ -47667,15 +47672,15 @@ var eolDetectionRule = rule(
       return [];
     }
     const { bomRows } = await loadBomContext(context);
-    return bomRows.filter((row) => !row.dnp && /(eol|obsolete|not recommended|nrnd)/i.test(row.lifecycle ?? "")).map(
-      (row) => finding(context, {
+    return bomRows.filter((row2) => !row2.dnp && /(eol|obsolete|not recommended|nrnd)/i.test(row2.lifecycle ?? "")).map(
+      (row2) => finding(context, {
         ruleId: "bom.eol-detection",
         severity: configuredSeverity(context, "bom.eol-detection", "high"),
-        message: `${row.reference} is marked ${row.lifecycle}.`,
-        path: row.sourcePath,
+        message: `${row2.reference} is marked ${row2.lifecycle}.`,
+        path: row2.sourcePath,
         kind: "bom",
-        line: row.line,
-        details: { reference: row.reference, lifecycle: row.lifecycle, mpn: row.mpn }
+        line: row2.line,
+        details: { reference: row2.reference, lifecycle: row2.lifecycle, mpn: row2.mpn }
       })
     );
   }
@@ -47701,19 +47706,19 @@ var footprintMismatchRule = rule(
     }
     const { bomRows, pcbFootprints } = await loadBomContext(context);
     return bomRows.filter(
-      (row) => row.footprint && pcbFootprints.has(row.reference) && pcbFootprints.get(row.reference)?.footprint !== row.footprint
+      (row2) => row2.footprint && pcbFootprints.has(row2.reference) && pcbFootprints.get(row2.reference)?.footprint !== row2.footprint
     ).map(
-      (row) => finding(context, {
+      (row2) => finding(context, {
         ruleId: "bom.footprint-mismatch",
         severity: configuredSeverity(context, "bom.footprint-mismatch", "medium"),
-        message: pcbFootprints.get(row.reference)?.footprint ? `${row.reference} BOM footprint ${row.footprint} does not match PCB footprint ${pcbFootprints.get(row.reference)?.footprint}.` : `${row.reference} BOM footprint ${row.footprint} cannot be compared: the PCB footprint assignment is missing.`,
-        path: row.sourcePath,
+        message: pcbFootprints.get(row2.reference)?.footprint ? `${row2.reference} BOM footprint ${row2.footprint} does not match PCB footprint ${pcbFootprints.get(row2.reference)?.footprint}.` : `${row2.reference} BOM footprint ${row2.footprint} cannot be compared: the PCB footprint assignment is missing.`,
+        path: row2.sourcePath,
         kind: "bom",
-        line: row.line,
+        line: row2.line,
         details: {
-          reference: row.reference,
-          bom: row.footprint,
-          pcb: pcbFootprints.get(row.reference)?.footprint
+          reference: row2.reference,
+          bom: row2.footprint,
+          pcb: pcbFootprints.get(row2.reference)?.footprint
         }
       })
     );
@@ -47748,11 +47753,11 @@ var identityConflictsRule = rule(
 function checkBomInternalConflicts(context, bomRows) {
   const findings = [];
   const bomByRef = /* @__PURE__ */ new Map();
-  for (const row of bomRows) {
-    if (!row.reference || row.dnp) continue;
-    const existing = bomByRef.get(row.reference) ?? [];
-    existing.push({ mpn: row.mpn ?? "", line: row.line, path: row.sourcePath });
-    bomByRef.set(row.reference, existing);
+  for (const row2 of bomRows) {
+    if (!row2.reference || row2.dnp) continue;
+    const existing = bomByRef.get(row2.reference) ?? [];
+    existing.push({ mpn: row2.mpn ?? "", line: row2.line, path: row2.sourcePath });
+    bomByRef.set(row2.reference, existing);
   }
   for (const [reference, entries] of bomByRef) {
     const uniqueMpns = new Set(entries.map((entry) => entry.mpn.toLowerCase()));
@@ -47783,27 +47788,27 @@ function checkBomSchematicConflicts(context, bomRows, schematicRows) {
   }
   const findings = [];
   const schematicMpn = /* @__PURE__ */ new Map();
-  for (const row of schematicRows) {
-    if (row.mpn) {
-      schematicMpn.set(row.reference, row.mpn);
+  for (const row2 of schematicRows) {
+    if (row2.mpn) {
+      schematicMpn.set(row2.reference, row2.mpn);
     }
   }
-  for (const row of bomRows) {
-    if (!row.mpn || row.dnp) continue;
-    const schemMpn = schematicMpn.get(row.reference);
-    if (schemMpn && schemMpn.toLowerCase() !== row.mpn.toLowerCase()) {
+  for (const row2 of bomRows) {
+    if (!row2.mpn || row2.dnp) continue;
+    const schemMpn = schematicMpn.get(row2.reference);
+    if (schemMpn && schemMpn.toLowerCase() !== row2.mpn.toLowerCase()) {
       findings.push(
         finding(context, {
           ruleId: "bom.identity-conflicts",
           severity: configuredSeverity(context, "bom.identity-conflicts", "high"),
-          message: `${row.reference} has MPN "${row.mpn}" in the BOM but "${schemMpn}" in the schematic.`,
-          path: row.sourcePath,
+          message: `${row2.reference} has MPN "${row2.mpn}" in the BOM but "${schemMpn}" in the schematic.`,
+          path: row2.sourcePath,
           kind: "bom",
-          line: row.line,
+          line: row2.line,
           details: {
-            reference: row.reference,
+            reference: row2.reference,
             conflictType: "bom-schematic",
-            bomMpn: row.mpn,
+            bomMpn: row2.mpn,
             schematicMpn: schemMpn
           }
         })
@@ -47864,7 +47869,7 @@ var lifecycleRule = rule(
     const { bomRows, schematicRows } = await loadBomContext(context);
     const rows2 = bomRows.length > 0 ? bomRows : schematicRows;
     const database = await loadLifecycleDatabase(context.root, configFor(context, "bom.lifecycle").db);
-    return rows2.flatMap((row) => lifecycleFindings(row, database.get(row.mpn ?? ""), context));
+    return rows2.flatMap((row2) => lifecycleFindings(row2, database.get(row2.mpn ?? ""), context));
   }
 );
 async function loadLifecycleDatabase(root, configured) {
@@ -47880,14 +47885,14 @@ async function loadLifecycleDatabase(root, configured) {
     return /* @__PURE__ */ new Map();
   }
 }
-function lifecycleFindings(row, databaseStatus, context) {
-  if (row.dnp) {
+function lifecycleFindings(row2, databaseStatus, context) {
+  if (row2.dnp) {
     return [];
   }
-  if (row.lifecycle && shouldRun(context, "bom.eol-detection") && /\b(eol|obsolete|nrnd|not recommended)\b/i.test(row.lifecycle)) {
+  if (row2.lifecycle && shouldRun(context, "bom.eol-detection") && /\b(eol|obsolete|nrnd|not recommended)\b/i.test(row2.lifecycle)) {
     return [];
   }
-  const lifecycle = row.lifecycle ?? databaseStatus;
+  const lifecycle = row2.lifecycle ?? databaseStatus;
   if (!lifecycle || !lifecyclePattern.test(lifecycle)) {
     return [];
   }
@@ -47901,11 +47906,11 @@ function lifecycleFindings(row, databaseStatus, context) {
     finding(context, {
       ruleId: "bom.lifecycle",
       severity,
-      message: `${row.reference} lifecycle status is ${lifecycle}.`,
-      path: row.sourcePath,
-      kind: row.sourceKind === "bom" ? "bom" : "schematic",
-      line: row.line,
-      details: { reference: row.reference, mpn: row.mpn, lifecycle }
+      message: `${row2.reference} lifecycle status is ${lifecycle}.`,
+      path: row2.sourcePath,
+      kind: row2.sourceKind === "bom" ? "bom" : "schematic",
+      line: row2.line,
+      details: { reference: row2.reference, mpn: row2.mpn, lifecycle }
     })
   ];
 }
@@ -47931,15 +47936,15 @@ var missingMpnRule = rule(
     const config3 = configFor(context, "bom.missing-mpn");
     const { bomRows, schematicRows } = await loadBomContext(context);
     const rows2 = bomRows.length > 0 ? bomRows : schematicRows;
-    return rows2.filter((row) => !row.dnp && !refIgnored(row.reference, config3["ignore-refs"]) && !row.mpn).map(
-      (row) => finding(context, {
+    return rows2.filter((row2) => !row2.dnp && !refIgnored(row2.reference, config3["ignore-refs"]) && !row2.mpn).map(
+      (row2) => finding(context, {
         ruleId: "bom.missing-mpn",
         severity: configuredSeverity(context, "bom.missing-mpn", "high"),
-        message: row.reference.startsWith("#") ? `KiCad virtual symbol ${row.reference} was included in the exported BOM. Exclude it from the exported BOM.` : `${row.reference} is missing an MPN.`,
-        path: row.sourcePath,
-        kind: row.sourceKind === "bom" ? "bom" : "schematic",
-        line: row.line,
-        details: { reference: row.reference }
+        message: row2.reference.startsWith("#") ? `KiCad virtual symbol ${row2.reference} was included in the exported BOM. Exclude it from the exported BOM.` : `${row2.reference} is missing an MPN.`,
+        path: row2.sourcePath,
+        kind: row2.sourceKind === "bom" ? "bom" : "schematic",
+        line: row2.line,
+        details: { reference: row2.reference }
       })
     );
   }
@@ -48055,13 +48060,13 @@ var bomRiskScoreRule = rule(
     const config3 = configFor(context, "bom.risk-score");
     const weights = parseWeights(config3);
     const alternatesMap = buildAlternatesMap(context.config.bom?.alternates ?? []);
-    const bomHasSupplierColumns = bomRows.some((row) => (row.suppliers?.length ?? 0) > 0);
-    const componentRisks = bomRows.filter((row) => !row.dnp).map(
-      (row) => computeComponentRisk(
-        row.reference,
-        row.mpn,
-        row.manufacturer,
-        row.suppliers?.filter(Boolean).length ?? 0,
+    const bomHasSupplierColumns = bomRows.some((row2) => (row2.suppliers?.length ?? 0) > 0);
+    const componentRisks = bomRows.filter((row2) => !row2.dnp).map(
+      (row2) => computeComponentRisk(
+        row2.reference,
+        row2.mpn,
+        row2.manufacturer,
+        row2.suppliers?.filter(Boolean).length ?? 0,
         alternatesMap,
         weights,
         bomHasSupplierColumns
@@ -48073,14 +48078,14 @@ var bomRiskScoreRule = rule(
       const resolvedSeverity = severityForLevel(level, config3, context);
       const driverParts = buildDriverMessage(c.factors);
       const message = `${c.reference} has supply-chain risk (score ${c.riskScore}/100): ${driverParts.join(", ")}.`;
-      const row = bomRows.find((r) => r.reference === c.reference);
+      const row2 = bomRows.find((r) => r.reference === c.reference);
       return finding(context, {
         ruleId: "bom.risk-score",
         severity: resolvedSeverity,
         message,
-        path: row?.sourcePath ?? bomRows[0]?.sourcePath ?? context.root,
+        path: row2?.sourcePath ?? bomRows[0]?.sourcePath ?? context.root,
         kind: "bom",
-        line: row?.line,
+        line: row2?.line,
         details: {
           reference: c.reference,
           mpn: c.mpn,
@@ -48151,16 +48156,16 @@ var singleSourceRule = rule(
     const { bomRows } = await loadBomContext(context);
     const alternatesMap = buildAlternatesMap(context.config.bom?.alternates ?? []);
     return bomRows.filter(
-      (row) => !row.dnp && row.mpn && row.suppliers?.length === 1 && !hasApprovedAlternates(row.mpn, alternatesMap)
+      (row2) => !row2.dnp && row2.mpn && row2.suppliers?.length === 1 && !hasApprovedAlternates(row2.mpn, alternatesMap)
     ).map(
-      (row) => finding(context, {
+      (row2) => finding(context, {
         ruleId: "bom.single-source",
         severity: configuredSeverity(context, "bom.single-source", "medium"),
-        message: `${row.reference} uses ${row.mpn} with only one supplier listed.`,
-        path: row.sourcePath,
+        message: `${row2.reference} uses ${row2.mpn} with only one supplier listed.`,
+        path: row2.sourcePath,
         kind: "bom",
-        line: row.line,
-        details: { reference: row.reference, mpn: row.mpn, supplier: row.suppliers?.[0] }
+        line: row2.line,
+        details: { reference: row2.reference, mpn: row2.mpn, supplier: row2.suppliers?.[0] }
       })
     );
   }
@@ -48192,20 +48197,20 @@ var unknownLifecycleRule = rule(
     }
     const database = await loadLifecycleDb(context.root, configFor(context, "bom.unknown-lifecycle").db);
     const severity = configuredSeverity(context, "bom.unknown-lifecycle", "info");
-    return bomRows.filter((row) => {
-      if (row.dnp) return false;
-      const hasLifecycleField = Boolean(row.lifecycle?.trim());
-      const hasDbEntry = row.mpn ? database.has(row.mpn.trim().toUpperCase()) : false;
+    return bomRows.filter((row2) => {
+      if (row2.dnp) return false;
+      const hasLifecycleField = Boolean(row2.lifecycle?.trim());
+      const hasDbEntry = row2.mpn ? database.has(row2.mpn.trim().toUpperCase()) : false;
       return !hasLifecycleField && !hasDbEntry;
     }).map(
-      (row) => finding(context, {
+      (row2) => finding(context, {
         ruleId: "bom.unknown-lifecycle",
         severity,
-        message: `${row.reference} has no lifecycle status \u2014 unknown is not safe to assume active.`,
-        path: row.sourcePath,
+        message: `${row2.reference} has no lifecycle status \u2014 unknown is not safe to assume active.`,
+        path: row2.sourcePath,
         kind: "bom",
-        line: row.line,
-        details: { reference: row.reference, mpn: row.mpn }
+        line: row2.line,
+        details: { reference: row2.reference, mpn: row2.mpn }
       })
     );
   }
@@ -48276,20 +48281,20 @@ async function checkProjectVariants(context, project) {
     const activeDnp = new Set(
       activeVariantDnpRefs(
         parsedVariant,
-        rows2.map((row) => row.reference)
+        rows2.map((row2) => row2.reference)
       )
     );
-    for (const row of rows2) {
-      if (!row.dnp && activeDnp.has(row.reference)) {
+    for (const row2 of rows2) {
+      if (!row2.dnp && activeDnp.has(row2.reference)) {
         output3.push(
           finding(context, {
             ruleId: "bom.variant-consistency",
             severity: configuredSeverity(context, "bom.variant-consistency", "high"),
-            message: `${row.reference} is DNP in variant ${configuredVariant.name} but appears populated in its BOM.`,
-            path: row.sourcePath,
+            message: `${row2.reference} is DNP in variant ${configuredVariant.name} but appears populated in its BOM.`,
+            path: row2.sourcePath,
             kind: "bom",
-            line: row.line,
-            details: { variant: configuredVariant.name, reference: row.reference }
+            line: row2.line,
+            details: { variant: configuredVariant.name, reference: row2.reference }
           })
         );
       }
@@ -49366,7 +49371,7 @@ function putProp(target, key, value) {
   else
     target[key] = value;
 }
-function mirrorShape(target, source, keys, wrap) {
+function mirrorShape(target, source, keys, wrap2) {
   const raw = sourceShape(source);
   for (const key of keys) {
     const desc = Object.getOwnPropertyDescriptor(raw, key);
@@ -49375,10 +49380,10 @@ function mirrorShape(target, source, keys, wrap) {
     if (desc.get) {
       deferProp(target, key, () => {
         const value = source._zod.def.shape[key];
-        return wrap ? wrap(value, key) : value;
+        return wrap2 ? wrap2(value, key) : value;
       });
     } else
-      putProp(target, key, wrap ? wrap(desc.value, key) : desc.value);
+      putProp(target, key, wrap2 ? wrap2(desc.value, key) : desc.value);
   }
 }
 function mirrorProps(target, source) {
@@ -49403,10 +49408,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema) {
   return mergeDefs(schema._zod.def);
 }
-function getElementAtPath(obj, path94) {
-  if (!path94)
+function getElementAtPath(obj, path96) {
+  if (!path96)
     return obj;
-  return path94.reduce((acc, key) => acc?.[key], obj);
+  return path96.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -49746,11 +49751,11 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path94, issues) {
+function prefixIssues(path96, issues) {
   return issues.map((iss) => {
     var _a5;
     (_a5 = iss).path ?? (_a5.path = []);
-    iss.path.unshift(path94);
+    iss.path.unshift(path96);
     return iss;
   });
 }
@@ -50212,16 +50217,16 @@ function flattenError(error123, mapper = (issue3) => issue3.message) {
 }
 function formatError2(error123, mapper = (issue3) => issue3.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error124, path94 = []) => {
+  const processError = (error124, path96 = []) => {
     for (const issue3 of error124.issues) {
       if (issue3.code === "invalid_union" && issue3.errors.length) {
-        issue3.errors.map((issues) => processError({ issues }, [...path94, ...issue3.path]));
+        issue3.errors.map((issues) => processError({ issues }, [...path96, ...issue3.path]));
       } else if (issue3.code === "invalid_key") {
-        processError({ issues: issue3.issues }, [...path94, ...issue3.path]);
+        processError({ issues: issue3.issues }, [...path96, ...issue3.path]);
       } else if (issue3.code === "invalid_element") {
-        processError({ issues: issue3.issues }, [...path94, ...issue3.path]);
+        processError({ issues: issue3.issues }, [...path96, ...issue3.path]);
       } else {
-        const fullpath = [...path94, ...issue3.path];
+        const fullpath = [...path96, ...issue3.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue3));
         } else {
@@ -50260,17 +50265,17 @@ function formatError2(error123, mapper = (issue3) => issue3.message) {
 }
 function treeifyError(error123, mapper = (issue3) => issue3.message) {
   const result = { errors: [] };
-  const processError = (error124, path94 = []) => {
+  const processError = (error124, path96 = []) => {
     var _a5;
     for (const issue3 of error124.issues) {
       if (issue3.code === "invalid_union" && issue3.errors.length) {
-        issue3.errors.map((issues) => processError({ issues }, [...path94, ...issue3.path]));
+        issue3.errors.map((issues) => processError({ issues }, [...path96, ...issue3.path]));
       } else if (issue3.code === "invalid_key") {
-        processError({ issues: issue3.issues }, [...path94, ...issue3.path]);
+        processError({ issues: issue3.issues }, [...path96, ...issue3.path]);
       } else if (issue3.code === "invalid_element") {
-        processError({ issues: issue3.issues }, [...path94, ...issue3.path]);
+        processError({ issues: issue3.issues }, [...path96, ...issue3.path]);
       } else {
-        const fullpath = [...path94, ...issue3.path];
+        const fullpath = [...path96, ...issue3.path];
         if (fullpath.length === 0) {
           result.errors.push(mapper(issue3));
           continue;
@@ -50309,8 +50314,8 @@ function treeifyError(error123, mapper = (issue3) => issue3.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path94 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path94) {
+  const path96 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path96) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -53663,26 +53668,26 @@ function isRecursive(inst, stack, resolve) {
   let result = NONE;
   const check3 = (child) => {
     if (result !== PROVEN && child?._zod) {
-      const answer = isRecursive(child, stack, resolve);
-      if (answer > result)
-        result = answer;
+      const answer2 = isRecursive(child, stack, resolve);
+      if (answer2 > result)
+        result = answer2;
     }
   };
   const shape = (sh, spread) => {
-    let answer = NONE;
+    let answer2 = NONE;
     for (const key of Reflect.ownKeys(sh)) {
       const desc = Object.getOwnPropertyDescriptor(sh, key);
       if (spread && !desc.enumerable)
         continue;
       const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack, resolve) : NONE;
-      if (child > answer)
-        answer = child;
+      if (child > answer2)
+        answer2 = child;
     }
-    return answer;
+    return answer2;
   };
-  const merge3 = (answer) => {
-    if (answer > result)
-      result = answer;
+  const merge3 = (answer2) => {
+    if (answer2 > result)
+      result = answer2;
   };
   const def = inst._zod.def;
   const kind = def.type;
@@ -53785,10 +53790,10 @@ function isRecursive(inst, stack, resolve) {
   stack.delete(inst);
   return settle(inst, result);
 }
-function settle(inst, answer) {
-  if (answer !== ASSUMED)
-    recursive.set(inst, answer === PROVEN);
-  return answer;
+function settle(inst, answer2) {
+  if (answer2 !== ASSUMED)
+    recursive.set(inst, answer2 === PROVEN);
+  return answer2;
 }
 function isRecursiveSchema(inst) {
   return isRecursive(inst, /* @__PURE__ */ new Set(), true) !== NONE;
@@ -59297,8 +59302,8 @@ var error43 = () => {
       case "not_multiple_of":
         return `N\xFAmero inv\xE1lido: deve ser m\xFAltiplo de ${issue3.divisor}`;
       case "unrecognized_keys": {
-        const plural4 = issue3.keys.length > 1 ? "s" : "";
-        return `Chave${plural4} inv\xE1lida${plural4}: ${joinValues(issue3.keys, ", ")}`;
+        const plural5 = issue3.keys.length > 1 ? "s" : "";
+        return `Chave${plural5} inv\xE1lida${plural5}: ${joinValues(issue3.keys, ", ")}`;
       }
       case "invalid_key":
         return `Entrada inv\xE1lida n${translateOriginWithArticle(issue3.origin, "definite")}`;
@@ -59442,8 +59447,8 @@ var error44 = () => {
       case "not_multiple_of":
         return `N\xFAmero inv\xE1lido: deve ser m\xFAltiplo de ${issue3.divisor}`;
       case "unrecognized_keys": {
-        const plural4 = issue3.keys.length > 1 ? "s" : "";
-        return `Chave${plural4} inv\xE1lida${plural4}: ${joinValues(issue3.keys, ", ")}`;
+        const plural5 = issue3.keys.length > 1 ? "s" : "";
+        return `Chave${plural5} inv\xE1lida${plural5}: ${joinValues(issue3.keys, ", ")}`;
       }
       case "invalid_key":
         return `Entrada inv\xE1lida n${translateOriginWithArticle(issue3.origin, "definite")}`;
@@ -67448,13 +67453,13 @@ function resolveRef(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path94 = ref.slice(1).split("/").filter(Boolean);
-  if (path94.length === 0) {
+  const path96 = ref.slice(1).split("/").filter(Boolean);
+  if (path96.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path94[0] === defsKey) {
-    const key = path94[1] === void 0 ? void 0 : decodeJSONPointerSegment(path94[1]);
+  if (path96[0] === defsKey) {
+    const key = path96[1] === void 0 ? void 0 : decodeJSONPointerSegment(path96[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -68670,7 +68675,7 @@ async function createUsedLibrariesConfig(designFile, kicadVersion) {
   for (const [index, table] of TABLES.entries()) {
     const read = tables.at(index);
     if (!read) return void 0;
-    const kept = read.rows.filter((row) => used.has(row.name)).map((row) => row.source);
+    const kept = read.rows.filter((row2) => used.has(row2.name)).map((row2) => row2.source);
     files.push([table, [read.head, ...kept, ")", ""].join("\n")]);
   }
   for (const name of SETTINGS) {
@@ -69002,16 +69007,16 @@ function netBounds(description) {
   if (!description) {
     return {};
   }
-  let cut = description.length;
+  let cut2 = description.length;
   const ofIndex = markerIndex(description, " of ");
-  if (ofIndex >= 0 && ofIndex < cut) {
-    cut = ofIndex;
+  if (ofIndex >= 0 && ofIndex < cut2) {
+    cut2 = ofIndex;
   }
   const onIndex = markerIndex(description, " on ");
-  if (onIndex >= 0 && onIndex < cut) {
-    cut = onIndex;
+  if (onIndex >= 0 && onIndex < cut2) {
+    cut2 = onIndex;
   }
-  const prefix = description.slice(0, cut);
+  const prefix = description.slice(0, cut2);
   const open7 = prefix.indexOf("[");
   if (open7 < 0) {
     return {};
@@ -69076,16 +69081,16 @@ function itemLayer(description) {
     return {};
   }
   const suffix = description.slice(index + " on ".length);
-  let cut = suffix.length;
+  let cut2 = suffix.length;
   const lengthIndex = suffix.indexOf(", length ");
-  if (lengthIndex >= 0 && lengthIndex < cut) {
-    cut = lengthIndex;
+  if (lengthIndex >= 0 && lengthIndex < cut2) {
+    cut2 = lengthIndex;
   }
   const priorityIndex = suffix.indexOf(", priority ");
-  if (priorityIndex >= 0 && priorityIndex < cut) {
-    cut = priorityIndex;
+  if (priorityIndex >= 0 && priorityIndex < cut2) {
+    cut2 = priorityIndex;
   }
-  const spec = boundedText(suffix.slice(0, cut));
+  const spec = boundedText(suffix.slice(0, cut2));
   if (spec === void 0) {
     return {};
   }
@@ -70438,11 +70443,11 @@ async function readCsvPinmap(file3) {
   const rows2 = parseDelimited(await readTextFile(file3), ",");
   return {
     version: 1,
-    pins: rows2.map((row) => ({
-      designator: row.designator ?? row.Designator ?? row.ref ?? row.Ref ?? "",
-      pin: row.pin ?? row.Pin ?? "",
-      net: row.net ?? row.Net ?? "",
-      firmware: row.firmware ?? row.Firmware
+    pins: rows2.map((row2) => ({
+      designator: row2.designator ?? row2.Designator ?? row2.ref ?? row2.Ref ?? "",
+      pin: row2.pin ?? row2.Pin ?? "",
+      net: row2.net ?? row2.Net ?? "",
+      firmware: row2.firmware ?? row2.Firmware
     }))
   };
 }
@@ -70878,10 +70883,10 @@ function dependencyFrom(key, value, warnings) {
   const table = value;
   const versionSpec = stringField(table.version);
   const git2 = stringField(table.git);
-  const path94 = stringField(table.path);
+  const path96 = stringField(table.path);
   const overridePath = stringField(table.override_path);
   if (git2) {
-    const subPath = path94;
+    const subPath = path96;
     return {
       declaredName: key,
       source: subPath === void 0 ? { kind: "git", url: git2 } : { kind: "git", url: git2, path: subPath },
@@ -70893,8 +70898,8 @@ function dependencyFrom(key, value, warnings) {
     warnings.push(`Dependency "${key}" is overridden by local source at "${overridePath}".`);
     return { declaredName: key, source: { kind: "local", path: overridePath }, versionSpec, pinned: false };
   }
-  if (path94) {
-    return { declaredName: key, source: { kind: "local", path: path94 }, versionSpec, pinned: false };
+  if (path96) {
+    return { declaredName: key, source: { kind: "local", path: path96 }, versionSpec, pinned: false };
   }
   return {
     declaredName: key,
@@ -70903,7 +70908,7 @@ function dependencyFrom(key, value, warnings) {
     pinned: isPinned(versionSpec)
   };
 }
-function parseIdfManifest(content, path94) {
+function parseIdfManifest(content, path96) {
   const warnings = [];
   let document;
   try {
@@ -70912,12 +70917,12 @@ function parseIdfManifest(content, path94) {
     return {
       dependencies: [],
       warnings: [
-        `${path94 ?? "idf_component.yml"} is not valid YAML: ${error123 instanceof Error ? error123.message : "unknown"}`
+        `${path96 ?? "idf_component.yml"} is not valid YAML: ${error123 instanceof Error ? error123.message : "unknown"}`
       ]
     };
   }
   if (typeof document !== "object" || document === null || Array.isArray(document)) {
-    return { dependencies: [], warnings: [`${path94 ?? "idf_component.yml"} does not contain a mapping.`] };
+    return { dependencies: [], warnings: [`${path96 ?? "idf_component.yml"} does not contain a mapping.`] };
   }
   const root = document;
   const raw = root.dependencies;
@@ -70932,7 +70937,7 @@ function parseIdfManifest(content, path94) {
   if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
     return {
       dependencies: [],
-      warnings: [`${path94 ?? "idf_component.yml"} has a "dependencies" key that is not a mapping.`]
+      warnings: [`${path96 ?? "idf_component.yml"} has a "dependencies" key that is not a mapping.`]
     };
   }
   const dependencies = [];
@@ -71276,8 +71281,8 @@ init_path();
 var assumedMetricFormat = { integerDigits: 3, decimalDigits: 3 };
 var assumedInchFormat = { integerDigits: 2, decimalDigits: 4 };
 var inchToMm = 25.4;
-function warning(code, message, path94) {
-  return path94 === void 0 ? { code, message } : { code, message, path: path94 };
+function warning(code, message, path96) {
+  return path96 === void 0 ? { code, message } : { code, message, path: path96 };
 }
 function attributeBody(line) {
   const match = /^;\s*#@!\s*(.+)$/u.exec(line.trim());
@@ -71302,7 +71307,7 @@ function coordinateValue(raw, format) {
   const parsed = Number.parseFloat(`${integerPart}.${decimalPart || "0"}`);
   return negative ? -parsed : parsed;
 }
-function parseHeaderLine(line, state, warnings, path94) {
+function parseHeaderLine(line, state, warnings, path96) {
   const trimmed = line.trim();
   const attribute = attributeBody(trimmed);
   if (attribute) {
@@ -71339,14 +71344,14 @@ function parseHeaderLine(line, state, warnings, path94) {
           state.decimalDigits = mask[2].length;
         } else if (modifier !== "000.000") {
           warnings.push(
-            warning("excellon.unknown-unit-modifier", `Ignored an unrecognised unit modifier: ${modifier}.`, path94)
+            warning("excellon.unknown-unit-modifier", `Ignored an unrecognised unit modifier: ${modifier}.`, path96)
           );
         }
       }
     }
   }
 }
-function parseExcellon(content, path94) {
+function parseExcellon(content, path96) {
   const warnings = [];
   const state = {
     units: void 0,
@@ -71380,7 +71385,7 @@ function parseExcellon(content, path94) {
         warning(
           "excellon.assumed-coordinate-format",
           `No coordinate format declared; assumed ${format.integerDigits}.${format.decimalDigits} for ${units}. Coordinates from this file are an assumption, not a measurement.`,
-          path94
+          path96
         )
       );
     }
@@ -71411,7 +71416,7 @@ function parseExcellon(content, path94) {
       const diameterMm = (state.units ?? "mm") === "inch" ? rawDiameter * inchToMm : rawDiameter;
       if (!Number.isFinite(diameterMm) || diameterMm <= 0) {
         warnings.push(
-          warning("excellon.invalid-tool-diameter", `Tool T${code} declares a diameter that is not usable.`, path94)
+          warning("excellon.invalid-tool-diameter", `Tool T${code} declares a diameter that is not usable.`, path96)
         );
       } else {
         toolsByCode.set(code, { code, diameterMm, plated: pendingToolPlated ?? state.filePlated });
@@ -71420,7 +71425,7 @@ function parseExcellon(content, path94) {
       continue;
     }
     if (inHeader && !bodyStarted) {
-      parseHeaderLine(trimmed, state, warnings, path94);
+      parseHeaderLine(trimmed, state, warnings, path96);
       continue;
     }
     const toolSelect = /^T(\d+)\s*$/u.exec(trimmed);
@@ -71431,7 +71436,7 @@ function parseExcellon(content, path94) {
           warning(
             "excellon.undefined-tool",
             `The body selects tool T${toolSelect[1]}, which the header never defines. Its holes are not counted.`,
-            path94
+            path96
           )
         );
       }
@@ -71440,7 +71445,7 @@ function parseExcellon(content, path94) {
     const coordinate = /^(?:G0[05]\s*)?X([+-]?[\d.]+)Y([+-]?[\d.]+)(.*)$/u.exec(trimmed);
     if (!coordinate?.[1] || !coordinate[2]) continue;
     if (!currentTool) {
-      warnings.push(warning("excellon.hole-before-tool", "A coordinate appears before any tool is selected.", path94));
+      warnings.push(warning("excellon.hole-before-tool", "A coordinate appears before any tool is selected.", path96));
       continue;
     }
     const active = resolvedFormat();
@@ -71459,19 +71464,19 @@ function parseExcellon(content, path94) {
       warning(
         "excellon.assumed-plating",
         "Nothing in this file states whether its holes are plated; treated as plated. A rule must not block a release on this.",
-        path94
+        path96
       )
     );
   }
   if (state.units === void 0) {
-    warnings.push(warning("excellon.assumed-units", "No METRIC or INCH declaration; assumed millimetres.", path94));
+    warnings.push(warning("excellon.assumed-units", "No METRIC or INCH declaration; assumed millimetres.", path96));
   }
   if (slotCount > 0) {
     warnings.push(
       warning(
         "excellon.slots-collapsed",
         `${slotCount} slot(s) recorded at their start point only; slot length is not represented.`,
-        path94
+        path96
       )
     );
   }
@@ -71558,13 +71563,13 @@ function applyApertureBlockWord(ledger, compact) {
   if (ledger.block !== void 0) ledger.block.selected = code;
   referenceBlockAperture(ledger, code);
 }
-function readApertureEvidence(ledger, scale, path94) {
+function readApertureEvidence(ledger, scale, path96) {
   return {
     apertures: [...ledger.file].map(([code, definition]) => inMillimetres(code, definition, scale)),
     warnings: [
-      ...definitionWarnings(ledger, path94),
-      ...undefinedApertureWarnings(ledger, path94),
-      ...placementWarnings(ledger, path94)
+      ...definitionWarnings(ledger, path96),
+      ...undefinedApertureWarnings(ledger, path96),
+      ...placementWarnings(ledger, path96)
     ]
   };
 }
@@ -71810,13 +71815,13 @@ function inMillimetres(code, definition, scale) {
 function holeInMillimetres(hole, scale) {
   return hole === void 0 ? void 0 : { kind: "diameter", diameterMm: hole.diameter * scale };
 }
-function definitionWarnings(ledger, path94) {
+function definitionWarnings(ledger, path96) {
   const shown = ledger.problems.slice(0, maxDefinitionWarnings);
   const warnings = shown.map(
     (problem) => warning2(
       problem.kind === "malformed" ? "gerber.malformed-aperture-definition" : "gerber.unsupported-aperture-definition",
       `${problemSubject(problem)}, but ${problem.detail}; ${problem.kind === "malformed" ? "nothing is read from that definition." : "its shape is not read from this file. The numbers are the file's own, in whatever units it declares."}`,
-      path94
+      path96
     )
   );
   const rest = ledger.problems.length - shown.length;
@@ -71825,7 +71830,7 @@ function definitionWarnings(ledger, path94) {
       warning2(
         "gerber.unreadable-aperture-definition",
         `There ${rest === 1 ? "is 1 further definition" : `are ${rest} further definitions`} this reader could not use, which ${rest === 1 ? "is" : "are"} not listed here.`,
-        path94
+        path96
       )
     );
   }
@@ -71836,14 +71841,14 @@ function problemSubject(problem) {
   const block = problem.blockCode === void 0 ? "An unnamed aperture block" : `Aperture block D${problem.blockCode}`;
   return `${block} defines aperture D${problem.code}`;
 }
-function undefinedApertureWarnings(ledger, path94) {
+function undefinedApertureWarnings(ledger, path96) {
   const warnings = [];
   if (ledger.undefinedInFileScope.length > 0) {
     warnings.push(
       warning2(
         "gerber.undefined-aperture",
         `The file selects ${listApertureCodes(ledger.undefinedInFileScope.map((code) => ({ code })))}, which it never defines; what is plotted with it cannot be read from this file.`,
-        path94
+        path96
       )
     );
   }
@@ -71857,20 +71862,20 @@ function undefinedApertureWarnings(ledger, path94) {
             qualifier: entry.blockCode === void 0 ? void 0 : `(in block D${entry.blockCode})`
           }))
         )}, which the block never defines; what those blocks draw cannot be read from this file.`,
-        path94
+        path96
       )
     );
   }
   return warnings;
 }
-function placementWarnings(ledger, path94) {
+function placementWarnings(ledger, path96) {
   if (ledger.placements.count === 0) return [];
   const codes = listApertureCodes(ledger.placements.codes.map((code) => ({ code })));
   return [
     warning2(
       "gerber.unmodelled-aperture-block",
       `Aperture block ${codes} is placed ${ledger.placements.count === 1 ? "once" : `${ledger.placements.count} times`}. A block's own shape is not modelled, so each placement contributes its flash point only and the geometry read from this file is incomplete.`,
-      path94
+      path96
     )
   ];
 }
@@ -71879,8 +71884,8 @@ function listApertureCodes(codes) {
   const rest = codes.length - maxListedApertureCodes;
   return rest > 0 ? `${shown} and ${rest} more` : shown;
 }
-function warning2(code, message, path94) {
-  return path94 === void 0 ? { code, message } : { code, message, path: path94 };
+function warning2(code, message, path96) {
+  return path96 === void 0 ? { code, message } : { code, message, path: path96 };
 }
 
 // src/multicad/gerber-geometry.ts
@@ -72138,7 +72143,7 @@ function recordUnterminated(evidence, body) {
   if (evidence.count === 0) evidence.excerpt = boundedExcerpt(body);
   evidence.count += 1;
 }
-function unterminatedWarnings(unterminated, path94) {
+function unterminatedWarnings(unterminated, path96) {
   const warnings = [];
   const extended3 = unterminated.extended;
   if (extended3.count > 0) {
@@ -72146,7 +72151,7 @@ function unterminatedWarnings(unterminated, path94) {
       warning3(
         "gerber.unterminated-extended-command",
         `An extended command is not closed by "%". There ${extended3.count === 1 ? "is 1" : `are ${extended3.count}`} of them, the first reading "${extended3.excerpt}". The commands after it are still read, but this file's structure is not verified.`,
-        path94
+        path96
       )
     );
   }
@@ -72156,7 +72161,7 @@ function unterminatedWarnings(unterminated, path94) {
       warning3(
         "gerber.unterminated-word-command",
         `A command is not terminated by "*". There ${word.count === 1 ? "is 1" : `are ${word.count}`} of them, the first reading "${word.excerpt}". The commands after it are still read, but this file's structure is not verified.`,
-        path94
+        path96
       )
     );
   }
@@ -72190,8 +72195,8 @@ function samePoint2(a, b) {
   return Math.abs(a.x - b.x) <= closureToleranceMm && Math.abs(a.y - b.y) <= closureToleranceMm;
 }
 var plottedOperation = /^(?:G\d+)?(?:X([+-]?\d+))?(?:Y([+-]?\d+))?(?:I[+-]?\d+)?(?:J[+-]?\d+)?D(0?[123])$/u;
-function warning3(code, message, path94) {
-  return path94 === void 0 ? { code, message } : { code, message, path: path94 };
+function warning3(code, message, path96) {
+  return path96 === void 0 ? { code, message } : { code, message, path: path96 };
 }
 function snapshotFileState(state, apertures) {
   return {
@@ -72281,7 +72286,7 @@ function readFileState(commands, unterminated) {
   }
   return snapshotFileState(state, apertures);
 }
-function parseGerber(content, path94) {
+function parseGerber(content, path96) {
   const commands = tokenizeGerber(content);
   const unterminated = {
     extended: { count: 0, excerpt: void 0 },
@@ -72300,14 +72305,14 @@ function parseGerber(content, path94) {
   const identity = state.fileFunction ? identityFromFileFunction(state.fileFunction) : void 0;
   const warnings = [];
   if (units === void 0) {
-    warnings.push(warning3("gerber.assumed-units", "No %MO% units declaration; assumed millimetres.", path94));
+    warnings.push(warning3("gerber.assumed-units", "No %MO% units declaration; assumed millimetres.", path96));
   }
   if (!declaredFormat) {
     warnings.push(
       warning3(
         "gerber.assumed-coordinate-format",
         "No %FS% format specification; assumed 3.5 with leading zeros omitted. Coordinates from this file are an assumption, not a measurement.",
-        path94
+        path96
       )
     );
   }
@@ -72316,7 +72321,7 @@ function parseGerber(content, path94) {
       warning3(
         "gerber.incremental-coordinates",
         "This file uses incremental coordinates, which are not interpreted; no geometry was read from it.",
-        path94
+        path96
       )
     );
   }
@@ -72325,13 +72330,13 @@ function parseGerber(content, path94) {
       warning3(
         "gerber.unmodelled-file-function",
         `The file declares TF.FileFunction "${state.fileFunction}", which is not a stackup layer; its role comes from the filename.`,
-        path94
+        path96
       )
     );
   }
-  warnings.push(...unterminatedWarnings(unterminated, path94));
+  warnings.push(...unterminatedWarnings(unterminated, path96));
   const scale = units === "inch" ? inchToMm2 : 1;
-  const apertureEvidence = readApertureEvidence(state.apertures, scale, path94);
+  const apertureEvidence = readApertureEvidence(state.apertures, scale, path96);
   warnings.push(...apertureEvidence.warnings);
   const collector = createGerberGeometryCollector({
     apertures: apertureEvidence.apertures,
@@ -75939,7 +75944,7 @@ async function captureFabricationSnapshot(root, projects, options, config3) {
   const loadedBoms = await loadBomRows(await resolveProjectBomPaths(root, projects, options, config3));
   const schematic = loadedBoms.paths.length > 0 ? { rows: [], errors: [] } : await loadSchematicRows(root, projects);
   const bomRows = loadedBoms.paths.length > 0 ? loadedBoms.rows : schematic.rows;
-  const snapshotBom = bomRows.map((row) => snapshotBomRow(root, row));
+  const snapshotBom = bomRows.map((row2) => snapshotBomRow(root, row2));
   const outputs = await Promise.all(
     [
       loadedBoms.paths.length > 0 ? outputFromFiles(root, "bom", loadedBoms.paths) : outputFromRows("bom", snapshotBom),
@@ -75972,7 +75977,7 @@ async function loadSchematicRows(root, projects) {
   const rows2 = [];
   for (const project of projects) {
     try {
-      for (const row of await loadProjectSchematicRows(root, project)) rows2.push(row);
+      for (const row2 of await loadProjectSchematicRows(root, project)) rows2.push(row2);
     } catch (error123) {
       const errors = error123 instanceof HostileInputError ? [{ project: toPosixPath(project.projectFile), error: error123 }] : [];
       return { rows: [], errors };
@@ -75980,19 +75985,19 @@ async function loadSchematicRows(root, projects) {
   }
   return { rows: rows2, errors: [] };
 }
-function snapshotBomRow(root, row) {
+function snapshotBomRow(root, row2) {
   return {
-    reference: row.reference,
-    sourcePath: sourcePath(root, row.sourcePath),
-    value: row.value,
-    footprint: row.footprint,
-    manufacturer: row.manufacturer,
-    mpn: row.mpn,
-    suppliers: row.suppliers,
-    lifecycle: row.lifecycle,
-    dnp: row.dnp,
-    quantity: row.quantity,
-    compliance: row.compliance
+    reference: row2.reference,
+    sourcePath: sourcePath(root, row2.sourcePath),
+    value: row2.value,
+    footprint: row2.footprint,
+    manufacturer: row2.manufacturer,
+    mpn: row2.mpn,
+    suppliers: row2.suppliers,
+    lifecycle: row2.lifecycle,
+    dnp: row2.dnp,
+    quantity: row2.quantity,
+    compliance: row2.compliance
   };
 }
 function sourcePath(root, source) {
@@ -77257,17 +77262,17 @@ function computeReadiness(input3) {
 }
 
 // src/core/result.ts
-function projectBomComponent(row) {
+function projectBomComponent(row2) {
   return {
-    reference: row.reference,
-    ...row.value === void 0 ? {} : { value: row.value },
-    ...row.footprint === void 0 ? {} : { footprint: row.footprint },
-    ...row.manufacturer === void 0 ? {} : { manufacturer: row.manufacturer },
-    ...row.mpn === void 0 ? {} : { mpn: row.mpn },
-    ...row.lifecycle === void 0 ? {} : { lifecycle: row.lifecycle },
-    ...row.dnp === void 0 ? {} : { dnp: row.dnp },
-    ...row.quantity === void 0 ? {} : { quantity: row.quantity },
-    ...row.identityKey === void 0 ? {} : { identityKey: row.identityKey }
+    reference: row2.reference,
+    ...row2.value === void 0 ? {} : { value: row2.value },
+    ...row2.footprint === void 0 ? {} : { footprint: row2.footprint },
+    ...row2.manufacturer === void 0 ? {} : { manufacturer: row2.manufacturer },
+    ...row2.mpn === void 0 ? {} : { mpn: row2.mpn },
+    ...row2.lifecycle === void 0 ? {} : { lifecycle: row2.lifecycle },
+    ...row2.dnp === void 0 ? {} : { dnp: row2.dnp },
+    ...row2.quantity === void 0 ? {} : { quantity: row2.quantity },
+    ...row2.identityKey === void 0 ? {} : { identityKey: row2.identityKey }
   };
 }
 
@@ -77281,10 +77286,14 @@ async function runRules(jobs, options) {
     ...entries.filter(({ job }) => usesKicad(job.rule)),
     ...entries.filter(({ job }) => !usesKicad(job.rule))
   ];
+  let done = 0;
   const finished = await mapLimit(queue, options.limit, async ({ job, position }) => {
     signal.throwIfAborted();
     try {
-      return { position, outcome: await runRule(withSignal(job, signal), job, options.logger, signal) };
+      const outcome = await runRule(withSignal(job, signal), job, options.logger, signal);
+      done += 1;
+      options.onProgress?.(done, jobs.length);
+      return { position, outcome };
     } catch (error123) {
       stop.abort(error123);
       throw error123;
@@ -77635,7 +77644,8 @@ async function validatePhase(ctx, loadedWithPluginErrors, projects) {
   const outcomes = await runRules(jobs, {
     limit: Math.min(MAX_PARALLEL_RULES, defaultConcurrency(), ctx.options.concurrency),
     logger: ctx.logger,
-    ...ctx.options.signal ? { signal: ctx.options.signal } : {}
+    ...ctx.options.signal ? { signal: ctx.options.signal } : {},
+    ...ctx.options.onProgress ? { onProgress: ctx.options.onProgress } : {}
   });
   for (const project of projects) {
     reportInactiveRules(ctx.options, configForProject(ctx.root, ctx.config, project), project);
@@ -77919,6 +77929,7 @@ function normalizeOptions(cwd, root, config3, input3, gate, forceFailOn) {
     requireKicad: input3.requireKicad ?? false,
     kicadCli: input3.kicadCli,
     ...input3.onCheck ? { onCheck: input3.onCheck } : {},
+    ...input3.onProgress ? { onProgress: input3.onProgress } : {},
     bom: input3.bom,
     pinmap: input3.pinmap,
     variant: input3.variant,
@@ -78243,50 +78254,45 @@ function baselineDisplayPath(root, file3) {
 
 // src/cli/commands/run.ts
 var import_node_fs5 = __toESM(require("node:fs"), 1);
-var import_node_path58 = __toESM(require("node:path"), 1);
+var import_node_path60 = __toESM(require("node:path"), 1);
 init_not_checked();
 init_version();
 init_t();
-
-// src/report/annotations.ts
-function formatAnnotation(finding2) {
-  const command = severityToAnnotationCommand(finding2.severity);
-  const params = [
-    `file=${escapeProperty(finding2.resource.path)}`,
-    finding2.location?.line ? `line=${finding2.location.line}` : void 0,
-    finding2.location?.column ? `col=${finding2.location.column}` : void 0,
-    `title=${escapeProperty(finding2.ruleId)}`
-  ].filter(Boolean);
-  return `::${command} ${params.join(",")}::${escapeData(finding2.message)}`;
-}
-function severityToAnnotationCommand(severity) {
-  if (severity === "critical" || severity === "high") {
-    return "error";
-  }
-  if (severity === "medium" || severity === "low") {
-    return "warning";
-  }
-  return "notice";
-}
-function emitAnnotations(findings, stream = process.stdout) {
-  for (const finding2 of findings) {
-    stream.write(`${formatAnnotation(finding2)}
-`);
-  }
-}
-function escapeData(value) {
-  return value.replaceAll("%", "%25").replaceAll("\r", "%0D").replaceAll("\n", "%0A");
-}
-function escapeProperty(value) {
-  return escapeData(value).replaceAll(":", "%3A").replaceAll(",", "%2C");
-}
-
-// src/cli/commands/run.ts
-init_markdown();
 init_path();
 
+// src/cli/open-file.ts
+var import_node_child_process3 = require("node:child_process");
+var import_node_path55 = __toESM(require("node:path"), 1);
+var SWITCHED_OFF = /* @__PURE__ */ new Set(["", "0", "false"]);
+function isSet(value) {
+  return value !== void 0 && !SWITCHED_OFF.has(value.trim().toLowerCase());
+}
+function browserAvailable(env = process.env, platform = process.platform) {
+  if ([env.CI, env.GITHUB_ACTIONS, env.SSH_CONNECTION, env.SSH_TTY].some(isSet)) return false;
+  return platform === "win32" || platform === "darwin" || isSet(env.DISPLAY) || isSet(env.WAYLAND_DISPLAY);
+}
+function openCommand(file3, platform = process.platform, env = process.env) {
+  if (platform === "win32") {
+    const command = import_node_path55.default.win32.join(env.SystemRoot ?? String.raw`C:\Windows`, "System32", "rundll32.exe");
+    return { command, args: ["url.dll,FileProtocolHandler", file3] };
+  }
+  return { command: platform === "darwin" ? "/usr/bin/open" : "xdg-open", args: [file3] };
+}
+function openFile(file3, { command, args } = openCommand(file3)) {
+  return new Promise((resolve) => {
+    const child = (0, import_node_child_process3.spawn)(command, args, { detached: true, stdio: "ignore", windowsHide: true });
+    child.once("error", () => {
+      resolve(false);
+    });
+    child.once("spawn", () => {
+      child.unref();
+      resolve(true);
+    });
+  });
+}
+
 // src/cli/output.ts
-var import_node_path57 = __toESM(require("node:path"), 1);
+var import_node_path58 = __toESM(require("node:path"), 1);
 init_json();
 
 // src/report/junit.ts
@@ -78478,10 +78484,10 @@ function sarifPositiveInteger(value) {
 init_path();
 
 // src/cli/board-report.ts
-var import_node_path56 = __toESM(require("node:path"), 1);
+var import_node_path57 = __toESM(require("node:path"), 1);
 
 // src/kicad/board-images.ts
-var import_node_path55 = __toESM(require("node:path"), 1);
+var import_node_path56 = __toESM(require("node:path"), 1);
 init_async();
 
 // src/kicad/board-outline.ts
@@ -78524,20 +78530,20 @@ function reversed(primitive) {
 }
 function joinPrimitives(primitives) {
   const rest = [...primitives];
-  let path94 = "";
+  let path96 = "";
   for (let first = rest.shift(); first; first = rest.shift()) {
     const [start, firstEnd] = ends(first);
     let end = firstEnd;
-    path94 += `M${at(start)}${segment2(first)}`;
+    path96 += `M${at(start)}${segment2(first)}`;
     while (!near(end, start)) {
       const next = takeNext(rest, end);
       if (!next) return void 0;
-      path94 += segment2(next);
+      path96 += segment2(next);
       end = ends(next)[1];
     }
-    path94 += "Z";
+    path96 += "Z";
   }
-  return path94;
+  return path96;
 }
 function takeNext(rest, from) {
   const index = rest.findIndex((primitive) => ends(primitive).some((end) => near(end, from)));
@@ -79260,30 +79266,30 @@ function unfilterPng(raw, width, height) {
   const target = viewOf(data);
   for (let y = 0; y < height; y += 1) {
     const from = y * (stride + 1) + 1;
-    const row = { source, target, from, to: y * stride, stride, first: y === 0 };
-    if (!unfilterRow(source.getUint8(from - 1), row)) return void 0;
+    const row2 = { source, target, from, to: y * stride, stride, first: y === 0 };
+    if (!unfilterRow(source.getUint8(from - 1), row2)) return void 0;
   }
   return { width, height, data };
 }
 function viewOf(buffer) {
   return new DataView(buffer.buffer, buffer.byteOffset, buffer.byteLength);
 }
-function unfilterRow(filter, row) {
+function unfilterRow(filter, row2) {
   switch (filter) {
     case 0:
-      unfilterNone(row);
+      unfilterNone(row2);
       return true;
     case 1:
-      unfilterSub(row);
+      unfilterSub(row2);
       return true;
     case 2:
-      unfilterUp(row);
+      unfilterUp(row2);
       return true;
     case 3:
-      unfilterAverage(row);
+      unfilterAverage(row2);
       return true;
     case 4:
-      unfilterPaeth(row);
+      unfilterPaeth(row2);
       return true;
     default:
       return false;
@@ -79576,7 +79582,7 @@ async function exportLayerGroup(context) {
 }
 async function readExportedLayers(context) {
   const layers2 = { front: [], back: [], inner: [] };
-  const stem = import_node_path55.default.basename(context.boardFile, import_node_path55.default.extname(context.boardFile));
+  const stem = import_node_path56.default.basename(context.boardFile, import_node_path56.default.extname(context.boardFile));
   for (const request of context.requests) {
     const image = await readExportedLayer({
       request,
@@ -79595,7 +79601,7 @@ async function readExportedLayers(context) {
 }
 async function readExportedLayer(context) {
   const { request, stem, crop, tempDir, reasons } = context;
-  const file3 = import_node_path55.default.join(tempDir, `${stem}-${request.fileSuffix}.svg`);
+  const file3 = import_node_path56.default.join(tempDir, `${stem}-${request.fileSuffix}.svg`);
   const read = await readTextFileLimited(file3, MAX_SVG_BYTES2);
   if (read.status === "tooLarge") {
     reasons.push(`layer drawing too large (${request.layer})`);
@@ -79642,8 +79648,8 @@ function photoFailureReason(side, stderr) {
 }
 async function renderPhotos(context) {
   const { boardFile, runner, tempDir, reasons } = context;
-  const frontPng = import_node_path55.default.join(tempDir, "photo-front.png");
-  const backPng = import_node_path55.default.join(tempDir, "photo-back.png");
+  const frontPng = import_node_path56.default.join(tempDir, "photo-front.png");
+  const backPng = import_node_path56.default.join(tempDir, "photo-back.png");
   const rectReasons = [];
   const [frontOutcome, backOutcome, rect] = await settleAll([
     renderPhoto({
@@ -79684,9 +79690,9 @@ function makeBoardPhoto(asset, rect) {
 }
 async function measureBoardRect(context) {
   const { boardText, root, bounds, runner, tempDir, reasons } = context;
-  const bareBoard = import_node_path55.default.join(tempDir, "board-bare.kicad_pcb");
+  const bareBoard = import_node_path56.default.join(tempDir, "board-bare.kicad_pcb");
   await writeTextFile(bareBoard, stripTopLevelFootprints(boardText, root));
-  const output3 = import_node_path55.default.join(tempDir, "photo-bare.png");
+  const output3 = import_node_path56.default.join(tempDir, "photo-bare.png");
   const outcome = await renderPhoto({
     boardFile: bareBoard,
     output: output3,
@@ -79782,11 +79788,11 @@ function photoPositionFor(photo, side, x, y, bounds) {
   };
 }
 async function snapshotBoardSidecars(boardFile) {
-  const dir = import_node_path55.default.dirname(boardFile);
-  const basename = import_node_path55.default.basename(boardFile);
-  const stem = import_node_path55.default.basename(boardFile, import_node_path55.default.extname(boardFile));
-  const prl = import_node_path55.default.join(dir, `${stem}.kicad_prl`);
-  const lock = import_node_path55.default.join(dir, `~${basename}.lck`);
+  const dir = import_node_path56.default.dirname(boardFile);
+  const basename = import_node_path56.default.basename(boardFile);
+  const stem = import_node_path56.default.basename(boardFile, import_node_path56.default.extname(boardFile));
+  const prl = import_node_path56.default.join(dir, `${stem}.kicad_prl`);
+  const lock = import_node_path56.default.join(dir, `~${basename}.lck`);
   return { prl, lock, existed: await pathExists(prl) };
 }
 async function cleanupBoardSidecars(sidecar, lastCommandAt) {
@@ -80027,9 +80033,9 @@ function changeSections(changes) {
 }
 function partRows(bom) {
   if (bom.addedCount + bom.removedCount + bom.changedCount === 0) return [["Parts list", "No changes"]];
-  const rows2 = bom.rows.map((row) => [
-    row.reference,
-    `${row.status}: ${row.previous || "nothing"} \u2192 ${row.current || "nothing"}`
+  const rows2 = bom.rows.map((row2) => [
+    row2.reference,
+    `${row2.status}: ${row2.previous || "nothing"} \u2192 ${row2.current || "nothing"}`
   ]);
   return bom.truncated ? [...rows2, ["More", "Further parts changed; the list is shortened"]] : rows2;
 }
@@ -80365,7 +80371,7 @@ var barlow_latin_500_default = "d09GMgABAAAAAFX4ABEAAAAAxBgAAFWVAAEAAAAAAAAAAAAA
 var barlow_latin_ext_500_default = "d09GMgABAAAAADhQABEAAAAAhjgAADftAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGoIoG5sYHCgGYACFNAiBIAmcFREICoGpOIGTdQuDVAABNgIkA4ckBCAFgzgHjiIMgVYbe3gn2DaNGBrGDowX3r3GRwaCjQMYbdblUdQOymnY4P//T0sqMmbSYdJumwig/j8U2aaUqvey0OEcJVWW+uxIdJltexrr2RMmqQcTe8trsyNWrIGBZZzzWjAbslksFkt0KpHbXny3VktGufkZ3gOKFEt6kBXtsUlviFMm0YesL+ssB+ds/nYtJDLDW7RLy1FBgegwm56mvZJXNH+kuOuXMhUlhPGmu1CirFktKzjpDD6Hg4Eh2KgHnNe4ghv11wsVj3bF2shBpzvYQ+u/8djuCI19kkv0vH/xVZ+ZDyMGI0hrZAiF0DHTDSKR8Xre/Xl+m3/ufe/RVmAyh5iFSRjNlEWzNL9iFctqjFzkx/xDPy5xnfIUXLB/M7vHgUUcRRZIYBDZx397PG3r2d0H7A7eCcaJpyggAjYopaxCSywoKFZg9el5EeW1P8qLCPkV96Nb71f4fM79/+8ZooqYEDOiQxg5qHhAxTymF1Ku3up/U6TQ1C+l6rbtjzzRH6y3+yetZgLPMkkDTSj1Uz7cIz3/5i1S6wAspG3p62zx3cFPu0rFqHC1ltXUBOdyLqDAATpklygAMubadlccMSjAhQDS/9VpM0FJsFexgAfIOrb6b3sdnl6bGSwqIAVGmbDfboAONiRTwnesCUpnn4vaRb1d9bXH8V8A/zyfnj+XA9Amm9mTCgym1gI3XrP8/XLfwCuzzITcl2xTsYjJ0+mhKelKUA721Q623KBuFdh1QyrmWfn/Zk1arS6uZWJTS0PCvvTTRCgfcGt7EPX77e1XxTN+qCWGZBcJKYP1bzOrqu7+M/pjYhmQtMs+mjXwRPKYdMocOVyjDiiKATDIL4rvuYCAB8+B+cSi8mHhNvR+mjqioa8UXP3/n9ZsXu5kW2iPv9UR6HIPwqwEF4vjeI7fSWaT/bl5lB5KLZI+uAWhsKAQHlypslShkQbhDMJb/n+b+rX3aTQn8kc56F32YgiKxvbHMs4CUImj92bezJs3I0sjKRE5G0lBOSTpg63gaOQcKdYnJwvIH3gC+AG4XW69BFxvxeW2/S+aZstqS4L++73Onj33vrQmVaysXX2XBBjPICSuOI1QCIVCGGwNxT5osu+0iPixY+7vl9/fwN2WdmiKMUaMARW7n37PvPUYzqyQ39b6KxZDDz1If/8dCrAcYDSMpKGBdeiEafXBdHQQzB2FAWExgBgzgZixgnDZQuw5QHiGQpw5Q1x5QLz4QPwEQIIEQ4QiIFFEEIl4SKIUiMxwyEgKyGTTIBmyIblyIflKIeWqISozIXMsgCyyGLLUUshyqyFrrYdstAWyzTbIDjshu+2DHHAQcthFyGXXILUaIc1aIRoahA6dCFp9CDo6BASMJFQMb/1OGQEOX79UCYZIQBs0EALlCWW9knblT7ESAoNsimaDd1+Z3xLkHGLu7kDuU0F/mMxVs7HQCiAYEEUZf2UMDgqfA2umOFDs2gJ1T/YrqE1qA9TmNAK1I7AZZSt/vvg5Ghj6TS2fyQfylrzSPAcxpmH43nU7LcnVk4MIPK5fRYMcaTHULp0FVYo8uxiGXgRB7jaSwLih1U8SPNT/6c0Xw+Pv1fMRCI82Ic0hMaQYFBbzCCfm+7v/W/UztF3/UhY93f+3p9HsHfFt0cmGvbqXRc6Of3sP79TevQcwMbJ11+vKrUyKN28zg8mbHnPx48zpESvbBKfSjZgQ3KY6mPddvLsKXxwS6zVdjtJIUNP5KZ9vfvuYz8A8nl7LXgvt35RpyjRkqTLIwiemax5st6eaW9MCqasu+3Zw4uycnqMy6eS+wJrdc+dl67ejlV2LXf9jLnO9ClIuhZIr00UhY3bLJ4UexPVvgogl7GTgeI8r4KR2Y9lrvCKLIPHf+iOZre/7POjve8xX6MN29N6CG20ay9WqzvRlaTPpXIKvc9Hvm7wOPbi4qadrOSr7b97Zye7p9m60fjVkqR+LTyqb3alSTa3ATflj9HFF6k8ccW+rTV5rYzXNe1PEoWSe5bPIWDJAFc07lML88TnGZaBGuIGsBPzBoBR0e9foGxS/RvhZIjDJ/KZBImFP7BNLXOi8JQYYzXnzDPHJLbHwMKUXNbTc4qIEFwWo2LX2LFOXk1DN6mRVgd7YBirl6gIsT6PmoyQzQc0NclL1E8ZCwzRlA9AwMs/sYEsNZ9TGLgd6eGUOflfAfcUANAI162+6K53nPLPGwp8D9Xc3cNaWXovn0A+4CcsNb0kLUOcpEdotqdpJvkoBbd1uB6BLRnGIxxBEUqCUAg+JBgIEawhgKsZsUiiPnUZSmB7bQTunTaOq5qnrU5UF/WD+3EZyahCbQX9r6W8D/vTXhRCNBCxgAxjgEACZWh4g9PJwoAguwgCQYIAFI5jCHNbgwh48DIUz3OGJAIQgEvFIxjCkYQwmYjIykIVs5KMQpShDBWowA8ux+uIN6BBpLRESLL7ifooPzL3wbAaXu/78y7IACmSiK8x4FP2S9lU6GAOuQiw4AH2Q3zIKC8fGumvfjyE9rv3Eq48vq7ZB3wn9ducd/LtGsRxCgvbr/se4k7BvkIc+u1siBat0fBk8v/+e3zsojifP/nH3fdLRHeRXuJlsiqmmyZApWzmV5VZaa531Ntlsy9y1F7fH3t95wkmnnHbGWedcdsVV19SqU69Bo06YtQgRqArr3NIl2AQTNihu7MhK3FCyVSj9B6VFqN3lmGpezLbJFpTd9mKo8MTqT1D+pCrdmYZwtlKGcyTqCSTIhqYTp1kw8+TESRpEJYotV6aVZNYscVoSxkkmBwUaUMNwqlLsNEkloIECDXTSNQT4r5ztSFB/5C82U2BF+/C/y/fPqd0fa9/OfPV39se+0Ffva+/wL59UTu8Xvp3lAtOXj2Rq9zc5+bX/8OMaW/b2I79hON1/q/w73fP1YK3f+lJUKq/ioh6jObdQ5Z29gzvV7szWXfkXt14o/7RXvrzdcQsKo3c8EEq8+3kJph+8S4Ze0HZffTyRvdxBKi+B/27kV7Hxb0Ez4YNCQ8fAwmbAmAkuW67cuPPgx1+AIMGEQoWJEEVEKlqMWHHiJUqSLMUYY403gUI+pQKFiqyAuaAwsLGwIQYMIMaMmTBjxQQXF2LL9h5pRaEwWAQYJE7PIIU6ORrNmEqRCUpQkKhzcg4uMMAAAwzSqx1GYMAIBpezHHWcYc2TfqjTqM7BgsHlLOddZOjBJPNwgzE4noX9JIOLFJFRkCQvSSTskiwuKdOggXU5nVQ8hifTN6SxlWLjSVkHnXSLDcsKMeb92ZCAIDINoLwny7HXFg19RoG6uzXAnvClOYd//ABDbaw9Hwzz2Uff0rHQABY8iIETgv5JP3jQvYAMKtK2jyAlPT/ZEHkla/effxYxih0wBs/uxMYjvglJVBKSmvTMzKrsyQM5nxfTkWfR50XeZRD36li3hnRs1zbSp3uzfYMIkmASQz8XOD/E83n73Ktu7cjMqBI5ye5ZaGq8EpDQiJOUYRnx8Jj351xeQO2OXFuB6BGMzrOdj3pORi+am40F3YlTkd+Vzq74Xf3ueRe820GnAF1axx180pl2KR3534h/PxioYKAGfPN4v2u/ab+xTg0o371V2++os8LWOzS6TlSWxjXu/JSZD7KY+oUmd54chzWHmYoyGeMC1MqRxeA/RmPLZCyXiX9YKmShgJUiZvLZqMRVzlaVMU5wMJM9laEWGGKeOZzMxzOXs8XGOsnVcu5WcrPCKh5W87LWOKd4W8fHegG22MjfZkF2GO+0YDsJ7RZunzB7hdpjgjNEDopyQLyLYhwncVicC6IdE+u8JFfI1BpmpGajtRqlhZ9NpI6imWKisxTOMaek0SfFNYkuS3ZVunpp6sg1GK6RM6Y/DaEtIAPQhEjYZMDwE6kE1M7DOH7JUJtChtYRU0zpUYN6QkK6oSXTF0pxQS1V9gxPxVu2W5BYbkffjEMT+XoM8/Yr6v2vSLYJf00zad98gXo+0WVa6onuOO/Bu+Cqgw5EmEIFAW4xq6BQr75Cgkz3pKVLp0KfBiWlUOhSPxS/e4VyYy4YBmU/T5Fv5h3tdJgCo/aGh7LfmcunLzcESg1dIzX6KSh4Je5aZyfaM8gFUtBkTNIs2ErDy+tkKjy5Qc6/Op7KHE6GqIfRI7mt/Y6PCl37jvLKTY+J0yJHluavJgUyeQpXBZU4T6InDHiyksyk/X3ZgiJLge5S9CLiWcEqnsye7ALqGJyA1yJ4/oV5X3PqcYqd83xclQlxL8eKVGbTbJAwMwJ2I2JTg1UokKEge54KGlcimgV0C857gxQVat6lBJEvWhWkER634caBg74oxXCCMvF6+Smt+/dNipL0feS8GtOKy2sW1bwJ4j4m5v4fOqQtVWigwF4HOt2gr1ywoAKuaTK0mkHqONpkTxYgqstMTo5lqUQoiyisaSQN3PaK6AqLwmF47BcQlOwLyjDEEiQ0Lkf2JMOWlZNLsm6hNzErcDcRmYsjOWkM+mqk3E0YbxrB8RFMPLLzvleel+7hSvROvT32FRUU2jnkCz5TUcWuCZIVfuko0MhbMKooeo1X5w1qkkOys0M5lqVuWUmNSdpP1MYtqF70Or5uxCI3A7tLudV5RQNfV+PX9b1h53ehMbaFgnp/U6ubMkgZqIWNLU89lMo7qvaCrKgg+aWXPIaQe8n299p/pjrx+pxihqMBDdTkc2WjwjFVBMIKk1bNVO62AA0dQAiOHUnp4zI0caqghxuRugUZYlqgbChFALOCVRKkPGqvnb4u00KBC6JZ74ApYr8o1vQDf4jNO1Zho6DZs2qZqG2qjiV1LatnRX2rGliTY11DF24P0An5EbX4uhFVasjn+plsH+NGdTt/xqf1IH+/xcUpbjHyueU8mL2+s8kIlzEKQ/FQfJQAJUThKBOUCH2ZQZoK1jx6YaJdSF/bvD/HGrn12SIOJaC02E+dScUCImOZ3qzmBT3RV0/UXRHgUX7NFnNwuATdWEyKkpaH8amZ5Wme+kHNZZBXBrqXOAUDHKZOQUKTY3yXsPcBALd3ulCy1LT8HllBGhnbiIPr+mlUsUZ9panI24QgROBZ7w0KlZV7Ui9JwNbP4s/t74+tymeJO+443NtClyeyfPGxFm4BbFrjYdlLAjsuhuxTYm+3nZlI0+YvHeyiUsuGUAPKSgqfHGV6i9u4J+t515l8Pt+1cOztKVJaxgzp6BhU5eGrp+OffJ46C5lpqijM0yMjMztPT98VuYmsMrVS1lFecHuyyNE5LFJksk0medQVmBJ6mpSE4rmu2DiJnAfjcSYZ5di6XsqFVrEvCZMwpmSIa7MwMuwQoUjTRsC949kMHilkVHLBpWCqN2ItjXqnvumiz5QbhlV36z5fzciT6Vj1yqzptvRrT4qCnDY93fBUHDud6ryASl1Mqd5xi3HFrVmUxuqSJKtHtT93XnMrA18kqma+xVewjZ7Lb2AXratNrW1mm7cpQGVNonCPwK5TI89APGMccg7w15FVGql1IU3pUyjFnoe2G3hp/1OMqxlbw6ezN2x0wfm6iXnTC0/PxbZXHPaMK50xr0+KKTUX6Fmjuf6tDge6diH2rSYH57nFz6OANMOsk/YCyzav4cVtwR6q1DJqWVk06yUs7DAvtgpeRgc8teDxigVTrwXRNw2GKJahSW5BKPZWxR4KkRktSG9DGEHmCAVYQXYbwgk7NzW0vZmT34IITOEQxRGZ4hZEYvtUH1RkM6+8DVGEfQkzoAqq2xBNeB2hoJnI/Ri9gm05Ad9Nsz93EJvZwBGomheIRQEtK7TirHJZ5+43MG+n7REaaldA+wI6VOhkOeZxyuOcx2UJuhbQrcD2jvrzyOeZzyuf9xL0KaBvgZcfQfyXrnX/jrrZyZ3uYVTvvFnoobdIeyvzs/b/V8mCoDboA+BXQN4DbgbjPwgmvQCG/g36G8H0PxBgo1utEuTQaE8WCZbuM+Z8FVICoDwqJQdicIqZEWQHG+KIqtFgQ5t62QAl7asqh2qoyKco3XYwpArXDVBmZRCmapPOWA7IVs1RWmo1IntUFLsCGj+vLTA6Rmya3a4nbujtDaM/qWdufT2agTkq56/ySjvph3k8dHn59gur7qqscqwcKqyyjO18ON4axfXTaITGbJxaFrPiSmW4emV6ZzMztp89xZ5rZqu3N2VvwYdqJkLdlu3lG2Nj4Nhd94Y29IsVMC2hPpAJQivI4Ka08wbhm/ATgsLQGXiMLPhtajvd5xfSOVzAWcEpFcpovkWcR3Z8d1QpmgmRlMPh86XWvBUZT6Ys9pUdcvC6K7YQixQp3ssRGiidDXH/ZSyKjDGkSWdptXIzJBRGhXP5jJS7oR+iWUQOgc4YYeQwoojh6ARExojEi/4pLc61TgLuEztnqgI/zhfFNOBVr4QFJcpaK6KY0QXCBIeQ8fO2S+mxdpS/DsriEpaGNxEGM0oQOkulKpVqEyQe5ZicLGnoYQfvFpzPIi+M6zfUayBp5D9vg0E1t2eSSpO2Ktak2VXskYVC+8UDpmQyQJMnppNIdiaXVE5NlC7x2M44qCGQjGzzasfqpASVHVgdW+YDD9f1I4KKkfPOIWYoJHwBeGpbchGX2fRr3s8jiCwI42m5OmP0mF89/WRCC86tqZOADUkenQaUlf6rM30o5jipC3nu03AGqvUnE5gm9onmZ36hjOcc0NnGvUgpOJcZfp9vH/0P9FfcefDtdATOqTJ6fNl5qVOLXt6qqtQNLs3uHtlNsprTFc6KFIlkQ0oDa1lZ0aKM4BocZem8quRWAmX5n1xvWcAJHdQPssG0P/HpDEPylRoP1O2Vg0z2hvzVwMiux9xhPnC+hnMYTSm4cSkpRzK5oBGKw9wJE/RFcoknZjqJjHAf8LyvIOPpYjToiaJYuaQqUIGkCi7Hcxuhnnqwlh2hxdu0wr4hNoG/XuGkIhnN1RjwvfgnbnoREZamCp/MI/2RxGnC2XzVHHWy5FLJ6RqHXL9ewOriZB2PHCjN7yhhOK0KpFdHLFtWuqxYqYiCKnV9+Yekq6/N73d6QM9NiksYKC5eQXaIUDFAWNYHyvsZ1YZIP4QdM9NgGlVm8oanu8+TXG3d4l5lOKLLCiU1AwiZCkDz8mpaWRrwLKzRyVnQ7Euddv70iSr9c2xqqTraeYAzsMFk1WOmQVq8RWoO0gwpNbzrzdM7VrV6P7MyE0TxJ6oj7ECkPhY9oqbHgER0B059qGgKLnJwqOCLRf5JIYnRwI2KiTP0OQI1TZmDejdZpu4A20CAMm9y8KO69VuarZJQLeSfXhhrUmYgVV0m8Fcfr2NvUSypRUZnwKgITEYInXwT8ANf3Z90GO8kPdf/ysbKf+tEdwyTq9OrMUbvfmdDOW8MijSTOBCdnI2/V9Sh+HYwXBpwVryWmyZ1IYqRiM9Zomn0ZzNlCV8PWcgORW9ttt9UoVw8llmb6zNi3rihqUG+dH0xq3AnTrDeRbnmtytK8wS9p0cYEF4erCrJCP5Uc7GKlwBTlOXpp/bFKkerBQ69NpDBzEXkiN48ovXgbNfA0CZMh3RaobAl9+d3vIIlCMGBlahSVcPLlJAPDC9LCeDqFzjpWevIH7kuGTakbONgmfkVeHpTAW6IB6Zw7EFql9COVSeNAtfEyLPVQEjA/3v8R1W8roha/pT/4KSx1LXzZTAft1KZaOispGrX/ktIK39mqmfTTXFR6arXi3wqzdEi/JKQjMdxFCXEongUy6UVvaujHw+5pcvIH+eJT6FUc5TTVrTJrD+x54IHz/Pp9oKfWZGKRp8Vt8QPx89NMMoAMa8P9q9kAfuGJ6gFBpZ+/N2w0hKxKrJx9jVNJD0GpSAlyuHzt4Ypni9nGQ5LUlCJ74vLiDSIuOkHnSGQvBDOnTxpX8jCYx5RGkOdrZlH99dyx3ymNkz6UPHn2ujexrnOazIwqSdqj3N56hh42oxuzl4g6ivJ1i88xP2XAxMLbnaoNL4Zxj52GQyYa0n5G6OPVJCEq0w/hrDWNA3+bJpxjJ/X4+NhyzFhkWkvSAeqzg9GR0eiuJZkqKWlwh5LvMxP94rs+V5VXqjSDYRzwsOkImnD3ScCfBQdV/7zeFyn9nVV61/v8mV11RxX90YEYYvX6U4SH73p8MymD2JpHyVF/5ptdiF2aPQjs9k80XhIweSlLPIkQpdRcJuf/xYkkt9/d822qRvS2FFxBQADmEMH3Daz32nMbTfsrY0VAajxvXfEWlvirDvirMm4N2cVbAwnEgk8j62gArzMd4+fv3ZK8f5xgksFDS9K8S9xKTa6AEPL9ZpNkuS35KCB7rYTdrpz0OByDejoNivGDiEvARRhLvPZbOU+M5jLbyhL4BQM9AUr3T6gd9FkcaZBOA4w213TX59drxe0ezYkR3cX3Zw8Pm13Gu9GaG72zLSqESw/rzMARoTyAFQAeQhJAGbWd9IOHu7KvY5QTwPoWfwjQncVLSvziklpN7Sh5S2EfmkxAfySex+hNsx6EBSwB9FwRvNrdx7HBbdyo7KG/xb3q9eSZqLSfJsbOxaXrsTQw11tdhf5dO1vEoLw9VgVNzXxeRdVakIA5y4YTxQnDWdF5d4S4PgVudTot9y83onloLt66+lwCQ+AgZShyz3WdLksHEuFz25l7LQPoU0AJQCfAKwaXbts2LBbb0634sfbnkgGQiKEMiAiyD7hMslICeQB5CD0Y4v8jwjlAglyhSFhSMXyOROXUe8+EnDHTNJErokkST7I7dUWtppL97qU0l6XucTnoj/dvc6n5qLWPq1D2fr6MOEqTGTTktUcneYHIY7/t96McshqruMtJ4ZYFY2x2Cd8UN4uV49QbW6XX0rVPw5iFxLgPVwiaHAJEDtNKUUof9ewgOhoyRIG9nnlsCfDh56b+372D6XahpvrNPyHqwjWXw+aJ/Dq0xk6SS+7KGKugNjFyvnJnFuwdS5i6Si3Sffvmf9V+pocMhb3l/5YWtzXCLs9TU8f9O/YYwtWVDhuO4dX2u3BSudtx7p3e7b8UDTo3SYZjvNT02p0jDq31OfbOmOlUmBiz1pJETJ3G2TO2V5R4SgiyXfk2zIpMYGQYmB/7s2h69TqWqPT1WLmq2MmsgjBJctyu9HHCB3T/l+z/F9as3Tyfe5wHl1tFAG4AYQF1Rafw1GYl2q0yyyJrqTKHL2nsGppa49nSE3XGuMAvADRmqDdXWLLV0kSrWJ7ojOpOreQKaxZ3TmiI8mkzt72Zm6r9buDxqfQv53D1HBXedIPQQOZfC/Xqc5t7ItnltZXda4cmtvg1+QArEJo3paXGQOtcudUx43kH1xf+vuIyFe7NCRkTo24C893ZCGUhtB82wPeosIc4TSYAR5BqO4T6qxrEMl+JBF27dce3Vt6AZTQy0NNIcTbPW8nKe0CxiWD/J07aCjutr9Od3nTEiyz2QJlljd3z3vdTndTe3BLyCxbNGjtJRyEju1rxN3a1SkiZAAZ+ST5xrTQ5986vizMJQR57QIukTfI500dTT6BvOxN1kDdnL7FDV1qATlfbydMH8dJCFDCtTMQ2LIZYaHMG2sWHFs3uxLDdqDLxyzzRSECL8ZdSZDgVpBlt1mFi1gvPRfRFQhS8kkZQdikLKAq2E7ZyxuhuQBMGgluGeAkNY0cVqwUOiwhEuh4mr3VLI/eAkXRqC5TxaiDJ6Q/HbGtd3qScz0tHsbfXxMeRigpW6zJNNdnrC6H3eylA56K+dM+fZYRoSajIycj3ZE1Sj23ipNgJjjhjUI3aThjjvYMv4GDZAm5ZcAVLB5CUSU3FFHouXwVUXtO30ryO3/qSW4fE2v5wev4zNTv9XqHvFQzn1zjAZyrzBv5IDvrwQ3rjNt1B89kxT+MsXBALiMe3ggHUUzUkNurWXP6vf4luERQM532TJMz3izzOmfjzs1ur/TZGoEE/wjjVFZue8xAvzTTT935lLXojUbpKKy84DTcj060FhbugozcXQgVtXqXihAqmHxG+I/82mdxOIAJIWngmDW7wLPcPb6hQxfpLLC420xbl1a6jwhufWW+jrZ2aP1vtHpvhwChLxDimw6czZ5TvnhhuUoXsP59gE+ULI6/tlb46cFvLsG58loMjQiyO3sY+ProtjGochKCWnn8aOwF0mMRhKeBCqyBYUFmx/tat4/LQ+6jgiut3tAbrDA2FsDnag/vMb2HwPek/huz+Wx0+Qh0r6r1uftX6H1mS+wCCrew2y22GH0w7PXYgg1lKhWf4KR3xuKo4JXzJnX8HQA7QAOAlRM6OaErrPwHGIB3lmzuGuULJgC3o5D55aSQt8Qbg0sEEwFLty3W8py/4vusFpc1+IlAjKfiprTMTKlpbGVm5srLZ0z3yX1nM+PBsQHKkAoZAAxCT3ZL6gFecmF+eVk55kQIjS0VGDshEUpV+tVSorkp4OGdqD7/HtX8QXV+jfCe+gyXYEcrcxrnRAjpj4KgV87xKYQmIzDJazpZy0iSbUxBcvJmVu2Fr4EEWX8JfLOTQDqRbGjRLJKKklCRfDvTU5iTzzKiDjXaqvBVp3lYdVkvNvD6UE0sNR7+5V+Dq7Hrz2jIWo5cs3pfLJl0EyRVTirGo+PSGrtisSn6hTNJ562KG9V8F8GxLrCIkenpLNm4hG9J5xMc2XJs4J4dRRKiFEXtw2Rv1j2iDMmj47JM7IB591UzAedpU4rXL3eyFIqWPLYqj4W6ztzzKBbsrww2NwVWb3yOO+CJt8bbS1nxnnOLMa5ezzxzjMMZF2/t87gVwcgzR4T5vmciHpPIM1Nh20PXn8/KJmcdDes9nRTFhVjE3vCVwycSgLC1Fqg5Gf4LX5rSmTP8zdeVKE5U49Ka8bqO0u6YmHOP4qXu/+ad+z2M4Uocas+DA8d/eSzhSBBTYUdnGkldSiZ2fG/Uv+iDZgE2Dzv3X52clfLe5661Y3eHhdEecoqT8PInd/xktj8GtYQYy3b4mQi7Li1FzgNwAbCTb+XljKeI6Pt2MWJGZev2VxfVyPIsGQSAE4AQbVTHrSKR7/77mJQGtb23rFYXCQYYJxmwgop3UvoOHIVVe6Jix+Jjjy3AkJfTwGj6cS0xn4F+hKjMSqXoCvvCzMxlGJ0nC6FiACNAMULj3WvjYP2BkcHLeRHqXhHQvbGlEnA3N1DA0JBXrqdw7B/wFgu87um4WDBeoQ6mq93aUOTbil7Tl58fKVjbScpQBrkNW8XyI23+NQGQLZpNL0JmS88Vp6yoT07ZOHKZo8/J1c2/fuL6FWxdEi2ozOJlDSeJhRvXCs8orJri8QfzCK6g3YQhhbu4gPVQ7iNN8L+kyHcv8fuMJzZHac82PMcq2XnZf8YI1on5LH59bHFqxTnFX77BSfBTwqZejMBaeoWUIzWFe3zhnp0wLHYsmvhaQfpJRWug62soz5ZJ8p7Sdb3hw6+8/AAajv5IcKkApRhejCFsaLGCKuNlXomz7TlWd5KNqyQLtxRwcjWkTRCD/3NRgB6ttOOJAg7YruRQHkXeOe2M8z2s0AvZDlT4iILyxcbXZztqhFWs68dV0/P3j81tRUSl0DsOs5Ghh+eijSVXHxnTtwkeqCmN7soZ7IbwnaZwG27DMExABp84/gsMN0XABD9BJGtSf8Un/MDjZvPwEnclx4z4APNxKWuckE9wOIcIzoI+kYTQAn+pY3YpLliuSDiKvelN3pPlIu2eK/MNYteze8OER5+Yg1ApQh8DKAA+RuiAkHbgFKqgipdigvEC5ANE0w3q/HqjUVvbqKIvGy/QX8PjhnOJTm8xG44X/+UW6AAW3/JYS8DDEuFz+PxDcrFibWf1rVgCl+nsCVkOppJx4WqWlceJT8IItvVNtoBgTav9Jhet1jsY2t+7vskhIFjjHX7h6g/u4SrWc5Z6lfTbBz6NX7TlLIY8AByCF5LzW89pZysnnARhQzqu09F3p3oiNkpe1Jd4i15lyFmoFQdpXZwmiNo5hJDpkEWFKTNHh38AlqTn0jqNv19LhSitv1+A8AJkJLUaL4YwnVdL0pK3ir1GGiepYUpouFc0OGsogALIbIbWayfpi0WlsppVaotZpbJY1BvyO4mlR/pzZFhYfoPKUPDEjoIYrnS600n9LaptrlervYhM9dQu2pamxF7PclTxYbPXYU2ea11tzPTU3DmWaEHxZ9ULVy0sLdks5bz0BBNfKnPrVh8Rf/aYdH6SBHFB0vxGVk4duHDabTZPgbs8IR+xyQzSdlZbzjgdzPVhp27TM1H6MzYmz0b5CfKViu9erqA52JPnpf0AOUDpB5KSB/QUZANV4i02aFMvFAXocXReFgLN8Y2ckqUlYntJ81aOXGYvunbKF4s8jhOkM2MM7hvQA2tk8bRn41IksvYd4IQEGQZPbVaPLuvJc7X79E5RxukZSAcAUztzt4D0MyvT3el17akyw0Si240ZSZqpSLC29On2qJzeCVgve2qNpmXdeajZtafS7Cj6VkPL8bgb6mFQ375X//b0sWuFc9rwa75YXLnmYh12dCmL/p9dBer6M8c8GdCbp00cgq/rKuPIF8ctkI+GKBBzLIQCdRQyUeW6c8siSx3caAPi5L880mhiFbCNxMHFEtIPc8Rp86ROgJmlQNPdlZfW1CTXkbdITXfn7rAm9Svp0UUJOvyJsnRfZTlt2mxEQXA0GtGd61x7RsI66c+mQyaYq2hvB3ApCsQWRLpHWW4hYlgaRSJbJh0uT8/Hpsq//9QJwoD+Bk7nZsoLdLrQdSVhpDuX2TMhUOdUWlx7LC8JLlseI0gvUdebTVYCOFSXKQ2vj8rQamUa0BiVQWE1bv95tegktNZZm11ZagSYs/huoS/1bPP8AQuepxdppyUOPtaVo04bY1ukBU62JDmO2rL5hoktO+yQ01oWaxpYdk+u49bP1hQdx1trwqttgwGcwgbtykCBOr35tlUK+207RMW5cLjSdhGwurULh6YMYqftN4HV3Yf0FOiinlw7UaoroARbUoMotTUONa3tsTrbVbs6+Yjth/1ylLQ+THkBTpvTuJTuLFa6u6zTmmK7jmw1daWwY3ojGpADXDglqk1rigymn5eBrwazqahClbfJ3ICRKjX5J/TE3cGg3XVb09PCbgBLtQ8lKeUtDYnwrFNxx9K5Iv+kuQ4gxc3qFRj2xF/x5+dr/h1f8+3v/tiyNtUp6tJoL37T2f1bDcBcUMcnw4tVIPsSWdicqokGlU9NOONyclArpmrEtVWPWjQ14nImm0PIzAZxFl8NU68dFSnwnO9QU8aeNX+hK43cATKfY1wwj7JUmDPS6DPSWks8AXN/3NyvsyvXcxmwdUrd4/IZajIXpElUSZZu3RQ7sUaUeXVYXwb0jnIVXNdqfIUTVG4Aq32zBqs6bh6CQhU3kH9QAVbdTjSnBG2xDekERBkSpgQLy8F8eGSHBJwbX4Zyqwe9eLV5lZD758uq/XcJw70TzcKBeRXEu4UHBU1LB1ggRup6UMVF9Zp3xYF8PlVweZW3A3/iS8RTcrIv3FPgX7yLaKFOQMe8jMa1CHApjNX81p+mijT1Sa/GswviJbQW76CyeIx4ubccPlfDSYOHcrsuUfzIu3isyUt67SXucfmO5MFW3kS2TCoazus9J14V1flV4paUkUCrtiTgaTOLwXdeao/IWxlJ5/Biw+OPXcsW1OuVXNe/+BEtp+Vmm2CQ/IH9+7awmQPIQ3MVnPFCma4Xs3nTOpl6OAN2N/LeqnRQ774bFXlT1VcB4d7hJTdeGzvf5+ztxlcf8I55N5c9hYVbzINw0YcdAqmINMwUgNZkigL9EhS4dPTRWCAcPTzu85VxJDk0YMN+29YDlaoqrRIxcYmLNRwgjrchnf8otsgeF4F+D23Yafao5rXyrfjpL5+eAPhJhbzYGKSURem6Tp/CTW7zkNACuMzBLNpExHQogAdEme+tQi13IbC68EKJCSRDH8D+RQWJfUfjDb/UBNq22S17KKM65uXVIrZFFmQdKJGFOIS79UvMzn9QmosN4ICXgMU04v7I6aODFmsuC6NEP50PEYBARg0AKH1EvIffzM/FvedcPJZe2dVV83ql7/j5b4JX3hGcDfr+ZRkuyOf2QUrRImIytCv8NvGEiAd8wDwb52IjjO2DT1i/L6aQN2VIik57wveSQvVQ/BHpIVOaTI9vIEU63HfydRRLEIUYTxFwCx9M9XSpLUhpOi1OME+vuXsZ6gUzf4faP8KzFQ4UiKGBM8+GNMPxo2lW6kmuL6u45CTSOiqoXhAWFtmFKjBEBbGav1tJSr2Ap2fOR+yqfPaYseabWc4g+jUi7MUUpK1ORZTQOWbn1UtwVR+gFPh0dVxAkNY6ZtOmAHroZt5SeaE9ubGx09BdYE1bxbItqWexxuMIojDtEX0Aogt1x6CdaA2VqWNyXlP/bsl03LFLCWKto1QCIHdgoq+ZzYNCwjFpVlulQ+z1SiJYG0bf9W05S+S87nWPP2+3apKB9Vvf2K+8I+w5+B7ArPeBxBbkJLUrGqCg+IB2tvbF5me2ZX6i5O44EUpBEMAdzdjCtG9Z3a0+rDudFmqohru+6zERtaEn87rSNEuNIAromZqDu0R+jVGYF8MHC2eqWfaV1JyzgrcJPG+tO0CE+pDAkNp+jU/CeruMGVNIDjc8LeQ83NVm/9QcbGXq6Vpj5S1jb4lTYSwlKYUunCzJ5mFMxnmk5C3cpZbhLoAzLo4W3/FoHbbhAogIEkTTEIQHfTA/NYO2uyhd8eU6CoIsubpwKAGp74WMArikheYlY6AqCRTSGdNrJwCtj6JwWuLYlY33XF09b1wG+kkeuT+g9vy26pwR0Z1yXNbpI0sH3iEmrRqfmgN4kUgNt/ZaLEr9VOBrRpIL1bY6kEE4nxpTIXQXCSbndoXNAghM8oe0ZXip+dk7TGaB5zBRzvMahYAOnAQnIo4MQGpNfrIM19n6HE4d6A3cdlmWvOtFZ6uDfpg7y3AuHC1xnWBrNKkGQPqwHHGlssQjDTF4M33T5lXJfc63r9AnJOtP10WWiYScpAsKSCsGmdvTWrNzRTGHllS7F9cVHi0DQ9hTbJG0F7ARTc4BnvF0/oAQge8Fy4L5dL36B0553ktt+cT8dIuyPJ8r0YjkdVe0vi9bTPE8Sf/SUTfCrhNIKEorBnCvhK6zcwXKkq0g6yPgDsAZA0xFGIYJJ0nXuunTJW5E7Xa7vXJ7+R5PfC/ohsW8UcTCbEjAwJSQjdznTIHCP+1ahgwp90IOE03Mt+BWBcPERi9TZ9ytvfVZBFUWzjjrh0zyWjGtfFpT2ojCUHhYyZrM45pbKG0R2bGJyoNioXDCEA0f5qIsRz1+pzNnoxEHmf5wnc4ltoBnXzufsMU2Y0/xMGOlvEFEnDNxuVlPChV328bYgiVrzoNx3qPeLxZi2qRGmw6HYc0ASGBQUPCIcWkaa2PFRX7h+Pz9sttMwuEgGOt5jYjzjIhbk+LdJgRqNL9kK5lNmvak/PnDc7fzNp/ML7AuGOfLbkha2DInPacC399f0nRBzI8jW0jKasho4tNGjo8XadTC00uPve/xMMNQ5V0qMqKBVcTSOGrK4YnzDnCCIpitasJr+EioohHKOdLjY1lxPOdhmCXIUCnS3CqLKe34WiwvWYLR/WFY0NTaU6xXSgWREwbodOD9bs7OGeS8wrqELxcx/hFtEOQKNaKX50D+Vv7mi8/fr2KPNbIVD8MlK0M7G/UJkVipTXQdMUqPXYoR3DTzSvCFE3lGWLJOeEEr3YaI4H8KZduhLJMb5LjFLm9RU7ySj/xza6FZd0umI/Xb2tPjH6W81nYZ2l8uQCPqxgLAWJ2srCqokLd3JqQpPDinLk17+L7iMxs6JG8T7q+5duk6vuDEJAs4wsZkQ6dZ++PxW/ogzAOgLeYIr92jjlrGsiJ0B90kUAchXGpHSZCXT/bUUv1vcJPf6ohAcdfrld0xRxNJfJDZOszpVP7H9YTWHaIxbzQKpLKa477CtibKOjhfko2V73sxJ8iPYloCzaTznplQmON95xwSB6RRFEWGoIpKSOBAj634pgGCB1fidFyE77nNIhaqrWoHd98K6+ys0AqcPhqo893sb+V/FPiK7XVsI07V3U9BRkPn70GaP4J7ySa1ohR3AVxBMBMJRUK7ERCMFBOM5+mC+5foMXSoODWxmNYUU0mY1UlJ1KM5r+y1+yob9HzZZSPWEnhmiwiBgSNc6AHT0CM5KUe/g0FTrVVle9zhrH+JzPuQEjsaNP1oijuYHfng7VcRARSPka0Spa7xnhB6uHlNXZcuh8sKhbIzSmQ0u03DokRvM2UJpajffTmfN3XcbzLm3ya7uqW8SX6sSAe1Xp9QcYqKsab9LcHT/d1x3zliGaQ0J6xXJ/zmFM0TqAvB7dZWGYqRUxrW78Tq+jSkBXsBmBFX0wBTPGTeMsiNew6V854W2k6UXczrUC4CwE1+zUirTXIjZRkDXb2eRH8tH3bNuMgJC5Lt/8CzJ7zVl2tTduF7BfvBak+J2kUBZPPRtJa1aURGJf8vqJSanHEoEeospgczWo19pk++yMM9sa5JDkKg8WqVbYvSF7PVBFN/EGU0HGZ/pk27d5XcpVPd7NhIWsWpByLdEHD1zitF7vSiDOnZ7YfrbNvr962CTjaliFvSXVZ4bR0ADKP1JjtDquqj81bh4I7nwW//fxgA6L85orrByJuXdngUObYVaVSihWzgHnPfkxBEymy7pkFtjfVWOTj7DUh6DLbCw3x4x/tkz71Yjdf79efKZy9dTmk06JZL6AptqAaoCfYURhnnt+EcpOT664tZkNSzS74tMFWlAikGDowUOEDOr6pKZetznz7tkGP9yWR63Vjs7jw1ZCJoGMB9GpgkFufuMknauEUL3iu76ESvuaY4ggDalP8LTXHlYMxGXEqr5dt0f0b0AELcMiXohcBLdTOZMGNu090GbhP2NEIrXDkgbyfMYdMQaJT83UnmHvVU25Sjg8juU9lSXcrBEkPEGDR/nUnO6yy7/jOrdWgYleTj3a1MymtJNmpQ7S0x6OpesHnZt2grf2c2minLFO5znQKgBg0DI61By27jle5pzKqqqopfCB8UpgYEJGIIaT5BU3hgQeT12/7UYC0EIH4SU4Dgyp5J//1BkgYRPvp/NIlzGipwe4qeRwCVJIw5Oehqd+5BOfr5jZsfeTsws79YwDeEmzpyk6SGneeuvAdV+hnvBwmZ4w5R3d+EJaQqHJp1Kk8gtBq5xye4te83qPrvln9E1a8UGwcBuez31rqwMa5RxD+SSwwAPhn2+0G48OIPpzf8bzq5n7MSYBgMEPA7vNmNFNQvArJx519zkfHK20Ov6zjMehJRay55D9KwkVHQOYOoeQE5shwhDwnSgsHvPgIfPQONxgWWzfMwQKmCfEn23d2jtbuhs5JoTAb5rFP4TDmdsFEE9/ccyU/FUeKeJQ9fEzl1cuFGrKNsc7e2EVEE2A9E+VkbQsgYN0JkfdDcewaUBUGPzVFgHXgwsDgg5ImbyiB86RNV0PR5Q4zWp7EgSnT4Du+3OxZg+75epaSZB2vTwoH4VLCSVeFNeQiuvR9uyuNuKRH32PR882p0Ed7TUBui2hNbHFJiOY55ioQdXqSe7fbDTi/Lzs0c3MzE0/K2Dz48LugSjp1L3jkkVZPnnKH5KIHmi2UfulugVQvKAb+m7gi6i+6zngjxUQt6CYpYm8ZDMTzH7e5fdpHiJh0vs9nJsweBUvqrQpQdh/jV55NZAdxxjUcigeEyEVCfCeAeDdi9ERsH740Z2nxvgq/sWpLKKIgyRBMDmeGyBFymtGotFMansMQ0xXJ8VqrN3kpYnmUFIcvi+g4TJ4XUFJ/lyYWr4CVVhulylMk3SoZi9udaQInHj7dAvoTI1OFGkJMaW60gkrMs8Dyijd6ex6KjVKEq9TzLVF8ef778hDhsRAAZlWRYmiYK5BJ8Gi8hUWZ5ttkVJXhci2OWvKSy5BATZaYKmzbB8kOeW64X9DE1Sc4NtvE42wX+/n/7V5ACjMAPgUhEIRoI/IFBpCEGuHgRJmKBa9iIgwyQITICd98RPyY8Yhoznn6iuFjEklesePOJdbix8Zjfc/T0DcrnGHLTGhmnw/o8yuOnFwgz4CYiD2JTs4rMJRYeo6VNG5ZW1hXL+5Jma2fv4OhEFNpcOMUJcD3bqRQLcDg8gUjS0tbJ05/S9PQN8hqSKTG9lRgancHMx2Ln51TG5fEFfSZdKBIXlEhl8h4ACilVVan7wm/Kqo2MqzExNTO3sLSytrG1s3dwdKrOGYTgJrijGE400Sd9MBOLLtEd7JvlbHM5XhAlWVE13TAt23E9Xp+/FWk9ovOQM/S3ysYAD+7u72jRTAHGIbyumvvYCR8Nx94tkvwXK9H/GZzFgoyOl8J/LWkGVFjRgddS0ipXoInUCqJZaHqM6G5Fui07jPV7XHA8yVFixPO9/ImBn09r20mhaQhSeoPv7SBpWIrs0I4K7TNz6WbwO9lx79pIqg2R9B6hteKi1Oknij5L6Ecw8MeXAz2k+8XzpWEgUQybc7lwEV+Wby+b8vC9ssTivzo1AnkUUaj9tFHfmKvR1P1rXaWhlvSufkFXNZSE9yWgfyq7zSxMFWB0O0cYxZQHHSXy+7HuN8QU3FBaN+F0L7TBXwqjLvmi3zZsE3qjurgGZlolFmNvLDeNyvLmGm7uPqRCx5dpf8NShdwiKQsU5S/4alYPPDexzMkLyns288Uj5PL7q2SrxfzOvwuqhVBXLaZQpOn5x4umidFUFMRRjBaAMGo/8o7icjRrR59RwJz+KpfLmFVBm5nlzReXd167mIvcGd8iVfuFd6FMt8iiiSqayOLS3CqLU1h4F95V29WwlXfV8aZTChsxH1nCtoPt8L77gqj7BuHEENXu52GE6m7u00Usp7P/17o57wMjCsX0UCQxRLV2HquNWTL+bHQsf7HvetES5BaN3j/su95jjDQUbU9zZDz/Lf7tx28JP2n+5HeG7+LRtyimvsbsCYwU7N25lwnj6ZfgoLfTWeNH3ueiuqeds9fa5D7sfMHUz/Un5joHCFQZlsYwsSXDLv8w4PaZR967on0j3u/gcN/D07/oeCrCrel9u+tlpd/0p6Dzsz8fNsAb51kYb928w85ua50bi/b++GriH3+mseIvlPvJzMwAAA==";
 var barlow_latin_600_default = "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";
 var barlow_latin_ext_600_default = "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";
-var stdin_default = { script: '"use strict";(()=>{function l(n,e={},...t){let i=document.createElement(n);for(let[s,o]of Object.entries(e))i.setAttribute(s,o);return i.append(...t.filter(s=>s!==void 0)),i}function m(n,e,...t){let i=l("button",{type:"button",...n},...t);return i.addEventListener("click",e),i}function f(n,e={}){let t=document.createElementNS("http://www.w3.org/2000/svg",n);for(let[i,s]of Object.entries(e))t.setAttribute(i,String(s));return t}function h(n){let e=document.querySelector(n);if(!e)throw new Error(`The page has no ${n}`);return e}function g(n){return[...document.querySelectorAll(n)]}var de="button, fieldset";function O(n,e,t){let i=new Map,s=0,o=0,r=(d,p)=>{let u=n.getBoundingClientRect();return{x:d-u.left,y:p-u.top}},a=d=>d.target instanceof Element&&d.target.closest(de)!==null;n.addEventListener("pointerdown",d=>{a(d)||(e.stop(),i.set(d.pointerId,{x:d.clientX,y:d.clientY}),s=0,n.setPointerCapture(d.pointerId),n.classList.add("drag"))}),n.addEventListener("pointermove",d=>{let p=i.get(d.pointerId);if(!p)return;let u={x:d.clientX,y:d.clientY};i.set(d.pointerId,u);let k=[...i].find(([v])=>v!==d.pointerId)?.[1];if(k){let v=Math.hypot(u.x-k.x,u.y-k.y);o>0&&e.zoom(v/o,r((u.x+k.x)/2,(u.y+k.y)/2)),o=v,s=4;return}s+=Math.abs(u.x-p.x)+Math.abs(u.y-p.y),e.drag(u.x-p.x,u.y-p.y)});let c=d=>{o=0,!(!i.delete(d.pointerId)||i.size>0)&&(n.classList.remove("drag"),d.type==="pointerup"&&s<4&&t())};n.addEventListener("pointerup",c),n.addEventListener("pointercancel",c),n.addEventListener("wheel",d=>{d.preventDefault(),e.stop();let p=d.deltaMode===WheelEvent.DOM_DELTA_PIXEL?.0016:.05;e.zoom(Math.exp(-d.deltaY*p),r(d.clientX,d.clientY))},{passive:!1}),n.addEventListener("dblclick",d=>{a(d)||e.zoom(2.2,r(d.clientX,d.clientY),!0)})}var le=[{key:"Silkscreen",title:"Silkscreen",front:"#f2eda1",back:"#f0c4bb",shown:!0},{key:"Cu",title:"Copper",front:"#c83434",back:"#4d7fc4",shown:!0},{key:"Mask",title:"Solder mask openings",front:"#d864ff",back:"#02d8cb",shown:!1},{key:"Courtyard",title:"Part outlines",front:"#ff6be8",back:"#5be4f7",shown:!1}],j=["#7fc87f","#ce7d2c","#4fcbcb","#db628b","#a7a5c6","#28ccd9"],ce=["Cu","Mask","Courtyard","Silkscreen"],G="#d9c47a",he="#0b1a14",P=class{#n;#e;#t;#i=new Map;constructor(e){this.#n=new Map(Object.entries(e));let t=[...this.#n.keys()].filter(s=>/^In\\d+_Cu$/u.test(s)).map((s,o)=>{let r=j.at(o%j.length)??G;return{key:s,title:`Inner copper ${o+1}`,front:r,back:r,shown:!1}}),i=le.filter(s=>this.#n.has(`F_${s.key}`)||this.#n.has(`B_${s.key}`));this.#e=[...i,...t],this.#t=new Set(this.#e.filter(s=>s.shown).map(s=>s.key))}get any(){return this.#e.length>0}legend(e){return this.#e.map(t=>({key:t.key,title:t.title,colour:e==="front"?t.front:t.back,shown:this.#t.has(t.key)}))}toggle(e){this.#t.delete(e)||this.#t.add(e)}pictures(e,t){let i=e==="front"?"F_":"B_",s=this.#e.filter(a=>a.key.startsWith("In")).map(a=>({row:a,name:a.key})),o=ce.flatMap(a=>{let c=this.#e.find(d=>d.key===a);return c?[{row:c,name:`${i}${a}`}]:[]}),r=[...s,...o].filter(({row:a})=>this.#t.has(a.key)).map(({row:a,name:c})=>({key:a.key,url:this.#r(c,e==="front"?a.front:a.back)}));return t&&r.unshift({key:"Edge_Cuts",url:this.#r("Edge_Cuts",G)}),r.filter(a=>a.url!=="")}#r(e,t){let i=this.#n.get(e);if(i===void 0)return"";let s=this.#i.get(e);if(s!==void 0)return s;let o=URL.createObjectURL(new Blob([pe(i,t)],{type:"image/svg+xml"}));return this.#i.set(e,o),o}};function pe(n,e){return n.replaceAll(/#[0-9a-f]{6}\\b/giu,t=>/^#(?:0{6}|f{6})$/iu.test(t)?he:e)}var S=[{level:"block",title:"Fix before ordering",shape:"M6 0 12 6 6 12 0 6Z"},{level:"look",title:"Look at these",shape:"M6 .5 12 11.5H0Z"},{level:"note",title:"Good to know",shape:"M6 0A6 6 0 1 1 6 12 6 6 0 0 1 6 0Z"}];function b(n,e){return`${n} ${e}${n===1?"":"s"}`}function H(n,e){let t=n.groups.filter(s=>s.level==="block"),i=n.missing.length>0?`Could not be checked: ${n.missing.join(", ")}.`:"";if(t.length>0){let s=t.reduce((a,c)=>a+c.places.length,0),r=e&&t.some(a=>a.places.some(c=>c.x!==void 0))?"Choose one to see it on the board.":"Choose one for the details.";return{tone:"block",title:`${b(t.length,"problem")} to fix before you order`,text:[`${t.length===1?"It appears":"They appear"} in ${b(s,"place")}. ${r}`,i].filter(Boolean).join(" ")}}return i?{tone:"open",title:"Not fully checked",text:`${i} The other checks found nothing that blocks an order.`}:{tone:"clear",title:"Nothing found that blocks an order",text:ue(n)}}function ue(n){let e=n.checked_list.length,t=n.not_checked.length;return e===0?"The Checks tab shows what was covered.":t===0?`${b(e,"check")} ran.`:`${b(e,"check")} ran, ${t} did not. The Checks tab says which.`}function z(n){return[n.size?`${n.size[0].toFixed(1)} \xD7 ${n.size[1].toFixed(1)} mm`:"",n.copper?b(n.copper,"copper layer"):"",n.parts.length>0?b(n.parts.length,"part"):"",n.revision?`Revision ${n.revision}`:"",`Checked ${n.checked}`].filter(Boolean)}function K(n){return`Made with ${[n.kicad?`KiCad ${n.kicad}`:"",`BoardReadyOps ${n.tool}`].filter(Boolean).join(" and ")}. This report does not replace the manufacturer\'s own check.`}var fe={front:"Front",back:"Back",both:"Both sides"};function V(n,e){if(n.x===void 0||n.y===void 0)return[n.sheet===void 0?n.file:ge(n.sheet),n.value].filter(Boolean).join(", ");let[t,i]=e??[0,0],s=`${(n.x-t).toFixed(2)} \xD7 ${(n.y-i).toFixed(2)} mm`;return[me(n),s,n.value].filter(Boolean).join(", ")}function ge(n){return`Schematic sheet ${n==="/"?"(main)":n}`}function me(n){let{layer:e}=n;return e==="Edge.Cuts"?"Board edge":e&&!/^[FB]\\./u.test(e)?e.replace(/\\.Cu$/u," copper"):fe[n.side??"both"]}function W(n){let e=n.side??"not on the board";return[n.fp,n.mpn||"no part number",n.dnp?"not fitted":"",e].filter(Boolean).join(", ")}function X(n,e){let t=e.trim().toLowerCase();return[n.ref,n.value,n.fp,n.mpn].join(" ").toLowerCase().includes(t)}function L(n){let e=f("svg",{viewBox:"0 0 12 12","aria-hidden":"true",class:`l-${n}`});return e.append(f("path",{d:S.find(t=>t.level===n)?.shape??""})),e}function q(n){return{side:"front",view:n.photos.front?"photo":"layers",tab:"problems",query:"",closed:new Set,onlyThisSide:!1,place:0,printing:!1}}function U(n,e){return n.side==="both"||n.side===e}function x(n,e){return n.places.map((t,i)=>({group:n,place:t,index:i})).filter(t=>!e.onlyThisSide||U(t.place,e.side))}function Y(n,e){let t=["note","look","block"];return n.groups.filter(i=>!e.closed.has(i.level)).flatMap(i=>i.places.map((s,o)=>({group:i,place:s,index:o}))).filter(({place:i})=>i.x!==void 0&&i.y!==void 0).filter(i=>U(i.place,e.side)||N(i,e)).sort((i,s)=>t.indexOf(i.group.level)-t.indexOf(s.group.level))}function N(n,e){return n.group===e.group&&n.index===e.place}function E(n){let e=n.part??n.group?.places.at(n.place);return e?.x===void 0||e.y===void 0?void 0:{x:e.x,y:e.y}}var B=class{#n;#e;#t;#i;#r=h(".body");#d=h("#list");#l;constructor(e,t,i,s){this.#n=e,this.#e=t,this.#i=i,this.#t=s}draw(){let{tab:e}=this.#e;for(let s of g("[data-tab]")){let o=s.dataset.tab===e;s.setAttribute("aria-selected",String(o)),s.tabIndex=o?0:-1}h(".find").hidden=e!=="parts",this.#d.setAttribute("aria-labelledby",`tab-${e}`),this.#d.tabIndex=e==="problems"?-1:0;let t=this.#l===e?this.#r.scrollTop:0,i=ye(document.activeElement);this.#d.replaceChildren(...this.#m(e)),this.#l=e,this.#r.scrollTop=t,i&&this.#o(i)?.focus({preventScroll:!0})}#o(e){return g("#list [data-key]").find(t=>t.dataset.key===e)}#m(e){return e==="parts"?this.#s():e==="checks"?this.#f():this.#c()}revealSelection(){this.#d.querySelector(".group.open")?.scrollIntoView({block:"nearest"}),this.#d.querySelector(\'[aria-current="true"]\')?.scrollIntoView({block:"nearest"})}#c(){if(this.#n.groups.length===0)return[l("p",{class:"empty"},"No problems were found. The Checks tab shows what was covered.")];let e=S.flatMap(({level:t,title:i})=>{let s=this.#n.groups.filter(c=>c.level===t).map(c=>({group:c,places:x(c,this.#e)})).filter(({places:c})=>c.length>0);if(s.length===0)return[];let o=this.#e.printing||!this.#e.closed.has(t),r=m({"aria-expanded":String(o),"data-key":`level ${t}`},()=>{this.#t.filter({level:t})},L(t),i,l("span",{class:"n"},String(s.reduce((c,{places:d})=>c+d.length,0)))),a=o?s.map(({group:c,places:d})=>this.#h(c,d)):[];return[l("h3",{class:`level l-${t}`},r),...a]});return e.length===0&&e.push(l("p",{class:"empty"},"There are no problems on this side.")),this.#i?[this.#b(),...e]:e}#b(){let e=l("input",{type:"checkbox","data-key":"side filter"});return e.checked=this.#e.onlyThisSide,e.addEventListener("change",()=>{this.#t.filter({onlyThisSide:e.checked})}),l("label",{class:"only"},e,"Only the side that is shown")}#h(e,t){let i=e===this.#e.group||this.#e.printing,s=t.at(0),o=m({"aria-expanded":String(i),"data-key":`group ${e.level} ${e.key}`},()=>{this.#t.choose(e===this.#e.group?void 0:s)},l("span",{},e.title),l("span",{class:"n"},String(t.length))),r=l("div",{class:i?"group open":"group"},o);return i&&r.append(this.#p(e,t)),r}#p(e,t){let i=l("div",{class:"detail"});e.why&&i.append(l("p",{class:"why"},e.why)),e.steps.length>0&&i.append(l("ol",{},...e.steps.map(r=>l("li",{},r)))),i.append(be(e));let s=t.findIndex(r=>r.index===this.#e.place);t.length>1&&i.append(this.#g(s+1,t.length)),i.append(l("div",{class:"places"},...t.map(r=>this.#u(r))));let o=e===this.#e.group?e.places.at(this.#e.place):void 0;return o&&o.facts.length>0&&i.append(l("details",{},l("summary",{"data-key":"facts"},"All details of this place"),Z(o.facts))),i}#g(e,t){return l("div",{class:"walk"},l("span",{},`Place ${e} of ${t}`),m({class:"btn","data-key":"previous"},()=>{this.#t.step(-1)},"Previous"),m({class:"btn","data-key":"next"},()=>{this.#t.step(1)},"Next"))}#u(e){let t=e.group===this.#e.group&&e.index===this.#e.place;return m({class:"item","data-key":`place ${e.group.key} ${e.index}`,...t?{"aria-current":"true"}:{}},()=>{this.#t.choose(e)},e.place.text,l("small",{},V(e.place,this.#n.box)))}#s(){if(this.#n.parts.length===0)return[l("p",{class:"empty"},"This run has no parts list.")];let e=this.#n.parts.filter(t=>X(t,this.#e.query));return e.length===0?[l("p",{class:"empty"},`No part matches \u201C${this.#e.query}\u201D.`)]:e.map(t=>{let i=m({class:"part","data-key":`part ${t.ref}`,...t===this.#e.part?{"aria-current":"true"}:{}},()=>{this.#t.choosePart(t)},l("b",{},t.ref),l("span",{},t.value||"No value"),l("small",{},W(t)));return i.disabled=t.x===void 0||!this.#i,i})}#f(){let e=[{title:"Checked",rows:this.#n.checked_list},{title:"Not checked",rows:this.#n.not_checked},...this.#n.evidence].filter(t=>t.rows.length>0||t.links!==void 0);return[l("div",{class:"checks"},...e.flatMap(xe),l("p",{},K(this.#n)))]}};function ye(n){return n instanceof HTMLElement&&n.closest("#list")?n.dataset.key:void 0}function be(n){let e=l("p",{class:"rule"},n.key);return n.link?.startsWith("https://")&&e.append(" ",l("a",{href:n.link,rel:"noreferrer",target:"_blank"},"Read more about this check")),e}function Z(n){return l("dl",{},...n.flatMap(([e,t])=>[l("dt",{},e),l("dd",{},t)]))}function xe(n){let e=n.links?.map(([t,i])=>l("li",{},l("a",{href:i},t)))??[];return[l("h3",{},n.title),...n.rows.length>0?[Z(n.rows)]:[],...e.length>0?[l("ul",{},...e)]:[]]}var ke={left:60,top:44,right:34,bottom:78},we={left:14,top:14,right:14,bottom:62},ve=620;function J(n){return n.width>ve?ke:we}function _(n,e,t){return e==="back"?2*t[0]+t[2]-n:n}function Q(n,e,t,i){return{x:_(n.x,t,i)*e.k+e.tx,y:n.y*e.k+e.ty}}function T(n,e){let t=J(n),i=(n.width-t.left-t.right)/(e[2]+4),s=(n.height-t.top-t.bottom)/(e[3]+3);return Math.max(Math.min(i,s),.05)}function D(n,e,t){return Math.min(400,Math.max(T(e,t)*.6,n))}function I(n,e,t){let i=J(t);return{k:e,tx:i.left+(t.width-i.left-i.right)/2-n.x*e,ty:i.top+(t.height-i.top-i.bottom)/2-n.y*e}}function ee(n,e){return I({x:e[0]+e[2]/2,y:e[1]+e[3]/2},T(n,e),n)}function te(n,e,t,i,s){let o=D(n.k*e,i,s),r=o/n.k;return{k:o,tx:t.x-(t.x-n.tx)*r,ty:t.y-(t.y-n.ty)*r}}function ne(n,e,t){let i=e.width/2,s=(i-n.tx)/n.k;return{...n,tx:i-(2*t[0]+t[2]-s)*n.k}}function ie(n,e,t,i){if(t>=1)return e;let s=e.k/n.k,o=n.k*s**t,r=Math.abs(s-1)<1e-6?t:(1-s**-t)/(1-1/s),a=C(n,i),c=C(e,i),d=a.x+(c.x-a.x)*r,p=a.y+(c.y-a.y)*r;return{k:o,tx:i.width/2-d*o,ty:i.height/2-p*o}}function C(n,e){return{x:(e.width/2-n.tx)/n.k,y:(e.height/2-n.ty)/n.k}}function se(n,e,t){let i=C(n,t),s=C(e,t),o=Math.hypot(i.x-s.x,i.y-s.y)*Math.min(n.k,e.k);return Math.min(620,240+o*.35+Math.abs(Math.log(e.k/n.k))*140)}var Pe=[.1,.2,.5,1,2,5,10,20,50,100,200,500],Se=56,R=5;function F(n,e,t,i=!1){let s=Pe.find(a=>a*e>=Se)??1e3,o=s*e/R,r=[];for(let a=Math.ceil(-n/o);n+a*o<t;a+=1){let c=n+a*o;a%R===0?r.push({at:c,label:Le(a/R*s,i)}):r.push({at:c})}return r}function Le(n,e){let t=Number((e?-n:n).toFixed(1));return String(t===0?0:t)}var y=24,w=17,M=26,$=class{#n;#e;#t;#i;#r;#d=h(".stage");#l=h(".world");#o=h(".face");#m=h(".pins");#c=h(".marks");#b=h(".grid");#h=h(".tag.tx");#p=h(".tag.ty");#g=matchMedia("(prefers-reduced-motion: reduce)");#u=[];#s={k:10,tx:0,ty:0};#f;#y=0;#k=0;constructor(e,t,i,s,o){this.#n=e,this.#e=t,this.#t=i,this.#i=s,this.#r=o,this.#l.style.width=`${t.region[2]*y}px`,this.#l.style.height=`${t.region[3]*y}px`}get#a(){return{width:this.#d.clientWidth,height:this.#d.clientHeight}}draw(){this.#S(),this.#L(),this.drawPins()}#S(){let e=this.#n.photos[this.#t.side];if(this.#t.view==="photo"&&e){let[o,r,a,c]=e.rect,d=l("img",{src:e.src,alt:""});d.style.left=`${(o-this.#e.region[0])*y}px`,d.style.top=`${(r-this.#e.region[1])*y}px`,d.style.width=`${a*y}px`,d.style.height=`${c*y}px`,this.#o.replaceChildren(d);return}let t=this.#t.side==="back"?"sheet back":"sheet",i=f("svg",{viewBox:this.#e.region.join(" "),class:t});this.#n.outline&&i.append(f("path",{class:"board-body",d:this.#n.outline}));let s=this.#i.pictures(this.#t.side,!this.#n.outline).map(({key:o,url:r})=>l("img",{src:r,alt:"",class:o==="Mask"?`${t} thin`:t}));this.#o.replaceChildren(i,...s)}#L(){let{side:e,view:t}=this.#t;for(let s of g("[data-side]"))s.setAttribute("aria-pressed",String(s.dataset.side===e));for(let s of g("[data-view]"))s.setAttribute("aria-pressed",String(s.dataset.view===t)),s.hidden=!this.canShow(s.dataset.view==="photo"?"photo":"layers");h(".view").hidden=!this.#n.photos.front&&!this.#n.photos.back;let i=h(".legend");i.hidden=t!=="layers"||!this.#i.any,i.replaceChildren(l("legend",{class:"vh"},"Layers"),...this.#i.legend(e).map(s=>{let o=l("input",{type:"checkbox","data-key":`layer ${s.key}`});o.checked=s.shown,o.addEventListener("change",()=>{this.#i.toggle(s.key),this.#S()});let r=l("label",{},o,s.title);return r.style.setProperty("--c",s.colour),r}))}canShow(e){return e==="photo"?this.#n.photos[this.#t.side]!==void 0:!0}drawPins(){let e=this.#t.group!==void 0||this.#t.part!==void 0;this.#u=Y(this.#n,this.#t).map(t=>{let i=N(t,this.#t),s=["pin",`l-${t.group.level}`];return i?s.push("on"):e&&t.group!==this.#t.group&&s.push("dim"),{element:m({class:s.join(" "),tabindex:"-1","aria-hidden":"true",title:t.group.title},()=>{this.#r.choose(t)},L(t.group.level)),x:t.place.x??0,y:t.place.y??0}}),this.#m.replaceChildren(...this.#u.map(t=>t.element)),this.#w()}#w(){cancelAnimationFrame(this.#k),this.#k=requestAnimationFrame(()=>{if(this.#a.width===0)return;let{k:e,tx:t,ty:i}=this.#s,[s,o]=this.#e.region;this.#l.style.transform=`translate(${s*e+t}px,${o*e+i}px) scale(${e/y})`;for(let r of this.#u){let a=this.#v(r);r.element.style.transform=`translate(${a.x}px,${a.y}px)`}this.#E(),this.#B()})}#v(e){return Q(e,this.#s,this.#t.side,this.#e.box)}#E(){let{width:e,height:t}=this.#a,[i,s]=this.#e.box,o=this.#v({x:i,y:s}),r=F(o.x,this.#s.k,e,this.#t.side==="back"),a=F(o.y,this.#s.k,t);h(".ruler.x").replaceChildren(re(r,"x")),h(".ruler.y").replaceChildren(re(a,"y")),this.#b.replaceChildren(...r.filter(oe).map(({at:c})=>f("line",{x1:c,x2:c,y1:0,y2:t})),...a.filter(oe).map(({at:c})=>f("line",{y1:c,y2:c,x1:0,x2:e})))}#B(){let e=E(this.#t);if(this.#h.hidden=e===void 0,this.#p.hidden=e===void 0,!e){this.#c.replaceChildren();return}let{width:t,height:i}=this.#a,{x:s,y:o}=this.#v(e),r=[{x1:0,x2:s-w,y1:o,y2:o},{x1:s+w,x2:t,y1:o,y2:o},{x1:s,x2:s,y1:0,y2:o-w},{x1:s,x2:s,y1:o+w,y2:i}],a={cx:s,cy:o,r:w};this.#c.replaceChildren(...["under","over"].flatMap(p=>[...r.map(u=>f("line",{...u,class:p})),f("circle",{...a,class:p})]));let[c,d]=this.#e.box;this.#h.textContent=(e.x-c).toFixed(2),this.#h.style.left=`${s}px`,this.#p.textContent=(e.y-d).toFixed(2),this.#p.style.top=`${o}px`}#x(e){this.#s=e,this.#w()}stop(){cancelAnimationFrame(this.#y),this.#f=void 0}#P(e){let t=this.#a;if(t.width===0)return;if(this.stop(),this.#g.matches){this.#x(e);return}this.#f=e;let i=this.#s,s=se(i,e,t),o=performance.now(),r=a=>{let c=Math.min(1,(a-o)/s);this.#x(ie(i,e,1-(1-c)**3,t)),c<1?this.#y=requestAnimationFrame(r):this.#f=void 0};this.#y=requestAnimationFrame(r)}showAll(e=!1){let t=ee(this.#a,this.#e.box);e?this.#x(t):this.#P(t)}resized(){E(this.#t)?this.#w():this.showAll(!0)}drag(e,t){this.#x({...this.#s,tx:this.#s.tx+e,ty:this.#s.ty+t})}zoom(e,t,i=!1){let s=this.#a,o={x:s.width/2,y:s.height/2},r=te(this.#s,e,t??o,s,this.#e.box);i?this.#P(r):this.#x(r)}turn(e){if(e===this.#t.side)return;let t=this.#f??this.#s;this.stop(),this.#s=ne(t,this.#a,this.#e.box),this.#t.side=e,this.canShow(this.#t.view)||(this.#t.view="layers"),this.draw(),!this.#g.matches&&(this.#o.classList.remove("flip"),this.#o.style.setProperty("--from",e==="back"?"-90deg":"90deg"),this.#o.offsetWidth>=0&&this.#o.classList.add("flip"))}goToSelection(){let e=E(this.#t);if(!e){this.#w();return}let t=(this.#t.part??this.#t.group?.places.at(this.#t.place))?.side;(t==="front"||t==="back")&&this.turn(t);let{box:i}=this.#e,s=Math.max(this.#s.k,T(this.#a,i)*3.2),o={x:_(e.x,this.#t.side,i),y:e.y};this.#P(I(o,D(s,this.#a,i),this.#a))}};function oe(n){return n.label!==void 0}function re(n,e){let t=f("svg");for(let{at:i,label:s}of n){let o=s===void 0?M-6:M-11,r=e==="x"?{x1:i,x2:i,y1:o,y2:M}:{y1:i,y2:i,x1:o,x2:M};if(t.append(f("line",{...r,class:s===void 0?"minor":"main"})),s===void 0)continue;let a=f("text",e==="x"?{x:i+4,y:12}:{x:12,y:i-4,transform:`rotate(-90 12 ${i-4})`});a.textContent=s,t.append(a)}return t}var ae=1.6,A=class{#n;#e;#t;#i;#r=h("dialog");#d=h("#say");constructor(e){this.#n=e,this.#e=q(e);let t=new P(e.layers),i=Ee(e,t);i&&(this.#i=new $(e,i,this.#e,t,{choose:s=>{this.#e.tab="problems",this.#o(s,!1)}})),this.#t=new B(e,this.#e,i!==void 0,{choose:s=>{this.#o(s)},choosePart:s=>{this.#e.part=s,this.#e.group=void 0,this.#m(!0)},step:s=>{this.#c(s)},filter:s=>{this.#b(s)}})}start(){this.#l(),this.#f(),this.#a(),this.#t.draw();let e=this.#i;e&&(e.draw(),O(h(".stage"),e,()=>{(this.#e.group||this.#e.part)&&this.#o(void 0,!1)}),new ResizeObserver(()=>{e.resized()}).observe(h(".stage")))}#l(){let e=this.#i!==void 0;document.body.classList.toggle("no-board",!e),h("h1").textContent=this.#n.project,h(".facts").replaceChildren(...z(this.#n).map(o=>l("span",{},o)));let{tone:t,title:i,text:s}=H(this.#n,e);h(".answer").classList.add(t),h(".answer h2").textContent=i,h(".answer p").textContent=s}#o(e,t=!0){if(this.#e.group=e?.group,this.#e.place=e?.index??0,this.#e.part=void 0,e&&this.#e.closed.delete(e.group.level),this.#m(t),!e)return;let i=e.group.places.length;this.#d.textContent=`${e.group.title}, ${e.index+1} of ${i}. ${e.place.text}`}#m(e){this.#i?.drawPins(),this.#t.draw(),e&&(this.#e.group||this.#e.part?this.#i?.goToSelection():this.#i?.showAll()),this.#t.revealSelection()}#c(e){this.#e.tab="problems";let t=this.#e.group??this.#n.groups.find(a=>x(a,this.#e).length>0);if(!t)return;let i=x(t,this.#e),s=i.findIndex(a=>t===this.#e.group&&a.index===this.#e.place),o=s<0?0:(s+e+i.length)%i.length,r=i.at(o);r&&this.#o(r)}#b(e){let{closed:t}=this.#e;"onlyThisSide"in e?this.#e.onlyThisSide=e.onlyThisSide:t.delete(e.level)||t.add(e.level),this.#h(),this.#i?.drawPins(),this.#t.draw()}#h(){let{group:e,place:t,closed:i}=this.#e;if(!e)return;(!x(e,this.#e).some(o=>o.index===t)||i.has(e.level))&&(this.#e.group=void 0)}#p(e){this.#i?.turn(e),this.#h(),this.#i?.drawPins(),this.#t.draw()}#g(e){this.#i?.canShow(e)&&(this.#e.view=e,this.#i.draw())}#u(e){this.#e.tab=e,this.#t.draw()}#s(e){e==="in"?this.#i?.zoom(ae,void 0,!0):e==="out"?this.#i?.zoom(1/ae,void 0,!0):this.#i?.showAll()}#f(){for(let t of g("[data-side]"))t.addEventListener("click",()=>{this.#p(t.dataset.side==="back"?"back":"front")});for(let t of g("[data-view]"))t.addEventListener("click",()=>{this.#g(t.dataset.view==="photo"?"photo":"layers")});for(let t of g("[data-zoom]"))t.addEventListener("click",()=>{this.#s(t.dataset.zoom)});let e=h(".find input");e.addEventListener("input",()=>{this.#e.query=e.value,this.#t.draw()}),h(".keys").addEventListener("click",()=>{this.#r.showModal()}),h(".theme").addEventListener("click",Me),addEventListener("beforeprint",()=>{this.#y(!0)}),addEventListener("afterprint",()=>{this.#y(!1)}),this.#k()}#y(e){this.#e.printing=e,this.#t.draw()}#k(){let e=g("[data-tab]");for(let[t,i]of e.entries())i.addEventListener("click",()=>{this.#u(Be(i.dataset.tab))}),i.addEventListener("keydown",s=>{let o=Ce(s.key,t,e.length);if(o===void 0)return;s.preventDefault();let r=e.at(o);r?.click(),r?.focus()})}#a(){let e=new Map([["j",()=>{this.#c(1)}],["k",()=>{this.#c(-1)}],["f",()=>{this.#p(this.#e.side==="front"?"back":"front")}],["l",()=>{this.#g(this.#e.view==="photo"?"layers":"photo")}],["+",()=>{this.#s("in")}],["=",()=>{this.#s("in")}],["-",()=>{this.#s("out")}],["0",()=>{this.#s("fit")}],["?",()=>{this.#r.showModal()}],["Escape",()=>{this.#o(void 0)}],["/",()=>{this.#u("parts"),h(".find input").focus()}]]);addEventListener("keydown",t=>{if(t.ctrlKey||t.metaKey||t.altKey||this.#r.open||Te(t))return;let i=e.get(t.key);i&&(t.preventDefault(),i())})}};function Ee(n,e){let{box:t,region:i}=n;return!t||!i?void 0:n.outline!==""||n.photos.front||n.photos.back||e.any?{box:t,region:i}:void 0}function Be(n){return n==="parts"||n==="checks"?n:"problems"}function Ce(n,e,t){return n==="ArrowRight"?(e+1)%t:n==="ArrowLeft"?e-1:n==="Home"?0:n==="End"?t-1:void 0}function Te(n){let{target:e}=n;return!(e instanceof HTMLInputElement)||e.type==="checkbox"?!1:(n.key==="Escape"&&e.blur(),!0)}function Me(){let n=document.documentElement,e=n.dataset.theme?n.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;n.dataset.theme=e?"light":"dark"}new A(JSON.parse(h("#data").textContent)).start();})();', css: ':root{color-scheme:light dark;--bench: light-dark(#dfe5e2, #141b18);--grid: light-dark(#cdd6d2, #202a26);--panel: light-dark(#fbfdfc, #1c2522);--raise: light-dark(#eef3f0, #27322e);--ink: light-dark(#12201b, #e9f0ec);--muted: light-dark(#50615a, #a3b5ad);--line: light-dark(#cbd5d0, #36443e);--mask: light-dark(#0c6040, #74d3a4);--on-mask: light-dark(#fff, #0c1f17);--block: light-dark(#b9301a, #ff8468);--look: light-dark(#8a5800, #f2b956);--note: light-dark(#38627a, #93bfd8);--body: #14392b;--ease: cubic-bezier(.3, .7, .2, 1)}:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}*{box-sizing:border-box}[hidden]{display:none!important}html,body{height:100%}body{margin:0;font:400 15px/1.5 Barlow,Segoe UI,system-ui,sans-serif;color:var(--ink);background:var(--bench);display:grid;grid-template:auto minmax(0,1fr) / minmax(0,1fr) clamp(360px,31vw,460px);overflow:hidden}button,input{font:inherit;color:inherit}fieldset{min-width:0;margin:0}a{color:var(--mask)}button{cursor:pointer}h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}ul,ol{list-style:none}:focus-visible{outline:2px solid var(--mask);outline-offset:2px}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.top{grid-column:1 / -1;display:flex;align-items:baseline;gap:6px 22px;flex-wrap:wrap;padding:11px 18px;background:var(--panel);border-bottom:1px solid var(--line)}.top h1{font-size:18px;font-weight:600;line-height:1.3}.facts{display:flex;flex-wrap:wrap;gap:2px 18px;color:var(--muted);font-variant-numeric:tabular-nums}.top .end{margin-left:auto;display:flex;gap:4px;align-self:center}.plain{border:0;background:none;padding:5px 10px;border-radius:5px;color:var(--muted)}.plain:hover{background:var(--raise);color:var(--ink)}.stage{position:relative;overflow:hidden;touch-action:none;cursor:grab;user-select:none;--r: 26px}.stage.drag{cursor:grabbing}.grid,.marks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.grid line{stroke:var(--grid)}.marks .under{fill:none;stroke:#06140e;stroke-opacity:.5;stroke-width:4}.marks .over{fill:none;stroke:#7ff0ba;stroke-width:1.5}.world{position:absolute;left:0;top:0;transform-origin:0 0}.face{position:absolute;inset:0}.face>*{position:absolute;display:block;pointer-events:none}.sheet{inset:0;width:100%;height:100%}.sheet.thin{opacity:.55}.board-body{fill:var(--body);fill-rule:evenodd;stroke:#d9c47a;stroke-width:.12}.sheet.back{transform:scaleX(-1)}.flip{animation:flip .46s var(--ease)}@keyframes flip{0%{transform:perspective(2400px) rotateY(var(--from, 90deg))}to{transform:none}}.ruler{position:absolute;background:var(--panel);color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums;pointer-events:none}.ruler svg{display:block;width:100%;height:100%}.ruler text{fill:currentcolor}.ruler line{stroke:currentcolor;stroke-opacity:.8}.ruler .minor{stroke-opacity:.35}.ruler.x{left:0;right:0;top:0;height:var(--r);border-bottom:1px solid var(--line)}.ruler.y{left:0;top:0;bottom:0;width:var(--r);border-right:1px solid var(--line)}.corner{position:absolute;left:0;top:0;width:var(--r);height:var(--r);background:var(--panel);border:solid var(--line);border-width:0 1px 1px 0;display:grid;place-items:center;font-size:10px;color:var(--muted)}.tag{position:absolute;background:var(--mask);color:var(--on-mask);font-size:11px;font-weight:500;padding:1px 5px;border-radius:3px;font-variant-numeric:tabular-nums;white-space:nowrap}.level svg{width:11px;height:11px;flex:none;overflow:visible}.level path{fill:var(--c)}.tag.tx{top:4px;translate:-50% 0}.tag.ty{left:2px;translate:0 -50%}.pin{position:absolute;left:0;top:0;width:24px;height:24px;margin:-12px 0 0 -12px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer}.pin svg{width:13px;height:13px;overflow:visible;transition:scale .18s var(--ease)}.pin path{fill:var(--c);stroke:#fff;stroke-width:1.6;paint-order:stroke}.pin:hover svg{scale:1.5}.pin.dim{opacity:.22}.pin.on{z-index:3}.pin.on svg{scale:1.9}.l-block{--t: var(--block);--c: #e0402a}.l-look{--t: var(--look);--c: #e8a21c}.l-note{--t: var(--note);--c: #4f9cc4}.tools{position:absolute;left:calc(var(--r) + 12px);right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;pointer-events:none}.tools>*{pointer-events:auto}.seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:3px}.seg button{border:0;background:none;padding:5px 12px;border-radius:4px;color:var(--muted);min-width:34px}.seg button:hover{color:var(--ink)}.seg [aria-pressed=true]{background:var(--mask);color:var(--on-mask);font-weight:500}.seg [aria-pressed=true]:hover{color:var(--on-mask)}.zoom{margin-left:auto}.legend{position:absolute;right:12px;top:calc(var(--r) + 12px);max-height:calc(100% - var(--r) - 84px);overflow:auto;display:flex;flex-direction:column;padding:6px;min-width:150px}.legend label{display:flex;align-items:center;gap:9px;padding:3px 7px;border-radius:4px;cursor:pointer}.legend label:hover{background:var(--raise)}.legend input{appearance:none;width:13px;height:13px;margin:0;border-radius:3px;border:2px solid var(--c);background:transparent}.legend input:checked{background:var(--c)}.panel{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}.answer{padding:20px 20px 16px}.answer h2{font-size:27px;line-height:1.15;font-weight:600;letter-spacing:-.01em;text-wrap:balance}.answer.block h2{color:var(--block)}.answer.clear h2{color:var(--mask)}.answer p{color:var(--muted);margin-top:6px;max-width:44ch}.tabs{display:flex;gap:2px;padding:0 12px;border-bottom:1px solid var(--line)}.tabs button{border:0;background:none;padding:8px 10px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}.tabs [aria-selected=true]{color:var(--ink);font-weight:600;border-color:var(--mask)}.tabs button:hover{color:var(--ink)}.body{overflow:auto;flex:1;overscroll-behavior:contain}.level{padding-top:8px;font-size:14px}.level button{display:flex;align-items:center;gap:8px;width:100%;padding:7px 20px;border:0;background:none;color:var(--t);font-weight:600;text-align:left}.level button:hover{background:var(--raise)}.level button:after{content:"";width:7px;height:7px;border:solid currentcolor;border-width:0 1.5px 1.5px 0;rotate:-45deg}.level button[aria-expanded=true]:after{rotate:45deg;translate:0 -2px}.level .n{margin-left:auto;color:var(--muted);font-weight:400;font-variant-numeric:tabular-nums}.only{display:flex;align-items:center;gap:8px;padding:12px 20px 0;color:var(--muted)}.only input{width:16px;height:16px;margin:0;accent-color:var(--mask)}.group>button{display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:100%;text-align:left;border:0;background:none;padding:9px 20px}.group>button:hover{background:var(--raise)}.group .n{color:var(--muted);font-variant-numeric:tabular-nums}.group.open{background:var(--raise)}.group.open>button{font-weight:600}.detail{padding:0 20px 16px}.detail .why{max-width:52ch}.detail ol{margin:10px 0 0;counter-reset:s}.detail li{position:relative;padding:3px 0 3px 22px;counter-increment:s}.detail li:before{content:counter(s);position:absolute;left:0;color:var(--mask);font-weight:600}.detail .rule{margin-top:10px;color:var(--muted);font-size:13px;overflow-wrap:anywhere}.detail details{margin-top:10px}.detail summary{color:var(--muted);cursor:pointer}.detail dl{display:grid;grid-template-columns:minmax(80px,auto) minmax(0,1fr);gap:4px 14px;margin-top:6px;font-size:13px}.detail dt{color:var(--muted)}.detail dd{overflow-wrap:anywhere}.walk{display:flex;align-items:center;gap:6px;margin:14px 0 6px}.walk span{font-variant-numeric:tabular-nums;color:var(--muted);margin-right:auto}.btn{border:1px solid var(--line);background:var(--panel);border-radius:5px;padding:5px 12px}.btn:hover{border-color:var(--mask)}.places{margin-top:10px;max-height:236px;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:6px}.item{display:block;width:100%;text-align:left;border:0;background:none;padding:6px 11px;overflow-wrap:anywhere}.item+.item{border-top:1px solid var(--line)}.item:hover{background:var(--raise)}.item[aria-current=true]{background:var(--mask);color:var(--on-mask)}.item small{display:block;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}.item[aria-current=true] small{color:inherit}.find{position:sticky;top:0;background:var(--panel);padding:12px 20px 8px;z-index:1}.find input{width:100%;padding:8px 11px;border:1px solid var(--line);border-radius:6px;background:var(--raise)}.part:disabled{cursor:default}.part{content-visibility:auto;contain-intrinsic-size:auto 52px;display:grid;grid-template-columns:58px 1fr;gap:0 10px;width:100%;text-align:left;border:0;background:none;padding:6px 20px}.part:hover{background:var(--raise)}.part[aria-current=true]{background:var(--mask);color:var(--on-mask)}.part b{font-weight:600}.part small{grid-column:2;color:var(--muted);font-size:13px;overflow-wrap:anywhere}.part[aria-current=true] small{color:inherit}.checks{padding:4px 20px 24px}.checks h3{font-size:14px;font-weight:600;padding:14px 0 4px}.checks dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}.checks dt,.checks dd{padding:6px 8px 6px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.checks dd{color:var(--muted);white-space:pre-line}.checks li{padding:4px 0}.checks p{color:var(--muted);margin-top:16px}.empty{padding:28px 20px;color:var(--muted)}dialog{border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink);padding:20px 24px;max-width:380px}dialog h2{font-size:18px}dialog::backdrop{background:#08100d73}dialog dl{display:grid;grid-template-columns:auto 1fr;gap:7px 18px;margin:12px 0 18px}dialog dt{font-weight:600}.no-board{grid-template:auto minmax(0,1fr) / minmax(0,1fr)}.no-board .stage{display:none}.no-board .panel{border:0;width:min(760px,100%);justify-self:center}@media(max-width:860px){body{grid-template:auto 44dvh minmax(0,1fr) / minmax(0,1fr)}.top{padding:9px 100px 9px 14px;position:relative}.top .end{position:absolute;right:6px;top:4px}.facts span:nth-child(n+4){display:none}.top .keys{display:none}.stage{--r: 0px}.pin svg{width:10px;height:10px}.no-board{grid-template:auto minmax(0,1fr) / minmax(0,1fr)}.ruler,.corner,.tag{display:none}.tools{left:8px;right:8px;bottom:8px;gap:6px;flex-wrap:nowrap}.legend{display:none}.panel{border-left:0;border-top:1px solid var(--line)}.answer{padding:14px 16px 10px}.answer h2{font-size:22px}.seg{padding:2px}.seg button{padding:5px 9px;min-width:32px}.seg button,.btn,.plain{min-height:40px}.tabs button{min-height:44px}.group>button,.detail,.level button,.only,.part,.find{padding-left:16px;padding-right:16px}.group>button,.level button,.only{min-height:44px}.only input{width:20px;height:20px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}@media(forced-colors:active){.seg [aria-pressed=true],.item[aria-current=true],.part[aria-current=true]{outline:2px solid Highlight}}@media print{:root,:root[data-theme]{color-scheme:light}body{display:block;overflow:visible;height:auto;background:#fff}.stage{height:88mm;break-inside:avoid;print-color-adjust:exact}.tools,.tabs,.top .end,.walk,.only,.detail details,.find{display:none}.panel{border:0;display:block}.body,.places{overflow:visible;max-height:none}.group{break-inside:avoid}}', body: page_default, fonts: [{ weight: 400, subset: "latin", data: barlow_latin_400_default }, { weight: 400, subset: "latin-ext", data: barlow_latin_ext_400_default }, { weight: 500, subset: "latin", data: barlow_latin_500_default }, { weight: 500, subset: "latin-ext", data: barlow_latin_ext_500_default }, { weight: 600, subset: "latin", data: barlow_latin_600_default }, { weight: 600, subset: "latin-ext", data: barlow_latin_ext_600_default }] };
+var stdin_default = { script: '"use strict";(()=>{function l(n,e={},...t){let i=document.createElement(n);for(let[s,o]of Object.entries(e))i.setAttribute(s,o);return i.append(...t.filter(s=>s!==void 0)),i}function m(n,e,...t){let i=l("button",{type:"button",...n},...t);return i.addEventListener("click",e),i}function f(n,e={}){let t=document.createElementNS("http://www.w3.org/2000/svg",n);for(let[i,s]of Object.entries(e))t.setAttribute(i,String(s));return t}function h(n){let e=document.querySelector(n);if(!e)throw new Error(`The page has no ${n}`);return e}function g(n){return[...document.querySelectorAll(n)]}var P=[{level:"block",title:"Fix before ordering",shape:"M6 0 12 6 6 12 0 6Z"},{level:"look",title:"Look at these",shape:"M6 .5 12 11.5H0Z"},{level:"note",title:"Good to know",shape:"M6 0A6 6 0 1 1 6 12 6 6 0 0 1 6 0Z"}];function b(n,e){return`${n} ${e}${n===1?"":"s"}`}function O(n,e){let t=n.groups.filter(s=>s.level==="block"),i=n.missing.length>0?`Could not be checked: ${n.missing.join(", ")}.`:"";if(t.length>0){let s=t.reduce((a,c)=>a+c.places.length,0),r=e&&t.some(a=>a.places.some(c=>c.x!==void 0))?"Choose one to see it on the board.":"Choose one for the details.";return{tone:"block",title:`${b(t.length,"problem")} to fix before you order`,text:[`${t.length===1?"It appears":"They appear"} in ${b(s,"place")}. ${r}`,i].filter(Boolean).join(" ")}}return i?{tone:"open",title:"Not fully checked",text:`${i} The other checks found nothing that blocks an order.`}:{tone:"clear",title:"Nothing found that blocks an order",text:de(n)}}function de(n){let e=n.checked_list.length,t=n.not_checked.length;return e===0?"The Checks tab shows what was covered.":t===0?`${b(e,"check")} ran.`:`${b(e,"check")} ran, ${t} did not. The Checks tab says which.`}function j(n){return[n.size?`${n.size[0].toFixed(1)} \xD7 ${n.size[1].toFixed(1)} mm`:"",n.copper?b(n.copper,"copper layer"):"",n.parts.length>0?b(n.parts.length,"part"):"",n.revision?`Revision ${n.revision}`:"",`Checked ${n.checked}`].filter(Boolean)}function G(n){return`Made with ${[n.kicad?`KiCad ${n.kicad}`:"",`BoardReadyOps ${n.tool}`].filter(Boolean).join(" and ")}. This report does not replace the manufacturer\'s own check.`}var le={front:"Front",back:"Back",both:"Both sides"};function H(n,e){if(n.x===void 0||n.y===void 0)return[n.sheet===void 0?n.file:ce(n.sheet),n.value].filter(Boolean).join(", ");let[t,i]=e??[0,0],s=`${(n.x-t).toFixed(2)} \xD7 ${(n.y-i).toFixed(2)} mm`;return[he(n),s,n.value].filter(Boolean).join(", ")}function ce(n){return`Schematic sheet ${n==="/"?"(main)":n}`}function he(n){let{layer:e}=n;return e==="Edge.Cuts"?"Board edge":e&&!/^[FB]\\./u.test(e)?e.replace(/\\.Cu$/u," copper"):le[n.side??"both"]}function z(n){let e=n.side??"not on the board";return[n.fp,n.mpn||"no part number",n.dnp?"not fitted":"",e].filter(Boolean).join(", ")}function K(n,e){let t=e.trim().toLowerCase();return[n.ref,n.value,n.fp,n.mpn].join(" ").toLowerCase().includes(t)}var pe="button, fieldset";function V(n,e,t){let i=new Map,s=0,o=0,r=(d,p)=>{let u=n.getBoundingClientRect();return{x:d-u.left,y:p-u.top}},a=d=>d.target instanceof Element&&d.target.closest(pe)!==null;n.addEventListener("pointerdown",d=>{a(d)||(e.stop(),i.set(d.pointerId,{x:d.clientX,y:d.clientY}),s=0,n.setPointerCapture(d.pointerId),n.classList.add("drag"))}),n.addEventListener("pointermove",d=>{let p=i.get(d.pointerId);if(!p)return;let u={x:d.clientX,y:d.clientY};i.set(d.pointerId,u);let k=[...i].find(([v])=>v!==d.pointerId)?.[1];if(k){let v=Math.hypot(u.x-k.x,u.y-k.y);o>0&&e.zoom(v/o,r((u.x+k.x)/2,(u.y+k.y)/2)),o=v,s=4;return}s+=Math.abs(u.x-p.x)+Math.abs(u.y-p.y),e.drag(u.x-p.x,u.y-p.y)});let c=d=>{o=0,!(!i.delete(d.pointerId)||i.size>0)&&(n.classList.remove("drag"),d.type==="pointerup"&&s<4&&t())};n.addEventListener("pointerup",c),n.addEventListener("pointercancel",c),n.addEventListener("wheel",d=>{d.preventDefault(),e.stop();let p=d.deltaMode===WheelEvent.DOM_DELTA_PIXEL?.0016:.05;e.zoom(Math.exp(-d.deltaY*p),r(d.clientX,d.clientY))},{passive:!1}),n.addEventListener("dblclick",d=>{a(d)||e.zoom(2.2,r(d.clientX,d.clientY),!0)})}var ue=[{key:"Silkscreen",title:"Silkscreen",front:"#f2eda1",back:"#f0c4bb",shown:!0},{key:"Cu",title:"Copper",front:"#c83434",back:"#4d7fc4",shown:!0},{key:"Mask",title:"Solder mask openings",front:"#d864ff",back:"#02d8cb",shown:!1},{key:"Courtyard",title:"Part outlines",front:"#ff6be8",back:"#5be4f7",shown:!1}],W=["#7fc87f","#ce7d2c","#4fcbcb","#db628b","#a7a5c6","#28ccd9"],fe=["Cu","Mask","Courtyard","Silkscreen"],X="#d9c47a",ge="#0b1a14",S=class{#n;#e;#t;#i=new Map;constructor(e){this.#n=new Map(Object.entries(e));let t=[...this.#n.keys()].filter(s=>/^In\\d+_Cu$/u.test(s)).map((s,o)=>{let r=W.at(o%W.length)??X;return{key:s,title:`Inner copper ${o+1}`,front:r,back:r,shown:!1}}),i=ue.filter(s=>this.#n.has(`F_${s.key}`)||this.#n.has(`B_${s.key}`));this.#e=[...i,...t],this.#t=new Set(this.#e.filter(s=>s.shown).map(s=>s.key))}get any(){return this.#e.length>0}legend(e){return this.#e.map(t=>({key:t.key,title:t.title,colour:e==="front"?t.front:t.back,shown:this.#t.has(t.key)}))}toggle(e){this.#t.delete(e)||this.#t.add(e)}pictures(e,t){let i=e==="front"?"F_":"B_",s=this.#e.filter(a=>a.key.startsWith("In")).map(a=>({row:a,name:a.key})),o=fe.flatMap(a=>{let c=this.#e.find(d=>d.key===a);return c?[{row:c,name:`${i}${a}`}]:[]}),r=[...s,...o].filter(({row:a})=>this.#t.has(a.key)).map(({row:a,name:c})=>({key:a.key,url:this.#r(c,e==="front"?a.front:a.back)}));return t&&r.unshift({key:"Edge_Cuts",url:this.#r("Edge_Cuts",X)}),r.filter(a=>a.url!=="")}#r(e,t){let i=this.#n.get(e);if(i===void 0)return"";let s=this.#i.get(e);if(s!==void 0)return s;let o=URL.createObjectURL(new Blob([me(i,t)],{type:"image/svg+xml"}));return this.#i.set(e,o),o}};function me(n,e){return n.replaceAll(/#[0-9a-f]{6}\\b/giu,t=>/^#(?:0{6}|f{6})$/iu.test(t)?ge:e)}function L(n){let e=f("svg",{viewBox:"0 0 12 12","aria-hidden":"true",class:`l-${n}`});return e.append(f("path",{d:P.find(t=>t.level===n)?.shape??""})),e}function q(n){return{side:"front",view:n.photos.front?"photo":"layers",tab:"problems",query:"",closed:new Set,onlyThisSide:!1,place:0,printing:!1}}function U(n,e){return n.side==="both"||n.side===e}function x(n,e){return n.places.map((t,i)=>({group:n,place:t,index:i})).filter(t=>!e.onlyThisSide||U(t.place,e.side))}function Y(n,e){let t=["note","look","block"];return n.groups.filter(i=>!e.closed.has(i.level)).flatMap(i=>i.places.map((s,o)=>({group:i,place:s,index:o}))).filter(({place:i})=>i.x!==void 0&&i.y!==void 0).filter(i=>U(i.place,e.side)||N(i,e)).sort((i,s)=>t.indexOf(i.group.level)-t.indexOf(s.group.level))}function N(n,e){return n.group===e.group&&n.index===e.place}function E(n){let e=n.part??n.group?.places.at(n.place);return e?.x===void 0||e.y===void 0?void 0:{x:e.x,y:e.y}}var B=class{#n;#e;#t;#i;#r=h(".body");#d=h("#list");#l;constructor(e,t,i,s){this.#n=e,this.#e=t,this.#i=i,this.#t=s}draw(){let{tab:e}=this.#e;for(let s of g("[data-tab]")){let o=s.dataset.tab===e;s.setAttribute("aria-selected",String(o)),s.tabIndex=o?0:-1}h(".find").hidden=e!=="parts",this.#d.setAttribute("aria-labelledby",`tab-${e}`),this.#d.tabIndex=e==="problems"?-1:0;let t=this.#l===e?this.#r.scrollTop:0,i=ye(document.activeElement);this.#d.replaceChildren(...this.#m(e)),this.#l=e,this.#r.scrollTop=t,i&&this.#o(i)?.focus({preventScroll:!0})}#o(e){return g("#list [data-key]").find(t=>t.dataset.key===e)}#m(e){return e==="parts"?this.#s():e==="checks"?this.#f():this.#c()}revealSelection(){this.#d.querySelector(".group.open")?.scrollIntoView({block:"nearest"}),this.#d.querySelector(\'[aria-current="true"]\')?.scrollIntoView({block:"nearest"})}#c(){if(this.#n.groups.length===0)return[l("p",{class:"empty"},"No problems were found. The Checks tab shows what was covered.")];let e=P.flatMap(({level:t,title:i})=>{let s=this.#n.groups.filter(c=>c.level===t).map(c=>({group:c,places:x(c,this.#e)})).filter(({places:c})=>c.length>0);if(s.length===0)return[];let o=this.#e.printing||!this.#e.closed.has(t),r=m({"aria-expanded":String(o),"data-key":`level ${t}`},()=>{this.#t.filter({level:t})},L(t),i,l("span",{class:"n"},String(s.reduce((c,{places:d})=>c+d.length,0)))),a=o?s.map(({group:c,places:d})=>this.#h(c,d)):[];return[l("h3",{class:`level l-${t}`},r),...a]});return e.length===0&&e.push(l("p",{class:"empty"},"There are no problems on this side.")),this.#i?[this.#b(),...e]:e}#b(){let e=l("input",{type:"checkbox","data-key":"side filter"});return e.checked=this.#e.onlyThisSide,e.addEventListener("change",()=>{this.#t.filter({onlyThisSide:e.checked})}),l("label",{class:"only"},e,"Only the side that is shown")}#h(e,t){let i=e===this.#e.group||this.#e.printing,s=t.at(0),o=m({"aria-expanded":String(i),"data-key":`group ${e.level} ${e.key}`},()=>{this.#t.choose(e===this.#e.group?void 0:s)},l("span",{},e.title),l("span",{class:"n"},String(t.length))),r=l("div",{class:i?"group open":"group"},o);return i&&r.append(this.#p(e,t)),r}#p(e,t){let i=l("div",{class:"detail"});e.why&&i.append(l("p",{class:"why"},e.why)),e.steps.length>0&&i.append(l("ol",{},...e.steps.map(r=>l("li",{},r)))),i.append(be(e));let s=t.findIndex(r=>r.index===this.#e.place);t.length>1&&i.append(this.#g(s+1,t.length)),i.append(l("div",{class:"places"},...t.map(r=>this.#u(r))));let o=e===this.#e.group?e.places.at(this.#e.place):void 0;return o&&o.facts.length>0&&i.append(l("details",{},l("summary",{"data-key":"facts"},"All details of this place"),Z(o.facts))),i}#g(e,t){return l("div",{class:"walk"},l("span",{},`Place ${e} of ${t}`),m({class:"btn","data-key":"previous"},()=>{this.#t.step(-1)},"Previous"),m({class:"btn","data-key":"next"},()=>{this.#t.step(1)},"Next"))}#u(e){let t=e.group===this.#e.group&&e.index===this.#e.place;return m({class:"item","data-key":`place ${e.group.key} ${e.index}`,...t?{"aria-current":"true"}:{}},()=>{this.#t.choose(e)},e.place.text,l("small",{},H(e.place,this.#n.box)))}#s(){if(this.#n.parts.length===0)return[l("p",{class:"empty"},"This run has no parts list.")];let e=this.#n.parts.filter(t=>K(t,this.#e.query));return e.length===0?[l("p",{class:"empty"},`No part matches \u201C${this.#e.query}\u201D.`)]:e.map(t=>{let i=m({class:"part","data-key":`part ${t.ref}`,...t===this.#e.part?{"aria-current":"true"}:{}},()=>{this.#t.choosePart(t)},l("b",{},t.ref),l("span",{},t.value||"No value"),l("small",{},z(t)));return i.disabled=t.x===void 0||!this.#i,i})}#f(){let e=[{title:"Checked",rows:this.#n.checked_list},{title:"Not checked",rows:this.#n.not_checked},...this.#n.evidence].filter(t=>t.rows.length>0||t.links!==void 0);return[l("div",{class:"checks"},...e.flatMap(xe),l("p",{},G(this.#n)))]}};function ye(n){return n instanceof HTMLElement&&n.closest("#list")?n.dataset.key:void 0}function be(n){let e=l("p",{class:"rule"},n.key);return n.link?.startsWith("https://")&&e.append(" ",l("a",{href:n.link,rel:"noreferrer",target:"_blank"},"Read more about this check")),e}function Z(n){return l("dl",{},...n.flatMap(([e,t])=>[l("dt",{},e),l("dd",{},t)]))}function xe(n){let e=n.links?.map(([t,i])=>l("li",{},l("a",{href:i},t)))??[];return[l("h3",{},n.title),...n.rows.length>0?[Z(n.rows)]:[],...e.length>0?[l("ul",{},...e)]:[]]}var ke={left:60,top:44,right:34,bottom:78},we={left:14,top:14,right:14,bottom:62},ve=620;function J(n){return n.width>ve?ke:we}function _(n,e,t){return e==="back"?2*t[0]+t[2]-n:n}function Q(n,e,t,i){return{x:_(n.x,t,i)*e.k+e.tx,y:n.y*e.k+e.ty}}function T(n,e){let t=J(n),i=(n.width-t.left-t.right)/(e[2]+4),s=(n.height-t.top-t.bottom)/(e[3]+3);return Math.max(Math.min(i,s),.05)}function D(n,e,t){return Math.min(400,Math.max(T(e,t)*.6,n))}function I(n,e,t){let i=J(t);return{k:e,tx:i.left+(t.width-i.left-i.right)/2-n.x*e,ty:i.top+(t.height-i.top-i.bottom)/2-n.y*e}}function ee(n,e){return I({x:e[0]+e[2]/2,y:e[1]+e[3]/2},T(n,e),n)}function te(n,e,t,i,s){let o=D(n.k*e,i,s),r=o/n.k;return{k:o,tx:t.x-(t.x-n.tx)*r,ty:t.y-(t.y-n.ty)*r}}function ne(n,e,t){let i=e.width/2,s=(i-n.tx)/n.k;return{...n,tx:i-(2*t[0]+t[2]-s)*n.k}}function ie(n,e,t,i){if(t>=1)return e;let s=e.k/n.k,o=n.k*s**t,r=Math.abs(s-1)<1e-6?t:(1-s**-t)/(1-1/s),a=C(n,i),c=C(e,i),d=a.x+(c.x-a.x)*r,p=a.y+(c.y-a.y)*r;return{k:o,tx:i.width/2-d*o,ty:i.height/2-p*o}}function C(n,e){return{x:(e.width/2-n.tx)/n.k,y:(e.height/2-n.ty)/n.k}}function se(n,e,t){let i=C(n,t),s=C(e,t),o=Math.hypot(i.x-s.x,i.y-s.y)*Math.min(n.k,e.k);return Math.min(620,240+o*.35+Math.abs(Math.log(e.k/n.k))*140)}var Pe=[.1,.2,.5,1,2,5,10,20,50,100,200,500],Se=56,R=5;function F(n,e,t,i=!1){let s=Pe.find(a=>a*e>=Se)??1e3,o=s*e/R,r=[];for(let a=Math.ceil(-n/o);n+a*o<t;a+=1){let c=n+a*o;a%R===0?r.push({at:c,label:Le(a/R*s,i)}):r.push({at:c})}return r}function Le(n,e){let t=Number((e?-n:n).toFixed(1));return String(t===0?0:t)}var y=24,w=17,M=26,$=class{#n;#e;#t;#i;#r;#d=h(".stage");#l=h(".world");#o=h(".face");#m=h(".pins");#c=h(".marks");#b=h(".grid");#h=h(".tag.tx");#p=h(".tag.ty");#g=matchMedia("(prefers-reduced-motion: reduce)");#u=[];#s={k:10,tx:0,ty:0};#f;#y=0;#k=0;constructor(e,t,i,s,o){this.#n=e,this.#e=t,this.#t=i,this.#i=s,this.#r=o,this.#l.style.width=`${t.region[2]*y}px`,this.#l.style.height=`${t.region[3]*y}px`}get#a(){return{width:this.#d.clientWidth,height:this.#d.clientHeight}}draw(){this.#S(),this.#L(),this.drawPins()}#S(){let e=this.#n.photos[this.#t.side];if(this.#t.view==="photo"&&e){let[o,r,a,c]=e.rect,d=l("img",{src:e.src,alt:""});d.style.left=`${(o-this.#e.region[0])*y}px`,d.style.top=`${(r-this.#e.region[1])*y}px`,d.style.width=`${a*y}px`,d.style.height=`${c*y}px`,this.#o.replaceChildren(d);return}let t=this.#t.side==="back"?"sheet back":"sheet",i=f("svg",{viewBox:this.#e.region.join(" "),class:t});this.#n.outline&&i.append(f("path",{class:"board-body",d:this.#n.outline}));let s=this.#i.pictures(this.#t.side,!this.#n.outline).map(({key:o,url:r})=>l("img",{src:r,alt:"",class:o==="Mask"?`${t} thin`:t}));this.#o.replaceChildren(i,...s)}#L(){let{side:e,view:t}=this.#t;for(let s of g("[data-side]"))s.setAttribute("aria-pressed",String(s.dataset.side===e));for(let s of g("[data-view]"))s.setAttribute("aria-pressed",String(s.dataset.view===t)),s.hidden=!this.canShow(s.dataset.view==="photo"?"photo":"layers");h(".view").hidden=!this.#n.photos.front&&!this.#n.photos.back;let i=h(".legend");i.hidden=t!=="layers"||!this.#i.any,i.replaceChildren(l("legend",{class:"vh"},"Layers"),...this.#i.legend(e).map(s=>{let o=l("input",{type:"checkbox","data-key":`layer ${s.key}`});o.checked=s.shown,o.addEventListener("change",()=>{this.#i.toggle(s.key),this.#S()});let r=l("label",{},o,s.title);return r.style.setProperty("--c",s.colour),r}))}canShow(e){return e==="photo"?this.#n.photos[this.#t.side]!==void 0:!0}drawPins(){let e=this.#t.group!==void 0||this.#t.part!==void 0;this.#u=Y(this.#n,this.#t).map(t=>{let i=N(t,this.#t),s=["pin",`l-${t.group.level}`];return i?s.push("on"):e&&t.group!==this.#t.group&&s.push("dim"),{element:m({class:s.join(" "),tabindex:"-1","aria-hidden":"true",title:t.group.title},()=>{this.#r.choose(t)},L(t.group.level)),x:t.place.x??0,y:t.place.y??0}}),this.#m.replaceChildren(...this.#u.map(t=>t.element)),this.#w()}#w(){cancelAnimationFrame(this.#k),this.#k=requestAnimationFrame(()=>{if(this.#a.width===0)return;let{k:e,tx:t,ty:i}=this.#s,[s,o]=this.#e.region;this.#l.style.transform=`translate(${s*e+t}px,${o*e+i}px) scale(${e/y})`;for(let r of this.#u){let a=this.#v(r);r.element.style.transform=`translate(${a.x}px,${a.y}px)`}this.#E(),this.#B()})}#v(e){return Q(e,this.#s,this.#t.side,this.#e.box)}#E(){let{width:e,height:t}=this.#a,[i,s]=this.#e.box,o=this.#v({x:i,y:s}),r=F(o.x,this.#s.k,e,this.#t.side==="back"),a=F(o.y,this.#s.k,t);h(".ruler.x").replaceChildren(re(r,"x")),h(".ruler.y").replaceChildren(re(a,"y")),this.#b.replaceChildren(...r.filter(oe).map(({at:c})=>f("line",{x1:c,x2:c,y1:0,y2:t})),...a.filter(oe).map(({at:c})=>f("line",{y1:c,y2:c,x1:0,x2:e})))}#B(){let e=E(this.#t);if(this.#h.hidden=e===void 0,this.#p.hidden=e===void 0,!e){this.#c.replaceChildren();return}let{width:t,height:i}=this.#a,{x:s,y:o}=this.#v(e),r=[{x1:0,x2:s-w,y1:o,y2:o},{x1:s+w,x2:t,y1:o,y2:o},{x1:s,x2:s,y1:0,y2:o-w},{x1:s,x2:s,y1:o+w,y2:i}],a={cx:s,cy:o,r:w};this.#c.replaceChildren(...["under","over"].flatMap(p=>[...r.map(u=>f("line",{...u,class:p})),f("circle",{...a,class:p})]));let[c,d]=this.#e.box;this.#h.textContent=(e.x-c).toFixed(2),this.#h.style.left=`${s}px`,this.#p.textContent=(e.y-d).toFixed(2),this.#p.style.top=`${o}px`}#x(e){this.#s=e,this.#w()}stop(){cancelAnimationFrame(this.#y),this.#f=void 0}#P(e){let t=this.#a;if(t.width===0)return;if(this.stop(),this.#g.matches){this.#x(e);return}this.#f=e;let i=this.#s,s=se(i,e,t),o=performance.now(),r=a=>{let c=Math.min(1,(a-o)/s);this.#x(ie(i,e,1-(1-c)**3,t)),c<1?this.#y=requestAnimationFrame(r):this.#f=void 0};this.#y=requestAnimationFrame(r)}showAll(e=!1){let t=ee(this.#a,this.#e.box);e?this.#x(t):this.#P(t)}resized(){E(this.#t)?this.#w():this.showAll(!0)}drag(e,t){this.#x({...this.#s,tx:this.#s.tx+e,ty:this.#s.ty+t})}zoom(e,t,i=!1){let s=this.#a,o={x:s.width/2,y:s.height/2},r=te(this.#s,e,t??o,s,this.#e.box);i?this.#P(r):this.#x(r)}turn(e){if(e===this.#t.side)return;let t=this.#f??this.#s;this.stop(),this.#s=ne(t,this.#a,this.#e.box),this.#t.side=e,this.canShow(this.#t.view)||(this.#t.view="layers"),this.draw(),!this.#g.matches&&(this.#o.classList.remove("flip"),this.#o.style.setProperty("--from",e==="back"?"-90deg":"90deg"),this.#o.offsetWidth>=0&&this.#o.classList.add("flip"))}goToSelection(){let e=E(this.#t);if(!e){this.#w();return}let t=(this.#t.part??this.#t.group?.places.at(this.#t.place))?.side;(t==="front"||t==="back")&&this.turn(t);let{box:i}=this.#e,s=Math.max(this.#s.k,T(this.#a,i)*3.2),o={x:_(e.x,this.#t.side,i),y:e.y};this.#P(I(o,D(s,this.#a,i),this.#a))}};function oe(n){return n.label!==void 0}function re(n,e){let t=f("svg");for(let{at:i,label:s}of n){let o=s===void 0?M-6:M-11,r=e==="x"?{x1:i,x2:i,y1:o,y2:M}:{y1:i,y2:i,x1:o,x2:M};if(t.append(f("line",{...r,class:s===void 0?"minor":"main"})),s===void 0)continue;let a=f("text",e==="x"?{x:i+4,y:12}:{x:12,y:i-4,transform:`rotate(-90 12 ${i-4})`});a.textContent=s,t.append(a)}return t}var ae=1.6,A=class{#n;#e;#t;#i;#r=h("dialog");#d=h("#say");constructor(e){this.#n=e,this.#e=q(e);let t=new S(e.layers),i=Ee(e,t);i&&(this.#i=new $(e,i,this.#e,t,{choose:s=>{this.#e.tab="problems",this.#o(s,!1)}})),this.#t=new B(e,this.#e,i!==void 0,{choose:s=>{this.#o(s)},choosePart:s=>{this.#e.part=s,this.#e.group=void 0,this.#m(!0)},step:s=>{this.#c(s)},filter:s=>{this.#b(s)}})}start(){this.#l(),this.#f(),this.#a(),this.#t.draw();let e=this.#i;e&&(e.draw(),V(h(".stage"),e,()=>{(this.#e.group||this.#e.part)&&this.#o(void 0,!1)}),new ResizeObserver(()=>{e.resized()}).observe(h(".stage")))}#l(){let e=this.#i!==void 0;document.body.classList.toggle("no-board",!e),h("h1").textContent=this.#n.project,h(".facts").replaceChildren(...j(this.#n).map(o=>l("span",{},o)));let{tone:t,title:i,text:s}=O(this.#n,e);h(".answer").classList.add(t),h(".answer h2").textContent=i,h(".answer p").textContent=s}#o(e,t=!0){if(this.#e.group=e?.group,this.#e.place=e?.index??0,this.#e.part=void 0,e&&this.#e.closed.delete(e.group.level),this.#m(t),!e)return;let i=e.group.places.length;this.#d.textContent=`${e.group.title}, ${e.index+1} of ${i}. ${e.place.text}`}#m(e){this.#i?.drawPins(),this.#t.draw(),e&&(this.#e.group||this.#e.part?this.#i?.goToSelection():this.#i?.showAll()),this.#t.revealSelection()}#c(e){this.#e.tab="problems";let t=this.#e.group??this.#n.groups.find(a=>x(a,this.#e).length>0);if(!t)return;let i=x(t,this.#e),s=i.findIndex(a=>t===this.#e.group&&a.index===this.#e.place),o=s<0?0:(s+e+i.length)%i.length,r=i.at(o);r&&this.#o(r)}#b(e){let{closed:t}=this.#e;"onlyThisSide"in e?this.#e.onlyThisSide=e.onlyThisSide:t.delete(e.level)||t.add(e.level),this.#h(),this.#i?.drawPins(),this.#t.draw()}#h(){let{group:e,place:t,closed:i}=this.#e;if(!e)return;(!x(e,this.#e).some(o=>o.index===t)||i.has(e.level))&&(this.#e.group=void 0)}#p(e){this.#i?.turn(e),this.#h(),this.#i?.drawPins(),this.#t.draw()}#g(e){this.#i?.canShow(e)&&(this.#e.view=e,this.#i.draw())}#u(e){this.#e.tab=e,this.#t.draw()}#s(e){e==="in"?this.#i?.zoom(ae,void 0,!0):e==="out"?this.#i?.zoom(1/ae,void 0,!0):this.#i?.showAll()}#f(){for(let t of g("[data-side]"))t.addEventListener("click",()=>{this.#p(t.dataset.side==="back"?"back":"front")});for(let t of g("[data-view]"))t.addEventListener("click",()=>{this.#g(t.dataset.view==="photo"?"photo":"layers")});for(let t of g("[data-zoom]"))t.addEventListener("click",()=>{this.#s(t.dataset.zoom)});let e=h(".find input");e.addEventListener("input",()=>{this.#e.query=e.value,this.#t.draw()}),h(".keys").addEventListener("click",()=>{this.#r.showModal()}),h(".theme").addEventListener("click",Me),addEventListener("beforeprint",()=>{this.#y(!0)}),addEventListener("afterprint",()=>{this.#y(!1)}),this.#k()}#y(e){this.#e.printing=e,this.#t.draw()}#k(){let e=g("[data-tab]");for(let[t,i]of e.entries())i.addEventListener("click",()=>{this.#u(Be(i.dataset.tab))}),i.addEventListener("keydown",s=>{let o=Ce(s.key,t,e.length);if(o===void 0)return;s.preventDefault();let r=e.at(o);r?.click(),r?.focus()})}#a(){let e=new Map([["j",()=>{this.#c(1)}],["k",()=>{this.#c(-1)}],["f",()=>{this.#p(this.#e.side==="front"?"back":"front")}],["l",()=>{this.#g(this.#e.view==="photo"?"layers":"photo")}],["+",()=>{this.#s("in")}],["=",()=>{this.#s("in")}],["-",()=>{this.#s("out")}],["0",()=>{this.#s("fit")}],["?",()=>{this.#r.showModal()}],["Escape",()=>{this.#o(void 0)}],["/",()=>{this.#u("parts"),h(".find input").focus()}]]);addEventListener("keydown",t=>{if(t.ctrlKey||t.metaKey||t.altKey||this.#r.open||Te(t))return;let i=e.get(t.key);i&&(t.preventDefault(),i())})}};function Ee(n,e){let{box:t,region:i}=n;return!t||!i?void 0:n.outline!==""||n.photos.front||n.photos.back||e.any?{box:t,region:i}:void 0}function Be(n){return n==="parts"||n==="checks"?n:"problems"}function Ce(n,e,t){return n==="ArrowRight"?(e+1)%t:n==="ArrowLeft"?e-1:n==="Home"?0:n==="End"?t-1:void 0}function Te(n){let{target:e}=n;return!(e instanceof HTMLInputElement)||e.type==="checkbox"?!1:(n.key==="Escape"&&e.blur(),!0)}function Me(){let n=document.documentElement,e=n.dataset.theme?n.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;n.dataset.theme=e?"light":"dark"}new A(JSON.parse(h("#data").textContent)).start();})();', css: ':root{color-scheme:light dark;--bench: light-dark(#dfe5e2, #141b18);--grid: light-dark(#cdd6d2, #202a26);--panel: light-dark(#fbfdfc, #1c2522);--raise: light-dark(#eef3f0, #27322e);--ink: light-dark(#12201b, #e9f0ec);--muted: light-dark(#50615a, #a3b5ad);--line: light-dark(#cbd5d0, #36443e);--mask: light-dark(#0c6040, #74d3a4);--on-mask: light-dark(#fff, #0c1f17);--block: light-dark(#b9301a, #ff8468);--look: light-dark(#8a5800, #f2b956);--note: light-dark(#38627a, #93bfd8);--body: #14392b;--ease: cubic-bezier(.3, .7, .2, 1)}:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}*{box-sizing:border-box}[hidden]{display:none!important}html,body{height:100%}body{margin:0;font:400 15px/1.5 Barlow,Segoe UI,system-ui,sans-serif;color:var(--ink);background:var(--bench);display:grid;grid-template:auto minmax(0,1fr) / minmax(0,1fr) clamp(360px,31vw,460px);overflow:hidden}button,input{font:inherit;color:inherit}fieldset{min-width:0;margin:0}a{color:var(--mask)}button{cursor:pointer}h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}ul,ol{list-style:none}:focus-visible{outline:2px solid var(--mask);outline-offset:2px}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.top{grid-column:1 / -1;display:flex;align-items:baseline;gap:6px 22px;flex-wrap:wrap;padding:11px 18px;background:var(--panel);border-bottom:1px solid var(--line)}.top h1{font-size:18px;font-weight:600;line-height:1.3}.facts{display:flex;flex-wrap:wrap;gap:2px 18px;color:var(--muted);font-variant-numeric:tabular-nums}.top .end{margin-left:auto;display:flex;gap:4px;align-self:center}.plain{border:0;background:none;padding:5px 10px;border-radius:5px;color:var(--muted)}.plain:hover{background:var(--raise);color:var(--ink)}.stage{position:relative;overflow:hidden;touch-action:none;cursor:grab;user-select:none;--r: 26px}.stage.drag{cursor:grabbing}.grid,.marks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.grid line{stroke:var(--grid)}.marks .under{fill:none;stroke:#06140e;stroke-opacity:.5;stroke-width:4}.marks .over{fill:none;stroke:#7ff0ba;stroke-width:1.5}.world{position:absolute;left:0;top:0;transform-origin:0 0}.face{position:absolute;inset:0}.face>*{position:absolute;display:block;pointer-events:none}.sheet{inset:0;width:100%;height:100%}.sheet.thin{opacity:.55}.board-body{fill:var(--body);fill-rule:evenodd;stroke:#d9c47a;stroke-width:.12}.sheet.back{transform:scaleX(-1)}.flip{animation:flip .46s var(--ease)}@keyframes flip{0%{transform:perspective(2400px) rotateY(var(--from, 90deg))}to{transform:none}}.ruler{position:absolute;background:var(--panel);color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums;pointer-events:none}.ruler svg{display:block;width:100%;height:100%}.ruler text{fill:currentcolor}.ruler line{stroke:currentcolor;stroke-opacity:.8}.ruler .minor{stroke-opacity:.35}.ruler.x{left:0;right:0;top:0;height:var(--r);border-bottom:1px solid var(--line)}.ruler.y{left:0;top:0;bottom:0;width:var(--r);border-right:1px solid var(--line)}.corner{position:absolute;left:0;top:0;width:var(--r);height:var(--r);background:var(--panel);border:solid var(--line);border-width:0 1px 1px 0;display:grid;place-items:center;font-size:10px;color:var(--muted)}.tag{position:absolute;background:var(--mask);color:var(--on-mask);font-size:11px;font-weight:500;padding:1px 5px;border-radius:3px;font-variant-numeric:tabular-nums;white-space:nowrap}.level svg{width:11px;height:11px;flex:none;overflow:visible}.level path{fill:var(--c)}.tag.tx{top:4px;translate:-50% 0}.tag.ty{left:2px;translate:0 -50%}.pin{position:absolute;left:0;top:0;width:24px;height:24px;margin:-12px 0 0 -12px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer}.pin svg{width:13px;height:13px;overflow:visible;transition:scale .18s var(--ease)}.pin path{fill:var(--c);stroke:#fff;stroke-width:1.6;paint-order:stroke}.pin:hover svg{scale:1.5}.pin.dim{opacity:.22}.pin.on{z-index:3}.pin.on svg{scale:1.9}.l-block{--t: var(--block);--c: #e0402a}.l-look{--t: var(--look);--c: #e8a21c}.l-note{--t: var(--note);--c: #4f9cc4}.tools{position:absolute;left:calc(var(--r) + 12px);right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;pointer-events:none}.tools>*{pointer-events:auto}.seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:3px}.seg button{border:0;background:none;padding:5px 12px;border-radius:4px;color:var(--muted);min-width:34px}.seg button:hover{color:var(--ink)}.seg [aria-pressed=true]{background:var(--mask);color:var(--on-mask);font-weight:500}.seg [aria-pressed=true]:hover{color:var(--on-mask)}.zoom{margin-left:auto}.legend{position:absolute;right:12px;top:calc(var(--r) + 12px);max-height:calc(100% - var(--r) - 84px);overflow:auto;display:flex;flex-direction:column;padding:6px;min-width:150px}.legend label{display:flex;align-items:center;gap:9px;padding:3px 7px;border-radius:4px;cursor:pointer}.legend label:hover{background:var(--raise)}.legend input{appearance:none;width:13px;height:13px;margin:0;border-radius:3px;border:2px solid var(--c);background:transparent}.legend input:checked{background:var(--c)}.panel{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}.answer{padding:20px 20px 16px}.answer h2{font-size:27px;line-height:1.15;font-weight:600;letter-spacing:-.01em;text-wrap:balance}.answer.block h2{color:var(--block)}.answer.clear h2{color:var(--mask)}.answer p{color:var(--muted);margin-top:6px;max-width:44ch}.tabs{display:flex;gap:2px;padding:0 12px;border-bottom:1px solid var(--line)}.tabs button{border:0;background:none;padding:8px 10px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}.tabs [aria-selected=true]{color:var(--ink);font-weight:600;border-color:var(--mask)}.tabs button:hover{color:var(--ink)}.body{overflow:auto;flex:1;overscroll-behavior:contain}.level{padding-top:8px;font-size:14px}.level button{display:flex;align-items:center;gap:8px;width:100%;padding:7px 20px;border:0;background:none;color:var(--t);font-weight:600;text-align:left}.level button:hover{background:var(--raise)}.level button:after{content:"";width:7px;height:7px;border:solid currentcolor;border-width:0 1.5px 1.5px 0;rotate:-45deg}.level button[aria-expanded=true]:after{rotate:45deg;translate:0 -2px}.level .n{margin-left:auto;color:var(--muted);font-weight:400;font-variant-numeric:tabular-nums}.only{display:flex;align-items:center;gap:8px;padding:12px 20px 0;color:var(--muted)}.only input{width:16px;height:16px;margin:0;accent-color:var(--mask)}.group>button{display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:100%;text-align:left;border:0;background:none;padding:9px 20px}.group>button:hover{background:var(--raise)}.group .n{color:var(--muted);font-variant-numeric:tabular-nums}.group.open{background:var(--raise)}.group.open>button{font-weight:600}.detail{padding:0 20px 16px}.detail .why{max-width:52ch}.detail ol{margin:10px 0 0;counter-reset:s}.detail li{position:relative;padding:3px 0 3px 22px;counter-increment:s}.detail li:before{content:counter(s);position:absolute;left:0;color:var(--mask);font-weight:600}.detail .rule{margin-top:10px;color:var(--muted);font-size:13px;overflow-wrap:anywhere}.detail details{margin-top:10px}.detail summary{color:var(--muted);cursor:pointer}.detail dl{display:grid;grid-template-columns:minmax(80px,auto) minmax(0,1fr);gap:4px 14px;margin-top:6px;font-size:13px}.detail dt{color:var(--muted)}.detail dd{overflow-wrap:anywhere}.walk{display:flex;align-items:center;gap:6px;margin:14px 0 6px}.walk span{font-variant-numeric:tabular-nums;color:var(--muted);margin-right:auto}.btn{border:1px solid var(--line);background:var(--panel);border-radius:5px;padding:5px 12px}.btn:hover{border-color:var(--mask)}.places{margin-top:10px;max-height:236px;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:6px}.item{display:block;width:100%;text-align:left;border:0;background:none;padding:6px 11px;overflow-wrap:anywhere}.item+.item{border-top:1px solid var(--line)}.item:hover{background:var(--raise)}.item[aria-current=true]{background:var(--mask);color:var(--on-mask)}.item small{display:block;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}.item[aria-current=true] small{color:inherit}.find{position:sticky;top:0;background:var(--panel);padding:12px 20px 8px;z-index:1}.find input{width:100%;padding:8px 11px;border:1px solid var(--line);border-radius:6px;background:var(--raise)}.part:disabled{cursor:default}.part{content-visibility:auto;contain-intrinsic-size:auto 52px;display:grid;grid-template-columns:58px 1fr;gap:0 10px;width:100%;text-align:left;border:0;background:none;padding:6px 20px}.part:hover{background:var(--raise)}.part[aria-current=true]{background:var(--mask);color:var(--on-mask)}.part b{font-weight:600}.part small{grid-column:2;color:var(--muted);font-size:13px;overflow-wrap:anywhere}.part[aria-current=true] small{color:inherit}.checks{padding:4px 20px 24px}.checks h3{font-size:14px;font-weight:600;padding:14px 0 4px}.checks dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}.checks dt,.checks dd{padding:6px 8px 6px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.checks dd{color:var(--muted);white-space:pre-line}.checks li{padding:4px 0}.checks p{color:var(--muted);margin-top:16px}.empty{padding:28px 20px;color:var(--muted)}dialog{border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink);padding:20px 24px;max-width:380px}dialog h2{font-size:18px}dialog::backdrop{background:#08100d73}dialog dl{display:grid;grid-template-columns:auto 1fr;gap:7px 18px;margin:12px 0 18px}dialog dt{font-weight:600}.no-board{grid-template:auto minmax(0,1fr) / minmax(0,1fr)}.no-board .stage{display:none}.no-board .panel{border:0;width:min(760px,100%);justify-self:center}@media(max-width:860px){body{grid-template:auto 44dvh minmax(0,1fr) / minmax(0,1fr)}.top{padding:9px 100px 9px 14px;position:relative}.top .end{position:absolute;right:6px;top:4px}.facts span:nth-child(n+4){display:none}.top .keys{display:none}.stage{--r: 0px}.pin svg{width:10px;height:10px}.no-board{grid-template:auto minmax(0,1fr) / minmax(0,1fr)}.ruler,.corner,.tag{display:none}.tools{left:8px;right:8px;bottom:8px;gap:6px;flex-wrap:nowrap}.legend{display:none}.panel{border-left:0;border-top:1px solid var(--line)}.answer{padding:14px 16px 10px}.answer h2{font-size:22px}.seg{padding:2px}.seg button{padding:5px 9px;min-width:32px}.seg button,.btn,.plain{min-height:40px}.tabs button{min-height:44px}.group>button,.detail,.level button,.only,.part,.find{padding-left:16px;padding-right:16px}.group>button,.level button,.only{min-height:44px}.only input{width:20px;height:20px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}@media(forced-colors:active){.seg [aria-pressed=true],.item[aria-current=true],.part[aria-current=true]{outline:2px solid Highlight}}@media print{:root,:root[data-theme]{color-scheme:light}body{display:block;overflow:visible;height:auto;background:#fff}.stage{height:88mm;break-inside:avoid;print-color-adjust:exact}.tools,.tabs,.top .end,.walk,.only,.detail details,.find{display:none}.panel{border:0;display:block}.body,.places{overflow:visible;max-height:none}.group{break-inside:avoid}}', body: page_default, fonts: [{ weight: 400, subset: "latin", data: barlow_latin_400_default }, { weight: 400, subset: "latin-ext", data: barlow_latin_ext_400_default }, { weight: 500, subset: "latin", data: barlow_latin_500_default }, { weight: 500, subset: "latin-ext", data: barlow_latin_ext_500_default }, { weight: 600, subset: "latin", data: barlow_latin_600_default }, { weight: 600, subset: "latin-ext", data: barlow_latin_ext_600_default }] };
 
 // src/report/board/page.ts
 var UNICODE_RANGES = /* @__PURE__ */ new Map([
@@ -80441,14 +80447,14 @@ async function drawBoard(project, options) {
   const file3 = mainBoardFile(project);
   if (file3 === void 0) return void 0;
   options.onDraw?.();
-  const boardFile = import_node_path56.default.resolve(options.root, file3);
+  const boardFile = import_node_path57.default.resolve(options.root, file3);
   const plan = await readBoardPlan(boardFile);
   if (!plan) {
     const reasons = [`${file3} could not be read`];
     return { project: project.projectFile, outline: "", photos: {}, layers: {}, parts: [], reasons };
   }
   const images = await timed(
-    `draw ${import_node_path56.default.basename(boardFile)}`,
+    `draw ${import_node_path57.default.basename(boardFile)}`,
     () => drawBoardImages(boardFile, {
       ...options.kicadCli ? { kicadCli: options.kicadCli } : {},
       ...options.signal ? { signal: options.signal } : {}
@@ -80465,8 +80471,8 @@ async function drawBoard(project, options) {
   };
 }
 function mainBoardFile(project) {
-  const name = import_node_path56.default.parse(project.projectFile).name;
-  return project.boardFiles.find((file3) => import_node_path56.default.parse(file3).name === name) ?? project.boardFiles.at(0);
+  const name = import_node_path57.default.parse(project.projectFile).name;
+  return project.boardFiles.find((file3) => import_node_path57.default.parse(file3).name === name) ?? project.boardFiles.at(0);
 }
 function photos(images, plan) {
   const front = pagePhoto(images.photo.front, plan);
@@ -80501,7 +80507,7 @@ async function writeReports(result, root, outputs, loaded, stdout, locale = "en"
     }));
     written.set(format, await writeOrStdout(root, target, text, stdout));
   }
-  return Object.fromEntries(written);
+  return written;
 }
 function reportText(format, result, locale, page) {
   switch (format) {
@@ -80523,21 +80529,23 @@ var REPORT_LABELS = /* @__PURE__ */ new Map([
   ["markdown", "Markdown report"],
   ["junit", "JUnit report"]
 ]);
-function reportLinks(root, targets, pageTarget) {
-  const directory = import_node_path57.default.dirname(import_node_path57.default.resolve(root, normalizePathInput(pageTarget)));
+function reportLinks(root, targets, pageTarget2) {
+  const directory = import_node_path58.default.dirname(import_node_path58.default.resolve(root, normalizePathInput(pageTarget2)));
   return [...REPORT_LABELS].flatMap(([format, label]) => {
     const target = targets.get(format);
     if (!target || target === "-") return [];
-    const file3 = import_node_path57.default.relative(directory, import_node_path57.default.resolve(root, normalizePathInput(target)));
-    return [{ label, href: file3.split(import_node_path57.default.sep).join("/") }];
+    const file3 = import_node_path58.default.relative(directory, import_node_path58.default.resolve(root, normalizePathInput(target)));
+    return [{ label, href: file3.split(import_node_path58.default.sep).join("/") }];
   });
 }
 var REPORT_FORMATS = ["json", "sarif", "markdown", "junit", "html"];
 function reportTargets(outputs, loaded) {
   const chosen = /* @__PURE__ */ new Map();
-  for (const [format, target] of [...Object.entries(loaded.config.report ?? {}), ...Object.entries(outputs)]) {
+  const { page, ...others } = outputs;
+  for (const [format, target] of [...Object.entries(loaded.config.report ?? {}), ...Object.entries(others)]) {
     if (typeof target === "string") chosen.set(format, target);
   }
+  if (page) chosen.set("html", page);
   const targets = /* @__PURE__ */ new Map();
   for (const format of REPORT_FORMATS) {
     const target = chosen.get(format);
@@ -80550,9 +80558,337 @@ async function writeOrStdout(root, target, content, stdout) {
     stdout.write(content);
     return "-";
   }
-  const file3 = import_node_path57.default.resolve(root, normalizePathInput(target));
+  const file3 = import_node_path58.default.resolve(root, normalizePathInput(target));
   await writeTextFile(file3, content);
   return file3;
+}
+
+// src/cli/report-page.ts
+var import_promises20 = __toESM(require("node:fs/promises"), 1);
+var import_node_os5 = __toESM(require("node:os"), 1);
+var import_node_path59 = __toESM(require("node:path"), 1);
+function pageTarget({ named, byItself, mayOpen }) {
+  const opens = mayOpen && browserAvailable();
+  const temporary = opens && byItself && !named;
+  return { wanted: named || temporary, temporary, opens };
+}
+async function temporaryPage() {
+  const folder = await import_promises20.default.mkdtemp(import_node_path59.default.join(import_node_os5.default.tmpdir(), "boardreadyops-"));
+  return import_node_path59.default.join(folder, "board-report.html");
+}
+
+// src/cli/run-view.ts
+init_t();
+
+// src/report/annotations.ts
+function formatAnnotation(finding2) {
+  const command = severityToAnnotationCommand(finding2.severity);
+  const params = [
+    `file=${escapeProperty(finding2.resource.path)}`,
+    finding2.location?.line ? `line=${finding2.location.line}` : void 0,
+    finding2.location?.column ? `col=${finding2.location.column}` : void 0,
+    `title=${escapeProperty(finding2.ruleId)}`
+  ].filter(Boolean);
+  return `::${command} ${params.join(",")}::${escapeData(finding2.message)}`;
+}
+function severityToAnnotationCommand(severity) {
+  if (severity === "critical" || severity === "high") {
+    return "error";
+  }
+  if (severity === "medium" || severity === "low") {
+    return "warning";
+  }
+  return "notice";
+}
+function emitAnnotations(findings, stream = process.stdout) {
+  for (const finding2 of findings) {
+    stream.write(`${formatAnnotation(finding2)}
+`);
+  }
+}
+function escapeData(value) {
+  return value.replaceAll("%", "%25").replaceAll("\r", "%0D").replaceAll("\n", "%0A");
+}
+function escapeProperty(value) {
+  return escapeData(value).replaceAll(":", "%3A").replaceAll(",", "%2C");
+}
+
+// src/cli/run-view.ts
+init_markdown();
+
+// src/cli/terminal.ts
+var import_picocolors2 = __toESM(require_picocolors(), 1);
+function isTerminal(stream) {
+  return "isTTY" in stream && stream.isTTY === true;
+}
+function terminalColors(stream, mode = "auto", env = process.env) {
+  const supported = isTerminal(stream) && !env.NO_COLOR && env.TERM !== "dumb";
+  return import_picocolors2.default.createColors(mode === "always" || mode === "auto" && supported);
+}
+var DEFAULT_COLUMNS = 80;
+var MAX_COLUMNS = 120;
+function terminalColumns(stream) {
+  const columns = "columns" in stream && typeof stream.columns === "number" ? stream.columns : 0;
+  return columns > 0 ? Math.min(columns, MAX_COLUMNS) : DEFAULT_COLUMNS;
+}
+
+// src/cli/progress.ts
+var FRAMES = ["\u280B", "\u2819", "\u2839", "\u2838", "\u283C", "\u2834", "\u2826", "\u2827", "\u2807", "\u280F"];
+var CLEAR_LINE = "\r\x1B[K";
+var Progress = class {
+  constructor(stream, colors, quiet) {
+    this.stream = stream;
+    this.colors = colors;
+    this.active = !quiet && isTerminal(stream);
+  }
+  stream;
+  colors;
+  timer;
+  text = "";
+  frame = 0;
+  active;
+  show(text) {
+    if (!this.active) return;
+    this.text = text;
+    if (this.timer) return;
+    this.timer = setInterval(() => {
+      this.draw();
+    }, 80);
+    this.timer.unref();
+    this.draw();
+  }
+  clear() {
+    if (!this.timer) return;
+    clearInterval(this.timer);
+    this.timer = void 0;
+    this.stream.write(CLEAR_LINE);
+  }
+  draw() {
+    const mark3 = FRAMES.at(this.frame % FRAMES.length) ?? "";
+    this.frame += 1;
+    this.stream.write(`${CLEAR_LINE}${this.colors.cyan(mark3)} ${this.text}`);
+  }
+};
+
+// src/cli/run-summary.ts
+var import_node_util3 = require("node:util");
+init_t();
+
+// src/report/board/words.ts
+var LEVELS = [
+  { level: "block", title: "Fix before ordering", shape: "M6 0 12 6 6 12 0 6Z" },
+  { level: "look", title: "Look at these", shape: "M6 .5 12 11.5H0Z" },
+  { level: "note", title: "Good to know", shape: "M6 0A6 6 0 1 1 6 12 6 6 0 0 1 6 0Z" }
+];
+function plural2(count, word) {
+  return `${count} ${word}${count === 1 ? "" : "s"}`;
+}
+function answer(data, hasBoard) {
+  const blocking = data.groups.filter((group) => group.level === "block");
+  const missing = data.missing.length > 0 ? `Could not be checked: ${data.missing.join(", ")}.` : "";
+  if (blocking.length > 0) {
+    const places = blocking.reduce((sum, group) => sum + group.places.length, 0);
+    const onBoard = hasBoard && blocking.some((group) => group.places.some((place) => place.x !== void 0));
+    const next = onBoard ? "Choose one to see it on the board." : "Choose one for the details.";
+    return {
+      tone: "block",
+      title: `${plural2(blocking.length, "problem")} to fix before you order`,
+      text: [`${blocking.length === 1 ? "It appears" : "They appear"} in ${plural2(places, "place")}. ${next}`, missing].filter(Boolean).join(" ")
+    };
+  }
+  if (missing) {
+    return {
+      tone: "open",
+      title: "Not fully checked",
+      text: `${missing} The other checks found nothing that blocks an order.`
+    };
+  }
+  return { tone: "clear", title: "Nothing found that blocks an order", text: coverage(data) };
+}
+function coverage(data) {
+  const ran = data.checked_list.length;
+  const left = data.not_checked.length;
+  if (ran === 0) return "The Checks tab shows what was covered.";
+  if (left === 0) return `${plural2(ran, "check")} ran.`;
+  return `${plural2(ran, "check")} ran, ${left} did not. The Checks tab says which.`;
+}
+
+// src/cli/run-summary.ts
+var MAX_ROWS = 8;
+function runSummary({ result, checks, colors, columns }) {
+  const data = boardPageData({ result, checks });
+  const { tone, title } = answer(data, false);
+  return [
+    "",
+    colors.dim(cut(`${data.project}${otherProjects(result.projects.length - 1)}`, columns)),
+    colors.bold(headlineColor(tone, colors)(title)),
+    ...coverage2(result, data).flatMap((line) => wrap(line, columns)),
+    ...groupLines(data.groups, colors, columns),
+    ...relaxedNote(result).map((line) => colors.dim(cut(line, columns))),
+    ""
+  ].join("\n");
+}
+function headlineColor(tone, colors) {
+  if (tone === "block") return colors.red;
+  return tone === "clear" ? colors.green : colors.yellow;
+}
+function mark2(level, colors) {
+  if (level === "block") return colors.red("\u25C6");
+  return level === "look" ? colors.yellow("\u25B2") : colors.blue("\u25CF");
+}
+function otherProjects(count) {
+  return count > 0 ? ` and ${plural2(count, "more project")}` : "";
+}
+function coverage2(result, data) {
+  const missing = data.missing.join(", ");
+  if (result.findings.some((finding2) => finding2.ruleId.endsWith(".kicad-cli-unavailable"))) {
+    return [`KiCad was not found, so this did not run: ${missing}.`, t("cli.run.installKicad")];
+  }
+  if (missing) return [`Could not be checked: ${missing}.`];
+  return data.checked_list.length > 0 ? [`${plural2(data.checked_list.length, "check")} ran.`] : [];
+}
+function groupLines(groups, colors, columns) {
+  const lines2 = [];
+  let free = MAX_ROWS;
+  let named = false;
+  for (const { level, title } of LEVELS) {
+    const own3 = groups.filter((group) => group.level === level);
+    if (own3.length === 0) continue;
+    const shown = level === "note" && named ? [] : own3.slice(0, free);
+    free -= shown.length;
+    const rest = own3.length - shown.length;
+    lines2.push("");
+    if (shown.length === 0) {
+      lines2.push(`${title}: ${rest}${named ? " more" : ""}`);
+      continue;
+    }
+    named = true;
+    lines2.push(colors.bold(title), ...shown.map((group) => `  ${mark2(level, colors)} ${row(group, columns - 4)}`));
+    if (rest > 0) lines2.push(colors.dim(`    ${rest} more`));
+  }
+  return lines2;
+}
+function row(group, width) {
+  const places = group.places.length > 1 ? `, ${group.places.length} places` : "";
+  return `${cut(group.title, width - places.length)}${places}`;
+}
+function relaxedNote(result) {
+  if (result.ruleProfile?.id !== "first-run") return [];
+  return ["", "Without boardreadyops.yml some checks do not block. Add it: boardreadyops init"];
+}
+function wrap(text, width) {
+  const lines2 = [];
+  let line = "";
+  for (const word of text.split(" ")) {
+    if (line && line.length + 1 + word.length > width) {
+      lines2.push(line);
+      line = word;
+    } else {
+      line = line ? `${line} ${word}` : word;
+    }
+  }
+  return [...lines2, line];
+}
+function cut(text, width) {
+  const clean = (0, import_node_util3.stripVTControlCharacters)(text).replaceAll(/[\p{Cc}\s]+/gu, " ").trim();
+  const letters = [...clean];
+  return letters.length <= width ? clean : `${letters.slice(0, Math.max(1, width - 1)).join("")}\u2026`;
+}
+
+// src/cli/run-view.ts
+function terminalView(options) {
+  const { stdout } = options.streams;
+  const colors = terminalColors(stdout, options.color);
+  const progress = progressOf(options);
+  return {
+    ...progress,
+    checked(result, checks) {
+      progress.stop();
+      if (result.projects.length > 0) {
+        stdout.write(`${runSummary({ result, checks, colors, columns: terminalColumns(stdout) })}
+`);
+      } else {
+        stdout.write(`
+${colors.bold(t("cli.run.noProject", {}, options.locale))}
+  ${options.root}
+`);
+        stdout.write(`${t("cli.run.noProjectHint", {}, options.locale)}
+  npx boardreadyops <folder>
+
+`);
+      }
+    },
+    written(result, files) {
+      progress.stop();
+      for (const file3 of files) stdout.write(`Report: ${file3}
+`);
+      if (options.pageHint && result.projects.length > 0) {
+        stdout.write(`${t("cli.run.pageHint", {}, options.locale)}
+`);
+      }
+      annotate(result, options);
+    },
+    opened(started) {
+      if (!started) stdout.write(`${t("cli.run.openYourself", {}, options.locale)}
+`);
+    }
+  };
+}
+function plainView(options) {
+  const { stdout, stderr } = options.streams;
+  const progress = progressOf(options);
+  return {
+    ...progress,
+    checked(result) {
+      progress.stop();
+      if (options.quiet) return;
+      stderr.write(`${statusLine(result, terminalColors(stderr, options.color))}
+`);
+      if (options.notice && result.ruleProfile?.id === "first-run") {
+        stderr.write(`${t("report.ruleProfile.firstRunNotice", {}, options.locale)}
+`);
+      }
+    },
+    written(result) {
+      progress.stop();
+      if (options.markdown) stdout.write(formatMarkdown(result, [], void 0, options.locale));
+      annotate(result, options);
+    },
+    opened: () => void 0
+  };
+}
+function progressOf({ streams, color, quiet }) {
+  const colors = terminalColors(streams.stderr, color);
+  const line = new Progress(streams.stderr, colors, quiet);
+  return {
+    start: () => {
+      line.show("Reading the KiCad files");
+    },
+    progress: (done, total) => {
+      line.show(`Checked ${done} of ${total}`);
+    },
+    drawing: () => {
+      line.show("Drawing the board for the report");
+    },
+    stop: () => {
+      line.clear();
+    },
+    failed: () => {
+      line.clear();
+      if (!quiet) streams.stderr.write(`\u{1F4A5} ${colors.red("Analysis Error!")}
+`);
+    }
+  };
+}
+function statusLine({ exitCode, findings }, colors) {
+  if (exitCode !== 0) return `\u274C ${colors.red("Preflight Failed!")}`;
+  if (findings.length === 0) return `\u2728 ${colors.green("Preflight Passed!")}`;
+  const words = findings.length === 1 ? "finding requires" : "findings require";
+  const text = `Scan complete: ${findings.length} ${words} review (non-blocking).`;
+  return `\u26A0\uFE0F ${colors.yellow(text)}`;
+}
+function annotate(result, { annotations, streams }) {
+  if (annotations && process.env.GITHUB_ACTIONS === "true") emitAnnotations(result.findings, streams.stderr);
 }
 
 // src/cli/commands/run.ts
@@ -80626,16 +80962,29 @@ function resolveResultExitCode(result, mode) {
   }
   return runResultIsNonPass(result) ? 1 : 0;
 }
-function preflightStatusMessage(exitCode, findingCount) {
-  if (exitCode !== 0) return "\u274C \x1B[31mPreflight Failed!\x1B[0m";
-  if (findingCount === 0) return "\u2728 \x1B[32mPreflight Passed!\x1B[0m";
-  const findings = findingCount === 1 ? "finding requires" : "findings require";
-  return `\u26A0\uFE0F \x1B[33mScan complete: ${findingCount} ${findings} review (non-blocking).\x1B[0m`;
+function showsSummary(options, loaded, streams) {
+  const targets = [...Object.values(loaded.config.report ?? {}), ...Object.values(outputOptions(options))];
+  return isTerminal(streams.stdout) && !targets.includes("-");
+}
+function runView(root, options, loaded, streams, locale, hasPage) {
+  const shared = {
+    streams,
+    color: options.color,
+    quiet: options.quiet === true,
+    annotations: options.annotations !== false,
+    locale
+  };
+  if (showsSummary(options, loaded, streams)) return terminalView({ ...shared, root, pageHint: !hasPage });
+  return plainView({
+    ...shared,
+    markdown: !hasExplicitReportOutput(options),
+    notice: !writesReportToStdout(options)
+  });
 }
 async function runCommand(pathInput, options, streams, commandName = "run", runtime = {}) {
   runtime.signal?.throwIfAborted();
   const locale = resolveLocale();
-  const root = await canonicalRoot(import_node_path58.default.resolve(normalizePathInput(pathInput ?? ".")));
+  const root = await canonicalRoot(import_node_path60.default.resolve(normalizePathInput(pathInput ?? ".")));
   runtime.signal?.throwIfAborted();
   const logger = createCliLogger(root, options, streams.stderr);
   const startedAt = performance.now();
@@ -80663,50 +81012,50 @@ async function runCommand(pathInput, options, streams, commandName = "run", runt
       nextScope = createRunScope(onStep);
       return scope.run(analyze);
     };
+    const configured = new Map(Object.entries(loaded.config.report ?? {}));
+    const { page: namedPage } = outputOptions(options);
+    const namesPage = namedPage !== void 0;
+    const page = pageTarget({
+      named: namesPage || configured.get("html") !== void 0,
+      // `run` shows the board without being asked, unless only other reports are wanted.
+      byItself: commandName === "run" && !hasExplicitReportOutput(options),
+      mayOpen: (commandName === "run" || namesPage) && options.open !== false && options.watch !== true && showsSummary(options, loaded, streams)
+    });
     const analyze = async () => {
-      let spinner;
-      if (options.quiet !== true) {
-        spinner = new Spinner(streams.stderr, "Analyzing KiCad files...");
-        spinner.start();
-      }
+      const view = runView(root, options, loaded, streams, locale, page.wanted);
+      view.start();
       try {
         const checks = [];
         const result = await runPipeline(
           {
             ...pipelineInputFromCli(root, options, options.annotations ?? true),
             onCheck: (check3) => checks.push(check3),
+            onProgress: view.progress,
             ...runtime.signal ? { signal: runtime.signal } : {}
           },
           logger
         );
         const resultExitCode = resolveResultExitCode(result, options.mode);
         const cliResult = withCliStatus(result, resultExitCode);
-        if (spinner) {
-          spinner.stop(preflightStatusMessage(resultExitCode, result.findings.length));
-          if (result.ruleProfile?.id === "first-run" && !writesReportToStdout(options)) {
-            streams.stderr.write(`${t("report.ruleProfile.firstRunNotice", {}, locale)}
-`);
-          }
-        }
-        await writeReports(cliResult, root, outputOptions(options), loaded, streams.stdout, locale, {
+        view.checked(cliResult, checks);
+        const hasProject = result.projects.length > 0;
+        const outputs = outputOptions(options);
+        if (page.temporary && hasProject) outputs.page = await temporaryPage();
+        const files = await writeReports(cliResult, root, outputs, loaded, streams.stdout, locale, {
           checks,
           kicadCli: options.kicadCli,
           signal: runtime.signal,
-          onDraw: () => {
-            if (options.quiet !== true) streams.stderr.write("Drawing the board for the HTML report\u2026\n");
-          }
+          onDraw: view.drawing
         });
-        if (!hasExplicitReportOutput(options)) {
-          streams.stdout.write(formatMarkdown(cliResult, [], void 0, locale));
-        }
-        if (options.annotations !== false) {
-          emitAnnotations(cliResult.findings, streams.stderr);
-        }
+        view.written(
+          cliResult,
+          [...files.values()].filter((file3) => file3 !== "-")
+        );
+        const pageFile = files.get("html");
+        if (page.opens && hasProject && pageFile) view.opened(await (runtime.openFile ?? openFile)(pageFile));
         return resultExitCode;
       } catch (err) {
-        if (spinner) {
-          spinner.stop("\u{1F4A5} \x1B[31mAnalysis Error!\x1B[0m");
-        }
+        view.failed();
         throw err;
       }
     };
@@ -80774,48 +81123,15 @@ async function runCommand(pathInput, options, streams, commandName = "run", runt
     });
   }
 }
-var Spinner = class {
-  constructor(stream, text) {
-    this.stream = stream;
-    this.text = text;
-    this.isTTY = "isTTY" in stream && stream.isTTY === true;
-  }
-  stream;
-  text;
-  timer = null;
-  frames = ["\u280B", "\u2819", "\u2839", "\u2838", "\u283C", "\u2834", "\u2826", "\u2827", "\u2807", "\u280F"];
-  idx = 0;
-  isTTY;
-  start() {
-    if (!this.isTTY) return;
-    this.stream.write("\x1B[?25l");
-    this.timer = setInterval(() => {
-      const frame = this.frames[this.idx % this.frames.length];
-      this.idx++;
-      this.stream.write(`\r\x1B[36m${frame}\x1B[0m ${this.text}`);
-    }, 80);
-  }
-  stop(finalText) {
-    if (!this.isTTY) {
-      this.stream.write(`${finalText}
-`);
-      return;
-    }
-    if (this.timer) {
-      clearInterval(this.timer);
-      this.timer = null;
-    }
-    this.stream.write(`\r\x1B[K${finalText}
-`);
-    this.stream.write("\x1B[?25h");
-  }
-};
 function isFileRelevant(filename) {
   const normalized = filename.replaceAll("\\", "/");
   if (normalized.includes("/node_modules/") || normalized.includes("/.git/") || normalized.includes("/build/") || normalized.includes("/dist/") || normalized.includes("/coverage/") || normalized.startsWith("node_modules/") || normalized.startsWith(".git/") || normalized.startsWith("build/") || normalized.startsWith("dist/") || normalized.startsWith("coverage/")) {
     return false;
   }
   return normalized.endsWith(".kicad_pro") || normalized.endsWith(".kicad_sch") || normalized.endsWith(".kicad_pcb") || normalized.endsWith("boardreadyops.yml") || normalized.endsWith("boardreadyops.yaml") || normalized.endsWith(".csv") || normalized.endsWith(".json");
+}
+function addRunOptions(command) {
+  return addCommonOptions(command).option("--html [path]", "write the HTML report with the drawing of the board").option("--no-open", "do not open the HTML report in the browser");
 }
 function addCommonOptions(command) {
   return command.option("--config <path>", "boardreadyops.yml location").option("--watch", "watch files for changes and re-run checks").option("--project <path>", "specific .kicad_pro").option("--mode <mode>", "warn or enforce", "warn").option("--release-mode <mode>", "prototype|pilot|production release context").option("--require-kicad", "exit non-zero if kicad-cli missing").option("--kicad-cli <path>", "explicit kicad-cli path").option("--bom <path>", "BOM source path or auto").option("--pinmap <path>", "pinmap file path").option("--variant <name>", "KiCad variant name").option("--concurrency <count>", "checks to run at the same time, at most 4", positiveInteger2).option("--gate <name>", "gate from boardreadyops.yml").option("--sarif [path]", "write SARIF report").option("--json [path]", "write JSON report").option("--markdown [path]", "write Markdown report").option("--fail-on <level>", "critical|high|medium|low|never", "high").option("--rule <id>", "restrict to rule", collect, []).option("--skip <id>", "skip rule", collect, []).option("--no-annotations", "disable GitHub annotations").option("--quiet", "suppress informational output").option("--verbose", "verbose output").option("--color <mode>", "auto|always|never", "auto").option("--format <format>", "output format: text or json", outputFormatInput).option("--log-format <format>", "text or json", logFormatInput).option("--log-level <level>", "debug|info|warn|error|critical|silent", logLevelInput).option("--log-file <path>", "write structured logs to a file").option("--log-file-max-bytes <bytes>", "rotate log file after this many bytes", positiveInteger2).option("--log-file-retention <count>", "number of rotated log files to keep", nonNegativeInteger);
@@ -80857,7 +81173,7 @@ function logLevelInput(value) {
 }
 function createCliLogger(root, options, stream) {
   return createLogger({
-    level: effectiveLogLevel(options),
+    level: effectiveLogLevel(options, stream),
     format: options.logFormat ?? envLogFormat(),
     stream,
     projectRoot: root,
@@ -80866,7 +81182,7 @@ function createCliLogger(root, options, stream) {
     retention: options.logFileRetention ?? envNonNegativeInteger("BOARDREADY_LOG_FILE_RETENTION") ?? void 0
   });
 }
-function effectiveLogLevel(options) {
+function effectiveLogLevel(options, stream) {
   if (options.logLevel) {
     return options.logLevel;
   }
@@ -80880,7 +81196,8 @@ function effectiveLogLevel(options) {
   if (options.verbose) {
     return "debug";
   }
-  return "info";
+  const logged = options.logFormat ?? options.logFile ?? process.env.BOARDREADY_LOG_FILE;
+  return isTerminal(stream) && !logged ? "warn" : "info";
 }
 function envLogFormat() {
   const value = process.env.BOARDREADY_LOG_FORMAT?.trim();
@@ -80908,13 +81225,15 @@ function envNonNegativeInteger(name) {
 }
 function resolveOptionalPath(root, value) {
   const trimmed = value?.trim();
-  return trimmed ? import_node_path58.default.resolve(root, normalizePathInput(trimmed)) : void 0;
+  return trimmed ? import_node_path60.default.resolve(root, normalizePathInput(trimmed)) : void 0;
 }
 function outputOptions(options) {
+  const given = new Map(Object.entries(options));
   return {
     json: writesJsonToStdout(options) ? "-" : optionPath(options.json, "boardreadyops.findings.json"),
     sarif: optionPath(options.sarif, "boardreadyops.sarif.json"),
-    markdown: optionPath(options.markdown, "boardreadyops.report.md")
+    markdown: optionPath(options.markdown, "boardreadyops.report.md"),
+    page: optionPath(given.get("html"), "boardreadyops.report.html")
   };
 }
 function optionPath(value, fallback) {
@@ -80924,7 +81243,7 @@ function optionPath(value, fallback) {
   return typeof value === "string" ? value : void 0;
 }
 function hasExplicitReportOutput(options) {
-  return Boolean(writesJsonToStdout(options) || options.json || options.sarif || options.markdown);
+  return Object.values(outputOptions(options)).some(Boolean);
 }
 function writesReportToStdout(options) {
   return !hasExplicitReportOutput(options) || Object.values(outputOptions(options)).includes("-");
@@ -80997,22 +81316,22 @@ function isPathLike(value) {
 }
 
 // src/cli/commands/doctor.ts
-var import_node_path60 = __toESM(require("node:path"), 1);
+var import_node_path62 = __toESM(require("node:path"), 1);
 init_version();
 init_t();
 
 // src/cli/commands/doctor-workflow.ts
-var import_node_path59 = __toESM(require("node:path"), 1);
+var import_node_path61 = __toESM(require("node:path"), 1);
 async function discoverGerberOutputs(root, projects) {
   const projectRoots = projects.length > 0 ? projects.map((project) => project.root) : [];
   const files = await Promise.all(
-    projectRoots.map((projectRoot) => globFiles(import_node_path59.default.resolve(root, projectRoot), ["**/*.gbr", "**/*.gbrjob"]))
+    projectRoots.map((projectRoot) => globFiles(import_node_path61.default.resolve(root, projectRoot), ["**/*.gbr", "**/*.gbrjob"]))
   );
   return [...new Set(files.flat())].sort((left, right) => left.localeCompare(right));
 }
 async function firstExisting(root, relativePaths) {
   for (const relativePath of relativePaths) {
-    if (await pathExists(import_node_path59.default.join(root, relativePath))) {
+    if (await pathExists(import_node_path61.default.join(root, relativePath))) {
       return relativePath;
     }
   }
@@ -81020,7 +81339,7 @@ async function firstExisting(root, relativePaths) {
 }
 async function findBoardReadyWorkflow(root) {
   for (const relativePath of [".github/workflows/boardreadyops.yml", ".github/workflows/boardreadyops.yaml"]) {
-    const workflowPath = import_node_path59.default.join(root, relativePath);
+    const workflowPath = import_node_path61.default.join(root, relativePath);
     if (await pathExists(workflowPath)) {
       return { path: workflowPath, relativePath };
     }
@@ -81208,9 +81527,9 @@ async function repositoryCheck(root, configInput) {
     );
   } else if (loaded.path) {
     items.push(
-      item("pass", `${import_node_path60.default.basename(loaded.path)} found and valid.`, {
+      item("pass", `${import_node_path62.default.basename(loaded.path)} found and valid.`, {
         messageKey: "doctor.repository.configFound",
-        messageParams: { file: import_node_path60.default.basename(loaded.path) }
+        messageParams: { file: import_node_path62.default.basename(loaded.path) }
       })
     );
   } else {
@@ -81225,7 +81544,7 @@ async function repositoryCheck(root, configInput) {
     recommendation: "Add a .kicad_pro project before CI.",
     messageKey: "doctor.repository.noProjects",
     recommendationKey: "doctor.recommendation.repository.projects"
-  }) : item(projectStatus, `${projects.length} KiCad project${plural2(projects.length)} discovered.`, {
+  }) : item(projectStatus, `${projects.length} KiCad project${plural3(projects.length)} discovered.`, {
     messageKey: "doctor.repository.projectsDiscovered",
     messageParams: { count: projects.length }
   });
@@ -81235,7 +81554,7 @@ async function repositoryCheck(root, configInput) {
       recommendation: "Generate Gerber outputs from KiCad before CI.",
       messageKey: "doctor.repository.noGerbers",
       recommendationKey: "doctor.recommendation.repository.gerbers"
-    }) : item("pass", `${gerbers.length} Gerber output${plural2(gerbers.length)} found.`, {
+    }) : item("pass", `${gerbers.length} Gerber output${plural3(gerbers.length)} found.`, {
       messageKey: "doctor.repository.gerbersDiscovered",
       messageParams: { count: gerbers.length }
     })
@@ -81427,16 +81746,16 @@ function severityKey(severity) {
       return "doctor.severity.info";
   }
 }
-function plural2(count) {
+function plural3(count) {
   return count === 1 ? "" : "s";
 }
 
 // src/cli/commands/explain.ts
-var import_node_path61 = __toESM(require("node:path"), 1);
+var import_node_path63 = __toESM(require("node:path"), 1);
 init_t();
 async function explainCommand(ruleId6, pathInput, streams) {
   const locale = resolveLocale();
-  const root = await canonicalRoot(import_node_path61.default.resolve(pathInput ?? "."));
+  const root = await canonicalRoot(import_node_path63.default.resolve(pathInput ?? "."));
   const loaded = await loadConfig(root);
   if (loaded.errors.length > 0) {
     for (const error123 of loaded.errors) {
@@ -81511,14 +81830,14 @@ function formatExplanation(explanation) {
 }
 
 // src/cli/commands/export-checksums.ts
-var import_promises21 = __toESM(require("node:fs/promises"), 1);
-var import_node_path63 = __toESM(require("node:path"), 1);
+var import_promises22 = __toESM(require("node:fs/promises"), 1);
+var import_node_path65 = __toESM(require("node:path"), 1);
 
 // src/release/export-attestation.ts
 var import_node_crypto8 = require("node:crypto");
 var import_node_fs6 = require("node:fs");
-var import_promises20 = __toESM(require("node:fs/promises"), 1);
-var import_node_path62 = __toESM(require("node:path"), 1);
+var import_promises21 = __toESM(require("node:fs/promises"), 1);
+var import_node_path64 = __toESM(require("node:path"), 1);
 var shaPattern = /^[0-9a-f]{40}$/u;
 var digestPattern = /^[0-9a-f]{64}$/u;
 var repoPattern = /^[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+$/u;
@@ -81528,19 +81847,19 @@ function allowedSubjectName(name) {
   return name.length > 0 && !name.includes("\\") && !/[\r\n\0]/u.test(name) && !name.startsWith("/") && name.split("/").every((piece) => piece !== "" && piece !== "." && piece !== "..");
 }
 async function assertCanonicalSubjectPath(absolute) {
-  if (import_node_path62.default.resolve(await import_promises20.default.realpath(absolute)) !== import_node_path62.default.resolve(absolute)) {
+  if (import_node_path64.default.resolve(await import_promises21.default.realpath(absolute)) !== import_node_path64.default.resolve(absolute)) {
     throw new Error("Attestation subject path is no longer canonical.");
   }
 }
 async function fileSha256(absolute) {
   await assertCanonicalSubjectPath(absolute);
-  const before = await import_promises20.default.lstat(absolute);
+  const before = await import_promises21.default.lstat(absolute);
   if (!before.isFile()) throw new Error("Attestation subject is not a regular file.");
   const flags = import_node_fs6.constants.O_RDONLY | (process.platform === "win32" ? 0 : import_node_fs6.constants.O_NOFOLLOW);
-  const handle = await import_promises20.default.open(absolute, flags);
+  const handle = await import_promises21.default.open(absolute, flags);
   try {
     const info = await handle.stat();
-    const after = await import_promises20.default.lstat(absolute);
+    const after = await import_promises21.default.lstat(absolute);
     if (!info.isFile() || !after.isFile() || process.platform !== "win32" && (info.dev !== before.dev || info.ino !== before.ino || after.dev !== info.dev || after.ino !== info.ino)) {
       throw new Error("Attestation subject changed identity during hashing preparation.");
     }
@@ -81548,7 +81867,7 @@ async function fileSha256(absolute) {
     const hash3 = (0, import_node_crypto8.createHash)("sha256");
     for await (const chunk of handle.createReadStream({ autoClose: false })) hash3.update(chunk);
     await assertCanonicalSubjectPath(absolute);
-    const finalInfo = await import_promises20.default.lstat(absolute);
+    const finalInfo = await import_promises21.default.lstat(absolute);
     if (!finalInfo.isFile() || process.platform !== "win32" && (finalInfo.dev !== info.dev || finalInfo.ino !== info.ino)) {
       throw new Error("Attestation subject changed identity during hashing.");
     }
@@ -81558,17 +81877,17 @@ async function fileSha256(absolute) {
   }
 }
 async function prepareInventory(root, manifestPath, reviewedSha) {
-  const absoluteRoot = await import_promises20.default.realpath(root);
-  const absoluteManifest = import_node_path62.default.resolve(absoluteRoot, manifestPath);
-  const relativeManifest = import_node_path62.default.relative(absoluteRoot, absoluteManifest).split(import_node_path62.default.sep).join("/");
-  if (!allowedSubjectName(relativeManifest) || import_node_path62.default.basename(absoluteManifest) !== "manifest.json") {
+  const absoluteRoot = await import_promises21.default.realpath(root);
+  const absoluteManifest = import_node_path64.default.resolve(absoluteRoot, manifestPath);
+  const relativeManifest = import_node_path64.default.relative(absoluteRoot, absoluteManifest).split(import_node_path64.default.sep).join("/");
+  if (!allowedSubjectName(relativeManifest) || import_node_path64.default.basename(absoluteManifest) !== "manifest.json") {
     throw new Error("Attested export requires a canonical in-root manifest.json.");
   }
   const local = await verifyExportProvenance(absoluteRoot, relativeManifest, { currentGitSha: reviewedSha });
   if (local.status !== "verified" || local.gitShaMatch !== true) {
     throw new Error("Export source and actual file inventory did not pass the local byte-consistency check.");
   }
-  const manifest = JSON.parse(await import_promises20.default.readFile(absoluteManifest, "utf8"));
+  const manifest = JSON.parse(await import_promises21.default.readFile(absoluteManifest, "utf8"));
   if (manifest.kind !== "boardreadyops.export-provenance" || manifest.git?.sha !== reviewedSha || manifest.git.dirty !== false || manifest.sourceSnapshot !== "stable" || !["gerbers", "drill"].every(
     (kind) => manifest.steps?.some((step) => step.kind === kind && step.status === "generated" && (step.files ?? 0) > 0)
   ) || !manifest.artifacts?.some((item2) => item2.kind === "gerber") || !manifest.artifacts.some((item2) => item2.kind === "drill")) {
@@ -81576,14 +81895,14 @@ async function prepareInventory(root, manifestPath, reviewedSha) {
   }
   const names = /* @__PURE__ */ new Map();
   names.set(relativeManifest, await fileSha256(absoluteManifest));
-  const manifestDir = import_node_path62.default.dirname(absoluteManifest);
+  const manifestDir = import_node_path64.default.dirname(absoluteManifest);
   for (const item2 of manifest.artifacts) {
     if (!digestPattern.test(item2.sha256)) throw new Error("Invalid artifact digest.");
-    const relative = import_node_path62.default.relative(absoluteRoot, import_node_path62.default.resolve(manifestDir, item2.path)).split(import_node_path62.default.sep).join("/");
+    const relative = import_node_path64.default.relative(absoluteRoot, import_node_path64.default.resolve(manifestDir, item2.path)).split(import_node_path64.default.sep).join("/");
     if (!allowedSubjectName(relative) || names.has(relative)) {
       throw new Error("Attested export contains a duplicate or unsafe subject name.");
     }
-    const actual = await fileSha256(import_node_path62.default.join(absoluteRoot, relative));
+    const actual = await fileSha256(import_node_path64.default.join(absoluteRoot, relative));
     if (actual !== item2.sha256) throw new Error("An export byte changed before subject preparation.");
     names.set(relative, actual);
   }
@@ -81604,14 +81923,14 @@ async function prepareExportAttestationChecksums(options) {
   return (await prepareInventory(options.root, options.manifestPath, options.reviewedSha)).checksums;
 }
 async function prepareAttestedArchiveInventory(root, manifestPath, reviewedSha) {
-  const absoluteRoot = await import_promises20.default.realpath(root);
-  const absoluteManifest = import_node_path62.default.resolve(absoluteRoot, manifestPath);
-  const relativeManifest = import_node_path62.default.relative(absoluteRoot, absoluteManifest).split(import_node_path62.default.sep).join("/");
-  if (!allowedSubjectName(relativeManifest) || import_node_path62.default.basename(absoluteManifest) !== "manifest.json") {
+  const absoluteRoot = await import_promises21.default.realpath(root);
+  const absoluteManifest = import_node_path64.default.resolve(absoluteRoot, manifestPath);
+  const relativeManifest = import_node_path64.default.relative(absoluteRoot, absoluteManifest).split(import_node_path64.default.sep).join("/");
+  if (!allowedSubjectName(relativeManifest) || import_node_path64.default.basename(absoluteManifest) !== "manifest.json") {
     throw new Error("Attested export requires a canonical in-root manifest.json.");
   }
   await assertCanonicalSubjectPath(absoluteManifest);
-  const raw = await import_promises20.default.readFile(absoluteManifest, "utf8");
+  const raw = await import_promises21.default.readFile(absoluteManifest, "utf8");
   const manifest = JSON.parse(raw);
   if (manifest.kind !== "boardreadyops.export-provenance" || manifest.schemaVersion !== 1 || manifest.tool?.name !== "boardreadyops" || manifest.git?.sha !== reviewedSha || manifest.git.dirty !== false || manifest.sourceSnapshot !== "stable" || !digestPattern.test(manifest.sourceFingerprint ?? "") || !["gerbers", "drill", "bom", "positions"].every(
     (kind) => manifest.steps?.some((step) => step.kind === kind && step.status === "generated" && (step.files ?? 0) > 0)
@@ -81624,16 +81943,16 @@ async function prepareAttestedArchiveInventory(root, manifestPath, reviewedSha) 
   if (!Array.isArray(manifest.artifacts) || manifest.artifacts.length < requiredKinds.length) {
     throw new Error("Signed export has no complete manufacturing subject inventory.");
   }
-  const manifestDir = import_node_path62.default.dirname(absoluteManifest);
+  const manifestDir = import_node_path64.default.dirname(absoluteManifest);
   const actualFiles = /* @__PURE__ */ new Set([absoluteManifest]);
   const pending = [manifestDir];
   while (pending.length > 0) {
     const directory = pending.pop();
     if (!directory) continue;
     await assertCanonicalSubjectPath(directory);
-    const entries = await import_promises20.default.readdir(directory, { withFileTypes: true });
+    const entries = await import_promises21.default.readdir(directory, { withFileTypes: true });
     for (const entry of entries) {
-      const absolute = import_node_path62.default.join(directory, entry.name);
+      const absolute = import_node_path64.default.join(directory, entry.name);
       if (entry.isSymbolicLink()) throw new Error("Signed export contains a symlink.");
       if (entry.isDirectory()) {
         pending.push(absolute);
@@ -81652,16 +81971,16 @@ async function prepareAttestedArchiveInventory(root, manifestPath, reviewedSha) 
     if (kinds.has(`${item2.kind}\0${item2.path}`))
       throw new Error("Signed export contains duplicate subject declarations.");
     kinds.add(`${item2.kind}\0${item2.path}`);
-    const absolute = import_node_path62.default.resolve(manifestDir, item2.path);
-    if (!allowedSubjectName(import_node_path62.default.relative(absoluteRoot, absolute).split(import_node_path62.default.sep).join("/"))) {
+    const absolute = import_node_path64.default.resolve(manifestDir, item2.path);
+    if (!allowedSubjectName(import_node_path64.default.relative(absoluteRoot, absolute).split(import_node_path64.default.sep).join("/"))) {
       throw new Error("Signed export subject escaped the archive root.");
     }
     await assertCanonicalSubjectPath(absolute);
-    const stat4 = await import_promises20.default.stat(absolute);
+    const stat4 = await import_promises21.default.stat(absolute);
     if (!stat4.isFile() || stat4.size !== item2.bytes) throw new Error("Signed export subject size mismatch.");
     const actual = await fileSha256(absolute);
     if (actual !== item2.sha256) throw new Error("Signed export subject digest mismatch.");
-    const relative = import_node_path62.default.relative(absoluteRoot, absolute).split(import_node_path62.default.sep).join("/");
+    const relative = import_node_path64.default.relative(absoluteRoot, absolute).split(import_node_path64.default.sep).join("/");
     if (names.has(relative)) throw new Error("Signed export contains duplicate subject paths.");
     names.set(relative, actual);
     declaredFiles.add(absolute);
@@ -81795,7 +82114,7 @@ async function verifyReviewedExportAttestation(options) {
 init_path();
 async function exportChecksumsCommand(pathInput, options, streams) {
   try {
-    const root = await import_promises21.default.realpath(import_node_path63.default.resolve(normalizePathInput(pathInput)));
+    const root = await import_promises22.default.realpath(import_node_path65.default.resolve(normalizePathInput(pathInput)));
     const checksums = await prepareExportAttestationChecksums({
       root,
       manifestPath: normalizePathInput(options.manifest),
@@ -81810,13 +82129,13 @@ async function exportChecksumsCommand(pathInput, options, streams) {
 }
 
 // src/cli/commands/fix.ts
-var import_node_path65 = __toESM(require("node:path"), 1);
-var import_promises22 = require("node:readline/promises");
+var import_node_path67 = __toESM(require("node:path"), 1);
+var import_promises23 = require("node:readline/promises");
 init_path();
 
 // src/cli/fixes.ts
-var import_node_os5 = __toESM(require("node:os"), 1);
-var import_node_path64 = __toESM(require("node:path"), 1);
+var import_node_os6 = __toESM(require("node:os"), 1);
+var import_node_path66 = __toESM(require("node:path"), 1);
 init_path();
 
 // src/cli/fix-bom.ts
@@ -81828,11 +82147,11 @@ function parseDelimitedDocument(text, file3) {
   return {
     delimiter,
     header,
-    rows: rows2.filter((row) => row.some((cell) => cell.trim() !== "")).map((row) => Array.from({ length: Math.max(width, row.length) }, (_, index) => row[index]?.trim() ?? ""))
+    rows: rows2.filter((row2) => row2.some((cell) => cell.trim() !== "")).map((row2) => Array.from({ length: Math.max(width, row2.length) }, (_, index) => row2[index]?.trim() ?? ""))
   };
 }
 function writeDelimitedDocument(document) {
-  return [document.header, ...document.rows].map((row) => row.map((cell) => encodeCell(cell, document.delimiter)).join(document.delimiter)).join("\n").concat("\n");
+  return [document.header, ...document.rows].map((row2) => row2.map((cell) => encodeCell(cell, document.delimiter)).join(document.delimiter)).join("\n").concat("\n");
 }
 function encodeCell(value, delimiter) {
   if (value.includes('"') || value.includes("\n") || value.includes("\r") || value.includes(delimiter)) {
@@ -81848,9 +82167,9 @@ function ensureColumn(header, aliases2) {
   header.push("MPN");
   return header.length - 1;
 }
-function fieldByAliases(header, row, aliases2) {
+function fieldByAliases(header, row2, aliases2) {
   const index = indexByAliases(header, aliases2);
-  return index >= 0 ? cellAt(row, index) : "";
+  return index >= 0 ? cellAt(row2, index) : "";
 }
 function indexByAliases(header, aliases2) {
   const normalizedAliases = new Set(aliases2.map(normalizeHeader));
@@ -81859,8 +82178,8 @@ function indexByAliases(header, aliases2) {
 function normalizeHeader(value) {
   return value.trim().toLowerCase().replace(/[\s-]+/g, "_");
 }
-function cellAt(row, index) {
-  return row[index]?.trim() ?? "";
+function cellAt(row2, index) {
+  return row2[index]?.trim() ?? "";
 }
 function isDnpValue(value) {
   if (!value) {
@@ -82053,7 +82372,7 @@ var defaultFabNotes = `# Fabrication Notes
 - Keep generated Gerber, drill, position, and BOM outputs tied to the board revision in CHANGELOG.md.
 `;
 async function createFixPlan(options) {
-  const root = import_node_path64.default.resolve(options.root);
+  const root = import_node_path66.default.resolve(options.root);
   const loaded = await loadConfig(root, options.config);
   if (loaded.errors.length > 0) {
     return { root, errors: loaded.errors, plan: emptyPlan() };
@@ -82093,9 +82412,9 @@ async function isGitWorktreeDirty(root) {
       maxStderrBytes: 32 * 1024
     });
     if (toplevel.code === 0) {
-      const topPath = import_node_path64.default.resolve(toplevel.stdout.trim());
-      const homePath = import_node_path64.default.resolve(import_node_os5.default.homedir());
-      if (topPath === homePath || topPath === import_node_path64.default.resolve(import_node_path64.default.join(homePath, ".."))) {
+      const topPath = import_node_path66.default.resolve(toplevel.stdout.trim());
+      const homePath = import_node_path66.default.resolve(import_node_os6.default.homedir());
+      if (topPath === homePath || topPath === import_node_path66.default.resolve(import_node_path66.default.join(homePath, ".."))) {
         return false;
       }
     }
@@ -82268,26 +82587,26 @@ async function planBomMissingMpnTarget(root, config3, target, ruleId6, plan, vir
   });
 }
 function ensureRowsHaveColumn(rows2, columnIndex) {
-  for (const row of rows2) {
-    while (row.length <= columnIndex) {
-      row.push("");
+  for (const row2 of rows2) {
+    while (row2.length <= columnIndex) {
+      row2.push("");
     }
   }
 }
 function fillMissingMpnValues(document, mpnIndex) {
   const sourceAliases = ["ki_part", "kipart", "ki part", "manufacturer_part_number", "mfr part number", "part number"];
   let fixed = 0;
-  for (const row of document.rows) {
-    const references = splitRefs(fieldByAliases(document.header, row, ["reference", "refs", "ref", "designator"]));
-    const dnp = isDnpValue(fieldByAliases(document.header, row, ["dnp", "do not populate", "populate"]));
-    if (references.length === 0 || dnp || cellAt(row, mpnIndex)) {
+  for (const row2 of document.rows) {
+    const references = splitRefs(fieldByAliases(document.header, row2, ["reference", "refs", "ref", "designator"]));
+    const dnp = isDnpValue(fieldByAliases(document.header, row2, ["dnp", "do not populate", "populate"]));
+    if (references.length === 0 || dnp || cellAt(row2, mpnIndex)) {
       continue;
     }
-    const inferred = fieldByAliases(document.header, row, sourceAliases);
+    const inferred = fieldByAliases(document.header, row2, sourceAliases);
     if (!inferred) {
       continue;
     }
-    row[mpnIndex] = inferred;
+    row2[mpnIndex] = inferred;
     fixed += 1;
   }
   return fixed;
@@ -82353,7 +82672,7 @@ async function planProjectRevisions(root, project, config3, opts) {
 async function planProjectBoardRevisions(root, project, opts) {
   const { vAllowed, rAllowed, vRule, rRule, vRegex, rRegex, plan, virtualTexts } = opts;
   for (const board of project.boardFiles) {
-    const file3 = import_node_path64.default.resolve(root, board);
+    const file3 = import_node_path66.default.resolve(root, board);
     const before = await readVirtualText(file3, virtualTexts);
     const revision2 = revisionFromText(before);
     const candidate = coerceSemver(revision2);
@@ -82383,7 +82702,7 @@ async function planProjectBoardRevisions(root, project, opts) {
 async function planProjectSchematicRevisions(params) {
   const { root, project, versionRule, versionRegex, plan, virtualTexts } = params;
   for (const schematic of project.schematicFiles) {
-    const file3 = import_node_path64.default.resolve(root, schematic);
+    const file3 = import_node_path66.default.resolve(root, schematic);
     const before = await readVirtualText(file3, virtualTexts);
     const revision2 = revisionFromText(before);
     if (!revision2 || versionRegex.test(revision2)) {
@@ -82417,7 +82736,7 @@ async function planChangelog(root, config3, projects, allowed, plan, virtualText
       continue;
     }
     for (const board of project.boardFiles) {
-      const file3 = import_node_path64.default.resolve(root, board);
+      const file3 = import_node_path66.default.resolve(root, board);
       const revision2 = revisionFromText(await readVirtualText(file3, virtualTexts));
       if (revision2) {
         revisions.add(revision2);
@@ -82432,7 +82751,7 @@ async function planChangelog(root, config3, projects, allowed, plan, virtualText
     });
     return;
   }
-  const changelog = import_node_path64.default.resolve(root, "CHANGELOG.md");
+  const changelog = import_node_path66.default.resolve(root, "CHANGELOG.md");
   const before = await readOptionalVirtualText(changelog, virtualTexts);
   const missing = [...revisions].filter((revision2) => !before || !changelogHasRevision2(before, revision2));
   if (missing.length === 0) {
@@ -82457,12 +82776,12 @@ async function planFabNotes(root, config3, allowed, plan, virtualTexts) {
   }
   const candidates = ["fab/README.md", "manufacturing/notes.md", "docs/fab-notes.md"];
   for (const candidate of candidates) {
-    const target2 = import_node_path64.default.resolve(root, candidate);
+    const target2 = import_node_path66.default.resolve(root, candidate);
     if (virtualTexts.has(target2) || await pathExists(target2)) {
       return;
     }
   }
-  const target = import_node_path64.default.resolve(root, "fab/README.md");
+  const target = import_node_path66.default.resolve(root, "fab/README.md");
   addTextChange({
     plan,
     virtualTexts,
@@ -82498,9 +82817,9 @@ async function planDnpConsistencyTarget(root, config3, target, projects, plan) {
   if (document.header.length === 0) {
     return;
   }
-  for (const [index, row] of document.rows.entries()) {
-    const references = splitRefs(fieldByAliases(document.header, row, ["reference", "refs", "ref", "designator"]));
-    const bomDnp = isDnpValue(fieldByAliases(document.header, row, ["dnp", "do not populate", "populate"]));
+  for (const [index, row2] of document.rows.entries()) {
+    const references = splitRefs(fieldByAliases(document.header, row2, ["reference", "refs", "ref", "designator"]));
+    const bomDnp = isDnpValue(fieldByAliases(document.header, row2, ["dnp", "do not populate", "populate"]));
     for (const reference of references) {
       if (!footprints2.has(reference) || footprints2.get(reference) === bomDnp) {
         continue;
@@ -82517,7 +82836,7 @@ async function collectProjectFootprintDnp(root, projects) {
   const footprints2 = /* @__PURE__ */ new Map();
   for (const project of projects) {
     for (const board of project.boardFiles) {
-      const parsed = await parsePcb(import_node_path64.default.resolve(root, board));
+      const parsed = await parsePcb(import_node_path66.default.resolve(root, board));
       for (const footprint of parsed.footprints) {
         footprints2.set(footprint.reference, footprint.dnp);
       }
@@ -82589,13 +82908,13 @@ function configuredBomTargets(config3, options) {
 }
 function configProjectForContext(root, config3, project) {
   return (config3.projects ?? []).find((candidate) => {
-    const target = import_node_path64.default.resolve(root, normalizePathInput(candidate.path));
-    return target === import_node_path64.default.resolve(root, project.root) || target === import_node_path64.default.resolve(root, project.projectFile);
+    const target = import_node_path66.default.resolve(root, normalizePathInput(candidate.path));
+    return target === import_node_path66.default.resolve(root, project.root) || target === import_node_path66.default.resolve(root, project.projectFile);
   });
 }
 function configProjectForFile(root, config3, file3) {
-  const target = import_node_path64.default.resolve(file3);
-  return (config3.projects ?? []).map((project) => ({ project, root: import_node_path64.default.resolve(root, normalizePathInput(project.path)) })).filter((entry) => isInside(entry.root, target)).sort((left, right) => right.root.length - left.root.length)[0]?.project;
+  const target = import_node_path66.default.resolve(file3);
+  return (config3.projects ?? []).map((project) => ({ project, root: import_node_path66.default.resolve(root, normalizePathInput(project.path)) })).filter((entry) => isInside(entry.root, target)).sort((left, right) => right.root.length - left.root.length)[0]?.project;
 }
 function contextsForBomTarget(root, target, config3, projects) {
   if (!target.project) {
@@ -82604,8 +82923,8 @@ function contextsForBomTarget(root, target, config3, projects) {
   return projects.filter((project) => configProjectForContext(root, config3, project) === target.project);
 }
 function nearestProjectContextsForFile(root, file3, projects) {
-  const target = import_node_path64.default.resolve(file3);
-  const matches = projects.map((project) => ({ project, root: import_node_path64.default.resolve(root, project.root) })).filter((entry) => isInside(entry.root, target)).sort((left, right) => right.root.length - left.root.length);
+  const target = import_node_path66.default.resolve(file3);
+  const matches = projects.map((project) => ({ project, root: import_node_path66.default.resolve(root, project.root) })).filter((entry) => isInside(entry.root, target)).sort((left, right) => right.root.length - left.root.length);
   const nearest = matches[0]?.root;
   if (!nearest) {
     return projects;
@@ -82651,7 +82970,7 @@ function addTextChange(params) {
   virtualTexts.set(target, after);
 }
 function resolveInsideRoot(root, input3) {
-  const target = import_node_path64.default.resolve(root, normalizePathInput(input3));
+  const target = import_node_path66.default.resolve(root, normalizePathInput(input3));
   if (!isInside(root, target)) {
     throw new Error(`Refusing to write outside workspace: ${input3}`);
   }
@@ -82659,7 +82978,7 @@ function resolveInsideRoot(root, input3) {
 }
 async function resolveWritablePathInsideRoot(root, input3) {
   const target = resolveInsideRoot(root, input3);
-  const realRoot = await resolveExistingPathAlias(import_node_path64.default.resolve(root));
+  const realRoot = await resolveExistingPathAlias(import_node_path66.default.resolve(root));
   const realTarget = await resolveExistingPathAlias(target);
   if (!isInside(realRoot, realTarget)) {
     throw new Error(`Refusing to write outside workspace: ${input3}`);
@@ -82692,13 +83011,13 @@ function suggestionFromDiagnostic(raw, message) {
   return void 0;
 }
 function normalizeReportPath(root, value) {
-  const target = import_node_path64.default.isAbsolute(value) ? value : import_node_path64.default.resolve(root, normalizePathInput(value));
+  const target = import_node_path66.default.isAbsolute(value) ? value : import_node_path66.default.resolve(root, normalizePathInput(value));
   return isInside(root, target) ? normalizeRelative(root, target) : value;
 }
 
 // src/cli/commands/fix.ts
 async function fixCommand(pathInput, options, streams) {
-  const root = await canonicalRoot(import_node_path65.default.resolve(normalizePathInput(pathInput ?? ".")));
+  const root = await canonicalRoot(import_node_path67.default.resolve(normalizePathInput(pathInput ?? ".")));
   const planOptions = {
     root,
     rules: options.rule ?? []
@@ -82749,23 +83068,23 @@ async function confirmApply(streams) {
     streams.stderr.write("Interactive fix requires a TTY. Use --dry-run or omit --interactive.\n");
     return void 0;
   }
-  const readline2 = (0, import_promises22.createInterface)({ input: process.stdin, output: process.stderr });
+  const readline2 = (0, import_promises23.createInterface)({ input: process.stdin, output: process.stderr });
   try {
-    const answer = await readline2.question("Apply these fixes? [y/N] ");
-    return /^(y|yes)$/i.test(answer.trim());
+    const answer2 = await readline2.question("Apply these fixes? [y/N] ");
+    return /^(y|yes)$/i.test(answer2.trim());
   } finally {
     readline2.close();
   }
 }
 
 // src/cli/commands/generate.ts
-var import_node_path69 = __toESM(require("node:path"), 1);
+var import_node_path71 = __toESM(require("node:path"), 1);
 init_t();
 
 // src/release/generate.ts
 var import_node_crypto10 = require("node:crypto");
-var import_promises24 = __toESM(require("node:fs/promises"), 1);
-var import_node_path68 = __toESM(require("node:path"), 1);
+var import_promises25 = __toESM(require("node:fs/promises"), 1);
+var import_node_path70 = __toESM(require("node:path"), 1);
 var import__2 = __toESM(require__(), 1);
 
 // schemas/generate-recipe.schema.json
@@ -82823,7 +83142,7 @@ init_version();
 
 // src/util/git-resolver.ts
 var import_node_fs7 = require("node:fs");
-var import_node_path66 = require("node:path");
+var import_node_path68 = require("node:path");
 function defaultIsRegularFile(filePath) {
   try {
     return (0, import_node_fs7.statSync)(filePath).isFile();
@@ -82838,7 +83157,7 @@ function resolveGitExecutable(options = {}) {
   const override = env.BOARDREADYOPS_GIT_PATH;
   if (override !== void 0 && override.trim() !== "") {
     const trimmed = override.trim();
-    if (!(0, import_node_path66.isAbsolute)(trimmed)) {
+    if (!(0, import_node_path68.isAbsolute)(trimmed)) {
       throw new Error(`BOARDREADYOPS_GIT_PATH must be an absolute path, got: "${trimmed}"`);
     }
     if (!checkFile(trimmed)) {
@@ -82875,8 +83194,8 @@ init_path();
 // src/release/output-cleanup.ts
 var import_node_crypto9 = require("node:crypto");
 var import_node_fs8 = require("node:fs");
-var import_promises23 = __toESM(require("node:fs/promises"), 1);
-var import_node_path67 = __toESM(require("node:path"), 1);
+var import_promises24 = __toESM(require("node:fs/promises"), 1);
+var import_node_path69 = __toESM(require("node:path"), 1);
 init_generated_output_inventory();
 init_path();
 var MAX_MANIFEST_BYTES = 8 * 1024 * 1024;
@@ -82891,10 +83210,10 @@ function isPreviousArtifact(value) {
   return typeof item2.path === "string" && item2.path.length > 0 && typeof item2.sha256 === "string" && hashPattern.test(item2.sha256) && Number.isSafeInteger(item2.bytes) && (item2.bytes ?? -1) >= 0;
 }
 async function readManagedOutputManifest(directory) {
-  const filename = import_node_path67.default.join(directory, "manifest.json");
+  const filename = import_node_path69.default.join(directory, "manifest.json");
   let stat4;
   try {
-    stat4 = await import_promises23.default.lstat(filename);
+    stat4 = await import_promises24.default.lstat(filename);
   } catch {
     throw new Error("Output directory is not an identifiable BoardReadyOps generation; choose a fresh --output path.");
   }
@@ -82903,7 +83222,7 @@ async function readManagedOutputManifest(directory) {
   }
   let manifest;
   try {
-    manifest = JSON.parse(await import_promises23.default.readFile(filename, "utf8"));
+    manifest = JSON.parse(await import_promises24.default.readFile(filename, "utf8"));
   } catch {
     throw new Error("Existing generation manifest cannot be parsed; choose a fresh --output path.");
   }
@@ -82923,8 +83242,8 @@ async function readManagedOutputManifest(directory) {
 }
 async function verifyExistingArtifactBytes(directory, artifacts) {
   for (const artifact of artifacts) {
-    const filename = import_node_path67.default.join(directory, artifact.path);
-    const stat4 = await import_promises23.default.lstat(filename);
+    const filename = import_node_path69.default.join(directory, artifact.path);
+    const stat4 = await import_promises24.default.lstat(filename);
     if (!stat4.isFile() || stat4.size !== artifact.bytes) {
       throw new Error("A previously generated artifact has changed; choose a fresh --output path.");
     }
@@ -82941,7 +83260,7 @@ async function verifyExistingArtifactBytes(directory, artifacts) {
 }
 async function assertPreviouslyGeneratedOutput(directory) {
   const artifacts = await readManagedOutputManifest(directory);
-  const errors = await checkFirstPartyOutputSet(directory, import_node_path67.default.join(directory, "manifest.json"), artifacts);
+  const errors = await checkFirstPartyOutputSet(directory, import_node_path69.default.join(directory, "manifest.json"), artifacts);
   if (errors.length > 0) {
     throw new Error(
       "Existing output contains undeclared, missing or unsafe generated files; choose a fresh --output path."
@@ -82950,30 +83269,30 @@ async function assertPreviouslyGeneratedOutput(directory) {
   await verifyExistingArtifactBytes(directory, artifacts);
 }
 async function assertSafeGenerateOutputCleanup(outputDirectory2, inputs) {
-  const output3 = import_node_path67.default.resolve(outputDirectory2);
+  const output3 = import_node_path69.default.resolve(outputDirectory2);
   const canonicalOutput = await resolveExistingPathAlias(output3);
-  if (canonicalOutput === import_node_path67.default.parse(canonicalOutput).root) {
+  if (canonicalOutput === import_node_path69.default.parse(canonicalOutput).root) {
     throw new Error("Refusing to delete a filesystem root as a generated output directory.");
   }
-  if (output3.split(import_node_path67.default.sep).some((segment3) => segment3.toLowerCase() === ".git") || canonicalOutput.split(import_node_path67.default.sep).some((segment3) => segment3.toLowerCase() === ".git")) {
+  if (output3.split(import_node_path69.default.sep).some((segment3) => segment3.toLowerCase() === ".git") || canonicalOutput.split(import_node_path69.default.sep).some((segment3) => segment3.toLowerCase() === ".git")) {
     throw new Error("Refusing to delete repository Git metadata as generated output.");
   }
   for (const input3 of [inputs.gitRoot, inputs.boardFile, inputs.schematicFile]) {
     if (!input3) continue;
-    const canonicalInput = await resolveExistingPathAlias(import_node_path67.default.resolve(input3));
+    const canonicalInput = await resolveExistingPathAlias(import_node_path69.default.resolve(input3));
     if (isInside(canonicalOutput, canonicalInput)) {
       throw new Error("Generated output directory overlaps the project or source input; choose a safe --output path.");
     }
   }
   if (inputs.gitRoot) {
-    const gitMetadata = import_node_path67.default.join(await resolveExistingPathAlias(inputs.gitRoot), ".git");
+    const gitMetadata = import_node_path69.default.join(await resolveExistingPathAlias(inputs.gitRoot), ".git");
     if (isInside(gitMetadata, canonicalOutput)) {
       throw new Error("Refusing to delete repository Git metadata as generated output.");
     }
   }
   let stat4;
   try {
-    stat4 = await import_promises23.default.lstat(output3);
+    stat4 = await import_promises24.default.lstat(output3);
   } catch (error123) {
     if (isNoEntry2(error123)) return;
     throw error123;
@@ -82981,7 +83300,7 @@ async function assertSafeGenerateOutputCleanup(outputDirectory2, inputs) {
   if (!stat4.isDirectory()) {
     throw new Error("Generated output must be a real directory, not a file or symlink.");
   }
-  const entries = await import_promises23.default.readdir(output3);
+  const entries = await import_promises24.default.readdir(output3);
   if (entries.length === 0) return;
   await assertPreviouslyGeneratedOutput(output3);
 }
@@ -83144,7 +83463,7 @@ async function assertReviewedSource(gitRoot, expected) {
   if (!reviewedShaPattern.test(expected) || !gitRoot) {
     throw new Error("Reviewed export requires a full lowercase source SHA and explicit Git root.");
   }
-  const root = await import_promises24.default.realpath(gitRoot);
+  const root = await import_promises25.default.realpath(gitRoot);
   const executable = resolveGitExecutable();
   const env = gitDiscoveryEnv();
   const [top, head, status] = await Promise.all([
@@ -83159,7 +83478,7 @@ async function assertReviewedSource(gitRoot, expected) {
   if (top.code !== 0 || head.code !== 0 || status.code !== 0 || top.timedOut || head.timedOut || status.timedOut) {
     throw new Error("Reviewed export could not verify its Git checkout and working-tree state.");
   }
-  if (import_node_path68.default.resolve(top.stdout.trim()) !== root) {
+  if (import_node_path70.default.resolve(top.stdout.trim()) !== root) {
     throw new Error("Reviewed export Git root must match the checkout top-level directory.");
   }
   if (head.stdout.trim() !== expected) {
@@ -83169,7 +83488,7 @@ async function assertReviewedSource(gitRoot, expected) {
     throw new Error("Reviewed export requires a clean Git checkout, including untracked files.");
   }
   const sourcePaths = (await globFiles(root, reviewedSourcePatterns, { rejectMatchingSymlinks: true })).map(
-    (absolute) => toPosixPath(import_node_path68.default.relative(root, absolute))
+    (absolute) => toPosixPath(import_node_path70.default.relative(root, absolute))
   );
   if (sourcePaths.length === 0 || sourcePaths.length > 4096) {
     throw new Error("Reviewed export has no KiCad inputs or exceeds the source inventory limit.");
@@ -83192,12 +83511,12 @@ async function assertReviewedSource(gitRoot, expected) {
 async function assertFreshReviewedOutput(outputDir) {
   let stat4;
   try {
-    stat4 = await import_promises24.default.lstat(outputDir);
+    stat4 = await import_promises25.default.lstat(outputDir);
   } catch (error123) {
     if (error123.code === "ENOENT") return;
     throw error123;
   }
-  if (!stat4.isDirectory() || (await import_promises24.default.readdir(outputDir)).length !== 0) {
+  if (!stat4.isDirectory() || (await import_promises25.default.readdir(outputDir)).length !== 0) {
     throw new Error("Reviewed export requires a new or empty generated-output directory.");
   }
 }
@@ -83206,14 +83525,14 @@ async function sourceInputFingerprint(options) {
   const inputs = [options.boardFile, options.schematicFile].filter((file3) => typeof file3 === "string");
   if (inputs.length === 0) return void 0;
   try {
-    const root = await import_promises24.default.realpath(options.gitRoot);
+    const root = await import_promises25.default.realpath(options.gitRoot);
     for (const file3 of inputs) {
-      const absolute = await import_promises24.default.realpath(file3);
-      const relative = import_node_path68.default.relative(root, absolute);
-      if (relative === "" || relative === ".." || relative.startsWith(`..${import_node_path68.default.sep}`) || import_node_path68.default.isAbsolute(relative)) {
+      const absolute = await import_promises25.default.realpath(file3);
+      const relative = import_node_path70.default.relative(root, absolute);
+      if (relative === "" || relative === ".." || relative.startsWith(`..${import_node_path70.default.sep}`) || import_node_path70.default.isAbsolute(relative)) {
         return void 0;
       }
-      if (!(await import_promises24.default.stat(absolute)).isFile()) return void 0;
+      if (!(await import_promises25.default.stat(absolute)).isFile()) return void 0;
     }
     return await computeSourceFingerprint(options.gitRoot);
   } catch {
@@ -83221,8 +83540,8 @@ async function sourceInputFingerprint(options) {
   }
 }
 async function ensureGenerateStepOutputDirectory(absoluteOutput, step) {
-  const directory = step.isDirectory ? absoluteOutput : import_node_path68.default.dirname(absoluteOutput);
-  await import_promises24.default.mkdir(directory, { recursive: true });
+  const directory = step.isDirectory ? absoluteOutput : import_node_path70.default.dirname(absoluteOutput);
+  await import_promises25.default.mkdir(directory, { recursive: true });
 }
 async function prepareReviewedSource(options, plan, outputDir) {
   if (options.reviewedSourceSha === void 0) return void 0;
@@ -83244,7 +83563,7 @@ async function executeGeneratePlan(plan, outputDir, options) {
   }));
   const artifacts = [];
   for (const step of plan.steps) {
-    const absoluteOutput = import_node_path68.default.join(outputDir, step.output);
+    const absoluteOutput = import_node_path70.default.join(outputDir, step.output);
     await ensureGenerateStepOutputDirectory(absoluteOutput, step);
     const args = generateStepArgs(step, {
       boardFile: options.boardFile,
@@ -83284,7 +83603,7 @@ async function assertReviewedGeneration(options, reviewedSource, sourceSnapshot,
   if (currentRoot !== reviewedSource.root) {
     throw new Error("Reviewed export Git root changed during generation.");
   }
-  if (await import_promises24.default.realpath(import_node_path68.default.resolve(options.outputDir)) !== reviewedSource.outputDir) {
+  if (await import_promises25.default.realpath(import_node_path70.default.resolve(options.outputDir)) !== reviewedSource.outputDir) {
     throw new Error("Reviewed export output directory changed during generation.");
   }
 }
@@ -83297,8 +83616,8 @@ function buildGenerateManifest(recipe, options, evidence) {
     generatedAt: options.generatedAt ?? (/* @__PURE__ */ new Date()).toISOString(),
     project: {
       ...options.projectName ? { name: options.projectName } : {},
-      ...options.boardFile ? { board: import_node_path68.default.basename(options.boardFile) } : {},
-      ...options.schematicFile ? { schematic: import_node_path68.default.basename(options.schematicFile) } : {},
+      ...options.boardFile ? { board: import_node_path70.default.basename(options.boardFile) } : {},
+      ...options.schematicFile ? { schematic: import_node_path70.default.basename(options.schematicFile) } : {},
       ...options.variant ? { variant: options.variant } : {}
     },
     recipe: { source: options.recipeSource ?? "default", hash: recipeHash, steps: recipe.steps },
@@ -83313,7 +83632,7 @@ function buildGenerateManifest(recipe, options, evidence) {
 }
 async function runGenerate(recipe, inputOptions) {
   const options = { ...inputOptions };
-  const outputDir = import_node_path68.default.resolve(options.outputDir);
+  const outputDir = import_node_path70.default.resolve(options.outputDir);
   const available = {
     board: Boolean(options.boardFile),
     schematic: Boolean(options.schematicFile)
@@ -83326,8 +83645,8 @@ async function runGenerate(recipe, inputOptions) {
   }
   await assertSafeGenerateOutputCleanup(outputDir, options);
   if (reviewedSource) await assertFreshReviewedOutput(outputDir);
-  await import_promises24.default.rm(outputDir, { recursive: true, force: true });
-  await import_promises24.default.mkdir(outputDir, { recursive: true });
+  await import_promises25.default.rm(outputDir, { recursive: true, force: true });
+  await import_promises25.default.mkdir(outputDir, { recursive: true });
   const { outcomes, artifacts } = await executeGeneratePlan(plan, outputDir, options);
   const sourceFingerprintAfter = sourceFingerprintBefore ? await sourceInputFingerprint(options) : void 0;
   const sourceSnapshot = sourceFingerprintBefore === void 0 ? void 0 : sourceFingerprintBefore === sourceFingerprintAfter ? "stable" : "changed";
@@ -83344,11 +83663,11 @@ async function runGenerate(recipe, inputOptions) {
     outcomes,
     artifacts
   });
-  const manifestPath = import_node_path68.default.join(outputDir, "manifest.json");
-  await import_promises24.default.writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}
+  const manifestPath = import_node_path70.default.join(outputDir, "manifest.json");
+  await import_promises25.default.writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}
 `, "utf8");
   if (reviewedSource) {
-    const canonicalManifestPath = import_node_path68.default.join(reviewedSource.outputDir, "manifest.json");
+    const canonicalManifestPath = import_node_path70.default.join(reviewedSource.outputDir, "manifest.json");
     const verification = await verifyExportProvenance(reviewedSource.root, canonicalManifestPath, {
       currentGitSha: reviewedSource.sha
     });
@@ -83387,7 +83706,7 @@ async function collectStepArtifacts(outputDir, absoluteOutput, step) {
   }
   const artifacts = [];
   for (const file3 of files) {
-    const relativePath = toPosix(import_node_path68.default.relative(outputDir, file3));
+    const relativePath = toPosix(import_node_path70.default.relative(outputDir, file3));
     const digest3 = await fileDigest(file3);
     artifacts.push({ path: relativePath, kind: step.artifactKind, ...digest3 });
   }
@@ -83397,12 +83716,12 @@ async function walkFiles(directory) {
   const output3 = [];
   let entries;
   try {
-    entries = await import_promises24.default.readdir(directory, { withFileTypes: true });
+    entries = await import_promises25.default.readdir(directory, { withFileTypes: true });
   } catch {
     return output3;
   }
   for (const entry of entries.toSorted((left, right) => left.name.localeCompare(right.name))) {
-    const target = import_node_path68.default.join(directory, entry.name);
+    const target = import_node_path70.default.join(directory, entry.name);
     if (entry.isDirectory()) {
       output3.push(...await walkFiles(target));
     } else if (entry.isFile()) {
@@ -83413,24 +83732,24 @@ async function walkFiles(directory) {
 }
 async function fileExists2(file3) {
   try {
-    return (await import_promises24.default.stat(file3)).isFile();
+    return (await import_promises25.default.stat(file3)).isFile();
   } catch {
     return false;
   }
 }
 async function fileDigest(file3) {
-  const content = await import_promises24.default.readFile(file3);
+  const content = await import_promises25.default.readFile(file3);
   return { sha256: (0, import_node_crypto10.createHash)("sha256").update(content).digest("hex"), bytes: content.byteLength };
 }
 function toPosix(value) {
-  return value.split(import_node_path68.default.sep).join("/").replaceAll("\\", "/");
+  return value.split(import_node_path70.default.sep).join("/").replaceAll("\\", "/");
 }
 
 // src/cli/commands/generate.ts
 init_path();
 async function generateCommand(pathInput, options, streams) {
   const locale = resolveLocale();
-  const root = await canonicalRoot(import_node_path69.default.resolve(normalizePathInput(pathInput ?? ".")));
+  const root = await canonicalRoot(import_node_path71.default.resolve(normalizePathInput(pathInput ?? ".")));
   if (!await loadConfigOrReportErrors(root, options.config, streams, locale)) {
     return 2;
   }
@@ -83451,9 +83770,9 @@ async function generateCommand(pathInput, options, streams) {
 `);
     return 3;
   }
-  const boardFile = project.boardFiles[0] ? import_node_path69.default.resolve(root, project.boardFiles[0]) : void 0;
-  const schematicFile = project.schematicFiles[0] ? import_node_path69.default.resolve(root, project.schematicFiles[0]) : void 0;
-  const outputDir = import_node_path69.default.resolve(
+  const boardFile = project.boardFiles[0] ? import_node_path71.default.resolve(root, project.boardFiles[0]) : void 0;
+  const schematicFile = project.schematicFiles[0] ? import_node_path71.default.resolve(root, project.schematicFiles[0]) : void 0;
+  const outputDir = import_node_path71.default.resolve(
     root,
     normalizePathInput(options.output ?? recipe.outputDir ?? DEFAULT_GENERATE_OUTPUT_DIR)
   );
@@ -83463,7 +83782,7 @@ async function generateCommand(pathInput, options, streams) {
     schematicFile,
     variant: options.variant,
     runner: createKicadCliRunner(cli.path),
-    projectName: import_node_path69.default.basename(project.projectFile, ".kicad_pro"),
+    projectName: import_node_path71.default.basename(project.projectFile, ".kicad_pro"),
     recipeSource: options.recipe ? normalizePathInput(options.recipe) : "default",
     ...cli.version ? { kicadVersion: cli.version } : {},
     gitRoot: root,
@@ -83481,7 +83800,7 @@ async function resolveRecipe(root, recipeOption, stderr) {
   if (!recipeOption) {
     return DEFAULT_GENERATE_RECIPE;
   }
-  const recipePath = import_node_path69.default.resolve(root, normalizePathInput(recipeOption));
+  const recipePath = import_node_path71.default.resolve(root, normalizePathInput(recipeOption));
   let text;
   try {
     text = await readTextFile(recipePath);
@@ -83522,8 +83841,8 @@ function writeSummary(outputDir, result, stdout) {
 }
 
 // src/cli/commands/init.ts
-var import_promises25 = require("node:fs/promises");
-var import_node_path70 = __toESM(require("node:path"), 1);
+var import_promises26 = require("node:fs/promises");
+var import_node_path72 = __toESM(require("node:path"), 1);
 var import_node_readline = __toESM(require("node:readline"), 1);
 init_t();
 var yamlHeader = `version: 1
@@ -83683,7 +84002,7 @@ jobs:
           comment-pr: "true"
 `;
 async function initCommand(cwd, options, streams) {
-  const outputDir = options.output ? import_node_path70.default.resolve(cwd, options.output) : cwd;
+  const outputDir = options.output ? import_node_path72.default.resolve(cwd, options.output) : cwd;
   let profile = options.profile ?? "basic";
   let workflow = options.workflow;
   let mode;
@@ -83705,7 +84024,7 @@ async function initCommand(cwd, options, streams) {
   if (mode && failOn) {
     configContent = baseConfig.replace(/^mode:\s+\S+/m, `mode: ${mode}`).replace(/^fail-on:\s+\S+/m, `fail-on: ${failOn}`);
   }
-  const configFile = import_node_path70.default.resolve(outputDir, "boardreadyops.yml");
+  const configFile = import_node_path72.default.resolve(outputDir, "boardreadyops.yml");
   const configExists = await pathExists(configFile);
   if (configExists && !options.force) {
     streams.stdout.write(`${t("cli.init.exists")}
@@ -83718,11 +84037,11 @@ async function initCommand(cwd, options, streams) {
 `);
   }
   if (workflow === "github") {
-    const workflowDir = import_node_path70.default.resolve(outputDir, ".github/workflows");
-    await (0, import_promises25.mkdir)(workflowDir, { recursive: true });
-    const workflowFile = import_node_path70.default.resolve(workflowDir, "boardreadyops.yml");
+    const workflowDir = import_node_path72.default.resolve(outputDir, ".github/workflows");
+    await (0, import_promises26.mkdir)(workflowDir, { recursive: true });
+    const workflowFile = import_node_path72.default.resolve(workflowDir, "boardreadyops.yml");
     if (!await pathExists(workflowFile) || options.force) {
-      await (0, import_promises25.writeFile)(workflowFile, githubWorkflowYml, "utf-8");
+      await (0, import_promises26.writeFile)(workflowFile, githubWorkflowYml, "utf-8");
       streams.stdout.write(`\u2728 ${t("cli.init.workflowCreated")}: ${workflowFile}
 `);
     } else {
@@ -83739,8 +84058,8 @@ async function runInteractiveWizard(streams) {
   });
   const askQuestion = (query, defaultValue) => {
     return new Promise((resolve) => {
-      rl.question(`${query} [\x1B[36m${defaultValue}\x1B[0m]: `, (answer) => {
-        resolve(answer.trim() || defaultValue);
+      rl.question(`${query} [\x1B[36m${defaultValue}\x1B[0m]: `, (answer2) => {
+        resolve(answer2.trim() || defaultValue);
       });
     });
   };
@@ -83764,13 +84083,13 @@ async function runInteractiveWizard(streams) {
 }
 
 // src/cli/commands/manufacturing-archive.ts
-var import_node_path72 = __toESM(require("node:path"), 1);
+var import_node_path74 = __toESM(require("node:path"), 1);
 
 // src/release/manufacturing-archive.ts
 var import_node_crypto11 = require("node:crypto");
 var import_node_fs9 = require("node:fs");
-var import_promises26 = require("node:fs/promises");
-var import_node_path71 = __toESM(require("node:path"), 1);
+var import_promises27 = require("node:fs/promises");
+var import_node_path73 = __toESM(require("node:path"), 1);
 
 // src/util/zip.ts
 var import_node_zlib2 = require("node:zlib");
@@ -83882,7 +84201,7 @@ function createZipBuffer(entries, date9 = /* @__PURE__ */ new Date()) {
 var maxSourceBytes = 32 * 1024 * 1024;
 var maxArchiveBytes = 64 * 1024 * 1024;
 async function readMatchingManifest(manifestPath, verified) {
-  const data = await (0, import_promises26.readFile)(manifestPath);
+  const data = await (0, import_promises27.readFile)(manifestPath);
   let parsed;
   try {
     parsed = JSON.parse(data.toString("utf8"));
@@ -83895,12 +84214,12 @@ async function readMatchingManifest(manifestPath, verified) {
   return data;
 }
 async function readVerifiedOutput(outputDir, item2) {
-  const sourcePath2 = import_node_path71.default.resolve(outputDir, item2.path);
-  const relative = import_node_path71.default.relative(outputDir, sourcePath2);
-  if (!relative || relative.startsWith("..") || import_node_path71.default.isAbsolute(relative) || relative.split(import_node_path71.default.sep).includes("..")) {
+  const sourcePath2 = import_node_path73.default.resolve(outputDir, item2.path);
+  const relative = import_node_path73.default.relative(outputDir, sourcePath2);
+  if (!relative || relative.startsWith("..") || import_node_path73.default.isAbsolute(relative) || relative.split(import_node_path73.default.sep).includes("..")) {
     throw new Error("Manufacturing archive file escaped the verified output directory");
   }
-  const handle = await (0, import_promises26.open)(sourcePath2, import_node_fs9.constants.O_RDONLY | (import_node_fs9.constants.O_NOFOLLOW ?? 0));
+  const handle = await (0, import_promises27.open)(sourcePath2, import_node_fs9.constants.O_RDONLY | (import_node_fs9.constants.O_NOFOLLOW ?? 0));
   let bytes;
   try {
     const info = await handle.stat();
@@ -83914,17 +84233,17 @@ async function readVerifiedOutput(outputDir, item2) {
   if (bytes.length !== item2.bytes || (0, import_node_crypto11.createHash)("sha256").update(bytes).digest("hex") !== item2.sha256) {
     throw new Error("Manufacturing archive file changed after verification");
   }
-  return { name: `outputs/${item2.path.replaceAll(import_node_path71.default.sep, "/")}`, data: bytes };
+  return { name: `outputs/${item2.path.replaceAll(import_node_path73.default.sep, "/")}`, data: bytes };
 }
 async function createVerifiedManufacturingZip(input3) {
   if (!/^[0-9a-f]{40}$/u.test(input3.sourceCommitSha)) {
     throw new Error("Manufacturing archive requires a pinned Git commit");
   }
-  const root = import_node_path71.default.resolve(input3.root);
-  const manifestPath = import_node_path71.default.resolve(input3.generated.manifestPath);
-  const outputDir = import_node_path71.default.resolve(input3.generated.outputDir);
-  const manifestRelative = import_node_path71.default.relative(root, manifestPath);
-  if (manifestRelative.startsWith("..") || import_node_path71.default.isAbsolute(manifestRelative)) {
+  const root = import_node_path73.default.resolve(input3.root);
+  const manifestPath = import_node_path73.default.resolve(input3.generated.manifestPath);
+  const outputDir = import_node_path73.default.resolve(input3.generated.outputDir);
+  const manifestRelative = import_node_path73.default.relative(root, manifestPath);
+  if (manifestRelative.startsWith("..") || import_node_path73.default.isAbsolute(manifestRelative)) {
     throw new Error("Export manifest must be inside the checkout");
   }
   const proof = await verifyExportProvenance(root, manifestRelative, { currentGitSha: input3.sourceCommitSha });
@@ -83959,12 +84278,12 @@ async function createVerifiedManufacturingZip(input3) {
   entries.sort((left, right) => left.name.localeCompare(right.name));
   const archive = createZipBuffer(entries);
   if (archive.length > maxArchiveBytes) throw new Error("Manufacturing ZIP exceeds the 64 MiB archive limit");
-  const destination = import_node_path71.default.resolve(input3.destination);
-  if (destination === manifestPath || destination.startsWith(outputDir + import_node_path71.default.sep)) {
+  const destination = import_node_path73.default.resolve(input3.destination);
+  if (destination === manifestPath || destination.startsWith(outputDir + import_node_path73.default.sep)) {
     throw new Error("Manufacturing ZIP destination must be outside the verified output inventory");
   }
-  await (0, import_promises26.mkdir)(import_node_path71.default.dirname(destination), { recursive: true, mode: 448 });
-  await (0, import_promises26.writeFile)(destination, archive, { flag: "wx", mode: 384 });
+  await (0, import_promises27.mkdir)(import_node_path73.default.dirname(destination), { recursive: true, mode: 448 });
+  await (0, import_promises27.writeFile)(destination, archive, { flag: "wx", mode: 384 });
   return {
     path: destination,
     sha256: (0, import_node_crypto11.createHash)("sha256").update(archive).digest("hex"),
@@ -83981,7 +84300,7 @@ async function releaseArchiveCommand(pathInput, options, streams) {
       streams.stderr.write("A full lowercase reviewed source commit SHA is required.\n");
       return 2;
     }
-    const root = await canonicalRoot(import_node_path72.default.resolve(normalizePathInput(pathInput ?? ".")));
+    const root = await canonicalRoot(import_node_path74.default.resolve(normalizePathInput(pathInput ?? ".")));
     const projects = await discoverProjects(root);
     if (projects.length !== 1 || !projects[0]?.boardFiles[0]) {
       streams.stderr.write("Exactly one KiCad project with a PCB is required for this local fabrication ZIP.\n");
@@ -84004,11 +84323,11 @@ async function releaseArchiveCommand(pathInput, options, streams) {
     const generated = await runGenerate(
       { schemaVersion: 1, steps: [{ kind: "gerbers" }, { kind: "drill" }] },
       {
-        outputDir: import_node_path72.default.resolve(
+        outputDir: import_node_path74.default.resolve(
           root,
           normalizePathInput(options.generated ?? "build/boardreadyops-manufacturing/outputs")
         ),
-        boardFile: import_node_path72.default.resolve(root, projects[0].boardFiles[0]),
+        boardFile: import_node_path74.default.resolve(root, projects[0].boardFiles[0]),
         gitRoot: root,
         reviewedSourceSha: options.reviewedSourceSha,
         kicadVersion: decision.fullVersion,
@@ -84023,7 +84342,7 @@ async function releaseArchiveCommand(pathInput, options, streams) {
       root,
       generated,
       sourceCommitSha: options.reviewedSourceSha,
-      destination: import_node_path72.default.resolve(root, normalizePathInput(options.output ?? "build/boardreadyops-manufacturing.zip"))
+      destination: import_node_path74.default.resolve(root, normalizePathInput(options.output ?? "build/boardreadyops-manufacturing.zip"))
     });
     streams.stdout.write("Locally verified manufacturing ZIP created (unsigned; no release approval).\n");
     streams.stdout.write(`Archive: ${result.path}
@@ -84041,14 +84360,14 @@ async function releaseArchiveCommand(pathInput, options, streams) {
 }
 
 // src/cli/commands/order.ts
-var import_node_path75 = __toESM(require("node:path"), 1);
+var import_node_path77 = __toESM(require("node:path"), 1);
 init_not_checked();
 init_t();
 
 // src/release/order-package.ts
 var import_node_crypto12 = require("node:crypto");
-var import_promises27 = __toESM(require("node:fs/promises"), 1);
-var import_node_path73 = __toESM(require("node:path"), 1);
+var import_promises28 = __toESM(require("node:fs/promises"), 1);
+var import_node_path75 = __toESM(require("node:path"), 1);
 
 // src/release/order-package-layers.ts
 var SIDE_NAMES = /* @__PURE__ */ new Map([
@@ -84183,23 +84502,23 @@ function bomExportOptions(partNumberFields) {
 function readTable2(text) {
   const [headings = [], ...rows2] = parseDelimitedRows(text, ",");
   return rows2.map(
-    (row) => Object.fromEntries(headings.map((heading, index) => [heading.trim(), row[index]?.trim() ?? ""]))
+    (row2) => Object.fromEntries(headings.map((heading, index) => [heading.trim(), row2[index]?.trim() ?? ""]))
   );
 }
 function readBomParts(text) {
-  return readTable2(text).flatMap((row) => {
-    const numbers = Object.entries(row).filter(([label, value]) => label.startsWith("Part number ") && value !== "").map(([, value]) => value);
-    return (row.Refs ?? "").split(",").map((reference) => reference.trim()).filter(Boolean).map((reference) => ({
+  return readTable2(text).flatMap((row2) => {
+    const numbers = Object.entries(row2).filter(([label, value]) => label.startsWith("Part number ") && value !== "").map(([, value]) => value);
+    return (row2.Refs ?? "").split(",").map((reference) => reference.trim()).filter(Boolean).map((reference) => ({
       reference,
-      value: row.Value ?? "",
-      footprint: row.Footprint ?? "",
+      value: row2.Value ?? "",
+      footprint: row2.Footprint ?? "",
       partNumber: numbers[0] ?? "",
-      onBoard: (row[OFF_BOARD_LABEL] ?? "") === ""
+      onBoard: (row2[OFF_BOARD_LABEL] ?? "") === ""
     }));
   });
 }
 function readPlacementRows(text) {
-  return readTable2(text).filter((row) => row.Ref);
+  return readTable2(text).filter((row2) => row2.Ref);
 }
 var SIGNED_VALUE = /^[+-](?:\d[\p{L}\d.%]*)?$/u;
 function startsFormula(value) {
@@ -84214,7 +84533,7 @@ function csvCell(value) {
 function writeTable(columns, rows2) {
   const lines2 = [
     columns.map(([heading]) => heading),
-    ...rows2.map((row) => columns.map(([, source]) => row[source] ?? ""))
+    ...rows2.map((row2) => columns.map(([, source]) => row2[source] ?? ""))
   ];
   return lines2.map((cells) => `${cells.map(csvCell).join(",")}
 `).join("");
@@ -84236,7 +84555,7 @@ function writeVendorBom(profile, parts) {
   return writeTable(profile.bom, rows2);
 }
 function writeVendorPlacement(profile, rows2) {
-  const sorted = rows2.map((row) => ({ ...row, Layer: row.Side === "top" ? "Top" : "Bottom" })).sort((left, right) => natural.compare(left.Ref ?? "", right.Ref ?? ""));
+  const sorted = rows2.map((row2) => ({ ...row2, Layer: row2.Side === "top" ? "Top" : "Bottom" })).sort((left, right) => natural.compare(left.Ref ?? "", right.Ref ?? ""));
   return writeTable(profile.placement, sorted);
 }
 
@@ -84274,11 +84593,11 @@ function stepOptions({ facts, profile }) {
   };
 }
 async function readExport(outputDir, name) {
-  const read = await readBinaryFileLimited(import_node_path73.default.join(outputDir, name), MAX_EXPORT_BYTES);
+  const read = await readBinaryFileLimited(import_node_path75.default.join(outputDir, name), MAX_EXPORT_BYTES);
   if (read.status !== "ok") {
     throw new Error(`The exported file ${name} is missing or too large.`);
   }
-  return { name: import_node_path73.default.posix.basename(name), data: read.value };
+  return { name: import_node_path75.default.posix.basename(name), data: read.value };
 }
 function readJob(file3) {
   if (!file3) {
@@ -84320,7 +84639,7 @@ function compareWithBoard(facts, { gerbers, job, drills, parts, placement }) {
     ...checkDrillHoles(facts, new Map(drills.map((file3) => [file3.name, file3.data.toString("latin1")]))),
     ...checkPlacementReferences(
       facts,
-      placement.map((row) => row.Ref ?? "")
+      placement.map((row2) => row2.Ref ?? "")
     ),
     ...checkBomReferences(
       facts,
@@ -84352,9 +84671,9 @@ function headingLine({ headings, name }) {
 function orderText(context, exports2) {
   const { facts, profile } = context;
   const purposes = new Map(exports2.job.map((entry) => [entry.path, gerberPurpose(entry.fileFunction)]));
-  const onSide = (side) => exports2.placement.filter((row) => row.Side === side).length;
+  const onSide = (side) => exports2.placement.filter((row2) => row2.Side === side).length;
   const lines2 = [
-    `Board: ${import_node_path73.default.basename(context.boardFile)}`,
+    `Board: ${import_node_path75.default.basename(context.boardFile)}`,
     `Revision: ${facts.revision ?? "not stated in the board file"}`,
     `Size: ${shortLength(facts.width)} x ${shortLength(facts.height)}`,
     `Thickness: ${shortLength(facts.thickness)}`,
@@ -84389,9 +84708,9 @@ function packageFiles(context, exports2) {
 async function writePackage(target, content) {
   const temporary = `${target}.${(0, import_node_crypto12.randomUUID)()}.tmp`;
   try {
-    await import_promises27.default.mkdir(import_node_path73.default.dirname(target), { recursive: true });
-    await import_promises27.default.writeFile(temporary, content);
-    await import_promises27.default.rename(temporary, target);
+    await import_promises28.default.mkdir(import_node_path75.default.dirname(target), { recursive: true });
+    await import_promises28.default.writeFile(temporary, content);
+    await import_promises28.default.rename(temporary, target);
   } catch (error123) {
     await removeFile(temporary);
     throw error123;
@@ -84501,7 +84820,7 @@ function orderProfile(id) {
 }
 
 // src/cli/commands/order-board.ts
-var import_node_path74 = __toESM(require("node:path"), 1);
+var import_node_path76 = __toESM(require("node:path"), 1);
 
 // src/release/order-package-board.ts
 var FABRICATION_LAYER = /^(?:(?:F|B|In\d+)\.Cu|[FB]\.(?:Mask|SilkS|Silkscreen|Paste)|Edge\.Cuts)$/u;
@@ -84515,7 +84834,7 @@ function countHoles(stats, plated) {
 }
 async function readBoardStats(cliPath, boardFile) {
   const workDir = await createTempDirectory("boardreadyops-order-stats-");
-  const statsFile = import_node_path74.default.join(workDir, "stats.json");
+  const statsFile = import_node_path76.default.join(workDir, "stats.json");
   return withCleanup(
     () => exportBoardStats(cliPath, boardFile, statsFile),
     () => removePath(workDir)
@@ -84564,7 +84883,7 @@ function readProfile(id) {
 async function findProjectFiles(root, selected) {
   const projects = await discoverProjects(root, selected);
   if (projects.length > 1) {
-    const names = projects.map((project) => import_node_path75.default.relative(root, import_node_path75.default.resolve(root, project.projectFile)));
+    const names = projects.map((project) => import_node_path77.default.relative(root, import_node_path77.default.resolve(root, project.projectFile)));
     throw new OrderStop(`Several projects found. Choose one with --project: ${names.join(", ")}`, 2);
   }
   const boardFile = projects[0]?.boardFiles[0];
@@ -84572,7 +84891,7 @@ async function findProjectFiles(root, selected) {
   if (!boardFile || !schematicFile) {
     throw new OrderStop(`No KiCad project with a board and a schematic found in ${root}.`, 2);
   }
-  return { boardFile: import_node_path75.default.resolve(root, boardFile), schematicFile: import_node_path75.default.resolve(root, schematicFile) };
+  return { boardFile: import_node_path77.default.resolve(root, boardFile), schematicFile: import_node_path77.default.resolve(root, schematicFile) };
 }
 async function readRequest(root, options) {
   const profile = readProfile(options.for);
@@ -84580,8 +84899,8 @@ async function readRequest(root, options) {
     throw new OrderStop(`--out must name a .zip file: ${options.out}`, 2);
   }
   const files = await findProjectFiles(root, options.project);
-  const name = `${import_node_path75.default.basename(files.boardFile, ".kicad_pcb")}-${profile.id}.zip`;
-  return { root, profile, ...files, target: import_node_path75.default.resolve(options.out ?? import_node_path75.default.join(root, "build", name)) };
+  const name = `${import_node_path77.default.basename(files.boardFile, ".kicad_pcb")}-${profile.id}.zip`;
+  return { root, profile, ...files, target: import_node_path77.default.resolve(options.out ?? import_node_path77.default.join(root, "build", name)) };
 }
 async function supportsBoardStats(cliPath, version3) {
   const major = version3 ? parseKicadMajor(version3) : void 0;
@@ -84646,7 +84965,7 @@ async function checkAndPack(request, cliPath, options, streams) {
 }
 async function orderCommand(pathInput, options, streams) {
   const locale = resolveLocale();
-  const root = await canonicalRoot(import_node_path75.default.resolve(pathInput ?? "."));
+  const root = await canonicalRoot(import_node_path77.default.resolve(pathInput ?? "."));
   if (!await loadConfigOrReportErrors(root, options.config, streams, locale)) {
     return 2;
   }
@@ -84668,12 +84987,12 @@ async function orderCommand(pathInput, options, streams) {
 }
 
 // src/cli/commands/plan.ts
-var import_node_path76 = __toESM(require("node:path"), 1);
+var import_node_path78 = __toESM(require("node:path"), 1);
 init_not_checked();
 init_version();
 init_path();
 async function planCommand(pathInput, options, streams) {
-  const root = await canonicalRoot(import_node_path76.default.resolve(normalizePathInput(pathInput ?? ".")));
+  const root = await canonicalRoot(import_node_path78.default.resolve(normalizePathInput(pathInput ?? ".")));
   const loaded = await loadConfig(root, options.config);
   if (loaded.errors.length > 0) {
     const findings = loaded.errors.map(
@@ -84828,7 +85147,7 @@ function shellToken(value) {
 }
 
 // src/cli/commands/policy.ts
-var import_node_path77 = __toESM(require("node:path"), 1);
+var import_node_path79 = __toESM(require("node:path"), 1);
 init_path();
 async function sourceBoundEvidence(root, options) {
   const manifest = options.manifest;
@@ -84878,7 +85197,7 @@ async function sourceBoundEvidence(root, options) {
   return { status: "unverified", reason: "No independently verified source-to-export evidence is available." };
 }
 async function policyCommand(pathInput, options, streams) {
-  const root = await canonicalRoot(import_node_path77.default.resolve(normalizePathInput(pathInput ?? ".")));
+  const root = await canonicalRoot(import_node_path79.default.resolve(normalizePathInput(pathInput ?? ".")));
   const result = await runPipeline(pipelineInputFromCli(root, options, false));
   let policy = result.policy;
   if (policy?.rules.some((rule2) => rule2.type === "require-source-bound-export")) {
@@ -84921,10 +85240,10 @@ async function policyCommand(pathInput, options, streams) {
 }
 
 // src/cli/commands/release.ts
-var import_node_child_process3 = require("node:child_process");
-var import_promises31 = __toESM(require("node:fs/promises"), 1);
-var import_node_path81 = __toESM(require("node:path"), 1);
-var import_node_util3 = require("node:util");
+var import_node_child_process4 = require("node:child_process");
+var import_promises32 = __toESM(require("node:fs/promises"), 1);
+var import_node_path83 = __toESM(require("node:path"), 1);
+var import_node_util4 = require("node:util");
 init_not_checked();
 init_t();
 
@@ -85094,8 +85413,8 @@ function diffFabrication(previous, current, previousFindings, currentFindings, o
   };
 }
 function diffBom(previous, current, maxRows) {
-  const previousRows = new Map(previous.map((row) => [bomRowKey(row), row]));
-  const currentRows = new Map(current.map((row) => [bomRowKey(row), row]));
+  const previousRows = new Map(previous.map((row2) => [bomRowKey(row2), row2]));
+  const currentRows = new Map(current.map((row2) => [bomRowKey(row2), row2]));
   const rowKeys = [.../* @__PURE__ */ new Set([...previousRows.keys(), ...currentRows.keys()])].sort(compareCodePoints);
   const rows2 = rowKeys.map((rowKey) => {
     const prior = previousRows.get(rowKey);
@@ -85113,9 +85432,9 @@ function diffBom(previous, current, maxRows) {
   return {
     rows: rows2.slice(0, Math.max(0, maxRows)),
     truncated: rows2.length > maxRows,
-    addedCount: rows2.filter((row) => row.status === "added").length,
-    removedCount: rows2.filter((row) => row.status === "removed").length,
-    changedCount: rows2.filter((row) => row.status === "changed").length
+    addedCount: rows2.filter((row2) => row2.status === "added").length,
+    removedCount: rows2.filter((row2) => row2.status === "removed").length,
+    changedCount: rows2.filter((row2) => row2.status === "changed").length
   };
 }
 function diffOutputs(previous, current) {
@@ -85144,8 +85463,8 @@ function diffFindings(previous, current) {
     improved
   };
 }
-function describeBomRow(row) {
-  return [row.mpn ?? row.value, row.footprint].filter(Boolean).join(" ");
+function describeBomRow(row2) {
+  return [row2.mpn ?? row2.value, row2.footprint].filter(Boolean).join(" ");
 }
 function bomStatus(previous, current) {
   if (!previous) {
@@ -85156,19 +85475,19 @@ function bomStatus(previous, current) {
   }
   return bomFingerprint(previous) === bomFingerprint(current) ? "unchanged" : "changed";
 }
-function bomRowKey(row) {
-  return `${row.sourcePath ?? ""}\0${row.reference}`;
+function bomRowKey(row2) {
+  return `${row2.sourcePath ?? ""}\0${row2.reference}`;
 }
-function bomFingerprint(row) {
+function bomFingerprint(row2) {
   return JSON.stringify([
-    row.value,
-    row.footprint,
-    row.manufacturer,
-    row.mpn,
-    row.suppliers ?? [],
-    row.lifecycle,
-    row.dnp,
-    row.quantity
+    row2.value,
+    row2.footprint,
+    row2.manufacturer,
+    row2.mpn,
+    row2.suppliers ?? [],
+    row2.lifecycle,
+    row2.dnp,
+    row2.quantity
   ]);
 }
 function compareBomDiffRows(left, right) {
@@ -85273,10 +85592,10 @@ function formatReleaseDiffText(diff) {
 }
 var MAX_DETAIL_LINES = 20;
 function bomRowChangeLines(bom) {
-  const changedRows = bom.rows.filter((row) => row.status !== "unchanged");
+  const changedRows = bom.rows.filter((row2) => row2.status !== "unchanged");
   if (changedRows.length === 0) return [];
   const shown = changedRows.slice(0, MAX_DETAIL_LINES);
-  const lines2 = ["  bom row changes:", ...shown.map((row) => `    - ${bomRowSummary(row)}`)];
+  const lines2 = ["  bom row changes:", ...shown.map((row2) => `    - ${bomRowSummary(row2)}`)];
   const totalChanged = bom.addedCount + bom.removedCount + bom.changedCount;
   const remaining = totalChanged - shown.length;
   if (remaining > 0) {
@@ -85310,10 +85629,10 @@ function findingSeverityChangeLines(label, changes) {
 function findingSeverityChangeSummary(change) {
   return `${change.previousSeverity} -> ${change.finding.severity} ${change.finding.ruleId} at ${change.finding.resource.path}`;
 }
-function bomRowSummary(row) {
-  if (row.status === "added") return `${row.reference}: added (${row.current})`;
-  if (row.status === "removed") return `${row.reference}: removed (was ${row.previous})`;
-  return `${row.reference}: ${row.previous} -> ${row.current}`;
+function bomRowSummary(row2) {
+  if (row2.status === "added") return `${row2.reference}: added (${row2.current})`;
+  if (row2.status === "removed") return `${row2.reference}: removed (was ${row2.previous})`;
+  return `${row2.reference}: ${row2.previous} -> ${row2.current}`;
 }
 function withOverflowNote(lines2, max) {
   if (lines2.length <= max) return [...lines2];
@@ -85482,8 +85801,8 @@ init_release_output_cleanup();
 
 // src/release/signing.ts
 var import_node_crypto17 = require("node:crypto");
-var import_promises30 = __toESM(require("node:fs/promises"), 1);
-var import_node_path80 = __toESM(require("node:path"), 1);
+var import_promises31 = __toESM(require("node:fs/promises"), 1);
+var import_node_path82 = __toESM(require("node:path"), 1);
 var SIGNATURE_FILE = "manifest.sig";
 var MANIFEST_FILE = "manifest.json";
 function signManifestBytes(bytes, privateKeyPem, signedAt) {
@@ -85544,18 +85863,18 @@ function verifyManifestSignature(bytes, signature, trustedPublicKeyPem) {
   return { ok: errors.length === 0, errors, errorCodes };
 }
 async function signReleaseBundle(bundleDir, privateKeyPem, signedAt) {
-  const bytes = await import_promises30.default.readFile(import_node_path80.default.join(bundleDir, MANIFEST_FILE));
+  const bytes = await import_promises31.default.readFile(import_node_path82.default.join(bundleDir, MANIFEST_FILE));
   const signature = signManifestBytes(bytes, privateKeyPem, signedAt);
-  const signaturePath = import_node_path80.default.join(bundleDir, SIGNATURE_FILE);
-  await import_promises30.default.writeFile(signaturePath, `${JSON.stringify(signature, null, 2)}
+  const signaturePath = import_node_path82.default.join(bundleDir, SIGNATURE_FILE);
+  await import_promises31.default.writeFile(signaturePath, `${JSON.stringify(signature, null, 2)}
 `, "utf8");
   return { signaturePath, signature };
 }
 async function readBundleManifestAndSignature(bundleDir) {
-  const signaturePath = import_node_path80.default.join(bundleDir, SIGNATURE_FILE);
+  const signaturePath = import_node_path82.default.join(bundleDir, SIGNATURE_FILE);
   let signatureRaw;
   try {
-    signatureRaw = await import_promises30.default.readFile(signaturePath, "utf8");
+    signatureRaw = await import_promises31.default.readFile(signaturePath, "utf8");
   } catch {
     return { present: false };
   }
@@ -85570,7 +85889,7 @@ async function readBundleManifestAndSignature(bundleDir) {
   }
   let bytes;
   try {
-    bytes = await import_promises30.default.readFile(import_node_path80.default.join(bundleDir, MANIFEST_FILE));
+    bytes = await import_promises31.default.readFile(import_node_path82.default.join(bundleDir, MANIFEST_FILE));
   } catch (error123) {
     return {
       present: true,
@@ -85640,7 +85959,7 @@ function verifyManifestSignatureAgainstTrustStore(bytes, signature, trustStore, 
   return { ok: true, errors: [], matchedKeyId: match.keyId };
 }
 async function loadTrustStore(filePath) {
-  const raw = await import_promises30.default.readFile(filePath, "utf8");
+  const raw = await import_promises31.default.readFile(filePath, "utf8");
   const parsed = JSON.parse(raw);
   if (!Array.isArray(parsed)) {
     throw new TypeError(`trust store at ${filePath} must be a JSON array`);
@@ -85668,16 +85987,16 @@ async function verifyReleaseBundleSignatureAgainstTrustStore(bundleDir, trustSto
 
 // src/cli/commands/release.ts
 init_path();
-var execFileAsync = (0, import_node_util3.promisify)(import_node_child_process3.execFile);
+var execFileAsync = (0, import_node_util4.promisify)(import_node_child_process4.execFile);
 async function releaseAuditClausesCommand(passportFile, options, streams) {
   const maxInputBytes = 1024 * 1024;
   async function readJsonFile(file3) {
-    const source = import_node_path81.default.resolve(normalizePathInput(file3));
-    const stat4 = await import_promises31.default.stat(source);
+    const source = import_node_path83.default.resolve(normalizePathInput(file3));
+    const stat4 = await import_promises32.default.stat(source);
     if (!stat4.isFile() || stat4.size > maxInputBytes) {
       throw new Error("Audit clause input must be a regular JSON file no larger than 1 MiB.");
     }
-    return JSON.parse(await import_promises31.default.readFile(source, "utf8"));
+    return JSON.parse(await import_promises32.default.readFile(source, "utf8"));
   }
   try {
     const passport = await readJsonFile(passportFile);
@@ -85699,7 +86018,7 @@ async function releaseAuditClausesCommand(passportFile, options, streams) {
   }
 }
 async function releasePackCommand(pathInput, options, streams) {
-  const root = await canonicalRoot(import_node_path81.default.resolve(normalizePathInput(pathInput ?? ".")));
+  const root = await canonicalRoot(import_node_path83.default.resolve(normalizePathInput(pathInput ?? ".")));
   const git2 = await gitState2(root);
   const result = await runPipeline({
     ...pipelineInputFromCli(root, options, false),
@@ -85729,7 +86048,7 @@ async function releasePackCommand(pathInput, options, streams) {
 }
 async function releasePrepareCommand(pathInput, options, streams) {
   const locale = resolveLocale();
-  const root = await canonicalRoot(import_node_path81.default.resolve(normalizePathInput(pathInput ?? ".")));
+  const root = await canonicalRoot(import_node_path83.default.resolve(normalizePathInput(pathInput ?? ".")));
   if (!await loadConfigOrReportErrors(root, options.config, streams, locale)) {
     return 2;
   }
@@ -85748,7 +86067,7 @@ async function releasePrepareCommand(pathInput, options, streams) {
     ...result.notChecked && result.notChecked.length > 0 ? { notChecked: result.notChecked } : {}
   };
   const summary = buildReleasePrepareSummary({ generate: generation.stage, validate: validate4 });
-  await writeTextFile(import_node_path81.default.resolve(root, outputDir, "release-prepare.json"), `${JSON.stringify(summary, null, 2)}
+  await writeTextFile(import_node_path83.default.resolve(root, outputDir, "release-prepare.json"), `${JSON.stringify(summary, null, 2)}
 `);
   if (options.format === "json") {
     streams.stdout.write(`${JSON.stringify(summary, null, 2)}
@@ -85776,14 +86095,14 @@ async function runGenerationStage(root, outputDir, options, streams, locale) {
   if (!project) {
     return { kind: "stage", stage: { status: "skipped", reason: "no KiCad project found" } };
   }
-  const generateOutputDir = import_node_path81.default.resolve(root, outputDir, "outputs");
+  const generateOutputDir = import_node_path83.default.resolve(root, outputDir, "outputs");
   const generated = await runGenerate(DEFAULT_GENERATE_RECIPE, {
-    outputDir: import_node_path81.default.join(generateOutputDir, "default"),
-    boardFile: project.boardFiles[0] ? import_node_path81.default.resolve(root, project.boardFiles[0]) : void 0,
-    schematicFile: project.schematicFiles[0] ? import_node_path81.default.resolve(root, project.schematicFiles[0]) : void 0,
+    outputDir: import_node_path83.default.join(generateOutputDir, "default"),
+    boardFile: project.boardFiles[0] ? import_node_path83.default.resolve(root, project.boardFiles[0]) : void 0,
+    schematicFile: project.schematicFiles[0] ? import_node_path83.default.resolve(root, project.schematicFiles[0]) : void 0,
     variant: options.variant,
     runner: createKicadCliRunner(cli.path),
-    projectName: import_node_path81.default.basename(project.projectFile, ".kicad_pro")
+    projectName: import_node_path83.default.basename(project.projectFile, ".kicad_pro")
   });
   const jobsetRun = await runProjectJobsets(root, project, cli.path, generateOutputDir);
   const failures = generated.failures + jobsetRun.failures;
@@ -85801,11 +86120,11 @@ async function runProjectJobsets(root, project, cliPath, outputDir) {
   if (project.jobsetFiles.length === 0) {
     return { artifacts: 0, failures: 0 };
   }
-  const jobsetOutputDir = import_node_path81.default.join(outputDir, "jobsets");
-  await import_promises31.default.mkdir(jobsetOutputDir, { recursive: true });
-  const result = await runJobset(cliPath, import_node_path81.default.resolve(root, project.projectFile), jobsetOutputDir);
+  const jobsetOutputDir = import_node_path83.default.join(outputDir, "jobsets");
+  await import_promises32.default.mkdir(jobsetOutputDir, { recursive: true });
+  const result = await runJobset(cliPath, import_node_path83.default.resolve(root, project.projectFile), jobsetOutputDir);
   await writeTextFile(
-    import_node_path81.default.join(jobsetOutputDir, "boardreadyops-jobset-run.json"),
+    import_node_path83.default.join(jobsetOutputDir, "boardreadyops-jobset-run.json"),
     `${JSON.stringify(
       {
         schemaVersion: 1,
@@ -85841,7 +86160,7 @@ function writePrepareSummary(summary, outputDir, stdout) {
     stdout.write(`  - ${reason}
 `);
   }
-  stdout.write(`Summary written to ${import_node_path81.default.join(outputDir, "release-prepare.json")}
+  stdout.write(`Summary written to ${import_node_path83.default.join(outputDir, "release-prepare.json")}
 `);
 }
 async function resolveReleaseVerifySignature(bundleDir, options, stderr) {
@@ -85852,7 +86171,7 @@ async function resolveReleaseVerifySignature(bundleDir, options, stderr) {
   const signatureRequired = Boolean(options.publicKey || options.trustStore);
   if (options.trustStore) {
     try {
-      const trustStore = await loadTrustStore(import_node_path81.default.resolve(normalizePathInput(options.trustStore)));
+      const trustStore = await loadTrustStore(import_node_path83.default.resolve(normalizePathInput(options.trustStore)));
       const signature2 = await verifyReleaseBundleSignatureAgainstTrustStore(
         bundleDir,
         trustStore,
@@ -85868,7 +86187,7 @@ async function resolveReleaseVerifySignature(bundleDir, options, stderr) {
   let trustedKey;
   if (options.publicKey) {
     try {
-      trustedKey = await readTextFile(import_node_path81.default.resolve(normalizePathInput(options.publicKey)));
+      trustedKey = await readTextFile(import_node_path83.default.resolve(normalizePathInput(options.publicKey)));
     } catch {
       stderr.write(`Public key not found: ${options.publicKey}
 `);
@@ -85878,14 +86197,14 @@ async function resolveReleaseVerifySignature(bundleDir, options, stderr) {
   const signature = await verifyReleaseBundleSignature(bundleDir, trustedKey);
   return { signature, signatureRequired };
 }
-function writeReleaseVerifyOutcome(verification, coverage, signature, signatureRequired, options, streams) {
+function writeReleaseVerifyOutcome(verification, coverage3, signature, signatureRequired, options, streams) {
   const signatureErrors = [...signature.errors];
   if (signatureRequired && !signature.present) {
     signatureErrors.push("expected a signed manifest (manifest.sig) but none was found");
   }
   const signatureOk = signatureErrors.length === 0 && (signature.present || !signatureRequired);
-  const coverageErrors = [...coverage.errors, ...coverage.uncovered.map((file3) => `uncovered bundle file: ${file3}`)];
-  const coverageOk = coverage.errors.length === 0 && (!options.strictCoverage || coverage.ok);
+  const coverageErrors = [...coverage3.errors, ...coverage3.uncovered.map((file3) => `uncovered bundle file: ${file3}`)];
+  const coverageOk = coverage3.errors.length === 0 && (!options.strictCoverage || coverage3.ok);
   const ok = verification.ok && signatureOk && coverageOk;
   if (options.format === "json") {
     streams.stdout.write(
@@ -85893,7 +86212,7 @@ function writeReleaseVerifyOutcome(verification, coverage, signature, signatureR
         {
           ...verification,
           ok,
-          coverage,
+          coverage: coverage3,
           signature: {
             present: signature.present,
             ok: signatureOk,
@@ -85910,7 +86229,7 @@ function writeReleaseVerifyOutcome(verification, coverage, signature, signatureR
     const signatureNote = signature.present ? " and Ed25519 signature" : "";
     streams.stdout.write(`Release evidence bundle verified: ${verification.checked} artifact(s)${signatureNote}
 `);
-    if (!coverage.ok) streams.stderr.write(`Release bundle coverage warning: ${coverageErrors.join("; ")}
+    if (!coverage3.ok) streams.stderr.write(`Release bundle coverage warning: ${coverageErrors.join("; ")}
 `);
     if (verification.manifest) {
       streams.stdout.write(
@@ -85930,14 +86249,14 @@ function writeReleaseVerifyOutcome(verification, coverage, signature, signatureR
   return ok ? 0 : 1;
 }
 async function releaseVerifyCommand(bundleInput, options, streams) {
-  const bundleDir = import_node_path81.default.resolve(normalizePathInput(bundleInput ?? "build/boardreadyops-release"));
+  const bundleDir = import_node_path83.default.resolve(normalizePathInput(bundleInput ?? "build/boardreadyops-release"));
   const verification = await verifyReleaseEvidenceBundle(bundleDir);
-  const coverage = await verifyManifestCoverage(bundleDir);
+  const coverage3 = await verifyManifestCoverage(bundleDir);
   const signatureResolution = await resolveReleaseVerifySignature(bundleDir, options, streams.stderr);
   if ("exitCode" in signatureResolution) return signatureResolution.exitCode;
   return writeReleaseVerifyOutcome(
     verification,
-    coverage,
+    coverage3,
     signatureResolution.signature,
     signatureResolution.signatureRequired,
     options,
@@ -85945,19 +86264,19 @@ async function releaseVerifyCommand(bundleInput, options, streams) {
   );
 }
 async function releaseSignCommand(bundleInput, options, streams) {
-  const bundleDir = import_node_path81.default.resolve(normalizePathInput(bundleInput ?? "build/boardreadyops-release"));
+  const bundleDir = import_node_path83.default.resolve(normalizePathInput(bundleInput ?? "build/boardreadyops-release"));
   if (!options.key) {
     streams.stderr.write("A private key is required: pass --key <path to an Ed25519 private key PEM>.\n");
     return 2;
   }
-  if (!await pathExists(import_node_path81.default.join(bundleDir, "manifest.json"))) {
+  if (!await pathExists(import_node_path83.default.join(bundleDir, "manifest.json"))) {
     streams.stderr.write(`No manifest.json found in ${bundleDir}. Run \`release pack\` first.
 `);
     return 2;
   }
   let privateKeyPem;
   try {
-    privateKeyPem = await readTextFile(import_node_path81.default.resolve(normalizePathInput(options.key)));
+    privateKeyPem = await readTextFile(import_node_path83.default.resolve(normalizePathInput(options.key)));
   } catch {
     streams.stderr.write(`Private key not found: ${options.key}
 `);
@@ -85967,7 +86286,7 @@ async function releaseSignCommand(bundleInput, options, streams) {
     const result = await signReleaseBundle(bundleDir, privateKeyPem, (/* @__PURE__ */ new Date()).toISOString());
     streams.stdout.write(`Signed release manifest with an Ed25519 key.
 `);
-    streams.stdout.write(`Signature written to ${import_node_path81.default.relative(process.cwd(), result.signaturePath)}
+    streams.stdout.write(`Signature written to ${import_node_path83.default.relative(process.cwd(), result.signaturePath)}
 `);
     return 0;
   } catch (error123) {
@@ -85977,7 +86296,7 @@ async function releaseSignCommand(bundleInput, options, streams) {
   }
 }
 async function releaseHandoffCommand(pathInput, options, streams) {
-  const root = await canonicalRoot(import_node_path81.default.resolve(normalizePathInput(pathInput ?? ".")));
+  const root = await canonicalRoot(import_node_path83.default.resolve(normalizePathInput(pathInput ?? ".")));
   const profileId = options.profile ?? "jlcpcb";
   const resolved = resolveVendorProfile({
     profile: profileId,
@@ -85997,7 +86316,7 @@ async function releaseHandoffCommand(pathInput, options, streams) {
     assumptions: resolved.assumptions,
     caveats: resolved.profile.caveats
   };
-  const outputDir = import_node_path81.default.resolve(root, normalizePathInput(options.output ?? "build/boardreadyops-handoff"));
+  const outputDir = import_node_path83.default.resolve(root, normalizePathInput(options.output ?? "build/boardreadyops-handoff"));
   const outputDirPrefix = `${normalizeRelative(root, outputDir)}/`;
   const outputs = {};
   for (const kind of VENDOR_OUTPUT_KINDS) {
@@ -86006,27 +86325,27 @@ async function releaseHandoffCommand(pathInput, options, streams) {
   }
   const plan = planHandoffPackage(outputs, summary);
   await assertSafeReleaseOutputCleanup(root, outputDir, "handoff");
-  await import_promises31.default.rm(outputDir, { recursive: true, force: true });
-  await import_promises31.default.mkdir(outputDir, { recursive: true });
+  await import_promises32.default.rm(outputDir, { recursive: true, force: true });
+  await import_promises32.default.mkdir(outputDir, { recursive: true });
   const manifestFiles = [];
   for (const file3 of plan.files) {
-    const target = import_node_path81.default.join(outputDir, file3.target);
-    await import_promises31.default.mkdir(import_node_path81.default.dirname(target), { recursive: true });
-    await import_promises31.default.copyFile(import_node_path81.default.resolve(root, file3.source), target);
+    const target = import_node_path83.default.join(outputDir, file3.target);
+    await import_promises32.default.mkdir(import_node_path83.default.dirname(target), { recursive: true });
+    await import_promises32.default.copyFile(import_node_path83.default.resolve(root, file3.source), target);
     const digest3 = await sha256File(target);
     manifestFiles.push({ ...file3, ...digest3 });
   }
   const generatedAt = (/* @__PURE__ */ new Date()).toISOString();
   const manifest = buildHandoffManifest(summary, plan, manifestFiles, generatedAt);
-  await writeTextFile(import_node_path81.default.join(outputDir, "handoff-manifest.json"), `${JSON.stringify(manifest, null, 2)}
+  await writeTextFile(import_node_path83.default.join(outputDir, "handoff-manifest.json"), `${JSON.stringify(manifest, null, 2)}
 `);
-  await writeTextFile(import_node_path81.default.join(outputDir, "README.md"), renderHandoffReadme(summary, plan, generatedAt));
+  await writeTextFile(import_node_path83.default.join(outputDir, "README.md"), renderHandoffReadme(summary, plan, generatedAt));
   let zipPath;
   if (options.zip !== false) {
     zipPath = `${outputDir}.zip`;
     const allFiles = await collectDirEntries(outputDir, outputDir);
     const zipBuffer = createZipBuffer(allFiles, new Date(generatedAt));
-    await import_promises31.default.writeFile(zipPath, zipBuffer);
+    await import_promises32.default.writeFile(zipPath, zipBuffer);
   }
   if (options.format === "json") {
     streams.stdout.write(`${JSON.stringify(manifest, null, 2)}
@@ -86054,8 +86373,8 @@ async function releaseDiffCommand(previousInput, pathInput, options, streams) {
     streams.stderr.write("A previous release report or evidence bundle is required.\n");
     return 2;
   }
-  const root = await canonicalRoot(import_node_path81.default.resolve(normalizePathInput(pathInput ?? ".")));
-  const previous = await loadReleaseSnapshot(import_node_path81.default.resolve(normalizePathInput(previousInput)));
+  const root = await canonicalRoot(import_node_path83.default.resolve(normalizePathInput(pathInput ?? ".")));
+  const previous = await loadReleaseSnapshot(import_node_path83.default.resolve(normalizePathInput(previousInput)));
   if (!previous) {
     streams.stderr.write(`Could not read a previous release report from ${previousInput}.
 `);
@@ -86074,12 +86393,12 @@ async function releaseDiffCommand(previousInput, pathInput, options, streams) {
   };
   const diff = diffReleases(previous, current);
   if (options.output) {
-    await writeTextFile(import_node_path81.default.resolve(root, normalizePathInput(options.output)), `${JSON.stringify(diff, null, 2)}
+    await writeTextFile(import_node_path83.default.resolve(root, normalizePathInput(options.output)), `${JSON.stringify(diff, null, 2)}
 `);
   }
   if (options.html) {
     await writeTextFile(
-      import_node_path81.default.resolve(root, normalizePathInput(options.html)),
+      import_node_path83.default.resolve(root, normalizePathInput(options.html)),
       await createBoardReport(result, { root, checks, kicadCli: options.kicadCli, changes: diff.fabrication })
     );
   }
@@ -86094,8 +86413,8 @@ async function releaseDiffCommand(previousInput, pathInput, options, streams) {
 async function loadReleaseSnapshot(input3) {
   const candidates = [
     input3,
-    import_node_path81.default.join(input3, "reports", "boardreadyops-report.json"),
-    import_node_path81.default.join(input3, "manifest.json")
+    import_node_path83.default.join(input3, "reports", "boardreadyops-report.json"),
+    import_node_path83.default.join(input3, "manifest.json")
   ];
   for (const candidate of candidates) {
     if (!await pathExists(candidate)) {
@@ -86117,14 +86436,14 @@ async function loadReleaseSnapshot(input3) {
 }
 async function collectDirEntries(dir, baseDir) {
   const entries = [];
-  const items = await import_promises31.default.readdir(dir, { withFileTypes: true });
+  const items = await import_promises32.default.readdir(dir, { withFileTypes: true });
   for (const item2 of items) {
-    const full = import_node_path81.default.join(dir, item2.name);
+    const full = import_node_path83.default.join(dir, item2.name);
     if (item2.isDirectory()) {
       entries.push(...await collectDirEntries(full, baseDir));
     } else if (item2.isFile()) {
-      const rel = import_node_path81.default.relative(baseDir, full).replaceAll("\\", "/");
-      entries.push({ name: rel, data: await import_promises31.default.readFile(full) });
+      const rel = import_node_path83.default.relative(baseDir, full).replaceAll("\\", "/");
+      entries.push({ name: rel, data: await import_promises32.default.readFile(full) });
     }
   }
   return entries;
@@ -86143,10 +86462,10 @@ async function gitState2(root) {
 }
 
 // src/cli/commands/review.ts
-var import_node_child_process5 = require("node:child_process");
+var import_node_child_process6 = require("node:child_process");
 var import_node_crypto23 = require("node:crypto");
 var import_node_fs12 = require("node:fs");
-var import_node_path83 = __toESM(require("node:path"), 1);
+var import_node_path85 = __toESM(require("node:path"), 1);
 
 // packages/cloud-core/src/archive-sanitizer.ts
 var DEFAULT_MAX_COMPRESSED_SIZE = 50 * 1024 * 1024;
@@ -87217,11 +87536,11 @@ function assertNonce(value) {
 function runnerRequestBodyDigest(body) {
   return (0, import_node_crypto19.createHash)("sha256").update(body).digest("hex");
 }
-function normalizeRunnerRequestPath(path94) {
-  if (!path94.startsWith("/") || path94.startsWith("//") || path94.includes("#") || path94.includes("\\")) {
+function normalizeRunnerRequestPath(path96) {
+  if (!path96.startsWith("/") || path96.startsWith("//") || path96.includes("#") || path96.includes("\\")) {
     throw new Error("runner request path must be an absolute application path without a fragment");
   }
-  const rawPath = path94.split("?", 1)[0] ?? path94;
+  const rawPath = path96.split("?", 1)[0] ?? path96;
   if (/%2f|%5c/iu.test(rawPath)) {
     throw new Error("runner request path cannot contain encoded path separators");
   }
@@ -87236,7 +87555,7 @@ function normalizeRunnerRequestPath(path94) {
       throw new Error("runner request path cannot contain dot segments");
     }
   }
-  const url3 = new URL(path94, canonicalBaseUrl);
+  const url3 = new URL(path96, canonicalBaseUrl);
   if (url3.origin !== canonicalBaseUrl) {
     throw new Error("runner request path must remain within the application origin");
   }
@@ -87313,7 +87632,7 @@ function mapFindingsForCloud(findings) {
 init_version();
 
 // src/kicad/git-footprint-evidence.ts
-var import_node_child_process4 = require("node:child_process");
+var import_node_child_process5 = require("node:child_process");
 
 // src/kicad/footprint-inventory.ts
 var import_node_crypto20 = require("node:crypto");
@@ -87451,7 +87770,7 @@ function validSourcePath(value) {
   return value.split("/").every((segment3) => segment3.length > 0 && segment3 !== "." && segment3 !== ".." && segment3 !== ".git");
 }
 function git(root, args, maxBuffer = 4096) {
-  return (0, import_node_child_process4.execFileSync)(resolveGitExecutable(), ["-C", root, ...args], {
+  return (0, import_node_child_process5.execFileSync)(resolveGitExecutable(), ["-C", root, ...args], {
     encoding: "utf8",
     stdio: ["ignore", "pipe", "ignore"],
     timeout: 1e4,
@@ -87527,9 +87846,9 @@ init_src();
 
 // src/kicad/native-snapshots.ts
 var import_node_crypto21 = require("node:crypto");
-var import_promises32 = __toESM(require("node:fs/promises"), 1);
-var import_node_os6 = __toESM(require("node:os"), 1);
-var import_node_path82 = __toESM(require("node:path"), 1);
+var import_promises33 = __toESM(require("node:fs/promises"), 1);
+var import_node_os7 = __toESM(require("node:os"), 1);
+var import_node_path84 = __toESM(require("node:path"), 1);
 init_path();
 var MAX_SVG_BYTES3 = 4 * 1024 * 1024;
 var MAX_SHEETS3 = 16;
@@ -87539,7 +87858,7 @@ function digest(value) {
   return (0, import_node_crypto21.createHash)("sha256").update(value).digest("hex");
 }
 function sourceDigest(file3) {
-  return import_promises32.default.readFile(file3).then(digest);
+  return import_promises33.default.readFile(file3).then(digest);
 }
 function normalizeKicadSvg(raw) {
   const svg = raw.replace(/<\?xml[^?]*\?>/giu, "").replace(/<!DOCTYPE\s+svg\s+PUBLIC\s+["'][^"']+["']\s+["'][^"']+["']\s*>/giu, "").replace(/(<title>SVG Image created as [^<]*?) date \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?=\s*<\/title>)/giu, "$1").trim();
@@ -87623,7 +87942,7 @@ function verifiedNativePcbItemAnchors(snapshot, bounds, findings) {
   return result;
 }
 async function collectSvg(output3, beforeSha, sourceFile, kind, label) {
-  const buffer = await import_promises32.default.readFile(output3);
+  const buffer = await import_promises33.default.readFile(output3);
   if (!buffer.length || buffer.length > MAX_SVG_BYTES3) return void 0;
   const normalized = normalizeKicadSvg(buffer.toString("utf8"));
   if (!normalized || await sourceDigest(sourceFile) !== beforeSha) return void 0;
@@ -87645,16 +87964,16 @@ async function collectSvg(output3, beforeSha, sourceFile, kind, label) {
   };
 }
 async function copyStagedSource(context, file3) {
-  const absolute = import_node_path82.default.resolve(file3);
-  const canonical = await import_promises32.default.realpath(absolute).catch(() => void 0);
+  const absolute = import_node_path84.default.resolve(file3);
+  const canonical = await import_promises33.default.realpath(absolute).catch(() => void 0);
   if (!canonical || !isInside(context.sourceRootInput, absolute) || !isInside(context.sourceRootCanonical, canonical))
     return void 0;
-  const stat4 = await import_promises32.default.stat(canonical);
+  const stat4 = await import_promises33.default.stat(canonical);
   if (!stat4.isFile() || stat4.size > MAX_SVG_BYTES3 * 4) return void 0;
   const sha2564 = await sourceDigest(canonical);
-  const target = import_node_path82.default.join(context.directory, import_node_path82.default.relative(context.sourceRootInput, absolute));
-  await import_promises32.default.mkdir(import_node_path82.default.dirname(target), { recursive: true });
-  await import_promises32.default.copyFile(canonical, target);
+  const target = import_node_path84.default.join(context.directory, import_node_path84.default.relative(context.sourceRootInput, absolute));
+  await import_promises33.default.mkdir(import_node_path84.default.dirname(target), { recursive: true });
+  await import_promises33.default.copyFile(canonical, target);
   if (await sourceDigest(target) !== sha2564) return void 0;
   context.originals.set(canonical, sha2564);
   return target;
@@ -87665,19 +87984,19 @@ function referencedSheetFiles(text) {
   );
 }
 async function stageHierarchicalSheets(context, master) {
-  const queue = [import_node_path82.default.resolve(master)];
+  const queue = [import_node_path84.default.resolve(master)];
   const visited = /* @__PURE__ */ new Set();
   while (queue.length) {
     const current = queue.shift();
     if (!current) break;
-    const canonical = await import_promises32.default.realpath(current);
+    const canonical = await import_promises33.default.realpath(current);
     if (visited.has(canonical)) continue;
     visited.add(canonical);
     if (visited.size > MAX_SHEETS3) return false;
-    const references = referencedSheetFiles(await import_promises32.default.readFile(canonical, "utf8"));
+    const references = referencedSheetFiles(await import_promises33.default.readFile(canonical, "utf8"));
     for (const reference of references) {
-      if (!reference || !/\.kicad_sch$/iu.test(reference) || import_node_path82.default.isAbsolute(reference)) return false;
-      const child = import_node_path82.default.resolve(import_node_path82.default.dirname(current), reference);
+      if (!reference || !/\.kicad_sch$/iu.test(reference) || import_node_path84.default.isAbsolute(reference)) return false;
+      const child = import_node_path84.default.resolve(import_node_path84.default.dirname(current), reference);
       if (!await copyStagedSource(context, child)) return false;
       queue.push(child);
     }
@@ -87688,19 +88007,19 @@ async function stageSource(sourceFile, tempRoot, sourceSha) {
   const context = {
     // macOS aliases /var to /private/var; keep the caller's lexical root for
     // staging paths and use its realpath only to reject escaping symlinks.
-    sourceRootInput: import_node_path82.default.resolve(import_node_path82.default.dirname(sourceFile)),
-    sourceRootCanonical: await import_promises32.default.realpath(import_node_path82.default.dirname(sourceFile)),
-    directory: import_node_path82.default.join(tempRoot, "source"),
+    sourceRootInput: import_node_path84.default.resolve(import_node_path84.default.dirname(sourceFile)),
+    sourceRootCanonical: await import_promises33.default.realpath(import_node_path84.default.dirname(sourceFile)),
+    directory: import_node_path84.default.join(tempRoot, "source"),
     originals: /* @__PURE__ */ new Map()
   };
-  await import_promises32.default.mkdir(context.directory);
+  await import_promises33.default.mkdir(context.directory);
   const input3 = await copyStagedSource(context, sourceFile);
   if (!input3 || await sourceDigest(input3) !== sourceSha) return void 0;
-  const adjacent = (await import_promises32.default.readdir(context.sourceRootInput, { withFileTypes: true })).filter(
-    (entry) => entry.isFile() && /\.(kicad_sch|kicad_pro)$/iu.test(entry.name) && entry.name !== import_node_path82.default.basename(sourceFile)
+  const adjacent = (await import_promises33.default.readdir(context.sourceRootInput, { withFileTypes: true })).filter(
+    (entry) => entry.isFile() && /\.(kicad_sch|kicad_pro)$/iu.test(entry.name) && entry.name !== import_node_path84.default.basename(sourceFile)
   ).slice(0, 32);
   for (const { name } of adjacent) {
-    if (!await copyStagedSource(context, import_node_path82.default.join(context.sourceRootInput, name))) return void 0;
+    if (!await copyStagedSource(context, import_node_path84.default.join(context.sourceRootInput, name))) return void 0;
   }
   if (/\.kicad_sch$/iu.test(sourceFile) && !await stageHierarchicalSheets(context, sourceFile)) return void 0;
   return {
@@ -87713,7 +88032,7 @@ async function pcbLayer(cliPath, input3, original, beforeSha, tempRoot, label, l
   const extras = [];
   if (layer === "F.Cu") extras.push("F.SilkS");
   if (layer === "B.Cu") extras.push("B.SilkS");
-  const output3 = import_node_path82.default.join(tempRoot, `pcb-${layer.replaceAll(".", "_")}.svg`);
+  const output3 = import_node_path84.default.join(tempRoot, `pcb-${layer.replaceAll(".", "_")}.svg`);
   const result = await runProcess(
     cliPath,
     [
@@ -87742,20 +88061,20 @@ async function pcbSnapshots(cliPath, input3, original, beforeSha, tempRoot, labe
   return found.every((artifact) => artifact !== void 0) ? found : [];
 }
 async function schematicSnapshots(cliPath, input3, original, beforeSha, tempRoot, label) {
-  const outputDirectory2 = import_node_path82.default.join(tempRoot, "sheets");
-  await import_promises32.default.mkdir(outputDirectory2, { recursive: true });
+  const outputDirectory2 = import_node_path84.default.join(tempRoot, "sheets");
+  await import_promises33.default.mkdir(outputDirectory2, { recursive: true });
   const result = await runProcess(
     cliPath,
     ["sch", "export", "svg", "--output", outputDirectory2, input3],
     PROCESS_LIMITS
   );
   if (result.code !== 0 || result.timedOut) return [];
-  const names = (await import_promises32.default.readdir(outputDirectory2)).filter((name) => name.endsWith(".svg")).sort();
+  const names = (await import_promises33.default.readdir(outputDirectory2)).filter((name) => name.endsWith(".svg")).sort();
   if (!names.length || names.length > MAX_SHEETS3) return [];
   const found = await Promise.all(
     names.map(
       (name) => collectSvg(
-        import_node_path82.default.join(outputDirectory2, name),
+        import_node_path84.default.join(outputDirectory2, name),
         beforeSha,
         original,
         "schematic",
@@ -87768,8 +88087,8 @@ async function schematicSnapshots(cliPath, input3, original, beforeSha, tempRoot
 async function exportNativeKicadSnapshots(cliPath, sourceFile, kind, layers2 = []) {
   const beforeSha = await sourceDigest(sourceFile).catch(() => void 0);
   if (!beforeSha) return [];
-  const directory = await import_promises32.default.mkdtemp(import_node_path82.default.join(import_node_os6.default.tmpdir(), "boardreadyops-native-svg-"));
-  const label = import_node_path82.default.basename(sourceFile).replace(/\.(kicad_sch|kicad_pcb)$/iu, "");
+  const directory = await import_promises33.default.mkdtemp(import_node_path84.default.join(import_node_os7.default.tmpdir(), "boardreadyops-native-svg-"));
+  const label = import_node_path84.default.basename(sourceFile).replace(/\.(kicad_sch|kicad_pcb)$/iu, "");
   try {
     const staged = await stageSource(sourceFile, directory, beforeSha);
     if (!staged) return [];
@@ -87779,7 +88098,7 @@ async function exportNativeKicadSnapshots(cliPath, sourceFile, kind, layers2 = [
     );
     return unchanged.every(Boolean) ? result : [];
   } finally {
-    await import_promises32.default.rm(directory, { recursive: true, force: true });
+    await import_promises33.default.rm(directory, { recursive: true, force: true });
   }
 }
 
@@ -88052,7 +88371,7 @@ function writePublishResult(result, streams) {
 function getGitCommitSha(root, ref = "HEAD") {
   try {
     const gitExec = resolveGitExecutable();
-    return (0, import_node_child_process5.execFileSync)(gitExec, ["-C", root, "rev-parse", ref], {
+    return (0, import_node_child_process6.execFileSync)(gitExec, ["-C", root, "rev-parse", ref], {
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"]
     }).trim();
@@ -88063,7 +88382,7 @@ function getGitCommitSha(root, ref = "HEAD") {
 function resolveReviewPublishRef(sourceRoot, headSha) {
   try {
     const gitExec = resolveGitExecutable();
-    const run = (args) => (0, import_node_child_process5.execFileSync)(gitExec, ["-C", sourceRoot, ...args], {
+    const run = (args) => (0, import_node_child_process6.execFileSync)(gitExec, ["-C", sourceRoot, ...args], {
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"]
     }).trim();
@@ -88078,7 +88397,7 @@ function resolveReviewPublishRef(sourceRoot, headSha) {
 function getGitOriginRepo(root) {
   try {
     const gitExec = resolveGitExecutable();
-    const url3 = (0, import_node_child_process5.execFileSync)(gitExec, ["-C", root, "remote", "get-url", "origin"], {
+    const url3 = (0, import_node_child_process6.execFileSync)(gitExec, ["-C", root, "remote", "get-url", "origin"], {
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"]
     }).trim();
@@ -88094,7 +88413,7 @@ function nativeVisualSourceError(root, headSha) {
     return "Native visual publishing requires --head to match the checked-out Git HEAD; nothing uploaded.";
   }
   try {
-    const status = (0, import_node_child_process5.execFileSync)(
+    const status = (0, import_node_child_process6.execFileSync)(
       resolveGitExecutable(),
       ["-C", root, "status", "--porcelain", "--untracked-files=all"],
       {
@@ -88136,7 +88455,7 @@ function invalidLocalBundleOptions(root, options) {
 }
 function repositoryRelativeRuleConfig(root, file3) {
   if (!file3) return void 0;
-  const relative = import_node_path83.default.relative(root, file3).split(import_node_path83.default.sep).join("/");
+  const relative = import_node_path85.default.relative(root, file3).split(import_node_path85.default.sep).join("/");
   if (!relative || relative.length > 240 || !/^[a-z0-9_./-]+$/iu.test(relative) || relative.split("/").some((segment3) => !segment3 || segment3 === "." || segment3 === "..")) {
     return void 0;
   }
@@ -88158,7 +88477,7 @@ function saveLocalReviewBundle(input3) {
     stdout,
     stderr
   } = input3;
-  const file3 = import_node_path83.default.resolve(filename);
+  const file3 = import_node_path85.default.resolve(filename);
   const exportObject = {
     format: "boardreadyops-review-bundle-v1",
     repository: repositoryId,
@@ -88233,7 +88552,7 @@ async function reviewPublishCommand(target, options, streams) {
       return 2;
     }
     try {
-      const dirty = (0, import_node_child_process5.execFileSync)(
+      const dirty = (0, import_node_child_process6.execFileSync)(
         resolveGitExecutable(),
         ["-C", root, "status", "--porcelain", "--untracked-files=all"],
         { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 1e4 }
@@ -88331,8 +88650,8 @@ async function reviewPublishCommand(target, options, streams) {
     streams.stdout.write(`\u{1F4CA} Found ${findings.length} findings (Evidence Digest: ${evidenceDigest.slice(0, 16)}...)
 `);
   }
-  const schematicFiles = result.projects.flatMap((p) => p.schematicFiles.map((f) => import_node_path83.default.resolve(root, f)));
-  const pcbFiles = result.projects.flatMap((p) => p.boardFiles.map((f) => import_node_path83.default.resolve(root, f)));
+  const schematicFiles = result.projects.flatMap((p) => p.schematicFiles.map((f) => import_node_path85.default.resolve(root, f)));
+  const pcbFiles = result.projects.flatMap((p) => p.boardFiles.map((f) => import_node_path85.default.resolve(root, f)));
   const renderReviewSnapshots = () => generateSnapshots({
     ...options.nativeVisuals ? {} : { nativeCli: false },
     schematicFiles,
@@ -88557,7 +88876,7 @@ function writeVerificationResults(result, streams) {
 async function reviewVerifyCommand(target, options, streams) {
   const root = target ?? process.cwd();
   const ledgerPath = resolveLedgerPath(target, root, options.ledger);
-  const artifactRoot = options.artifacts ?? (target && !target.endsWith(".json") ? target : import_node_path83.default.dirname(ledgerPath));
+  const artifactRoot = options.artifacts ?? (target && !target.endsWith(".json") ? target : import_node_path85.default.dirname(ledgerPath));
   streams.stdout.write(`
 \u{1F512} Verifying Hardware Review Evidence Ledger...
 `);
@@ -88579,14 +88898,14 @@ async function reviewVerifyCommand(target, options, streams) {
 }
 
 // src/cli/commands/runner.ts
-var import_node_path92 = __toESM(require("node:path"), 1);
+var import_node_path94 = __toESM(require("node:path"), 1);
 
 // packages/db/src/runner-enrollment-admin.ts
-var import_node_child_process6 = require("node:child_process");
+var import_node_child_process7 = require("node:child_process");
 var import_node_crypto25 = require("node:crypto");
-var import_promises33 = require("node:fs/promises");
-var import_node_os7 = __toESM(require("node:os"), 1);
-var import_node_path84 = __toESM(require("node:path"), 1);
+var import_promises34 = require("node:fs/promises");
+var import_node_os8 = __toESM(require("node:os"), 1);
+var import_node_path86 = __toESM(require("node:path"), 1);
 
 // packages/db/src/runner-registration-enrollment-store.ts
 var import_node_crypto24 = require("node:crypto");
@@ -88598,19 +88917,19 @@ function rows(result) {
   const value = result.rows;
   return Array.isArray(value) ? value : [];
 }
-function stringColumn(row, key) {
-  const value = row?.[key];
+function stringColumn(row2, key) {
+  const value = row2?.[key];
   return typeof value === "string" ? value : void 0;
 }
-function integerColumn(row, key) {
-  const value = row?.[key];
+function integerColumn(row2, key) {
+  const value = row2?.[key];
   if (typeof value === "number" && Number.isSafeInteger(value) && value >= 0) return value;
   if (typeof value !== "string" || !/^\d+$/u.test(value)) return void 0;
   const parsed = Number(value);
   return Number.isSafeInteger(parsed) && parsed >= 0 ? parsed : void 0;
 }
-function isoColumn(row, key) {
-  const value = row?.[key];
+function isoColumn(row2, key) {
+  const value = row2?.[key];
   if (value instanceof Date && !Number.isNaN(value.valueOf())) return value.toISOString();
   if (typeof value !== "string") return void 0;
   const parsed = new Date(value);
@@ -88697,16 +89016,16 @@ function createSqlRunnerRegistrationEnrollmentStore(executor, options = {}) {
           expiresAt.toISOString()
         ]
       );
-      const row = rows(result)[0];
-      const outcome = stringColumn(row, "outcome");
-      const returnedRegistrationId = stringColumn(row, "registration_id");
+      const row2 = rows(result)[0];
+      const outcome = stringColumn(row2, "outcome");
+      const returnedRegistrationId = stringColumn(row2, "registration_id");
       if (outcome !== "accepted") {
         return {
           status: outcome === "conflict" ? "conflict" : "stale",
           ...returnedRegistrationId === void 0 ? {} : { registrationId: returnedRegistrationId }
         };
       }
-      const effectiveExpiresAt = isoColumn(row, "effective_expires_at");
+      const effectiveExpiresAt = isoColumn(row2, "effective_expires_at");
       if (!returnedRegistrationId || !effectiveExpiresAt) {
         throw new Error("runner registration enrollment issuance returned incomplete metadata");
       }
@@ -88737,10 +89056,10 @@ function createSqlRunnerRegistrationEnrollmentStore(executor, options = {}) {
          )`,
         [at2.toISOString(), digest2(input3.enrollmentToken), publicKey, digest2(publicKey), JSON.stringify(capabilities)]
       );
-      const row = rows(result)[0];
-      const outcome = stringColumn(row, "outcome");
-      const registrationId = stringColumn(row, "registration_id");
-      const installationId = stringColumn(row, "installation_id");
+      const row2 = rows(result)[0];
+      const outcome = stringColumn(row2, "outcome");
+      const registrationId = stringColumn(row2, "registration_id");
+      const installationId = stringColumn(row2, "installation_id");
       if ((outcome === "accepted" || outcome === "replayed") && registrationId && installationId) {
         return { status: outcome, registrationId, installationId };
       }
@@ -88765,11 +89084,11 @@ function createSqlRunnerRegistrationEnrollmentStore(executor, options = {}) {
          )`,
         [at2.toISOString(), input3.installationId, input3.registrationId, input3.actorId, input3.reason]
       );
-      const row = rows(result)[0];
-      const outcome = stringColumn(row, "outcome");
-      const registrationId = stringColumn(row, "registration_id");
-      const revokedEnrollmentCount = integerColumn(row, "revoked_enrollment_count");
-      const revokedAt = isoColumn(row, "revoked_at");
+      const row2 = rows(result)[0];
+      const outcome = stringColumn(row2, "outcome");
+      const registrationId = stringColumn(row2, "registration_id");
+      const revokedEnrollmentCount = integerColumn(row2, "revoked_enrollment_count");
+      const revokedAt = isoColumn(row2, "revoked_at");
       if ((outcome === "accepted" || outcome === "replayed") && registrationId && revokedEnrollmentCount !== void 0 && revokedAt) {
         return { status: outcome, registrationId, revokedEnrollmentCount, revokedAt };
       }
@@ -88786,11 +89105,11 @@ var defaultDependencies = {
 };
 async function issueRunnerEnrollment(options, overrides = {}) {
   const dependencies = { ...defaultDependencies, ...overrides };
-  const databaseUrlFile = import_node_path84.default.resolve(options.databaseUrlFile);
-  const tokenOutputFile = import_node_path84.default.resolve(options.tokenOutputFile);
+  const databaseUrlFile = import_node_path86.default.resolve(options.databaseUrlFile);
+  const tokenOutputFile = import_node_path86.default.resolve(options.tokenOutputFile);
   await assertPrivateFile(databaseUrlFile, "database URL file");
   await prepareTokenOutput(tokenOutputFile);
-  const databaseUrl = (await (0, import_promises33.readFile)(databaseUrlFile, "utf8")).trim();
+  const databaseUrl = (await (0, import_promises34.readFile)(databaseUrlFile, "utf8")).trim();
   validateDatabaseUrl(databaseUrl);
   const enrollmentToken = dependencies.token();
   validateEnrollmentToken(enrollmentToken);
@@ -88827,14 +89146,14 @@ async function issueRunnerEnrollment(options, overrides = {}) {
       tokenOutputFile
     };
   } finally {
-    if (!accepted) await (0, import_promises33.unlink)(tokenOutputFile).catch(() => void 0);
+    if (!accepted) await (0, import_promises34.unlink)(tokenOutputFile).catch(() => void 0);
   }
 }
 async function revokeRunnerRegistration(options, overrides = {}) {
   const dependencies = { ...defaultDependencies, ...overrides };
-  const databaseUrlFile = import_node_path84.default.resolve(options.databaseUrlFile);
+  const databaseUrlFile = import_node_path86.default.resolve(options.databaseUrlFile);
   await assertPrivateFile(databaseUrlFile, "database URL file");
-  const databaseUrl = (await (0, import_promises33.readFile)(databaseUrlFile, "utf8")).trim();
+  const databaseUrl = (await (0, import_promises34.readFile)(databaseUrlFile, "utf8")).trim();
   validateDatabaseUrl(databaseUrl);
   const executor = {
     query: async (sql, params = []) => await dependencies.query(databaseUrl, sql, params)
@@ -88853,11 +89172,11 @@ async function revokeRunnerRegistration(options, overrides = {}) {
 async function executePsqlQuery(databaseUrl, sql, params) {
   const invocation = psqlInvocation(sql, params);
   const connection = parseDatabaseConnection(databaseUrl);
-  const secretDirectory = await (0, import_promises33.mkdtemp)(import_node_path84.default.join(import_node_os7.default.tmpdir(), "boardreadyops-psql-"));
-  const passwordFile = import_node_path84.default.join(secretDirectory, "pgpass");
+  const secretDirectory = await (0, import_promises34.mkdtemp)(import_node_path86.default.join(import_node_os8.default.tmpdir(), "boardreadyops-psql-"));
+  const passwordFile = import_node_path86.default.join(secretDirectory, "pgpass");
   try {
-    if (process.platform !== "win32") await (0, import_promises33.chmod)(secretDirectory, 448);
-    await (0, import_promises33.writeFile)(
+    if (process.platform !== "win32") await (0, import_promises34.chmod)(secretDirectory, 448);
+    await (0, import_promises34.writeFile)(
       passwordFile,
       `${pgpassField(connection.host)}:${pgpassField(connection.port)}:${pgpassField(connection.database)}:${pgpassField(connection.user)}:${pgpassField(connection.password)}
 `,
@@ -88867,7 +89186,7 @@ async function executePsqlQuery(databaseUrl, sql, params) {
         flag: "wx"
       }
     );
-    if (process.platform !== "win32") await (0, import_promises33.chmod)(passwordFile, 384);
+    if (process.platform !== "win32") await (0, import_promises34.chmod)(passwordFile, 384);
     const result = await runPsql({
       environment: {
         ...process.env,
@@ -88881,18 +89200,18 @@ async function executePsqlQuery(databaseUrl, sql, params) {
       variables: invocation.variables,
       statement: invocation.statement
     });
-    let row;
+    let row2;
     try {
-      row = JSON.parse(result.stdout.trim());
+      row2 = JSON.parse(result.stdout.trim());
     } catch {
       throw new Error("psql returned invalid runner enrollment metadata");
     }
-    if (typeof row !== "object" || row === null || Array.isArray(row)) {
+    if (typeof row2 !== "object" || row2 === null || Array.isArray(row2)) {
       throw new Error("psql returned incomplete runner enrollment metadata");
     }
-    return { rows: [row] };
+    return { rows: [row2] };
   } finally {
-    await (0, import_promises33.rm)(secretDirectory, { recursive: true, force: true });
+    await (0, import_promises34.rm)(secretDirectory, { recursive: true, force: true });
   }
 }
 async function runPsql(input3) {
@@ -88950,7 +89269,7 @@ function spawnPsql(args, environment) {
   if (process.platform !== "linux") {
     throw new Error("runner enrollment administration is supported only on Linux control-plane hosts");
   }
-  return (0, import_node_child_process6.spawn)("/usr/bin/psql", args, {
+  return (0, import_node_child_process7.spawn)("/usr/bin/psql", args, {
     env: environment,
     stdio: "pipe",
     windowsHide: true
@@ -89095,28 +89414,28 @@ function validateEnrollmentToken(value) {
   }
 }
 async function prepareTokenOutput(filePath) {
-  if (await (0, import_promises33.stat)(filePath).catch(() => void 0)) {
+  if (await (0, import_promises34.stat)(filePath).catch(() => void 0)) {
     throw new Error(`refusing to overwrite an existing enrollment token file: ${filePath}`);
   }
-  const directory = import_node_path84.default.dirname(filePath);
-  const existing = await (0, import_promises33.stat)(directory).catch(() => void 0);
+  const directory = import_node_path86.default.dirname(filePath);
+  const existing = await (0, import_promises34.stat)(directory).catch(() => void 0);
   if (existing && !existing.isDirectory()) {
     throw new Error(`enrollment token output parent is not a directory: ${directory}`);
   }
-  if (!existing) await (0, import_promises33.mkdir)(directory, { recursive: true, mode: 448 });
-  if (process.platform !== "win32") await (0, import_promises33.chmod)(directory, 448);
+  if (!existing) await (0, import_promises34.mkdir)(directory, { recursive: true, mode: 448 });
+  if (process.platform !== "win32") await (0, import_promises34.chmod)(directory, 448);
 }
 async function writeSecretFile(filePath, enrollmentToken) {
-  await (0, import_promises33.writeFile)(filePath, `${enrollmentToken}
+  await (0, import_promises34.writeFile)(filePath, `${enrollmentToken}
 `, {
     encoding: "utf8",
     flag: "wx",
     mode: 384
   });
-  if (process.platform !== "win32") await (0, import_promises33.chmod)(filePath, 384);
+  if (process.platform !== "win32") await (0, import_promises34.chmod)(filePath, 384);
 }
 async function assertPrivateFile(filePath, label) {
-  const info = await (0, import_promises33.stat)(filePath).catch(() => void 0);
+  const info = await (0, import_promises34.stat)(filePath).catch(() => void 0);
   if (!info?.isFile()) throw new Error(`${label} does not exist or is not a regular file`);
   if (process.platform !== "win32" && (info.mode & 63) !== 0) {
     throw new Error(`${label} must not be readable or writable by group or other users`);
@@ -89128,20 +89447,20 @@ init_version();
 
 // src/runner/identity.ts
 var import_node_crypto28 = require("node:crypto");
-var import_promises37 = require("node:fs/promises");
-var import_node_os8 = __toESM(require("node:os"), 1);
-var import_node_path86 = __toESM(require("node:path"), 1);
+var import_promises38 = require("node:fs/promises");
+var import_node_os9 = __toESM(require("node:os"), 1);
+var import_node_path88 = __toESM(require("node:path"), 1);
 init_src();
 
 // src/runner/client.ts
 var import_node_crypto27 = require("node:crypto");
-var import_promises35 = require("node:fs/promises");
+var import_promises36 = require("node:fs/promises");
 init_src();
 
 // src/runner/verified-artifact.ts
 var import_node_crypto26 = require("node:crypto");
 var import_node_fs13 = require("node:fs");
-var import_promises34 = require("node:fs/promises");
+var import_promises35 = require("node:fs/promises");
 function sameArtifact(before, after) {
   return after.isFile() && after.size === before.size && after.dev === before.dev && after.ino === before.ino && after.mtimeMs === before.mtimeMs && after.ctimeMs === before.ctimeMs;
 }
@@ -89189,10 +89508,10 @@ async function readVerifiedRunnerArtifact(filePath, byteLength, expectedSha256, 
   if (!/^[0-9a-f]{64}$/u.test(expectedSha256)) {
     throw new Error("artifact upload SHA-256 declaration is invalid");
   }
-  const pathInfo = await (0, import_promises34.lstat)(filePath);
+  const pathInfo = await (0, import_promises35.lstat)(filePath);
   if (!pathInfo.isFile()) throw new Error("artifact is not a regular file");
   if (pathInfo.size !== byteLength) throw new Error("artifact size changed before transfer");
-  const handle = await (0, import_promises34.open)(filePath, import_node_fs13.constants.O_RDONLY | (import_node_fs13.constants.O_NOFOLLOW ?? 0) | (import_node_fs13.constants.O_NONBLOCK ?? 0));
+  const handle = await (0, import_promises35.open)(filePath, import_node_fs13.constants.O_RDONLY | (import_node_fs13.constants.O_NOFOLLOW ?? 0) | (import_node_fs13.constants.O_NONBLOCK ?? 0));
   let content;
   let verified = false;
   try {
@@ -89299,8 +89618,8 @@ var RunnerControlPlaneClient = class {
       throw new RunnerControlPlaneError(`artifact upload failed with HTTP ${response.status}`, response.status, body);
     }
   }
-  async signedJson(path94, value, context = {}) {
-    const target = new URL(path94, this.baseUrl);
+  async signedJson(path96, value, context = {}) {
+    const target = new URL(path96, this.baseUrl);
     if (target.origin !== this.baseUrl.origin) {
       throw new Error("runner request path escaped the configured control-plane origin");
     }
@@ -89399,7 +89718,7 @@ async function activateRunner(input3) {
   }
 }
 async function loadRunnerPrivateKey(filePath) {
-  return (0, import_node_crypto27.createPrivateKey)(await (0, import_promises35.readFile)(filePath, "utf8"));
+  return (0, import_node_crypto27.createPrivateKey)(await (0, import_promises36.readFile)(filePath, "utf8"));
 }
 function normalizeControlPlaneUrl(value) {
   let url3;
@@ -89476,9 +89795,9 @@ function positiveInteger4(value, name) {
 }
 
 // src/runner/source.ts
-var import_node_child_process7 = require("node:child_process");
-var import_promises36 = require("node:fs/promises");
-var import_node_path85 = __toESM(require("node:path"), 1);
+var import_node_child_process8 = require("node:child_process");
+var import_promises37 = require("node:fs/promises");
+var import_node_path87 = __toESM(require("node:path"), 1);
 var maximumCommandOutputBytes = 1024 * 1024;
 async function checkoutRunnerSource(options) {
   options.signal?.throwIfAborted();
@@ -89486,12 +89805,12 @@ async function checkoutRunnerSource(options) {
     throw new Error("self-hosted runners accept only customer_checkout source assignments");
   }
   const repository = await repositoryRemote(options.job, options.repositoryMirrorRoot);
-  const workspaceRoot = import_node_path85.default.resolve(options.workspaceRoot);
+  const workspaceRoot = import_node_path87.default.resolve(options.workspaceRoot);
   await assertRunnerWorkspaceDirectories(workspaceRoot);
-  await (0, import_promises36.mkdir)(workspaceRoot, { recursive: true, mode: 448 });
+  await (0, import_promises37.mkdir)(workspaceRoot, { recursive: true, mode: 448 });
   await assertRunnerWorkspaceDirectories(workspaceRoot);
-  if (process.platform !== "win32") await (0, import_promises36.chmod)(workspaceRoot, 448);
-  const workspace = await (0, import_promises36.mkdtemp)(import_node_path85.default.join(workspaceRoot, `${options.job.runId}-${options.job.executionAttemptId}-`));
+  if (process.platform !== "win32") await (0, import_promises37.chmod)(workspaceRoot, 448);
+  const workspace = await (0, import_promises37.mkdtemp)(import_node_path87.default.join(workspaceRoot, `${options.job.runId}-${options.job.executionAttemptId}-`));
   const execute = options.execute ?? executeRunnerCommand;
   const environment = sanitizedGitEnvironment(process.env);
   const git2 = async (args) => {
@@ -89503,7 +89822,7 @@ async function checkoutRunnerSource(options) {
     });
   };
   try {
-    if (process.platform !== "win32") await (0, import_promises36.chmod)(workspace, 448);
+    if (process.platform !== "win32") await (0, import_promises37.chmod)(workspace, 448);
     await git2(["init", "--quiet"]);
     await git2(["remote", "add", "origin", repository]);
     await git2(["fetch", "--quiet", "--no-tags", "--depth=1", "origin", options.job.repository.commitSha]);
@@ -89516,24 +89835,24 @@ async function checkoutRunnerSource(options) {
     options.signal?.throwIfAborted();
     return workspace;
   } catch (error123) {
-    await (0, import_promises36.rm)(workspace, { recursive: true, force: true });
+    await (0, import_promises37.rm)(workspace, { recursive: true, force: true });
     throw error123;
   }
 }
 async function assertRunnerWorkspaceDirectories(workspaceRoot) {
-  const { root } = import_node_path85.default.parse(workspaceRoot);
-  const parts = import_node_path85.default.relative(root, workspaceRoot).split(import_node_path85.default.sep).filter(Boolean);
+  const { root } = import_node_path87.default.parse(workspaceRoot);
+  const parts = import_node_path87.default.relative(root, workspaceRoot).split(import_node_path87.default.sep).filter(Boolean);
   let directory = root;
   for (const part of parts) {
-    directory = import_node_path85.default.join(directory, part);
-    const info = await (0, import_promises36.lstat)(directory).catch((error123) => {
+    directory = import_node_path87.default.join(directory, part);
+    const info = await (0, import_promises37.lstat)(directory).catch((error123) => {
       if (error123.code === "ENOENT") return void 0;
       throw error123;
     });
     if (!info) continue;
     if (info.isSymbolicLink()) {
-      const parent = await (0, import_promises36.lstat)(import_node_path85.default.dirname(directory));
-      const target = await (0, import_promises36.stat)(directory);
+      const parent = await (0, import_promises37.lstat)(import_node_path87.default.dirname(directory));
+      const target = await (0, import_promises37.stat)(directory);
       const protectedSystemAlias = process.platform === "darwin" && info.uid === 0 && parent.uid === 0 && (parent.mode & 18) === 0 && target.isDirectory();
       if (!protectedSystemAlias) {
         throw new Error("runner workspace path contains a symlink or non-directory component");
@@ -89545,7 +89864,7 @@ async function assertRunnerWorkspaceDirectories(workspaceRoot) {
 }
 async function executeRunnerCommand(command, args, options) {
   return await new Promise((resolve, reject) => {
-    const child = (0, import_node_child_process7.spawn)(command, args, {
+    const child = (0, import_node_child_process8.spawn)(command, args, {
       cwd: options.cwd,
       env: options.env,
       stdio: ["ignore", "pipe", "pipe"],
@@ -89606,9 +89925,9 @@ async function repositoryRemote(job, repositoryMirrorRoot) {
   if (!repositoryMirrorRoot) {
     return `https://github.com/${job.repository.owner}/${job.repository.name}.git`;
   }
-  const root = import_node_path85.default.resolve(repositoryMirrorRoot);
-  const candidate = import_node_path85.default.resolve(root, job.repository.owner, `${job.repository.name}.git`);
-  if (candidate !== root && !candidate.startsWith(`${root}${import_node_path85.default.sep}`)) {
+  const root = import_node_path87.default.resolve(repositoryMirrorRoot);
+  const candidate = import_node_path87.default.resolve(root, job.repository.owner, `${job.repository.name}.git`);
+  if (candidate !== root && !candidate.startsWith(`${root}${import_node_path87.default.sep}`)) {
     throw new Error("repository mirror path escaped the configured mirror root");
   }
   await assertRunnerWorkspaceDirectories(candidate);
@@ -89634,23 +89953,23 @@ var privateKeyName = "runner-private-key.pem";
 var publicKeyName = "runner-public-key.pem";
 var identityFileName = "runner.json";
 function defaultRunnerIdentityDirectory() {
-  return import_node_path86.default.join(import_node_os8.default.homedir(), ".config", "boardreadyops", "runner");
+  return import_node_path88.default.join(import_node_os9.default.homedir(), ".config", "boardreadyops", "runner");
 }
 async function activateRunnerIdentity(options) {
   const controlPlaneUrl = normalizeControlPlaneUrl(options.controlPlaneUrl).origin;
-  const enrollmentTokenFile = import_node_path86.default.resolve(options.enrollmentTokenFile);
+  const enrollmentTokenFile = import_node_path88.default.resolve(options.enrollmentTokenFile);
   await assertPrivateFile2(enrollmentTokenFile, "runner enrollment token file");
-  const enrollmentToken = (await (0, import_promises37.readFile)(enrollmentTokenFile, "utf8")).trim();
+  const enrollmentToken = (await (0, import_promises38.readFile)(enrollmentTokenFile, "utf8")).trim();
   if (enrollmentToken.length < 43 || enrollmentToken.length > 256 || !/^[A-Za-z0-9_-]+$/u.test(enrollmentToken)) {
     throw new Error("runner enrollment token file does not contain a valid enrollment token");
   }
   const capabilities = normalizeCapabilities(options.capabilities ?? []);
   const labels = normalizeCapabilities(options.labels ?? []);
-  const identityDirectory = import_node_path86.default.resolve(options.identityDirectory ?? defaultRunnerIdentityDirectory());
+  const identityDirectory = import_node_path88.default.resolve(options.identityDirectory ?? defaultRunnerIdentityDirectory());
   await prepareIdentityDirectory(identityDirectory);
-  const identityFile = import_node_path86.default.join(identityDirectory, identityFileName);
-  const privateKeyFile = import_node_path86.default.join(identityDirectory, privateKeyName);
-  const publicKeyFile = import_node_path86.default.join(identityDirectory, publicKeyName);
+  const identityFile = import_node_path88.default.join(identityDirectory, identityFileName);
+  const privateKeyFile = import_node_path88.default.join(identityDirectory, privateKeyName);
+  const publicKeyFile = import_node_path88.default.join(identityDirectory, publicKeyName);
   await assertTargetsDoNotExist([identityFile, privateKeyFile, publicKeyFile]);
   const generated = (0, import_node_crypto28.generateKeyPairSync)("ed25519");
   const privateKey = generated.privateKey.export({ type: "pkcs8", format: "pem" }).toString();
@@ -89684,7 +90003,7 @@ async function activateRunnerIdentity(options) {
 `, 384);
     written.push(identityFile);
   } catch (error123) {
-    await Promise.all(written.map((file3) => (0, import_promises37.unlink)(file3).catch(() => void 0)));
+    await Promise.all(written.map((file3) => (0, import_promises38.unlink)(file3).catch(() => void 0)));
     throw error123;
   }
   return {
@@ -89696,22 +90015,22 @@ async function activateRunnerIdentity(options) {
   };
 }
 async function loadRunnerIdentity(identityFileInput) {
-  const identityFile = import_node_path86.default.resolve(identityFileInput);
-  await assertRunnerWorkspaceDirectories(import_node_path86.default.dirname(identityFile));
-  await assertPrivateDirectory(import_node_path86.default.dirname(identityFile), "runner identity directory");
+  const identityFile = import_node_path88.default.resolve(identityFileInput);
+  await assertRunnerWorkspaceDirectories(import_node_path88.default.dirname(identityFile));
+  await assertPrivateDirectory(import_node_path88.default.dirname(identityFile), "runner identity directory");
   await assertPrivateFile2(identityFile, "runner identity file");
   let value;
   try {
-    value = JSON.parse(await (0, import_promises37.readFile)(identityFile, "utf8"));
+    value = JSON.parse(await (0, import_promises38.readFile)(identityFile, "utf8"));
   } catch {
     throw new Error("runner identity file is not valid JSON");
   }
   const identity = parseIdentity(value);
-  const directory = import_node_path86.default.dirname(identityFile);
+  const directory = import_node_path88.default.dirname(identityFile);
   const privateKeyPath = resolveIdentityChild(directory, identity.privateKeyFile, "privateKeyFile");
   const publicKeyPath = resolveIdentityChild(directory, identity.publicKeyFile, "publicKeyFile");
-  await assertRunnerWorkspaceDirectories(import_node_path86.default.dirname(privateKeyPath));
-  await assertRunnerWorkspaceDirectories(import_node_path86.default.dirname(publicKeyPath));
+  await assertRunnerWorkspaceDirectories(import_node_path88.default.dirname(privateKeyPath));
+  await assertRunnerWorkspaceDirectories(import_node_path88.default.dirname(publicKeyPath));
   await assertPrivateFile2(privateKeyPath, "runner private key file");
   await assertPrivateFile2(publicKeyPath, "runner public key file");
   await loadRunnerPrivateKey(privateKeyPath);
@@ -89767,32 +90086,32 @@ function normalizeCapabilities(values) {
   return normalized;
 }
 function relativeFile(value, name) {
-  if (typeof value !== "string" || value.length < 1 || import_node_path86.default.isAbsolute(value) || value.split(/[\\/]/u).includes("..")) {
+  if (typeof value !== "string" || value.length < 1 || import_node_path88.default.isAbsolute(value) || value.split(/[\\/]/u).includes("..")) {
     throw new Error(`runner identity ${name} must be a relative file within the identity directory`);
   }
   return value;
 }
 function resolveIdentityChild(directory, relative, name) {
-  const resolved = import_node_path86.default.resolve(directory, relative);
-  if (resolved !== directory && !resolved.startsWith(`${directory}${import_node_path86.default.sep}`)) {
+  const resolved = import_node_path88.default.resolve(directory, relative);
+  if (resolved !== directory && !resolved.startsWith(`${directory}${import_node_path88.default.sep}`)) {
     throw new Error(`runner identity ${name} escapes the identity directory`);
   }
   return resolved;
 }
 async function prepareIdentityDirectory(directory) {
   await assertRunnerWorkspaceDirectories(directory);
-  const existing = await (0, import_promises37.lstat)(directory).catch(() => void 0);
+  const existing = await (0, import_promises38.lstat)(directory).catch(() => void 0);
   if (existing && (existing.isSymbolicLink() || !existing.isDirectory())) {
     throw new Error(`runner identity directory is not a directory: ${directory}`);
   }
   if (!existing) {
-    await (0, import_promises37.mkdir)(directory, { recursive: true, mode: 448 });
+    await (0, import_promises38.mkdir)(directory, { recursive: true, mode: 448 });
   }
   await assertRunnerWorkspaceDirectories(directory);
-  if (process.platform !== "win32") await (0, import_promises37.chmod)(directory, 448);
+  if (process.platform !== "win32") await (0, import_promises38.chmod)(directory, 448);
 }
 async function assertPrivateDirectory(directory, label) {
-  const info = await (0, import_promises37.lstat)(directory).catch(() => void 0);
+  const info = await (0, import_promises38.lstat)(directory).catch(() => void 0);
   if (!info?.isDirectory() || info.isSymbolicLink()) {
     throw new Error(`${label} does not exist or is not a regular directory`);
   }
@@ -89801,7 +90120,7 @@ async function assertPrivateDirectory(directory, label) {
   }
 }
 async function assertPrivateFile2(filePath, label) {
-  const info = await (0, import_promises37.lstat)(filePath).catch(() => void 0);
+  const info = await (0, import_promises38.lstat)(filePath).catch(() => void 0);
   if (!info?.isFile() || info.isSymbolicLink()) throw new Error(`${label} does not exist or is not a regular file`);
   if (process.platform !== "win32" && (info.mode & 63) !== 0) {
     throw new Error(`${label} must not be readable or writable by group or other users`);
@@ -89809,34 +90128,34 @@ async function assertPrivateFile2(filePath, label) {
 }
 async function assertTargetsDoNotExist(files) {
   for (const file3 of files) {
-    if (await (0, import_promises37.lstat)(file3).catch(() => void 0)) {
+    if (await (0, import_promises38.lstat)(file3).catch(() => void 0)) {
       throw new Error(`refusing to overwrite existing runner identity material: ${file3}`);
     }
   }
 }
 async function writeExclusive(filePath, content, mode) {
-  await (0, import_promises37.writeFile)(filePath, content, { encoding: "utf8", flag: "wx", mode });
-  if (process.platform !== "win32") await (0, import_promises37.chmod)(filePath, mode);
+  await (0, import_promises38.writeFile)(filePath, content, { encoding: "utf8", flag: "wx", mode });
+  if (process.platform !== "win32") await (0, import_promises38.chmod)(filePath, mode);
 }
 
 // src/runner/worker.ts
 var import_node_crypto30 = require("node:crypto");
-var import_promises40 = require("node:fs/promises");
-var import_node_os9 = __toESM(require("node:os"), 1);
-var import_node_path89 = __toESM(require("node:path"), 1);
+var import_promises41 = require("node:fs/promises");
+var import_node_os10 = __toESM(require("node:os"), 1);
+var import_node_path91 = __toESM(require("node:path"), 1);
 init_src();
 
 // src/runner/customer-artifacts.ts
-var import_promises38 = require("node:fs/promises");
-var import_node_path87 = __toESM(require("node:path"), 1);
+var import_promises39 = require("node:fs/promises");
+var import_node_path89 = __toESM(require("node:path"), 1);
 var maximumLocalArtifactBytes = 64 * 1024 * 1024;
 var uuidPattern2 = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu;
 function inside(parent, candidate) {
-  const relative = import_node_path87.default.relative(parent, candidate);
-  return relative === "" || relative !== ".." && !relative.startsWith(`..${import_node_path87.default.sep}`) && !import_node_path87.default.isAbsolute(relative);
+  const relative = import_node_path89.default.relative(parent, candidate);
+  return relative === "" || relative !== ".." && !relative.startsWith(`..${import_node_path89.default.sep}`) && !import_node_path89.default.isAbsolute(relative);
 }
 async function privateDirectory(directory) {
-  const info = await (0, import_promises38.lstat)(directory);
+  const info = await (0, import_promises39.lstat)(directory);
   if (!info.isDirectory() || info.isSymbolicLink()) {
     throw new Error("customer artifact directory is not a regular directory");
   }
@@ -89845,7 +90164,7 @@ async function privateDirectory(directory) {
   }
 }
 async function stageArtifact(workspace, staging, artifact, index) {
-  const realSource = await (0, import_promises38.realpath)(artifact.filePath);
+  const realSource = await (0, import_promises39.realpath)(artifact.filePath);
   if (!inside(workspace, realSource)) throw new Error("runner artifact escaped the source workspace");
   const content = await readVerifiedRunnerArtifact(
     artifact.filePath,
@@ -89855,7 +90174,7 @@ async function stageArtifact(workspace, staging, artifact, index) {
   );
   const filename = `artifact-${String(index + 1).padStart(3, "0")}.bin`;
   try {
-    await (0, import_promises38.writeFile)(import_node_path87.default.join(staging, filename), content, { flag: "wx", mode: 384 });
+    await (0, import_promises39.writeFile)(import_node_path89.default.join(staging, filename), content, { flag: "wx", mode: 384 });
   } finally {
     content.fill(0);
   }
@@ -89874,25 +90193,25 @@ async function persistCustomerRunnerArtifacts(input3) {
     throw new Error("customer artifact destination requires canonical run and attempt UUIDs");
   }
   if (input3.artifacts.length > 100) throw new Error("too many customer artifacts");
-  const root = import_node_path87.default.resolve(input3.root);
-  const workspace = await (0, import_promises38.realpath)(input3.workspace);
+  const root = import_node_path89.default.resolve(input3.root);
+  const workspace = await (0, import_promises39.realpath)(input3.workspace);
   await assertRunnerWorkspaceDirectories(root);
-  await (0, import_promises38.mkdir)(root, { recursive: true, mode: 448 });
+  await (0, import_promises39.mkdir)(root, { recursive: true, mode: 448 });
   await assertRunnerWorkspaceDirectories(root);
   await privateDirectory(root);
-  const realRoot = await (0, import_promises38.realpath)(root);
+  const realRoot = await (0, import_promises39.realpath)(root);
   if (inside(realRoot, workspace) || inside(workspace, realRoot)) {
     throw new Error("customer artifact root must not overlap the temporary source workspace");
   }
-  const runRoot = import_node_path87.default.join(root, input3.job.runId);
-  await (0, import_promises38.mkdir)(runRoot, { mode: 448 }).catch((error123) => {
+  const runRoot = import_node_path89.default.join(root, input3.job.runId);
+  await (0, import_promises39.mkdir)(runRoot, { mode: 448 }).catch((error123) => {
     if (error123.code !== "EEXIST") throw error123;
   });
   await privateDirectory(runRoot);
-  const claimPath = import_node_path87.default.join(runRoot, `.claim-${input3.job.executionAttemptId}`);
+  const claimPath = import_node_path89.default.join(runRoot, `.claim-${input3.job.executionAttemptId}`);
   let claim3;
   try {
-    claim3 = await (0, import_promises38.open)(claimPath, "wx", 384);
+    claim3 = await (0, import_promises39.open)(claimPath, "wx", 384);
   } catch (error123) {
     if (error123.code === "EEXIST") {
       throw new Error("customer artifact attempt is already claimed; inspect before retrying");
@@ -89901,13 +90220,13 @@ async function persistCustomerRunnerArtifacts(input3) {
   }
   try {
     await claim3.close();
-    const destination = import_node_path87.default.join(runRoot, input3.job.executionAttemptId);
-    const existing = await (0, import_promises38.lstat)(destination).catch((error123) => {
+    const destination = import_node_path89.default.join(runRoot, input3.job.executionAttemptId);
+    const existing = await (0, import_promises39.lstat)(destination).catch((error123) => {
       if (error123.code === "ENOENT") return void 0;
       throw error123;
     });
     if (existing) throw new Error("customer artifacts for this run attempt already exist");
-    const staging = await (0, import_promises38.mkdtemp)(import_node_path87.default.join(runRoot, ".pending-"));
+    const staging = await (0, import_promises39.mkdtemp)(import_node_path89.default.join(runRoot, ".pending-"));
     try {
       const manifestArtifacts = await input3.artifacts.reduce(
         async (previous, artifact, index) => {
@@ -89926,28 +90245,28 @@ async function persistCustomerRunnerArtifacts(input3) {
         executionAttemptId: input3.job.executionAttemptId,
         artifacts: manifestArtifacts
       };
-      await (0, import_promises38.writeFile)(import_node_path87.default.join(staging, "manifest.json"), `${JSON.stringify(manifest, null, 2)}
+      await (0, import_promises39.writeFile)(import_node_path89.default.join(staging, "manifest.json"), `${JSON.stringify(manifest, null, 2)}
 `, {
         flag: "wx",
         mode: 384
       });
       input3.signal?.throwIfAborted();
-      await (0, import_promises38.rename)(staging, destination);
+      await (0, import_promises39.rename)(staging, destination);
       return input3.artifacts.length;
     } catch (error123) {
-      await (0, import_promises38.rm)(staging, { recursive: true, force: true });
+      await (0, import_promises39.rm)(staging, { recursive: true, force: true });
       throw error123;
     }
   } finally {
-    await (0, import_promises38.rm)(claimPath, { force: true });
+    await (0, import_promises39.rm)(claimPath, { force: true });
   }
 }
 
 // src/runner/draft-attestation.ts
 var import_node_crypto29 = require("node:crypto");
 var import_node_fs14 = require("node:fs");
-var import_promises39 = require("node:fs/promises");
-var import_node_path88 = __toESM(require("node:path"), 1);
+var import_promises40 = require("node:fs/promises");
+var import_node_path90 = __toESM(require("node:path"), 1);
 var domain3 = "boardreadyops-runner-draft-receipt-v1\n";
 var uuid8 = external_exports.string().uuid();
 var sha2563 = external_exports.string().regex(/^[0-9a-f]{64}$/u);
@@ -89986,13 +90305,13 @@ async function createManufacturingDraftReceiptArtifact(input3) {
   if (archive.kind !== "archive" || archive.role !== "draft-manufacturing" || archive.contentType !== "application/zip") {
     throw new Error("draft provenance must reference a draft manufacturing ZIP");
   }
-  const workspace = await (0, import_promises39.realpath)(import_node_path88.default.resolve(input3.workspace));
-  const archivePath = await (0, import_promises39.realpath)(import_node_path88.default.resolve(archive.filePath));
-  const relative = import_node_path88.default.relative(workspace, archivePath);
-  if (!relative || relative.startsWith("..") || import_node_path88.default.isAbsolute(relative) || relative.split(import_node_path88.default.sep).includes("..")) {
+  const workspace = await (0, import_promises40.realpath)(import_node_path90.default.resolve(input3.workspace));
+  const archivePath = await (0, import_promises40.realpath)(import_node_path90.default.resolve(archive.filePath));
+  const relative = import_node_path90.default.relative(workspace, archivePath);
+  if (!relative || relative.startsWith("..") || import_node_path90.default.isAbsolute(relative) || relative.split(import_node_path90.default.sep).includes("..")) {
     throw new Error("draft archive escaped the disposable runner checkout");
   }
-  const handle = await (0, import_promises39.open)(archivePath, import_node_fs14.constants.O_RDONLY | (import_node_fs14.constants.O_NOFOLLOW ?? 0));
+  const handle = await (0, import_promises40.open)(archivePath, import_node_fs14.constants.O_RDONLY | (import_node_fs14.constants.O_NOFOLLOW ?? 0));
   let data;
   try {
     const stats = await handle.stat();
@@ -90022,8 +90341,8 @@ async function createManufacturingDraftReceiptArtifact(input3) {
   );
   const content = Buffer.from(`${JSON.stringify(receipt)}
 `, "utf8");
-  const filePath = import_node_path88.default.join(import_node_path88.default.dirname(archivePath), "manufacturing-draft-receipt.json");
-  await (0, import_promises39.writeFile)(filePath, content, { flag: "wx", mode: 384 });
+  const filePath = import_node_path90.default.join(import_node_path90.default.dirname(archivePath), "manufacturing-draft-receipt.json");
+  await (0, import_promises40.writeFile)(filePath, content, { flag: "wx", mode: 384 });
   return {
     kind: "attestation",
     role: "draft-provenance",
@@ -90049,7 +90368,7 @@ var defaultDependencies2 = {
   executePipeline: async () => {
     throw new Error("runner execution pipeline adapter is not configured");
   },
-  removeWorkspace: async (workspace) => await (0, import_promises40.rm)(workspace, { recursive: true, force: true }),
+  removeWorkspace: async (workspace) => await (0, import_promises41.rm)(workspace, { recursive: true, force: true }),
   recoverCrashWorkspaces: recoverRunnerCrashWorkspaces,
   sleep: abortableSleep,
   log: () => void 0
@@ -90066,7 +90385,7 @@ async function validateManufacturingDraftJob(client, job, enabled2) {
   throw new Error("Manufacturing draft upload is refused for private or safe-mode jobs");
 }
 function defaultRunnerWorkspaceRoot() {
-  return import_node_path89.default.join(import_node_os9.default.homedir(), ".cache", "boardreadyops", "runner-workspaces");
+  return import_node_path91.default.join(import_node_os10.default.homedir(), ".cache", "boardreadyops", "runner-workspaces");
 }
 async function runRunnerWorkerOnce(options, overrides = {}) {
   const dependencies = { ...defaultDependencies2, ...overrides };
@@ -90081,7 +90400,7 @@ async function runRunnerWorkerOnce(options, overrides = {}) {
   const client = dependencies.createClient(identity, privateKey, options.runnerVersion);
   const heartbeatSeconds = boundedSeconds(options.heartbeatSeconds ?? 30, "heartbeatSeconds", 5, 300);
   const workspaceRoot = runnerActiveWorkspaceRoot(
-    import_node_path89.default.resolve(options.workspaceRoot ?? defaultRunnerWorkspaceRoot()),
+    import_node_path91.default.resolve(options.workspaceRoot ?? defaultRunnerWorkspaceRoot()),
     identity.runnerId
   );
   const claim3 = await client.claim({
@@ -90263,7 +90582,7 @@ async function serveRunnerWorker(options, overrides = {}) {
   const identity = await dependencies.loadIdentity(options.identityFile);
   if (options.signal?.aborted) return;
   const recovered = await dependencies.recoverCrashWorkspaces(
-    import_node_path89.default.resolve(options.workspaceRoot ?? defaultRunnerWorkspaceRoot()),
+    import_node_path91.default.resolve(options.workspaceRoot ?? defaultRunnerWorkspaceRoot()),
     identity.runnerId
   );
   if (recovered > 0) {
@@ -90331,16 +90650,16 @@ function createHeartbeatController(client, job, heartbeatSeconds, log) {
 }
 async function publishArtifacts(client, job, artifacts, workspace) {
   if (artifacts.length === 0) return [];
-  const workspacePath2 = await (0, import_promises40.realpath)(workspace);
+  const workspacePath2 = await (0, import_promises41.realpath)(workspace);
   const validatedArtifacts = await Promise.all(
     artifacts.map(async (artifact) => {
-      await assertRunnerWorkspaceDirectories(import_node_path89.default.dirname(import_node_path89.default.resolve(artifact.filePath)));
-      const actualPath = await (0, import_promises40.realpath)(artifact.filePath);
-      const relative = import_node_path89.default.relative(workspacePath2, actualPath);
-      if (relative === "" || relative === ".." || relative.startsWith(`..${import_node_path89.default.sep}`) || import_node_path89.default.isAbsolute(relative)) {
+      await assertRunnerWorkspaceDirectories(import_node_path91.default.dirname(import_node_path91.default.resolve(artifact.filePath)));
+      const actualPath = await (0, import_promises41.realpath)(artifact.filePath);
+      const relative = import_node_path91.default.relative(workspacePath2, actualPath);
+      if (relative === "" || relative === ".." || relative.startsWith(`..${import_node_path91.default.sep}`) || import_node_path91.default.isAbsolute(relative)) {
         throw new Error("runner cloud artifact escaped the source workspace");
       }
-      const info = await (0, import_promises40.lstat)(artifact.filePath);
+      const info = await (0, import_promises41.lstat)(artifact.filePath);
       if (!info.isFile() || info.isSymbolicLink()) {
         throw new Error("runner cloud artifact is not a regular non-symlink file");
       }
@@ -90495,13 +90814,13 @@ async function bestEffortRelinquish(client, job, reason, message) {
   }).catch(() => void 0);
 }
 function runnerActiveWorkspaceRoot(workspaceRoot, runnerId) {
-  return import_node_path89.default.join(import_node_path89.default.resolve(workspaceRoot), ".boardreadyops-active", runnerId);
+  return import_node_path91.default.join(import_node_path91.default.resolve(workspaceRoot), ".boardreadyops-active", runnerId);
 }
 async function recoverRunnerCrashWorkspaces(workspaceRoot, runnerId) {
-  const root = import_node_path89.default.resolve(workspaceRoot);
+  const root = import_node_path91.default.resolve(workspaceRoot);
   await assertRunnerWorkspaceDirectories(root);
-  const namespace = import_node_path89.default.join(root, ".boardreadyops-active");
-  const namespaceInfo = await (0, import_promises40.lstat)(namespace).catch((error123) => {
+  const namespace = import_node_path91.default.join(root, ".boardreadyops-active");
+  const namespaceInfo = await (0, import_promises41.lstat)(namespace).catch((error123) => {
     if (error123.code === "ENOENT") return void 0;
     throw error123;
   });
@@ -90510,7 +90829,7 @@ async function recoverRunnerCrashWorkspaces(workspaceRoot, runnerId) {
     throw new Error("runner active workspace namespace is not a regular directory");
   }
   const activeRoot = runnerActiveWorkspaceRoot(root, runnerId);
-  const activeInfo = await (0, import_promises40.lstat)(activeRoot).catch((error123) => {
+  const activeInfo = await (0, import_promises41.lstat)(activeRoot).catch((error123) => {
     if (error123.code === "ENOENT") return void 0;
     throw error123;
   });
@@ -90518,8 +90837,8 @@ async function recoverRunnerCrashWorkspaces(workspaceRoot, runnerId) {
   if (activeInfo.isSymbolicLink() || !activeInfo.isDirectory()) {
     throw new Error("runner identity workspace namespace is not a regular directory");
   }
-  const entries = await (0, import_promises40.readdir)(activeRoot);
-  await (0, import_promises40.rm)(activeRoot, { recursive: true, force: true });
+  const entries = await (0, import_promises41.readdir)(activeRoot);
+  await (0, import_promises41.rm)(activeRoot, { recursive: true, force: true });
   return entries.length;
 }
 function boundedSeconds(value, name, minimum, maximum) {
@@ -90566,13 +90885,13 @@ var RunnerShutdownError = class extends Error {
 
 // src/cli/runner-pipeline.ts
 var import_node_crypto31 = require("node:crypto");
-var import_promises42 = require("node:fs/promises");
-var import_node_path91 = __toESM(require("node:path"), 1);
+var import_promises43 = require("node:fs/promises");
+var import_node_path93 = __toESM(require("node:path"), 1);
 var import_node_stream = require("node:stream");
 
 // src/cli/runner-manufacturing-draft.ts
-var import_promises41 = require("node:fs/promises");
-var import_node_path90 = __toESM(require("node:path"), 1);
+var import_promises42 = require("node:fs/promises");
+var import_node_path92 = __toESM(require("node:path"), 1);
 async function prepareRunnerManufacturingDraft(workspace, job, options) {
   options.signal?.throwIfAborted();
   if (job.safeMode.enabled || job.repository.private || job.sourceMode !== "customer_checkout" || !options.requireKicad) {
@@ -90593,12 +90912,12 @@ async function prepareRunnerManufacturingDraft(workspace, job, options) {
     throw new Error(decision.message);
   }
   options.signal?.throwIfAborted();
-  await (0, import_promises41.appendFile)(import_node_path90.default.join(workspace, ".git", "info", "exclude"), "\n/.boardreadyops-runner/\n");
+  await (0, import_promises42.appendFile)(import_node_path92.default.join(workspace, ".git", "info", "exclude"), "\n/.boardreadyops-runner/\n");
   const generated = await runGenerate(
     { schemaVersion: 1, steps: [{ kind: "gerbers" }, { kind: "drill" }] },
     {
-      outputDir: import_node_path90.default.join(workspace, ".boardreadyops-runner", job.executionAttemptId, "manufacturing", "outputs"),
-      boardFile: import_node_path90.default.resolve(workspace, projects[0].boardFiles[0]),
+      outputDir: import_node_path92.default.join(workspace, ".boardreadyops-runner", job.executionAttemptId, "manufacturing", "outputs"),
+      boardFile: import_node_path92.default.resolve(workspace, projects[0].boardFiles[0]),
       gitRoot: workspace,
       reviewedSourceSha: job.repository.commitSha,
       kicadVersion: decision.fullVersion,
@@ -90611,7 +90930,7 @@ async function prepareRunnerManufacturingDraft(workspace, job, options) {
     root: workspace,
     generated,
     sourceCommitSha: job.repository.commitSha,
-    destination: import_node_path90.default.join(workspace, ".boardreadyops-runner", job.executionAttemptId, "manufacturing-draft.zip")
+    destination: import_node_path92.default.join(workspace, ".boardreadyops-runner", job.executionAttemptId, "manufacturing-draft.zip")
   });
   return {
     kind: "archive",
@@ -90629,27 +90948,27 @@ async function prepareRunnerManufacturingDraft(workspace, job, options) {
 async function executeRunnerPipeline(workspace, job, options) {
   options.signal?.throwIfAborted();
   const manufacturingDraft = options.manufacturingDraftUpload ? await prepareRunnerManufacturingDraft(workspace, job, options) : void 0;
-  const relativeOutputDirectory = import_node_path91.default.join(".boardreadyops-runner", job.executionAttemptId);
-  const outputDirectory2 = import_node_path91.default.join(workspace, relativeOutputDirectory);
-  await (0, import_promises42.mkdir)(outputDirectory2, { recursive: true, mode: 448 });
+  const relativeOutputDirectory = import_node_path93.default.join(".boardreadyops-runner", job.executionAttemptId);
+  const outputDirectory2 = import_node_path93.default.join(workspace, relativeOutputDirectory);
+  await (0, import_promises43.mkdir)(outputDirectory2, { recursive: true, mode: 448 });
   const targets = [
     {
       kind: "report/json",
       name: "boardreadyops-result.json",
       role: "primary",
-      relative: import_node_path91.default.join(relativeOutputDirectory, "result.json")
+      relative: import_node_path93.default.join(relativeOutputDirectory, "result.json")
     },
     {
       kind: "report/sarif",
       name: "boardreadyops-result.sarif",
       role: "sarif",
-      relative: import_node_path91.default.join(relativeOutputDirectory, "result.sarif")
+      relative: import_node_path93.default.join(relativeOutputDirectory, "result.sarif")
     },
     {
       kind: "report/markdown",
       name: "boardreadyops-result.md",
       role: "summary",
-      relative: import_node_path91.default.join(relativeOutputDirectory, "result.md")
+      relative: import_node_path93.default.join(relativeOutputDirectory, "result.md")
     }
   ];
   const output3 = new import_node_stream.Writable({ write: (_chunk, _encoding, callback) => callback() });
@@ -90673,11 +90992,11 @@ async function executeRunnerPipeline(workspace, job, options) {
     options.signal ? { signal: options.signal } : {}
   );
   options.signal?.throwIfAborted();
-  const report = await readRunReport(import_node_path91.default.join(workspace, targets[0].relative));
+  const report = await readRunReport(import_node_path93.default.join(workspace, targets[0].relative));
   const runnerReport = report ? runnerReportFromResult(report) : void 0;
   const artifacts = [];
   for (const target of targets) {
-    const filePath = import_node_path91.default.join(workspace, target.relative);
+    const filePath = import_node_path93.default.join(workspace, target.relative);
     const artifact = await runnerArtifact(filePath, target.kind, target.name, target.role).catch(() => void 0);
     if (artifact) artifacts.push(artifact);
   }
@@ -90691,9 +91010,9 @@ async function executeRunnerPipeline(workspace, job, options) {
   };
 }
 async function runnerArtifact(filePath, kind, name, role) {
-  const info = await (0, import_promises42.stat)(filePath);
+  const info = await (0, import_promises43.stat)(filePath);
   if (!info.isFile() || info.size > 2147483647) throw new Error(`runner artifact is invalid: ${filePath}`);
-  const content = await (0, import_promises42.readFile)(filePath);
+  const content = await (0, import_promises43.readFile)(filePath);
   return {
     kind,
     name,
@@ -90755,7 +91074,7 @@ function runnerReportFromResult(report) {
 }
 async function readRunReport(filePath) {
   try {
-    const value = JSON.parse(await (0, import_promises42.readFile)(filePath, "utf8"));
+    const value = JSON.parse(await (0, import_promises43.readFile)(filePath, "utf8"));
     return value.schemaVersion === 1 && value.tool?.name === "boardreadyops" && Array.isArray(value.findings) ? value : void 0;
   } catch {
     return void 0;
@@ -90766,12 +91085,12 @@ async function readRunReport(filePath) {
 async function runnerIssueEnrollmentCommand(options, streams) {
   try {
     const issued = await issueRunnerEnrollment({
-      databaseUrlFile: import_node_path92.default.resolve(options.databaseUrlFile),
+      databaseUrlFile: import_node_path94.default.resolve(options.databaseUrlFile),
       installationId: options.installationId,
       name: options.name,
       scope: options.scope,
       allowedRepositories: options.repository ?? [],
-      tokenOutputFile: import_node_path92.default.resolve(options.tokenOutput),
+      tokenOutputFile: import_node_path94.default.resolve(options.tokenOutput),
       ...options.ttlSeconds === void 0 ? {} : { ttlSeconds: options.ttlSeconds }
     });
     writeRunnerOutput(
@@ -90795,7 +91114,7 @@ async function runnerIssueEnrollmentCommand(options, streams) {
 async function runnerRevokeRegistrationCommand(options, streams) {
   try {
     const revoked = await revokeRunnerRegistration({
-      databaseUrlFile: import_node_path92.default.resolve(options.databaseUrlFile),
+      databaseUrlFile: import_node_path94.default.resolve(options.databaseUrlFile),
       installationId: options.installationId,
       registrationId: options.registrationId,
       actorId: options.actorId,
@@ -90818,8 +91137,8 @@ async function runnerActivateCommand(options, streams) {
   try {
     const activated = await activateRunnerIdentity({
       controlPlaneUrl: options.url,
-      enrollmentTokenFile: import_node_path92.default.resolve(options.enrollmentTokenFile),
-      identityDirectory: import_node_path92.default.resolve(options.identityDir ?? defaultRunnerIdentityDirectory()),
+      enrollmentTokenFile: import_node_path94.default.resolve(options.enrollmentTokenFile),
+      identityDirectory: import_node_path94.default.resolve(options.identityDir ?? defaultRunnerIdentityDirectory()),
       capabilities: options.capability ?? [],
       labels: options.label ?? []
     });
@@ -90899,21 +91218,21 @@ function workerOptions(options) {
     identityFile: identityPath(options),
     runnerVersion: boardReadyVersion,
     workspaceRoot: workspacePath(options),
-    ...options.repositoryMirrorRoot === void 0 ? {} : { repositoryMirrorRoot: import_node_path92.default.resolve(options.repositoryMirrorRoot) },
+    ...options.repositoryMirrorRoot === void 0 ? {} : { repositoryMirrorRoot: import_node_path94.default.resolve(options.repositoryMirrorRoot) },
     ...options.heartbeatSeconds === void 0 ? {} : { heartbeatSeconds: options.heartbeatSeconds },
     ...options.pollSeconds === void 0 ? {} : { pollSeconds: options.pollSeconds },
     requireKicad: options.requireKicad ?? true,
     keepWorkspace: options.keepWorkspace ?? false,
     ...options.manufacturingDraftUpload ? { manufacturingDraftUpload: true } : {},
     artifactMode: options.artifactMode ?? "control-plane",
-    ...options.customerArtifactRoot ? { customerArtifactRoot: import_node_path92.default.resolve(options.customerArtifactRoot) } : {}
+    ...options.customerArtifactRoot ? { customerArtifactRoot: import_node_path94.default.resolve(options.customerArtifactRoot) } : {}
   };
 }
 function identityPath(options) {
-  return import_node_path92.default.resolve(options.identity ?? import_node_path92.default.join(defaultRunnerIdentityDirectory(), "runner.json"));
+  return import_node_path94.default.resolve(options.identity ?? import_node_path94.default.join(defaultRunnerIdentityDirectory(), "runner.json"));
 }
 function workspacePath(options) {
-  return import_node_path92.default.resolve(options.workspaceRoot ?? defaultRunnerWorkspaceRoot());
+  return import_node_path94.default.resolve(options.workspaceRoot ?? defaultRunnerWorkspaceRoot());
 }
 function createRunnerLogger(stream, format) {
   return (event, fields = {}) => {
@@ -90941,7 +91260,7 @@ function safeMessage(error123) {
 }
 
 // src/cli/commands/sbom.ts
-var import_node_path93 = __toESM(require("node:path"), 1);
+var import_node_path95 = __toESM(require("node:path"), 1);
 init_t();
 
 // src/report/component-identity.ts
@@ -90996,7 +91315,7 @@ function formatHbom(result) {
 function createHbom(result) {
   const rootRef = "boardreadyops:hardware";
   const components = [
-    ...result.fabrication.bom.map((row) => componentFromBomRow(row)),
+    ...result.fabrication.bom.map((row2) => componentFromBomRow(row2)),
     ...(result.firmware?.dependencies ?? []).map((dependency) => componentFromFirmwareDependency(dependency))
   ];
   return {
@@ -91031,27 +91350,27 @@ function createHbom(result) {
     ]
   };
 }
-function componentFromBomRow(row) {
+function componentFromBomRow(row2) {
   const component = {
     type: "device",
-    name: row.mpn ?? row.value ?? row.reference,
-    "bom-ref": componentRef(row),
-    properties: componentProperties(row)
+    name: row2.mpn ?? row2.value ?? row2.reference,
+    "bom-ref": componentRef(row2),
+    properties: componentProperties(row2)
   };
-  if (row.value) {
-    component.version = row.value;
+  if (row2.value) {
+    component.version = row2.value;
   }
-  if (row.manufacturer) {
-    component.manufacturer = { name: row.manufacturer };
+  if (row2.manufacturer) {
+    component.manufacturer = { name: row2.manufacturer };
   }
-  if (row.suppliers?.[0]) {
-    component.supplier = { name: row.suppliers[0] };
+  if (row2.suppliers?.[0]) {
+    component.supplier = { name: row2.suppliers[0] };
   }
-  const externalReferences = externalReferencesFromSuppliers(row.suppliers ?? []);
+  const externalReferences = externalReferencesFromSuppliers(row2.suppliers ?? []);
   if (externalReferences.length > 0) {
     component.externalReferences = externalReferences;
   }
-  const purl = purlFromRow(row);
+  const purl = purlFromRow(row2);
   if (purl) {
     component.purl = purl;
     const assessment = assessComponentIdentity(purl);
@@ -91145,20 +91464,20 @@ function identityEvidence(field, value) {
 function firmwareComponentRef(dependency) {
   return ["boardreadyops:firmware", sanitizeRef(dependency.manifestPath), sanitizeRef(dependency.name)].join(":");
 }
-function componentProperties(row) {
+function componentProperties(row2) {
   return [
     // Declared per component so a consumer can filter hardware from firmware without inferring it
     // from the component type.
     { name: "boardreadyops:componentClass", value: "hardware" },
-    { name: "kicad:reference", value: row.reference },
-    property("kicad:footprint", row.footprint),
-    property("kicad:dnp", String(Boolean(row.dnp))),
-    property("boardreadyops:mpn", row.mpn),
-    property("boardreadyops:sourcePath", row.sourcePath),
-    property("boardreadyops:lifecycle", row.lifecycle),
-    property("boardreadyops:compliance", row.compliance),
-    property("boardreadyops:quantity", row.quantity === void 0 ? void 0 : String(row.quantity)),
-    ...(row.suppliers ?? []).map((supplier) => property("boardreadyops:supplier", supplier))
+    { name: "kicad:reference", value: row2.reference },
+    property("kicad:footprint", row2.footprint),
+    property("kicad:dnp", String(Boolean(row2.dnp))),
+    property("boardreadyops:mpn", row2.mpn),
+    property("boardreadyops:sourcePath", row2.sourcePath),
+    property("boardreadyops:lifecycle", row2.lifecycle),
+    property("boardreadyops:compliance", row2.compliance),
+    property("boardreadyops:quantity", row2.quantity === void 0 ? void 0 : String(row2.quantity)),
+    ...(row2.suppliers ?? []).map((supplier) => property("boardreadyops:supplier", supplier))
   ].filter((entry) => Boolean(entry));
 }
 function property(name, value) {
@@ -91173,8 +91492,8 @@ function hardwareName(result) {
 function stripProjectExtension(projectFile) {
   return projectFile.replace(/\.kicad_pro$/i, "");
 }
-function componentRef(row) {
-  return ["boardreadyops:component", sanitizeRef(row.sourcePath ?? "bom"), sanitizeRef(row.reference)].join(":");
+function componentRef(row2) {
+  return ["boardreadyops:component", sanitizeRef(row2.sourcePath ?? "bom"), sanitizeRef(row2.reference)].join(":");
 }
 function sanitizeRef(value) {
   return value.trim().replace(/[^A-Za-z0-9._/-]+/g, "-").replaceAll("/", ".");
@@ -91185,12 +91504,12 @@ function externalReferencesFromSuppliers(suppliers) {
     url: url3
   }));
 }
-function purlFromRow(row) {
-  if (!row.mpn || !row.manufacturer) {
+function purlFromRow(row2) {
+  if (!row2.mpn || !row2.manufacturer) {
     return void 0;
   }
-  const namespace = encodeURIComponent(row.manufacturer);
-  const name = encodeURIComponent(row.mpn);
+  const namespace = encodeURIComponent(row2.manufacturer);
+  const name = encodeURIComponent(row2.mpn);
   return `pkg:generic/${namespace}/${name}`;
 }
 
@@ -91204,7 +91523,7 @@ async function sbomCommand(pathInput, options, streams) {
     return 2;
   }
   const locale = resolveLocale();
-  const root = await canonicalRoot(import_node_path93.default.resolve(normalizePathInput(pathInput ?? ".")));
+  const root = await canonicalRoot(import_node_path95.default.resolve(normalizePathInput(pathInput ?? ".")));
   const loaded = await loadConfig(root, options.config);
   if (loaded.errors.length > 0) {
     for (const error123 of loaded.errors) {
@@ -91238,7 +91557,7 @@ async function writeHbom(root, output3, content, stdout) {
     stdout.write(content);
     return;
   }
-  await writeTextFile(import_node_path93.default.resolve(root, normalizePathInput(output3)), content);
+  await writeTextFile(import_node_path95.default.resolve(root, normalizePathInput(output3)), content);
 }
 
 // schemas/agent-plan.schema.json
@@ -93041,12 +93360,12 @@ function assuranceLine(profile) {
 }
 
 // src/cli/commands/verify-export-attestation.ts
-var import_promises43 = __toESM(require("node:fs/promises"), 1);
-var import_node_path94 = __toESM(require("node:path"), 1);
+var import_promises44 = __toESM(require("node:fs/promises"), 1);
+var import_node_path96 = __toESM(require("node:path"), 1);
 init_path();
 async function exportVerifyCommand(pathInput, options, streams) {
   try {
-    const root = await import_promises43.default.realpath(import_node_path94.default.resolve(normalizePathInput(pathInput)));
+    const root = await import_promises44.default.realpath(import_node_path96.default.resolve(normalizePathInput(pathInput)));
     const attempt = Number(options.runAttempt);
     const result = await verifyReviewedExportAttestation({
       root,
@@ -93080,12 +93399,12 @@ function addBaselineOptions(command) {
   return command.option("--config <path>", "boardreadyops.yml location");
 }
 function registerAllCommands(program2, streams) {
-  addCommonOptions(program2.command("run").argument("[path]", "directory to scan")).action(
+  addRunOptions(program2.command("run").argument("[path]", "directory to scan")).action(
     async (pathInput, options) => {
       process.exitCode = await runCommand(pathInput, options, streams);
     }
   );
-  addCommonOptions(program2.command("check").argument("[rule-or-path]").argument("[path]", "directory to scan")).action(
+  addRunOptions(program2.command("check").argument("[rule-or-path]").argument("[path]", "directory to scan")).action(
     async (ruleOrPath, pathInput, options) => {
       process.exitCode = await checkCommand(ruleOrPath, pathInput, options, streams);
     }
@@ -93357,7 +93676,7 @@ function isCommanderDisplay(error123) {
   return error123 instanceof Error && "code" in error123 && (error123.code === "commander.helpDisplayed" || error123.code === "commander.version");
 }
 var cliEntry = process.argv.at(1);
-var cliEntryName = cliEntry ? import_node_path95.default.basename(cliEntry) : "";
+var cliEntryName = cliEntry ? import_node_path97.default.basename(cliEntry) : "";
 if (cliEntry && !process.env.VITEST && (cliEntryName === "boardreadyops" || cliEntryName === "index.ts" || cliEntryName === "index.js" || cliEntryName === "index.cjs")) {
   void runCli(process.argv.slice(2)).then((code) => {
     process.exitCode = code;

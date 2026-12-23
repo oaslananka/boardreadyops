@@ -1,4 +1,5 @@
 import type { BoardPageData } from "../types.js";
+import { answer, boardFacts } from "../words.js";
 import { el, find, findAll } from "./dom.js";
 import type { Side } from "./geometry.js";
 import { listenToPointers } from "./input.js";
@@ -6,7 +7,6 @@ import { Layers } from "./layers.js";
 import { Panel } from "./panel.js";
 import { type BoardArea, Stage } from "./stage.js";
 import { firstState, type ListedPlace, listedPlaces, type PageState, type Tab } from "./state.js";
-import { answer, boardFacts } from "./words.js";
 
 const ZOOM_STEP = 1.6;
 
