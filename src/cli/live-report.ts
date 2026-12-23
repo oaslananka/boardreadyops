@@ -1,9 +1,8 @@
-import { createHash } from "node:crypto";
-import fs from "node:fs/promises";
 import path from "node:path";
 import type { RuleCheck } from "../core/context.js";
 import type { RunResult } from "../core/result.js";
 import { type DrawnBoard, projectToDraw } from "../report/board/data.js";
+import { sha256File } from "../util/fs.js";
 import { type BoardReportOptions, drawBoard, mainBoardFile, pageData } from "./board-report.js";
 import type { LiveServer } from "./live-server.js";
 
@@ -62,6 +61,5 @@ export class LiveReport {
 }
 
 async function fileDigest(file: string): Promise<string> {
-  const content = await fs.readFile(file);
-  return createHash("sha256").update(path.basename(file)).update(content).digest("hex");
+  return `${path.basename(file)} ${(await sha256File(file)).sha256}`;
 }

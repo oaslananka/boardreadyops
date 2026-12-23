@@ -1,3 +1,4 @@
+import type { WatchListener } from "node:fs";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -63,8 +64,13 @@ describe("following a project", () => {
     await fs.rm(root, { recursive: true, force: true });
   });
 
-  function follow(run?: (signal: AbortSignal) => Promise<void>, ownFiles: string[] = []): void {
+  function follow(
+    run?: (signal: AbortSignal) => Promise<void>,
+    ownFiles: string[] = [],
+    watch?: Parameters<typeof followProject>[0]["watch"],
+  ): void {
     following = followProject({
+      ...(watch ? { watch } : {}),
       root,
       signal: stop.signal,
       quietMs: 60,
@@ -108,6 +114,30 @@ describe("following a project", () => {
     await save("notes.txt", "x");
     await pause(300);
     expect(runs).toHaveLength(2);
+  });
+
+  it("does not take a save from before the first run for a new one", async () => {
+    // macOS also reports what happened shortly before the watching began.
+    let tell: WatchListener<string> = () => undefined;
+    const closed = vi.fn();
+    follow(
+      async () => undefined,
+      [],
+      (_folder, _options, listener) => {
+        tell = listener;
+        return { close: closed };
+      },
+    );
+    await vi.waitFor(() => expect(runs).toHaveLength(1));
+    tell("rename", "board.kicad_pcb");
+    await pause(200);
+    expect(runs).toHaveLength(1);
+    await save("board.kicad_pcb", "two");
+    tell("change", "board.kicad_pcb");
+    await vi.waitFor(() => expect(runs).toHaveLength(2));
+    stop.abort();
+    await following;
+    expect(closed).toHaveBeenCalledOnce();
   });
 
   it("goes on after a failed run and reports it", async () => {

@@ -8271,12 +8271,12 @@ var require_dist = __commonJS({
         throw new Error(`Unknown format "${name}"`);
       return f;
     };
-    function addFormats2(ajv3, list, fs36, exportName) {
+    function addFormats2(ajv3, list, fs35, exportName) {
       var _a5;
       var _b;
       (_a5 = (_b = ajv3.opts.code).formats) !== null && _a5 !== void 0 ? _a5 : _b.formats = (0, codegen_1._)`require("ajv-formats/dist/formats").${exportName}`;
       for (const f of list)
-        ajv3.addFormat(f, fs36[f]);
+        ajv3.addFormat(f, fs35[f]);
     }
     module2.exports = exports2 = formatsPlugin;
     Object.defineProperty(exports2, "__esModule", { value: true });
@@ -8290,7 +8290,7 @@ var require_resolve_from = __commonJS({
     "use strict";
     var path99 = require("path");
     var Module = require("module");
-    var fs36 = require("fs");
+    var fs35 = require("fs");
     var resolveFrom = (fromDir, moduleId, silent) => {
       if (typeof fromDir !== "string") {
         throw new TypeError(`Expected \`fromDir\` to be of type \`string\`, got \`${typeof fromDir}\``);
@@ -8299,7 +8299,7 @@ var require_resolve_from = __commonJS({
         throw new TypeError(`Expected \`moduleId\` to be of type \`string\`, got \`${typeof moduleId}\``);
       }
       try {
-        fromDir = fs36.realpathSync(fromDir);
+        fromDir = fs35.realpathSync(fromDir);
       } catch (err) {
         if (err.code === "ENOENT") {
           fromDir = path99.resolve(fromDir);
@@ -37106,13 +37106,13 @@ function calculateEvidenceDigest(params) {
     }))
   };
   const canonical = canonicalJsonStringify(composite);
-  return (0, import_node_crypto17.createHash)("sha256").update(canonical, "utf8").digest("hex");
+  return (0, import_node_crypto15.createHash)("sha256").update(canonical, "utf8").digest("hex");
 }
-var import_node_crypto17, evidenceItemSchema, ledgerDecisionRecordSchema, ledgerApprovalRecordSchema, ledgerChecklistRecordSchema, evidenceLedgerDocumentSchema, ledgerVerificationResultSchema;
+var import_node_crypto15, evidenceItemSchema, ledgerDecisionRecordSchema, ledgerApprovalRecordSchema, ledgerChecklistRecordSchema, evidenceLedgerDocumentSchema, ledgerVerificationResultSchema;
 var init_evidence_ledger = __esm({
   "packages/contracts/src/evidence-ledger.ts"() {
     "use strict";
-    import_node_crypto17 = require("node:crypto");
+    import_node_crypto15 = require("node:crypto");
     init_zod();
     init_review();
     evidenceItemSchema = external_exports2.object({
@@ -37916,7 +37916,7 @@ async function assertSafeReleaseOutputCleanup(root, outputDirectory2, kind) {
   }
   let stat4;
   try {
-    stat4 = await import_promises30.default.lstat(output3);
+    stat4 = await import_promises29.default.lstat(output3);
   } catch (error123) {
     if (error123.code === "ENOENT") return;
     throw error123;
@@ -37924,14 +37924,14 @@ async function assertSafeReleaseOutputCleanup(root, outputDirectory2, kind) {
   if (!stat4.isDirectory() || stat4.isSymbolicLink()) {
     throw new Error("Release output must be a real directory, not a file or symlink.");
   }
-  if ((await import_promises30.default.readdir(output3)).length === 0) return;
+  if ((await import_promises29.default.readdir(output3)).length === 0) return;
   const manifestName = kind === "evidence" ? "manifest.json" : "handoff-manifest.json";
   const manifestPath = import_node_path83.default.join(output3, manifestName);
   let record3;
   try {
-    const info = await import_promises30.default.lstat(manifestPath);
+    const info = await import_promises29.default.lstat(manifestPath);
     if (!info.isFile() || info.size > 8 * 1024 * 1024) throw new Error("unsafe manifest");
-    record3 = JSON.parse(await import_promises30.default.readFile(manifestPath, "utf8"));
+    record3 = JSON.parse(await import_promises29.default.readFile(manifestPath, "utf8"));
     if (!record3 || typeof record3 !== "object" || Array.isArray(record3)) throw new Error("invalid manifest");
   } catch {
     throw new Error("Existing output is not a valid BoardReadyOps release package; choose a fresh --output path.");
@@ -37954,7 +37954,7 @@ async function assertSafeReleaseOutputCleanup(root, outputDirectory2, kind) {
   const extras = kind === "evidence" ? ["checksums.txt"] : ["README.md"];
   if (kind === "evidence") {
     try {
-      await import_promises30.default.lstat(import_node_path83.default.join(output3, "manifest.sig"));
+      await import_promises29.default.lstat(import_node_path83.default.join(output3, "manifest.sig"));
       throw new Error("Signed release evidence is immutable; choose a fresh --output path.");
     } catch (error123) {
       if (error123.code !== "ENOENT") throw error123;
@@ -37972,7 +37972,7 @@ async function assertSafeReleaseOutputCleanup(root, outputDirectory2, kind) {
     if (filename === output3 || !isInside(output3, filename)) {
       throw new Error("Release artifact escaped output directory; choose a safe --output path.");
     }
-    const hash3 = (0, import_node_crypto18.createHash)("sha256");
+    const hash3 = (0, import_node_crypto16.createHash)("sha256");
     let bytes = 0;
     for await (const chunk of (0, import_node_fs10.createReadStream)(filename)) {
       hash3.update(chunk);
@@ -37983,13 +37983,13 @@ async function assertSafeReleaseOutputCleanup(root, outputDirectory2, kind) {
     }
   }
 }
-var import_node_crypto18, import_node_fs10, import_promises30, import_node_path83, maximumReleaseArtifacts;
+var import_node_crypto16, import_node_fs10, import_promises29, import_node_path83, maximumReleaseArtifacts;
 var init_release_output_cleanup = __esm({
   "src/release/release-output-cleanup.ts"() {
     "use strict";
-    import_node_crypto18 = require("node:crypto");
+    import_node_crypto16 = require("node:crypto");
     import_node_fs10 = require("node:fs");
-    import_promises30 = __toESM(require("node:fs/promises"), 1);
+    import_promises29 = __toESM(require("node:fs/promises"), 1);
     import_node_path83 = __toESM(require("node:path"), 1);
     init_generated_output_inventory();
     init_path();
@@ -38010,9 +38010,9 @@ __export(evidence_exports, {
 async function writeReleaseEvidenceBundle(root, result, options) {
   const outputDir = import_node_path84.default.resolve(root, options.outputDir);
   await assertSafeReleaseOutputCleanup(root, outputDir, "evidence");
-  await import_promises31.default.rm(outputDir, { recursive: true, force: true });
-  await import_promises31.default.mkdir(import_node_path84.default.join(outputDir, BUNDLE_LAYOUT.reports), { recursive: true });
-  await import_promises31.default.mkdir(import_node_path84.default.join(outputDir, BUNDLE_LAYOUT.artifacts), { recursive: true });
+  await import_promises30.default.rm(outputDir, { recursive: true, force: true });
+  await import_promises30.default.mkdir(import_node_path84.default.join(outputDir, BUNDLE_LAYOUT.reports), { recursive: true });
+  await import_promises30.default.mkdir(import_node_path84.default.join(outputDir, BUNDLE_LAYOUT.artifacts), { recursive: true });
   const artifacts = [];
   artifacts.push(
     await writeReport(outputDir, "reports/boardreadyops-report.json", formatJson(result)),
@@ -38041,10 +38041,10 @@ async function writeReleaseEvidenceBundle(root, result, options) {
     verification: { algorithm: "sha256", artifactCount: artifacts.length }
   };
   const manifestPath = import_node_path84.default.join(outputDir, "manifest.json");
-  await import_promises31.default.writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}
+  await import_promises30.default.writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}
 `, "utf8");
   const checksumsPath = import_node_path84.default.join(outputDir, "checksums.txt");
-  await import_promises31.default.writeFile(checksumsPath, formatChecksumsTxt(artifacts), "utf8");
+  await import_promises30.default.writeFile(checksumsPath, formatChecksumsTxt(artifacts), "utf8");
   return { outputDir, manifestPath, checksumsPath, manifest };
 }
 function evidenceDecision(result, gaps) {
@@ -38154,7 +38154,7 @@ function isManifestArtifact(value) {
 }
 async function readBundleManifest(manifestPath) {
   try {
-    const value = JSON.parse(await import_promises31.default.readFile(manifestPath, "utf8"));
+    const value = JSON.parse(await import_promises30.default.readFile(manifestPath, "utf8"));
     if (!value || typeof value !== "object" || !Array.isArray(value.artifacts) || !value.artifacts.every(isManifestArtifact)) {
       return { ok: false, errors: ["manifest has invalid artifact inventory"] };
     }
@@ -38168,10 +38168,10 @@ async function readBundleManifest(manifestPath) {
 }
 async function writeReport(outputDir, relativePath, content) {
   const target = import_node_path84.default.join(outputDir, relativePath);
-  await import_promises31.default.mkdir(import_node_path84.default.dirname(target), { recursive: true });
-  await import_promises31.default.writeFile(target, content, "utf8");
-  const digest4 = await fileDigest3(target);
-  return { path: relativePath, kind: "report", ...digest4 };
+  await import_promises30.default.mkdir(import_node_path84.default.dirname(target), { recursive: true });
+  await import_promises30.default.writeFile(target, content, "utf8");
+  const digest3 = await fileDigest3(target);
+  return { path: relativePath, kind: "report", ...digest3 };
 }
 async function copyManufacturingArtifacts(root, outputDir) {
   const files = await discoverManufacturingArtifacts(root);
@@ -38180,10 +38180,10 @@ async function copyManufacturingArtifacts(root, outputDir) {
     const relativeSource = normalizeRelative(root, source);
     const targetRelative = import_node_path84.default.join("artifacts", relativeSource).split(import_node_path84.default.sep).join("/");
     const target = import_node_path84.default.join(outputDir, targetRelative);
-    await import_promises31.default.mkdir(import_node_path84.default.dirname(target), { recursive: true });
-    await import_promises31.default.copyFile(source, target);
-    const digest4 = await fileDigest3(target);
-    artifacts.push({ path: targetRelative, sourcePath: relativeSource, kind: artifactKind(source), ...digest4 });
+    await import_promises30.default.mkdir(import_node_path84.default.dirname(target), { recursive: true });
+    await import_promises30.default.copyFile(source, target);
+    const digest3 = await fileDigest3(target);
+    artifacts.push({ path: targetRelative, sourcePath: relativeSource, kind: artifactKind(source), ...digest3 });
   }
   return artifacts;
 }
@@ -38200,14 +38200,14 @@ async function copyGeneratedOutputs(root, outputDir, includeGenerated) {
     const relativeSource = normalizeRelative(sourceDir, source);
     const targetRelative = import_node_path84.default.join(BUNDLE_LAYOUT.generated, relativeSource).split(import_node_path84.default.sep).join("/");
     const target = import_node_path84.default.join(outputDir, targetRelative);
-    await import_promises31.default.mkdir(import_node_path84.default.dirname(target), { recursive: true });
-    await import_promises31.default.copyFile(source, target);
-    const digest4 = await fileDigest3(target);
+    await import_promises30.default.mkdir(import_node_path84.default.dirname(target), { recursive: true });
+    await import_promises30.default.copyFile(source, target);
+    const digest3 = await fileDigest3(target);
     artifacts.push({
       path: targetRelative,
       sourcePath: normalizeRelative(root, source),
       kind: "generated",
-      ...digest4
+      ...digest3
     });
   }
   return artifacts;
@@ -38224,7 +38224,7 @@ async function discoverManufacturingArtifacts(root) {
 async function collectFiles2(directory, output3, symlinks = /* @__PURE__ */ new Set(), strict = false) {
   let entries;
   try {
-    entries = await import_promises31.default.readdir(directory, { withFileTypes: true });
+    entries = await import_promises30.default.readdir(directory, { withFileTypes: true });
   } catch (error123) {
     if (strict) throw error123;
     return;
@@ -38291,8 +38291,8 @@ function artifactKind(file3) {
   return "other";
 }
 async function fileDigest3(file3) {
-  const content = await import_promises31.default.readFile(file3);
-  return { sha256: (0, import_node_crypto19.createHash)("sha256").update(content).digest("hex"), bytes: content.byteLength };
+  const content = await import_promises30.default.readFile(file3);
+  return { sha256: (0, import_node_crypto17.createHash)("sha256").update(content).digest("hex"), bytes: content.byteLength };
 }
 function cleanObject(value) {
   return Object.fromEntries(Object.entries(value).filter(([, entry]) => entry !== void 0));
@@ -38302,7 +38302,7 @@ function isInside2(root, target) {
   return Boolean(relative) && !relative.startsWith("..") && !import_node_path84.default.isAbsolute(relative);
 }
 async function writeReviewEvidenceLedger(options) {
-  await import_promises31.default.mkdir(options.outputDir, { recursive: true });
+  await import_promises30.default.mkdir(options.outputDir, { recursive: true });
   const evidenceDigest = calculateEvidenceDigest({
     manifest: options.manifest,
     decisions: options.decisions,
@@ -38324,8 +38324,8 @@ async function writeReviewEvidenceLedger(options) {
   };
   const ledgerPath = import_node_path84.default.join(options.outputDir, "evidence-ledger.json");
   const manifestPath = import_node_path84.default.join(options.outputDir, "manifest.json");
-  await import_promises31.default.writeFile(ledgerPath, JSON.stringify(ledgerDoc, null, 2), "utf8");
-  await import_promises31.default.writeFile(manifestPath, JSON.stringify(options.manifest, null, 2), "utf8");
+  await import_promises30.default.writeFile(ledgerPath, JSON.stringify(ledgerDoc, null, 2), "utf8");
+  await import_promises30.default.writeFile(manifestPath, JSON.stringify(options.manifest, null, 2), "utf8");
   return { ledgerPath, manifestPath, evidenceDigest };
 }
 function canonicalReviewArtifactPath(value) {
@@ -38338,20 +38338,20 @@ async function checkReviewArtifactPath(root, relative) {
   let current = root;
   await mapLimit(relative.split("/"), 1, async (segment3) => {
     current = import_node_path84.default.join(current, segment3);
-    const stat4 = await import_promises31.default.lstat(current);
+    const stat4 = await import_promises30.default.lstat(current);
     if (stat4.isSymbolicLink()) throw new Error("Symbolic link in artifact path");
   });
-  if (import_node_path84.default.resolve(await import_promises31.default.realpath(current)) !== import_node_path84.default.resolve(current)) {
+  if (import_node_path84.default.resolve(await import_promises30.default.realpath(current)) !== import_node_path84.default.resolve(current)) {
     throw new Error("Noncanonical artifact path");
   }
   return current;
 }
 async function verifyReviewArtifact(root, item2) {
   const absolute = await checkReviewArtifactPath(root, item2.path);
-  const before = await import_promises31.default.lstat(absolute);
+  const before = await import_promises30.default.lstat(absolute);
   if (!before.isFile()) throw new Error("Artifact is not a regular file");
   if (before.size !== item2.sizeBytes) return false;
-  const handle = await import_promises31.default.open(
+  const handle = await import_promises30.default.open(
     absolute,
     import_node_fs11.constants.O_RDONLY | (process.platform === "win32" ? 0 : (import_node_fs11.constants.O_NOFOLLOW ?? 0) | (import_node_fs11.constants.O_NONBLOCK ?? 0))
   );
@@ -38362,7 +38362,7 @@ async function verifyReviewArtifact(root, item2) {
     }
     await checkReviewArtifactPath(root, item2.path);
     if (opened.size !== item2.sizeBytes) return false;
-    const hash3 = (0, import_node_crypto19.createHash)("sha256");
+    const hash3 = (0, import_node_crypto17.createHash)("sha256");
     let bytes = 0;
     for await (const chunk of handle.createReadStream({ autoClose: false })) {
       bytes += chunk.length;
@@ -38370,7 +38370,7 @@ async function verifyReviewArtifact(root, item2) {
       hash3.update(chunk);
     }
     await checkReviewArtifactPath(root, item2.path);
-    const after = await import_promises31.default.lstat(absolute);
+    const after = await import_promises30.default.lstat(absolute);
     if (!after.isFile() || after.dev !== opened.dev || after.ino !== opened.ino || after.size !== opened.size || after.mtimeMs !== opened.mtimeMs || after.ctimeMs !== opened.ctimeMs) {
       throw new Error("Artifact changed while verifying");
     }
@@ -38401,7 +38401,7 @@ async function verifyReviewInventory(manifest, artifactRoot) {
   const missingItems = [];
   const errors = reviewInventoryErrors(manifest);
   if (errors.length === 0) {
-    const root = await import_promises31.default.realpath(artifactRoot);
+    const root = await import_promises30.default.realpath(artifactRoot);
     await mapLimit(manifest, 1, async (item2) => {
       try {
         if (!await verifyReviewArtifact(root, item2)) {
@@ -38425,7 +38425,7 @@ async function verifyReviewInventory(manifest, artifactRoot) {
   };
 }
 async function verifyReviewEvidenceOffline(ledgerFilePath, artifactsRootDir) {
-  const content = await import_promises31.default.readFile(ledgerFilePath, "utf8");
+  const content = await import_promises30.default.readFile(ledgerFilePath, "utf8");
   const parsed = evidenceLedgerDocumentSchema.safeParse(JSON.parse(content));
   if (!parsed.success || !/^[a-fA-F0-9]{64}$/u.test(parsed.data.evidenceDigest)) {
     throw new Error("Invalid review evidence ledger");
@@ -38462,13 +38462,13 @@ async function verifyReviewEvidenceOffline(ledgerFilePath, artifactsRootDir) {
     errors
   };
 }
-var import_node_crypto19, import_node_fs11, import_promises31, import_node_path84, FABRICATION_DIRS, MANUFACTURING_EXTENSIONS, BUNDLE_LAYOUT;
+var import_node_crypto17, import_node_fs11, import_promises30, import_node_path84, FABRICATION_DIRS, MANUFACTURING_EXTENSIONS, BUNDLE_LAYOUT;
 var init_evidence = __esm({
   "src/release/evidence.ts"() {
     "use strict";
-    import_node_crypto19 = require("node:crypto");
+    import_node_crypto17 = require("node:crypto");
     import_node_fs11 = require("node:fs");
-    import_promises31 = __toESM(require("node:fs/promises"), 1);
+    import_promises30 = __toESM(require("node:fs/promises"), 1);
     import_node_path84 = __toESM(require("node:path"), 1);
     init_src();
     init_not_checked();
@@ -80938,8 +80938,6 @@ function annotate(result, { annotations, streams }) {
 init_t();
 
 // src/cli/live-report.ts
-var import_node_crypto8 = require("node:crypto");
-var import_promises21 = __toESM(require("node:fs/promises"), 1);
 var import_node_path61 = __toESM(require("node:path"), 1);
 var LiveReport = class {
   #server;
@@ -80962,9 +80960,9 @@ var LiveReport = class {
       publish(void 0, "ready");
       return;
     }
-    const digest4 = await fileDigest(import_node_path61.default.resolve(options.root, file3));
+    const digest3 = await fileDigest(import_node_path61.default.resolve(options.root, file3));
     const before = this.#drawn;
-    if (before?.digest === digest4) {
+    if (before?.digest === digest3) {
       publish({ ...before.board, project: project.projectFile }, "ready");
       return;
     }
@@ -80979,17 +80977,16 @@ var LiveReport = class {
       photos: photos2?.photos ?? {},
       reasons: [.../* @__PURE__ */ new Set([...layers2.reasons, ...photos2?.reasons ?? []])]
     };
-    this.#drawn = { digest: digest4, board };
+    this.#drawn = { digest: digest3, board };
     publish(board, "ready");
   }
 };
 async function fileDigest(file3) {
-  const content = await import_promises21.default.readFile(file3);
-  return (0, import_node_crypto8.createHash)("sha256").update(import_node_path61.default.basename(file3)).update(content).digest("hex");
+  return `${import_node_path61.default.basename(file3)} ${(await sha256File(file3)).sha256}`;
 }
 
 // src/cli/live-server.ts
-var import_node_crypto9 = require("node:crypto");
+var import_node_crypto8 = require("node:crypto");
 var import_node_http = __toESM(require("node:http"), 1);
 var LOOPBACK = "127.0.0.1";
 var TOKEN_BYTES = 24;
@@ -81001,7 +80998,7 @@ var HEADERS = {
   "x-frame-options": "DENY"
 };
 async function startLiveServer() {
-  const base = `/${(0, import_node_crypto9.randomBytes)(TOKEN_BYTES).toString("base64url")}/`;
+  const base = `/${(0, import_node_crypto8.randomBytes)(TOKEN_BYTES).toString("base64url")}/`;
   const listeners = /* @__PURE__ */ new Set();
   let newest;
   let state = { phase: "checking", version: 0 };
@@ -81079,7 +81076,6 @@ function message(state) {
 }
 
 // src/cli/project-watch.ts
-var import_node_crypto10 = require("node:crypto");
 var import_node_fs5 = __toESM(require("node:fs"), 1);
 var import_node_path62 = __toESM(require("node:path"), 1);
 var DESIGN_FILE = /\.(?:kicad_pro|kicad_sch|kicad_pcb|kicad_dru|csv|json)$|^(?:fp|sym)-lib-table$|boardreadyops\.ya?ml$/iu;
@@ -81092,28 +81088,33 @@ function isDesignFile(relative) {
   return DESIGN_FILE.test(name) && !name.startsWith("_autosave-");
 }
 async function followProject(options) {
-  const { root, signal } = options;
+  const { root, signal, quietMs = QUIET_MS, watch = import_node_fs5.default.watch } = options;
   const contents = /* @__PURE__ */ new Map();
   const saved = /* @__PURE__ */ new Set();
   let current = new AbortController();
   let wake = () => void 0;
   let timer;
-  const start = () => {
-    const changed = [...saved].filter((file3) => !options.isOwnFile(file3) && isNew(file3, contents));
+  const start = async () => {
+    const files = [...saved].filter((file3) => !options.isOwnFile(file3));
     saved.clear();
-    if (changed.length === 0) return;
+    const changed = await Promise.all(files.map((file3) => isNew(file3, contents)));
+    if (!changed.includes(true)) return;
     current.abort();
     wake();
   };
-  const watcher = import_node_fs5.default.watch(root, { recursive: true }, (_event, name) => {
+  const watcher = watch(root, { recursive: true }, (_event, name) => {
     if (!name || !isDesignFile(name)) return;
     saved.add(import_node_path62.default.resolve(root, name));
     clearTimeout(timer);
-    timer = setTimeout(start, options.quietMs ?? QUIET_MS);
+    timer = setTimeout(() => {
+      void start();
+    }, quietMs);
   });
   signal.addEventListener("abort", () => {
     wake();
   });
+  const present = (await globFiles(root, ["**/*"])).filter((file3) => isDesignFile(import_node_path62.default.relative(root, file3)));
+  await Promise.all(present.map((file3) => isNew(import_node_path62.default.resolve(file3), contents)));
   while (!signal.aborted) {
     current = new AbortController();
     const run = AbortSignal.any([signal, current.signal]);
@@ -81123,23 +81124,19 @@ async function followProject(options) {
     await options.run(run).catch((error123) => {
       if (!run.aborted) options.onError(error123);
     });
-    if (!signal.aborted) await next;
+    await next;
   }
   watcher.close();
   clearTimeout(timer);
 }
-function isNew(file3, contents) {
-  const content = digest(file3);
+async function isNew(file3, contents) {
+  const content = await sha256File(file3).then(
+    ({ sha256: sha2564 }) => sha2564,
+    () => "gone"
+  );
   if (contents.get(file3) === content) return false;
   contents.set(file3, content);
   return true;
-}
-function digest(file3) {
-  try {
-    return (0, import_node_crypto10.createHash)("sha256").update(import_node_fs5.default.readFileSync(file3)).digest("hex");
-  } catch {
-    return "gone";
-  }
 }
 
 // src/cli/watch-run.ts
@@ -82105,13 +82102,13 @@ function formatExplanation(explanation) {
 }
 
 // src/cli/commands/export-checksums.ts
-var import_promises23 = __toESM(require("node:fs/promises"), 1);
+var import_promises22 = __toESM(require("node:fs/promises"), 1);
 var import_node_path68 = __toESM(require("node:path"), 1);
 
 // src/release/export-attestation.ts
-var import_node_crypto11 = require("node:crypto");
+var import_node_crypto9 = require("node:crypto");
 var import_node_fs6 = require("node:fs");
-var import_promises22 = __toESM(require("node:fs/promises"), 1);
+var import_promises21 = __toESM(require("node:fs/promises"), 1);
 var import_node_path67 = __toESM(require("node:path"), 1);
 var shaPattern = /^[0-9a-f]{40}$/u;
 var digestPattern = /^[0-9a-f]{64}$/u;
@@ -82122,27 +82119,27 @@ function allowedSubjectName(name) {
   return name.length > 0 && !name.includes("\\") && !/[\r\n\0]/u.test(name) && !name.startsWith("/") && name.split("/").every((piece) => piece !== "" && piece !== "." && piece !== "..");
 }
 async function assertCanonicalSubjectPath(absolute) {
-  if (import_node_path67.default.resolve(await import_promises22.default.realpath(absolute)) !== import_node_path67.default.resolve(absolute)) {
+  if (import_node_path67.default.resolve(await import_promises21.default.realpath(absolute)) !== import_node_path67.default.resolve(absolute)) {
     throw new Error("Attestation subject path is no longer canonical.");
   }
 }
 async function fileSha256(absolute) {
   await assertCanonicalSubjectPath(absolute);
-  const before = await import_promises22.default.lstat(absolute);
+  const before = await import_promises21.default.lstat(absolute);
   if (!before.isFile()) throw new Error("Attestation subject is not a regular file.");
   const flags = import_node_fs6.constants.O_RDONLY | (process.platform === "win32" ? 0 : import_node_fs6.constants.O_NOFOLLOW);
-  const handle = await import_promises22.default.open(absolute, flags);
+  const handle = await import_promises21.default.open(absolute, flags);
   try {
     const info = await handle.stat();
-    const after = await import_promises22.default.lstat(absolute);
+    const after = await import_promises21.default.lstat(absolute);
     if (!info.isFile() || !after.isFile() || process.platform !== "win32" && (info.dev !== before.dev || info.ino !== before.ino || after.dev !== info.dev || after.ino !== info.ino)) {
       throw new Error("Attestation subject changed identity during hashing preparation.");
     }
     await assertCanonicalSubjectPath(absolute);
-    const hash3 = (0, import_node_crypto11.createHash)("sha256");
+    const hash3 = (0, import_node_crypto9.createHash)("sha256");
     for await (const chunk of handle.createReadStream({ autoClose: false })) hash3.update(chunk);
     await assertCanonicalSubjectPath(absolute);
-    const finalInfo = await import_promises22.default.lstat(absolute);
+    const finalInfo = await import_promises21.default.lstat(absolute);
     if (!finalInfo.isFile() || process.platform !== "win32" && (finalInfo.dev !== info.dev || finalInfo.ino !== info.ino)) {
       throw new Error("Attestation subject changed identity during hashing.");
     }
@@ -82152,7 +82149,7 @@ async function fileSha256(absolute) {
   }
 }
 async function prepareInventory(root, manifestPath, reviewedSha) {
-  const absoluteRoot = await import_promises22.default.realpath(root);
+  const absoluteRoot = await import_promises21.default.realpath(root);
   const absoluteManifest = import_node_path67.default.resolve(absoluteRoot, manifestPath);
   const relativeManifest = import_node_path67.default.relative(absoluteRoot, absoluteManifest).split(import_node_path67.default.sep).join("/");
   if (!allowedSubjectName(relativeManifest) || import_node_path67.default.basename(absoluteManifest) !== "manifest.json") {
@@ -82162,7 +82159,7 @@ async function prepareInventory(root, manifestPath, reviewedSha) {
   if (local.status !== "verified" || local.gitShaMatch !== true) {
     throw new Error("Export source and actual file inventory did not pass the local byte-consistency check.");
   }
-  const manifest = JSON.parse(await import_promises22.default.readFile(absoluteManifest, "utf8"));
+  const manifest = JSON.parse(await import_promises21.default.readFile(absoluteManifest, "utf8"));
   if (manifest.kind !== "boardreadyops.export-provenance" || manifest.git?.sha !== reviewedSha || manifest.git.dirty !== false || manifest.sourceSnapshot !== "stable" || !["gerbers", "drill"].every(
     (kind) => manifest.steps?.some((step) => step.kind === kind && step.status === "generated" && (step.files ?? 0) > 0)
   ) || !manifest.artifacts?.some((item2) => item2.kind === "gerber") || !manifest.artifacts.some((item2) => item2.kind === "drill")) {
@@ -82189,7 +82186,7 @@ async function prepareInventory(root, manifestPath, reviewedSha) {
   if (await fileSha256(absoluteManifest) !== names.get(relativeManifest)) {
     throw new Error("Export manifest changed while preparing signing checksums.");
   }
-  const checksums = `${[...names].sort(([a], [b]) => a.localeCompare(b)).map(([name, digest4]) => `${digest4}  ${name}`).join("\n")}
+  const checksums = `${[...names].sort(([a], [b]) => a.localeCompare(b)).map(([name, digest3]) => `${digest3}  ${name}`).join("\n")}
 `;
   return { names, checksums, manifestPath: absoluteManifest };
 }
@@ -82198,14 +82195,14 @@ async function prepareExportAttestationChecksums(options) {
   return (await prepareInventory(options.root, options.manifestPath, options.reviewedSha)).checksums;
 }
 async function prepareAttestedArchiveInventory(root, manifestPath, reviewedSha) {
-  const absoluteRoot = await import_promises22.default.realpath(root);
+  const absoluteRoot = await import_promises21.default.realpath(root);
   const absoluteManifest = import_node_path67.default.resolve(absoluteRoot, manifestPath);
   const relativeManifest = import_node_path67.default.relative(absoluteRoot, absoluteManifest).split(import_node_path67.default.sep).join("/");
   if (!allowedSubjectName(relativeManifest) || import_node_path67.default.basename(absoluteManifest) !== "manifest.json") {
     throw new Error("Attested export requires a canonical in-root manifest.json.");
   }
   await assertCanonicalSubjectPath(absoluteManifest);
-  const raw = await import_promises22.default.readFile(absoluteManifest, "utf8");
+  const raw = await import_promises21.default.readFile(absoluteManifest, "utf8");
   const manifest = JSON.parse(raw);
   if (manifest.kind !== "boardreadyops.export-provenance" || manifest.schemaVersion !== 1 || manifest.tool?.name !== "boardreadyops" || manifest.git?.sha !== reviewedSha || manifest.git.dirty !== false || manifest.sourceSnapshot !== "stable" || !digestPattern.test(manifest.sourceFingerprint ?? "") || !["gerbers", "drill", "bom", "positions"].every(
     (kind) => manifest.steps?.some((step) => step.kind === kind && step.status === "generated" && (step.files ?? 0) > 0)
@@ -82225,7 +82222,7 @@ async function prepareAttestedArchiveInventory(root, manifestPath, reviewedSha) 
     const directory = pending.pop();
     if (!directory) continue;
     await assertCanonicalSubjectPath(directory);
-    const entries = await import_promises22.default.readdir(directory, { withFileTypes: true });
+    const entries = await import_promises21.default.readdir(directory, { withFileTypes: true });
     for (const entry of entries) {
       const absolute = import_node_path67.default.join(directory, entry.name);
       if (entry.isSymbolicLink()) throw new Error("Signed export contains a symlink.");
@@ -82251,7 +82248,7 @@ async function prepareAttestedArchiveInventory(root, manifestPath, reviewedSha) 
       throw new Error("Signed export subject escaped the archive root.");
     }
     await assertCanonicalSubjectPath(absolute);
-    const stat4 = await import_promises22.default.stat(absolute);
+    const stat4 = await import_promises21.default.stat(absolute);
     if (!stat4.isFile() || stat4.size !== item2.bytes) throw new Error("Signed export subject size mismatch.");
     const actual = await fileSha256(absolute);
     if (actual !== item2.sha256) throw new Error("Signed export subject digest mismatch.");
@@ -82298,8 +82295,8 @@ function matchesVerifiedResult(value, e, inventory) {
   const remaining = new Map(inventory.names);
   for (const subject of subjects) {
     if (!isRecord3(subject) || typeof subject.name !== "string") return false;
-    const digest4 = recordAt(subject, "digest")?.sha256;
-    if (remaining.get(subject.name) !== digest4) return false;
+    const digest3 = recordAt(subject, "digest")?.sha256;
+    if (remaining.get(subject.name) !== digest3) return false;
     remaining.delete(subject.name);
   }
   return remaining.size === 0;
@@ -82389,7 +82386,7 @@ async function verifyReviewedExportAttestation(options) {
 init_path();
 async function exportChecksumsCommand(pathInput, options, streams) {
   try {
-    const root = await import_promises23.default.realpath(import_node_path68.default.resolve(normalizePathInput(pathInput)));
+    const root = await import_promises22.default.realpath(import_node_path68.default.resolve(normalizePathInput(pathInput)));
     const checksums = await prepareExportAttestationChecksums({
       root,
       manifestPath: normalizePathInput(options.manifest),
@@ -82405,7 +82402,7 @@ async function exportChecksumsCommand(pathInput, options, streams) {
 
 // src/cli/commands/fix.ts
 var import_node_path70 = __toESM(require("node:path"), 1);
-var import_promises24 = require("node:readline/promises");
+var import_promises23 = require("node:readline/promises");
 init_path();
 
 // src/cli/fixes.ts
@@ -83343,7 +83340,7 @@ async function confirmApply(streams) {
     streams.stderr.write("Interactive fix requires a TTY. Use --dry-run or omit --interactive.\n");
     return void 0;
   }
-  const readline2 = (0, import_promises24.createInterface)({ input: process.stdin, output: process.stderr });
+  const readline2 = (0, import_promises23.createInterface)({ input: process.stdin, output: process.stderr });
   try {
     const answer2 = await readline2.question("Apply these fixes? [y/N] ");
     return /^(y|yes)$/i.test(answer2.trim());
@@ -83357,8 +83354,8 @@ var import_node_path74 = __toESM(require("node:path"), 1);
 init_t();
 
 // src/release/generate.ts
-var import_node_crypto13 = require("node:crypto");
-var import_promises26 = __toESM(require("node:fs/promises"), 1);
+var import_node_crypto11 = require("node:crypto");
+var import_promises25 = __toESM(require("node:fs/promises"), 1);
 var import_node_path73 = __toESM(require("node:path"), 1);
 var import__2 = __toESM(require__(), 1);
 
@@ -83467,9 +83464,9 @@ function resolveGitExecutable(options = {}) {
 init_path();
 
 // src/release/output-cleanup.ts
-var import_node_crypto12 = require("node:crypto");
+var import_node_crypto10 = require("node:crypto");
 var import_node_fs8 = require("node:fs");
-var import_promises25 = __toESM(require("node:fs/promises"), 1);
+var import_promises24 = __toESM(require("node:fs/promises"), 1);
 var import_node_path72 = __toESM(require("node:path"), 1);
 init_generated_output_inventory();
 init_path();
@@ -83488,7 +83485,7 @@ async function readManagedOutputManifest(directory) {
   const filename = import_node_path72.default.join(directory, "manifest.json");
   let stat4;
   try {
-    stat4 = await import_promises25.default.lstat(filename);
+    stat4 = await import_promises24.default.lstat(filename);
   } catch {
     throw new Error("Output directory is not an identifiable BoardReadyOps generation; choose a fresh --output path.");
   }
@@ -83497,7 +83494,7 @@ async function readManagedOutputManifest(directory) {
   }
   let manifest;
   try {
-    manifest = JSON.parse(await import_promises25.default.readFile(filename, "utf8"));
+    manifest = JSON.parse(await import_promises24.default.readFile(filename, "utf8"));
   } catch {
     throw new Error("Existing generation manifest cannot be parsed; choose a fresh --output path.");
   }
@@ -83518,11 +83515,11 @@ async function readManagedOutputManifest(directory) {
 async function verifyExistingArtifactBytes(directory, artifacts) {
   for (const artifact of artifacts) {
     const filename = import_node_path72.default.join(directory, artifact.path);
-    const stat4 = await import_promises25.default.lstat(filename);
+    const stat4 = await import_promises24.default.lstat(filename);
     if (!stat4.isFile() || stat4.size !== artifact.bytes) {
       throw new Error("A previously generated artifact has changed; choose a fresh --output path.");
     }
-    const hash3 = (0, import_node_crypto12.createHash)("sha256");
+    const hash3 = (0, import_node_crypto10.createHash)("sha256");
     let bytes = 0;
     for await (const chunk of (0, import_node_fs8.createReadStream)(filename)) {
       hash3.update(chunk);
@@ -83567,7 +83564,7 @@ async function assertSafeGenerateOutputCleanup(outputDirectory2, inputs) {
   }
   let stat4;
   try {
-    stat4 = await import_promises25.default.lstat(output3);
+    stat4 = await import_promises24.default.lstat(output3);
   } catch (error123) {
     if (isNoEntry2(error123)) return;
     throw error123;
@@ -83575,7 +83572,7 @@ async function assertSafeGenerateOutputCleanup(outputDirectory2, inputs) {
   if (!stat4.isDirectory()) {
     throw new Error("Generated output must be a real directory, not a file or symlink.");
   }
-  const entries = await import_promises25.default.readdir(output3);
+  const entries = await import_promises24.default.readdir(output3);
   if (entries.length === 0) return;
   await assertPreviouslyGeneratedOutput(output3);
 }
@@ -83738,7 +83735,7 @@ async function assertReviewedSource(gitRoot, expected) {
   if (!reviewedShaPattern.test(expected) || !gitRoot) {
     throw new Error("Reviewed export requires a full lowercase source SHA and explicit Git root.");
   }
-  const root = await import_promises26.default.realpath(gitRoot);
+  const root = await import_promises25.default.realpath(gitRoot);
   const executable = resolveGitExecutable();
   const env = gitDiscoveryEnv();
   const [top, head, status] = await Promise.all([
@@ -83786,12 +83783,12 @@ async function assertReviewedSource(gitRoot, expected) {
 async function assertFreshReviewedOutput(outputDir) {
   let stat4;
   try {
-    stat4 = await import_promises26.default.lstat(outputDir);
+    stat4 = await import_promises25.default.lstat(outputDir);
   } catch (error123) {
     if (error123.code === "ENOENT") return;
     throw error123;
   }
-  if (!stat4.isDirectory() || (await import_promises26.default.readdir(outputDir)).length !== 0) {
+  if (!stat4.isDirectory() || (await import_promises25.default.readdir(outputDir)).length !== 0) {
     throw new Error("Reviewed export requires a new or empty generated-output directory.");
   }
 }
@@ -83800,14 +83797,14 @@ async function sourceInputFingerprint(options) {
   const inputs = [options.boardFile, options.schematicFile].filter((file3) => typeof file3 === "string");
   if (inputs.length === 0) return void 0;
   try {
-    const root = await import_promises26.default.realpath(options.gitRoot);
+    const root = await import_promises25.default.realpath(options.gitRoot);
     for (const file3 of inputs) {
-      const absolute = await import_promises26.default.realpath(file3);
+      const absolute = await import_promises25.default.realpath(file3);
       const relative = import_node_path73.default.relative(root, absolute);
       if (relative === "" || relative === ".." || relative.startsWith(`..${import_node_path73.default.sep}`) || import_node_path73.default.isAbsolute(relative)) {
         return void 0;
       }
-      if (!(await import_promises26.default.stat(absolute)).isFile()) return void 0;
+      if (!(await import_promises25.default.stat(absolute)).isFile()) return void 0;
     }
     return await computeSourceFingerprint(options.gitRoot);
   } catch {
@@ -83816,7 +83813,7 @@ async function sourceInputFingerprint(options) {
 }
 async function ensureGenerateStepOutputDirectory(absoluteOutput, step) {
   const directory = step.isDirectory ? absoluteOutput : import_node_path73.default.dirname(absoluteOutput);
-  await import_promises26.default.mkdir(directory, { recursive: true });
+  await import_promises25.default.mkdir(directory, { recursive: true });
 }
 async function prepareReviewedSource(options, plan, outputDir) {
   if (options.reviewedSourceSha === void 0) return void 0;
@@ -83878,7 +83875,7 @@ async function assertReviewedGeneration(options, reviewedSource, sourceSnapshot,
   if (currentRoot !== reviewedSource.root) {
     throw new Error("Reviewed export Git root changed during generation.");
   }
-  if (await import_promises26.default.realpath(import_node_path73.default.resolve(options.outputDir)) !== reviewedSource.outputDir) {
+  if (await import_promises25.default.realpath(import_node_path73.default.resolve(options.outputDir)) !== reviewedSource.outputDir) {
     throw new Error("Reviewed export output directory changed during generation.");
   }
 }
@@ -83920,12 +83917,12 @@ async function runGenerate(recipe, inputOptions) {
   }
   await assertSafeGenerateOutputCleanup(outputDir, options);
   if (reviewedSource) await assertFreshReviewedOutput(outputDir);
-  await import_promises26.default.rm(outputDir, { recursive: true, force: true });
-  await import_promises26.default.mkdir(outputDir, { recursive: true });
+  await import_promises25.default.rm(outputDir, { recursive: true, force: true });
+  await import_promises25.default.mkdir(outputDir, { recursive: true });
   const { outcomes, artifacts } = await executeGeneratePlan(plan, outputDir, options);
   const sourceFingerprintAfter = sourceFingerprintBefore ? await sourceInputFingerprint(options) : void 0;
   const sourceSnapshot = sourceFingerprintBefore === void 0 ? void 0 : sourceFingerprintBefore === sourceFingerprintAfter ? "stable" : "changed";
-  const recipeHash = (0, import_node_crypto13.createHash)("sha256").update(canonicalizeJson(recipe)).digest("hex");
+  const recipeHash = (0, import_node_crypto11.createHash)("sha256").update(canonicalizeJson(recipe)).digest("hex");
   if (reviewedSource) {
     await assertReviewedGeneration(options, reviewedSource, sourceSnapshot, outcomes, artifacts);
   }
@@ -83939,7 +83936,7 @@ async function runGenerate(recipe, inputOptions) {
     artifacts
   });
   const manifestPath = import_node_path73.default.join(outputDir, "manifest.json");
-  await import_promises26.default.writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}
+  await import_promises25.default.writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}
 `, "utf8");
   if (reviewedSource) {
     const canonicalManifestPath = import_node_path73.default.join(reviewedSource.outputDir, "manifest.json");
@@ -83982,8 +83979,8 @@ async function collectStepArtifacts(outputDir, absoluteOutput, step) {
   const artifacts = [];
   for (const file3 of files) {
     const relativePath = toPosix(import_node_path73.default.relative(outputDir, file3));
-    const digest4 = await fileDigest2(file3);
-    artifacts.push({ path: relativePath, kind: step.artifactKind, ...digest4 });
+    const digest3 = await fileDigest2(file3);
+    artifacts.push({ path: relativePath, kind: step.artifactKind, ...digest3 });
   }
   return artifacts;
 }
@@ -83991,7 +83988,7 @@ async function walkFiles(directory) {
   const output3 = [];
   let entries;
   try {
-    entries = await import_promises26.default.readdir(directory, { withFileTypes: true });
+    entries = await import_promises25.default.readdir(directory, { withFileTypes: true });
   } catch {
     return output3;
   }
@@ -84007,14 +84004,14 @@ async function walkFiles(directory) {
 }
 async function fileExists2(file3) {
   try {
-    return (await import_promises26.default.stat(file3)).isFile();
+    return (await import_promises25.default.stat(file3)).isFile();
   } catch {
     return false;
   }
 }
 async function fileDigest2(file3) {
-  const content = await import_promises26.default.readFile(file3);
-  return { sha256: (0, import_node_crypto13.createHash)("sha256").update(content).digest("hex"), bytes: content.byteLength };
+  const content = await import_promises25.default.readFile(file3);
+  return { sha256: (0, import_node_crypto11.createHash)("sha256").update(content).digest("hex"), bytes: content.byteLength };
 }
 function toPosix(value) {
   return value.split(import_node_path73.default.sep).join("/").replaceAll("\\", "/");
@@ -84116,7 +84113,7 @@ function writeSummary(outputDir, result, stdout) {
 }
 
 // src/cli/commands/init.ts
-var import_promises27 = require("node:fs/promises");
+var import_promises26 = require("node:fs/promises");
 var import_node_path75 = __toESM(require("node:path"), 1);
 var import_node_readline = __toESM(require("node:readline"), 1);
 init_t();
@@ -84313,10 +84310,10 @@ async function initCommand(cwd, options, streams) {
   }
   if (workflow === "github") {
     const workflowDir = import_node_path75.default.resolve(outputDir, ".github/workflows");
-    await (0, import_promises27.mkdir)(workflowDir, { recursive: true });
+    await (0, import_promises26.mkdir)(workflowDir, { recursive: true });
     const workflowFile = import_node_path75.default.resolve(workflowDir, "boardreadyops.yml");
     if (!await pathExists(workflowFile) || options.force) {
-      await (0, import_promises27.writeFile)(workflowFile, githubWorkflowYml, "utf-8");
+      await (0, import_promises26.writeFile)(workflowFile, githubWorkflowYml, "utf-8");
       streams.stdout.write(`\u2728 ${t("cli.init.workflowCreated")}: ${workflowFile}
 `);
     } else {
@@ -84361,9 +84358,9 @@ async function runInteractiveWizard(streams) {
 var import_node_path77 = __toESM(require("node:path"), 1);
 
 // src/release/manufacturing-archive.ts
-var import_node_crypto14 = require("node:crypto");
+var import_node_crypto12 = require("node:crypto");
 var import_node_fs9 = require("node:fs");
-var import_promises28 = require("node:fs/promises");
+var import_promises27 = require("node:fs/promises");
 var import_node_path76 = __toESM(require("node:path"), 1);
 
 // src/util/zip.ts
@@ -84476,7 +84473,7 @@ function createZipBuffer(entries, date9 = /* @__PURE__ */ new Date()) {
 var maxSourceBytes = 32 * 1024 * 1024;
 var maxArchiveBytes = 64 * 1024 * 1024;
 async function readMatchingManifest(manifestPath, verified) {
-  const data = await (0, import_promises28.readFile)(manifestPath);
+  const data = await (0, import_promises27.readFile)(manifestPath);
   let parsed;
   try {
     parsed = JSON.parse(data.toString("utf8"));
@@ -84494,7 +84491,7 @@ async function readVerifiedOutput(outputDir, item2) {
   if (!relative || relative.startsWith("..") || import_node_path76.default.isAbsolute(relative) || relative.split(import_node_path76.default.sep).includes("..")) {
     throw new Error("Manufacturing archive file escaped the verified output directory");
   }
-  const handle = await (0, import_promises28.open)(sourcePath2, import_node_fs9.constants.O_RDONLY | (import_node_fs9.constants.O_NOFOLLOW ?? 0));
+  const handle = await (0, import_promises27.open)(sourcePath2, import_node_fs9.constants.O_RDONLY | (import_node_fs9.constants.O_NOFOLLOW ?? 0));
   let bytes;
   try {
     const info = await handle.stat();
@@ -84505,7 +84502,7 @@ async function readVerifiedOutput(outputDir, item2) {
   } finally {
     await handle.close();
   }
-  if (bytes.length !== item2.bytes || (0, import_node_crypto14.createHash)("sha256").update(bytes).digest("hex") !== item2.sha256) {
+  if (bytes.length !== item2.bytes || (0, import_node_crypto12.createHash)("sha256").update(bytes).digest("hex") !== item2.sha256) {
     throw new Error("Manufacturing archive file changed after verification");
   }
   return { name: `outputs/${item2.path.replaceAll(import_node_path76.default.sep, "/")}`, data: bytes };
@@ -84557,11 +84554,11 @@ async function createVerifiedManufacturingZip(input3) {
   if (destination === manifestPath || destination.startsWith(outputDir + import_node_path76.default.sep)) {
     throw new Error("Manufacturing ZIP destination must be outside the verified output inventory");
   }
-  await (0, import_promises28.mkdir)(import_node_path76.default.dirname(destination), { recursive: true, mode: 448 });
-  await (0, import_promises28.writeFile)(destination, archive, { flag: "wx", mode: 384 });
+  await (0, import_promises27.mkdir)(import_node_path76.default.dirname(destination), { recursive: true, mode: 448 });
+  await (0, import_promises27.writeFile)(destination, archive, { flag: "wx", mode: 384 });
   return {
     path: destination,
-    sha256: (0, import_node_crypto14.createHash)("sha256").update(archive).digest("hex"),
+    sha256: (0, import_node_crypto12.createHash)("sha256").update(archive).digest("hex"),
     bytes: archive.length,
     files: generated.length
   };
@@ -84640,8 +84637,8 @@ init_not_checked();
 init_t();
 
 // src/release/order-package.ts
-var import_node_crypto15 = require("node:crypto");
-var import_promises29 = __toESM(require("node:fs/promises"), 1);
+var import_node_crypto13 = require("node:crypto");
+var import_promises28 = __toESM(require("node:fs/promises"), 1);
 var import_node_path78 = __toESM(require("node:path"), 1);
 
 // src/release/order-package-layers.ts
@@ -84981,11 +84978,11 @@ function packageFiles(context, exports2) {
   ];
 }
 async function writePackage(target, content) {
-  const temporary = `${target}.${(0, import_node_crypto15.randomUUID)()}.tmp`;
+  const temporary = `${target}.${(0, import_node_crypto13.randomUUID)()}.tmp`;
   try {
-    await import_promises29.default.mkdir(import_node_path78.default.dirname(target), { recursive: true });
-    await import_promises29.default.writeFile(temporary, content);
-    await import_promises29.default.rename(temporary, target);
+    await import_promises28.default.mkdir(import_node_path78.default.dirname(target), { recursive: true });
+    await import_promises28.default.writeFile(temporary, content);
+    await import_promises28.default.rename(temporary, target);
   } catch (error123) {
     await removeFile(temporary);
     throw error123;
@@ -85516,18 +85513,18 @@ async function policyCommand(pathInput, options, streams) {
 
 // src/cli/commands/release.ts
 var import_node_child_process4 = require("node:child_process");
-var import_promises33 = __toESM(require("node:fs/promises"), 1);
+var import_promises32 = __toESM(require("node:fs/promises"), 1);
 var import_node_path86 = __toESM(require("node:path"), 1);
 var import_node_util4 = require("node:util");
 init_not_checked();
 init_t();
 
 // src/release/passport.ts
-var import_node_crypto16 = require("node:crypto");
+var import_node_crypto14 = require("node:crypto");
 init_version();
 function computePassportDigest(passport) {
   const canonical = canonicalizeJson(passport);
-  return (0, import_node_crypto16.createHash)("sha256").update(canonical, "utf8").digest("hex");
+  return (0, import_node_crypto14.createHash)("sha256").update(canonical, "utf8").digest("hex");
 }
 function verifyPassportDigest(passport) {
   const errors = [];
@@ -86075,8 +86072,8 @@ function releasePrepareExitCode(summary) {
 init_release_output_cleanup();
 
 // src/release/signing.ts
-var import_node_crypto20 = require("node:crypto");
-var import_promises32 = __toESM(require("node:fs/promises"), 1);
+var import_node_crypto18 = require("node:crypto");
+var import_promises31 = __toESM(require("node:fs/promises"), 1);
 var import_node_path85 = __toESM(require("node:path"), 1);
 var SIGNATURE_FILE = "manifest.sig";
 var MANIFEST_FILE = "manifest.json";
@@ -86087,12 +86084,12 @@ function signManifestBytes(bytes, privateKeyPem, signedAt) {
       `release signing requires an Ed25519 private key, received ${privateKey.asymmetricKeyType ?? "unknown"}`
     );
   }
-  const signature = (0, import_node_crypto20.sign)(null, bytes, privateKey);
-  const publicKey = (0, import_node_crypto20.createPublicKey)(privateKey).export({ type: "spki", format: "pem" }).toString();
+  const signature = (0, import_node_crypto18.sign)(null, bytes, privateKey);
+  const publicKey = (0, import_node_crypto18.createPublicKey)(privateKey).export({ type: "spki", format: "pem" }).toString();
   return {
     schemaVersion: 1,
     algorithm: "ed25519",
-    manifestDigest: (0, import_node_crypto20.createHash)("sha256").update(bytes).digest("hex"),
+    manifestDigest: (0, import_node_crypto18.createHash)("sha256").update(bytes).digest("hex"),
     signature: signature.toString("base64"),
     publicKey,
     signedAt
@@ -86108,8 +86105,8 @@ function verifyManifestSignature(bytes, signature, trustedPublicKeyPem) {
       errorCodes: ["UNSUPPORTED_ALGORITHM"]
     };
   }
-  const digest4 = (0, import_node_crypto20.createHash)("sha256").update(bytes).digest("hex");
-  if (signature.manifestDigest && signature.manifestDigest !== digest4) {
+  const digest3 = (0, import_node_crypto18.createHash)("sha256").update(bytes).digest("hex");
+  if (signature.manifestDigest && signature.manifestDigest !== digest3) {
     errors.push("manifest digest in signature does not match manifest contents");
     errorCodes.push("DIGEST_MISMATCH");
   }
@@ -86121,7 +86118,7 @@ function verifyManifestSignature(bytes, signature, trustedPublicKeyPem) {
   }
   let valid = false;
   try {
-    valid = (0, import_node_crypto20.verify)(null, bytes, publicKey, Buffer.from(signature.signature, "base64"));
+    valid = (0, import_node_crypto18.verify)(null, bytes, publicKey, Buffer.from(signature.signature, "base64"));
   } catch {
     valid = false;
   }
@@ -86138,10 +86135,10 @@ function verifyManifestSignature(bytes, signature, trustedPublicKeyPem) {
   return { ok: errors.length === 0, errors, errorCodes };
 }
 async function signReleaseBundle(bundleDir, privateKeyPem, signedAt) {
-  const bytes = await import_promises32.default.readFile(import_node_path85.default.join(bundleDir, MANIFEST_FILE));
+  const bytes = await import_promises31.default.readFile(import_node_path85.default.join(bundleDir, MANIFEST_FILE));
   const signature = signManifestBytes(bytes, privateKeyPem, signedAt);
   const signaturePath = import_node_path85.default.join(bundleDir, SIGNATURE_FILE);
-  await import_promises32.default.writeFile(signaturePath, `${JSON.stringify(signature, null, 2)}
+  await import_promises31.default.writeFile(signaturePath, `${JSON.stringify(signature, null, 2)}
 `, "utf8");
   return { signaturePath, signature };
 }
@@ -86149,7 +86146,7 @@ async function readBundleManifestAndSignature(bundleDir) {
   const signaturePath = import_node_path85.default.join(bundleDir, SIGNATURE_FILE);
   let signatureRaw;
   try {
-    signatureRaw = await import_promises32.default.readFile(signaturePath, "utf8");
+    signatureRaw = await import_promises31.default.readFile(signaturePath, "utf8");
   } catch {
     return { present: false };
   }
@@ -86164,7 +86161,7 @@ async function readBundleManifestAndSignature(bundleDir) {
   }
   let bytes;
   try {
-    bytes = await import_promises32.default.readFile(import_node_path85.default.join(bundleDir, MANIFEST_FILE));
+    bytes = await import_promises31.default.readFile(import_node_path85.default.join(bundleDir, MANIFEST_FILE));
   } catch (error123) {
     return {
       present: true,
@@ -86184,12 +86181,12 @@ async function verifyReleaseBundleSignature(bundleDir, trustedPublicKeyPem) {
   return { present: true, ...verifyManifestSignature(read.bytes, read.signature, trustedPublicKeyPem) };
 }
 function loadKey(pem, kind) {
-  return kind === "private" ? (0, import_node_crypto20.createPrivateKey)(pem) : (0, import_node_crypto20.createPublicKey)(pem);
+  return kind === "private" ? (0, import_node_crypto18.createPrivateKey)(pem) : (0, import_node_crypto18.createPublicKey)(pem);
 }
 function publicKeysMatch(publicKey, trustedPublicKeyPem) {
   let trusted;
   try {
-    trusted = (0, import_node_crypto20.createPublicKey)(trustedPublicKeyPem);
+    trusted = (0, import_node_crypto18.createPublicKey)(trustedPublicKeyPem);
   } catch {
     return false;
   }
@@ -86207,7 +86204,7 @@ function verifyManifestSignatureAgainstTrustStore(bytes, signature, trustStore, 
   }
   let embeddedPublicKey;
   try {
-    embeddedPublicKey = (0, import_node_crypto20.createPublicKey)(signature.publicKey);
+    embeddedPublicKey = (0, import_node_crypto18.createPublicKey)(signature.publicKey);
   } catch {
     return { ok: false, errors: ["signature public key could not be parsed"], errorCodes: ["INVALID_PUBLIC_KEY"] };
   }
@@ -86234,7 +86231,7 @@ function verifyManifestSignatureAgainstTrustStore(bytes, signature, trustStore, 
   return { ok: true, errors: [], matchedKeyId: match.keyId };
 }
 async function loadTrustStore(filePath) {
-  const raw = await import_promises32.default.readFile(filePath, "utf8");
+  const raw = await import_promises31.default.readFile(filePath, "utf8");
   const parsed = JSON.parse(raw);
   if (!Array.isArray(parsed)) {
     throw new TypeError(`trust store at ${filePath} must be a JSON array`);
@@ -86267,11 +86264,11 @@ async function releaseAuditClausesCommand(passportFile, options, streams) {
   const maxInputBytes = 1024 * 1024;
   async function readJsonFile(file3) {
     const source = import_node_path86.default.resolve(normalizePathInput(file3));
-    const stat4 = await import_promises33.default.stat(source);
+    const stat4 = await import_promises32.default.stat(source);
     if (!stat4.isFile() || stat4.size > maxInputBytes) {
       throw new Error("Audit clause input must be a regular JSON file no larger than 1 MiB.");
     }
-    return JSON.parse(await import_promises33.default.readFile(source, "utf8"));
+    return JSON.parse(await import_promises32.default.readFile(source, "utf8"));
   }
   try {
     const passport = await readJsonFile(passportFile);
@@ -86396,7 +86393,7 @@ async function runProjectJobsets(root, project, cliPath, outputDir) {
     return { artifacts: 0, failures: 0 };
   }
   const jobsetOutputDir = import_node_path86.default.join(outputDir, "jobsets");
-  await import_promises33.default.mkdir(jobsetOutputDir, { recursive: true });
+  await import_promises32.default.mkdir(jobsetOutputDir, { recursive: true });
   const result = await runJobset(cliPath, import_node_path86.default.resolve(root, project.projectFile), jobsetOutputDir);
   await writeTextFile(
     import_node_path86.default.join(jobsetOutputDir, "boardreadyops-jobset-run.json"),
@@ -86600,15 +86597,15 @@ async function releaseHandoffCommand(pathInput, options, streams) {
   }
   const plan = planHandoffPackage(outputs, summary);
   await assertSafeReleaseOutputCleanup(root, outputDir, "handoff");
-  await import_promises33.default.rm(outputDir, { recursive: true, force: true });
-  await import_promises33.default.mkdir(outputDir, { recursive: true });
+  await import_promises32.default.rm(outputDir, { recursive: true, force: true });
+  await import_promises32.default.mkdir(outputDir, { recursive: true });
   const manifestFiles = [];
   for (const file3 of plan.files) {
     const target = import_node_path86.default.join(outputDir, file3.target);
-    await import_promises33.default.mkdir(import_node_path86.default.dirname(target), { recursive: true });
-    await import_promises33.default.copyFile(import_node_path86.default.resolve(root, file3.source), target);
-    const digest4 = await sha256File(target);
-    manifestFiles.push({ ...file3, ...digest4 });
+    await import_promises32.default.mkdir(import_node_path86.default.dirname(target), { recursive: true });
+    await import_promises32.default.copyFile(import_node_path86.default.resolve(root, file3.source), target);
+    const digest3 = await sha256File(target);
+    manifestFiles.push({ ...file3, ...digest3 });
   }
   const generatedAt = (/* @__PURE__ */ new Date()).toISOString();
   const manifest = buildHandoffManifest(summary, plan, manifestFiles, generatedAt);
@@ -86620,7 +86617,7 @@ async function releaseHandoffCommand(pathInput, options, streams) {
     zipPath = `${outputDir}.zip`;
     const allFiles = await collectDirEntries(outputDir, outputDir);
     const zipBuffer = createZipBuffer(allFiles, new Date(generatedAt));
-    await import_promises33.default.writeFile(zipPath, zipBuffer);
+    await import_promises32.default.writeFile(zipPath, zipBuffer);
   }
   if (options.format === "json") {
     streams.stdout.write(`${JSON.stringify(manifest, null, 2)}
@@ -86711,14 +86708,14 @@ async function loadReleaseSnapshot(input3) {
 }
 async function collectDirEntries(dir, baseDir) {
   const entries = [];
-  const items = await import_promises33.default.readdir(dir, { withFileTypes: true });
+  const items = await import_promises32.default.readdir(dir, { withFileTypes: true });
   for (const item2 of items) {
     const full = import_node_path86.default.join(dir, item2.name);
     if (item2.isDirectory()) {
       entries.push(...await collectDirEntries(full, baseDir));
     } else if (item2.isFile()) {
       const rel = import_node_path86.default.relative(baseDir, full).replaceAll("\\", "/");
-      entries.push({ name: rel, data: await import_promises33.default.readFile(full) });
+      entries.push({ name: rel, data: await import_promises32.default.readFile(full) });
     }
   }
   return entries;
@@ -86738,7 +86735,7 @@ async function gitState2(root) {
 
 // src/cli/commands/review.ts
 var import_node_child_process6 = require("node:child_process");
-var import_node_crypto26 = require("node:crypto");
+var import_node_crypto24 = require("node:crypto");
 var import_node_fs12 = require("node:fs");
 var import_node_path88 = __toESM(require("node:path"), 1);
 
@@ -87744,7 +87741,7 @@ var defaultReadinessWorkflowTemplate = [
 var maximumCsvBytes = 2 * 1024 * 1024;
 
 // packages/cloud-core/src/review-diff.ts
-var import_node_crypto21 = require("node:crypto");
+var import_node_crypto19 = require("node:crypto");
 function ordinalCompare(a, b) {
   if (a === b) return 0;
   return a < b ? -1 : 1;
@@ -87762,11 +87759,11 @@ function computeEvidenceDigest(input3) {
     findings: sortedFingerprints,
     artifacts: sortedArtifacts
   });
-  return (0, import_node_crypto21.createHash)("sha256").update(canonicalPayload).digest("hex");
+  return (0, import_node_crypto19.createHash)("sha256").update(canonicalPayload).digest("hex");
 }
 
 // packages/cloud-core/src/runner-request-signature.ts
-var import_node_crypto22 = require("node:crypto");
+var import_node_crypto20 = require("node:crypto");
 var canonicalPrefix = "boardreadyops-runner-request-v1";
 var canonicalBaseUrl = "https://boardreadyops.invalid";
 var lowercaseUuidPattern2 = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u;
@@ -87809,7 +87806,7 @@ function assertNonce(value) {
   return value;
 }
 function runnerRequestBodyDigest(body) {
-  return (0, import_node_crypto22.createHash)("sha256").update(body).digest("hex");
+  return (0, import_node_crypto20.createHash)("sha256").update(body).digest("hex");
 }
 function normalizeRunnerRequestPath(path99) {
   if (!path99.startsWith("/") || path99.startsWith("//") || path99.includes("#") || path99.includes("\\")) {
@@ -87870,7 +87867,7 @@ function canonicalRunnerRequest(input3) {
   return fields.join("\n");
 }
 function signRunnerRequest(input3) {
-  return (0, import_node_crypto22.sign)(null, Buffer.from(canonicalRunnerRequest(input3), "utf8"), input3.privateKey).toString("base64url");
+  return (0, import_node_crypto20.sign)(null, Buffer.from(canonicalRunnerRequest(input3), "utf8"), input3.privateKey).toString("base64url");
 }
 
 // packages/cloud-core/src/xml-sanitizer.ts
@@ -87910,7 +87907,7 @@ init_version();
 var import_node_child_process5 = require("node:child_process");
 
 // src/kicad/footprint-inventory.ts
-var import_node_crypto23 = require("node:crypto");
+var import_node_crypto21 = require("node:crypto");
 var UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/iu;
 var MAX_FOOTPRINTS = 1e4;
 function singleChild(node3, name) {
@@ -87977,7 +87974,7 @@ function verifiedPcbFootprintInventory(text) {
     found.push(parsed);
   }
   found.sort(compareSourceUuids);
-  return { status: "complete", sourceSha256: (0, import_node_crypto23.createHash)("sha256").update(text).digest("hex"), footprints: found };
+  return { status: "complete", sourceSha256: (0, import_node_crypto21.createHash)("sha256").update(text).digest("hex"), footprints: found };
 }
 
 // src/kicad/footprint-diff.ts
@@ -88116,12 +88113,12 @@ function gitPcbFootprintEvidence(options) {
 }
 
 // src/kicad/snapshots.ts
-var import_node_crypto25 = require("node:crypto");
+var import_node_crypto23 = require("node:crypto");
 init_src();
 
 // src/kicad/native-snapshots.ts
-var import_node_crypto24 = require("node:crypto");
-var import_promises34 = __toESM(require("node:fs/promises"), 1);
+var import_node_crypto22 = require("node:crypto");
+var import_promises33 = __toESM(require("node:fs/promises"), 1);
 var import_node_os7 = __toESM(require("node:os"), 1);
 var import_node_path87 = __toESM(require("node:path"), 1);
 init_path();
@@ -88129,11 +88126,11 @@ var MAX_SVG_BYTES3 = 4 * 1024 * 1024;
 var MAX_SHEETS3 = 16;
 var EXPORT_TIMEOUT_MS = 45e3;
 var PROCESS_LIMITS = { timeoutMs: EXPORT_TIMEOUT_MS, maxStdoutBytes: 8192, maxStderrBytes: 8192 };
-function digest2(value) {
-  return (0, import_node_crypto24.createHash)("sha256").update(value).digest("hex");
+function digest(value) {
+  return (0, import_node_crypto22.createHash)("sha256").update(value).digest("hex");
 }
 function sourceDigest(file3) {
-  return import_promises34.default.readFile(file3).then(digest2);
+  return import_promises33.default.readFile(file3).then(digest);
 }
 function normalizeKicadSvg(raw) {
   const svg = raw.replace(/<\?xml[^?]*\?>/giu, "").replace(/<!DOCTYPE\s+svg\s+PUBLIC\s+["'][^"']+["']\s+["'][^"']+["']\s*>/giu, "").replace(/(<title>SVG Image created as [^<]*?) date \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?=\s*<\/title>)/giu, "$1").trim();
@@ -88217,11 +88214,11 @@ function verifiedNativePcbItemAnchors(snapshot, bounds, findings) {
   return result;
 }
 async function collectSvg(output3, beforeSha, sourceFile, kind, label) {
-  const buffer = await import_promises34.default.readFile(output3);
+  const buffer = await import_promises33.default.readFile(output3);
   if (!buffer.length || buffer.length > MAX_SVG_BYTES3) return void 0;
   const normalized = normalizeKicadSvg(buffer.toString("utf8"));
   if (!normalized || await sourceDigest(sourceFile) !== beforeSha) return void 0;
-  const id = digest2([beforeSha, label].join(":")).slice(0, 16);
+  const id = digest([beforeSha, label].join(":")).slice(0, 16);
   return {
     id: `snap_native_${id}`,
     name: `kicad_native_${label.replace(/[^a-zA-Z0-9_.-]/gu, "_")}.svg`,
@@ -88233,22 +88230,22 @@ async function collectSvg(output3, beforeSha, sourceFile, kind, label) {
     width: Math.ceil(normalized.width),
     height: Math.ceil(normalized.height),
     content: normalized.svg,
-    sha256: digest2(normalized.svg),
+    sha256: digest(normalized.svg),
     // Summary anchors cannot be mapped to genuine KiCad coordinates.
     anchors: []
   };
 }
 async function copyStagedSource(context, file3) {
   const absolute = import_node_path87.default.resolve(file3);
-  const canonical = await import_promises34.default.realpath(absolute).catch(() => void 0);
+  const canonical = await import_promises33.default.realpath(absolute).catch(() => void 0);
   if (!canonical || !isInside(context.sourceRootInput, absolute) || !isInside(context.sourceRootCanonical, canonical))
     return void 0;
-  const stat4 = await import_promises34.default.stat(canonical);
+  const stat4 = await import_promises33.default.stat(canonical);
   if (!stat4.isFile() || stat4.size > MAX_SVG_BYTES3 * 4) return void 0;
   const sha2564 = await sourceDigest(canonical);
   const target = import_node_path87.default.join(context.directory, import_node_path87.default.relative(context.sourceRootInput, absolute));
-  await import_promises34.default.mkdir(import_node_path87.default.dirname(target), { recursive: true });
-  await import_promises34.default.copyFile(canonical, target);
+  await import_promises33.default.mkdir(import_node_path87.default.dirname(target), { recursive: true });
+  await import_promises33.default.copyFile(canonical, target);
   if (await sourceDigest(target) !== sha2564) return void 0;
   context.originals.set(canonical, sha2564);
   return target;
@@ -88264,11 +88261,11 @@ async function stageHierarchicalSheets(context, master) {
   while (queue.length) {
     const current = queue.shift();
     if (!current) break;
-    const canonical = await import_promises34.default.realpath(current);
+    const canonical = await import_promises33.default.realpath(current);
     if (visited.has(canonical)) continue;
     visited.add(canonical);
     if (visited.size > MAX_SHEETS3) return false;
-    const references = referencedSheetFiles(await import_promises34.default.readFile(canonical, "utf8"));
+    const references = referencedSheetFiles(await import_promises33.default.readFile(canonical, "utf8"));
     for (const reference of references) {
       if (!reference || !/\.kicad_sch$/iu.test(reference) || import_node_path87.default.isAbsolute(reference)) return false;
       const child = import_node_path87.default.resolve(import_node_path87.default.dirname(current), reference);
@@ -88283,14 +88280,14 @@ async function stageSource(sourceFile, tempRoot, sourceSha) {
     // macOS aliases /var to /private/var; keep the caller's lexical root for
     // staging paths and use its realpath only to reject escaping symlinks.
     sourceRootInput: import_node_path87.default.resolve(import_node_path87.default.dirname(sourceFile)),
-    sourceRootCanonical: await import_promises34.default.realpath(import_node_path87.default.dirname(sourceFile)),
+    sourceRootCanonical: await import_promises33.default.realpath(import_node_path87.default.dirname(sourceFile)),
     directory: import_node_path87.default.join(tempRoot, "source"),
     originals: /* @__PURE__ */ new Map()
   };
-  await import_promises34.default.mkdir(context.directory);
+  await import_promises33.default.mkdir(context.directory);
   const input3 = await copyStagedSource(context, sourceFile);
   if (!input3 || await sourceDigest(input3) !== sourceSha) return void 0;
-  const adjacent = (await import_promises34.default.readdir(context.sourceRootInput, { withFileTypes: true })).filter(
+  const adjacent = (await import_promises33.default.readdir(context.sourceRootInput, { withFileTypes: true })).filter(
     (entry) => entry.isFile() && /\.(kicad_sch|kicad_pro)$/iu.test(entry.name) && entry.name !== import_node_path87.default.basename(sourceFile)
   ).slice(0, 32);
   for (const { name } of adjacent) {
@@ -88337,14 +88334,14 @@ async function pcbSnapshots(cliPath, input3, original, beforeSha, tempRoot, labe
 }
 async function schematicSnapshots(cliPath, input3, original, beforeSha, tempRoot, label) {
   const outputDirectory2 = import_node_path87.default.join(tempRoot, "sheets");
-  await import_promises34.default.mkdir(outputDirectory2, { recursive: true });
+  await import_promises33.default.mkdir(outputDirectory2, { recursive: true });
   const result = await runProcess(
     cliPath,
     ["sch", "export", "svg", "--output", outputDirectory2, input3],
     PROCESS_LIMITS
   );
   if (result.code !== 0 || result.timedOut) return [];
-  const names = (await import_promises34.default.readdir(outputDirectory2)).filter((name) => name.endsWith(".svg")).sort();
+  const names = (await import_promises33.default.readdir(outputDirectory2)).filter((name) => name.endsWith(".svg")).sort();
   if (!names.length || names.length > MAX_SHEETS3) return [];
   const found = await Promise.all(
     names.map(
@@ -88362,7 +88359,7 @@ async function schematicSnapshots(cliPath, input3, original, beforeSha, tempRoot
 async function exportNativeKicadSnapshots(cliPath, sourceFile, kind, layers2 = []) {
   const beforeSha = await sourceDigest(sourceFile).catch(() => void 0);
   if (!beforeSha) return [];
-  const directory = await import_promises34.default.mkdtemp(import_node_path87.default.join(import_node_os7.default.tmpdir(), "boardreadyops-native-svg-"));
+  const directory = await import_promises33.default.mkdtemp(import_node_path87.default.join(import_node_os7.default.tmpdir(), "boardreadyops-native-svg-"));
   const label = import_node_path87.default.basename(sourceFile).replace(/\.(kicad_sch|kicad_pcb)$/iu, "");
   try {
     const staged = await stageSource(sourceFile, directory, beforeSha);
@@ -88373,7 +88370,7 @@ async function exportNativeKicadSnapshots(cliPath, sourceFile, kind, layers2 = [
     );
     return unchanged.every(Boolean) ? result : [];
   } finally {
-    await import_promises34.default.rm(directory, { recursive: true, force: true });
+    await import_promises33.default.rm(directory, { recursive: true, force: true });
   }
 }
 
@@ -88388,7 +88385,7 @@ async function renderSchematicFile(file3, findings) {
       Array.from(parsed.netLabels)
     );
     const linkedAnchors = findings ? linkFindingAnchors(anchors, findings) : anchors;
-    const sha2564 = (0, import_node_crypto25.createHash)("sha256").update(svg).digest("hex");
+    const sha2564 = (0, import_node_crypto23.createHash)("sha256").update(svg).digest("hex");
     return {
       id: `snap_sch_${sheetName2}`,
       name: `schematic_${sheetName2}.svg`,
@@ -88416,7 +88413,7 @@ async function renderPcbFile(file3, findings) {
         parsed.footprints.map((fp) => ({ reference: fp.reference, footprint: fp.footprint, at: fp.at }))
       );
       const linkedAnchors = findings ? linkFindingAnchors(anchors, findings) : anchors;
-      const sha2564 = (0, import_node_crypto25.createHash)("sha256").update(svg).digest("hex");
+      const sha2564 = (0, import_node_crypto23.createHash)("sha256").update(svg).digest("hex");
       artifacts.push({
         id: `snap_pcb_${layer.replaceAll(".", "_")}`,
         name: `pcb_${layer.replaceAll(".", "_")}.svg`,
@@ -88706,7 +88703,7 @@ function nativeVisualSourceError(root, headSha) {
   return void 0;
 }
 function reviewSnapshotIdempotencyKey(headSha, evidenceDigest, snapshots) {
-  const snapshotDigest = (0, import_node_crypto26.createHash)("sha256").update(
+  const snapshotDigest = (0, import_node_crypto24.createHash)("sha256").update(
     JSON.stringify(
       snapshots.map((snapshot) => ({
         name: snapshot.name,
@@ -88900,16 +88897,16 @@ async function reviewPublishCommand(target, options, streams) {
     return 2;
   }
   const observedBoms = parsedObservedBoms?.success ? parsedObservedBoms.data : [];
-  const bomSha256 = observedBoms.length ? (0, import_node_crypto26.createHash)("sha256").update(JSON.stringify(observedBoms)).digest("hex") : void 0;
+  const bomSha256 = observedBoms.length ? (0, import_node_crypto24.createHash)("sha256").update(JSON.stringify(observedBoms)).digest("hex") : void 0;
   const findings = mapFindingsForCloud(result.findings);
-  const rulePackDigest = (0, import_node_crypto26.createHash)("sha256").update("boardreadyops-v1").digest("hex");
-  const configDigest = (0, import_node_crypto26.createHash)("sha256").update(JSON.stringify(config3)).digest("hex");
+  const rulePackDigest = (0, import_node_crypto24.createHash)("sha256").update("boardreadyops-v1").digest("hex");
+  const configDigest = (0, import_node_crypto24.createHash)("sha256").update(JSON.stringify(config3)).digest("hex");
   const artifactDigests = [];
   if (bomSha256) artifactDigests.push({ name: "observed-board-bom.v1.json", sha256: bomSha256 });
   if (pcbFootprintSummary) {
     artifactDigests.push({
       name: "pcb-footprint-summary.v1.json",
-      sha256: (0, import_node_crypto26.createHash)("sha256").update(JSON.stringify(pcbFootprintSummary)).digest("hex")
+      sha256: (0, import_node_crypto24.createHash)("sha256").update(JSON.stringify(pcbFootprintSummary)).digest("hex")
     });
   }
   const evidenceDigest = computeEvidenceDigest({
@@ -89177,13 +89174,13 @@ var import_node_path97 = __toESM(require("node:path"), 1);
 
 // packages/db/src/runner-enrollment-admin.ts
 var import_node_child_process7 = require("node:child_process");
-var import_node_crypto28 = require("node:crypto");
-var import_promises35 = require("node:fs/promises");
+var import_node_crypto26 = require("node:crypto");
+var import_promises34 = require("node:fs/promises");
 var import_node_os8 = __toESM(require("node:os"), 1);
 var import_node_path89 = __toESM(require("node:path"), 1);
 
 // packages/db/src/runner-registration-enrollment-store.ts
-var import_node_crypto27 = require("node:crypto");
+var import_node_crypto25 = require("node:crypto");
 var uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u;
 var base64UrlPattern3 = /^[A-Za-z0-9_-]+$/u;
 var repositoryPattern = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/u;
@@ -89210,8 +89207,8 @@ function isoColumn(row2, key) {
   const parsed = new Date(value);
   return Number.isNaN(parsed.valueOf()) ? void 0 : parsed.toISOString();
 }
-function digest3(value) {
-  return (0, import_node_crypto27.createHash)("sha256").update(value, "utf8").digest("hex");
+function digest2(value) {
+  return (0, import_node_crypto25.createHash)("sha256").update(value, "utf8").digest("hex");
 }
 function positiveInteger3(value, fallback, name, maximum) {
   const selected = value ?? fallback;
@@ -89245,8 +89242,8 @@ function validActorId(value) {
 }
 function createSqlRunnerRegistrationEnrollmentStore(executor, options = {}) {
   const now = options.now ?? (() => /* @__PURE__ */ new Date());
-  const id = options.id ?? import_node_crypto27.randomUUID;
-  const enrollmentToken = options.enrollmentToken ?? (() => (0, import_node_crypto27.randomBytes)(32).toString("base64url"));
+  const id = options.id ?? import_node_crypto25.randomUUID;
+  const enrollmentToken = options.enrollmentToken ?? (() => (0, import_node_crypto25.randomBytes)(32).toString("base64url"));
   const enrollmentTtlSeconds = positiveInteger3(options.enrollmentTtlSeconds, 15 * 60, "enrollmentTtlSeconds", 60 * 60);
   return {
     async issueEnrollment(input3) {
@@ -89287,7 +89284,7 @@ function createSqlRunnerRegistrationEnrollmentStore(executor, options = {}) {
           name,
           input3.scope,
           allowedRepositories,
-          digest3(token),
+          digest2(token),
           expiresAt.toISOString()
         ]
       );
@@ -89329,7 +89326,7 @@ function createSqlRunnerRegistrationEnrollmentStore(executor, options = {}) {
            $4,
            $5::jsonb
          )`,
-        [at2.toISOString(), digest3(input3.enrollmentToken), publicKey, digest3(publicKey), JSON.stringify(capabilities)]
+        [at2.toISOString(), digest2(input3.enrollmentToken), publicKey, digest2(publicKey), JSON.stringify(capabilities)]
       );
       const row2 = rows(result)[0];
       const outcome = stringColumn(row2, "outcome");
@@ -89376,7 +89373,7 @@ function createSqlRunnerRegistrationEnrollmentStore(executor, options = {}) {
 var maximumPsqlOutputBytes = 1024 * 1024;
 var defaultDependencies = {
   query: executePsqlQuery,
-  token: () => (0, import_node_crypto28.randomBytes)(32).toString("base64url")
+  token: () => (0, import_node_crypto26.randomBytes)(32).toString("base64url")
 };
 async function issueRunnerEnrollment(options, overrides = {}) {
   const dependencies = { ...defaultDependencies, ...overrides };
@@ -89384,7 +89381,7 @@ async function issueRunnerEnrollment(options, overrides = {}) {
   const tokenOutputFile = import_node_path89.default.resolve(options.tokenOutputFile);
   await assertPrivateFile(databaseUrlFile, "database URL file");
   await prepareTokenOutput(tokenOutputFile);
-  const databaseUrl = (await (0, import_promises35.readFile)(databaseUrlFile, "utf8")).trim();
+  const databaseUrl = (await (0, import_promises34.readFile)(databaseUrlFile, "utf8")).trim();
   validateDatabaseUrl(databaseUrl);
   const enrollmentToken = dependencies.token();
   validateEnrollmentToken(enrollmentToken);
@@ -89421,14 +89418,14 @@ async function issueRunnerEnrollment(options, overrides = {}) {
       tokenOutputFile
     };
   } finally {
-    if (!accepted) await (0, import_promises35.unlink)(tokenOutputFile).catch(() => void 0);
+    if (!accepted) await (0, import_promises34.unlink)(tokenOutputFile).catch(() => void 0);
   }
 }
 async function revokeRunnerRegistration(options, overrides = {}) {
   const dependencies = { ...defaultDependencies, ...overrides };
   const databaseUrlFile = import_node_path89.default.resolve(options.databaseUrlFile);
   await assertPrivateFile(databaseUrlFile, "database URL file");
-  const databaseUrl = (await (0, import_promises35.readFile)(databaseUrlFile, "utf8")).trim();
+  const databaseUrl = (await (0, import_promises34.readFile)(databaseUrlFile, "utf8")).trim();
   validateDatabaseUrl(databaseUrl);
   const executor = {
     query: async (sql, params = []) => await dependencies.query(databaseUrl, sql, params)
@@ -89447,11 +89444,11 @@ async function revokeRunnerRegistration(options, overrides = {}) {
 async function executePsqlQuery(databaseUrl, sql, params) {
   const invocation = psqlInvocation(sql, params);
   const connection = parseDatabaseConnection(databaseUrl);
-  const secretDirectory = await (0, import_promises35.mkdtemp)(import_node_path89.default.join(import_node_os8.default.tmpdir(), "boardreadyops-psql-"));
+  const secretDirectory = await (0, import_promises34.mkdtemp)(import_node_path89.default.join(import_node_os8.default.tmpdir(), "boardreadyops-psql-"));
   const passwordFile = import_node_path89.default.join(secretDirectory, "pgpass");
   try {
-    if (process.platform !== "win32") await (0, import_promises35.chmod)(secretDirectory, 448);
-    await (0, import_promises35.writeFile)(
+    if (process.platform !== "win32") await (0, import_promises34.chmod)(secretDirectory, 448);
+    await (0, import_promises34.writeFile)(
       passwordFile,
       `${pgpassField(connection.host)}:${pgpassField(connection.port)}:${pgpassField(connection.database)}:${pgpassField(connection.user)}:${pgpassField(connection.password)}
 `,
@@ -89461,7 +89458,7 @@ async function executePsqlQuery(databaseUrl, sql, params) {
         flag: "wx"
       }
     );
-    if (process.platform !== "win32") await (0, import_promises35.chmod)(passwordFile, 384);
+    if (process.platform !== "win32") await (0, import_promises34.chmod)(passwordFile, 384);
     const result = await runPsql({
       environment: {
         ...process.env,
@@ -89486,7 +89483,7 @@ async function executePsqlQuery(databaseUrl, sql, params) {
     }
     return { rows: [row2] };
   } finally {
-    await (0, import_promises35.rm)(secretDirectory, { recursive: true, force: true });
+    await (0, import_promises34.rm)(secretDirectory, { recursive: true, force: true });
   }
 }
 async function runPsql(input3) {
@@ -89560,8 +89557,8 @@ function psqlInvocation(sql, params) {
   throw new Error("runner enrollment administration received an unsupported database query");
 }
 function issuePsqlInvocation(params) {
-  const [issuedAt, installationId, registrationId, enrollmentId, name, scope, repositories, digest4, expiresAt] = params;
-  if (typeof issuedAt !== "string" || typeof installationId !== "string" || typeof registrationId !== "string" || typeof enrollmentId !== "string" || typeof name !== "string" || typeof scope !== "string" || !Array.isArray(repositories) || repositories.some((repository) => typeof repository !== "string") || typeof digest4 !== "string" || typeof expiresAt !== "string") {
+  const [issuedAt, installationId, registrationId, enrollmentId, name, scope, repositories, digest3, expiresAt] = params;
+  if (typeof issuedAt !== "string" || typeof installationId !== "string" || typeof registrationId !== "string" || typeof enrollmentId !== "string" || typeof name !== "string" || typeof scope !== "string" || !Array.isArray(repositories) || repositories.some((repository) => typeof repository !== "string") || typeof digest3 !== "string" || typeof expiresAt !== "string") {
     throw new Error("runner enrollment database parameters were invalid");
   }
   return {
@@ -89573,7 +89570,7 @@ function issuePsqlInvocation(params) {
       registration_name: name,
       registration_scope: scope,
       allowed_repositories: JSON.stringify(repositories),
-      token_digest: digest4,
+      token_digest: digest3,
       expires_at: expiresAt
     },
     statement: `
@@ -89689,28 +89686,28 @@ function validateEnrollmentToken(value) {
   }
 }
 async function prepareTokenOutput(filePath) {
-  if (await (0, import_promises35.stat)(filePath).catch(() => void 0)) {
+  if (await (0, import_promises34.stat)(filePath).catch(() => void 0)) {
     throw new Error(`refusing to overwrite an existing enrollment token file: ${filePath}`);
   }
   const directory = import_node_path89.default.dirname(filePath);
-  const existing = await (0, import_promises35.stat)(directory).catch(() => void 0);
+  const existing = await (0, import_promises34.stat)(directory).catch(() => void 0);
   if (existing && !existing.isDirectory()) {
     throw new Error(`enrollment token output parent is not a directory: ${directory}`);
   }
-  if (!existing) await (0, import_promises35.mkdir)(directory, { recursive: true, mode: 448 });
-  if (process.platform !== "win32") await (0, import_promises35.chmod)(directory, 448);
+  if (!existing) await (0, import_promises34.mkdir)(directory, { recursive: true, mode: 448 });
+  if (process.platform !== "win32") await (0, import_promises34.chmod)(directory, 448);
 }
 async function writeSecretFile(filePath, enrollmentToken) {
-  await (0, import_promises35.writeFile)(filePath, `${enrollmentToken}
+  await (0, import_promises34.writeFile)(filePath, `${enrollmentToken}
 `, {
     encoding: "utf8",
     flag: "wx",
     mode: 384
   });
-  if (process.platform !== "win32") await (0, import_promises35.chmod)(filePath, 384);
+  if (process.platform !== "win32") await (0, import_promises34.chmod)(filePath, 384);
 }
 async function assertPrivateFile(filePath, label) {
-  const info = await (0, import_promises35.stat)(filePath).catch(() => void 0);
+  const info = await (0, import_promises34.stat)(filePath).catch(() => void 0);
   if (!info?.isFile()) throw new Error(`${label} does not exist or is not a regular file`);
   if (process.platform !== "win32" && (info.mode & 63) !== 0) {
     throw new Error(`${label} must not be readable or writable by group or other users`);
@@ -89721,21 +89718,21 @@ async function assertPrivateFile(filePath, label) {
 init_version();
 
 // src/runner/identity.ts
-var import_node_crypto31 = require("node:crypto");
-var import_promises39 = require("node:fs/promises");
+var import_node_crypto29 = require("node:crypto");
+var import_promises38 = require("node:fs/promises");
 var import_node_os9 = __toESM(require("node:os"), 1);
 var import_node_path91 = __toESM(require("node:path"), 1);
 init_src();
 
 // src/runner/client.ts
-var import_node_crypto30 = require("node:crypto");
-var import_promises37 = require("node:fs/promises");
+var import_node_crypto28 = require("node:crypto");
+var import_promises36 = require("node:fs/promises");
 init_src();
 
 // src/runner/verified-artifact.ts
-var import_node_crypto29 = require("node:crypto");
+var import_node_crypto27 = require("node:crypto");
 var import_node_fs13 = require("node:fs");
-var import_promises36 = require("node:fs/promises");
+var import_promises35 = require("node:fs/promises");
 function sameArtifact(before, after) {
   return after.isFile() && after.size === before.size && after.dev === before.dev && after.ino === before.ino && after.mtimeMs === before.mtimeMs && after.ctimeMs === before.ctimeMs;
 }
@@ -89762,7 +89759,7 @@ function readDeclaredChunks(handle, content) {
   };
 }
 async function readDeclaredDigest(handle, content) {
-  const hash3 = (0, import_node_crypto29.createHash)("sha256");
+  const hash3 = (0, import_node_crypto27.createHash)("sha256");
   for await (const chunk of readDeclaredChunks(handle, content)) {
     hash3.update(chunk);
   }
@@ -89783,19 +89780,19 @@ async function readVerifiedRunnerArtifact(filePath, byteLength, expectedSha256, 
   if (!/^[0-9a-f]{64}$/u.test(expectedSha256)) {
     throw new Error("artifact upload SHA-256 declaration is invalid");
   }
-  const pathInfo = await (0, import_promises36.lstat)(filePath);
+  const pathInfo = await (0, import_promises35.lstat)(filePath);
   if (!pathInfo.isFile()) throw new Error("artifact is not a regular file");
   if (pathInfo.size !== byteLength) throw new Error("artifact size changed before transfer");
-  const handle = await (0, import_promises36.open)(filePath, import_node_fs13.constants.O_RDONLY | (import_node_fs13.constants.O_NOFOLLOW ?? 0) | (import_node_fs13.constants.O_NONBLOCK ?? 0));
+  const handle = await (0, import_promises35.open)(filePath, import_node_fs13.constants.O_RDONLY | (import_node_fs13.constants.O_NOFOLLOW ?? 0) | (import_node_fs13.constants.O_NONBLOCK ?? 0));
   let content;
   let verified = false;
   try {
     const before = await handle.stat();
     if (!sameArtifact(pathInfo, before)) throw new Error("artifact changed before transfer");
     content = Buffer.alloc(byteLength);
-    const digest4 = await readDeclaredDigest(handle, content);
+    const digest3 = await readDeclaredDigest(handle, content);
     if (!sameArtifact(before, await handle.stat())) throw new Error("artifact changed before transfer");
-    if (digest4 !== expectedSha256) {
+    if (digest3 !== expectedSha256) {
       throw new Error("artifact digest changed: bytes do not match its declaration");
     }
     verified = true;
@@ -89851,7 +89848,7 @@ var RunnerControlPlaneClient = class {
     this.privateKey = options.privateKey;
     this.fetchImpl = options.fetch ?? fetch;
     this.now = options.now ?? (() => /* @__PURE__ */ new Date());
-    this.nonce = options.nonce ?? (() => (0, import_node_crypto30.randomBytes)(24).toString("base64url"));
+    this.nonce = options.nonce ?? (() => (0, import_node_crypto28.randomBytes)(24).toString("base64url"));
     this.requestTimeoutMs = positiveInteger4(options.requestTimeoutMs ?? 3e4, "requestTimeoutMs");
   }
   async claim(input3) {
@@ -89993,7 +89990,7 @@ async function activateRunner(input3) {
   }
 }
 async function loadRunnerPrivateKey(filePath) {
-  return (0, import_node_crypto30.createPrivateKey)(await (0, import_promises37.readFile)(filePath, "utf8"));
+  return (0, import_node_crypto28.createPrivateKey)(await (0, import_promises36.readFile)(filePath, "utf8"));
 }
 function normalizeControlPlaneUrl(value) {
   let url3;
@@ -90071,7 +90068,7 @@ function positiveInteger4(value, name) {
 
 // src/runner/source.ts
 var import_node_child_process8 = require("node:child_process");
-var import_promises38 = require("node:fs/promises");
+var import_promises37 = require("node:fs/promises");
 var import_node_path90 = __toESM(require("node:path"), 1);
 var maximumCommandOutputBytes = 1024 * 1024;
 async function checkoutRunnerSource(options) {
@@ -90082,10 +90079,10 @@ async function checkoutRunnerSource(options) {
   const repository = await repositoryRemote(options.job, options.repositoryMirrorRoot);
   const workspaceRoot = import_node_path90.default.resolve(options.workspaceRoot);
   await assertRunnerWorkspaceDirectories(workspaceRoot);
-  await (0, import_promises38.mkdir)(workspaceRoot, { recursive: true, mode: 448 });
+  await (0, import_promises37.mkdir)(workspaceRoot, { recursive: true, mode: 448 });
   await assertRunnerWorkspaceDirectories(workspaceRoot);
-  if (process.platform !== "win32") await (0, import_promises38.chmod)(workspaceRoot, 448);
-  const workspace = await (0, import_promises38.mkdtemp)(import_node_path90.default.join(workspaceRoot, `${options.job.runId}-${options.job.executionAttemptId}-`));
+  if (process.platform !== "win32") await (0, import_promises37.chmod)(workspaceRoot, 448);
+  const workspace = await (0, import_promises37.mkdtemp)(import_node_path90.default.join(workspaceRoot, `${options.job.runId}-${options.job.executionAttemptId}-`));
   const execute = options.execute ?? executeRunnerCommand;
   const environment = sanitizedGitEnvironment(process.env);
   const git2 = async (args) => {
@@ -90097,7 +90094,7 @@ async function checkoutRunnerSource(options) {
     });
   };
   try {
-    if (process.platform !== "win32") await (0, import_promises38.chmod)(workspace, 448);
+    if (process.platform !== "win32") await (0, import_promises37.chmod)(workspace, 448);
     await git2(["init", "--quiet"]);
     await git2(["remote", "add", "origin", repository]);
     await git2(["fetch", "--quiet", "--no-tags", "--depth=1", "origin", options.job.repository.commitSha]);
@@ -90110,7 +90107,7 @@ async function checkoutRunnerSource(options) {
     options.signal?.throwIfAborted();
     return workspace;
   } catch (error123) {
-    await (0, import_promises38.rm)(workspace, { recursive: true, force: true });
+    await (0, import_promises37.rm)(workspace, { recursive: true, force: true });
     throw error123;
   }
 }
@@ -90120,14 +90117,14 @@ async function assertRunnerWorkspaceDirectories(workspaceRoot) {
   let directory = root;
   for (const part of parts) {
     directory = import_node_path90.default.join(directory, part);
-    const info = await (0, import_promises38.lstat)(directory).catch((error123) => {
+    const info = await (0, import_promises37.lstat)(directory).catch((error123) => {
       if (error123.code === "ENOENT") return void 0;
       throw error123;
     });
     if (!info) continue;
     if (info.isSymbolicLink()) {
-      const parent = await (0, import_promises38.lstat)(import_node_path90.default.dirname(directory));
-      const target = await (0, import_promises38.stat)(directory);
+      const parent = await (0, import_promises37.lstat)(import_node_path90.default.dirname(directory));
+      const target = await (0, import_promises37.stat)(directory);
       const protectedSystemAlias = process.platform === "darwin" && info.uid === 0 && parent.uid === 0 && (parent.mode & 18) === 0 && target.isDirectory();
       if (!protectedSystemAlias) {
         throw new Error("runner workspace path contains a symlink or non-directory component");
@@ -90234,7 +90231,7 @@ async function activateRunnerIdentity(options) {
   const controlPlaneUrl = normalizeControlPlaneUrl(options.controlPlaneUrl).origin;
   const enrollmentTokenFile = import_node_path91.default.resolve(options.enrollmentTokenFile);
   await assertPrivateFile2(enrollmentTokenFile, "runner enrollment token file");
-  const enrollmentToken = (await (0, import_promises39.readFile)(enrollmentTokenFile, "utf8")).trim();
+  const enrollmentToken = (await (0, import_promises38.readFile)(enrollmentTokenFile, "utf8")).trim();
   if (enrollmentToken.length < 43 || enrollmentToken.length > 256 || !/^[A-Za-z0-9_-]+$/u.test(enrollmentToken)) {
     throw new Error("runner enrollment token file does not contain a valid enrollment token");
   }
@@ -90246,7 +90243,7 @@ async function activateRunnerIdentity(options) {
   const privateKeyFile = import_node_path91.default.join(identityDirectory, privateKeyName);
   const publicKeyFile = import_node_path91.default.join(identityDirectory, publicKeyName);
   await assertTargetsDoNotExist([identityFile, privateKeyFile, publicKeyFile]);
-  const generated = (0, import_node_crypto31.generateKeyPairSync)("ed25519");
+  const generated = (0, import_node_crypto29.generateKeyPairSync)("ed25519");
   const privateKey = generated.privateKey.export({ type: "pkcs8", format: "pem" }).toString();
   const publicKey = generated.publicKey.export({ type: "spki", format: "pem" }).toString();
   const activated = await activateRunner({
@@ -90278,7 +90275,7 @@ async function activateRunnerIdentity(options) {
 `, 384);
     written.push(identityFile);
   } catch (error123) {
-    await Promise.all(written.map((file3) => (0, import_promises39.unlink)(file3).catch(() => void 0)));
+    await Promise.all(written.map((file3) => (0, import_promises38.unlink)(file3).catch(() => void 0)));
     throw error123;
   }
   return {
@@ -90296,7 +90293,7 @@ async function loadRunnerIdentity(identityFileInput) {
   await assertPrivateFile2(identityFile, "runner identity file");
   let value;
   try {
-    value = JSON.parse(await (0, import_promises39.readFile)(identityFile, "utf8"));
+    value = JSON.parse(await (0, import_promises38.readFile)(identityFile, "utf8"));
   } catch {
     throw new Error("runner identity file is not valid JSON");
   }
@@ -90375,18 +90372,18 @@ function resolveIdentityChild(directory, relative, name) {
 }
 async function prepareIdentityDirectory(directory) {
   await assertRunnerWorkspaceDirectories(directory);
-  const existing = await (0, import_promises39.lstat)(directory).catch(() => void 0);
+  const existing = await (0, import_promises38.lstat)(directory).catch(() => void 0);
   if (existing && (existing.isSymbolicLink() || !existing.isDirectory())) {
     throw new Error(`runner identity directory is not a directory: ${directory}`);
   }
   if (!existing) {
-    await (0, import_promises39.mkdir)(directory, { recursive: true, mode: 448 });
+    await (0, import_promises38.mkdir)(directory, { recursive: true, mode: 448 });
   }
   await assertRunnerWorkspaceDirectories(directory);
-  if (process.platform !== "win32") await (0, import_promises39.chmod)(directory, 448);
+  if (process.platform !== "win32") await (0, import_promises38.chmod)(directory, 448);
 }
 async function assertPrivateDirectory(directory, label) {
-  const info = await (0, import_promises39.lstat)(directory).catch(() => void 0);
+  const info = await (0, import_promises38.lstat)(directory).catch(() => void 0);
   if (!info?.isDirectory() || info.isSymbolicLink()) {
     throw new Error(`${label} does not exist or is not a regular directory`);
   }
@@ -90395,7 +90392,7 @@ async function assertPrivateDirectory(directory, label) {
   }
 }
 async function assertPrivateFile2(filePath, label) {
-  const info = await (0, import_promises39.lstat)(filePath).catch(() => void 0);
+  const info = await (0, import_promises38.lstat)(filePath).catch(() => void 0);
   if (!info?.isFile() || info.isSymbolicLink()) throw new Error(`${label} does not exist or is not a regular file`);
   if (process.platform !== "win32" && (info.mode & 63) !== 0) {
     throw new Error(`${label} must not be readable or writable by group or other users`);
@@ -90403,25 +90400,25 @@ async function assertPrivateFile2(filePath, label) {
 }
 async function assertTargetsDoNotExist(files) {
   for (const file3 of files) {
-    if (await (0, import_promises39.lstat)(file3).catch(() => void 0)) {
+    if (await (0, import_promises38.lstat)(file3).catch(() => void 0)) {
       throw new Error(`refusing to overwrite existing runner identity material: ${file3}`);
     }
   }
 }
 async function writeExclusive(filePath, content, mode) {
-  await (0, import_promises39.writeFile)(filePath, content, { encoding: "utf8", flag: "wx", mode });
-  if (process.platform !== "win32") await (0, import_promises39.chmod)(filePath, mode);
+  await (0, import_promises38.writeFile)(filePath, content, { encoding: "utf8", flag: "wx", mode });
+  if (process.platform !== "win32") await (0, import_promises38.chmod)(filePath, mode);
 }
 
 // src/runner/worker.ts
-var import_node_crypto33 = require("node:crypto");
-var import_promises42 = require("node:fs/promises");
+var import_node_crypto31 = require("node:crypto");
+var import_promises41 = require("node:fs/promises");
 var import_node_os10 = __toESM(require("node:os"), 1);
 var import_node_path94 = __toESM(require("node:path"), 1);
 init_src();
 
 // src/runner/customer-artifacts.ts
-var import_promises40 = require("node:fs/promises");
+var import_promises39 = require("node:fs/promises");
 var import_node_path92 = __toESM(require("node:path"), 1);
 var maximumLocalArtifactBytes = 64 * 1024 * 1024;
 var uuidPattern2 = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu;
@@ -90430,7 +90427,7 @@ function inside(parent, candidate) {
   return relative === "" || relative !== ".." && !relative.startsWith(`..${import_node_path92.default.sep}`) && !import_node_path92.default.isAbsolute(relative);
 }
 async function privateDirectory(directory) {
-  const info = await (0, import_promises40.lstat)(directory);
+  const info = await (0, import_promises39.lstat)(directory);
   if (!info.isDirectory() || info.isSymbolicLink()) {
     throw new Error("customer artifact directory is not a regular directory");
   }
@@ -90439,7 +90436,7 @@ async function privateDirectory(directory) {
   }
 }
 async function stageArtifact(workspace, staging, artifact, index) {
-  const realSource = await (0, import_promises40.realpath)(artifact.filePath);
+  const realSource = await (0, import_promises39.realpath)(artifact.filePath);
   if (!inside(workspace, realSource)) throw new Error("runner artifact escaped the source workspace");
   const content = await readVerifiedRunnerArtifact(
     artifact.filePath,
@@ -90449,7 +90446,7 @@ async function stageArtifact(workspace, staging, artifact, index) {
   );
   const filename = `artifact-${String(index + 1).padStart(3, "0")}.bin`;
   try {
-    await (0, import_promises40.writeFile)(import_node_path92.default.join(staging, filename), content, { flag: "wx", mode: 384 });
+    await (0, import_promises39.writeFile)(import_node_path92.default.join(staging, filename), content, { flag: "wx", mode: 384 });
   } finally {
     content.fill(0);
   }
@@ -90469,24 +90466,24 @@ async function persistCustomerRunnerArtifacts(input3) {
   }
   if (input3.artifacts.length > 100) throw new Error("too many customer artifacts");
   const root = import_node_path92.default.resolve(input3.root);
-  const workspace = await (0, import_promises40.realpath)(input3.workspace);
+  const workspace = await (0, import_promises39.realpath)(input3.workspace);
   await assertRunnerWorkspaceDirectories(root);
-  await (0, import_promises40.mkdir)(root, { recursive: true, mode: 448 });
+  await (0, import_promises39.mkdir)(root, { recursive: true, mode: 448 });
   await assertRunnerWorkspaceDirectories(root);
   await privateDirectory(root);
-  const realRoot = await (0, import_promises40.realpath)(root);
+  const realRoot = await (0, import_promises39.realpath)(root);
   if (inside(realRoot, workspace) || inside(workspace, realRoot)) {
     throw new Error("customer artifact root must not overlap the temporary source workspace");
   }
   const runRoot = import_node_path92.default.join(root, input3.job.runId);
-  await (0, import_promises40.mkdir)(runRoot, { mode: 448 }).catch((error123) => {
+  await (0, import_promises39.mkdir)(runRoot, { mode: 448 }).catch((error123) => {
     if (error123.code !== "EEXIST") throw error123;
   });
   await privateDirectory(runRoot);
   const claimPath = import_node_path92.default.join(runRoot, `.claim-${input3.job.executionAttemptId}`);
   let claim3;
   try {
-    claim3 = await (0, import_promises40.open)(claimPath, "wx", 384);
+    claim3 = await (0, import_promises39.open)(claimPath, "wx", 384);
   } catch (error123) {
     if (error123.code === "EEXIST") {
       throw new Error("customer artifact attempt is already claimed; inspect before retrying");
@@ -90496,12 +90493,12 @@ async function persistCustomerRunnerArtifacts(input3) {
   try {
     await claim3.close();
     const destination = import_node_path92.default.join(runRoot, input3.job.executionAttemptId);
-    const existing = await (0, import_promises40.lstat)(destination).catch((error123) => {
+    const existing = await (0, import_promises39.lstat)(destination).catch((error123) => {
       if (error123.code === "ENOENT") return void 0;
       throw error123;
     });
     if (existing) throw new Error("customer artifacts for this run attempt already exist");
-    const staging = await (0, import_promises40.mkdtemp)(import_node_path92.default.join(runRoot, ".pending-"));
+    const staging = await (0, import_promises39.mkdtemp)(import_node_path92.default.join(runRoot, ".pending-"));
     try {
       const manifestArtifacts = await input3.artifacts.reduce(
         async (previous, artifact, index) => {
@@ -90520,27 +90517,27 @@ async function persistCustomerRunnerArtifacts(input3) {
         executionAttemptId: input3.job.executionAttemptId,
         artifacts: manifestArtifacts
       };
-      await (0, import_promises40.writeFile)(import_node_path92.default.join(staging, "manifest.json"), `${JSON.stringify(manifest, null, 2)}
+      await (0, import_promises39.writeFile)(import_node_path92.default.join(staging, "manifest.json"), `${JSON.stringify(manifest, null, 2)}
 `, {
         flag: "wx",
         mode: 384
       });
       input3.signal?.throwIfAborted();
-      await (0, import_promises40.rename)(staging, destination);
+      await (0, import_promises39.rename)(staging, destination);
       return input3.artifacts.length;
     } catch (error123) {
-      await (0, import_promises40.rm)(staging, { recursive: true, force: true });
+      await (0, import_promises39.rm)(staging, { recursive: true, force: true });
       throw error123;
     }
   } finally {
-    await (0, import_promises40.rm)(claimPath, { force: true });
+    await (0, import_promises39.rm)(claimPath, { force: true });
   }
 }
 
 // src/runner/draft-attestation.ts
-var import_node_crypto32 = require("node:crypto");
+var import_node_crypto30 = require("node:crypto");
 var import_node_fs14 = require("node:fs");
-var import_promises41 = require("node:fs/promises");
+var import_promises40 = require("node:fs/promises");
 var import_node_path93 = __toESM(require("node:path"), 1);
 var domain3 = "boardreadyops-runner-draft-receipt-v1\n";
 var uuid8 = external_exports.string().uuid();
@@ -90569,7 +90566,7 @@ function signManufacturingDraftReceipt(payload, privateKey) {
   return signedSchema.parse({
     payload: normalized,
     algorithm: "Ed25519",
-    signature: (0, import_node_crypto32.sign)(null, signedBytes(normalized), privateKey).toString("base64url")
+    signature: (0, import_node_crypto30.sign)(null, signedBytes(normalized), privateKey).toString("base64url")
   });
 }
 async function createManufacturingDraftReceiptArtifact(input3) {
@@ -90580,13 +90577,13 @@ async function createManufacturingDraftReceiptArtifact(input3) {
   if (archive.kind !== "archive" || archive.role !== "draft-manufacturing" || archive.contentType !== "application/zip") {
     throw new Error("draft provenance must reference a draft manufacturing ZIP");
   }
-  const workspace = await (0, import_promises41.realpath)(import_node_path93.default.resolve(input3.workspace));
-  const archivePath = await (0, import_promises41.realpath)(import_node_path93.default.resolve(archive.filePath));
+  const workspace = await (0, import_promises40.realpath)(import_node_path93.default.resolve(input3.workspace));
+  const archivePath = await (0, import_promises40.realpath)(import_node_path93.default.resolve(archive.filePath));
   const relative = import_node_path93.default.relative(workspace, archivePath);
   if (!relative || relative.startsWith("..") || import_node_path93.default.isAbsolute(relative) || relative.split(import_node_path93.default.sep).includes("..")) {
     throw new Error("draft archive escaped the disposable runner checkout");
   }
-  const handle = await (0, import_promises41.open)(archivePath, import_node_fs14.constants.O_RDONLY | (import_node_fs14.constants.O_NOFOLLOW ?? 0));
+  const handle = await (0, import_promises40.open)(archivePath, import_node_fs14.constants.O_RDONLY | (import_node_fs14.constants.O_NOFOLLOW ?? 0));
   let data;
   try {
     const stats = await handle.stat();
@@ -90597,7 +90594,7 @@ async function createManufacturingDraftReceiptArtifact(input3) {
   } finally {
     await handle.close();
   }
-  if (data.byteLength !== archive.bytes || (0, import_node_crypto32.createHash)("sha256").update(data).digest("hex") !== archive.sha256) {
+  if (data.byteLength !== archive.bytes || (0, import_node_crypto30.createHash)("sha256").update(data).digest("hex") !== archive.sha256) {
     throw new Error("draft archive digest changed before runner signing");
   }
   const receipt = signManufacturingDraftReceipt(
@@ -90617,7 +90614,7 @@ async function createManufacturingDraftReceiptArtifact(input3) {
   const content = Buffer.from(`${JSON.stringify(receipt)}
 `, "utf8");
   const filePath = import_node_path93.default.join(import_node_path93.default.dirname(archivePath), "manufacturing-draft-receipt.json");
-  await (0, import_promises41.writeFile)(filePath, content, { flag: "wx", mode: 384 });
+  await (0, import_promises40.writeFile)(filePath, content, { flag: "wx", mode: 384 });
   return {
     kind: "attestation",
     role: "draft-provenance",
@@ -90625,7 +90622,7 @@ async function createManufacturingDraftReceiptArtifact(input3) {
     contentType: "application/json",
     filePath,
     bytes: content.byteLength,
-    sha256: (0, import_node_crypto32.createHash)("sha256").update(content).digest("hex")
+    sha256: (0, import_node_crypto30.createHash)("sha256").update(content).digest("hex")
   };
 }
 
@@ -90643,7 +90640,7 @@ var defaultDependencies2 = {
   executePipeline: async () => {
     throw new Error("runner execution pipeline adapter is not configured");
   },
-  removeWorkspace: async (workspace) => await (0, import_promises42.rm)(workspace, { recursive: true, force: true }),
+  removeWorkspace: async (workspace) => await (0, import_promises41.rm)(workspace, { recursive: true, force: true }),
   recoverCrashWorkspaces: recoverRunnerCrashWorkspaces,
   sleep: abortableSleep,
   log: () => void 0
@@ -90925,16 +90922,16 @@ function createHeartbeatController(client, job, heartbeatSeconds, log) {
 }
 async function publishArtifacts(client, job, artifacts, workspace) {
   if (artifacts.length === 0) return [];
-  const workspacePath2 = await (0, import_promises42.realpath)(workspace);
+  const workspacePath2 = await (0, import_promises41.realpath)(workspace);
   const validatedArtifacts = await Promise.all(
     artifacts.map(async (artifact) => {
       await assertRunnerWorkspaceDirectories(import_node_path94.default.dirname(import_node_path94.default.resolve(artifact.filePath)));
-      const actualPath = await (0, import_promises42.realpath)(artifact.filePath);
+      const actualPath = await (0, import_promises41.realpath)(artifact.filePath);
       const relative = import_node_path94.default.relative(workspacePath2, actualPath);
       if (relative === "" || relative === ".." || relative.startsWith(`..${import_node_path94.default.sep}`) || import_node_path94.default.isAbsolute(relative)) {
         throw new Error("runner cloud artifact escaped the source workspace");
       }
-      const info = await (0, import_promises42.lstat)(artifact.filePath);
+      const info = await (0, import_promises41.lstat)(artifact.filePath);
       if (!info.isFile() || info.isSymbolicLink()) {
         throw new Error("runner cloud artifact is not a regular non-symlink file");
       }
@@ -91015,7 +91012,7 @@ function terminalResultFromExecution(job, execution, artifacts, artifactMode, cu
       finding2.message.slice(0, 4e3),
       finding2.resource.path?.slice(0, 1024)
     );
-    const fingerprint = localFingerprint ?? (legacyIdentity ? (0, import_node_crypto33.createHash)("sha256").update(legacyIdentity).digest("hex") : void 0);
+    const fingerprint = localFingerprint ?? (legacyIdentity ? (0, import_node_crypto31.createHash)("sha256").update(legacyIdentity).digest("hex") : void 0);
     const metadata = cloudFindingMetadata(finding2.ruleId, finding2.message, finding2.resource.path, finding2.project);
     return {
       ruleId: finding2.ruleId.slice(0, 256),
@@ -91095,7 +91092,7 @@ async function recoverRunnerCrashWorkspaces(workspaceRoot, runnerId) {
   const root = import_node_path94.default.resolve(workspaceRoot);
   await assertRunnerWorkspaceDirectories(root);
   const namespace = import_node_path94.default.join(root, ".boardreadyops-active");
-  const namespaceInfo = await (0, import_promises42.lstat)(namespace).catch((error123) => {
+  const namespaceInfo = await (0, import_promises41.lstat)(namespace).catch((error123) => {
     if (error123.code === "ENOENT") return void 0;
     throw error123;
   });
@@ -91104,7 +91101,7 @@ async function recoverRunnerCrashWorkspaces(workspaceRoot, runnerId) {
     throw new Error("runner active workspace namespace is not a regular directory");
   }
   const activeRoot = runnerActiveWorkspaceRoot(root, runnerId);
-  const activeInfo = await (0, import_promises42.lstat)(activeRoot).catch((error123) => {
+  const activeInfo = await (0, import_promises41.lstat)(activeRoot).catch((error123) => {
     if (error123.code === "ENOENT") return void 0;
     throw error123;
   });
@@ -91112,8 +91109,8 @@ async function recoverRunnerCrashWorkspaces(workspaceRoot, runnerId) {
   if (activeInfo.isSymbolicLink() || !activeInfo.isDirectory()) {
     throw new Error("runner identity workspace namespace is not a regular directory");
   }
-  const entries = await (0, import_promises42.readdir)(activeRoot);
-  await (0, import_promises42.rm)(activeRoot, { recursive: true, force: true });
+  const entries = await (0, import_promises41.readdir)(activeRoot);
+  await (0, import_promises41.rm)(activeRoot, { recursive: true, force: true });
   return entries.length;
 }
 function boundedSeconds(value, name, minimum, maximum) {
@@ -91159,13 +91156,13 @@ var RunnerShutdownError = class extends Error {
 };
 
 // src/cli/runner-pipeline.ts
-var import_node_crypto34 = require("node:crypto");
-var import_promises44 = require("node:fs/promises");
+var import_node_crypto32 = require("node:crypto");
+var import_promises43 = require("node:fs/promises");
 var import_node_path96 = __toESM(require("node:path"), 1);
 var import_node_stream = require("node:stream");
 
 // src/cli/runner-manufacturing-draft.ts
-var import_promises43 = require("node:fs/promises");
+var import_promises42 = require("node:fs/promises");
 var import_node_path95 = __toESM(require("node:path"), 1);
 async function prepareRunnerManufacturingDraft(workspace, job, options) {
   options.signal?.throwIfAborted();
@@ -91187,7 +91184,7 @@ async function prepareRunnerManufacturingDraft(workspace, job, options) {
     throw new Error(decision.message);
   }
   options.signal?.throwIfAborted();
-  await (0, import_promises43.appendFile)(import_node_path95.default.join(workspace, ".git", "info", "exclude"), "\n/.boardreadyops-runner/\n");
+  await (0, import_promises42.appendFile)(import_node_path95.default.join(workspace, ".git", "info", "exclude"), "\n/.boardreadyops-runner/\n");
   const generated = await runGenerate(
     { schemaVersion: 1, steps: [{ kind: "gerbers" }, { kind: "drill" }] },
     {
@@ -91225,7 +91222,7 @@ async function executeRunnerPipeline(workspace, job, options) {
   const manufacturingDraft = options.manufacturingDraftUpload ? await prepareRunnerManufacturingDraft(workspace, job, options) : void 0;
   const relativeOutputDirectory = import_node_path96.default.join(".boardreadyops-runner", job.executionAttemptId);
   const outputDirectory2 = import_node_path96.default.join(workspace, relativeOutputDirectory);
-  await (0, import_promises44.mkdir)(outputDirectory2, { recursive: true, mode: 448 });
+  await (0, import_promises43.mkdir)(outputDirectory2, { recursive: true, mode: 448 });
   const targets = [
     {
       kind: "report/json",
@@ -91285,16 +91282,16 @@ async function executeRunnerPipeline(workspace, job, options) {
   };
 }
 async function runnerArtifact(filePath, kind, name, role) {
-  const info = await (0, import_promises44.stat)(filePath);
+  const info = await (0, import_promises43.stat)(filePath);
   if (!info.isFile() || info.size > 2147483647) throw new Error(`runner artifact is invalid: ${filePath}`);
-  const content = await (0, import_promises44.readFile)(filePath);
+  const content = await (0, import_promises43.readFile)(filePath);
   return {
     kind,
     name,
     role,
     filePath,
     bytes: content.byteLength,
-    sha256: (0, import_node_crypto34.createHash)("sha256").update(content).digest("hex")
+    sha256: (0, import_node_crypto32.createHash)("sha256").update(content).digest("hex")
   };
 }
 function runnerReportFromResult(report) {
@@ -91349,7 +91346,7 @@ function runnerReportFromResult(report) {
 }
 async function readRunReport(filePath) {
   try {
-    const value = JSON.parse(await (0, import_promises44.readFile)(filePath, "utf8"));
+    const value = JSON.parse(await (0, import_promises43.readFile)(filePath, "utf8"));
     return value.schemaVersion === 1 && value.tool?.name === "boardreadyops" && Array.isArray(value.findings) ? value : void 0;
   } catch {
     return void 0;
@@ -93635,12 +93632,12 @@ function assuranceLine(profile) {
 }
 
 // src/cli/commands/verify-export-attestation.ts
-var import_promises45 = __toESM(require("node:fs/promises"), 1);
+var import_promises44 = __toESM(require("node:fs/promises"), 1);
 var import_node_path99 = __toESM(require("node:path"), 1);
 init_path();
 async function exportVerifyCommand(pathInput, options, streams) {
   try {
-    const root = await import_promises45.default.realpath(import_node_path99.default.resolve(normalizePathInput(pathInput)));
+    const root = await import_promises44.default.realpath(import_node_path99.default.resolve(normalizePathInput(pathInput)));
     const attempt = Number(options.runAttempt);
     const result = await verifyReviewedExportAttestation({
       root,
