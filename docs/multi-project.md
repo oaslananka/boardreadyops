@@ -40,7 +40,7 @@ Directory filters discover every `.kicad_pro` below that directory. File filters
 
 ## Bound Concurrent Work
 
-BoardReadyOps checks project contexts concurrently. The default worker count follows the available CPU parallelism; `--concurrency` caps it for shared CI runners or especially expensive KiCad-backed checks.
+BoardReadyOps runs up to four checks at the same time, across all projects and never more than there are processors. `--concurrency` lowers that number for shared CI runners; `--concurrency 1` runs one check after another.
 
 ```bash
 boardreadyops run . --concurrency 2

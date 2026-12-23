@@ -1,3 +1,4 @@
+import { oncePerRun } from "../util/run-scope.js";
 import { verifiedFootprintPlacement } from "./footprint-placement.js";
 import { readDesignFile } from "./parsers/project-files.js";
 import type { KiCadDocumentModel } from "./project-model.js";
@@ -63,9 +64,11 @@ export interface ParsedPcb {
   designBlockInstances: number;
 }
 
-export async function parsePcb(file: string): Promise<ParsedPcb> {
-  const text = (await readDesignFile(file)) ?? "";
-  return describePcb(parseKicadDocument(text, "pcb"));
+export function parsePcb(file: string): Promise<ParsedPcb> {
+  return oncePerRun(`read ${file}`, async () => {
+    const text = (await readDesignFile(file)) ?? "";
+    return describePcb(parseKicadDocument(text, "pcb"));
+  });
 }
 
 /** The same facts from a board that is already parsed. */

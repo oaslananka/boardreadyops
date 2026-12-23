@@ -19,3 +19,13 @@ export async function mapLimit<T, R>(
   await Promise.all(workers);
   return results;
 }
+
+/** Like Promise.all, but waits for every task before it reports an error, so that nothing runs on in the background. */
+export async function settleAll<T extends readonly Promise<unknown>[] | []>(
+  tasks: T,
+): Promise<{ -readonly [K in keyof T]: Awaited<T[K]> }> {
+  for (const outcome of await Promise.allSettled(tasks)) {
+    if (outcome.status === "rejected") throw outcome.reason;
+  }
+  return await Promise.all(tasks);
+}

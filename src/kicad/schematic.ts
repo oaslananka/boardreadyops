@@ -1,4 +1,5 @@
 import type { BomRow } from "../bom/types.js";
+import { oncePerRun } from "../util/run-scope.js";
 import { readDesignFile } from "./parsers/project-files.js";
 import {
   directChildLists,
@@ -33,7 +34,11 @@ export interface ParsedSchematic {
   hopOverWireCrossings: number;
 }
 
-export async function parseSchematic(file: string): Promise<ParsedSchematic> {
+export function parseSchematic(file: string): Promise<ParsedSchematic> {
+  return oncePerRun(`read ${file}`, () => readSchematic(file));
+}
+
+async function readSchematic(file: string): Promise<ParsedSchematic> {
   const text = (await readDesignFile(file)) ?? "";
   const model = parseKicadDocument(text, "schematic");
   const components = parsedComponents(model, file, false);

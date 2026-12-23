@@ -6,14 +6,14 @@ import { registerBuiltInRules } from "../rules/_index.js";
 import { loadBomContext } from "../rules/bom/shared.js";
 import { captureFabricationSnapshot } from "../rules/fabrication-snapshot.js";
 import { captureFirmwareSnapshot } from "../rules/firmware-snapshot.js";
-import { UnsafeConfigPatternError } from "../util/errors.js";
 import { globFiles } from "../util/glob.js";
 import { normalizePathInput, toPosixPath } from "../util/path.js";
+import { continueRunScope } from "../util/run-scope.js";
 import { VENDOR_OUTPUT_KINDS, VENDOR_OUTPUT_PATTERNS } from "../vendor/outputs.js";
 import { resolveVendorProfile } from "../vendor/profiles.js";
 import { applyBaseline, readBaseline, resolveBaselinePath } from "./baseline.js";
 import { bomRiskSummaryFromFindings } from "./bom-risk.js";
-import { defaultConcurrency, mapLimit } from "./concurrency.js";
+import { defaultConcurrency } from "./concurrency.js";
 import {
   type BoardReadyOpsConfig,
   defaultConfig,
@@ -41,13 +41,8 @@ import {
 } from "./profiles.js";
 import { computeReadiness, type ReadinessScore } from "./readiness.js";
 import { type ProjectBom, projectBomComponent, type RunResult } from "./result.js";
-import {
-  categorizeFindings,
-  checkRuleCapabilities,
-  listRules,
-  type Rule,
-  summarizeFindingEvidence,
-} from "./rule-registry.js";
+import { categorizeFindings, listRules, type Rule, summarizeFindingEvidence } from "./rule-registry.js";
+import { type RuleJob, runRules } from "./rule-runner.js";
 import { applySuppressions } from "./suppressions.js";
 import { applyWaivers, type FalsePositiveSignal } from "./waivers.js";
 
@@ -65,6 +60,8 @@ interface PipelineContext {
 }
 
 const MAX_RULE_ERROR_MESSAGE_LENGTH = 500;
+/** KiCad needs a lot of memory and its own threads, so more at the same time does not help. */
+const MAX_PARALLEL_RULES = 4;
 
 /**
  * First line of an error message, so stack frames never reach the report.
@@ -142,15 +139,27 @@ export function sanitizeRuleErrorMessage(error: unknown, root: string): string {
   return message.length > 0 ? message : "Rule execution failed.";
 }
 
-export async function runPipeline(
-  input: Partial<PipelineOptions> & { cwd?: string; path?: string } = {},
-  logger?: Logger,
+type PipelineInput = Partial<PipelineOptions> & { cwd?: string; path?: string };
+
+export function runPipeline(input: PipelineInput = {}, logger?: Logger): Promise<RunResult> {
+  const steps: { logger?: Logger } = {};
+  return continueRunScope(
+    () => runPhases(input, logger, steps),
+    (step, milliseconds) => steps.logger?.debug("pipeline.step", { step, latency_ms: milliseconds }),
+  );
+}
+
+async function runPhases(
+  input: PipelineInput,
+  logger: Logger | undefined,
+  steps: { logger?: Logger },
 ): Promise<RunResult> {
   input.signal?.throwIfAborted();
   registerPipelineRules();
 
   // 1. Initialization Phase
   const ctx = await initializePipelineContext(input, logger);
+  steps.logger = ctx.logger;
   ctx.options.signal?.throwIfAborted();
   const pipelineStart = performance.now();
   ctx.logger.debug("pipeline.start", {
@@ -275,112 +284,59 @@ async function validatePhase(
 
   const activeRules = listRules().filter((rule) => isRuleSelected(ctx.options, rule));
 
-  const projectFindings = await mapLimit(projects, ctx.options.concurrency, async (project) => {
-    ctx.options.signal?.throwIfAborted();
-    const projectConfig = configForProject(ctx.root, ctx.config, project);
-    const override = projectConfig.projects?.[0];
-    const variantMatch = override?.variants?.find((variant) => variant.name === ctx.options.variant);
-    const context: RuleContext = {
-      root: ctx.root,
-      projects: [project],
-      config: projectConfig,
-      options: {
-        ...ctx.options,
-        mode: projectConfig.mode ?? ctx.options.mode,
-        releaseMode: projectConfig.releaseMode ?? ctx.options.releaseMode,
-        bom: variantMatch?.bom ?? override?.bom ?? ctx.options.bom,
-        pinmap: override?.pinmap ?? ctx.options.pinmap,
-      },
-      logger: ctx.logger,
-    };
-    const output: Finding[] = [];
-    reportInactiveRules(ctx.options, projectConfig, project);
-    for (const rule of activeRules) {
-      ctx.options.signal?.throwIfAborted();
-      const capCheck = checkRuleCapabilities(rule, project.capabilities);
-      if (!capCheck.allowed) {
-        output.push(
-          createFinding({
-            ruleId: rule.meta.id,
-            severity: "info",
-            project: project.projectFile,
-            message: `Status: Unchecked · Reason: ${capCheck.reason}`,
-            resource: {
-              path: project.projectFile,
-              kind: "project",
-            },
-            details: {
-              status: "Unchecked",
-              reason: capCheck.reason,
-              skipped: true,
-            },
-          }),
-        );
-        continue;
-      }
-
-      const startedAt = performance.now();
-      ctx.logger.debug("pipeline.rule.start", {
-        rule: rule.meta.id,
-        project: project.projectFile,
-      });
-      const ruleConf = projectConfig.rules?.[rule.meta.id] ?? ctx.config.rules?.[rule.meta.id];
-      const ruleTimeout =
-        typeof ruleConf === "object" &&
-        ruleConf !== null &&
-        typeof ruleConf.timeout === "number" &&
-        ruleConf.timeout > 0
-          ? ruleConf.timeout
-          : undefined;
-
-      try {
-        let rulePromise = Promise.resolve(rule.run(context));
-        if (ruleTimeout !== undefined) {
-          let timeoutHandle: ReturnType<typeof setTimeout> | undefined;
-          const timeoutPromise = new Promise<never>((_, reject) => {
-            timeoutHandle = setTimeout(() => {
-              reject(new Error(`Rule "${rule.meta.id}" timed out after ${ruleTimeout}ms.`));
-            }, ruleTimeout);
-            timeoutHandle.unref?.();
-          });
-          rulePromise = Promise.race([rulePromise, timeoutPromise]).finally(() => {
-            if (timeoutHandle !== undefined) clearTimeout(timeoutHandle);
-          });
-        }
-        output.push(...(await rulePromise));
-        if (inactiveState(ctx.options, projectConfig, rule) === undefined) {
-          ctx.options.onCheck?.({ ruleId: rule.meta.id, project: project.projectFile, state: "ran" });
-        }
-        ctx.logger.debug("pipeline.rule.finish", {
-          rule: rule.meta.id,
-          project: project.projectFile,
-          latency_ms: Math.round(performance.now() - startedAt),
-        });
-      } catch (error) {
-        if (ctx.options.signal?.aborted || error instanceof UnsafeConfigPatternError) {
-          throw error;
-        }
-        ctx.logger.error("pipeline.rule.error", {
-          rule: rule.meta.id,
-          project: project.projectFile,
-          latency_ms: Math.round(performance.now() - startedAt),
-          error,
-        });
-        ctx.notChecked.push({
-          ruleId: rule.meta.id,
-          project: toPosixPath(project.projectFile),
-          message: sanitizeRuleErrorMessage(error, ctx.root),
-        });
-      }
-    }
-    return output;
+  const jobs = projects.flatMap((project) => {
+    const config = configForProject(ctx.root, ctx.config, project);
+    const context = ruleContext(ctx, project, config);
+    return activeRules.map((rule): RuleJob => ({ rule, project, context, timeoutMs: ruleTimeout(ctx, config, rule) }));
+  });
+  const outcomes = await runRules(jobs, {
+    limit: Math.min(MAX_PARALLEL_RULES, defaultConcurrency(), ctx.options.concurrency),
+    logger: ctx.logger,
+    ...(ctx.options.signal ? { signal: ctx.options.signal } : {}),
   });
 
-  for (const group of projectFindings) {
-    findings.push(...group);
+  for (const project of projects) {
+    reportInactiveRules(ctx.options, configForProject(ctx.root, ctx.config, project), project);
+  }
+  for (const { job, findings: found, state, error } of outcomes) {
+    findings.push(...found);
+    const { rule, project, context } = job;
+    if (state === "failed") {
+      ctx.notChecked.push({
+        ruleId: rule.meta.id,
+        project: toPosixPath(project.projectFile),
+        message: sanitizeRuleErrorMessage(error, ctx.root),
+      });
+    } else if (state === "ran" && inactiveState(ctx.options, context.config, rule) === undefined) {
+      ctx.options.onCheck?.({ ruleId: rule.meta.id, project: project.projectFile, state: "ran" });
+    }
   }
 
   return findings;
+}
+
+function ruleContext(ctx: PipelineContext, project: ProjectContext, config: BoardReadyOpsConfig): RuleContext {
+  const override = config.projects?.[0];
+  const variant = override?.variants?.find((entry) => entry.name === ctx.options.variant);
+  return {
+    root: ctx.root,
+    projects: [project],
+    config,
+    options: {
+      ...ctx.options,
+      mode: config.mode ?? ctx.options.mode,
+      releaseMode: config.releaseMode ?? ctx.options.releaseMode,
+      bom: variant?.bom ?? override?.bom ?? ctx.options.bom,
+      pinmap: override?.pinmap ?? ctx.options.pinmap,
+    },
+    logger: ctx.logger,
+  };
+}
+
+function ruleTimeout(ctx: PipelineContext, config: BoardReadyOpsConfig, rule: Rule): number | undefined {
+  const settings = config.rules?.[rule.meta.id] ?? ctx.config.rules?.[rule.meta.id];
+  if (typeof settings !== "object" || settings === null) return undefined;
+  return typeof settings.timeout === "number" && settings.timeout > 0 ? settings.timeout : undefined;
 }
 
 function isRuleSelected(options: PipelineOptions, rule: Rule): boolean {

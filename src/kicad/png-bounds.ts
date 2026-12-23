@@ -14,41 +14,49 @@ export interface PixelRect {
   maxY: number;
 }
 
+/** A picture that is passed on as it is. */
 export interface PngAsset {
   png: Buffer;
-  image: RgbaImage;
+  width: number;
+  height: number;
 }
 
 const MAX_PNG_BYTES = 32 * 1024 * 1024;
 const MAX_PNG_PIXELS = 40_000_000;
+/** Red, green, blue and alpha. */
+const PIXEL_BYTES = 4;
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
 export async function readPng(file: string): Promise<RgbaImage | undefined> {
-  const asset = await readPngAsset(file);
-  return asset?.image;
+  const content = await readPngContent(file);
+  return content ? unfilterPng(content.raw, content.width, content.height) : undefined;
 }
 
+/** Reads a picture without working out its pixels, which takes most of the time. */
 export async function readPngAsset(file: string): Promise<PngAsset | undefined> {
-  const read = await readBinaryFileLimited(file, MAX_PNG_BYTES);
-  if (read.status !== "ok" || read.value.length === 0) return undefined;
-  const image = decodePng(read.value);
-  return image ? { png: read.value, image } : undefined;
+  const content = await readPngContent(file);
+  if (!content || content.raw.length < (content.width * PIXEL_BYTES + 1) * content.height) return undefined;
+  return { png: content.png, width: content.width, height: content.height };
 }
 
-/** Decodes the non-interlaced 8-bit RGBA PNG that kicad-cli emits. */
-function decodePng(buffer: Buffer): RgbaImage | undefined {
-  if (buffer.length < PNG_SIGNATURE.length || !buffer.subarray(0, PNG_SIGNATURE.length).equals(PNG_SIGNATURE)) {
-    return undefined;
-  }
-  const header = readPngHeader(buffer);
+interface PngContent extends PngAsset {
+  /** Decompressed rows, each with its filter in front. */
+  raw: Buffer;
+}
+
+/** Opens the non-interlaced 8-bit RGBA PNG that kicad-cli emits. */
+async function readPngContent(file: string): Promise<PngContent | undefined> {
+  const read = await readBinaryFileLimited(file, MAX_PNG_BYTES);
+  if (read.status !== "ok") return undefined;
+  const png = read.value;
+  if (!png.subarray(0, PNG_SIGNATURE.length).equals(PNG_SIGNATURE)) return undefined;
+  const header = readPngHeader(png);
   if (!header) return undefined;
-  let raw: Buffer;
   try {
-    raw = inflateSync(Buffer.concat(header.idat));
+    return { png, width: header.width, height: header.height, raw: inflateSync(Buffer.concat(header.idat)) };
   } catch {
     return undefined;
   }
-  return unfilterPng(raw, header.width, header.height);
 }
 
 interface PngHeader {
@@ -94,74 +102,91 @@ function readPngHeader(buffer: Buffer): PngHeader | undefined {
 }
 
 function unfilterPng(raw: Buffer, width: number, height: number): RgbaImage | undefined {
-  const stride = width * 4;
+  const stride = width * PIXEL_BYTES;
   if (raw.length < (stride + 1) * height) return undefined;
-  const out = Buffer.alloc(stride * height);
+  const data = Buffer.alloc(stride * height);
+  // A picture has millions of pixels: these views read and write several times faster than Buffer methods.
+  const source = viewOf(raw);
+  const target = viewOf(data);
   for (let y = 0; y < height; y += 1) {
-    const filter = raw.at(y * (stride + 1)) ?? 255;
-    const rowStart = y * (stride + 1) + 1;
-    const row = raw.subarray(rowStart, rowStart + stride);
-    const previous = y > 0 ? out.subarray((y - 1) * stride, y * stride) : undefined;
-    const current = out.subarray(y * stride, (y + 1) * stride);
-    if (!unfilterRow(filter, row, previous, current)) return undefined;
+    const from = y * (stride + 1) + 1;
+    const row: PngRow = { source, target, from, to: y * stride, stride, first: y === 0 };
+    if (!unfilterRow(source.getUint8(from - 1), row)) return undefined;
   }
-  return { width, height, data: out };
+  return { width, height, data };
 }
 
-function unfilterRow(filter: number, row: Buffer, previous: Buffer | undefined, current: Buffer): boolean {
+function viewOf(buffer: Buffer): DataView {
+  return new DataView(buffer.buffer, buffer.byteOffset, buffer.byteLength);
+}
+
+interface PngRow {
+  source: DataView;
+  target: DataView;
+  /** Offset of the filtered row in the source. */
+  from: number;
+  /** Offset of the finished row in the target. */
+  to: number;
+  stride: number;
+  first: boolean;
+}
+
+function unfilterRow(filter: number, row: PngRow): boolean {
   switch (filter) {
     case 0:
-      unfilterNone(row, current);
+      unfilterNone(row);
       return true;
     case 1:
-      unfilterSub(row, current);
+      unfilterSub(row);
       return true;
     case 2:
-      unfilterUp(row, previous, current);
+      unfilterUp(row);
       return true;
     case 3:
-      unfilterAverage(row, previous, current);
+      unfilterAverage(row);
       return true;
     case 4:
-      unfilterPaeth(row, previous, current);
+      unfilterPaeth(row);
       return true;
     default:
       return false;
   }
 }
 
-function unfilterNone(row: Buffer, current: Buffer): void {
-  row.copy(current);
+function unfilterNone({ source, target, from, to, stride }: PngRow): void {
+  for (let x = 0; x < stride; x += 1) target.setUint8(to + x, source.getUint8(from + x));
 }
 
-function unfilterSub(row: Buffer, current: Buffer): void {
-  for (let x = 0; x < row.length; x += 1) {
-    const left = x >= 4 ? (current.at(x - 4) ?? 0) : 0;
-    current.writeUInt8(((row.at(x) ?? 0) + left) & 0xff, x);
+// setUint8 keeps the lowest eight bits, which is the arithmetic that the filters need.
+function unfilterSub({ source, target, from, to, stride }: PngRow): void {
+  for (let x = 0; x < stride; x += 1) {
+    const left = x >= PIXEL_BYTES ? target.getUint8(to + x - PIXEL_BYTES) : 0;
+    target.setUint8(to + x, source.getUint8(from + x) + left);
   }
 }
 
-function unfilterUp(row: Buffer, previous: Buffer | undefined, current: Buffer): void {
-  for (let x = 0; x < row.length; x += 1) {
-    const up = previous ? (previous.at(x) ?? 0) : 0;
-    current.writeUInt8(((row.at(x) ?? 0) + up) & 0xff, x);
+function unfilterUp({ source, target, from, to, stride, first }: PngRow): void {
+  for (let x = 0; x < stride; x += 1) {
+    const up = first ? 0 : target.getUint8(to + x - stride);
+    target.setUint8(to + x, source.getUint8(from + x) + up);
   }
 }
 
-function unfilterAverage(row: Buffer, previous: Buffer | undefined, current: Buffer): void {
-  for (let x = 0; x < row.length; x += 1) {
-    const left = x >= 4 ? (current.at(x - 4) ?? 0) : 0;
-    const up = previous ? (previous.at(x) ?? 0) : 0;
-    current.writeUInt8(((row.at(x) ?? 0) + ((left + up) >> 1)) & 0xff, x);
+function unfilterAverage({ source, target, from, to, stride, first }: PngRow): void {
+  for (let x = 0; x < stride; x += 1) {
+    const left = x >= PIXEL_BYTES ? target.getUint8(to + x - PIXEL_BYTES) : 0;
+    const up = first ? 0 : target.getUint8(to + x - stride);
+    target.setUint8(to + x, source.getUint8(from + x) + ((left + up) >> 1));
   }
 }
 
-function unfilterPaeth(row: Buffer, previous: Buffer | undefined, current: Buffer): void {
-  for (let x = 0; x < row.length; x += 1) {
-    const left = x >= 4 ? (current.at(x - 4) ?? 0) : 0;
-    const up = previous ? (previous.at(x) ?? 0) : 0;
-    const upLeft = previous && x >= 4 ? (previous.at(x - 4) ?? 0) : 0;
-    current.writeUInt8(((row.at(x) ?? 0) + paeth(left, up, upLeft)) & 0xff, x);
+function unfilterPaeth({ source, target, from, to, stride, first }: PngRow): void {
+  for (let x = 0; x < stride; x += 1) {
+    const hasLeft = x >= PIXEL_BYTES;
+    const left = hasLeft ? target.getUint8(to + x - PIXEL_BYTES) : 0;
+    const up = first ? 0 : target.getUint8(to + x - stride);
+    const upLeft = hasLeft && !first ? target.getUint8(to + x - stride - PIXEL_BYTES) : 0;
+    target.setUint8(to + x, source.getUint8(from + x) + paeth(left, up, upLeft));
   }
 }
 
@@ -174,34 +199,18 @@ function paeth(left: number, up: number, upLeft: number): number {
   return distanceUp <= distanceUpLeft ? up : upLeft;
 }
 
-function opaqueRowBounds(row: Buffer, width: number, alphaMin: number): { minX: number; maxX: number } | undefined {
-  let minX = -1;
-  let maxX = -1;
-  for (let x = 0; x < width; x += 1) {
-    const alpha = row.at(x * 4 + 3) ?? 0;
-    if (alpha < alphaMin) continue;
-    if (minX < 0) minX = x;
-    maxX = x;
-  }
-  if (minX < 0) return undefined;
-  return { minX, maxX };
-}
-
 /** Bounding box of pixels whose alpha is at least `alphaMin` (default 200). */
 export function opaqueBounds(image: RgbaImage, alphaMin = 200): PixelRect | undefined {
-  let minX = Number.POSITIVE_INFINITY;
-  let minY = Number.POSITIVE_INFINITY;
-  let maxX = -1;
-  let maxY = -1;
+  const pixels = viewOf(image.data);
+  const rect: PixelRect = { minX: image.width, minY: image.height, maxX: -1, maxY: -1 };
   for (let y = 0; y < image.height; y += 1) {
-    const row = image.data.subarray(y * image.width * 4, (y + 1) * image.width * 4);
-    const bounds = opaqueRowBounds(row, image.width, alphaMin);
-    if (!bounds) continue;
-    if (bounds.minX < minX) minX = bounds.minX;
-    if (bounds.maxX > maxX) maxX = bounds.maxX;
-    if (y < minY) minY = y;
-    if (y > maxY) maxY = y;
+    for (let x = 0; x < image.width; x += 1) {
+      if (pixels.getUint8((y * image.width + x) * PIXEL_BYTES + 3) < alphaMin) continue;
+      rect.minX = Math.min(rect.minX, x);
+      rect.maxX = Math.max(rect.maxX, x);
+      rect.minY = Math.min(rect.minY, y);
+      rect.maxY = y;
+    }
   }
-  if (maxX < 0 || maxY < 0) return undefined;
-  return { minX, minY, maxX, maxY };
+  return rect.maxX < 0 ? undefined : rect;
 }
