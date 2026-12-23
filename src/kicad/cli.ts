@@ -9,6 +9,7 @@ import { redactControlCharacters } from "../util/strings.js";
 import { runOnDesign } from "./design-process.js";
 import { type KicadDiagnostic, parseKicadDiagnostics } from "./parsers/drc-report.js";
 import { defaultKicadCliCandidates } from "./paths.js";
+import { withoutProjectFolder } from "./project-folder.js";
 import { createUsedLibrariesConfig } from "./used-libraries.js";
 import { parseKicadMajor } from "./version.js";
 
@@ -121,7 +122,9 @@ export async function runKicadReport(
   }
   let parseError: string | undefined;
   try {
-    const diagnostics = parseKicadDiagnostics(reportText, kind);
+    const diagnostics = parseKicadDiagnostics(reportText, kind).map((diagnostic) =>
+      withoutProjectFolder(diagnostic, inputFile),
+    );
     if (result.code === 0) {
       return { status: diagnostics.length > 0 ? "failed" : "passed", diagnostics };
     }
