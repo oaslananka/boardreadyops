@@ -50441,9 +50441,9 @@ var require_validators = __commonJS({
           return result;
         }
         for (let i = 0; i < hintsLength; i++) {
-          const link = hints[i];
-          validateLinkHeaderFormat(link, "hints");
-          result += link;
+          const link2 = hints[i];
+          validateLinkHeaderFormat(link2, "hints");
+          result += link2;
           if (i !== hintsLength - 1) {
             result += ", ";
           }
@@ -108437,15 +108437,15 @@ function groupText(ruleId6, findings, rule2) {
   const reference = [...first?.references ?? [], ...fix?.references ?? []].find(
     (url4) => url4.startsWith("https://")
   );
-  const link = reference ? { link: reference } : {};
+  const link2 = reference ? { link: reference } : {};
   if (rule2) {
     const generic = fix === void 0 || GENERIC_FIX.test(fix.description);
-    return { title: rule2.title, why: rule2.rationale, steps: generic ? [] : [...fix.steps ?? []], ...link };
+    return { title: rule2.title, why: rule2.rationale, steps: generic ? [] : [...fix.steps ?? []], ...link2 };
   }
   const explained = fix?.steps && fix.steps.length > 0 ? splitExplanation(fix.description) : void 0;
-  if (explained) return { title: explained.title, why: explained.why, steps: [...fix?.steps ?? []], ...link };
+  if (explained) return { title: explained.title, why: explained.why, steps: [...fix?.steps ?? []], ...link2 };
   const sameMessage = new Set(findings.map((finding2) => finding2.message)).size === 1;
-  return { title: sameMessage && first ? first.message : readableId(ruleId6), why: "", steps: [], ...link };
+  return { title: sameMessage && first ? first.message : readableId(ruleId6), why: "", steps: [], ...link2 };
 }
 function splitExplanation(description) {
   const open4 = description.indexOf(" (");
@@ -135610,10 +135610,12 @@ function notChecked(result) {
 ${bullets(more > 0 ? [...shown, `${more} more in the board report`] : shown)}`;
 }
 function links({ reportUrl, runUrl }) {
-  const report = reportUrl ? `[Open the board report](${reportUrl})` : "";
-  if (!runUrl) return report;
-  const run = (words) => `[${words}](${runUrl})`;
-  return report ? `${report} or ${run("see all results of this run")}` : run("See all results of this run");
+  const report = reportUrl && link("Open the board report", reportUrl);
+  if (!runUrl) return report ?? "";
+  return report ? [report, link("see all results of this run", runUrl)].join(" or ") : link("See all results of this run", runUrl);
+}
+function link(words, address) {
+  return `[${words}](${address})`;
 }
 function bullets(items) {
   return items.map((item) => `- ${item}`).join("\n");

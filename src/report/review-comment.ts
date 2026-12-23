@@ -161,10 +161,15 @@ function notChecked(result: RunResult): string {
 }
 
 function links({ reportUrl, runUrl }: ReviewComment): string {
-  const report = reportUrl ? `[Open the board report](${reportUrl})` : "";
-  if (!runUrl) return report;
-  const run = (words: string) => `[${words}](${runUrl})`;
-  return report ? `${report} or ${run("see all results of this run")}` : run("See all results of this run");
+  const report = reportUrl && link("Open the board report", reportUrl);
+  if (!runUrl) return report ?? "";
+  return report
+    ? [report, link("see all results of this run", runUrl)].join(" or ")
+    : link("See all results of this run", runUrl);
+}
+
+function link(words: string, address: string): string {
+  return `[${words}](${address})`;
 }
 
 function bullets(items: readonly string[]): string {
