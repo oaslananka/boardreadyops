@@ -65,7 +65,10 @@ export function reportPageEsbuildPlugin() {
     name: "board-report-page",
     setup(builder) {
       builder.onResolve({ filter: /^virtual:board-report-page$/ }, (args) => ({ path: args.path, namespace: "page" }));
-      builder.onLoad({ filter: /.*/, namespace: "page" }, async () => ({ contents: await reportPageModule() }));
+      builder.onLoad({ filter: /.*/, namespace: "page" }, async () => ({
+        contents: await reportPageModule(),
+        loader: "js",
+      }));
     },
   };
 }
