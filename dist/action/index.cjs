@@ -79745,7 +79745,7 @@ function handleIntersectionResults(result, left, right) {
   const unrecKeys = /* @__PURE__ */ new Map();
   let unrecIssue;
   const keyIssues = /* @__PURE__ */ new Map();
-  const collect2 = (iss, side) => {
+  const collect = (iss, side) => {
     let keys;
     if (iss.code === "unrecognized_keys" && !iss.path?.length) {
       unrecIssue ?? (unrecIssue = iss);
@@ -79766,11 +79766,11 @@ function handleIntersectionResults(result, left, right) {
     return true;
   };
   for (const iss of left.issues) {
-    if (!collect2(iss, "l"))
+    if (!collect(iss, "l"))
       result.issues.push(iss);
   }
   for (const iss of right.issues) {
-    if (!collect2(iss, "r"))
+    if (!collect(iss, "r"))
       result.issues.push(iss);
   }
   const bothKeys = [...unrecKeys].filter(([, f]) => f.l && f.r).map(([k]) => k);
@@ -95456,77 +95456,272 @@ var kicadDiagnosticSchema = external_exports.object({
   line: external_exports.number().int().positive().optional(),
   column: external_exports.number().int().positive().optional()
 }).passthrough();
-var kicadReportSchema = external_exports.object({
-  violations: external_exports.array(kicadDiagnosticSchema).optional(),
+var looseReportSchema = external_exports.object({
   diagnostics: external_exports.array(kicadDiagnosticSchema).optional(),
   errors: external_exports.array(kicadDiagnosticSchema).optional(),
   warnings: external_exports.array(kicadDiagnosticSchema).optional()
 }).passthrough();
-function parseKicadDiagnostics(reportText, fallbackRule) {
+var KICAD_SCHEMA_KIND_PATTERN = /(?:^|\/)(drc|erc)\.[^/]*$/i;
+function parseKicadDiagnostics(reportText, fallbackRule, options = {}) {
   if (!reportText.trim()) {
-    return [];
+    throw new Error(`KiCad ${fallbackRule.toUpperCase()} report is empty`);
   }
-  const parsed = JSON.parse(reportText);
+  let parsed;
+  try {
+    parsed = JSON.parse(reportText);
+  } catch {
+    throw new Error(`Invalid KiCad ${fallbackRule.toUpperCase()} report format: not valid JSON.`);
+  }
+  if (isKicadReportDocument(parsed)) {
+    const report = parsed;
+    const kind = detectKicadReportKind(report);
+    if (kind === void 0) {
+      throw new Error(
+        `Unsupported KiCad ${fallbackRule.toUpperCase()} report format: cannot determine the report kind (${schemaHint(report)}).`
+      );
+    }
+    if (kind !== fallbackRule) {
+      throw new Error(
+        `Expected a KiCad ${fallbackRule.toUpperCase()} report but got ${kindArticle(kind)} ${kind.toUpperCase()} report (${schemaHint(report)})`
+      );
+    }
+    return parseKicadReport(report, kind, fallbackRule);
+  }
+  if (options.allowLoose && isLooseDiagnosticReport(parsed)) {
+    return parseLooseReport(parsed, fallbackRule);
+  }
+  throw new Error(unsupportedReportMessage(fallbackRule));
+}
+function kindArticle(kind) {
+  return kind === "erc" ? "an" : "a";
+}
+function unsupportedReportMessage(fallbackRule) {
+  return `Unsupported KiCad ${fallbackRule.toUpperCase()} report format: expected a KiCad JSON report ($schema or known KiCad report fields).`;
+}
+function isKicadReportDocument(value) {
+  if (!isRecord(value)) {
+    return false;
+  }
+  if (typeof value.$schema === "string") {
+    return true;
+  }
+  return hasField(value, "violations") || hasField(value, "unconnected_items") || hasField(value, "schematic_parity") || hasField(value, "sheets") || hasField(value, "ignored_checks") || hasField(value, "coordinate_units");
+}
+function hasField(container, field) {
+  return Object.hasOwn(container, field);
+}
+function detectKicadReportKind(value) {
+  if (typeof value.$schema === "string") {
+    const match = KICAD_SCHEMA_KIND_PATTERN.exec(value.$schema);
+    const kind = match?.[1];
+    if (kind) {
+      return kind.toLowerCase();
+    }
+  }
+  if (hasField(value, "violations") || hasField(value, "unconnected_items") || hasField(value, "schematic_parity")) {
+    return "drc";
+  }
+  if (hasField(value, "sheets")) {
+    return "erc";
+  }
+  return void 0;
+}
+function parseKicadReport(report, kind, fallbackRule) {
   const diagnostics = [];
-  const report = kicadReportSchema.safeParse(parsed);
-  if (report.success) {
-    const coordinateUnits = parsed && typeof parsed === "object" && "coordinate_units" in parsed ? parsed.coordinate_units : void 0;
-    for (const key of ["violations", "diagnostics", "errors", "warnings"]) {
-      for (const diagnostic of report.data[key] ?? []) {
-        const normalized = normalizeDiagnostic(diagnostic, fallbackRule);
-        if (normalized) {
-          if (coordinateUnits === "mm") normalized.raw.coordinate_units = "mm";
-          diagnostics.push(normalized);
-        }
-      }
-    }
-    if (diagnostics.length > 0) {
-      return diagnostics;
-    }
+  const coordinateUnits = typeof report.coordinate_units === "string" ? report.coordinate_units : void 0;
+  if (kind === "drc") {
+    parseDrcReport(report, diagnostics, fallbackRule, coordinateUnits);
+  } else {
+    parseErcReport(report, diagnostics, fallbackRule, coordinateUnits);
   }
-  collect(parsed, diagnostics, fallbackRule);
   return diagnostics;
 }
-function collect(value, output3, fallbackRule, depth = 0) {
-  if (depth > 16 || output3.length > 1e3) {
-    return;
+function parseDrcReport(report, diagnostics, fallbackRule, coordinateUnits) {
+  if (!hasField(report, "violations")) {
+    throw new Error(`Invalid KiCad report: missing required field "violations", ${schemaHint(report)}.`);
   }
-  if (Array.isArray(value)) {
-    for (const item of value) {
-      collect(item, output3, fallbackRule, depth + 1);
-    }
-    return;
+  collectDiagnosticList(
+    requireList(report.violations, "violations", schemaHint(report)),
+    diagnostics,
+    fallbackRule,
+    coordinateUnits
+  );
+  if (hasField(report, "unconnected_items")) {
+    collectDiagnosticList(
+      requireList(report.unconnected_items, "unconnected_items", schemaHint(report)),
+      diagnostics,
+      fallbackRule,
+      coordinateUnits
+    );
   }
-  if (!value || typeof value !== "object") {
-    return;
-  }
-  const row = value;
-  const candidate = kicadDiagnosticSchema.safeParse(row);
-  if (candidate.success) {
-    const normalized = normalizeDiagnostic(candidate.data, fallbackRule);
-    if (normalized) {
-      output3.push(normalized);
-      return;
-    }
-  }
-  for (const nested of Object.values(row)) {
-    collect(nested, output3, fallbackRule, depth + 1);
+  if (hasField(report, "schematic_parity")) {
+    collectDiagnosticList(
+      requireList(report.schematic_parity, "schematic_parity", schemaHint(report)),
+      diagnostics,
+      fallbackRule,
+      coordinateUnits
+    );
   }
 }
-function normalizeDiagnostic(row, fallbackRule) {
-  const message = row.message ?? row.description;
-  if (!message) {
-    return void 0;
+function parseErcReport(report, diagnostics, fallbackRule, coordinateUnits) {
+  if (!hasField(report, "sheets")) {
+    throw new Error(`Invalid KiCad report: missing required field "sheets", ${schemaHint(report)}.`);
+  }
+  for (const sheet of requireList(report.sheets, "sheets", schemaHint(report))) {
+    if (!isRecord(sheet)) {
+      throw new Error(`Invalid KiCad ERC report: sheet entry must be an object, ${schemaHint(report)}.`);
+    }
+    if (!hasField(sheet, "violations")) {
+      throw new Error(`Invalid KiCad report: missing required field "violations", ${schemaHint(report)}.`);
+    }
+    collectSheetDiagnostics(sheet, diagnostics, fallbackRule, coordinateUnits);
+  }
+}
+function collectSheetDiagnostics(sheet, diagnostics, fallbackRule, coordinateUnits) {
+  const violations = requireList(sheet.violations, "violations", schemaHint(sheet));
+  const sheetDiagnostics = [];
+  collectDiagnosticList(violations, sheetDiagnostics, fallbackRule, coordinateUnits);
+  for (const diagnostic of sheetDiagnostics) {
+    if (typeof sheet.path === "string") {
+      diagnostic.raw.sheet = sheet.path;
+    }
+    if (typeof sheet.uuid_path === "string") {
+      diagnostic.raw.sheet_uuid_path = sheet.uuid_path;
+    }
+    diagnostics.push(diagnostic);
+  }
+}
+function requireList(value, field, hint) {
+  if (!Array.isArray(value)) {
+    throw new TypeError(`Invalid KiCad report: field "${field}" must be a list, ${hint}.`);
+  }
+  return value;
+}
+function collectDiagnosticList(items, output3, fallbackRule, coordinateUnits) {
+  for (const item of items) {
+    const diagnostic = normalizeKiCadDiagnosticEntry(item, fallbackRule);
+    if (coordinateUnits === "mm") {
+      diagnostic.raw.coordinate_units = "mm";
+    }
+    output3.push(diagnostic);
+  }
+}
+function normalizeKiCadDiagnosticEntry(item, fallbackRule) {
+  if (!isRecord(item)) {
+    throw new TypeError(`Invalid KiCad diagnostic entry: expected an object, got ${describeUnknown(item)}.`);
+  }
+  const schemaResult = kicadDiagnosticSchema.safeParse(item);
+  if (!schemaResult.success) {
+    throw new Error(`Invalid KiCad diagnostic entry: ${firstZodIssueMessage(schemaResult.error)}`);
+  }
+  const message = firstUsableText(item);
+  if (message === void 0) {
+    if (typeof item.type !== "string") {
+      throw new TypeError(
+        `Invalid KiCad diagnostic entry: no usable field (expected a message, description, or type), got ${describeUnknown(item)}.`
+      );
+    }
+    const syntheticMessage = `KiCad reported ${item.type} without a description`;
+    return {
+      ruleId: item.type,
+      severity: optionalString(item.severity),
+      message: syntheticMessage,
+      file: optionalString(item.file) ?? optionalString(item.path),
+      line: optionalInt(item.line),
+      column: optionalInt(item.column),
+      raw: { ...item, message: syntheticMessage }
+    };
   }
   return {
-    ruleId: row.ruleId ?? row.rule ?? row.type ?? row.key ?? fallbackRule,
-    severity: row.severity,
+    ruleId: ruleIdFromEntry(item) ?? fallbackRule,
+    severity: optionalString(item.severity),
     message,
-    file: row.file ?? row.path,
-    line: row.line,
-    column: row.column,
-    raw: row
+    file: optionalString(item.file) ?? optionalString(item.path),
+    line: optionalInt(item.line),
+    column: optionalInt(item.column),
+    raw: { ...item }
   };
+}
+function ruleIdFromEntry(item) {
+  if (typeof item.ruleId === "string" && item.ruleId.length > 0) {
+    return item.ruleId;
+  }
+  if (typeof item.rule === "string" && item.rule.length > 0) {
+    return item.rule;
+  }
+  if (typeof item.type === "string" && item.type.length > 0) {
+    return item.type;
+  }
+  if (typeof item.key === "string" && item.key.length > 0) {
+    return item.key;
+  }
+  return void 0;
+}
+function firstUsableText(item) {
+  if (typeof item.message === "string" && item.message.length > 0) {
+    return item.message;
+  }
+  if (typeof item.description === "string" && item.description.length > 0) {
+    return item.description;
+  }
+  return void 0;
+}
+function firstZodIssueMessage(error124) {
+  return error124.issues.slice(0, 1).map((issue4) => `field "${issue4.path.map(String).join(".")}": ${issue4.message}`).join("");
+}
+function optionalString(value) {
+  return typeof value === "string" ? value : void 0;
+}
+function optionalInt(value) {
+  return typeof value === "number" && Number.isInteger(value) && value > 0 ? value : void 0;
+}
+function describeUnknown(value) {
+  if (value === null) {
+    return "null";
+  }
+  if (Array.isArray(value)) {
+    return "array";
+  }
+  return typeof value;
+}
+function schemaHint(value) {
+  const schema = value.$schema;
+  if (typeof schema === "string") {
+    return `$schema: ${lastSchemaPathPart(schema)}`;
+  }
+  return "no $schema declared";
+}
+function lastSchemaPathPart(schema) {
+  const withoutQueryOrFragment = schema.split(/[?#]/, 1)[0] ?? "";
+  const slash = withoutQueryOrFragment.lastIndexOf("/");
+  const lastPart = slash >= 0 ? withoutQueryOrFragment.slice(slash + 1) : withoutQueryOrFragment;
+  return redactControlCharacters(lastPart).replace(/[\r\n\t]/g, " ").slice(0, 80);
+}
+function isRecord(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+function isLooseDiagnosticReport(value) {
+  if (!isRecord(value)) {
+    return false;
+  }
+  return "diagnostics" in value || "errors" in value || "warnings" in value;
+}
+function parseLooseReport(report, fallbackRule) {
+  const parsed = looseReportSchema.safeParse(report);
+  if (!parsed.success) {
+    throw new Error(`Unsupported KiCad ${fallbackRule.toUpperCase()} report format: invalid diagnostics payload.`);
+  }
+  const diagnostics = [];
+  for (const diagnostic of parsed.data.diagnostics ?? []) {
+    diagnostics.push(normalizeKiCadDiagnosticEntry(diagnostic, fallbackRule));
+  }
+  for (const diagnostic of parsed.data.errors ?? []) {
+    diagnostics.push(normalizeKiCadDiagnosticEntry(diagnostic, fallbackRule));
+  }
+  for (const diagnostic of parsed.data.warnings ?? []) {
+    diagnostics.push(normalizeKiCadDiagnosticEntry(diagnostic, fallbackRule));
+  }
+  return diagnostics;
 }
 
 // src/kicad/paths.ts
@@ -95585,7 +95780,7 @@ async function runKicadReport(cliPath, kind, inputFile, options = {}) {
   const output3 = import_node_path18.default.join(tempDir, `${kind}.json`);
   const args = kicadReportArgs(kind, output3, inputFile, options);
   const result = await runProcess(cliPath, args, {
-    timeoutMs: 12e4,
+    timeoutMs: options.timeoutMs ?? 12e4,
     maxStdoutBytes: 256 * 1024,
     maxStderrBytes: 256 * 1024,
     ...options.signal ? { signal: options.signal } : {}
@@ -95598,6 +95793,7 @@ async function runKicadReport(cliPath, kind, inputFile, options = {}) {
   } finally {
     await import_promises8.default.rm(tempDir, { recursive: true, force: true }).catch(() => void 0);
   }
+  let parseError;
   try {
     const diagnostics = parseKicadDiagnostics(reportText, kind);
     if (result.code === 0) {
@@ -95606,15 +95802,23 @@ async function runKicadReport(cliPath, kind, inputFile, options = {}) {
     if (diagnostics.length > 0) {
       return { status: "failed", diagnostics };
     }
-  } catch {
+  } catch (cause) {
+    parseError = cause instanceof Error ? cause.message : String(cause);
+  }
+  if (result.timedOut) {
+    return { status: "failed", diagnostics: [], error: `${kind.toUpperCase()} timed out` };
+  }
+  if (parseError !== void 0) {
+    const stderr = redactControlCharacters(result.stderr).slice(0, 2e3);
+    const error124 = [parseError, stderr].filter(Boolean).join("\n");
+    return { status: "failed", diagnostics: [], error: error124 };
   }
   const outputText = redactControlCharacters(`${result.stdout}
-${result.stderr}
-${reportText}`).trim();
+${result.stderr}`).trim();
   return {
-    status: result.code === 0 ? "passed" : "failed",
+    status: "failed",
     diagnostics: [],
-    error: result.timedOut ? `${kind.toUpperCase()} timed out` : outputText
+    error: outputText || `${kind.toUpperCase()} report could not be parsed.`
   };
 }
 function kicadReportArgs(kind, output3, inputFile, options = {}) {
@@ -109503,7 +109707,7 @@ function handleIntersectionResults2(result, left, right) {
   const unrecKeys = /* @__PURE__ */ new Map();
   let unrecIssue;
   const keyIssues = /* @__PURE__ */ new Map();
-  const collect2 = (iss, side) => {
+  const collect = (iss, side) => {
     let keys;
     if (iss.code === "unrecognized_keys" && !iss.path?.length) {
       unrecIssue ?? (unrecIssue = iss);
@@ -109524,11 +109728,11 @@ function handleIntersectionResults2(result, left, right) {
     return true;
   };
   for (const iss of left.issues) {
-    if (!collect2(iss, "l"))
+    if (!collect(iss, "l"))
       result.issues.push(iss);
   }
   for (const iss of right.issues) {
-    if (!collect2(iss, "r"))
+    if (!collect(iss, "r"))
       result.issues.push(iss);
   }
   const bothKeys = [...unrecKeys].filter(([, f]) => f.l && f.r).map(([k]) => k);
@@ -167893,27 +168097,27 @@ async function findComparisonRunResultArtifact(root) {
   return sawUnsupported ? { status: "unsupported" } : { status: "invalid" };
 }
 function classifyComparisonPayload(payload) {
-  if (!isRecord(payload)) return { status: "invalid" };
+  if (!isRecord2(payload)) return { status: "invalid" };
   const tool = payload.tool;
-  if (!isRecord(tool) || tool.name !== "boardreadyops") return { status: "invalid" };
+  if (!isRecord2(tool) || tool.name !== "boardreadyops") return { status: "invalid" };
   return isComparisonRunResult(payload) ? { status: "supported", result: payload } : { status: "unsupported" };
 }
 function isComparisonRunResult(payload) {
-  return payload.schemaVersion === 1 && isTool(payload.tool) && typeof payload.generatedAt === "string" && payload.generatedAt.length > 0 && isRecord(payload.summary) && Array.isArray(payload.projects) && Array.isArray(payload.findings) && payload.findings.every(isComparisonFinding) && isFabricationSnapshot(payload.fabrication) && optionalStatus(payload.status) && optionalReleaseMode(payload.releaseMode) && optionalReadiness(payload.readiness);
+  return payload.schemaVersion === 1 && isTool(payload.tool) && typeof payload.generatedAt === "string" && payload.generatedAt.length > 0 && isRecord2(payload.summary) && Array.isArray(payload.projects) && Array.isArray(payload.findings) && payload.findings.every(isComparisonFinding) && isFabricationSnapshot(payload.fabrication) && optionalStatus(payload.status) && optionalReleaseMode(payload.releaseMode) && optionalReadiness(payload.readiness);
 }
 function isTool(value) {
-  return isRecord(value) && value.name === "boardreadyops" && typeof value.version === "string" && value.version.length > 0;
+  return isRecord2(value) && value.name === "boardreadyops" && typeof value.version === "string" && value.version.length > 0;
 }
 function isComparisonFinding(value) {
-  if (!isRecord(value) || !isRecord(value.resource)) return false;
+  if (!isRecord2(value) || !isRecord2(value.resource)) return false;
   return typeof value.fingerprint === "string" && value.fingerprint.length > 0 && typeof value.ruleId === "string" && value.ruleId.length > 0 && isFindingSeverity(value.severity) && typeof value.message === "string" && typeof value.resource.path === "string" && value.resource.path.length > 0 && isResourceKind(value.resource.kind);
 }
 function isFabricationSnapshot(value) {
-  if (!isRecord(value) || !Array.isArray(value.bom) || !Array.isArray(value.outputs)) return false;
+  if (!isRecord2(value) || !Array.isArray(value.bom) || !Array.isArray(value.outputs)) return false;
   return value.bom.every(isBomEntry) && value.outputs.every(isFabricationOutput);
 }
 function isBomEntry(value) {
-  if (!isRecord(value) || typeof value.reference !== "string" || value.reference.length === 0) return false;
+  if (!isRecord2(value) || typeof value.reference !== "string" || value.reference.length === 0) return false;
   const optionalStrings = ["sourcePath", "value", "footprint", "manufacturer", "mpn", "lifecycle", "compliance"];
   if (optionalStrings.some((key) => value[key] !== void 0 && typeof value[key] !== "string")) return false;
   if (value.suppliers !== void 0 && (!Array.isArray(value.suppliers) || !value.suppliers.every((item) => typeof item === "string"))) {
@@ -167923,13 +168127,13 @@ function isBomEntry(value) {
   return value.quantity === void 0 || typeof value.quantity === "number" && Number.isFinite(value.quantity);
 }
 function isFabricationOutput(value) {
-  return isRecord(value) && typeof value.kind === "string" && value.kind.length > 0 && Array.isArray(value.files) && value.files.every(
-    (file3) => isRecord(file3) && typeof file3.path === "string" && file3.path.length > 0 && typeof file3.digest === "string"
+  return isRecord2(value) && typeof value.kind === "string" && value.kind.length > 0 && Array.isArray(value.files) && value.files.every(
+    (file3) => isRecord2(file3) && typeof file3.path === "string" && file3.path.length > 0 && typeof file3.digest === "string"
   );
 }
 function optionalReadiness(value) {
   if (value === void 0) return true;
-  if (!isRecord(value)) return false;
+  if (!isRecord2(value)) return false;
   return typeof value.score === "number" && Number.isFinite(value.score) && value.score >= 0 && value.score <= 100 && (value.status === "ready" || value.status === "at-risk" || value.status === "blocked");
 }
 function optionalStatus(value) {
@@ -167944,7 +168148,7 @@ function isFindingSeverity(value) {
 function isResourceKind(value) {
   return value === "project" || value === "schematic" || value === "pcb" || value === "bom" || value === "pinmap" || value === "firmware" || value === "manifest";
 }
-function isRecord(value) {
+function isRecord2(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 async function artifactFiles(root) {

@@ -20,6 +20,7 @@ export interface KicadReportOptions {
   variant?: string;
   version?: string;
   signal?: AbortSignal;
+  timeoutMs?: number;
 }
 
 export interface KicadCliReportCapabilities {
@@ -71,7 +72,7 @@ export async function runKicadReport(
   const output = path.join(tempDir, `${kind}.json`);
   const args = kicadReportArgs(kind, output, inputFile, options);
   const result = await runProcess(cliPath, args, {
-    timeoutMs: 120_000,
+    timeoutMs: options.timeoutMs ?? 120_000,
     maxStdoutBytes: 256 * 1024,
     maxStderrBytes: 256 * 1024,
     ...(options.signal ? { signal: options.signal } : {}),
@@ -84,6 +85,7 @@ export async function runKicadReport(
   } finally {
     await fs.rm(tempDir, { recursive: true, force: true }).catch(() => undefined);
   }
+  let parseError: string | undefined;
   try {
     const diagnostics = parseKicadDiagnostics(reportText, kind);
     if (result.code === 0) {
@@ -92,14 +94,24 @@ export async function runKicadReport(
     if (diagnostics.length > 0) {
       return { status: "failed", diagnostics };
     }
-  } catch {
-    // Fall through to textual error.
+  } catch (cause) {
+    parseError = cause instanceof Error ? cause.message : String(cause);
   }
-  const outputText = redactControlCharacters(`${result.stdout}\n${result.stderr}\n${reportText}`).trim();
+  if (result.timedOut) {
+    return { status: "failed", diagnostics: [], error: `${kind.toUpperCase()} timed out` };
+  }
+  if (parseError !== undefined) {
+    // The report could not be understood: the finding message is the parse
+    // error plus (a truncated) stderr. The report text is never included.
+    const stderr = redactControlCharacters(result.stderr).slice(0, 2000);
+    const error = [parseError, stderr].filter(Boolean).join("\n");
+    return { status: "failed", diagnostics: [], error };
+  }
+  const outputText = redactControlCharacters(`${result.stdout}\n${result.stderr}`).trim();
   return {
-    status: result.code === 0 ? "passed" : "failed",
+    status: "failed",
     diagnostics: [],
-    error: result.timedOut ? `${kind.toUpperCase()} timed out` : outputText,
+    error: outputText || `${kind.toUpperCase()} report could not be parsed.`,
   };
 }
 
