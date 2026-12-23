@@ -4,6 +4,13 @@ All notable changes to BoardReadyOps are recorded here.
 
 ## Unreleased
 
+## [1.76.1](https://github.com/oaslananka/boardreadyops/compare/v1.76.0...v1.76.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **build:** compile the binaries with the board report page ([#1791](https://github.com/oaslananka/boardreadyops/issues/1791)) ([27b834d](https://github.com/oaslananka/boardreadyops/commit/27b834d9f45a646b0f9aba2ddd46944cdf4d15c9))
+
 ## [1.76.0](https://github.com/oaslananka/boardreadyops/compare/v1.75.0...v1.76.0) (2026-12-23)
 
 
