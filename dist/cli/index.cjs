@@ -83079,7 +83079,7 @@ function checkDrillHoles(facts, drillFiles) {
     return actual === expected ? [] : [`the drill file has ${actual} ${label} hole(s), the board has ${expected}`];
   });
 }
-function compareReferences(footprints2, listed, { list, excluded, required: required3, allowed }) {
+function compareReferences2(footprints2, listed, { list, excluded, required: required3, allowed }) {
   const present = new Set(listed);
   const onBoard = new Set(footprints2.map((footprint) => footprint.reference));
   const permitted = new Set(footprints2.filter(allowed).map((footprint) => footprint.reference));
@@ -83092,7 +83092,7 @@ function compareReferences(footprints2, listed, { list, excluded, required: requ
 }
 function checkPlacementReferences(facts, listed) {
   const placed = (footprint) => !footprint.dnpAttribute && !footprint.excludeFromPosFiles;
-  return compareReferences(facts.footprints, listed, {
+  return compareReferences2(facts.footprints, listed, {
     list: "the placement file",
     excluded: "the board marks it as not placed",
     required: placed,
@@ -83101,7 +83101,7 @@ function checkPlacementReferences(facts, listed) {
 }
 function checkBomReferences(facts, listed) {
   const inBom = (footprint) => !footprint.dnpAttribute && !footprint.excludeFromBom;
-  return compareReferences(facts.footprints, listed, {
+  return compareReferences2(facts.footprints, listed, {
     list: "the BOM",
     excluded: "the board leaves it out of the BOM; update the board from the schematic",
     // A logo or mounting hole placed only on the board has no symbol, so the schematic cannot list it.
@@ -83566,7 +83566,8 @@ function assertReadyToOrder(result, failOn) {
   }
   const blocking = result.findings.filter((finding2) => shouldFail([finding2], failOn));
   const unchecked = (result.notChecked ?? []).map((entry) => `Could not be checked: ${entry.ruleId}: ${entry.message}`);
-  const lines = [...describeFindings(blocking), ...unchecked, "No order package was written."];
+  const shown = result.summary.failed && blocking.length === 0 ? result.findings : blocking;
+  const lines = [...describeFindings(shown), ...unchecked, "No order package was written."];
   throw new OrderStop(lines.join("\n"), 1);
 }
 async function readBoardFacts(cliPath, boardFile) {
