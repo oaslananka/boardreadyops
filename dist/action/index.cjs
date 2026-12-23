@@ -99759,6 +99759,53 @@ var profiles = [
       "Generic preset \u2014 not tuned to a specific vendor. Select a named vendor profile for your manufacturer.",
       "All evidence kinds are required; missing any item blocks the release readiness score."
     ]
+  },
+  {
+    id: "generic",
+    name: "Generic Prototype Fab",
+    service: "fabrication",
+    summary: "Minimal evidence preset for fast prototype fabrication. Requires only Gerbers and drill files; BOM and documentation are recommended but not required.",
+    evidence: [
+      {
+        output: "gerber",
+        requiredFor: "fabrication",
+        rationale: "Fabrication requires Gerber layer artwork to produce PCB copper layers."
+      },
+      {
+        output: "drill",
+        requiredFor: "fabrication",
+        rationale: "Drill files define hole sizes and locations for all plated and non-plated holes."
+      },
+      {
+        output: "bom",
+        requiredFor: "documentation",
+        importance: "recommended",
+        rationale: "A BOM is recommended even for prototypes to facilitate sourcing review."
+      },
+      {
+        output: "position",
+        requiredFor: "documentation",
+        importance: "recommended",
+        rationale: "Component placement data is recommended for review."
+      },
+      {
+        output: "pdf",
+        requiredFor: "documentation",
+        importance: "recommended",
+        rationale: "Assembly or fabrication drawings help catch stackup and finish issues early."
+      },
+      {
+        output: "step",
+        requiredFor: "documentation",
+        importance: "recommended",
+        rationale: "A STEP model helps reviewers check mechanical fit."
+      }
+    ],
+    provenance: unverifiedProvenance,
+    caveats: [
+      "Generic preset \u2014 not tuned to a specific vendor. Select a named vendor profile for production.",
+      "Recommended outputs (BOM, PDF, STEP) are surfaced as warnings only."
+    ]
   }
 ];
 function findVendorProfile(id) {

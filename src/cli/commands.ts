@@ -15,6 +15,7 @@ import { type FixCliOptions, fixCommand } from "./commands/fix.js";
 import { type GenerateCliOptions, generateCommand } from "./commands/generate.js";
 import { type InitCommandOptions, initCommand } from "./commands/init.js";
 import { type ReleaseArchiveOptions, releaseArchiveCommand } from "./commands/manufacturing-archive.js";
+import { orderCommand } from "./commands/order.js";
 import { type PlanCliOptions, planCommand } from "./commands/plan.js";
 import { type PolicyCommandOptions, policyCommand } from "./commands/policy.js";
 import {
@@ -32,6 +33,13 @@ import {
   releaseSignCommand,
   releaseVerifyCommand,
 } from "./commands/release.js";
+
+export interface OrderCliOptions extends CommonCliOptions {
+  for?: "jlcpcb" | "pcbway" | "generic";
+  out?: string;
+  dryRun?: boolean;
+}
+
 import {
   type ReviewPublishOptions,
   type ReviewVerifyOptions,
@@ -211,6 +219,17 @@ export function registerAllCommands(
       .argument("[path]", "directory to scan for manufacturing outputs")
       .description("create a vendor-specific manufacturer handoff package and zip archive"),
   );
+
+  program
+    .command("order")
+    .description("create a fabrication order package for a chosen manufacturer")
+    .argument("[path]", "directory to scan (defaults to current)")
+    .option("--for <profile>", "vendor profile: jlcpcb, pcbway, or generic", "jlcpcb")
+    .option("--out <path>", "output ZIP file path", "build/boardreadyops-order.zip")
+    .option("--dry-run", "list what would be created without writing files")
+    .action(async (pathInput: string | undefined, options: OrderCliOptions) => {
+      process.exitCode = await orderCommand(pathInput, options, streams);
+    });
 
   addCommonOptions(program.command("policy").argument("[path]", "directory to scan"))
     .description("evaluate release policy, including opt-in signed source-to-export trust")
