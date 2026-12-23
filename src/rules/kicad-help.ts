@@ -927,16 +927,17 @@ const helpByKey = new Map(Object.entries(kicadHelp));
 function extractValues(message: string): string[] {
   const text = message.slice(0, 1000);
   const parts: string[] = [];
-  const distance = /([\d.,]*\d)\s*(mm|mils?|in|deg|°)\s*;\s*actual\s+([\d.,]*\d)\s*(mm|mils?|in|deg|°)/i.exec(text);
+  const distance =
+    /(\d+(?:[.,]\d+)?)\s*(mm|mils?|in|deg|°)\s*;\s*actual\s+(\d+(?:[.,]\d+)?)\s*(mm|mils?|in|deg|°)/i.exec(text);
   if (distance) {
     parts.push(`required ${distance[1]} ${distance[2]}, actual ${distance[3]} ${distance[4]}`);
   } else {
-    const required = /\brequired\s+([\d.,]*\d)\s*(mm|mils?|in)\b/i.exec(text);
+    const required = /\brequired\s+(\d+(?:[.,]\d+)?)\s*(mm|mils?|in)\b/i.exec(text);
     if (required) {
       parts.push(`required ${required[1]} ${required[2]}`);
     }
   }
-  const twoNets = /\bnets?\s+'?([A-Za-z0-9_.:/+-]+)'?\s+and\s+'?([A-Za-z0-9_.:/+-]+)'?/i.exec(text);
+  const twoNets = /\bnets?\s+'?([a-z0-9_.:/+-]+)'?\s+and\s+'?([a-z0-9_.:/+-]+)'?/i.exec(text);
   if (twoNets) {
     parts.push(`nets ${twoNets[1]} and ${twoNets[2]}`);
   } else {
@@ -945,8 +946,8 @@ function extractValues(message: string): string[] {
       parts.push(`net '${oneNet[1]}'`);
     }
   }
-  const refFromLabel = /\b(?:Footprint|Symbol|Reference|Component)\s+([A-Za-z]{1,3}\d+[A-Za-z]?)\b/i.exec(text);
-  const refFromPin = /\b([A-Za-z]{1,3}\d+[A-Za-z]?)(?:[:.]\d+|\s+(?:pad|pin)\b)/i.exec(text);
+  const refFromLabel = /\b(?:Footprint|Symbol|Reference|Component)\s+([a-z]{1,3}\d+[a-z]?)\b/i.exec(text);
+  const refFromPin = /\b([a-z]{1,3}\d+[a-z]?)(?:[:.]\d+|\s+(?:pad|pin)\b)/i.exec(text);
   const reference = refFromLabel?.[1] ?? refFromPin?.[1];
   if (reference) {
     parts.push(`reference ${reference}`);
