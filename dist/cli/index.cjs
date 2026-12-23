@@ -68277,13 +68277,13 @@ var looseReportSchema = external_exports.object({
   warnings: external_exports.array(kicadDiagnosticSchema).optional()
 }).passthrough();
 var KICAD_SCHEMA_KIND_PATTERN = /(?:^|\/)(drc|erc)\.[^/]*$/i;
-function parseKicadDiagnostics(reportText, fallbackRule, options = {}) {
-  if (!reportText.trim()) {
+function parseKicadDiagnostics(reportText2, fallbackRule, options = {}) {
+  if (!reportText2.trim()) {
     throw new Error(`KiCad ${fallbackRule.toUpperCase()} report is empty`);
   }
   let parsed;
   try {
-    parsed = JSON.parse(reportText);
+    parsed = JSON.parse(reportText2);
   } catch {
     throw new Error(`Invalid KiCad ${fallbackRule.toUpperCase()} report format: not valid JSON.`);
   }
@@ -68646,17 +68646,17 @@ async function runKicadReport(cliPath, kind, inputFile, options = {}) {
     maxStderrBytes: 256 * 1024,
     ...options.signal ? { signal: options.signal } : {}
   });
-  let reportText = "";
+  let reportText2 = "";
   try {
-    reportText = await import_promises9.default.readFile(output3, "utf8");
+    reportText2 = await import_promises9.default.readFile(output3, "utf8");
   } catch {
-    reportText = "";
+    reportText2 = "";
   } finally {
     await import_promises9.default.rm(tempDir, { recursive: true, force: true }).catch(() => void 0);
   }
   let parseError;
   try {
-    const diagnostics = parseKicadDiagnostics(reportText, kind);
+    const diagnostics = parseKicadDiagnostics(reportText2, kind);
     if (result.code === 0) {
       return { status: diagnostics.length > 0 ? "failed" : "passed", diagnostics };
     }
@@ -80306,63 +80306,59 @@ function layers({ layers: drawn }, plan) {
 
 // src/cli/output.ts
 async function writeReports(result, root, outputs, loaded, stdout, locale = "en", board = {}) {
-  const targets = {
-    json: outputs.json ?? configOutput(loaded, "json"),
-    sarif: outputs.sarif ?? configOutput(loaded, "sarif"),
-    markdown: outputs.markdown ?? configOutput(loaded, "markdown"),
-    junit: outputs.junit ?? configOutput(loaded, "junit"),
-    html: outputs.html ?? configOutput(loaded, "html")
-  };
-  const written = {};
-  if (targets.json) {
-    written.json = await writeOrStdout(root, targets.json, formatJson(result), stdout);
-  }
-  if (targets.sarif) {
-    written.sarif = await writeOrStdout(root, targets.sarif, formatSarif(result), stdout);
-  }
-  if (targets.markdown) {
-    written.markdown = await writeOrStdout(
+  const targets = reportTargets(outputs, loaded);
+  const written = /* @__PURE__ */ new Map();
+  for (const [format, target] of targets) {
+    const text = await reportText(format, result, locale, () => ({
+      ...board,
       root,
-      targets.markdown,
-      formatMarkdown(result, [], void 0, locale),
-      stdout
-    );
+      artifacts: target === "-" ? [] : reportLinks(root, targets, target)
+    }));
+    written.set(format, await writeOrStdout(root, target, text, stdout));
   }
-  if (targets.junit) {
-    written.junit = await writeOrStdout(root, targets.junit, formatJunit(result), stdout);
-  }
-  if (targets.html) {
-    const artifacts = targets.html === "-" ? [] : htmlArtifactLinks(root, targets, targets.html);
-    const report = await createBoardReport(result, { ...board, root, artifacts });
-    written.html = await writeHtmlReport(root, targets.html, report, stdout);
-  }
-  return written;
+  return Object.fromEntries(written);
 }
-async function writeHtmlReport(root, target, page, stdout) {
-  return await writeOrStdout(root, target, page, stdout);
-}
-var ARTIFACT_LABELS = {
-  json: "JSON report",
-  sarif: "SARIF report",
-  markdown: "Markdown report",
-  junit: "JUnit report"
-};
-function htmlArtifactLinks(root, targets, htmlTarget) {
-  const htmlDir = import_node_path56.default.dirname(import_node_path56.default.resolve(root, normalizePathInput(htmlTarget)));
-  const artifacts = [];
-  for (const key of ["json", "sarif", "markdown", "junit"]) {
-    const target = targets[key];
-    if (!target || target === "-") {
-      continue;
-    }
-    const href = import_node_path56.default.relative(htmlDir, import_node_path56.default.resolve(root, normalizePathInput(target))).split(import_node_path56.default.sep).join("/");
-    artifacts.push({ label: ARTIFACT_LABELS[key], href });
+async function reportText(format, result, locale, page) {
+  switch (format) {
+    case "json":
+      return formatJson(result);
+    case "sarif":
+      return formatSarif(result);
+    case "markdown":
+      return formatMarkdown(result, [], void 0, locale);
+    case "junit":
+      return formatJunit(result);
+    case "html":
+      return await createBoardReport(result, page());
   }
-  return artifacts;
 }
-function configOutput(loaded, key) {
-  const val = loaded.config.report?.[key];
-  return typeof val === "string" ? val : void 0;
+var REPORT_LABELS = /* @__PURE__ */ new Map([
+  ["json", "JSON report"],
+  ["sarif", "SARIF report"],
+  ["markdown", "Markdown report"],
+  ["junit", "JUnit report"]
+]);
+function reportLinks(root, targets, pageTarget) {
+  const directory = import_node_path56.default.dirname(import_node_path56.default.resolve(root, normalizePathInput(pageTarget)));
+  return [...REPORT_LABELS].flatMap(([format, label]) => {
+    const target = targets.get(format);
+    if (!target || target === "-") return [];
+    const file3 = import_node_path56.default.relative(directory, import_node_path56.default.resolve(root, normalizePathInput(target)));
+    return [{ label, href: file3.split(import_node_path56.default.sep).join("/") }];
+  });
+}
+var REPORT_FORMATS = ["json", "sarif", "markdown", "junit", "html"];
+function reportTargets(outputs, loaded) {
+  const chosen = /* @__PURE__ */ new Map();
+  for (const [format, target] of [...Object.entries(loaded.config.report ?? {}), ...Object.entries(outputs)]) {
+    if (typeof target === "string") chosen.set(format, target);
+  }
+  const targets = /* @__PURE__ */ new Map();
+  for (const format of REPORT_FORMATS) {
+    const target = chosen.get(format);
+    if (target) targets.set(format, target);
+  }
+  return targets;
 }
 async function writeOrStdout(root, target, content, stdout) {
   if (target === "-") {
@@ -85896,13 +85892,10 @@ async function releaseDiffCommand(previousInput, pathInput, options, streams) {
 `);
   }
   if (options.html) {
-    const report = await createBoardReport(result, {
-      root,
-      checks,
-      kicadCli: options.kicadCli,
-      changes: diff.fabrication
-    });
-    await writeHtmlFile(root, options.html, report);
+    await writeTextFile(
+      import_node_path80.default.resolve(root, normalizePathInput(options.html)),
+      await createBoardReport(result, { root, checks, kicadCli: options.kicadCli, changes: diff.fabrication })
+    );
   }
   if (options.format === "json") {
     streams.stdout.write(`${JSON.stringify(diff, null, 2)}
@@ -85961,9 +85954,6 @@ async function gitState2(root) {
   } catch {
     return {};
   }
-}
-async function writeHtmlFile(root, target, page) {
-  await writeTextFile(import_node_path80.default.resolve(root, normalizePathInput(target)), page);
 }
 
 // src/cli/commands/review.ts
