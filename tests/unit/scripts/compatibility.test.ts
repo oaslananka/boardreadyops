@@ -510,7 +510,7 @@ describe("compatibility matrix", () => {
     expect(kicadInstall?.if).toContain("needs.risk-profile.outputs.needs_kicad == 'true'");
     expect(kicadInstall?.if).toContain("matrix.node-version == 24");
     expect(kicadInstall?.if).toContain("matrix.postgres-version == '17'");
-    expect(config.kicad.tested).toEqual(["10.0", "11.0"]);
+    expect(config.kicad.tested).toEqual(["10.0"]);
     expect(config.kicad.localVerified).toEqual(["11.0"]);
     expect(config.kicad.eol).toEqual(["9.0"]);
     expect(config.source_checked.date).toBe("2026-12-21");

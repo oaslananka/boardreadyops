@@ -87,4 +87,28 @@ describe("KiCad footprint placement parsing", () => {
       });
     }
   });
+
+  it.each([
+    ["", undefined],
+    [".", undefined],
+    ["1.", 1],
+    [".5", 0.5],
+    ["-2", -2],
+    ["1e3", 1000],
+    ["0x10", undefined],
+    [" 1", undefined],
+    ["Infinity", undefined],
+    ["1,5", undefined],
+  ])("checks the strict decimal slot for %j", (raw, expected) => {
+    const source = board(libraryFootprint(firstUuid, "R1", `(at "${raw}" 2)`));
+    const inventory = verifiedPcbFootprintInventory(source);
+    if (expected === undefined) {
+      expect(inventory, raw).toEqual({ status: "unavailable", reason: "missing-source-identity" });
+      return;
+    }
+    expect(inventory, raw).toMatchObject({
+      status: "complete",
+      footprints: [{ positionMm: { x: expected, y: 2 } }],
+    });
+  });
 });

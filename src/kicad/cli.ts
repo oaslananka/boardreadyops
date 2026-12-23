@@ -11,12 +11,25 @@ import { parseKicadMajor } from "./version.js";
 const NEWER_FILE_PATTERN = /created with a more recent version/iu;
 const REQUIRED_KICAD_PATTERN = /upgrade KiCad to version ([0-9.]+) or later/iu;
 
-function newerFileError(stderr: string, inputFile: string, installedVersion: string | undefined): string | undefined {
+interface NewerFileFailure {
+  error: string;
+  requiredVersion?: string | undefined;
+}
+
+function newerFileError(
+  stderr: string,
+  inputFile: string,
+  installedVersion: string | undefined,
+): NewerFileFailure | undefined {
   if (!NEWER_FILE_PATTERN.test(stderr)) return undefined;
   const installed = installedVersion?.trim() || "an unknown version";
+  const file = path.basename(inputFile);
   const match = REQUIRED_KICAD_PATTERN.exec(stderr);
-  if (!match?.[1]) return `${inputFile} requires a newer KiCad version than the installed ${installed}.`;
-  return `${inputFile} requires KiCad ${match[1]} or later; installed KiCad is ${installed}.`;
+  if (!match?.[1]) return { error: `${file} requires a newer KiCad version than the installed ${installed}.` };
+  return {
+    error: `${file} requires KiCad ${match[1]} or later; installed KiCad is ${installed}.`,
+    requiredVersion: match[1],
+  };
 }
 
 export interface KicadCli {
@@ -78,7 +91,12 @@ export async function runKicadReport(
   kind: KicadReportKind,
   inputFile: string,
   options: KicadReportOptions = {},
-): Promise<{ status: "passed" | "failed"; diagnostics: KicadDiagnostic[]; error?: string }> {
+): Promise<{
+  status: "passed" | "failed";
+  diagnostics: KicadDiagnostic[];
+  error?: string;
+  requiredVersion?: string;
+}> {
   const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "boardreadyops-"));
   const output = path.join(tempDir, `${kind}.json`);
   const args = kicadReportArgs(kind, output, inputFile, options);
@@ -113,7 +131,12 @@ export async function runKicadReport(
   }
   const newerFile = newerFileError(result.stderr, inputFile, options.version);
   if (newerFile) {
-    return { status: "failed", diagnostics: [], error: newerFile };
+    return {
+      status: "failed",
+      diagnostics: [],
+      error: newerFile.error,
+      ...(newerFile.requiredVersion ? { requiredVersion: newerFile.requiredVersion } : {}),
+    };
   }
   if (parseError !== undefined) {
     // The report could not be understood: the finding message is the parse

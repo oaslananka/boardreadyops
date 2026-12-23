@@ -23,7 +23,6 @@ kicad:
     - "9.0"
   tested:
     - "10.0"
-    - "11.0"
   localVerified:
     - "11.0"
   notes:

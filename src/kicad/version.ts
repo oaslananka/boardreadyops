@@ -10,7 +10,7 @@ export type KicadCliVersionDecision =
 
 export const SUPPORTED_KICAD_CLI_VERSIONS = "10.0.x or 11.x";
 
-const KICAD_VERSION = /^v?(\d+)\.(\d+)\.(\d+)(?:[-+][0-9A-Za-z.]+)?$/u;
+const KICAD_VERSION = /^v?(\d{1,4})\.(\d{1,4})\.(\d{1,6})(?![0-9.])/u;
 
 export function parseKicadMajor(version: string): number | undefined {
   const match = /\b(\d+)\./.exec(version);
@@ -20,11 +20,7 @@ export function parseKicadMajor(version: string): number | undefined {
 export function parseKicadVersion(version: string): KicadParsedVersion | undefined {
   const match = KICAD_VERSION.exec(version.trim());
   if (!match) return undefined;
-  const major = Number(match[1]);
-  const minor = Number(match[2]);
-  const patch = Number(match[3]);
-  if (![major, minor, patch].every(Number.isSafeInteger)) return undefined;
-  return { major, minor, patch };
+  return { major: Number(match[1]), minor: Number(match[2]), patch: Number(match[3]) };
 }
 
 function isSupportedKicadVersion(parsed: KicadParsedVersion): boolean {

@@ -259,8 +259,28 @@ describe("KiCad CLI adapters", () => {
     expect(result).toEqual({
       status: "failed",
       diagnostics: [],
-      error: `${board} requires KiCad 11.0 or later; installed KiCad is 10.0.9.`,
+      error: "board.kicad_pcb requires KiCad 11.0 or later; installed KiCad is 10.0.9.",
+      requiredVersion: "11.0",
     });
+    expect(result.error).not.toContain(root);
+  });
+
+  it("keeps an absolute input path out of the newer-file error when KiCad names no required version", async () => {
+    const root = await writeFixture({ "board.kicad_pcb": "(kicad_pcb)" });
+    const board = path.join(root, "board.kicad_pcb");
+    const cli = await writeExecutable(root, "newer-file-unknown-cli", [
+      `process.stderr.write("KiCad was unable to open this file because it was created with a more recent version than the one you are running.\\n");`,
+      `process.exit(3);`,
+    ]);
+
+    const result = await runKicadReport(cli, "drc", board, { version: "10.0.9" });
+
+    expect(result).toEqual({
+      status: "failed",
+      diagnostics: [],
+      error: "board.kicad_pcb requires a newer KiCad version than the installed 10.0.9.",
+    });
+    expect(result.error).not.toContain(root);
   });
 
   it("builds default candidate lists for supported host platforms", () => {

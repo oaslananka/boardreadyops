@@ -70,6 +70,15 @@ async function processDesignFileReport(
     );
   }
   if (result.status === "failed" && result.diagnostics.length === 0 && result.error) {
+    const fix = result.requiredVersion
+      ? {
+          description: "Use the KiCad version that saved this file.",
+          steps: [
+            `Install KiCad ${result.requiredVersion} or later.`,
+            "If several versions are installed, select it with --kicad-cli or the kicad-cli input of the Action.",
+          ],
+        }
+      : undefined;
     output.push(
       finding(context, {
         ruleId: options.groupRuleId,
@@ -77,6 +86,7 @@ async function processDesignFileReport(
         message: result.error,
         path: absoluteFile,
         kind: options.resourceKind,
+        ...(fix ? { fix } : {}),
       }),
     );
   }

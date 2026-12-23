@@ -484,8 +484,8 @@ function kicadLatestVerifiedCell(config, version) {
 }
 
 function kicadMatrixVersions(config) {
-  return [...new Set([...config.kicad.eol, ...config.kicad.tested])].sort((left, right) =>
-    compareSeries(parseSeries(left), parseSeries(right)),
+  return [...new Set([...config.kicad.eol, ...config.kicad.tested, ...config.kicad.localVerified])].sort(
+    (left, right) => compareSeries(parseSeries(left), parseSeries(right)),
   );
 }
 
@@ -494,7 +494,10 @@ function kicadSupportStatus(config, version) {
     return "Recommended CI-tested line";
   }
   if (config.kicad.tested.includes(version)) {
-    return config.kicad.localVerified.includes(version) ? "Supported, locally verified only" : "CI-tested line";
+    return "CI-tested line";
+  }
+  if (config.kicad.localVerified.includes(version)) {
+    return "Supported, locally verified only";
   }
   if (config.kicad.eol.includes(version) && version === config.kicad.minimum) {
     return "Minimum supported, upstream EOL, not CI-tested";
