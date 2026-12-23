@@ -77342,7 +77342,7 @@ async function withTimeout(rule2, context, timeoutMs) {
   });
   return withCleanup(
     () => Promise.race([rule2.run(context), expired]),
-    async () => clearTimeout(timer)
+    () => clearTimeout(timer)
   );
 }
 
