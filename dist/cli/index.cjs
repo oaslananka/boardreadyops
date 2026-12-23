@@ -79268,6 +79268,10 @@ async function runCommand(pathInput, options, streams, commandName = "run", runt
         const cliResult = withCliStatus(result, resultExitCode);
         if (spinner) {
           spinner.stop(preflightStatusMessage(resultExitCode, result.findings.length));
+          if (result.ruleProfile?.id === "first-run" && !writesReportToStdout(options)) {
+            streams.stderr.write(`${t("report.ruleProfile.firstRunNotice", {}, locale)}
+`);
+          }
         }
         await writeReports(cliResult, root, outputOptions(options), loaded, streams.stdout, locale);
         if (!hasExplicitReportOutput(options)) {
@@ -79499,6 +79503,9 @@ function optionPath(value, fallback) {
 }
 function hasExplicitReportOutput(options) {
   return Boolean(writesJsonToStdout(options) || options.json || options.sarif || options.markdown);
+}
+function writesReportToStdout(options) {
+  return !hasExplicitReportOutput(options) || Object.values(outputOptions(options)).includes("-");
 }
 function writesJsonToStdout(options) {
   return options.format === "json";
