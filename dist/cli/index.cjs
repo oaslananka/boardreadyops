@@ -68314,7 +68314,7 @@ function normalizeKiCadDiagnosticEntry(item2, fallbackRule) {
   const message = firstUsableText(item2);
   if (message === void 0) {
     if (typeof item2.type !== "string") {
-      throw new Error(
+      throw new TypeError(
         `Invalid KiCad diagnostic entry: no usable field (expected a message, description, or type), got ${describeUnknown(item2)}.`
       );
     }
@@ -68365,13 +68365,7 @@ function firstUsableText(item2) {
 }
 function firstZodIssueMessage(error123) {
   const issue3 = error123.issues[0];
-  if (!issue3) {
-    return "invalid diagnostic entry";
-  }
-  const path88 = issue3.path.map((segment2) => typeof segment2 === "string" ? segment2 : String(segment2)).join(".");
-  if (path88 === "") {
-    return issue3.message;
-  }
+  const path88 = issue3.path.map((segment2) => String(segment2)).join(".");
   return `field "${path88}": ${issue3.message}`;
 }
 function optionalString(value) {
@@ -68485,7 +68479,7 @@ async function runKicadReport(cliPath, kind, inputFile, options = {}) {
   const output3 = import_node_path19.default.join(tempDir, `${kind}.json`);
   const args = kicadReportArgs(kind, output3, inputFile, options);
   const result = await runProcess(cliPath, args, {
-    timeoutMs: 12e4,
+    timeoutMs: options.timeoutMs ?? 12e4,
     maxStdoutBytes: 256 * 1024,
     maxStderrBytes: 256 * 1024,
     ...options.signal ? { signal: options.signal } : {}

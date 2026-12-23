@@ -291,4 +291,59 @@ describe("parseKicadDiagnostics report validation", () => {
     // 7. Empty text throws.
     expect(() => parseKicadDiagnostics("", "drc")).toThrow(/KiCad DRC report is empty/);
   });
+
+  it("rejects an entry that is null, an array, or a number", () => {
+    expect(() => parseKicadDiagnostics(JSON.stringify({ violations: [null] }), "drc")).toThrow(
+      /Invalid KiCad diagnostic entry: expected an object, got null/,
+    );
+    expect(() => parseKicadDiagnostics(JSON.stringify({ violations: [[1]] }), "drc")).toThrow(
+      /Invalid KiCad diagnostic entry: expected an object, got array/,
+    );
+    expect(() => parseKicadDiagnostics(JSON.stringify({ violations: [42] }), "drc")).toThrow(
+      /Invalid KiCad diagnostic entry: expected an object, got number/,
+    );
+  });
+
+  it("rejects a loose report with an invalid entry", () => {
+    expect(() =>
+      parseKicadDiagnostics(JSON.stringify({ diagnostics: "not-an-array" }), "drc", { allowLoose: true }),
+    ).toThrow(/Unsupported KiCad DRC report format/);
+  });
+
+  it("keeps loose entries from errors and warnings lists", () => {
+    const diagnostics = parseKicadDiagnostics(
+      JSON.stringify({
+        errors: [{ type: "err_rule", description: "an error" }],
+        warnings: [{ ruleId: "warn_rule", message: "a warning" }],
+      }),
+      "drc",
+      { allowLoose: true },
+    );
+    expect(diagnostics.map((d) => [d.ruleId, d.message])).toEqual([
+      ["err_rule", "an error"],
+      ["warn_rule", "a warning"],
+    ]);
+  });
+
+  it("rejects an ERC sheet that is not an object", () => {
+    expect(() =>
+      parseKicadDiagnostics(
+        JSON.stringify({ $schema: "https://schemas.kicad.org/erc.v1.json", sheets: [null] }),
+        "erc",
+      ),
+    ).toThrow(/sheet entry must be an object/);
+  });
+
+  it("rejects a report without $schema that has the wrong structure", () => {
+    expect(() => parseKicadDiagnostics(JSON.stringify({ violations: "nope" }), "drc")).toThrow(
+      /field "violations" must be a list/,
+    );
+    expect(() => parseKicadDiagnostics(JSON.stringify({ sheets: {} }), "erc")).toThrow(/field "sheets" must be a list/);
+  });
+
+  it("rejects a non-record loose payload when allowLoose is true", () => {
+    expect(() => parseKicadDiagnostics(JSON.stringify([1, 2, 3]), "drc", { allowLoose: true })).toThrow(
+      /Unsupported KiCad DRC report format/,
+    );
+  });
 });

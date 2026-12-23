@@ -20,6 +20,7 @@ export interface KicadReportOptions {
   variant?: string;
   version?: string;
   signal?: AbortSignal;
+  timeoutMs?: number;
 }
 
 export interface KicadCliReportCapabilities {
@@ -71,7 +72,7 @@ export async function runKicadReport(
   const output = path.join(tempDir, `${kind}.json`);
   const args = kicadReportArgs(kind, output, inputFile, options);
   const result = await runProcess(cliPath, args, {
-    timeoutMs: 120_000,
+    timeoutMs: options.timeoutMs ?? 120_000,
     maxStdoutBytes: 256 * 1024,
     maxStderrBytes: 256 * 1024,
     ...(options.signal ? { signal: options.signal } : {}),

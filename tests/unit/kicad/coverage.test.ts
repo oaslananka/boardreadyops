@@ -200,6 +200,34 @@ describe("KiCad CLI adapters", () => {
     expect(result.error).toContain("KiCad DRC report is empty");
   });
 
+  it("reports a timed-out run when the report cannot be read", async () => {
+    const root = await writeFixture({ "board.kicad_pcb": "(kicad_pcb)" });
+    const cli = await writeExecutable(root, "timeout-report-cli", [`setInterval(() => {}, 1000);`]);
+
+    const result = await runKicadReport(cli, "drc", path.join(root, "board.kicad_pcb"), { timeoutMs: 200 });
+
+    expect(result.status).toBe("failed");
+    expect(result.diagnostics).toEqual([]);
+    expect(result.error).toBe("DRC timed out");
+  });
+
+  it("fails a non-zero exit when the parsed report has no findings", async () => {
+    const root = await writeFixture({ "board.kicad_pcb": "(kicad_pcb)" });
+    const cli = await writeExecutable(root, "failed-empty-report-cli", [
+      `const fs = await import("node:fs");`,
+      `const out = args[args.indexOf("--output") + 1];`,
+      `fs.writeFileSync(out, JSON.stringify({ $schema: "https://schemas.kicad.org/drc.v1.json", violations: [], unconnected_items: [], schematic_parity: [] }));`,
+      `process.stderr.write("kicad crashed\\n");`,
+      `process.exit(2);`,
+    ]);
+
+    const result = await runKicadReport(cli, "drc", path.join(root, "board.kicad_pcb"));
+
+    expect(result.status).toBe("failed");
+    expect(result.diagnostics).toEqual([]);
+    expect(result.error).toContain("kicad crashed");
+  });
+
   it("keeps a 1 MB unknown report out of the runKicadReport error", async () => {
     const root = await writeFixture({ "board.kicad_pcb": "(kicad_pcb)" });
     const cli = await writeExecutable(root, "huge-report-cli", [
@@ -586,7 +614,7 @@ async function writeExecutable(root: string, basename: string, bodyLines: string
   if (process.platform === "win32") {
     await fs.writeFile(script, `@echo off\r\n"${process.execPath}" "${js}" %*\r\n`, "utf8");
   } else {
-    await fs.writeFile(script, `#!/bin/sh\n"${process.execPath}" "${js}" "$@"\n`, "utf8");
+    await fs.writeFile(script, `#!/bin/sh\nexec "${process.execPath}" "${js}" "$@"\n`, "utf8");
     await fs.chmod(script, 0o755);
   }
   return script;

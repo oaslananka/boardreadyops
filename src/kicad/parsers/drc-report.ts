@@ -248,7 +248,7 @@ function normalizeKiCadDiagnosticEntry(item: unknown, fallbackRule: string): Kic
   const message = firstUsableText(item);
   if (message === undefined) {
     if (typeof item.type !== "string") {
-      throw new Error(
+      throw new TypeError(
         `Invalid KiCad diagnostic entry: no usable field (expected a message, description, or type), got ${describeUnknown(item)}.`,
       );
     }
@@ -301,14 +301,8 @@ function firstUsableText(item: Record<string, unknown>): string | undefined {
 }
 
 function firstZodIssueMessage(error: z.ZodError): string {
-  const issue = error.issues[0];
-  if (!issue) {
-    return "invalid diagnostic entry";
-  }
-  const path = issue.path.map((segment) => (typeof segment === "string" ? segment : String(segment))).join(".");
-  if (path === "") {
-    return issue.message;
-  }
+  const issue = error.issues[0] as (typeof error.issues)[number] & {};
+  const path = issue.path.map((segment) => String(segment)).join(".");
   return `field "${path}": ${issue.message}`;
 }
 
