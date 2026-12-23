@@ -14,7 +14,11 @@ const COMMON = { absWorkingDir: ROOT, bundle: true, minify: true, write: false, 
 
 /** Bundles the browser code, the styles, the markup and the fonts of the page into one module. */
 async function reportPageModule() {
-  const [script, css] = await Promise.all([pageScript(), pageStyles()]);
+  const [script, liveScript, css] = await Promise.all([
+    pageScript("main.ts"),
+    pageScript("live-main.ts"),
+    pageStyles(),
+  ]);
   const fonts = FONT_WEIGHTS.flatMap((weight) => FONT_SUBSETS.map((subset) => ({ weight, subset })));
   const imports = fonts.map(
     ({ weight, subset }, index) => `import font${index} from "./fonts/barlow-${subset}-${weight}.woff2";`,
@@ -29,7 +33,7 @@ async function reportPageModule() {
       contents: [
         `import body from "./page.html";`,
         ...imports,
-        `export default { script: ${JSON.stringify(script)}, css: ${JSON.stringify(css)}, body, fonts: [${entries.join(", ")}] };`,
+        `export default { script: ${JSON.stringify(script)}, liveScript: ${JSON.stringify(liveScript)}, css: ${JSON.stringify(css)}, body, fonts: [${entries.join(", ")}] };`,
       ].join("\n"),
       resolveDir: PAGE,
     },
@@ -39,10 +43,10 @@ async function reportPageModule() {
   return result.outputFiles[0].text;
 }
 
-async function pageScript() {
+async function pageScript(entry) {
   const result = await build({
     ...COMMON,
-    entryPoints: [path.join(PAGE, "client", "main.ts")],
+    entryPoints: [path.join(PAGE, "client", entry)],
     platform: "browser",
     format: "iife",
     target: "es2022",

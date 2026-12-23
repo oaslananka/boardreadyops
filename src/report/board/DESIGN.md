@@ -28,6 +28,7 @@ The board lies on a millimetre grid between two rulers, like on a measuring benc
 - If a check that should have run could not run and nothing blocks an order, the answer is "Not fully checked" in the neutral colour. Green needs a complete run.
 - Keys: J and K next and previous place, F other side, L photo or layers, + - 0 zoom, / find a part, Escape clears.
 - The list is the accessible way to every place; markers are hidden from screen readers. A live region says what was selected.
+- With `run --watch` the header says in words what happens: follows your saves, checking, drawing, failed, no connection, stopped. A new result keeps the camera, the side, the layers, the open lists and the selected place. The old photo stays until the new one is there.
 - `prefers-reduced-motion` removes all movement. Printing gives the board and the full list on white.
 
 ## Words
@@ -36,4 +37,4 @@ Plain verbs, sentence case, no exclamation marks, no scores and no grades. Say w
 
 ## Do not add
 
-Cards with shadows, gradients, badges, progress rings, icons without text, middle dots as separators, labels in capitals, a second accent colour, or any request to the network.
+Cards with shadows, gradients, badges, progress rings, icons without text, middle dots as separators, labels in capitals, a second accent colour, or any request to the network. The one exception is the page of `run --watch`: it asks the local program that serves it for new results.

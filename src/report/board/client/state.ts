@@ -9,6 +9,8 @@ type View = "photo" | "layers";
 export interface PageState {
   side: Side;
   view: View;
+  /** Somebody chose the view. Until then a photo is shown as soon as there is one. */
+  viewChosen: boolean;
   tab: Tab;
   query: string;
   /** Levels whose list is closed and whose markers are hidden. */
@@ -25,6 +27,7 @@ export function firstState(data: BoardPageData): PageState {
   return {
     side: "front",
     view: data.photos.front ? "photo" : "layers",
+    viewChosen: false,
     tab: "problems",
     query: "",
     closed: new Set(),
@@ -32,6 +35,41 @@ export function firstState(data: BoardPageData): PageState {
     place: 0,
     printing: false,
   };
+}
+
+/** How far a place may move between two runs and still be the same one. */
+const SAME_PLACE_MM = 2;
+
+/** The selection and the filters of an open page for the result of a newer run. */
+export function keptState(state: PageState, data: BoardPageData): PageState {
+  const group = data.groups.find(({ key, level }) => key === state.group?.key && level === state.group.level);
+  const place = group && samePlace(state.group?.places.at(state.place), group.places);
+  return {
+    ...state,
+    view: data.photos.front && !state.viewChosen ? "photo" : state.view,
+    group: place === undefined ? undefined : group,
+    place: place ?? 0,
+    part: data.parts.find((part) => part.ref === state.part?.ref),
+  };
+}
+
+/** Index of the place that was chosen before, or undefined when it is gone. */
+function samePlace(old: BoardPagePlace | undefined, places: readonly BoardPagePlace[]): number | undefined {
+  if (!old) return undefined;
+  const same = places.findIndex((place) => place.text === old.text && place.x === old.x && place.y === old.y);
+  if (same >= 0) return same;
+  const nearest = places
+    .map((place, index) => ({ index, distance: distance(place, old) }))
+    .sort((a, b) => a.distance - b.distance)
+    .at(0);
+  return nearest && nearest.distance <= SAME_PLACE_MM ? nearest.index : undefined;
+}
+
+function distance(a: BoardPagePlace, b: BoardPagePlace): number {
+  if (a.x === undefined || a.y === undefined || b.x === undefined || b.y === undefined || a.side !== b.side) {
+    return Number.POSITIVE_INFINITY;
+  }
+  return Math.hypot(a.x - b.x, a.y - b.y);
 }
 
 export interface ListedPlace {

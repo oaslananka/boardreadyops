@@ -58,14 +58,27 @@ export class Stage {
   #travel = 0;
   #frameRequest = 0;
 
-  constructor(data: BoardPageData, area: BoardArea, state: PageState, layers: Layers, actions: StageActions) {
+  constructor(
+    data: BoardPageData,
+    area: BoardArea,
+    state: PageState,
+    layers: Layers,
+    actions: StageActions,
+    camera?: Camera,
+  ) {
     this.#data = data;
     this.#area = area;
     this.#state = state;
     this.#layers = layers;
     this.#actions = actions;
+    if (camera) this.#camera = camera;
     this.#world.style.width = `${area.region[2] * LAYOUT_SCALE}px`;
     this.#world.style.height = `${area.region[3] * LAYOUT_SCALE}px`;
+  }
+
+  /** Where the camera is, or where it is going. */
+  get camera(): Camera {
+    return this.#goal ?? this.#camera;
   }
 
   get #frame(): Frame {
@@ -278,7 +291,7 @@ export class Stage {
   /** Turns the board over and keeps the same place in the middle. */
   turn(side: Side): void {
     if (side === this.#state.side) return;
-    const camera = this.#goal ?? this.#camera;
+    const { camera } = this;
     this.stop();
     this.#camera = turned(camera, this.#frame, this.#area.box);
     this.#state.side = side;
