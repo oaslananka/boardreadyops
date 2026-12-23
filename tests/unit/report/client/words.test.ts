@@ -19,7 +19,7 @@ describe("the answer at the top of the report", () => {
       text: "It appears in 3 places. Choose one to see it on the board.",
     });
     const two = sampleData({ groups: [group("a", "block", [place("x")]), group("b", "block", [place("y")])] });
-    expect(answer(two, false)).toMatchObject({
+    expect(answer(two, true)).toMatchObject({
       title: "2 problems to fix before you order",
       text: "They appear in 2 places. Choose one for the details.",
     });

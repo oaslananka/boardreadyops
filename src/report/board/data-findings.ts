@@ -112,7 +112,7 @@ function findingPlace(finding: Finding, placement: FindingPlacement): BoardPageP
     ...position,
     ...(sheet === undefined ? {} : { sheet }),
     ...(value === undefined ? {} : { value }),
-    ...(position || sheet !== undefined ? {} : { file: finding.resource.path }),
+    ...(position || sheet !== undefined || aboutWholeFolder(finding) ? {} : { file: finding.resource.path }),
     facts: placeFacts(finding),
   };
 }
@@ -205,12 +205,16 @@ function placeFacts(finding: Finding): [string, string][] {
     ["Severity", finding.severity],
     ["Message", finding.message],
     ["Project", finding.project],
-    ["File", fileWithLine(finding)],
+    ["File", aboutWholeFolder(finding) ? undefined : fileWithLine(finding)],
     ["Confidence", finding.confidence],
     ["Fingerprint", finding.fingerprint],
     ...Object.entries(finding.details ?? {}).map(([name, value]): [string, string] => [name, detailText(value)]),
   ];
   return facts.filter((fact): fact is [string, string] => fact[1] !== undefined && fact[1] !== "");
+}
+
+function aboutWholeFolder(finding: Finding): boolean {
+  return finding.resource.path === ".";
 }
 
 function fileWithLine(finding: Finding): string {

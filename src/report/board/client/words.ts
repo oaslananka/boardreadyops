@@ -25,7 +25,8 @@ export function answer(data: BoardPageData, hasBoard: boolean): Answer {
   const missing = data.missing.length > 0 ? `Could not be checked: ${data.missing.join(", ")}.` : "";
   if (blocking.length > 0) {
     const places = blocking.reduce((sum, group) => sum + group.places.length, 0);
-    const next = hasBoard ? "Choose one to see it on the board." : "Choose one for the details.";
+    const onBoard = hasBoard && blocking.some((group) => group.places.some((place) => place.x !== undefined));
+    const next = onBoard ? "Choose one to see it on the board." : "Choose one for the details.";
     return {
       tone: "block",
       title: `${plural(blocking.length, "problem")} to fix before you order`,

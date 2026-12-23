@@ -144,6 +144,13 @@ describe("board page problems", () => {
     expect(data.groups[0]).toMatchObject({ title: rule?.meta.title, why: rule?.meta.rationale, steps: [] });
   });
 
+  it("names no file for a finding about the whole project folder", () => {
+    const whole = finding({ ruleId: "manufacturing.package-completeness", resource: { path: ".", kind: "project" } });
+    const place = boardPageData({ result: run([whole]) }).groups[0]?.places[0];
+    expect(place).not.toHaveProperty("file");
+    expect(place?.facts.map(([name]) => name)).not.toContain("File");
+  });
+
   it("finds the position of a named part, and none on another board or for schematic coordinates", () => {
     const named = finding({ ruleId: "a.part", details: { reference: "J3" } });
     const sheet = finding({
