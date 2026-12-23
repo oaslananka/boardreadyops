@@ -1,8 +1,16 @@
 # Quickstart Guide
 
-Get from zero to your first release-readiness preflight in under 10 minutes.
+## One command
 
-BoardReadyOps is the **trust layer between KiCad commits and manufacturing release**. It validates design readiness, checks BOM risk, models PR hardware change impact, enforces policy-as-code, and generates verifiable manufacturer evidence packages.
+With [Node.js 24](#1-prerequisites), in a folder with a KiCad project:
+
+```bash
+npx boardreadyops
+```
+
+It checks the project, shows the result on one screen and opens the [board report](reports/html.md) in your browser. It needs no configuration file and changes nothing in the project. See [One command](cli.md#one-command) for its options.
+
+The rest of this page is for installing the tool, for pull requests and for release packages.
 
 ---
 

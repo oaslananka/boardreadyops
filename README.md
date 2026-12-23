@@ -2,47 +2,111 @@
 
 # BoardReadyOps
 
-**The trust layer between KiCad commits and manufacturing release.**
-
-Local-first, policy-as-code hardware review gate for KiCad PCB teams. Explains what changed in every PR, why it matters for fabrication, and packages auditable release evidence. Manifests can be signed and verified when a signing key is configured.
-
 [![CI](https://github.com/oaslananka/boardreadyops/actions/workflows/ci.yml/badge.svg)](https://github.com/oaslananka/boardreadyops/actions/workflows/ci.yml)
-[![Security](https://github.com/oaslananka/boardreadyops/actions/workflows/security.yml/badge.svg)](https://github.com/oaslananka/boardreadyops/actions/workflows/security.yml)
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/oaslananka/boardreadyops/badge)](https://scorecard.dev/viewer/?uri=github.com/oaslananka/boardreadyops)
-
 [![npm](https://img.shields.io/npm/v/boardreadyops)](https://www.npmjs.com/package/boardreadyops)
 [![GitHub Marketplace](https://img.shields.io/badge/Marketplace-BoardReadyOps-blue?logo=github)](https://github.com/marketplace/actions/boardreadyops)
-
-[Repository Maturity](docs/repo-maturity-report.md) ·
-[OpenSSF Evidence](docs/openssf-evidence.md) ·
-[Governance](GOVERNANCE.md) ·
-[Roadmap](docs/ROADMAP.md) ·
-[DeepWiki](https://deepwiki.com/oaslananka/boardreadyops) ·
-[Support](SUPPORT.md)
-
-<p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0--only-blue" alt="AGPL-3.0-only license" /></a>
-  <a href="https://www.npmjs.com/package/boardreadyops"><img src="https://img.shields.io/npm/dt/boardreadyops?label=total%20downloads" alt="npm total downloads" /></a>
-  <a href="https://gitgem.org/github/oaslananka/boardreadyops"><img src="https://gitgem.org/api/badge/github/oaslananka/boardreadyops.svg" alt="GitGem" /></a>
-</p>
-
-<p align="center">
-  <a href="https://github.com/sponsors/oaslananka"><img src="https://img.shields.io/badge/GitHub-Sponsors-ea4aaa?logo=githubsponsors" alt="GitHub Sponsors" /></a>
-  <a href="https://www.buymeacoffee.com/oaslananka"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support-ffdd00?logo=buymeacoffee&amp;logoColor=black" alt="Buy Me a Coffee" /></a>
-  <a href="https://github.com/oaslananka/boardreadyops"><img src="https://img.shields.io/github/stars/oaslananka/boardreadyops?label=Stars&amp;color=8e65d3" alt="Stars" /></a>
-</p>
+[![License](https://img.shields.io/badge/license-AGPL--3.0--only-blue)](LICENSE)
 
 </div>
 
-BoardReadyOps checks KiCad projects, can generate manufacturing artifacts, and packages findings and checksums into a release evidence bundle. Signing is optional; checksums and self-reported source fingerprints do not independently prove that the exported Gerber/Excellon files came from the reviewed commit. See the [source-to-export provenance contract](docs/release/source-export-provenance-contract.md) and [issue #771](https://github.com/oaslananka/boardreadyops/issues/771). The CLI and GitHub Action support JSON, SARIF, Markdown, HTML, JUnit, and workflow annotation output.
+BoardReadyOps tells you what is wrong with a KiCad board before you order it, where it is on the board, and how to fix it.
 
-- **Does NOT replace KiCad DRC/ERC**: Uses native `kicad-cli` DRC/ERC checks alongside BOM lifecycle, footprint consistency, pinmap contracts, and vendor preflights.
-- **Does NOT have to replace KiBot**: Works standalone or alongside KiBot/artifact automation tools, adding governance, PR hardware diff, optionally signed evidence manifests, and handoff packages.
-- **Local-first source handling**: CLI commands and target-repository GitHub Actions workflows process KiCad source in your own environment. Hosted features can retain run metadata, normalized findings, and links; review the documented data-handling and execution boundaries before enabling them.
+![Board report of the open-source RoyalBlue54L Feather: the board between two rulers, with the list of problems beside it](docs/assets/board-report.webp)
 
+In a folder with a KiCad project:
+
+```bash
+npx boardreadyops
 ```
-Generate → Validate → Decide → Package → Optional Attestation → Review → Handoff
+
+It checks the project, shows the result on one screen and opens the report in your browser. It needs no configuration file, changes nothing in the project and keeps your design files on your computer. See [One command](docs/cli.md#one-command). You need Node.js 24; for DRC, ERC and the drawing of the board you also need [KiCad](docs/support-matrix.md).
+
+You can [try the report of the board above](https://boardreadyops.com/demo/royalblue54l-report.html) without installing anything. The board is [RoyalBlue54L Feather](https://github.com/LordsBoards/RoyalBlue54L-Feather-Hardware) by LordsBoards, CERN-OHL-P-2.0 ([details](docs/credits/royalblue54l-preview.md)).
+
+## What it checks
+
+- KiCad DRC and ERC results, in plain words with a concrete next step. Violations that you excluded in KiCad are listed as notes and block nothing.
+- The bill of materials: missing part numbers, lifecycle, DNP and variant consistency, footprint mismatches.
+- Pin maps against the schematic.
+- Manufacturing files: Gerber, drill, placement, notes and layer stackup.
+- The board outline, copper balance, and the release metadata of the project.
+
+## What it does not check
+
+- It does not replace KiCad DRC and ERC; it runs them. Without KiCad the other checks run and the result names what did not.
+- It does not simulate the circuit and does not verify impedance.
+- A clean result is not an approval by a manufacturer and does not prove that the board will work.
+- Some findings can be deliberate choices of the designer. You decide.
+
+## Order package
+
+```bash
+boardreadyops order . --for jlcpcb
 ```
+
+It checks the board and then writes one ZIP with the Gerber, drill, BOM and placement files and a summary. Nothing is written when a problem blocks the order or the exported files do not agree with the board. `pcbway` and `generic` are the other targets; KiCad 10 or newer is needed. See [the command reference](docs/cli.md).
+
+## While you work
+
+- `boardreadyops run . --watch` keeps a live report open and checks again after every save. See [Watch a project](docs/cli.md#watch-a-project).
+- The [KiCad plugin](docs/how-to/kicad-plugin.md) adds a **Check board** button to the PCB editor.
+
+## GitHub Action
+
+```yaml
+name: BoardReadyOps
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  boardreadyops:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      security-events: write
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - uses: oaslananka/boardreadyops@6ceccacf906676c221f80b75080667b918189795 # v1.75.0
+        with:
+          config: boardreadyops.yml
+          mode: enforce
+          fail-on: high
+```
+
+The examples pin a reviewed release commit for reproducibility.
+Historical shortened Git tags such as `v1` are immutable, not an automatic update channel.
+Select a newer reviewed full release tag or commit SHA to upgrade.
+
+SARIF upload requires `security-events: write`. Pull request comments require `pull-requests: write`.
+
+Use the full container action when a workflow should carry KiCad CLI inside the
+BoardReadyOps runtime instead of installing KiCad separately:
+
+```yaml
+      - uses: oaslananka/boardreadyops/apps/container@6ceccacf906676c221f80b75080667b918189795 # v1.75.0
+        with:
+          config: boardreadyops.yml
+          require-kicad: "true"
+          mode: enforce
+```
+
+The pinned container Action fixes its metadata, not its moving GHCR image
+alias. For immutable image bytes in direct container runs, select a verified
+version and digest from [Container Action documentation](docs/github-action.md).
+
+The same image can run as a CLI:
+
+```bash
+docker run --rm ghcr.io/oaslananka/boardreadyops-full:v1 --help
+```
+
+The `v1` and `latest` container tags resolve to the most recent release
+image. Check the [release channel verification](docs/release/channel-verification.md)
+for the current digest and manifest list.
 
 ## Installation
 
@@ -99,135 +163,6 @@ The installers have been verified against the latest release which includes
 the full binary matrix, `SHA256SUMS`, and SBOM. Tap publication remains a
 maintainer follow-up.
 
-## Positioning
-
-BoardReadyOps provides two usage modes:
-
-**End-to-end pipeline** — use `boardreadyops generate` to produce Gerbers, drill files, BOMs, CPL/position files, and PDFs via `kicad-cli`, then `boardreadyops release prepare` to validate, package evidence, and emit a signed release decision.
-
-**Validation-only gate** — use KiBot or another generator to produce fabrication outputs, then use BoardReadyOps to validate those outputs exist, match the KiCad project, satisfy vendor/profile expectations, and can support a repeatable release decision.
-
-See [Release readiness and KiBot integration](docs/integrations/kibot.md) for the pipeline split approach, and [the roadmap](docs/ROADMAP.md) for v2 features.
-
-## Quick Start
-
-In a folder with a KiCad project:
-
-```bash
-npx boardreadyops
-```
-
-This runs the checks, shows the result on one screen and opens a report with a drawing of the board in your browser. It needs no configuration file and changes nothing in the project. See [One command](docs/cli.md#one-command).
-
-```bash
-# Validate existing manufacturing outputs
-boardreadyops check .
-boardreadyops plan . --format json > build/agent-plan.json
-
-# Generate artifacts and prepare a full release
-boardreadyops generate . --profile jlcpcb
-boardreadyops release prepare . --profile jlcpcb --output build/release
-
-# Verify a release bundle and create a vendor handoff package
-boardreadyops release verify build/release
-boardreadyops handoff create build/release --profile jlcpcb
-
-# Optional: export actual Gerber/Excellon bytes as an unsigned, locally verified ZIP
-# Requires KiCad CLI 10.0.x or 11.x, exactly one PCB project and a clean checkout; ignore build/ in Git
-boardreadyops release archive . --reviewed-source-sha "$(git rev-parse HEAD)"
-```
-
-The `release archive` command verifies local source and output bytes and reports the resulting ZIP checksum. It does **not** produce a trusted workflow attestation, a cryptographic signature, vendor sign-off, or a cloud delivery link.
-
-`npx boardreadyops --help` lists all commands.
-
-## GitHub Action
-
-```yaml
-name: BoardReadyOps
-
-on:
-  pull_request:
-  push:
-    branches: [main]
-
-jobs:
-  boardreadyops:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: write
-      security-events: write
-    steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-      - uses: oaslananka/boardreadyops@6ceccacf906676c221f80b75080667b918189795 # v1.75.0
-        with:
-          config: boardreadyops.yml
-          mode: enforce
-          fail-on: high
-```
-
-The examples pin the reviewed `v1.72.0` release commit for reproducibility.
-Historical shortened Git tags such as `v1` are immutable, not an automatic update channel.
-Select a newer reviewed full release tag or commit SHA to upgrade.
-
-SARIF upload requires `security-events: write`. Pull request comments require `pull-requests: write`.
-
-Use the full container action when a workflow should carry KiCad CLI inside the
-BoardReadyOps runtime instead of installing KiCad separately:
-
-```yaml
-      - uses: oaslananka/boardreadyops/apps/container@6ceccacf906676c221f80b75080667b918189795 # v1.75.0
-        with:
-          config: boardreadyops.yml
-          require-kicad: "true"
-          mode: enforce
-```
-
-The pinned container Action fixes its metadata, not its moving GHCR image
-alias. For immutable image bytes in direct container runs, select a verified
-version and digest from [Container Action documentation](docs/github-action.md).
-
-The same image can run as a CLI:
-
-```bash
-docker run --rm ghcr.io/oaslananka/boardreadyops-full:v1 --help
-```
-
-The `v1` and `latest` container tags resolve to the most recent release
-image. Check the [release channel verification](docs/release/channel-verification.md)
-for the current digest and manifest list.
-
-## Reproducible demos
-
-Explore the checked-in [golden demo source](examples/golden-demo/README.md) before connecting a repository.
-The [broken board](examples/golden-demo/broken) has five findings and blocks release;
-the [fixed board](examples/golden-demo/fixed) resolves them.
-
-```bash
-boardreadyops run examples/golden-demo/broken
-boardreadyops run examples/golden-demo/fixed
-```
-
-These are reproducible source fixtures, not externally hosted pull requests. See the
-[golden demo walkthrough](docs/golden-demo.md) for the expected evidence and decisions.
-
-## CLI
-
-```bash
-boardreadyops run --json build/findings.json --sarif build/findings.sarif.json .
-boardreadyops check .
-boardreadyops check manufacturing.jobset-outputs .
-boardreadyops plan . --format json
-boardreadyops doctor
-boardreadyops schema config
-```
-
-
-`boardreadyops plan` is the machine-readable workflow for coding and hardware agents. It emits JSON actions with finding evidence, fix steps, safe-auto-fix flags, and verification commands so agents can repair KiCad, BOM, pinmap, manufacturing-output, or release metadata issues without scraping human reports. See [Agent Planning Output](docs/agent-planning.md).
-
-The npm package exposes the `boardreadyops` binary from the committed CLI bundle in `dist/cli/index.cjs`.
-
 ## Configuration
 
 Create `boardreadyops.yml`:
@@ -264,14 +199,43 @@ report:
 
 The config schema is committed at `schemas/config.schema.json`.
 
-## Supported Checks
+## CLI
 
-- KiCad DRC and ERC report normalization.
-- BOM completeness, lifecycle, DNP consistency, variant consistency, and footprint mismatch checks.
-- Pinmap format, collision, unmapped pin, and net label checks.
-- Manufacturing output, drill coverage, fab note, panel sanity, layer stackup, and jobset checks.
-- Design outline and copper balance checks.
-- Release revision, version format, tag, and changelog checks.
+```bash
+boardreadyops run --json build/findings.json --sarif build/findings.sarif.json .
+boardreadyops check .
+boardreadyops check manufacturing.jobset-outputs .
+boardreadyops plan . --format json
+boardreadyops doctor
+boardreadyops schema config
+```
+
+
+`boardreadyops plan` is the machine-readable workflow for coding and hardware agents. It emits JSON actions with finding evidence, fix steps, safe-auto-fix flags, and verification commands so agents can repair KiCad, BOM, pinmap, manufacturing-output, or release metadata issues without scraping human reports. See [Agent Planning Output](docs/agent-planning.md).
+
+The npm package exposes the `boardreadyops` binary from the committed CLI bundle in `dist/cli/index.cjs`.
+
+## Reproducible demos
+
+Explore the checked-in [golden demo source](examples/golden-demo/README.md) before connecting a repository.
+The [broken board](examples/golden-demo/broken) has five findings and blocks release;
+the [fixed board](examples/golden-demo/fixed) resolves them.
+
+```bash
+boardreadyops run examples/golden-demo/broken
+boardreadyops run examples/golden-demo/fixed
+```
+
+These are reproducible source fixtures, not externally hosted pull requests. See the
+[golden demo walkthrough](docs/golden-demo.md) for the expected evidence and decisions.
+
+## Release evidence
+
+For teams that need a record of a release, BoardReadyOps can also generate the manufacturing files, package findings and checksums into an evidence bundle, sign it when a key is configured, and prepare a handoff package. Checksums alone do not prove that the exported files came from the reviewed commit.
+
+- [Release bundles](docs/release/evidence-bundles.md) and the [source-to-export provenance contract](docs/release/source-export-provenance-contract.md)
+- [Using it together with KiBot](docs/integrations/kibot.md)
+- [Command reference](docs/cli.md)
 
 ## Local Development
 
@@ -287,17 +251,12 @@ corepack pnpm run docs
 
 The repository intentionally versions `dist/action/index.cjs` and `dist/cli/index.cjs` so the GitHub Action and npm package can run without a consumer build step.
 
-## Roadmap
-
-BoardReadyOps is evolving from a validation gate into a full hardware release OS. See [docs/ROADMAP.md](docs/ROADMAP.md) for the milestone plan, the [Public Roadmap Project](https://github.com/users/oaslananka/projects/21) for current execution, and [issue #191](https://github.com/oaslananka/boardreadyops/issues/191) for roadmap sequencing.
-
 ## Links
 
-- Repository: <https://github.com/oaslananka/boardreadyops>
-- Issues: <https://github.com/oaslananka/boardreadyops/issues>
-- Public Roadmap: <https://github.com/users/oaslananka/projects/21>
-- Roadmap sequencing: <https://github.com/oaslananka/boardreadyops/issues/191>
-- Security advisories: <https://github.com/oaslananka/boardreadyops/security/advisories/new>
+- [Documentation](https://docs.boardreadyops.com) and [roadmap](https://github.com/oaslananka/boardreadyops/issues/758)
+- [Support](SUPPORT.md), [issues](https://github.com/oaslananka/boardreadyops/issues) and [security advisories](https://github.com/oaslananka/boardreadyops/security/advisories/new)
+- [Governance](GOVERNANCE.md), [repository maturity](docs/repo-maturity-report.md) and [OpenSSF evidence](docs/openssf-evidence.md)
+- Sponsor: [GitHub Sponsors](https://github.com/sponsors/oaslananka) or [Buy Me a Coffee](https://www.buymeacoffee.com/oaslananka)
 
 ## License
 
