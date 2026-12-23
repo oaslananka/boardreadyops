@@ -75,9 +75,7 @@ describe("readPng and unfiltering", () => {
     const file = await writeTemp("filters.png", encodePng(image, [0, 1, 2, 3, 4]));
     const asset = await readPngAsset(file);
     expect(asset).toBeDefined();
-    expect(asset?.image.width).toBe(4);
-    expect(asset?.image.height).toBe(5);
-    expect(asset?.image.data.equals(image.data)).toBe(true);
+    expect(asset).toMatchObject({ width: 4, height: 5 });
     expect((await readPng(file))?.data.equals(image.data)).toBe(true);
   });
 
@@ -106,12 +104,14 @@ describe("readPng and unfiltering", () => {
       customPng({ includeData: false }),
       customPng({ truncatedChunk: true }),
       customPng({ raw: Buffer.alloc(0), width: 2, height: 2 }),
-      customPng({ raw: Buffer.from([5, 0, 0, 0, 0]), width: 1, height: 1 }),
     ];
     for (const [index, bytes] of cases.entries()) {
       const file = await writeTemp(`bad-${index}.png`, bytes);
       expect(await readPng(file)).toBeUndefined();
+      expect(await readPngAsset(file)).toBeUndefined();
     }
+    const unknownFilter = customPng({ raw: Buffer.from([5, 0, 0, 0, 0]), width: 1, height: 1 });
+    expect(await readPng(await writeTemp("filter.png", unknownFilter))).toBeUndefined();
   });
 
   it("rejects invalid compressed data", async () => {

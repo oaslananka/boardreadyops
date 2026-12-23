@@ -14,6 +14,7 @@ import { detectKicadCli } from "../../kicad/cli.js";
 import { emitAnnotations } from "../../report/annotations.js";
 import { formatMarkdown } from "../../report/markdown.js";
 import { normalizePathInput, normalizeRelative } from "../../util/path.js";
+import { createRunScope } from "../../util/run-scope.js";
 import { type OutputOptions, writeReports } from "../output.js";
 
 type CliOutputFormat = "text" | "json";
@@ -172,12 +173,22 @@ export async function runCommand(
     path: root,
   });
   try {
-    const preparation = await prepareRun(root, options, streams, locale, runtime.signal);
+    const onStep = (step: string, milliseconds: number) => {
+      logger.debug("pipeline.step", { step, latency_ms: milliseconds });
+    };
+    // The preparation and the first run share what they find out; in watch mode every later run starts anew.
+    let nextScope = createRunScope(onStep);
+    const preparation = await nextScope.run(() => prepareRun(root, options, streams, locale, runtime.signal));
     const { loaded } = preparation;
     if (preparation.exitCode !== undefined) {
       return finish(preparation.exitCode);
     }
-    const runOnce = async () => {
+    const runOnce = () => {
+      const scope = nextScope;
+      nextScope = createRunScope(onStep);
+      return scope.run(analyze);
+    };
+    const analyze = async () => {
       let spinner: Spinner | undefined;
       if (options.quiet !== true) {
         spinner = new Spinner(streams.stderr, "Analyzing KiCad files...");
@@ -369,7 +380,7 @@ export function addCommonOptions(command: Command): Command {
     .option("--bom <path>", "BOM source path or auto")
     .option("--pinmap <path>", "pinmap file path")
     .option("--variant <name>", "KiCad variant name")
-    .option("--concurrency <count>", "max projects to check in parallel", positiveInteger)
+    .option("--concurrency <count>", "checks to run at the same time, at most 4", positiveInteger)
     .option("--gate <name>", "gate from boardreadyops.yml")
     .option("--sarif [path]", "write SARIF report")
     .option("--json [path]", "write JSON report")

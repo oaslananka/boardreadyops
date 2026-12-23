@@ -4,7 +4,7 @@
 
 `boardreadyops order [path] --for <jlcpcb|pcbway|generic> [--out <file.zip>]` checks the board and then writes one ZIP with the Gerber, drill, BOM and placement files and a summary in `ORDER.txt`. The default file is `build/<board>-<manufacturer>.zip`. Nothing is written when a finding reaches `--fail-on`, when a rule could not be checked, or when the exported files do not agree with the board: every copper, mask, silkscreen, paste and outline layer, the number of plated and non-plated holes, and every fitted part must be there. `--dry-run` lists the files without writing the package. The command needs KiCad 10 or newer, because it reads KiCad's board statistics. The package is a result of the checks that ran, not an approval by the manufacturer: check its preview before you order.
 
-Use `--project <path>` with `run` or `check` to restrict a workspace scan to one project directory or `.kicad_pro` file. Use `--concurrency <count>` to cap concurrent project execution when a workspace contains multiple boards.
+Use `--project <path>` with `run` or `check` to restrict a workspace scan to one project directory or `.kicad_pro` file. Use `--concurrency <count>` to run fewer checks at the same time; the most is four.
 
 The paths in these examples are placeholders for a real KiCad project in the
 current workspace. The same command forms were smoke-tested with repository

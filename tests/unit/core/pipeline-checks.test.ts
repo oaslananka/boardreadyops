@@ -48,3 +48,23 @@ describe("pipeline check list", () => {
     expect(only.get("release.revision-set")).toBe("not-selected");
   });
 });
+
+describe("rules that run at the same time", () => {
+  it("give the same result as one after another", async () => {
+    const root = path.resolve("tests/fixtures/multicad/kicad-esp32");
+    const run = async (concurrency: number) => {
+      const checks: RuleCheck[] = [];
+      const kicadCli = path.join(root, "missing-kicad-cli");
+      const { findings, notChecked } = await runPipeline({
+        path: root,
+        kicadCli,
+        concurrency,
+        onCheck: (check) => checks.push(check),
+      });
+      return { findings, notChecked, checks };
+    };
+    const alone = await run(1);
+    expect(alone.findings.length).toBeGreaterThan(5);
+    expect(await run(4)).toEqual(alone);
+  });
+});

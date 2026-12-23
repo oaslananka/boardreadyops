@@ -1,11 +1,14 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { withCleanup } from "../util/cleanup.js";
 import { pathExists } from "../util/fs.js";
-import { runProcess } from "../util/process.js";
+import { type ProcessResult, runProcess } from "../util/process.js";
+import { oncePerRun, timed } from "../util/run-scope.js";
 import { redactControlCharacters } from "../util/strings.js";
 import { type KicadDiagnostic, parseKicadDiagnostics } from "./parsers/drc-report.js";
 import { defaultKicadCliCandidates } from "./paths.js";
+import { createUsedLibrariesConfig } from "./used-libraries.js";
 import { parseKicadMajor } from "./version.js";
 
 const NEWER_FILE_PATTERN = /created with a more recent version/iu;
@@ -56,7 +59,11 @@ export interface KicadCliReportCapabilities {
   exitCodeViolations: boolean;
 }
 
-export async function detectKicadCli(explicit?: string, signal?: AbortSignal): Promise<KicadCli> {
+export function detectKicadCli(explicit?: string, signal?: AbortSignal): Promise<KicadCli> {
+  return oncePerRun(`find kicad-cli ${explicit ?? ""}`.trim(), () => findKicadCli(explicit, signal));
+}
+
+async function findKicadCli(explicit?: string, signal?: AbortSignal): Promise<KicadCli> {
   const candidates = explicit && explicit.trim() !== "" ? [explicit] : defaultKicadCliCandidates();
   for (const candidate of candidates) {
     if (candidate.includes(path.sep) && !(await pathExists(candidate))) {
@@ -100,12 +107,9 @@ export async function runKicadReport(
   const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "boardreadyops-"));
   const output = path.join(tempDir, `${kind}.json`);
   const args = kicadReportArgs(kind, output, inputFile, options);
-  const result = await runProcess(cliPath, args, {
-    timeoutMs: options.timeoutMs ?? 120_000,
-    maxStdoutBytes: 256 * 1024,
-    maxStderrBytes: 256 * 1024,
-    ...(options.signal ? { signal: options.signal } : {}),
-  });
+  const result = await timed(`${kind} ${path.basename(inputFile)}`, () =>
+    runWithUsedLibraries(cliPath, args, inputFile, options),
+  );
   let reportText = "";
   try {
     reportText = await fs.readFile(output, "utf8");
@@ -151,6 +155,24 @@ export async function runKicadReport(
     diagnostics: [],
     error: outputText || `${kind.toUpperCase()} report could not be parsed.`,
   };
+}
+
+async function runWithUsedLibraries(
+  cliPath: string,
+  args: string[],
+  inputFile: string,
+  options: KicadReportOptions,
+): Promise<ProcessResult> {
+  const config = await createUsedLibrariesConfig(inputFile, options.version);
+  const run = () =>
+    runProcess(cliPath, args, {
+      timeoutMs: options.timeoutMs ?? 120_000,
+      maxStdoutBytes: 256 * 1024,
+      maxStderrBytes: 256 * 1024,
+      ...(options.signal ? { signal: options.signal } : {}),
+      ...(config ? { env: { ...process.env, KICAD_CONFIG_HOME: config.home } } : {}),
+    });
+  return config ? await withCleanup(run, () => config.remove()) : await run();
 }
 
 export function kicadReportArgs(

@@ -1,4 +1,5 @@
 import path from "node:path";
+import { settleAll } from "../util/async.js";
 import {
   createTempDirectory,
   fileMtimeMs,
@@ -13,7 +14,7 @@ import { boardOutlineBounds } from "./board-outline.js";
 import { type Crop, sanitizeBoardSvg } from "./board-svg.js";
 import { detectKicadCli } from "./cli.js";
 import type { PcbOutlineBounds } from "./pcb.js";
-import { opaqueBounds, type PngAsset, readPngAsset } from "./png-bounds.js";
+import { opaqueBounds, type PngAsset, readPng, readPngAsset } from "./png-bounds.js";
 import {
   directChildLists,
   findKiCadLists,
@@ -201,25 +202,24 @@ async function drawWithTempDir(context: DrawContext): Promise<BoardImages> {
   const crop = bounds ? cropViewBox(bounds) : undefined;
   if (!bounds) reasons.push(boardImageReason.noOutline);
 
-  const layers = await exportLayers({
-    boardFile,
-    declared: parsed.declared,
-    crop,
-    runner,
-    tempDir,
-    reasons,
-  });
-  const photo = canRender
-    ? await renderPhotos({
-        boardFile,
-        boardText: boardRead.value,
-        root: parsed.model.root,
-        bounds,
-        runner,
-        tempDir,
-        reasons,
-      })
-    : {};
+  // Reasons keep their order although both parts run at the same time.
+  const layerReasons: string[] = [];
+  const photoReasons: string[] = [];
+  const [layers, photo] = await settleAll([
+    exportLayers({ boardFile, declared: parsed.declared, crop, runner, tempDir, reasons: layerReasons }),
+    canRender
+      ? renderPhotos({
+          boardFile,
+          boardText: boardRead.value,
+          root: parsed.model.root,
+          bounds,
+          runner,
+          tempDir,
+          reasons: photoReasons,
+        })
+      : Promise.resolve({}),
+  ]);
+  reasons.push(...layerReasons, ...photoReasons);
 
   if (runner.timedOut()) reasons.push(boardImageReason.timedOut);
   return buildResult(layers, photo, bounds, crop, reasons);
@@ -516,7 +516,8 @@ async function renderPhotos(context: PhotoContext): Promise<{ front?: BoardPhoto
   const { boardFile, runner, tempDir, reasons } = context;
   const frontPng = path.join(tempDir, "photo-front.png");
   const backPng = path.join(tempDir, "photo-back.png");
-  const [frontOutcome, backOutcome] = await Promise.all([
+  const rectReasons: string[] = [];
+  const [frontOutcome, backOutcome, rect] = await settleAll([
     renderPhoto({
       boardFile,
       output: frontPng,
@@ -531,6 +532,9 @@ async function renderPhotos(context: PhotoContext): Promise<{ front?: BoardPhoto
       runner,
       label: "back",
     }),
+    context.bounds
+      ? measureBoardRect({ ...context, bounds: context.bounds, reasons: rectReasons })
+      : Promise.resolve(undefined),
   ]);
   if (frontOutcome.reason) reasons.push(frontOutcome.reason);
   if (backOutcome.reason) reasons.push(backOutcome.reason);
@@ -540,18 +544,8 @@ async function renderPhotos(context: PhotoContext): Promise<{ front?: BoardPhoto
   if (frontOutcome.ok && !frontAsset) reasons.push("invalid render image (front)");
   if (backOutcome.ok && !backAsset) reasons.push("invalid render image (back)");
 
-  const hasPhoto = Boolean(frontAsset || backAsset);
-  const rect =
-    hasPhoto && context.bounds
-      ? await measureBoardRect({
-          boardText: context.boardText,
-          root: context.root,
-          bounds: context.bounds,
-          runner,
-          tempDir,
-          reasons,
-        })
-      : undefined;
+  // Without a photo it does not matter where the board would be on it.
+  if (frontAsset || backAsset) reasons.push(...rectReasons);
 
   const photo: { front?: BoardPhoto; back?: BoardPhoto } = {};
   if (frontAsset) photo.front = makeBoardPhoto(frontAsset, rect);
@@ -562,8 +556,8 @@ async function renderPhotos(context: PhotoContext): Promise<{ front?: BoardPhoto
 function makeBoardPhoto(asset: PngAsset, rect: PhotoRect | undefined): BoardPhoto {
   return {
     png: asset.png,
-    width: asset.image.width,
-    height: asset.image.height,
+    width: asset.width,
+    height: asset.height,
     ...(rect ? { rect } : {}),
   };
 }
@@ -592,23 +586,23 @@ async function measureBoardRect(context: MeasureRectContext): Promise<PhotoRect 
   });
   if (outcome.reason) reasons.push(outcome.reason);
   if (!outcome.ok) return undefined;
-  const asset = await readPngAsset(output);
-  if (!asset) {
+  const image = await readPng(output);
+  if (!image) {
     reasons.push("invalid render image (outline)");
     return undefined;
   }
-  const box = opaqueBounds(asset.image, ALPHA_MIN);
+  const box = opaqueBounds(image, ALPHA_MIN);
   if (!box) {
     reasons.push(boardImageReason.noOutline);
     return undefined;
   }
   const rect: PhotoRect = {
-    x: box.minX / asset.image.width,
-    y: box.minY / asset.image.height,
-    width: (box.maxX + 1 - box.minX) / asset.image.width,
-    height: (box.maxY + 1 - box.minY) / asset.image.height,
+    x: box.minX / image.width,
+    y: box.minY / image.height,
+    width: (box.maxX + 1 - box.minX) / image.width,
+    height: (box.maxY + 1 - box.minY) / image.height,
   };
-  const scaleReason = scaleMismatchReason(rect, asset.image, bounds);
+  const scaleReason = scaleMismatchReason(rect, image, bounds);
   if (scaleReason) {
     reasons.push(scaleReason);
     return undefined;

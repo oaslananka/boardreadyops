@@ -13,6 +13,7 @@ import { type BoardPlan, readBoardPlan } from "../kicad/board-plan.js";
 import { boardPageData, type DrawnBoard, projectToDraw } from "../report/board/data.js";
 import type { ReportArtifact } from "../report/board/data-evidence.js";
 import { boardPageHtml } from "../report/board/page.js";
+import { timed } from "../util/run-scope.js";
 
 export interface BoardReportOptions {
   /** The scanned directory. Board files in the result are relative to it. */
@@ -52,10 +53,12 @@ async function drawBoard(project: ProjectContext, options: BoardReportOptions): 
     const reasons = [`${file} could not be read`];
     return { project: project.projectFile, outline: "", photos: {}, layers: {}, parts: [], reasons };
   }
-  const images = await drawBoardImages(boardFile, {
-    ...(options.kicadCli ? { kicadCli: options.kicadCli } : {}),
-    ...(options.signal ? { signal: options.signal } : {}),
-  });
+  const images = await timed(`draw ${path.basename(boardFile)}`, () =>
+    drawBoardImages(boardFile, {
+      ...(options.kicadCli ? { kicadCli: options.kicadCli } : {}),
+      ...(options.signal ? { signal: options.signal } : {}),
+    }),
+  );
   options.signal?.throwIfAborted();
   return {
     project: project.projectFile,

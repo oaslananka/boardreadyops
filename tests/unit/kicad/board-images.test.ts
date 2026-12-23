@@ -499,7 +499,7 @@ describe("drawBoardImages with prepared fake CLI files", () => {
     expect(result.photo.back?.rect).toBeDefined();
   });
 
-  it("reports both generic render failures and skips the bare render", async () => {
+  it("reports both generic render failures", async () => {
     const board = await writeBoard();
     const fake = await writeFakeCli("10.0.9", [
       ...baseCliLines(),
