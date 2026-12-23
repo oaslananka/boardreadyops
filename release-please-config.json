@@ -15,6 +15,10 @@
         {
           "type": "generic",
           "path": "src/generated/version.ts"
+        },
+        {
+          "type": "generic",
+          "path": "packages/kicad-plugin/plugins/project_check.py"
         }
       ],
       "changelog-sections": [

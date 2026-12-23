@@ -81320,7 +81320,7 @@ function pipelineInputFromCli(root, options, annotations) {
     project: options.project,
     config: options.config,
     mode: options.mode ?? "warn",
-    executionPolicy: options.executionPolicy ?? "standard",
+    executionPolicy: options.executionPolicy ?? (options.safeMode ? "safe" : "standard"),
     releaseMode: options.releaseMode,
     requireKicad: options.requireKicad ?? false,
     kicadCli: options.kicadCli,
@@ -81372,6 +81372,10 @@ function resolveResultExitCode(result, mode) {
   }
   return runResultIsNonPass(result) ? 1 : 0;
 }
+function withoutReports(loaded) {
+  const { report: _report, ...config3 } = loaded.config;
+  return { ...loaded, config: config3 };
+}
 function showsSummary(options, loaded, streams) {
   const targets = [...Object.values(loaded.config.report ?? {}), ...Object.values(outputOptions(options))];
   return isTerminal(streams.stdout) && !targets.includes("-");
@@ -81413,7 +81417,7 @@ async function runCommand(pathInput, options, streams, commandName = "run", runt
     };
     let nextScope = createRunScope(onStep);
     const preparation = await nextScope.run(() => prepareRun(root, options, streams, locale, runtime.signal));
-    const { loaded } = preparation;
+    const loaded = options.safeMode ? withoutReports(preparation.loaded) : preparation.loaded;
     if (preparation.exitCode !== void 0) {
       return finish(preparation.exitCode);
     }
@@ -81502,7 +81506,7 @@ async function runCommand(pathInput, options, streams, commandName = "run", runt
   }
 }
 function addRunOptions(command) {
-  return addCommonOptions(command).option("--html [path]", "write the HTML report with the drawing of the board").option("--no-open", "do not open the HTML report in the browser");
+  return addCommonOptions(command).option("--html [path]", "write the HTML report with the drawing of the board").option("--no-open", "do not open the HTML report in the browser").option("--safe-mode", "for a project from somebody else: run no plugins and write only the reports named here");
 }
 function addCommonOptions(command) {
   return command.option("--config <path>", "boardreadyops.yml location").option("--watch", "check again after every save; run shows a live report in the browser").option("--project <path>", "specific .kicad_pro").option("--mode <mode>", "warn or enforce", "warn").option("--release-mode <mode>", "prototype|pilot|production release context").option("--require-kicad", "exit non-zero if kicad-cli missing").option("--kicad-cli <path>", "explicit kicad-cli path").option("--bom <path>", "BOM source path or auto").option("--pinmap <path>", "pinmap file path").option("--variant <name>", "KiCad variant name").option("--concurrency <count>", "checks to run at the same time, at most 4", positiveInteger2).option("--gate <name>", "gate from boardreadyops.yml").option("--sarif [path]", "write SARIF report").option("--json [path]", "write JSON report").option("--markdown [path]", "write Markdown report").option("--fail-on <level>", "critical|high|medium|low|never", "high").option("--rule <id>", "restrict to rule", collect, []).option("--skip <id>", "skip rule", collect, []).option("--no-annotations", "disable GitHub annotations").option("--quiet", "suppress informational output").option("--verbose", "verbose output").option("--color <mode>", "auto|always|never", "auto").option("--format <format>", "output format: text or json", outputFormatInput).option("--log-format <format>", "text or json", logFormatInput).option("--log-level <level>", "debug|info|warn|error|critical|silent", logLevelInput).option("--log-file <path>", "write structured logs to a file").option("--log-file-max-bytes <bytes>", "rotate log file after this many bytes", positiveInteger2).option("--log-file-retention <count>", "number of rotated log files to keep", nonNegativeInteger);
