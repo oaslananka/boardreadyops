@@ -1,3 +1,5 @@
+import fs from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { runPipeline } from "../../../src/core/pipeline.js";
@@ -124,6 +126,7 @@ describe("pipeline not-checked rules", () => {
         expect(rendered).not.toContain("at run (C:\\Users\\alice");
       }
       expect(json).toContain('"notChecked"');
+      expect(junit).toContain('errors="1"');
     } finally {
       clearRulesForTests();
     }
@@ -160,6 +163,48 @@ describe("pipeline not-checked rules", () => {
       expect(result.summary.failed).toBe(true);
       expect(result.readiness?.status).toBe("blocked");
     } finally {
+      clearRulesForTests();
+    }
+  });
+
+  it("redacts an absolute run root that contains a space", async () => {
+    const temp = await fs.mkdtemp(path.join(os.tmpdir(), "boardreadyops sanitize "));
+    await fs.writeFile(path.join(temp, "demo.kicad_pro"), "");
+    const badRule: Rule = {
+      meta: {
+        id: "custom.root-path-rule",
+        title: "Rule with a path-like message",
+        description: "Throws an error whose message contains absolute paths",
+        rationale: "Proves the message sanitizer",
+        defaultSeverity: "low",
+        appliesTo: ["pcb"],
+        configKeys: [],
+        kicadVersions: ["9", "10"],
+        tags: ["test"],
+        category: "unclassified",
+        evidenceType: "unclassified",
+        fixability: "unclassified",
+        vendorDependence: "unclassified",
+      },
+      run: async (context) => {
+        throw new Error(
+          `boom ${context.root}/missing.kicad_pcb /usr/local/lib/node/missing file:///home/runner/private/stack.ts`,
+        );
+      },
+    };
+    registerRule(badRule);
+    try {
+      const result = await runPipeline({ path: temp, rules: ["custom.root-path-rule"], failOn: "never" });
+      expect(result.notChecked).toHaveLength(1);
+      const message = result.notChecked?.[0]?.message ?? "";
+      expect(message).toContain("boom");
+      expect(message).not.toContain(temp);
+      expect(message).not.toContain("/usr/local/lib/node/missing");
+      expect(message).not.toContain("file:///home/runner/private/stack.ts");
+      expect(message).toContain("[path]");
+      expect(message).not.toMatch(/(^|\s)\/[^\s]*/);
+    } finally {
+      await fs.rm(temp, { recursive: true, force: true });
       clearRulesForTests();
     }
   });

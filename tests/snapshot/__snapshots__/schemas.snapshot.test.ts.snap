@@ -2507,6 +2507,29 @@ exports[`public schema shape snapshots > keeps the public contract shape of ever
       "generatedAt": {
         "type": "string",
       },
+      "notChecked": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "message": {
+              "type": "string",
+            },
+            "project": {
+              "type": "string",
+            },
+            "ruleId": {
+              "type": "string",
+            },
+          },
+          "required": [
+            "message",
+            "project",
+            "ruleId",
+          ],
+          "type": "object",
+        },
+        "type": "array",
+      },
       "plugins": {
         "items": {
           "additionalProperties": false,

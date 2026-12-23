@@ -17,6 +17,20 @@ describe("report formats", () => {
     expect(validate(payload), JSON.stringify(validate.errors)).toBe(true);
   });
 
+  it("validates JSON output carrying notChecked entries against the findings schema", () => {
+    const ajv = new Ajv2020({ allErrors: true });
+    const validate = ajv.compile(findingsSchema);
+    const result = sampleResult();
+    result.notChecked = [
+      { ruleId: "bom.missing-mpn", project: "assembly/main.kicad_pro", message: "Rule could not be checked." },
+    ];
+    const payload = JSON.parse(formatJson(result));
+    expect(payload.notChecked).toEqual([
+      { ruleId: "bom.missing-mpn", project: "assembly/main.kicad_pro", message: "Rule could not be checked." },
+    ]);
+    expect(validate(payload), JSON.stringify(validate.errors)).toBe(true);
+  });
+
   it("validates JSON output carrying a firmware section against the findings schema", () => {
     // findings.schema.json is additionalProperties: false, so a new RunResult field it does not
     // declare is rejected. #768 shipped `evidence` without updating it and went red on main --

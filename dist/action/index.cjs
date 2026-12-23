@@ -102572,18 +102572,50 @@ function waiverMatches(finding2, waiver) {
 }
 
 // src/core/pipeline.ts
-function sanitizeRuleErrorMessage(error124) {
+var MAX_RULE_ERROR_MESSAGE_LENGTH = 500;
+function ruleErrorFirstLine(error124) {
   const raw = error124 instanceof Error ? error124.message : String(error124);
-  const firstLine = raw.split(/\r?\n/, 1)[0] ?? "";
-  let message = firstLine.replace(/file:\/\/[^\s)"'`]+/gi, "<path>");
-  message = message.replace(/[A-Za-z]:[\\/][^\s)"'`]*/g, "<path>");
-  message = message.replace(/\\\\[^\s)"'`]*/g, "<path>");
-  message = message.replace(
-    /(^|[\s("'`])\/(?:Users|home|tmp|var|opt|srv|etc|private|Volumes|mnt|root|build|workspace|work)\/[^\s)"'`]*/g,
-    "$1<path>"
-  );
-  message = message.replace(/(^|[\s("'`])\/(?:[^\s"'`/]+\/){2,}[^\s"'`]*/g, "$1<path>");
-  message = redactControlCharacters(message).trim();
+  return raw.split(/\r?\n/, 1)[0] ?? "";
+}
+function replaceRunRoot(message, root) {
+  if (root.length === 0 || root === "/" || /^[A-Za-z]:[\\/]{2}$/.test(root)) {
+    return message;
+  }
+  const roots = /* @__PURE__ */ new Set([root, root.split(import_node_path51.default.sep).join("/")]);
+  let result = message;
+  for (const candidate of roots) {
+    if (result.includes(candidate)) {
+      result = result.split(candidate).join(".");
+    }
+  }
+  return result;
+}
+function isPathLikeStart(value) {
+  if (value.startsWith("/")) {
+    return true;
+  }
+  if (value.startsWith("\\\\")) {
+    return true;
+  }
+  if (value.startsWith("file://")) {
+    return true;
+  }
+  return /^[A-Za-z]:[\\/]/.test(value);
+}
+function replacePathTokens(message) {
+  return message.split(/\s+/).map((token) => {
+    let candidate = token;
+    if (candidate.startsWith('"') || candidate.startsWith("'") || candidate.startsWith("[")) {
+      candidate = candidate.slice(1);
+    }
+    return isPathLikeStart(candidate) ? "[path]" : token;
+  }).join(" ");
+}
+function sanitizeRuleErrorMessage(error124, root) {
+  const firstLine = ruleErrorFirstLine(error124).slice(0, MAX_RULE_ERROR_MESSAGE_LENGTH);
+  let message = redactControlCharacters(firstLine).trim();
+  message = replaceRunRoot(message, root);
+  message = replacePathTokens(message).trim();
   return message.length > 0 ? message : "Rule execution failed.";
 }
 async function runPipeline(input3 = {}, logger7) {
@@ -102765,7 +102797,7 @@ async function validatePhase(ctx, loadedWithPluginErrors, projects) {
         ctx.notChecked.push({
           ruleId: rule2.meta.id,
           project: toPosixPath2(project.projectFile),
-          message: sanitizeRuleErrorMessage(error124)
+          message: sanitizeRuleErrorMessage(error124, ctx.root)
         });
       }
     }

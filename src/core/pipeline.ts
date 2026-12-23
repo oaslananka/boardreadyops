@@ -48,18 +48,70 @@ interface PipelineContext {
   notChecked: NotCheckedRule[];
 }
 
-function sanitizeRuleErrorMessage(error: unknown): string {
+const MAX_RULE_ERROR_MESSAGE_LENGTH = 500;
+
+/**
+ * First line of an error message, so stack frames never reach the report.
+ */
+function ruleErrorFirstLine(error: unknown): string {
   const raw = error instanceof Error ? error.message : String(error);
-  const firstLine = raw.split(/\r?\n/, 1)[0] ?? "";
-  let message = firstLine.replace(/file:\/\/[^\s)"'`]+/gi, "<path>");
-  message = message.replace(/[A-Za-z]:[\\/][^\s)"'`]*/g, "<path>");
-  message = message.replace(/\\\\[^\s)"'`]*/g, "<path>");
-  message = message.replace(
-    /(^|[\s("'`])\/(?:Users|home|tmp|var|opt|srv|etc|private|Volumes|mnt|root|build|workspace|work)\/[^\s)"'`]*/g,
-    "$1<path>",
-  );
-  message = message.replace(/(^|[\s("'`])\/(?:[^\s"'`/]+\/){2,}[^\s"'`]*/g, "$1<path>");
-  message = redactControlCharacters(message).trim();
+  return raw.split(/\r?\n/, 1)[0] ?? "";
+}
+
+/**
+ * Replaces the absolute root of the run (native and POSIX form) with "." so that a root
+ * folder containing spaces is already relativized before path tokens are inspected.
+ */
+function replaceRunRoot(message: string, root: string): string {
+  if (root.length === 0 || root === "/" || /^[A-Za-z]:[\\/]{2}$/.test(root)) {
+    return message;
+  }
+  const roots = new Set<string>([root, root.split(path.sep).join("/")]);
+  let result = message;
+  for (const candidate of roots) {
+    if (result.includes(candidate)) {
+      result = result.split(candidate).join(".");
+    }
+  }
+  return result;
+}
+
+function isPathLikeStart(value: string): boolean {
+  if (value.startsWith("/")) {
+    return true;
+  }
+  if (value.startsWith("\\\\")) {
+    return true;
+  }
+  if (value.startsWith("file://")) {
+    return true;
+  }
+  return /^[A-Za-z]:[\\/]/.test(value);
+}
+
+/**
+ * Replaces every whitespace-separated part that is an absolute path with "[path]".
+ * A leading quote or bracket is ignored before the check, so quoted and bracketed paths
+ * are redacted as well.
+ */
+function replacePathTokens(message: string): string {
+  return message
+    .split(/\s+/)
+    .map((token) => {
+      let candidate = token;
+      if (candidate.startsWith('"') || candidate.startsWith("'") || candidate.startsWith("[")) {
+        candidate = candidate.slice(1);
+      }
+      return isPathLikeStart(candidate) ? "[path]" : token;
+    })
+    .join(" ");
+}
+
+function sanitizeRuleErrorMessage(error: unknown, root: string): string {
+  const firstLine = ruleErrorFirstLine(error).slice(0, MAX_RULE_ERROR_MESSAGE_LENGTH);
+  let message = redactControlCharacters(firstLine).trim();
+  message = replaceRunRoot(message, root);
+  message = replacePathTokens(message).trim();
   return message.length > 0 ? message : "Rule execution failed.";
 }
 
@@ -288,7 +340,7 @@ async function validatePhase(
         ctx.notChecked.push({
           ruleId: rule.meta.id,
           project: toPosixPath(project.projectFile),
-          message: sanitizeRuleErrorMessage(error),
+          message: sanitizeRuleErrorMessage(error, ctx.root),
         });
       }
     }

@@ -134,6 +134,17 @@ async function prepareRun(
   return { loaded, exitCode: 3 };
 }
 
+function hasNotCheckedRules(result: RunResult): boolean {
+  return (result.notChecked?.length ?? 0) > 0;
+}
+
+function resolveResultExitCode(result: RunResult, mode: CommonCliOptions["mode"]): number {
+  if (hasNotCheckedRules(result) && (mode ?? "warn") === "enforce") {
+    return 5;
+  }
+  return result.summary.failed ? 1 : 0;
+}
+
 function preflightStatusMessage(exitCode: number, findingCount: number): string {
   if (exitCode !== 0) return "❌ \x1b[31mPreflight Failed!\x1b[0m";
   if (findingCount === 0) return "✨ \x1b[32mPreflight Passed!\x1b[0m";
@@ -183,9 +194,7 @@ export async function runCommand(
           },
           logger,
         );
-        const hasNotChecked = (result.notChecked?.length ?? 0) > 0;
-        const resultExitCode =
-          hasNotChecked && (options.mode ?? "warn") === "enforce" ? 5 : result.summary.failed ? 1 : 0;
+        const resultExitCode = resolveResultExitCode(result, options.mode);
         const cliResult = withCliStatus(result, resultExitCode);
 
         if (spinner) {

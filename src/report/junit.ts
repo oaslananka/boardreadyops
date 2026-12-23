@@ -27,8 +27,12 @@ export function formatJunit(result: RunResult): string {
   const timestamp = result.generatedAt ? ` timestamp="${xml(result.generatedAt)}"` : "";
   const tests = result.findings.length + notChecked.length;
   const failures = result.summary.total - result.summary.info;
-  const errors = notChecked.length;
-  return `<?xml version="1.0" encoding="UTF-8"?><testsuite name="boardreadyops" tests="${tests}" failures="${failures}" errors="${errors}"${timestamp}>${findingCases}${notCheckedCases}</testsuite>\n`;
+  // The errors attribute is part of the JUnit contract only when a rule could not run.
+  const attributes = [`tests="${tests}"`, `failures="${failures}"`];
+  if (notChecked.length > 0) {
+    attributes.push(`errors="${notChecked.length}"`);
+  }
+  return `<?xml version="1.0" encoding="UTF-8"?><testsuite name="boardreadyops" ${attributes.join(" ")}${timestamp}>${findingCases}${notCheckedCases}</testsuite>\n`;
 }
 
 function xml(value: string): string {
