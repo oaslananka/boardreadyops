@@ -6,8 +6,9 @@ import { registerBuiltInRules } from "../rules/_index.js";
 import { loadBomContext } from "../rules/bom/shared.js";
 import { captureFabricationSnapshot } from "../rules/fabrication-snapshot.js";
 import { captureFirmwareSnapshot } from "../rules/firmware-snapshot.js";
+import { UnsafeConfigPatternError } from "../util/errors.js";
 import { globFiles } from "../util/glob.js";
-import { normalizePathInput } from "../util/path.js";
+import { normalizePathInput, toPosixPath } from "../util/path.js";
 import { VENDOR_OUTPUT_KINDS, VENDOR_OUTPUT_PATTERNS } from "../vendor/outputs.js";
 import { resolveVendorProfile } from "../vendor/profiles.js";
 import { applyBaseline, readBaseline, resolveBaselinePath } from "./baseline.js";
@@ -26,6 +27,7 @@ import { discoverProjects } from "./discovery.js";
 import { createFinding, type FailOn, type Finding, sortFindings, summarizeFindings } from "./findings.js";
 import { gateRequirementFindings, requiredGateRules, requiredManufacturingOutputs } from "./gates/requirements.js";
 import { createLogger, type Logger } from "./logger.js";
+import { applyNotCheckedOutcome, type NotCheckedRule } from "./not-checked.js";
 import { loadPlugins } from "./plugin-loader.js";
 import { evaluatePolicy } from "./policy.js";
 import { computeReadiness, type ReadinessScore } from "./readiness.js";
@@ -43,6 +45,85 @@ interface PipelineContext {
   gate: GateConfig | undefined;
   missingExplicitGate: string | undefined;
   loaded: LoadedConfig;
+  notChecked: NotCheckedRule[];
+}
+
+const MAX_RULE_ERROR_MESSAGE_LENGTH = 500;
+
+/**
+ * First line of an error message, so stack frames never reach the report.
+ */
+function ruleErrorFirstLine(error: unknown): string {
+  const raw = error instanceof Error ? error.message : String(error);
+  return raw.split(/\r?\n/, 1)[0] ?? "";
+}
+
+/**
+ * Replaces the absolute root of the run (native and POSIX form) with "." so that a root
+ * folder containing spaces is already relativized before path tokens are inspected.
+ */
+function replaceRunRoot(message: string, root: string): string {
+  if (root.length === 0 || root === "/" || /^[A-Za-z]:[\\/]?$/.test(root)) {
+    return message;
+  }
+  const roots = new Set<string>([root, root.split(path.sep).join("/")]);
+  let result = message;
+  for (const candidate of roots) {
+    if (result.includes(candidate)) {
+      result = result.split(candidate).join(".");
+    }
+  }
+  return result;
+}
+
+const PATH_PREFIXES = ["file://", "\\\\", "/"];
+const PATH_OPENERS = "\"'`([{<=,;";
+
+function pathStart(token: string): number {
+  for (let index = 0; index < token.length; index += 1) {
+    if (index > 0 && !PATH_OPENERS.includes(token.charAt(index - 1))) continue;
+    const rest = token.slice(index);
+    if (/^[A-Za-z]:[\\/]/.test(rest)) return index;
+    if (rest.length > 1 && PATH_PREFIXES.some((prefix) => rest.startsWith(prefix))) return index;
+  }
+  return -1;
+}
+
+function redactPathToken(token: string): string {
+  const start = pathStart(token);
+  return start < 0 ? token : `${token.slice(0, start)}[path]`;
+}
+
+/**
+ * Replaces every whitespace-separated part that is an absolute path with "[path]".
+ * A leading quote or bracket is ignored before the check, so quoted and bracketed paths
+ * are redacted as well.
+ */
+function replacePathTokens(message: string): string {
+  return message.split(/\s+/).map(redactPathToken).join(" ");
+}
+
+/**
+ * Replaces control characters and Unicode line separators with spaces before path-token
+ * splitting. Deleting them would glue a preceding word to a path ("bad\u0085/home/x" becoming
+ * "bad/home/x") and hide the path from absolute-path redaction.
+ */
+function separateControlCharacters(message: string): string {
+  return [...message]
+    .map((char) => {
+      const code = char.codePointAt(0) ?? 0;
+      const isControl = code <= 0x1f || (code >= 0x7f && code <= 0x9f) || code === 0x2028 || code === 0x2029;
+      return isControl ? " " : char;
+    })
+    .join("");
+}
+
+export function sanitizeRuleErrorMessage(error: unknown, root: string): string {
+  const firstLine = ruleErrorFirstLine(error).slice(0, MAX_RULE_ERROR_MESSAGE_LENGTH);
+  let message = separateControlCharacters(firstLine).trim();
+  message = replaceRunRoot(message, root);
+  message = replacePathTokens(message).trim();
+  return message.length > 0 ? message : "Rule execution failed.";
 }
 
 export async function runPipeline(
@@ -137,6 +218,7 @@ async function initializePipelineContext(
     gate,
     missingExplicitGate,
     loaded,
+    notChecked: [],
   };
 }
 
@@ -257,13 +339,20 @@ async function validatePhase(
           latency_ms: Math.round(performance.now() - startedAt),
         });
       } catch (error) {
+        if (ctx.options.signal?.aborted || error instanceof UnsafeConfigPatternError) {
+          throw error;
+        }
         ctx.logger.error("pipeline.rule.error", {
           rule: rule.meta.id,
           project: project.projectFile,
           latency_ms: Math.round(performance.now() - startedAt),
           error,
         });
-        throw error;
+        ctx.notChecked.push({
+          ruleId: rule.meta.id,
+          project: toPosixPath(project.projectFile),
+          message: sanitizeRuleErrorMessage(error, ctx.root),
+        });
       }
     }
     return output;
@@ -307,9 +396,22 @@ async function postProcessPhase(ctx: PipelineContext, findings: Finding[], proje
   const waiverResult = applyWaivers(sorted, ctx.config.waivers ?? []);
   logFalsePositiveSignals(ctx, waiverResult.falsePositiveSignals);
   const effectiveFindings = waiverResult.findings;
-  const fabrication = await captureFabricationSnapshot(ctx.root, projects, ctx.options, ctx.config);
+  const fabricationCapture = await captureFabricationSnapshot(ctx.root, projects, ctx.options, ctx.config);
+  const fabrication = fabricationCapture.snapshot;
+  for (const entry of fabricationCapture.bomEvidenceErrors) {
+    const hasBomNotChecked = ctx.notChecked.some(
+      (item) => item.project === entry.project && item.ruleId.startsWith("bom."),
+    );
+    if (!hasBomNotChecked) {
+      ctx.notChecked.push({
+        ruleId: "bom.evidence",
+        project: entry.project,
+        message: sanitizeRuleErrorMessage(entry.error, ctx.root),
+      });
+    }
+  }
   const firmware = await captureFirmwareSnapshot(ctx.root);
-  const readiness = await computeRunReadiness(
+  const baseReadiness = await computeRunReadiness(
     ctx.root,
     ctx.config,
     ctx.options.failOn,
@@ -317,7 +419,8 @@ async function postProcessPhase(ctx: PipelineContext, findings: Finding[], proje
     ctx.options.releaseMode,
     waiverResult.expired.length,
   );
-  const summary = summarizeFindings(effectiveFindings, ctx.options.failOn);
+  const baseSummary = summarizeFindings(effectiveFindings, ctx.options.failOn);
+  const { summary, readiness } = applyNotCheckedOutcome(baseSummary, baseReadiness, ctx.notChecked);
   const boms = await resolveProjectBoms(ctx, projects);
 
   const policy = ctx.config.policy
@@ -327,6 +430,7 @@ async function postProcessPhase(ctx: PipelineContext, findings: Finding[], proje
         ruleIds: [...new Set(effectiveFindings.map((finding) => finding.ruleId))],
         expiredWaivers: waiverResult.expired.length,
         staleWaivers: waiverResult.active.filter((waiver) => waiver.stale).length,
+        notChecked: ctx.notChecked,
       })
     : undefined;
 
@@ -414,7 +518,7 @@ async function resolveProjectBoms(ctx: PipelineContext, projects: ProjectContext
 interface AssembleRunResultOptions {
   ctx: PipelineContext;
   effectiveFindings: Finding[];
-  fabrication: Awaited<ReturnType<typeof captureFabricationSnapshot>>;
+  fabrication: Awaited<ReturnType<typeof captureFabricationSnapshot>>["snapshot"];
   firmware: Awaited<ReturnType<typeof captureFirmwareSnapshot>>;
   readiness: ReadinessScore;
   summary: ReturnType<typeof summarizeFindings>;
@@ -440,6 +544,7 @@ function assembleRunResult({
 }: AssembleRunResultOptions): RunResult {
   const bomRisk = bomRiskSummaryFromFindings(effectiveFindings);
   const releaseMode = ctx.options.releaseMode;
+  const notChecked = ctx.notChecked.length > 0 ? ctx.notChecked : undefined;
   return {
     schemaVersion: 1,
     tool: {
@@ -465,6 +570,7 @@ function assembleRunResult({
     ...(firmware.dependencies.length > 0 || firmware.warnings.length > 0 ? { firmware } : {}),
     plugins: pluginLoad.plugins,
     generatedAt: new Date().toISOString(),
+    ...(notChecked ? { notChecked } : {}),
   };
 }
 

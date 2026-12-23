@@ -5,6 +5,14 @@
 > **{{labels.releaseModeTitle}}:** {{releaseModeView.badge}} — {{releaseModeView.description}}
 {{/hasReleaseMode}}
 
+{{#hasNotChecked}}
+## {{labels.notChecked}}
+
+{{#notChecked}}
+- `{{ruleId}}` ({{project}}): {{message}}
+{{/notChecked}}
+
+{{/hasNotChecked}}
 {{#hasFindings}}
 ## {{labels.topFindings}}
 

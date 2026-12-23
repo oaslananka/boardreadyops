@@ -118,7 +118,7 @@ describe("BOM attribution on the run result", () => {
     "missing.kicad_sch",
     "main.kicad_sch",
     "C:/external.kicad_sch",
-  ])("rejects unsafe, missing or cyclic sheet references: %s", async (reference) => {
+  ])("records unsafe, missing or cyclic sheet references as not checked: %s", async (reference) => {
     const root = await writeFixture({
       "main/main.kicad_pro": "{}",
       "main/main.kicad_sch": `(kicad_sch (sheet (property "Sheetfile" "${reference}")))`,
@@ -127,12 +127,25 @@ describe("BOM attribution on the run result", () => {
       "main/other/other.kicad_pro": "{}",
       "main/other/other.kicad_sch": '(kicad_sch (symbol (property "Reference" "U88")))',
     });
-    await expect(
-      runPipeline({ path: root, project: "main/main.kicad_pro", rules: ["bom.missing-mpn"], failOn: "never" }),
-    ).rejects.toThrow("BOM schematic hierarchy");
+    const result = await runPipeline({
+      path: root,
+      project: "main/main.kicad_pro",
+      rules: ["bom.missing-mpn"],
+      failOn: "never",
+    });
+    expect(result.notChecked).toEqual([
+      expect.objectContaining({
+        ruleId: "bom.missing-mpn",
+        project: "main/main.kicad_pro",
+        message: expect.stringContaining("BOM schematic hierarchy"),
+      }),
+    ]);
+    expect(result.findings.filter((finding) => finding.ruleId === "bom.missing-mpn")).toEqual([]);
+    expect(result.summary.failed).toBe(true);
+    expect(result.readiness?.status).toBe("blocked");
   });
 
-  it("rejects duplicate designators across repeated sheet instances rather than double counting them", async () => {
+  it("records duplicate designators across repeated sheet instances as not checked rather than double counting them", async () => {
     const rootId = "00000000-0000-0000-0000-000000000001";
     const left = "00000000-0000-0000-0000-000000000002";
     const right = "00000000-0000-0000-0000-000000000003";
@@ -142,12 +155,17 @@ describe("BOM attribution on the run result", () => {
       "main.kicad_pcb": emptyBoard,
       "child.kicad_sch": `(kicad_sch (symbol (property "Reference" "R1") (instances (project "main" (path "/${rootId}/${left}" (reference "R1")) (path "/${rootId}/${right}" (reference "R1"))))))`,
     });
-    await expect(runPipeline({ path: root, rules: ["bom.missing-mpn"], failOn: "never" })).rejects.toThrow(
-      "BOM schematic hierarchy",
-    );
+    const result = await runPipeline({ path: root, rules: ["bom.missing-mpn"], failOn: "never" });
+    expect(result.notChecked).toEqual([
+      expect.objectContaining({
+        ruleId: "bom.missing-mpn",
+        message: expect.stringContaining("BOM schematic hierarchy"),
+      }),
+    ]);
+    expect(result.summary.failed).toBe(true);
   });
 
-  it("rejects repeated sheet references that have no instance-level designators", async () => {
+  it("records repeated sheet references that have no instance-level designators as not checked", async () => {
     const root = await writeFixture({
       "main.kicad_pro": "{}",
       "main.kicad_sch":
@@ -155,12 +173,17 @@ describe("BOM attribution on the run result", () => {
       "main.kicad_pcb": emptyBoard,
       "child.kicad_sch": '(kicad_sch (symbol (property "Reference" "R1")))',
     });
-    await expect(runPipeline({ path: root, rules: ["bom.missing-mpn"], failOn: "never" })).rejects.toThrow(
-      "BOM schematic hierarchy",
-    );
+    const result = await runPipeline({ path: root, rules: ["bom.missing-mpn"], failOn: "never" });
+    expect(result.notChecked).toEqual([
+      expect.objectContaining({
+        ruleId: "bom.missing-mpn",
+        message: expect.stringContaining("BOM schematic hierarchy"),
+      }),
+    ]);
+    expect(result.summary.failed).toBe(true);
   });
 
-  it("rejects a declared sheet inside a directory alias pointing outside the project", async () => {
+  it("records a declared sheet inside a directory alias pointing outside the project as not checked", async () => {
     const root = await writeFixture({
       "main/main.kicad_pro": "{}",
       "main/main.kicad_sch": '(kicad_sch (sheet (property "Sheetfile" "linked/child.kicad_sch")))',
@@ -172,32 +195,46 @@ describe("BOM attribution on the run result", () => {
       path.join(root, "main", "linked"),
       process.platform === "win32" ? "junction" : "dir",
     );
-    await expect(
-      runPipeline({ path: root, project: "main/main.kicad_pro", rules: ["bom.missing-mpn"], failOn: "never" }),
-    ).rejects.toThrow("BOM schematic hierarchy");
+    const result = await runPipeline({
+      path: root,
+      project: "main/main.kicad_pro",
+      rules: ["bom.missing-mpn"],
+      failOn: "never",
+    });
+    expect(result.notChecked).toEqual([
+      expect.objectContaining({
+        ruleId: "bom.missing-mpn",
+        message: expect.stringContaining("BOM schematic hierarchy"),
+      }),
+    ]);
+    expect(result.summary.failed).toBe(true);
   });
 
-  it("rejects malformed declared pages instead of returning partial BOM evidence", async () => {
+  it("records malformed declared pages as not checked instead of returning partial BOM evidence", async () => {
     const root = await writeFixture({
       "main.kicad_pro": "{}",
       "main.kicad_sch": '(kicad_sch (sheet (property "Sheetfile" "child.kicad_sch")))',
       "main.kicad_pcb": emptyBoard,
       "child.kicad_sch": '(kicad_sch (symbol (property "Reference" "R1"))',
     });
-    await expect(runPipeline({ path: root, rules: ["bom.missing-mpn"], failOn: "never" })).rejects.toThrow(
-      "malformed schematic",
-    );
+    const result = await runPipeline({ path: root, rules: ["bom.missing-mpn"], failOn: "never" });
+    expect(result.notChecked).toEqual([
+      expect.objectContaining({ ruleId: "bom.missing-mpn", message: expect.stringContaining("malformed schematic") }),
+    ]);
+    expect(result.summary.failed).toBe(true);
   });
 
-  it("rejects excessive sheet fan-out before reading the declared children", async () => {
+  it("records excessive sheet fan-out as not checked before reading the declared children", async () => {
     const root = await writeFixture({
       "main.kicad_pro": "{}",
       "main.kicad_sch": `(kicad_sch ${Array.from({ length: 500 }, (_, index) => `(sheet (property "Sheetfile" "child${index}.kicad_sch"))`).join(" ")})`,
       "main.kicad_pcb": emptyBoard,
     });
-    await expect(runPipeline({ path: root, rules: ["bom.missing-mpn"], failOn: "never" })).rejects.toThrow(
-      "maximum sheet count",
-    );
+    const result = await runPipeline({ path: root, rules: ["bom.missing-mpn"], failOn: "never" });
+    expect(result.notChecked).toEqual([
+      expect.objectContaining({ ruleId: "bom.missing-mpn", message: expect.stringContaining("maximum sheet count") }),
+    ]);
+    expect(result.summary.failed).toBe(true);
   });
 
   it("does not present partial schematic BOM evidence in a non-BOM scan of a broken hierarchy", async () => {
@@ -211,32 +248,43 @@ describe("BOM attribution on the run result", () => {
     expect(result.fabrication.bom).toEqual([]);
     expect(result.fabrication.outputs.find((output) => output.kind === "bom")?.files).toEqual([]);
     expect(result.boms?.[0]?.components).toEqual([]);
+    expect(result.notChecked ?? []).toEqual([]);
   });
 
-  it("rejects a named foreign symbol instance even at the expected sheet path", async () => {
+  it("records a named foreign symbol instance as not checked even at the expected sheet path", async () => {
     const id = "00000000-0000-0000-0000-000000000001";
     const root = await writeFixture({
       "main.kicad_pro": "{}",
       "main.kicad_sch": `(kicad_sch (uuid ${id}) (symbol (property "Reference" "R1") (instances (project "foreign" (path "/${id}" (reference "R9"))))))`,
       "main.kicad_pcb": emptyBoard,
     });
-    await expect(runPipeline({ path: root, rules: ["bom.missing-mpn"], failOn: "never" })).rejects.toThrow(
-      "instance reference is missing or ambiguous",
-    );
+    const result = await runPipeline({ path: root, rules: ["bom.missing-mpn"], failOn: "never" });
+    expect(result.notChecked).toEqual([
+      expect.objectContaining({
+        ruleId: "bom.missing-mpn",
+        message: expect.stringContaining("instance reference is missing or ambiguous"),
+      }),
+    ]);
+    expect(result.summary.failed).toBe(true);
   });
 
-  it("rejects a sheet without a declared filename", async () => {
+  it("records a sheet without a declared filename as not checked", async () => {
     const root = await writeFixture({
       "main.kicad_pro": "{}",
       "main.kicad_sch": '(kicad_sch (sheet (property "Sheetname" "Missing")))',
       "main.kicad_pcb": emptyBoard,
     });
-    await expect(runPipeline({ path: root, rules: ["bom.missing-mpn"], failOn: "never" })).rejects.toThrow(
-      "missing its declared filename",
-    );
+    const result = await runPipeline({ path: root, rules: ["bom.missing-mpn"], failOn: "never" });
+    expect(result.notChecked).toEqual([
+      expect.objectContaining({
+        ruleId: "bom.missing-mpn",
+        message: expect.stringContaining("missing its declared filename"),
+      }),
+    ]);
+    expect(result.summary.failed).toBe(true);
   });
 
-  it("rejects a same-path duplicate sheet UUID", async () => {
+  it("records a same-path duplicate sheet UUID as not checked", async () => {
     const rootId = "00000000-0000-0000-0000-000000000001";
     const pageId = "00000000-0000-0000-0000-000000000002";
     const root = await writeFixture({
@@ -246,20 +294,52 @@ describe("BOM attribution on the run result", () => {
       "a.kicad_sch": "(kicad_sch)",
       "b.kicad_sch": "(kicad_sch)",
     });
-    await expect(runPipeline({ path: root, rules: ["bom.missing-mpn"], failOn: "never" })).rejects.toThrow(
-      "BOM schematic hierarchy",
-    );
+    const result = await runPipeline({ path: root, rules: ["bom.missing-mpn"], failOn: "never" });
+    expect(result.notChecked).toEqual([
+      expect.objectContaining({
+        ruleId: "bom.missing-mpn",
+        message: expect.stringContaining("BOM schematic hierarchy"),
+      }),
+    ]);
+    expect(result.summary.failed).toBe(true);
   });
 
-  it("keeps hostile fan-out a hard error even during a non-BOM scan", async () => {
+  it("keeps hostile fan-out from producing partial BOM evidence even during a non-BOM scan", async () => {
     const root = await writeFixture({
       "main.kicad_pro": "{}",
       "main.kicad_sch": `(kicad_sch ${Array.from({ length: 500 }, (_, index) => `(sheet (property "Sheetfile" "child${index}.kicad_sch"))`).join(" ")})`,
       "main.kicad_pcb": emptyBoard,
     });
-    await expect(runPipeline({ path: root, rules: ["release.revision-set"], failOn: "never" })).rejects.toThrow(
-      "maximum sheet count",
+    const result = await runPipeline({ path: root, rules: ["release.revision-set"], failOn: "never" });
+    expect(result.fabrication.bom).toEqual([]);
+    expect(result.boms?.[0]?.components).toEqual([]);
+    expect(result.notChecked).toEqual([
+      expect.objectContaining({
+        ruleId: "bom.evidence",
+        project: "main.kicad_pro",
+        message: expect.stringContaining("maximum sheet count"),
+      }),
+    ]);
+    expect(result.summary.failed).toBe(true);
+    expect(result.readiness?.status).toBe("blocked");
+  });
+
+  it("does not add a duplicate BOM-evidence not-checked entry when a full run already reported the hierarchy", async () => {
+    const root = await writeFixture({
+      "main.kicad_pro": "{}",
+      "main.kicad_sch": `(kicad_sch ${Array.from({ length: 500 }, (_, index) => `(sheet (property "Sheetfile" "child${index}.kicad_sch"))`).join(" ")})`,
+      "main.kicad_pcb": emptyBoard,
+    });
+    const result = await runPipeline({ path: root, failOn: "never" });
+    const notChecked = result.notChecked ?? [];
+    const bomEvidence = notChecked.filter((entry) => entry.ruleId === "bom.evidence");
+    const bomRuleEntries = notChecked.filter(
+      (entry) => entry.ruleId.startsWith("bom.") && entry.ruleId !== "bom.evidence",
     );
+    expect(bomRuleEntries.length).toBeGreaterThan(0);
+    expect(bomEvidence).toEqual([]);
+    expect(result.summary.failed).toBe(true);
+    expect(result.readiness?.status).toBe("blocked");
   });
 
   it("rejects non-file and oversized schematic pages before reading their contents", async () => {
@@ -369,9 +449,19 @@ describe("BOM attribution on the run result", () => {
         .filter((finding) => finding.ruleId === "bom.missing-mpn")
         .map((finding) => finding.details?.reference),
     ).toEqual(["R1"]);
-    await expect(
-      runPipeline({ path: root, bom: "export.csv", rules: ["bom.identity-conflicts"], failOn: "never" }),
-    ).rejects.toThrow("BOM schematic hierarchy");
+    const resultWithBrokenHierarchy = await runPipeline({
+      path: root,
+      bom: "export.csv",
+      rules: ["bom.identity-conflicts"],
+      failOn: "never",
+    });
+    expect(resultWithBrokenHierarchy.notChecked).toEqual([
+      expect.objectContaining({
+        ruleId: "bom.identity-conflicts",
+        message: expect.stringContaining("BOM schematic hierarchy"),
+      }),
+    ]);
+    expect(resultWithBrokenHierarchy.summary.failed).toBe(true);
   });
 
   it("keeps a project with no resolvable BOM as an empty entry rather than omitting it", async () => {

@@ -7,6 +7,7 @@ import type { SnapshotArtifact } from "@boardreadyops/contracts";
 import { cloudFindingMetadata } from "@boardreadyops/contracts";
 import { mapFindingsForCloud } from "../core/cloud-findings.js";
 import type { Logger } from "../core/logger.js";
+import { resultDecision } from "../core/not-checked.js";
 import type { RunResult } from "../core/result.js";
 import { generateSnapshots } from "../kicad/snapshots.js";
 import { resolveGitExecutable } from "../util/git-resolver.js";
@@ -174,6 +175,8 @@ export async function publishActionRunToCloud(
         artifacts: [],
         ...(native ? { snapshots: native.snapshots } : {}),
         evidenceDigest: publishedEvidenceDigest,
+        decision: resultDecision(result),
+        ...(result.notChecked?.length ? { notChecked: result.notChecked } : {}),
         title: `Action review for ${publishedCommitSha.slice(0, 8)}`,
       }),
     });

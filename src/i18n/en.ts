@@ -183,6 +183,7 @@ export const en = {
   "report.bomRisk.overallScore": "Overall BOM risk score",
   "report.bomRisk.components": "at-risk components",
   "report.bomRisk.noRisk": "No BOM supply-chain risk detected.",
+  "report.notChecked": "Not checked",
   "report.releaseMode.title": "Release Mode",
   "report.releaseMode.prototype":
     "Controlled risk is allowed. Missing recommended outputs and expired waivers are advisory.",

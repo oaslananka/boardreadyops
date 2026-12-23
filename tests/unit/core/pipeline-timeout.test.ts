@@ -8,7 +8,7 @@ import { clearRulesForTests, type Rule, registerRule } from "../../../src/core/r
 const fixtureDir = path.resolve(process.cwd(), "tests/fixtures/projects/jlcpcb-complete");
 
 describe("Pipeline Rule Performance Budget & Timeout", () => {
-  it("enforces configured per-rule timeout when a rule hangs or exceeds duration", async () => {
+  it("records a timed-out rule as not checked and does not fail the whole run", async () => {
     clearRulesForTests();
     const slowRule: Rule = {
       meta: {
@@ -47,13 +47,21 @@ rules:
     );
 
     try {
-      await expect(
-        runPipeline({
-          path: fixtureDir,
-          config: configPath,
-          rules: ["custom.slow-rule"],
-        }),
-      ).rejects.toThrow(/timed out after 30ms/);
+      const result = await runPipeline({
+        path: fixtureDir,
+        config: configPath,
+        rules: ["custom.slow-rule"],
+      });
+      expect(result.notChecked).toEqual([
+        {
+          ruleId: "custom.slow-rule",
+          project: expect.any(String),
+          message: 'Rule "custom.slow-rule" timed out after 30ms.',
+        },
+      ]);
+      expect(result.summary.failed).toBe(true);
+      expect(result.readiness?.status).toBe("blocked");
+      expect(result.readiness?.warnings).toEqual(expect.arrayContaining([expect.stringContaining("custom.slow-rule")]));
     } finally {
       await fs.rm(tempDir, { recursive: true, force: true });
       clearRulesForTests();

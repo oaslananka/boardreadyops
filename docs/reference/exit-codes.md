@@ -15,11 +15,12 @@ for the canonical implementation (`prepareRun`, `runCommand`).
 
 | Exit code | Meaning | Where it comes from |
 | --- | --- | --- |
-| `0` | Success. No findings at or above the `--fail-on` threshold. | `runCommand` returns `result.summary.failed ? 1 : 0` (`src/cli/commands/run.ts`). |
+| `0` | Success. No findings at or above the `--fail-on` threshold and no checks that could not run. | `runCommand` returns `0` only when the run is not failed (`src/cli/commands/run.ts`). |
 | `1` | The pipeline ran but reported blocking findings, or a decision-producing command (release prepare, release handoff, policy, review) failed its gate. | `run.ts`, [`releasePrepareExitCode`](https://github.com/oaslananka/boardreadyops/blob/main/src/release/prepare.ts) (`src/release/prepare.ts:56`), `src/cli/commands/policy.ts`, `src/cli/commands/review.ts`. |
 | `2` | Configuration or usage error: invalid `boardreadyops.yml`, an unknown flag value, or an unhandled error caught at the top of the CLI before a result could be produced. | `prepareRun` (`src/cli/commands/run.ts:109-119`) for invalid config; `src/cli/index.ts:33-36` as the top-level catch-all for any error that escapes a command handler; also used directly by `explain`, `fix`, `generate`, `sbom`, `init`, `vendor`, and `release` for bad arguments. |
 | `3` | Environment error: a required external dependency is missing, in practice `kicad-cli` when `--require-kicad` is set. | `prepareRun` (`src/cli/commands/run.ts:122-132`); `release prepare`'s generation stage (`src/cli/commands/release.ts:117-123`); `generate` (`src/cli/commands/generate.ts:56`). |
 | `4` | Internal/unexpected error, scoped to the `boardreadyops runner` subcommands (`runner once`, `runner serve`, `runner activate`, enrollment commands). | `src/cli/commands/runner.ts` (each runner subcommand catches its own errors and returns `4` rather than letting them propagate). |
+| `5` | One or more rules could not run (threw or timed out). The run is never a pass; not-checked rules are reported in the result. In enforce mode, `run`/`check` exits with this distinct code instead of `1`. | `runCommand` (`src/cli/commands/run.ts`) when `result.notChecked` is non-empty and mode is `enforce`. |
 
 Notes and exceptions to the shared convention:
 

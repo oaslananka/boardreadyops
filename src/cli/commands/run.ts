@@ -5,6 +5,7 @@ import { type LoadedConfig, loadConfig } from "../../core/config.js";
 import type { PipelineOptions } from "../../core/context.js";
 import { createFinding, type FailOn, type Finding, summarizeFindings } from "../../core/findings.js";
 import { createLogger, type LogFormat, type LogLevel, parseLogFormat, parseLogLevel } from "../../core/logger.js";
+import { hasNotChecked, runResultIsNonPass } from "../../core/not-checked.js";
 import { canonicalRoot, runPipeline } from "../../core/pipeline.js";
 import type { RunResult } from "../../core/result.js";
 import { boardReadyVersion } from "../../generated/version.js";
@@ -134,6 +135,13 @@ async function prepareRun(
   return { loaded, exitCode: 3 };
 }
 
+function resolveResultExitCode(result: RunResult, mode: CommonCliOptions["mode"]): number {
+  if (hasNotChecked(result) && (mode ?? "warn") === "enforce") {
+    return 5;
+  }
+  return runResultIsNonPass(result) ? 1 : 0;
+}
+
 function preflightStatusMessage(exitCode: number, findingCount: number): string {
   if (exitCode !== 0) return "❌ \x1b[31mPreflight Failed!\x1b[0m";
   if (findingCount === 0) return "✨ \x1b[32mPreflight Passed!\x1b[0m";
@@ -183,7 +191,7 @@ export async function runCommand(
           },
           logger,
         );
-        const resultExitCode = result.summary.failed ? 1 : 0;
+        const resultExitCode = resolveResultExitCode(result, options.mode);
         const cliResult = withCliStatus(result, resultExitCode);
 
         if (spinner) {
