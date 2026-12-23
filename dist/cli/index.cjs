@@ -41947,9 +41947,15 @@ init_version();
 var import_node_crypto = require("node:crypto");
 var import_promises = __toESM(require("node:fs/promises"), 1);
 var import_node_path2 = __toESM(require("node:path"), 1);
-async function sha256File(file3) {
+async function withFileContent(file3, use) {
   const content = await import_promises.default.readFile(file3);
-  return { sha256: (0, import_node_crypto.createHash)("sha256").update(content).digest("hex"), bytes: content.byteLength };
+  return use(content);
+}
+function sha256File(file3) {
+  return withFileContent(file3, (content) => ({
+    sha256: (0, import_node_crypto.createHash)("sha256").update(content).digest("hex"),
+    bytes: content.byteLength
+  }));
 }
 async function pathExists(file3) {
   try {

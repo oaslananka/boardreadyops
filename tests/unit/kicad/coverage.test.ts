@@ -21,6 +21,7 @@ import { buildSchematicNetGraph, discoverSchematicFileTree } from "../../../src/
 import { activeVariantDnpRefs, parseVariants } from "../../../src/kicad/variants.js";
 import { parseKicadMajor } from "../../../src/kicad/version.js";
 import { writeFixture } from "../rules/helpers.js";
+import { writeExecutable } from "./fake-cli.js";
 
 const SLOW_FIXTURE_TIMEOUT_MS = 15_000;
 const originalPlatform = process.platform;
@@ -649,17 +650,4 @@ function primitiveNest(depth: number): unknown {
     value = { value };
   }
   return value;
-}
-
-async function writeExecutable(root: string, basename: string, bodyLines: string[]): Promise<string> {
-  const js = path.join(root, `${basename}.mjs`);
-  const script = path.join(root, process.platform === "win32" ? `${basename}.cmd` : basename);
-  await fs.writeFile(js, `const args = process.argv.slice(2);\n${bodyLines.join("\n")}\n`, "utf8");
-  if (process.platform === "win32") {
-    await fs.writeFile(script, `@echo off\r\n"${process.execPath}" "${js}" %*\r\n`, "utf8");
-  } else {
-    await fs.writeFile(script, `#!/bin/sh\nexec "${process.execPath}" "${js}" "$@"\n`, "utf8");
-    await fs.chmod(script, 0o755);
-  }
-  return script;
 }
