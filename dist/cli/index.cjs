@@ -80318,7 +80318,7 @@ async function writeReports(result, root, outputs, loaded, stdout, locale = "en"
   }
   return Object.fromEntries(written);
 }
-async function reportText(format, result, locale, page) {
+function reportText(format, result, locale, page) {
   switch (format) {
     case "json":
       return formatJson(result);
@@ -80329,7 +80329,7 @@ async function reportText(format, result, locale, page) {
     case "junit":
       return formatJunit(result);
     case "html":
-      return await createBoardReport(result, page());
+      return createBoardReport(result, page());
   }
 }
 var REPORT_LABELS = /* @__PURE__ */ new Map([

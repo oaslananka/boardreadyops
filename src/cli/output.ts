@@ -46,12 +46,12 @@ export async function writeReports(
   return Object.fromEntries(written);
 }
 
-async function reportText(
+function reportText(
   format: ReportFormat,
   result: RunResult,
   locale: Locale,
   page: () => BoardReportOptions,
-): Promise<string> {
+): string | Promise<string> {
   switch (format) {
     case "json":
       return formatJson(result);
@@ -62,7 +62,7 @@ async function reportText(
     case "junit":
       return formatJunit(result);
     case "html":
-      return await createBoardReport(result, page());
+      return createBoardReport(result, page());
   }
 }
 
