@@ -81006,33 +81006,30 @@ async function startLiveServer() {
   let newest;
   let state = { phase: "checking", version: 0 };
   let host = "";
-  const answers = /* @__PURE__ */ new Map([
-    [
-      base,
-      (response, data) => {
+  const follow2 = (response) => {
+    response.writeHead(200, { ...HEADERS, "content-type": "text/event-stream" });
+    response.write(message(state));
+    listeners.add(response);
+    response.on("close", () => listeners.delete(response));
+  };
+  const answer2 = (path99, response, data) => {
+    switch (path99) {
+      case base:
         send(response, "text/html; charset=utf-8", boardPageHtml(data, { version: state.version }));
-      }
-    ],
-    [
-      `${base}report.json`,
-      (response, data) => {
+        break;
+      case `${base}report.json`:
         send(response, "application/json", JSON.stringify(data));
-      }
-    ],
-    [
-      `${base}events`,
-      (response) => {
-        response.writeHead(200, { ...HEADERS, "content-type": "text/event-stream" });
-        response.write(message(state));
-        listeners.add(response);
-        response.on("close", () => listeners.delete(response));
-      }
-    ]
-  ]);
+        break;
+      case `${base}events`:
+        follow2(response);
+        break;
+      default:
+        response.writeHead(404, HEADERS).end();
+    }
+  };
   const server = import_node_http.default.createServer((request, response) => {
     const known = request.method === "GET" && request.headers.host === host;
-    const answer2 = known ? answers.get(request.url ?? "") : void 0;
-    if (answer2 && newest) answer2(response, newest);
+    if (known && newest) answer2(request.url, response, newest);
     else response.writeHead(404, HEADERS).end();
   });
   host = `${LOOPBACK}:${await listen(server)}`;

@@ -31,35 +31,33 @@ export async function startLiveServer(): Promise<LiveServer> {
   let state: LiveState = { phase: "checking", version: 0 };
   let host = "";
 
-  const answers = new Map<string, (response: http.ServerResponse, data: BoardPageData) => void>([
-    [
-      base,
-      (response, data) => {
+  const follow = (response: http.ServerResponse): void => {
+    response.writeHead(200, { ...HEADERS, "content-type": "text/event-stream" });
+    response.write(message(state));
+    listeners.add(response);
+    response.on("close", () => listeners.delete(response));
+  };
+
+  const answer = (path: string | undefined, response: http.ServerResponse, data: BoardPageData): void => {
+    switch (path) {
+      case base:
         send(response, "text/html; charset=utf-8", boardPageHtml(data, { version: state.version }));
-      },
-    ],
-    [
-      `${base}report.json`,
-      (response, data) => {
+        break;
+      case `${base}report.json`:
         send(response, "application/json", JSON.stringify(data));
-      },
-    ],
-    [
-      `${base}events`,
-      (response) => {
-        response.writeHead(200, { ...HEADERS, "content-type": "text/event-stream" });
-        response.write(message(state));
-        listeners.add(response);
-        response.on("close", () => listeners.delete(response));
-      },
-    ],
-  ]);
+        break;
+      case `${base}events`:
+        follow(response);
+        break;
+      default:
+        response.writeHead(404, HEADERS).end();
+    }
+  };
 
   const server = http.createServer((request, response) => {
     // A web page can point its own host name at this computer. The browser then still sends that name.
     const known = request.method === "GET" && request.headers.host === host;
-    const answer = known ? answers.get(request.url ?? "") : undefined;
-    if (answer && newest) answer(response, newest);
+    if (known && newest) answer(request.url, response, newest);
     else response.writeHead(404, HEADERS).end();
   });
   host = `${LOOPBACK}:${await listen(server)}`;
