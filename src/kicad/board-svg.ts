@@ -14,14 +14,13 @@ interface SvgNode {
 
 const MAX_SVG_BYTES = 4 * 1024 * 1024;
 const MAX_SVG_DEPTH = 24;
-const NUMBER = String.raw`[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?`;
-const NUMBER_WITH_UNIT = new RegExp(`^${NUMBER}(?:%|px|mm|cm|in|pt|em|ex)?$`);
-const NUMBER_LIST = new RegExp(String.raw`^${NUMBER}(?:[\s,]+${NUMBER})*$`);
 const COLOR =
   /^(?:#[0-9a-fA-F]{3,8}|none|currentcolor|transparent|[a-zA-Z]+|rgb\(\s*[\d.%\s,]+\)|rgba\(\s*[\d.%\s,]+\))$/;
 const PATH_DATA = /^[0-9eE\s.,+\-MLHVZmlhvzCSQqTtAa]+$/;
-const NAME_TOKEN = /^(?:matrix|translate|scale|rotate|skewX|skewY)$/;
-const TRANSFORM_NUMBER = /^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?$/;
+const TRANSFORM_PATTERN = /([a-zA-Z]+)\(([^()]*)\)/gu;
+const LENGTH_UNITS = ["%", "px", "mm", "cm", "in", "pt", "em", "ex"];
+
+const TRANSFORM_NAMES = new Set(["matrix", "translate", "scale", "rotate", "skewX", "skewY"]);
 
 const SVG_ELEMENTS = new Set([
   "svg",
@@ -66,29 +65,29 @@ const STYLE_PROPERTIES = new Set([
 type AttrRule = (value: string) => boolean;
 
 const ATTRIBUTE_RULES = new Map<string, AttrRule>([
-  ["viewBox", (value) => NUMBER_LIST.test(value) && value.trim().split(/\s+/u).length === 4],
-  ["width", (value) => NUMBER_WITH_UNIT.test(value)],
-  ["height", (value) => NUMBER_WITH_UNIT.test(value)],
-  ["x", (value) => NUMBER_WITH_UNIT.test(value)],
-  ["y", (value) => NUMBER_WITH_UNIT.test(value)],
-  ["cx", (value) => NUMBER_WITH_UNIT.test(value)],
-  ["cy", (value) => NUMBER_WITH_UNIT.test(value)],
-  ["r", (value) => NUMBER_WITH_UNIT.test(value)],
-  ["rx", (value) => NUMBER_WITH_UNIT.test(value)],
-  ["ry", (value) => NUMBER_WITH_UNIT.test(value)],
-  ["x1", (value) => NUMBER_WITH_UNIT.test(value)],
-  ["y1", (value) => NUMBER_WITH_UNIT.test(value)],
-  ["x2", (value) => NUMBER_WITH_UNIT.test(value)],
-  ["y2", (value) => NUMBER_WITH_UNIT.test(value)],
-  ["font-size", (value) => NUMBER_WITH_UNIT.test(value)],
-  ["textLength", (value) => NUMBER_WITH_UNIT.test(value)],
-  ["opacity", (value) => NUMBER_WITH_UNIT.test(value)],
-  ["fill-opacity", (value) => NUMBER_WITH_UNIT.test(value)],
-  ["stroke-opacity", (value) => NUMBER_WITH_UNIT.test(value)],
-  ["stroke-width", (value) => NUMBER_WITH_UNIT.test(value)],
-  ["stroke-miterlimit", (value) => NUMBER_WITH_UNIT.test(value)],
-  ["stroke-dashoffset", (value) => NUMBER_WITH_UNIT.test(value)],
-  ["stroke-dasharray", (value) => value === "none" || NUMBER_LIST.test(value)],
+  ["viewBox", isViewBox],
+  ["width", isNumberWithUnit],
+  ["height", isNumberWithUnit],
+  ["x", isNumberWithUnit],
+  ["y", isNumberWithUnit],
+  ["cx", isNumberWithUnit],
+  ["cy", isNumberWithUnit],
+  ["r", isNumberWithUnit],
+  ["rx", isNumberWithUnit],
+  ["ry", isNumberWithUnit],
+  ["x1", isNumberWithUnit],
+  ["y1", isNumberWithUnit],
+  ["x2", isNumberWithUnit],
+  ["y2", isNumberWithUnit],
+  ["font-size", isNumberWithUnit],
+  ["textLength", isNumberWithUnit],
+  ["opacity", isNumberWithUnit],
+  ["fill-opacity", isNumberWithUnit],
+  ["stroke-opacity", isNumberWithUnit],
+  ["stroke-width", isNumberWithUnit],
+  ["stroke-miterlimit", isNumberWithUnit],
+  ["stroke-dashoffset", isNumberWithUnit],
+  ["stroke-dasharray", (value) => value === "none" || isNumberList(value)],
   ["stroke-linecap", (value) => /^(?:butt|round|square)$/.test(value)],
   ["stroke-linejoin", (value) => /^(?:miter|round|bevel)$/.test(value)],
   ["fill-rule", (value) => /^(?:evenodd|nonzero)$/.test(value)],
@@ -100,13 +99,62 @@ const ATTRIBUTE_RULES = new Map<string, AttrRule>([
   ["display", (value) => /^\w+$/.test(value)],
   ["visibility", (value) => /^\w+$/.test(value)],
   ["version", (value) => /^[\d.]+$/.test(value)],
-  ["transform", (value) => isSafeTransform(value)],
+  ["transform", isValidTransform],
   ["fill", (value) => COLOR.test(value)],
   ["stroke", (value) => COLOR.test(value)],
   ["color", (value) => COLOR.test(value)],
   ["d", (value) => PATH_DATA.test(value) && /[MLHVZmlhvz]/.test(value)],
-  ["points", (value) => NUMBER_LIST.test(value)],
+  ["points", isNumberList],
 ]);
+
+function isNumber(value: string): boolean {
+  const trimmed = value.trim();
+  return trimmed !== "" && !/[^0-9.eE+-]/u.test(trimmed) && Number.isFinite(Number(trimmed));
+}
+
+function splitList(value: string): string[] {
+  const trimmed = value.trim();
+  return trimmed === "" ? [] : trimmed.split(/[\s,]+/u);
+}
+
+function isNumberList(value: string): boolean {
+  const parts = splitList(value);
+  return parts.length > 0 && parts.every(isNumber);
+}
+
+function isNumberWithUnit(value: string): boolean {
+  const trimmed = value.trim();
+  for (const unit of LENGTH_UNITS) {
+    if (trimmed.endsWith(unit)) return isNumber(trimmed.slice(0, -unit.length));
+  }
+  return isNumber(trimmed);
+}
+
+function isViewBox(value: string): boolean {
+  const parts = splitList(value);
+  return parts.length === 4 && parts.every(isNumber);
+}
+
+function isTransformGap(value: string): boolean {
+  return /^[\s,]*$/u.test(value);
+}
+
+function isValidTransform(value: string): boolean {
+  let cursor = 0;
+  let count = 0;
+  for (const match of value.matchAll(TRANSFORM_PATTERN)) {
+    const start = match.index ?? 0;
+    const text = match.at(0) ?? "";
+    const name = match.at(1) ?? "";
+    const args = match.at(2) ?? "";
+    if (!isTransformGap(value.slice(cursor, start))) return false;
+    if (!TRANSFORM_NAMES.has(name) || !isNumberList(args)) return false;
+    cursor = start + text.length;
+    count += 1;
+  }
+  if (!isTransformGap(value.slice(cursor))) return false;
+  return count > 0 || value.trim().length === 0;
+}
 
 /**
  * KiCad SVG text is untrusted design data: keep only an allow-list of elements
@@ -122,102 +170,6 @@ export function sanitizeBoardSvg(raw: string, idPrefix: string, crop?: Crop): st
   return serialized;
 }
 
-function isSafeTransform(value: string): boolean {
-  let index = 0;
-  let saw = false;
-  while (index < value.length) {
-    while (index < value.length && isSpace(value.charCodeAt(index))) index += 1;
-    if (index >= value.length) break;
-    const nameEnd = readName(value, index);
-    if (nameEnd === index) return false;
-    const name = value.slice(index, nameEnd);
-    if (!NAME_TOKEN.test(name)) return false;
-    index = skipSpaces(value, nameEnd);
-    if (value[index] !== "(") return false;
-    index += 1;
-    index = readNumberList(value, index);
-    if (index < 0) return false;
-    index = skipSpaces(value, index);
-    if (value[index] !== ")") return false;
-    index += 1;
-    saw = true;
-  }
-  return saw || value.trim().length === 0;
-}
-
-function readName(value: string, start: number): number {
-  let index = start;
-  while (index < value.length && isNameChar(value.charCodeAt(index))) index += 1;
-  return index;
-}
-
-function readNumberList(value: string, start: number): number {
-  let index = skipSpaces(value, start);
-  let sawNumber = false;
-  while (index < value.length) {
-    const end = readNumber(value, index);
-    if (end === index) break;
-    const token = value.slice(index, end);
-    if (!TRANSFORM_NUMBER.test(token)) return -1;
-    sawNumber = true;
-    index = skipSpaces(value, end);
-    if (value[index] === ",") {
-      index = skipSpaces(value, index + 1);
-    }
-  }
-  return sawNumber ? index : index;
-}
-
-function readNumber(value: string, start: number): number {
-  let index = start;
-  const first = value[index];
-  if (first === "+" || first === "-") index += 1;
-  let digits = 0;
-  while (index < value.length && isDigit(value.charCodeAt(index))) {
-    index += 1;
-    digits += 1;
-  }
-  if (value[index] === ".") {
-    index += 1;
-    while (index < value.length && isDigit(value.charCodeAt(index))) {
-      index += 1;
-      digits += 1;
-    }
-  }
-  if (digits === 0) return start;
-  const exp = value[index];
-  if (exp === "e" || exp === "E") {
-    let expIndex = index + 1;
-    const sign = value[expIndex];
-    if (sign === "+" || sign === "-") expIndex += 1;
-    let expDigits = 0;
-    while (expIndex < value.length && isDigit(value.charCodeAt(expIndex))) {
-      expIndex += 1;
-      expDigits += 1;
-    }
-    if (expDigits > 0) index = expIndex;
-  }
-  return index;
-}
-
-function isSpace(code: number): boolean {
-  return code === 32 || code === 9 || code === 10 || code === 13;
-}
-
-function isDigit(code: number): boolean {
-  return code >= 48 && code <= 57;
-}
-
-function isNameChar(code: number): boolean {
-  return (code >= 65 && code <= 90) || (code >= 97 && code <= 122);
-}
-
-function skipSpaces(value: string, start: number): number {
-  let index = start;
-  while (index < value.length && isSpace(value.charCodeAt(index))) index += 1;
-  return index;
-}
-
 function parseSvgDocument(raw: string): SvgNode | undefined {
   const root: SvgNode = { name: "#root", attrs: [], children: [], text: "" };
   const stack: SvgNode[] = [root];
@@ -225,71 +177,77 @@ function parseSvgDocument(raw: string): SvgNode | undefined {
   while (index < raw.length) {
     const open = raw.indexOf("<", index);
     if (open < 0) {
-      appendText(stack.at(-1), raw.slice(index));
+      if (!appendText(stack, raw.slice(index))) return undefined;
       break;
     }
-    if (open > index) appendText(stack.at(-1), raw.slice(index, open));
-    const next = raw[open + 1];
-    if (next === "?") {
-      const end = raw.indexOf("?>", open + 2);
-      if (end < 0) return undefined;
-      index = end + 2;
-      continue;
-    }
-    if (next === "!") {
-      const end = skipDeclaration(raw, open);
-      if (end < 0) return undefined;
-      index = end;
-      continue;
-    }
-    if (next === "/") {
-      const close = raw.indexOf(">", open + 2);
-      if (close < 0) return undefined;
-      const name = raw.slice(open + 2, close).trim();
-      const top = stack.at(-1);
-      if (stack.length === 1 || !top || top.name !== name) return undefined;
-      stack.pop();
-      index = close + 1;
-      continue;
-    }
-    const tag = parseOpenTag(raw, open);
-    if (!tag) return undefined;
-    const node: SvgNode = { name: tag.name, attrs: tag.attrs, children: [], text: "" };
-    const parent = stack.at(-1);
-    if (!parent) return undefined;
-    parent.children.push(node);
-    if (!tag.selfClosing) {
-      stack.push(node);
-      if (stack.length > MAX_SVG_DEPTH + 1) return undefined;
-    }
-    index = tag.end;
+    if (open > index && !appendText(stack, raw.slice(index, open))) return undefined;
+    const end = parseTag(raw, open, stack);
+    if (end === undefined) return undefined;
+    index = end;
   }
   if (stack.length !== 1) return undefined;
+  if (root.children.length !== 1) return undefined;
   const candidates = root.children.filter((child) => child.name === "svg");
-  if (root.children.length !== 1 || candidates.length !== 1) return undefined;
-  return candidates[0];
+  return candidates.length === 1 ? candidates.at(0) : undefined;
 }
 
-function skipDeclaration(raw: string, start: number): number {
+function parseTag(raw: string, open: number, stack: SvgNode[]): number | undefined {
+  const next = raw.charAt(open + 1);
+  if (next === "?") return parseProcessingInstruction(raw, open);
+  if (next === "!") return skipDeclaration(raw, open);
+  if (next === "/") return parseClosingTag(raw, open, stack);
+  return parseElementTag(raw, open, stack);
+}
+
+function parseProcessingInstruction(raw: string, open: number): number | undefined {
+  const end = raw.indexOf("?>", open + 2);
+  return end < 0 ? undefined : end + 2;
+}
+
+function parseClosingTag(raw: string, open: number, stack: SvgNode[]): number | undefined {
+  const close = raw.indexOf(">", open + 2);
+  if (close < 0) return undefined;
+  const name = raw.slice(open + 2, close).trim();
+  const top = stack.at(-1);
+  if (stack.length === 1 || !top || top.name !== name) return undefined;
+  stack.pop();
+  return close + 1;
+}
+
+function parseElementTag(raw: string, open: number, stack: SvgNode[]): number | undefined {
+  const tag = parseOpenTag(raw, open);
+  if (!tag) return undefined;
+  const parent = stack.at(-1);
+  if (!parent) return undefined;
+  const node: SvgNode = { name: tag.name, attrs: tag.attrs, children: [], text: "" };
+  parent.children.push(node);
+  if (!tag.selfClosing) {
+    stack.push(node);
+    if (stack.length > MAX_SVG_DEPTH + 1) return undefined;
+  }
+  return tag.end;
+}
+
+function skipDeclaration(raw: string, start: number): number | undefined {
   if (raw.startsWith("<!--", start)) {
     const end = raw.indexOf("-->", start + 4);
-    return end < 0 ? -1 : end + 3;
+    return end < 0 ? undefined : end + 3;
   }
   // CDATA and entity declarations are not emitted by KiCad and are risky.
-  if (raw.startsWith("<![CDATA[", start)) return -1;
-  if (/^<!ENTITY\b/iu.test(raw.slice(start))) return -1;
+  if (raw.startsWith("<![CDATA[", start)) return undefined;
+  if (/^<!ENTITY\b/iu.test(raw.slice(start))) return undefined;
   if (raw.startsWith("<!DOCTYPE", start)) {
     return skipDoctype(raw, start);
   }
   // Unknown declaration: refuse rather than guessing.
-  return -1;
+  return undefined;
 }
 
-function skipDoctype(raw: string, start: number): number {
+function skipDoctype(raw: string, start: number): number | undefined {
   let depth = 0;
   let quote: '"' | "'" | undefined;
   for (let index = start; index < raw.length; index += 1) {
-    const char = raw[index];
+    const char = raw.charAt(index);
     if (quote) {
       if (char === quote) quote = undefined;
       continue;
@@ -304,12 +262,16 @@ function skipDoctype(raw: string, start: number): number {
       if (depth === 0) return index + 1;
     }
   }
-  return -1;
+  return undefined;
 }
 
-function appendText(node: SvgNode | undefined, value: string): void {
-  if (!node || value.length === 0) return;
+function appendText(stack: SvgNode[], value: string): boolean {
+  if (value.length === 0) return true;
+  const node = stack.at(-1);
+  if (!node) return false;
+  if (node.name === "#root") return value.trim().length === 0;
   node.text += decodeXmlText(value);
+  return true;
 }
 
 function decodeXmlText(value: string): string {
@@ -326,16 +288,17 @@ function parseOpenTag(
   start: number,
 ): { name: string; attrs: [string, string][]; end: number; selfClosing: boolean } | undefined {
   const nameMatch = /^<([a-zA-Z][\w:-]*)/u.exec(text.slice(start));
-  if (!nameMatch) return undefined;
-  const name = nameMatch[1];
+  const name = nameMatch?.at(1);
   if (!name) return undefined;
-  let cursor = start + nameMatch[0].length;
+  let cursor = start + (nameMatch?.at(0)?.length ?? 0);
   const attrs: [string, string][] = [];
   while (cursor < text.length) {
     cursor = skipSpaces(text, cursor);
-    const current = text[cursor];
+    const current = text.charAt(cursor);
     if (current === ">") return { name, attrs, end: cursor + 1, selfClosing: false };
-    if (current === "/" && text[cursor + 1] === ">") return { name, attrs, end: cursor + 2, selfClosing: true };
+    if (current === "/" && text.charAt(cursor + 1) === ">") {
+      return { name, attrs, end: cursor + 2, selfClosing: true };
+    }
     const parsed = parseAttribute(text, cursor);
     if (!parsed) return undefined;
     attrs.push(parsed.attr);
@@ -346,13 +309,14 @@ function parseOpenTag(
 
 function parseAttribute(text: string, start: number): { attr: [string, string]; end: number } | undefined {
   const nameMatch = /^[\w:.-]+/u.exec(text.slice(start));
-  if (!nameMatch) return undefined;
-  let cursor = start + nameMatch[0].length;
+  const name = nameMatch?.at(0);
+  if (!name) return undefined;
+  let cursor = start + name.length;
   cursor = skipSpaces(text, cursor);
   let value = "";
-  if (text[cursor] === "=") {
+  if (text.charAt(cursor) === "=") {
     cursor = skipSpaces(text, cursor + 1);
-    const quote = text[cursor];
+    const quote = text.charAt(cursor);
     if (quote === '"' || quote === "'") {
       const end = text.indexOf(quote, cursor + 1);
       if (end < 0) return undefined;
@@ -360,17 +324,20 @@ function parseAttribute(text: string, start: number): { attr: [string, string]; 
       cursor = end + 1;
     } else {
       const unquoted = /^[^\s>]*/u.exec(text.slice(cursor));
-      if (!unquoted || unquoted[0].length === 0) return undefined;
-      value = decodeXmlText(unquoted[0]);
-      cursor += unquoted[0].length;
+      const rawValue = unquoted?.at(0) ?? "";
+      if (rawValue.length === 0) return undefined;
+      value = decodeXmlText(rawValue);
+      cursor += rawValue.length;
     }
   }
-  return { attr: [nameMatch[0], value], end: cursor };
+  return { attr: [name, value], end: cursor };
 }
 
 function serializeSvg(root: SvgNode, idPrefix: string, crop: Crop | undefined): string | undefined {
-  const cleaned = cleanNode(root, idPrefix, 0);
-  if (!cleaned) return undefined;
+  const cleaned = {
+    attrs: cleanAttributes(root.attrs, idPrefix),
+    body: cleanChildren(root, idPrefix, 0),
+  };
   const attributes = applyCrop(cleaned.attrs, crop);
   if (!attributes) return undefined;
   if (!attributes.some(([name]) => name === "xmlns")) {
@@ -389,7 +356,7 @@ function applyCrop(attrs: [string, string][], crop: Crop | undefined): [string, 
   }
   const viewBox = attrs.find(([name]) => name === "viewBox");
   const rule = ATTRIBUTE_RULES.get("viewBox");
-  if (!viewBox || !rule?.(viewBox[1])) return undefined;
+  if (!viewBox || !rule?.(viewBox.at(1) ?? "")) return undefined;
   return attrs;
 }
 
@@ -488,8 +455,14 @@ function styleValueAcceptable(property: string, value: string): boolean {
   if (property === "display" || property === "visibility" || property === "paint-order") {
     return /^\w[\w\s]*$/.test(value);
   }
-  if (property === "stroke-dasharray") return value === "none" || NUMBER_LIST.test(value);
-  return NUMBER_WITH_UNIT.test(value);
+  if (property === "stroke-dasharray") return value === "none" || isNumberList(value);
+  return isNumberWithUnit(value);
+}
+
+function skipSpaces(value: string, start: number): number {
+  let index = start;
+  while (index < value.length && /\s/u.test(value.charAt(index))) index += 1;
+  return index;
 }
 
 function renderAttributes(attributes: [string, string][]): string {

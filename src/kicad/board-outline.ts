@@ -226,10 +226,7 @@ function positiveModulo(angle: number): number {
 }
 
 function cubicBounds(points: Point[]): Point[] {
-  const p0 = points[0];
-  const p1 = points[1];
-  const p2 = points[2];
-  const p3 = points[3];
+  const [p0, p1, p2, p3] = points;
   if (!p0 || !p1 || !p2 || !p3) return points;
   const result: Point[] = [p0, p3];
   for (const axis of ["x", "y"] as const) {

@@ -73166,9 +73166,11 @@ async function pathExists(file3) {
     return false;
   }
 }
-async function readTextFile(file3) {
-  const text = await import_promises.default.readFile(file3, "utf8");
+function stripBom(text) {
   return text.codePointAt(0) === 65279 ? text.slice(1) : text;
+}
+async function readTextFile(file3) {
+  return stripBom(await import_promises.default.readFile(file3, "utf8"));
 }
 async function writeTextFile(file3, text) {
   await import_promises.default.mkdir(import_node_path2.default.dirname(file3), { recursive: true });
