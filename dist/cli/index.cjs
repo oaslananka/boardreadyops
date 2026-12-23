@@ -75399,7 +75399,7 @@ function ruleErrorFirstLine(error123) {
   return raw.split(/\r?\n/, 1)[0] ?? "";
 }
 function replaceRunRoot(message, root) {
-  if (root.length === 0 || root === "/" || /^[A-Za-z]:[\\/]{2}$/.test(root)) {
+  if (root.length === 0 || root === "/" || /^[A-Za-z]:[\\/]?$/.test(root)) {
     return message;
   }
   const roots = /* @__PURE__ */ new Set([root, root.split(import_node_path52.default.sep).join("/")]);
@@ -75411,26 +75411,23 @@ function replaceRunRoot(message, root) {
   }
   return result;
 }
-function isPathLikeStart(value) {
-  if (value.startsWith("/")) {
-    return true;
+var PATH_PREFIXES = ["file://", "\\\\", "/"];
+var PATH_OPENERS = "\"'`([{<=,;";
+function pathStart(token) {
+  for (let index = 0; index < token.length; index += 1) {
+    if (index > 0 && !PATH_OPENERS.includes(token.charAt(index - 1))) continue;
+    const rest = token.slice(index);
+    if (/^[A-Za-z]:[\\/]/.test(rest)) return index;
+    if (rest.length > 1 && PATH_PREFIXES.some((prefix) => rest.startsWith(prefix))) return index;
   }
-  if (value.startsWith("\\\\")) {
-    return true;
-  }
-  if (value.startsWith("file://")) {
-    return true;
-  }
-  return /^[A-Za-z]:[\\/]/.test(value);
+  return -1;
+}
+function redactPathToken(token) {
+  const start = pathStart(token);
+  return start < 0 ? token : `${token.slice(0, start)}[path]`;
 }
 function replacePathTokens(message) {
-  return message.split(/\s+/).map((token) => {
-    let candidate = token;
-    if (candidate.startsWith('"') || candidate.startsWith("'") || candidate.startsWith("[")) {
-      candidate = candidate.slice(1);
-    }
-    return isPathLikeStart(candidate) ? "[path]" : token;
-  }).join(" ");
+  return message.split(/\s+/).map(redactPathToken).join(" ");
 }
 function sanitizeRuleErrorMessage(error123, root) {
   const firstLine = ruleErrorFirstLine(error123).slice(0, MAX_RULE_ERROR_MESSAGE_LENGTH);

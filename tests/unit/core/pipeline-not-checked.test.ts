@@ -167,6 +167,50 @@ describe("pipeline not-checked rules", () => {
     }
   });
 
+  it.each([
+    ["bad (/home/alice/x.ts:3)", "bad ([path]"],
+    ["path=/home/alice/x", "path=[path]"],
+    ["read `C:\\Users\\alice\\x`", "read `[path]"],
+    ["<file:///home/a>", "<[path]"],
+    [
+      "ENOENT: no such file or directory, open '/home/alice/x.kicad_sch'",
+      "ENOENT: no such file or directory, open '[path]",
+    ],
+    ["R1/R2 and/or 5 V / 3 V N/A", "R1/R2 and/or 5 V / 3 V N/A"],
+  ])("redacts paths in %s without touching ratios", async (raw, expected) => {
+    clearRulesForTests();
+    const rule: Rule = {
+      meta: {
+        id: "custom.table-path-rule",
+        title: "Table path rule",
+        description: "Throws a message with a path token",
+        rationale: "Proves path token redaction",
+        defaultSeverity: "low",
+        appliesTo: ["pcb"],
+        configKeys: [],
+        kicadVersions: ["9", "10"],
+        tags: ["test"],
+        category: "unclassified",
+        evidenceType: "unclassified",
+        fixability: "unclassified",
+        vendorDependence: "unclassified",
+      },
+      run: async () => {
+        throw new Error(raw);
+      },
+    };
+    registerRule(rule);
+    try {
+      const result = await runPipeline({ path: fixtureDir, rules: ["custom.table-path-rule"], failOn: "never" });
+      expect(result.notChecked).toHaveLength(1);
+      const message = result.notChecked?.[0]?.message ?? "";
+      expect(message).toBe(expected);
+      expect(message).not.toContain("alice");
+    } finally {
+      clearRulesForTests();
+    }
+  });
+
   it("redacts an absolute run root that contains a space", async () => {
     const temp = await fs.mkdtemp(path.join(os.tmpdir(), "boardreadyops sanitize "));
     await fs.writeFile(path.join(temp, "demo.kicad_pro"), "");

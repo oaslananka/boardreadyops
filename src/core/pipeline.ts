@@ -63,7 +63,7 @@ function ruleErrorFirstLine(error: unknown): string {
  * folder containing spaces is already relativized before path tokens are inspected.
  */
 function replaceRunRoot(message: string, root: string): string {
-  if (root.length === 0 || root === "/" || /^[A-Za-z]:[\\/]{2}$/.test(root)) {
+  if (root.length === 0 || root === "/" || /^[A-Za-z]:[\\/]?$/.test(root)) {
     return message;
   }
   const roots = new Set<string>([root, root.split(path.sep).join("/")]);
@@ -76,17 +76,22 @@ function replaceRunRoot(message: string, root: string): string {
   return result;
 }
 
-function isPathLikeStart(value: string): boolean {
-  if (value.startsWith("/")) {
-    return true;
+const PATH_PREFIXES = ["file://", "\\\\", "/"];
+const PATH_OPENERS = "\"'`([{<=,;";
+
+function pathStart(token: string): number {
+  for (let index = 0; index < token.length; index += 1) {
+    if (index > 0 && !PATH_OPENERS.includes(token.charAt(index - 1))) continue;
+    const rest = token.slice(index);
+    if (/^[A-Za-z]:[\\/]/.test(rest)) return index;
+    if (rest.length > 1 && PATH_PREFIXES.some((prefix) => rest.startsWith(prefix))) return index;
   }
-  if (value.startsWith("\\\\")) {
-    return true;
-  }
-  if (value.startsWith("file://")) {
-    return true;
-  }
-  return /^[A-Za-z]:[\\/]/.test(value);
+  return -1;
+}
+
+function redactPathToken(token: string): string {
+  const start = pathStart(token);
+  return start < 0 ? token : `${token.slice(0, start)}[path]`;
 }
 
 /**
@@ -95,16 +100,7 @@ function isPathLikeStart(value: string): boolean {
  * are redacted as well.
  */
 function replacePathTokens(message: string): string {
-  return message
-    .split(/\s+/)
-    .map((token) => {
-      let candidate = token;
-      if (candidate.startsWith('"') || candidate.startsWith("'") || candidate.startsWith("[")) {
-        candidate = candidate.slice(1);
-      }
-      return isPathLikeStart(candidate) ? "[path]" : token;
-    })
-    .join(" ");
+  return message.split(/\s+/).map(redactPathToken).join(" ");
 }
 
 function sanitizeRuleErrorMessage(error: unknown, root: string): string {
