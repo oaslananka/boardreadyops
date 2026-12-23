@@ -3,10 +3,17 @@ import { readFileSync } from "node:fs";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import type { PluginBuild } from "esbuild";
 import { describe, expect, it } from "vitest";
 
-import { BINARY_TARGETS, binaryTargetIds, selectBinaryTargets } from "../../../scripts/build-binary.mjs";
+import {
+  BINARY_TARGETS,
+  binaryTargetIds,
+  compileCommand,
+  selectBinaryTargets,
+} from "../../../scripts/build-binary.mjs";
 import { expectedBinaryAssets, prepareBinaryReleaseAssets } from "../../../scripts/prepare-binary-release-assets.mjs";
+import { reportPageEsbuildPlugin } from "../../../scripts/report-page-assets.mjs";
 import { currentBinaryTargetId, verificationCommands } from "../../../scripts/verify-binaries.mjs";
 
 function readProjectFile(filePath: string) {
@@ -32,6 +39,27 @@ describe("binary build scripts", () => {
 
   it("uses the current Bun Windows x64 compile target", () => {
     expect(BINARY_TARGETS.find((target) => target.id === "windows-x64")?.bunTarget).toBe("bun-windows-x64");
+  });
+
+  it("compiles through the Bun script that can load the report page module", async () => {
+    const target = BINARY_TARGETS.find((candidate) => candidate.id === "linux-x64");
+
+    expect(target && compileCommand(target)).toEqual([
+      "scripts/compile-binary.mjs",
+      "src/cli/binary.ts",
+      "bun-linux-x64-baseline",
+      "dist/binary/boardreadyops-linux-x64",
+    ]);
+    expect(readProjectFile("scripts/compile-binary.mjs")).toContain("plugins: [reportPageEsbuildPlugin()]");
+
+    type Load = () => Promise<{ contents: string; loader: string }>;
+    const loaders: Load[] = [];
+    const builder = { onResolve: () => undefined, onLoad: (_filter: unknown, load: Load) => void loaders.push(load) };
+    reportPageEsbuildPlugin().setup(builder as unknown as PluginBuild);
+    const page = await loaders[0]?.();
+
+    expect(page?.loader).toBe("js");
+    expect(page?.contents).toContain("export");
   });
 
   it("maps runtime hosts to their matching binary target", () => {

@@ -1,23 +1,13 @@
-import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { binaryTargetForId, selectBinaryTargets } from "./build-binary.mjs";
+import { binaryTargetForId, runInRoot, selectBinaryTargets } from "./build-binary.mjs";
 
 export function main(argv = process.argv.slice(2), root = process.cwd()) {
   const target = verificationTarget(argv);
   const executable = path.join(root, target.output);
 
   for (const [command, ...args] of verificationCommands(executable)) {
-    const result = spawnSync(command, args, {
-      cwd: root,
-      stdio: "inherit",
-      shell: false,
-    });
-
-    if (result.error) {
-      throw result.error;
-    }
-    if (result.status !== 0) {
+    if (!runInRoot(root, command, args)) {
       throw new Error(`Binary smoke test failed for ${target.id}: ${args.join(" ")}`);
     }
   }

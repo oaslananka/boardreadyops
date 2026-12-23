@@ -5,6 +5,7 @@ import { pathToFileURL } from "node:url";
 
 const BINARY_DIR = "dist/binary";
 const ENTRYPOINT = "src/cli/binary.ts";
+const COMPILE_SCRIPT = "scripts/compile-binary.mjs";
 
 export const BINARY_TARGETS = Object.freeze([
   binaryTarget("linux-x64", "bun-linux-x64-baseline", "boardreadyops-linux-x64"),
@@ -48,6 +49,20 @@ export function binaryTargetIds(targets) {
   return targets.map((target) => target.id);
 }
 
+export function compileCommand(target) {
+  return [COMPILE_SCRIPT, ENTRYPOINT, target.bunTarget, target.output];
+}
+
+/** Runs a command in the repository with its output shown, and says whether it succeeded. */
+export function runInRoot(root, command, args) {
+  const result = spawnSync(command, args, { cwd: root, stdio: "inherit", shell: false });
+
+  if (result.error) {
+    throw result.error;
+  }
+  return result.status === 0;
+}
+
 function binaryTarget(id, bunTarget, asset) {
   return Object.freeze({
     id,
@@ -59,20 +74,8 @@ function binaryTarget(id, bunTarget, asset) {
 
 function buildBinary(root, target) {
   const bun = process.env.BUN_BINARY ?? "bun";
-  const result = spawnSync(
-    bun,
-    ["build", "--compile", `--target=${target.bunTarget}`, ENTRYPOINT, "--outfile", target.output],
-    {
-      cwd: root,
-      stdio: "inherit",
-      shell: false,
-    },
-  );
 
-  if (result.error) {
-    throw result.error;
-  }
-  if (result.status !== 0) {
+  if (!runInRoot(root, bun, compileCommand(target))) {
     throw new Error(`Bun failed to build ${target.id}`);
   }
 }
