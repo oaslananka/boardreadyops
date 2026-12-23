@@ -1699,7 +1699,7 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 - `es-object-atoms@1.1.1`
   - Description: ES Object-related atoms: Object, ToObject, RequireObjectCoercible
   - Homepage: https://github.com/ljharb/es-object-atoms#readme
-- `es-toolkit@1.48.1`
+- `es-toolkit@1.53.1`
   - Description: A state-of-the-art, high-performance JavaScript utility library with a small bundle size and strong type annotations.
   - Homepage: https://es-toolkit.dev
 - `esbuild@0.28.2`
@@ -1864,7 +1864,7 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 - `hasown@2.0.3`
   - Description: A robust, ES3 compatible, "has own property" predicate.
   - Homepage: https://github.com/inspect-js/hasOwn#readme
-- `hono@4.13.16`
+- `hono@4.13.26`
   - Description: Web framework built on Web Standards
   - Homepage: https://hono.dev
 - `hoopy@0.1.4`
@@ -2022,7 +2022,7 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 - `lookup-closest-locale@6.2.0`
   - Description: Lookup the closest locale from among object keys
   - Homepage: https://github.com/format-message/format-message/tree/master/packages/lookup-closest-locale
-- `lru.min@1.1.4`
+- `lru.min@1.1.5`
   - Description: 🔥 An extremely fast and efficient LRU cache for JavaScript with high compatibility (including Browsers).
   - Homepage: https://github.com/wellwelwel/lru.min#readme
 - `lunr@2.3.9`
@@ -2091,12 +2091,9 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 - `mustache@4.2.0`
   - Description: Logic-less {{mustache}} templates with JavaScript
   - Homepage: https://github.com/janl/mustache.js
-- `mysql2@3.23.4`
+- `mysql2@3.25.0`
   - Description: fast mysql driver. Implements core protocol, prepared statements, ssl and compression in native JS
   - Homepage: https://sidorares.github.io/node-mysql2/docs
-- `named-placeholders@1.1.6`
-  - Description: sql named placeholders to unnamed compiler
-  - Homepage: https://github.com/mysqljs/named-placeholders#readme
 - `nanoid@3.3.20`
   - Description: A tiny (116 bytes), secure URL-friendly unique string ID generator
   - Homepage: https://github.com/ai/nanoid#readme
@@ -2388,7 +2385,7 @@ The image preserves the KiCad package license text at `/usr/share/doc/boardready
 - `speedline-core@1.4.3`
   - Description: Get the speed index from chrome dev tool timeline files
   - Homepage: https://github.com/paulirish/speedline#readme
-- `sql-escaper@1.5.1`
+- `sql-escaper@1.10.5`
   - Description: 🛡️ Faster SQL escape and format for JavaScript (Node.js, Bun, and Deno).
   - Homepage: https://github.com/mysqljs/sql-escaper#readme
 - `stackback@0.0.2`
