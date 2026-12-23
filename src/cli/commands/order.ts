@@ -10,6 +10,7 @@ import { parseKicadMajor } from "../../kicad/version.js";
 import { runOrderPackage } from "../../release/order-package.js";
 import type { OrderBoardFacts } from "../../release/order-package-board.js";
 import { ORDER_PROFILE_IDS, type OrderProfile, orderProfile } from "../../release/order-package-profiles.js";
+import { withCleanup } from "../../util/cleanup.js";
 import { pathExists, removeFile } from "../../util/fs.js";
 import { runProcess } from "../../util/process.js";
 import { collectOrderBoardFacts } from "./order-board.js";
@@ -144,9 +145,7 @@ async function withoutLeftovers<T>(files: readonly string[], run: () => Promise<
   for (const state of states) {
     if (!(await pathExists(state))) absent.push(state);
   }
-  return run().finally(async () => {
-    await Promise.all(absent.map(removeFile));
-  });
+  return withCleanup(run, () => Promise.all(absent.map(removeFile)));
 }
 
 async function checkAndPack(

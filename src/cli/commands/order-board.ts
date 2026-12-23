@@ -1,6 +1,7 @@
 import path from "node:path";
 import { parsePcb } from "../../kicad/pcb.js";
 import { type OrderBoardFacts, requiredOrderGerberLayers } from "../../release/order-package-board.js";
+import { withCleanup } from "../../util/cleanup.js";
 import { createTempDirectory, readTextFile, removePath } from "../../util/fs.js";
 import { runProcess } from "../../util/process.js";
 
@@ -17,7 +18,11 @@ function countHoles(stats: OrderStatsJson, plated: boolean): number {
 
 async function readBoardStats(cliPath: string, boardFile: string): Promise<OrderStatsJson> {
   const workDir = await createTempDirectory("boardreadyops-order-stats-");
-  return exportBoardStats(cliPath, boardFile, path.join(workDir, "stats.json")).finally(() => removePath(workDir));
+  const statsFile = path.join(workDir, "stats.json");
+  return withCleanup(
+    () => exportBoardStats(cliPath, boardFile, statsFile),
+    () => removePath(workDir),
+  );
 }
 
 async function exportBoardStats(cliPath: string, boardFile: string, statsFile: string): Promise<OrderStatsJson> {

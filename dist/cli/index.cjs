@@ -83451,6 +83451,14 @@ function orderProfile(id) {
   return PROFILES.find((profile) => profile.id === normalized);
 }
 
+// src/util/cleanup.ts
+async function withCleanup(work, cleanup) {
+  const [outcome] = await Promise.allSettled([work()]);
+  await cleanup();
+  if (outcome.status === "rejected") throw outcome.reason;
+  return outcome.value;
+}
+
 // src/cli/commands/order-board.ts
 var import_node_path71 = __toESM(require("node:path"), 1);
 
@@ -83466,7 +83474,11 @@ function countHoles(stats, plated) {
 }
 async function readBoardStats(cliPath, boardFile) {
   const workDir = await createTempDirectory("boardreadyops-order-stats-");
-  return exportBoardStats(cliPath, boardFile, import_node_path71.default.join(workDir, "stats.json")).finally(() => removePath(workDir));
+  const statsFile = import_node_path71.default.join(workDir, "stats.json");
+  return withCleanup(
+    () => exportBoardStats(cliPath, boardFile, statsFile),
+    () => removePath(workDir)
+  );
 }
 async function exportBoardStats(cliPath, boardFile, statsFile) {
   const args = ["pcb", "export", "stats", "--format", "json", "--units", "mm", "--output", statsFile, boardFile];
@@ -83582,9 +83594,7 @@ async function withoutLeftovers(files, run) {
   for (const state of states) {
     if (!await pathExists(state)) absent.push(state);
   }
-  return run().finally(async () => {
-    await Promise.all(absent.map(removeFile));
-  });
+  return withCleanup(run, () => Promise.all(absent.map(removeFile)));
 }
 async function checkAndPack(request, cliPath, options, streams) {
   const { root, ...files } = request;
@@ -92089,7 +92099,7 @@ function registerAllCommands(program2, streams) {
   registerHandoffCommand(
     handoff3.command("create").argument("[path]", "directory to scan for manufacturing outputs").description("create a vendor-specific manufacturer handoff package and zip archive")
   );
-  const order = program2.command("order").argument("[path]", "directory to scan").description("check the board and write a fabrication order package (ZIP) for a manufacturer").option("--for <manufacturer>", "jlcpcb, pcbway or generic").option("--out <path>", "ZIP file to write").option("--dry-run", "list the files without writing the package");
+  const order = program2.command("order").argument("[path]", "directory to scan").description("check the board and write a fabrication order package (ZIP) for a manufacturer").option(`--for <manufacturer>`, "jlcpcb, pcbway or generic").option(`--out <path>`, "ZIP file to write").option("--dry-run", "list the files without writing the package");
   addCommonOptions(order).action(async (pathInput, options) => {
     process.exitCode = await orderCommand(pathInput, options, streams);
   });
