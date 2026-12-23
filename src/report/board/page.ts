@@ -17,32 +17,40 @@ const UNICODE_RANGES = new Map([
 const FONT_NOTICE =
   "/* Barlow: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow), SIL Open Font License 1.1 */";
 
-/** The report as one HTML file that needs no network and no other file. */
-export function boardPageHtml(data: BoardPageData): string {
+/**
+ * The report as one HTML file that needs no network and no other file.
+ * With a version it is the page of a watched project, which asks its own server for newer results.
+ */
+export function boardPageHtml(data: BoardPageData, live?: { version: number }): string {
+  const scripts = live ? [page.script, page.liveScript] : [page.script];
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="en"${live ? ` data-version="${live.version}"` : ""}>
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="${contentPolicy()}">
+<meta http-equiv="Content-Security-Policy" content="${contentPolicy(scripts, live !== undefined)}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeText(data.project)} board report</title>
+${live ? NO_ICON_HTML : ""}<title>${escapeText(data.project)} board report</title>
 <style>${fontFaces()}${page.css}</style>
 </head>
 <body>
 ${page.body}
 <script type="application/json" id="data">${embeddedJson(data)}</script>
-<script>${page.script}</script>
+${scripts.map((script) => `<script>${script}</script>`).join("\n")}
 </body>
 </html>
 `;
 }
 
-/** The page runs only its own script and loads nothing, whatever the names in a design contain. */
-function contentPolicy(): string {
-  const script = createHash("sha256").update(page.script, "utf8").digest("base64");
+/** Without this the browser asks the local server for an icon that it does not have. */
+const NO_ICON_HTML = '<link rel="icon" href="data:,">\n';
+
+/** The page runs only its own scripts and loads nothing, whatever the names in a design contain. */
+function contentPolicy(scripts: readonly string[], live: boolean): string {
+  const allowed = scripts.map((script) => `'sha256-${createHash("sha256").update(script, "utf8").digest("base64")}'`);
   return [
     "default-src 'none'",
-    `script-src 'sha256-${script}'`,
+    `script-src ${allowed.join(" ")}`,
+    ...(live ? ["connect-src 'self'"] : []),
     "style-src 'unsafe-inline'",
     "img-src data: blob:",
     "font-src data:",

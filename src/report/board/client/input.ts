@@ -1,10 +1,14 @@
-import type { Stage } from "./stage.js";
+interface Movable {
+  stop(): void;
+  drag(dx: number, dy: number): void;
+  zoom(factor: number, at: { x: number; y: number }, smoothly?: boolean): void;
+}
 
 const CLICK_TOLERANCE_PX = 4;
 const CONTROLS = "button, fieldset";
 
 /** Dragging, pinching and the wheel. Every movement also has a button or a key. */
-export function listenToPointers(element: HTMLElement, stage: Stage, onEmptyClick: () => void): void {
+export function listenToPointers(element: HTMLElement, stage: Movable, onEmptyClick: () => void): void {
   const pointers = new Map<number, { x: number; y: number }>();
   let moved = 0;
   let spread = 0;

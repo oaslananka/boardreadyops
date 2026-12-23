@@ -1,3 +1,10 @@
+/** What a running check tells an open page. The version grows with every new result. */
+export interface LiveState {
+  phase: "checking" | "drawing" | "ready" | "failed" | "stopped";
+  version: number;
+  message?: string;
+}
+
 /** Everything the page needs. The page draws this and computes nothing about the board itself. */
 export interface BoardPageData {
   project: string;

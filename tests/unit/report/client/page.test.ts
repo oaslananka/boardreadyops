@@ -64,16 +64,18 @@ afterEach(() => {
   document.body.className = "";
 });
 
-function open(data: BoardPageData = sampleData()): void {
+function open(data: BoardPageData = sampleData()): Page {
   document.body.innerHTML = page.body;
   // The simulated browser has no layout.
   Object.defineProperties(get(".stage"), {
     clientWidth: { get: () => width },
     clientHeight: { get: () => HEIGHT },
   });
-  new Page(data).start();
+  const opened = new Page(data);
+  opened.start();
   resized?.();
   settle();
+  return opened;
 }
 
 function get(selector: string): HTMLElement {
@@ -501,5 +503,113 @@ describe("layer drawings", () => {
     layers.pictures("back", true);
     expect(create).toHaveBeenCalledTimes(3);
     expect(new Layers({}).any).toBe(false);
+  });
+});
+
+describe("new results in an open page", () => {
+  const problem = () => get(".group > button");
+
+  it("keeps the zoom, the side, the view, the layers and the search", () => {
+    const opened = open();
+    click('[data-side="back"]');
+    click('[data-view="layers"]');
+    get('[data-key="layer Mask"]').click();
+    click('[data-zoom="in"]');
+    const search = get(".find input") as HTMLInputElement;
+    search.value = "C7";
+    search.dispatchEvent(new Event("input"));
+    const scale = worldScale();
+
+    opened.update(sampleData({ project: "Second board", checked: "2026-12-23 11:16 UTC" }));
+    settle();
+
+    expect(get("h1").textContent).toBe("Second board");
+    expect(worldScale()).toBeCloseTo(scale, 6);
+    expect(pressed('[data-side="back"]')).toBe(true);
+    expect(pressed('[data-view="layers"]')).toBe(true);
+    expect((get('[data-key="layer Mask"]') as HTMLInputElement).checked).toBe(true);
+    click('[data-tab="parts"]');
+    expect(texts(".part b")).toEqual(["C7"]);
+  });
+
+  it("shows the photo when it arrives, unless the layers were chosen", () => {
+    const waiting = open(sampleData({ photos: {} }));
+    expect(pressed('[data-view="layers"]')).toBe(true);
+    waiting.update(sampleData());
+    expect(pressed('[data-view="photo"]')).toBe(true);
+    click('[data-view="layers"]');
+    waiting.update(sampleData());
+    expect(pressed('[data-view="layers"]')).toBe(true);
+  });
+
+  it("keeps the chosen place although it moved in the list", () => {
+    const opened = open();
+    problem().click();
+    settle();
+    const data = sampleData();
+    data.groups = data.groups.map((entry, index) =>
+      index === 0
+        ? { ...entry, places: [place("A new place", { x: 105, y: 55, side: "front" as const }), ...entry.places] }
+        : entry,
+    );
+    const scale = worldScale();
+    opened.update(data);
+    settle();
+    expect(get('[aria-current="true"]').textContent).toContain("Track too close to pad 1");
+    expect(get(".walk span").textContent).toBe("Place 2 of 4");
+    expect(worldScale()).toBeCloseTo(scale, 6);
+  });
+
+  it("follows a place that moved a little and drops one that is gone", () => {
+    const opened = open();
+    problem().click();
+    settle();
+    const moved = sampleData();
+    const first = moved.groups[0]?.places[0];
+    if (!first) throw new Error("no place");
+    first.x = 110.4;
+    first.text = "Track too close to pad 1, 0.12 mm";
+    opened.update(moved);
+    settle();
+    expect(get('[aria-current="true"]').textContent).toContain("0.12 mm");
+    expect(get(".tag.tx").textContent).toBe("10.40");
+
+    const scale = worldScale();
+    opened.update(sampleData({ groups: [] }));
+    settle();
+    expect(document.querySelector('[aria-current="true"]')).toBeNull();
+    expect(get(".tag.tx").hidden).toBe(true);
+    expect(worldScale()).toBeCloseTo(scale, 6);
+    expect(get("#say").textContent).toBe("The chosen problem is no longer found.");
+    expect(get(".answer").className).toBe("answer clear");
+  });
+
+  it("keeps a chosen part and reacts once to a key", () => {
+    const opened = open();
+    click('[data-tab="parts"]');
+    click('[data-key="part U1"]');
+    opened.update(sampleData());
+    settle();
+    expect(get('[aria-current="true"] b').textContent).toBe("U1");
+    press("f");
+    expect(pressed('[data-side="back"]')).toBe(true);
+    press("f");
+    expect(pressed('[data-side="front"]')).toBe(true);
+  });
+
+  it("starts and stops showing a board when the drawing comes and goes", () => {
+    const opened = open(sampleData({ layers: {}, photos: {}, outline: "" }));
+    expect(document.body.classList.contains("no-board")).toBe(true);
+    opened.update(sampleData());
+    resized?.();
+    settle();
+    expect(document.body.classList.contains("no-board")).toBe(false);
+    expect(all(".pin").length).toBeGreaterThan(0);
+    pointer("pointerdown", 1, 100, 100);
+    pointer("pointermove", 1, 140, 100);
+    pointer("pointerup", 1, 140, 100);
+    opened.update(sampleData({ layers: {}, photos: {}, outline: "" }));
+    expect(document.body.classList.contains("no-board")).toBe(true);
+    press("+");
   });
 });

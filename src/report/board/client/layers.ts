@@ -44,6 +44,15 @@ export class Layers {
     this.#shown = new Set(this.#rows.filter((row) => row.shown).map((row) => row.key));
   }
 
+  /** Shows the same layers as the drawing of an older run, and gives its pictures back to the browser. */
+  replace(old: Layers): void {
+    for (const { key } of old.#rows.filter((row) => this.#rows.some((own) => own.key === row.key))) {
+      if (old.#shown.has(key)) this.#shown.add(key);
+      else this.#shown.delete(key);
+    }
+    for (const url of old.#urls.values()) URL.revokeObjectURL(url);
+  }
+
   get any(): boolean {
     return this.#rows.length > 0;
   }

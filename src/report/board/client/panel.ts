@@ -18,10 +18,10 @@ interface PanelActions {
 
 /** The lists beside the board. They reach every place without a mouse. */
 export class Panel {
-  readonly #data: BoardPageData;
+  #data: BoardPageData;
   readonly #state: PageState;
   readonly #actions: PanelActions;
-  readonly #hasBoard: boolean;
+  #hasBoard: boolean;
   readonly #body = find(".body");
   readonly #list = find("#list");
   #shownTab: Tab | undefined;
@@ -31,6 +31,12 @@ export class Panel {
     this.#state = state;
     this.#hasBoard = hasBoard;
     this.#actions = actions;
+  }
+
+  /** Shows the result of a newer run from the next drawing on. */
+  take(data: BoardPageData, hasBoard: boolean): void {
+    this.#data = data;
+    this.#hasBoard = hasBoard;
   }
 
   draw(): void {

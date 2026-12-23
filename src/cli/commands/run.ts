@@ -1,4 +1,3 @@
-import fs from "node:fs";
 import path from "node:path";
 import { type Command, InvalidArgumentError } from "commander";
 import { type LoadedConfig, loadConfig } from "../../core/config.js";
@@ -13,11 +12,12 @@ import { resolveLocale, t } from "../../i18n/t.js";
 import { detectKicadCli } from "../../kicad/cli.js";
 import { normalizePathInput, normalizeRelative } from "../../util/path.js";
 import { createRunScope } from "../../util/run-scope.js";
-import { openFile } from "../open-file.js";
+import { browserAvailable, openFile } from "../open-file.js";
 import { type OutputOptions, writeReports } from "../output.js";
 import { pageTarget, temporaryPage } from "../report-page.js";
 import { plainView, type RunView, terminalView } from "../run-view.js";
 import { isTerminal } from "../terminal.js";
+import { watchRun } from "../watch-run.js";
 
 type CliOutputFormat = "text" | "json";
 
@@ -212,11 +212,13 @@ export async function runCommand(
     if (preparation.exitCode !== undefined) {
       return finish(preparation.exitCode);
     }
-    const runOnce = () => {
+    const runOnce = (signal?: AbortSignal) => {
       const scope = nextScope;
       nextScope = createRunScope(onStep);
-      return scope.run(analyze);
+      return scope.run(() => analyze(signal));
     };
+    const live = commandName === "run" && options.watch === true && showsSummary(options, loaded, streams);
+    const open = runtime.openFile ?? openFile;
     const configured = new Map(Object.entries(loaded.config.report ?? {}));
     const { page: namedPage } = outputOptions(options);
     const namesPage = namedPage !== undefined;
@@ -230,8 +232,8 @@ export async function runCommand(
         options.watch !== true &&
         showsSummary(options, loaded, streams),
     });
-    const analyze = async () => {
-      const view = runView(root, options, loaded, streams, locale, page.wanted);
+    const analyze = async (signal?: AbortSignal) => {
+      const view = runView(root, options, loaded, streams, locale, page.wanted || live);
       view.start();
       try {
         const checks: RuleCheck[] = [];
@@ -240,7 +242,7 @@ export async function runCommand(
             ...pipelineInputFromCli(root, options, options.annotations ?? true),
             onCheck: (check) => checks.push(check),
             onProgress: view.progress,
-            ...(runtime.signal ? { signal: runtime.signal } : {}),
+            ...(signal ? { signal } : {}),
           },
           logger,
         );
@@ -254,71 +256,39 @@ export async function runCommand(
         const files = await writeReports(cliResult, root, outputs, loaded, streams.stdout, locale, {
           checks,
           kicadCli: options.kicadCli,
-          signal: runtime.signal,
+          signal,
           onDraw: view.drawing,
         });
-        view.written(
-          cliResult,
-          [...files.values()].filter((file) => file !== "-"),
-        );
+        const written = [...files.values()].filter((file) => file !== "-");
+        view.written(cliResult, written);
         const pageFile = files.get("html");
-        if (page.opens && hasProject && pageFile) view.opened(await (runtime.openFile ?? openFile)(pageFile));
-        return resultExitCode;
+        if (page.opens && hasProject && pageFile) view.opened(await open(pageFile));
+        return { exitCode: resultExitCode, result: cliResult, checks, files: written };
       } catch (err) {
-        view.failed();
+        // A newer save ends the run that it makes old.
+        if (signal?.aborted) view.stop();
+        else view.failed();
         throw err;
       }
     };
 
     if (options.watch) {
-      if (options.quiet !== true) {
-        streams.stdout.write(`\n👀 [Watch] Monitoring ${root} for changes... Press Ctrl+C to exit.\n\n`);
-      }
-
-      let isRunning = false;
-      let pendingRun = false;
-      let debounceTimer: NodeJS.Timeout | null = null;
-
-      const executePipeline = async () => {
-        if (isRunning) {
-          pendingRun = true;
-          return;
-        }
-        isRunning = true;
-        try {
-          await runOnce();
-        } catch (err) {
-          streams.stderr.write(`[Watch Error] ${err instanceof Error ? err.message : err}\n`);
-        } finally {
-          isRunning = false;
-          if (pendingRun) {
-            pendingRun = false;
-            await executePipeline();
-          }
-        }
-      };
-
-      await executePipeline();
-
-      const watcher = fs.watch(root, { recursive: true }, (_eventType, filename) => {
-        if (filename && isFileRelevant(filename)) {
-          if (debounceTimer) clearTimeout(debounceTimer);
-          debounceTimer = setTimeout(executePipeline, 300);
-        }
+      await watchRun({
+        root,
+        streams,
+        quiet: options.quiet === true,
+        locale,
+        signal: runtime.signal,
+        check: runOnce,
+        live: live
+          ? { kicadCli: options.kicadCli, open: options.open !== false && browserAvailable() ? open : undefined }
+          : undefined,
       });
-
-      return new Promise<number>((resolve) => {
-        const cleanup = () => {
-          watcher.close();
-          if (debounceTimer) clearTimeout(debounceTimer);
-          resolve(0);
-        };
-        process.on("SIGINT", cleanup);
-        process.on("SIGTERM", cleanup);
-      });
+      return finish(0);
     }
 
-    return finish(await runOnce());
+    const { exitCode: resultExitCode } = await runOnce(runtime.signal);
+    return finish(resultExitCode);
   } catch (error) {
     logger.error("cli.command.error", {
       command: commandName,
@@ -337,33 +307,6 @@ export async function runCommand(
   }
 }
 
-function isFileRelevant(filename: string): boolean {
-  const normalized = filename.replaceAll("\\", "/");
-  if (
-    normalized.includes("/node_modules/") ||
-    normalized.includes("/.git/") ||
-    normalized.includes("/build/") ||
-    normalized.includes("/dist/") ||
-    normalized.includes("/coverage/") ||
-    normalized.startsWith("node_modules/") ||
-    normalized.startsWith(".git/") ||
-    normalized.startsWith("build/") ||
-    normalized.startsWith("dist/") ||
-    normalized.startsWith("coverage/")
-  ) {
-    return false;
-  }
-  return (
-    normalized.endsWith(".kicad_pro") ||
-    normalized.endsWith(".kicad_sch") ||
-    normalized.endsWith(".kicad_pcb") ||
-    normalized.endsWith("boardreadyops.yml") ||
-    normalized.endsWith("boardreadyops.yaml") ||
-    normalized.endsWith(".csv") ||
-    normalized.endsWith(".json")
-  );
-}
-
 /** Options of the commands that show the result to a person. */
 export function addRunOptions(command: Command): Command {
   return addCommonOptions(command)
@@ -374,7 +317,7 @@ export function addRunOptions(command: Command): Command {
 export function addCommonOptions(command: Command): Command {
   return command
     .option("--config <path>", "boardreadyops.yml location")
-    .option("--watch", "watch files for changes and re-run checks")
+    .option("--watch", "check again after every save; run shows a live report in the browser")
     .option("--project <path>", "specific .kicad_pro")
     .option("--mode <mode>", "warn or enforce", "warn")
     .option("--release-mode <mode>", "prototype|pilot|production release context")

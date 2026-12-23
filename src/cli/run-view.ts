@@ -18,6 +18,8 @@ export interface RunView {
   written(result: RunResult, files: readonly string[]): void;
   /** The page was given to the browser, or no browser could be started. */
   opened(started: boolean): void;
+  /** Clears the progress, because the run ended without a result. */
+  stop(): void;
   failed(): void;
 }
 

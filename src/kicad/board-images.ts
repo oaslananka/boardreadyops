@@ -1,18 +1,11 @@
 import path from "node:path";
 import { settleAll } from "../util/async.js";
-import {
-  createTempDirectory,
-  fileMtimeMs,
-  pathExists,
-  readTextFileLimited,
-  removeFile,
-  removePath,
-  writeTextFile,
-} from "../util/fs.js";
-import { type ProcessResult, runProcess } from "../util/process.js";
+import { createTempDirectory, readTextFileLimited, removePath, writeTextFile } from "../util/fs.js";
+import type { ProcessResult } from "../util/process.js";
 import { boardOutlineBounds } from "./board-outline.js";
 import { type Crop, sanitizeBoardSvg } from "./board-svg.js";
 import { detectKicadCli } from "./cli.js";
+import { runOnDesign } from "./design-process.js";
 import type { PcbOutlineBounds } from "./pcb.js";
 import { opaqueBounds, type PngAsset, readPng, readPngAsset } from "./png-bounds.js";
 import {
@@ -77,6 +70,8 @@ export interface BoardImages {
 export interface BoardImagesOptions {
   kicadCli?: string;
   signal?: AbortSignal;
+  /** Only one kind of picture. The photos take several times as long as the layers. */
+  only?: "layers" | "photos";
   /** Total time budget for every kicad-cli invocation combined. */
   timeoutMs?: number;
 }
@@ -139,7 +134,6 @@ const LAYER_FILE_UNSAFE = new Set([".", "/", "\\", ":", "*", "?", '"', "<", ">",
 interface Runner {
   run(args: string[]): Promise<ProcessResult | undefined>;
   timedOut(): boolean;
-  lastCommandAt(): number | undefined;
 }
 
 /** Layer user names become filenames; KiCad replaces these characters with underscores. */
@@ -163,18 +157,24 @@ export async function drawBoardImages(boardFile: string, options: BoardImagesOpt
   const reasons: string[] = [];
   const majorVersion = parseKicadMajor(detection.version ?? "");
   // `pcb render` was introduced in KiCad 9; older releases cannot produce a photo.
-  const canRender = majorVersion === undefined || majorVersion >= 9;
-  if (!canRender) reasons.push(boardImageReason.kicadTooOld);
+  const tooOld = majorVersion !== undefined && majorVersion < 9;
+  const canRender = !tooOld && options.only !== "layers";
+  if (tooOld) reasons.push(boardImageReason.kicadTooOld);
 
-  const sidecar = await snapshotBoardSidecars(boardFile);
   const runner = createRunner(detection.path, options);
   const tempDir = await createTempDirectory(boardImagesTempPrefix);
   try {
-    const images = await drawWithTempDir({ boardFile, tempDir, canRender, reasons, runner });
+    const images = await drawWithTempDir({
+      boardFile,
+      tempDir,
+      canRender,
+      canExport: options.only !== "photos",
+      reasons,
+      runner,
+    });
     return detection.version ? { ...images, kicadVersion: detection.version } : images;
   } finally {
     await removePath(tempDir);
-    await cleanupBoardSidecars(sidecar, runner.lastCommandAt());
   }
 }
 
@@ -182,12 +182,13 @@ interface DrawContext {
   boardFile: string;
   tempDir: string;
   canRender: boolean;
+  canExport: boolean;
   reasons: string[];
   runner: Runner;
 }
 
 async function drawWithTempDir(context: DrawContext): Promise<BoardImages> {
-  const { boardFile, tempDir, canRender, reasons, runner } = context;
+  const { boardFile, tempDir, canRender, canExport, reasons, runner } = context;
   const boardRead = await readTextFileLimited(boardFile, MAX_BOARD_BYTES);
   if (boardRead.status === "tooLarge") {
     return emptyBoardImages([...reasons, boardTooLargeReason(boardRead.bytes)]);
@@ -206,7 +207,9 @@ async function drawWithTempDir(context: DrawContext): Promise<BoardImages> {
   const layerReasons: string[] = [];
   const photoReasons: string[] = [];
   const [layers, photo] = await settleAll([
-    exportLayers({ boardFile, declared: parsed.declared, crop, runner, tempDir, reasons: layerReasons }),
+    canExport
+      ? exportLayers({ boardFile, declared: parsed.declared, crop, runner, tempDir, reasons: layerReasons })
+      : Promise.resolve({ front: [], back: [], inner: [] }),
     canRender
       ? renderPhotos({
           boardFile,
@@ -243,7 +246,6 @@ function createRunner(cliPath: string, options: BoardImagesOptions): Runner {
   const budget = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   const startedAt = Date.now();
   let timedOut = false;
-  let lastAt: number | undefined;
   return {
     async run(args: string[]): Promise<ProcessResult | undefined> {
       if (timedOut) return undefined;
@@ -252,29 +254,20 @@ function createRunner(cliPath: string, options: BoardImagesOptions): Runner {
         timedOut = true;
         return undefined;
       }
-      try {
-        const result = await runProcess(cliPath, args, {
-          timeoutMs: remaining,
-          maxStdoutBytes: PROCESS_STDIO_LIMIT,
-          maxStderrBytes: PROCESS_STDIO_LIMIT,
-          ...(options.signal ? { signal: options.signal } : {}),
-        });
-        lastAt = Date.now();
-        if (result.timedOut) {
-          timedOut = true;
-          return undefined;
-        }
-        return result;
-      } catch (error) {
-        lastAt = Date.now();
-        throw error;
+      const result = await runOnDesign(args.at(-1) ?? "", cliPath, args, {
+        timeoutMs: remaining,
+        maxStdoutBytes: PROCESS_STDIO_LIMIT,
+        maxStderrBytes: PROCESS_STDIO_LIMIT,
+        ...(options.signal ? { signal: options.signal } : {}),
+      });
+      if (result.timedOut) {
+        timedOut = true;
+        return undefined;
       }
+      return result;
     },
     timedOut(): boolean {
       return timedOut;
-    },
-    lastCommandAt(): number | undefined {
-      return lastAt;
     },
   };
 }
@@ -699,30 +692,6 @@ function photoPositionFor(
     x: rect.x + (side === "front" ? fractionX : 1 - fractionX) * rect.width,
     y: rect.y + fractionY * rect.height,
   };
-}
-
-interface BoardSidecars {
-  prl: string;
-  lock: string;
-  existed: boolean;
-}
-
-async function snapshotBoardSidecars(boardFile: string): Promise<BoardSidecars> {
-  const dir = path.dirname(boardFile);
-  const basename = path.basename(boardFile);
-  const stem = path.basename(boardFile, path.extname(boardFile));
-  const prl = path.join(dir, `${stem}.kicad_prl`);
-  const lock = path.join(dir, `~${basename}.lck`);
-  return { prl, lock, existed: await pathExists(prl) };
-}
-
-async function cleanupBoardSidecars(sidecar: BoardSidecars, lastCommandAt: number | undefined): Promise<void> {
-  if (sidecar.existed) return;
-  if (await pathExists(sidecar.lock)) return;
-  const mtime = await fileMtimeMs(sidecar.prl);
-  if (mtime === undefined) return;
-  if (lastCommandAt === undefined || mtime > lastCommandAt) return;
-  await removeFile(sidecar.prl);
 }
 
 function emptyBoardImages(reasons: string[]): BoardImages {

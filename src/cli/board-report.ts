@@ -13,6 +13,7 @@ import { type BoardPlan, readBoardPlan } from "../kicad/board-plan.js";
 import { boardPageData, type DrawnBoard, projectToDraw } from "../report/board/data.js";
 import type { ReportArtifact } from "../report/board/data-evidence.js";
 import { boardPageHtml } from "../report/board/page.js";
+import type { BoardPageData } from "../report/board/types.js";
 import { timed } from "../util/run-scope.js";
 
 export interface BoardReportOptions {
@@ -32,18 +33,25 @@ export interface BoardReportOptions {
 export async function createBoardReport(result: RunResult, options: BoardReportOptions): Promise<string> {
   const project = projectToDraw(result);
   const board = project ? await drawBoard(project, options) : undefined;
-  return boardPageHtml(
-    boardPageData({
-      result,
-      board,
-      changes: options.changes,
-      ...(options.checks ? { checks: options.checks } : {}),
-      ...(options.artifacts ? { artifacts: options.artifacts } : {}),
-    }),
-  );
+  return boardPageHtml(pageData(result, board, options));
 }
 
-async function drawBoard(project: ProjectContext, options: BoardReportOptions): Promise<DrawnBoard | undefined> {
+export function pageData(result: RunResult, board: DrawnBoard | undefined, options: BoardReportOptions): BoardPageData {
+  return boardPageData({
+    result,
+    board,
+    changes: options.changes,
+    ...(options.checks ? { checks: options.checks } : {}),
+    ...(options.artifacts ? { artifacts: options.artifacts } : {}),
+  });
+}
+
+/** Draws the board with KiCad: everything, or only the layers or the photos. */
+export async function drawBoard(
+  project: ProjectContext,
+  options: BoardReportOptions,
+  only?: "layers" | "photos",
+): Promise<DrawnBoard | undefined> {
   const file = mainBoardFile(project);
   if (file === undefined) return undefined;
   options.onDraw?.();
@@ -57,6 +65,7 @@ async function drawBoard(project: ProjectContext, options: BoardReportOptions): 
     drawBoardImages(boardFile, {
       ...(options.kicadCli ? { kicadCli: options.kicadCli } : {}),
       ...(options.signal ? { signal: options.signal } : {}),
+      ...(only ? { only } : {}),
     }),
   );
   options.signal?.throwIfAborted();
@@ -71,7 +80,7 @@ async function drawBoard(project: ProjectContext, options: BoardReportOptions): 
 }
 
 /** The board with the name of the project; KiCad opens the same one. */
-function mainBoardFile(project: ProjectContext): string | undefined {
+export function mainBoardFile(project: ProjectContext): string | undefined {
   const name = path.parse(project.projectFile).name;
   return project.boardFiles.find((file) => path.parse(file).name === name) ?? project.boardFiles.at(0);
 }

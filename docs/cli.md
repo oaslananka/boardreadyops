@@ -20,9 +20,22 @@ A configuration file is not needed. Without one, missing part numbers and releas
 | `--no-open` | Never opens a browser. Without `--html` the board is not drawn either, which is faster. |
 | `--color never` | No colours. `NO_COLOR` does the same. |
 
-No browser is opened in CI, in a remote shell (SSH), on Linux without a desktop, with `--watch`, when the output goes to a file or a pipe, or when only other reports were asked for with `--json`, `--sarif` or `--markdown`. When the output goes to a file or a pipe and no report was asked for, `run` and `check` print the Markdown report. GitHub annotations are printed only inside GitHub Actions. Exit codes are the same in every case.
+No browser is opened in CI, in a remote shell (SSH), on Linux without a desktop, when the output goes to a file or a pipe, or when only other reports were asked for with `--json`, `--sarif` or `--markdown`. When the output goes to a file or a pipe and no report was asked for, `run` and `check` print the Markdown report. GitHub annotations are printed only inside GitHub Actions. Exit codes are the same in every case.
 
 Without KiCad the other checks still run, and the summary names the ones that did not. In a folder without a `.kicad_pro` file the command says so and ends with exit code `1`.
+
+## Watch a project
+
+```bash
+boardreadyops run . --watch
+```
+
+In a terminal, `run --watch` checks the project, opens a live report in the browser and checks again after every save of a design file or of `boardreadyops.yml`. The open page changes by itself and keeps the zoom, the visible side and the selected place. The findings and the layers come first, the new photo of the board follows. A save during a check ends that check and starts a new one.
+
+- The page comes from this computer only, at a new address in every run. The address holds a random part, and the terminal prints it. With `--no-open` it is only printed.
+- `Ctrl+C` stops the command and the page, and the exit code is `0`. The open page keeps the last result.
+- Nothing is written to the project unless a report was asked for, for example with `--html`.
+- `check --watch`, a pipe and a report on standard output repeat the normal output after every save, without a page.
 
 ## Checks
 

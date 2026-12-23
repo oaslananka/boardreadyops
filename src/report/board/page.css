@@ -114,6 +114,20 @@ ol {
   gap: 4px;
   align-self: center;
 }
+.live {
+  align-self: center;
+  margin-left: auto;
+  max-width: 60ch;
+  overflow-wrap: anywhere;
+  font-weight: 500;
+}
+.live.calm {
+  color: var(--muted);
+  font-weight: 400;
+}
+.live + .end {
+  margin-left: 0;
+}
 .plain {
   border: 0;
   background: none;
@@ -778,6 +792,10 @@ dialog dt {
   .top .keys {
     display: none;
   }
+  .live {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
   .stage {
     --r: 0px;
   }
@@ -879,6 +897,7 @@ dialog dt {
   .tools,
   .tabs,
   .top .end,
+  .live,
   .walk,
   .only,
   .detail details,

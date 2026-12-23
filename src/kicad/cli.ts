@@ -6,6 +6,7 @@ import { pathExists } from "../util/fs.js";
 import { type ProcessResult, runProcess } from "../util/process.js";
 import { oncePerRun, timed } from "../util/run-scope.js";
 import { redactControlCharacters } from "../util/strings.js";
+import { runOnDesign } from "./design-process.js";
 import { type KicadDiagnostic, parseKicadDiagnostics } from "./parsers/drc-report.js";
 import { defaultKicadCliCandidates } from "./paths.js";
 import { createUsedLibrariesConfig } from "./used-libraries.js";
@@ -165,7 +166,7 @@ async function runWithUsedLibraries(
 ): Promise<ProcessResult> {
   const config = await createUsedLibrariesConfig(inputFile, options.version);
   const run = () =>
-    runProcess(cliPath, args, {
+    runOnDesign(inputFile, cliPath, args, {
       timeoutMs: options.timeoutMs ?? 120_000,
       maxStdoutBytes: 256 * 1024,
       maxStderrBytes: 256 * 1024,

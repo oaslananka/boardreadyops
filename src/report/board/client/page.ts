@@ -1,37 +1,30 @@
 import type { BoardPageData } from "../types.js";
 import { answer, boardFacts } from "../words.js";
 import { el, find, findAll } from "./dom.js";
-import type { Side } from "./geometry.js";
+import type { Camera, Side } from "./geometry.js";
 import { listenToPointers } from "./input.js";
 import { Layers } from "./layers.js";
 import { Panel } from "./panel.js";
 import { type BoardArea, Stage } from "./stage.js";
-import { firstState, type ListedPlace, listedPlaces, type PageState, type Tab } from "./state.js";
+import { firstState, keptState, type ListedPlace, listedPlaces, type PageState, type Tab } from "./state.js";
 
 const ZOOM_STEP = 1.6;
 
 export class Page {
-  readonly #data: BoardPageData;
+  #data: BoardPageData;
+  #layers: Layers;
+  #stage: Stage | undefined;
   readonly #state: PageState;
   readonly #panel: Panel;
-  readonly #stage: Stage | undefined;
   readonly #keys = find<HTMLDialogElement>("dialog");
   readonly #say = find("#say");
 
   constructor(data: BoardPageData) {
     this.#data = data;
     this.#state = firstState(data);
-    const layers = new Layers(data.layers);
-    const area = drawnArea(data, layers);
-    if (area) {
-      this.#stage = new Stage(data, area, this.#state, layers, {
-        choose: (entry) => {
-          this.#state.tab = "problems";
-          this.#choose(entry, false);
-        },
-      });
-    }
-    this.#panel = new Panel(data, this.#state, area !== undefined, {
+    this.#layers = new Layers(data.layers);
+    this.#stage = this.#newStage();
+    this.#panel = new Panel(data, this.#state, this.#stage !== undefined, {
       choose: (entry) => {
         this.#choose(entry);
       },
@@ -54,15 +47,49 @@ export class Page {
     this.#listenToControls();
     this.#listenToKeys();
     this.#panel.draw();
-    const stage = this.#stage;
-    if (!stage) return;
-    stage.draw();
-    listenToPointers(find(".stage"), stage, () => {
+    this.#stage?.draw();
+    const board = find(".stage");
+    const movable = {
+      stop: () => this.#stage?.stop(),
+      drag: (dx: number, dy: number) => this.#stage?.drag(dx, dy),
+      zoom: (...change: Parameters<Stage["zoom"]>) => this.#stage?.zoom(...change),
+    };
+    listenToPointers(board, movable, () => {
       if (this.#state.group || this.#state.part) this.#choose(undefined, false);
     });
     new ResizeObserver(() => {
-      stage.resized();
-    }).observe(find(".stage"));
+      this.#stage?.resized();
+    }).observe(board);
+  }
+
+  /** Shows the result of a newer run. The camera, the filters and the selection stay. */
+  update(data: BoardPageData): void {
+    const chosen = this.#state.group ?? this.#state.part;
+    const layers = new Layers(data.layers);
+    layers.replace(this.#layers);
+    this.#data = data;
+    this.#layers = layers;
+    Object.assign(this.#state, keptState(this.#state, data));
+    this.#stage?.stop();
+    this.#stage = this.#newStage(this.#stage?.camera);
+    if (this.#stage && !this.#stage.canShow(this.#state.view)) this.#state.view = "layers";
+    this.#panel.take(data, this.#stage !== undefined);
+    this.#fillHeader();
+    this.#stage?.draw();
+    this.#panel.draw();
+    if (chosen && !this.#state.group && !this.#state.part) {
+      this.#say.textContent = "The chosen problem is no longer found.";
+    }
+  }
+
+  #newStage(camera?: Camera): Stage | undefined {
+    const area = drawnArea(this.#data, this.#layers);
+    if (!area) return undefined;
+    const choose = (entry: ListedPlace) => {
+      this.#state.tab = "problems";
+      this.#choose(entry, false);
+    };
+    return new Stage(this.#data, area, this.#state, this.#layers, { choose }, camera);
   }
 
   #fillHeader(): void {
@@ -71,7 +98,7 @@ export class Page {
     find("h1").textContent = this.#data.project;
     find(".facts").replaceChildren(...boardFacts(this.#data).map((fact) => el("span", {}, fact)));
     const { tone, title, text } = answer(this.#data, hasBoard);
-    find(".answer").classList.add(tone);
+    find(".answer").className = `answer ${tone}`;
     find(".answer h2").textContent = title;
     find(".answer p").textContent = text;
   }
@@ -136,6 +163,7 @@ export class Page {
   #look(view: PageState["view"]): void {
     if (!this.#stage?.canShow(view)) return;
     this.#state.view = view;
+    this.#state.viewChosen = true;
     this.#stage.draw();
   }
 

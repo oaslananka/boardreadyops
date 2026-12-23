@@ -64,6 +64,8 @@ The shortest way is one command in the folder of your KiCad project. It shows a 
 npx boardreadyops
 ```
 
+While you work in KiCad, `npx boardreadyops --watch` keeps the report open and up to date after every save.
+
 To keep the settings and the reports with the project, add a configuration file. Run a non-blocking scan on your KiCad project directory to discover findings without failing your shell. An exit code of 0 in this mode means the scan completed, **not** that the design passed release-readiness checks; review any reported findings before fabrication.
 
 ```bash

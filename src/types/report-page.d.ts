@@ -6,6 +6,6 @@ declare module "virtual:board-report-page" {
     /** WOFF2 file as base64. */
     data: string;
   }
-  const page: { script: string; css: string; body: string; fonts: ReportPageFont[] };
+  const page: { script: string; liveScript: string; css: string; body: string; fonts: ReportPageFont[] };
   export default page;
 }
