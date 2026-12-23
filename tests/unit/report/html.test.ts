@@ -97,6 +97,15 @@ describe("the file of the HTML report", () => {
     expect(html).not.toMatch(/<link|<script src|@import|url\((?!data:)/u);
   });
 
+  it("allows only its own style sheet", () => {
+    const html = boardPageHtml(sampleData());
+    const policy = /http-equiv="Content-Security-Policy" content="([^"]+)"/u.exec(html)?.[1] ?? "";
+    const styles = html.slice(html.indexOf("<style>") + "<style>".length, html.indexOf("</style>"));
+    expect(policy).toContain(`style-src 'sha256-${createHash("sha256").update(styles).digest("base64")}'`);
+    expect(policy).not.toContain("unsafe-");
+    expect(html).not.toMatch(/\sstyle="/u);
+  });
+
   it("keeps names from the design out of the markup", () => {
     const hostile = `</script><script>alert(1)</script><!-- $& $1 "quoted" 'single'`;
     const html = boardPageHtml(sampleData({ project: hostile, revision: hostile }));

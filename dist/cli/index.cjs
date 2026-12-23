@@ -80410,14 +80410,15 @@ var UNICODE_RANGES = /* @__PURE__ */ new Map([
 var FONT_NOTICE = "/* Barlow: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow), SIL Open Font License 1.1 */";
 function boardPageHtml(data, live) {
   const scripts = live ? [stdin_default.script, stdin_default.liveScript] : [stdin_default.script];
+  const styles = `${fontFaces()}${stdin_default.css}`;
   return `<!DOCTYPE html>
 <html lang="en"${live ? ` data-version="${live.version}"` : ""}>
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="${contentPolicy(scripts, live !== void 0)}">
+<meta http-equiv="Content-Security-Policy" content="${contentPolicy(scripts, styles, live !== void 0)}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 ${live ? NO_ICON_HTML : ""}<title>${escapeText2(data.project)} board report</title>
-<style>${fontFaces()}${stdin_default.css}</style>
+<style>${styles}</style>
 </head>
 <body>
 ${stdin_default.body}
@@ -80428,13 +80429,13 @@ ${scripts.map((script) => `<script>${script}</script>`).join("\n")}
 `;
 }
 var NO_ICON_HTML = '<link rel="icon" href="data:,">\n';
-function contentPolicy(scripts, live) {
-  const allowed = scripts.map((script) => `'sha256-${(0, import_node_crypto7.createHash)("sha256").update(script, "utf8").digest("base64")}'`);
+function contentPolicy(scripts, styles, live) {
+  const hashOf = (text) => `'sha256-${(0, import_node_crypto7.createHash)("sha256").update(text, "utf8").digest("base64")}'`;
   return [
     "default-src 'none'",
-    `script-src ${allowed.join(" ")}`,
+    `script-src ${scripts.map(hashOf).join(" ")}`,
     ...live ? ["connect-src 'self'"] : [],
-    "style-src 'unsafe-inline'",
+    `style-src ${hashOf(styles)}`,
     "img-src data: blob:",
     "font-src data:",
     "base-uri 'none'",
