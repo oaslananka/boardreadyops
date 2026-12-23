@@ -18,11 +18,13 @@ import {
   type BoardReadyOpsConfig,
   defaultConfig,
   type GateConfig,
+  isRuleEnabled,
   type LoadedConfig,
   loadConfig,
   type RuleConfig,
+  ruleConfig,
 } from "./config.js";
-import type { PipelineOptions, ProjectContext, RuleContext } from "./context.js";
+import type { PipelineOptions, ProjectContext, RuleCheck, RuleContext } from "./context.js";
 import { discoverProjects } from "./discovery.js";
 import { createFinding, type FailOn, type Finding, sortFindings, summarizeFindings } from "./findings.js";
 import { gateRequirementFindings, requiredGateRules, requiredManufacturingOutputs } from "./gates/requirements.js";
@@ -39,7 +41,13 @@ import {
 } from "./profiles.js";
 import { computeReadiness, type ReadinessScore } from "./readiness.js";
 import { type ProjectBom, projectBomComponent, type RunResult } from "./result.js";
-import { categorizeFindings, checkRuleCapabilities, listRules, summarizeFindingEvidence } from "./rule-registry.js";
+import {
+  categorizeFindings,
+  checkRuleCapabilities,
+  listRules,
+  type Rule,
+  summarizeFindingEvidence,
+} from "./rule-registry.js";
 import { applySuppressions } from "./suppressions.js";
 import { applyWaivers, type FalsePositiveSignal } from "./waivers.js";
 
@@ -265,15 +273,7 @@ async function validatePhase(
     ...projectShapeFindings(projects),
   ];
 
-  const activeRules = listRules().filter((rule) => {
-    if (ctx.options.rules.length > 0 && !ctx.options.rules.includes(rule.meta.id)) {
-      return false;
-    }
-    if (ctx.options.skips.includes(rule.meta.id)) {
-      return false;
-    }
-    return true;
-  });
+  const activeRules = listRules().filter((rule) => isRuleSelected(ctx.options, rule));
 
   const projectFindings = await mapLimit(projects, ctx.options.concurrency, async (project) => {
     ctx.options.signal?.throwIfAborted();
@@ -294,6 +294,7 @@ async function validatePhase(
       logger: ctx.logger,
     };
     const output: Finding[] = [];
+    reportInactiveRules(ctx.options, projectConfig, project);
     for (const rule of activeRules) {
       ctx.options.signal?.throwIfAborted();
       const capCheck = checkRuleCapabilities(rule, project.capabilities);
@@ -347,6 +348,9 @@ async function validatePhase(
           });
         }
         output.push(...(await rulePromise));
+        if (inactiveState(ctx.options, projectConfig, rule) === undefined) {
+          ctx.options.onCheck?.({ ruleId: rule.meta.id, project: project.projectFile, state: "ran" });
+        }
         ctx.logger.debug("pipeline.rule.finish", {
           rule: rule.meta.id,
           project: project.projectFile,
@@ -377,6 +381,31 @@ async function validatePhase(
   }
 
   return findings;
+}
+
+function isRuleSelected(options: PipelineOptions, rule: Rule): boolean {
+  const requested = options.rules.length === 0 || options.rules.includes(rule.meta.id);
+  return requested && !options.skips.includes(rule.meta.id);
+}
+
+/** Why a rule does not look at a project, or undefined when it does. */
+function inactiveState(
+  options: PipelineOptions,
+  config: BoardReadyOpsConfig,
+  rule: Rule,
+): Exclude<RuleCheck["state"], "ran"> | undefined {
+  if (!isRuleSelected(options, rule)) return "not-selected";
+  if (!isRuleEnabled(config, rule.meta.id)) return "off";
+  if (rule.meta.optIn && ruleConfig(config, rule.meta.id).enabled !== true) return "opt-in";
+  return undefined;
+}
+
+function reportInactiveRules(options: PipelineOptions, config: BoardReadyOpsConfig, project: ProjectContext): void {
+  if (!options.onCheck) return;
+  for (const rule of listRules()) {
+    const state = inactiveState(options, config, rule);
+    if (state) options.onCheck({ ruleId: rule.meta.id, project: project.projectFile, state });
+  }
 }
 
 /**
@@ -685,6 +714,7 @@ function normalizeOptions(
     releaseMode: input.releaseMode ?? config.releaseMode,
     requireKicad: input.requireKicad ?? false,
     kicadCli: input.kicadCli,
+    ...(input.onCheck ? { onCheck: input.onCheck } : {}),
     bom: input.bom,
     pinmap: input.pinmap,
     variant: input.variant,

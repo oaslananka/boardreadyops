@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { type Command, InvalidArgumentError } from "commander";
 import { type LoadedConfig, loadConfig } from "../../core/config.js";
-import type { PipelineOptions } from "../../core/context.js";
+import type { PipelineOptions, RuleCheck } from "../../core/context.js";
 import { createFinding, type FailOn, type Finding, summarizeFindings } from "../../core/findings.js";
 import { createLogger, type LogFormat, type LogLevel, parseLogFormat, parseLogLevel } from "../../core/logger.js";
 import { hasNotChecked, runResultIsNonPass } from "../../core/not-checked.js";
@@ -184,9 +184,11 @@ export async function runCommand(
         spinner.start();
       }
       try {
+        const checks: RuleCheck[] = [];
         const result = await runPipeline(
           {
             ...pipelineInputFromCli(root, options, options.annotations ?? true),
+            onCheck: (check) => checks.push(check),
             ...(runtime.signal ? { signal: runtime.signal } : {}),
           },
           logger,
@@ -201,7 +203,14 @@ export async function runCommand(
           }
         }
 
-        await writeReports(cliResult, root, outputOptions(options), loaded, streams.stdout, locale);
+        await writeReports(cliResult, root, outputOptions(options), loaded, streams.stdout, locale, {
+          checks,
+          kicadCli: options.kicadCli,
+          signal: runtime.signal,
+          onDraw: () => {
+            if (options.quiet !== true) streams.stderr.write("Drawing the board for the HTML report…\n");
+          },
+        });
         if (!hasExplicitReportOutput(options)) {
           streams.stdout.write(formatMarkdown(cliResult, [], undefined, locale));
         }

@@ -346,6 +346,24 @@ describe("layer file names", () => {
 });
 
 describe("drawBoardImages with prepared fake CLI files", () => {
+  it("draws the inner copper layers from the front to the back", async () => {
+    const inner = '(0 "F.Cu" signal)\n    (4 "In1.Cu" power)\n    (6 "In2.Cu" signal "Ground plane")';
+    const board = await writeBoard(BOARD_TEXT.replace('(0 "F.Cu" signal)', inner));
+    const prepared = await preparedImages();
+    const fake = await writeFakeCli("10.0.9", [
+      ...baseCliLines({ ...STANDARD_LAYER_FILES, "In1.Cu": "In1_Cu", "In2.Cu": "Ground plane" }),
+      okLayersLine(),
+      ...copyRenderLines(prepared),
+      `process.exit(1);`,
+    ]);
+    const result = await drawBoardImages(board, { kicadCli: fake });
+    expect(result.reasons).toEqual([]);
+    expect(result.layers.inner.map((layer) => [layer.group, layer.layer])).toEqual([
+      ["copper", "In1.Cu"],
+      ["copper", "In2.Cu"],
+    ]);
+  });
+
   it("draws every layer, both photos and positions", async () => {
     const board = await writeBoard();
     const prepared = await preparedImages();
@@ -363,7 +381,7 @@ describe("drawBoardImages with prepared fake CLI files", () => {
     expect(result.layers.back.map((layer) => layer.group)).toEqual(expectedGroups);
     expect(result.layers.outline?.group).toBe("outline");
     for (const layer of [...result.layers.front, ...result.layers.back, result.layers.outline]) {
-      if (layer) expect(viewBox(layer.svg)).toEqual({ x: 16, y: 11, w: 38, h: 28 });
+      if (layer) expect(viewBox(layer.svg)).toEqual({ x: 13, y: 11, w: 44, h: 28 });
     }
 
     expect(result.photo.front).toMatchObject({ width: 100, height: 100 });
@@ -372,7 +390,7 @@ describe("drawBoardImages with prepared fake CLI files", () => {
     expect((await fs.readFile(prepared.front)).equals(result.photo.front?.png ?? Buffer.alloc(0))).toBe(true);
 
     const front = result.toPicture(FRONT_PAD.x, FRONT_PAD.y, "front");
-    expect(front?.layer.x).toBeCloseTo((22.3 - 16) / 38, 6);
+    expect(front?.layer.x).toBeCloseTo((22.3 - 13) / 44, 6);
     expect(front?.layer.y).toBeCloseTo((18.095 - 11) / 28, 6);
     expect(front?.photo?.x).toBeCloseTo(0.1 + ((22.3 - 20) / 30) * 0.3, 6);
     expect(front?.photo?.y).toBeCloseTo(0.1 + ((18.095 - 15) / 20) * 0.2, 6);
@@ -661,7 +679,7 @@ describe("drawBoardImages failure modes", () => {
     const board = await writeBoard();
     const result = await drawBoardImages(board, { kicadCli: path.join(path.dirname(board), "no-kicad-cli") });
     expect(result.reasons).toContain(boardImageReason.kicadMissing);
-    expect(result.layers).toEqual({ front: [], back: [] });
+    expect(result.layers).toEqual({ front: [], back: [], inner: [] });
     expect(result.photo).toEqual({});
     expect(result.outline).toBeUndefined();
     expect(result.toPicture(FRONT_PAD.x, FRONT_PAD.y, "front")).toBeUndefined();
@@ -767,8 +785,8 @@ realCliTest("real kicad-cli board drawings", () => {
 
     const front = required(result.photo.front);
     const back = required(result.photo.back);
-    expect(front.width).toBeGreaterThanOrEqual(1500);
-    expect(front.width).toBeLessThanOrEqual(1650);
+    expect(front.width).toBeGreaterThanOrEqual(3100);
+    expect(front.width).toBeLessThanOrEqual(3300);
     expect(front.png.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
 
     const frontImage = required(await decodeRenderedPng(front.png));

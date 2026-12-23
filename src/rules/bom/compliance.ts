@@ -15,6 +15,7 @@ export const complianceRule = rule(
     rationale: "Non-compliant or undocumented parts create regulatory and shipment risk for the assembled product.",
     defaultSeverity: "high",
     appliesTo: ["bom"],
+    optIn: true,
     configKeys: ["rules.bom.compliance.enabled", "rules.bom.compliance.require", "rules.bom.compliance.severity"],
     kicadVersions: ["9", "10", "future"],
     tags: ["bom", "compliance", "rohs", "reach", "sourcing"],

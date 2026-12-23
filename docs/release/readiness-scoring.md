@@ -1,6 +1,6 @@
 # Vendor Readiness Scoring
 
-Every BoardReadyOps run computes an explainable **release readiness score** from the configured vendor profile and the findings produced by the pipeline. The score is attached to the run result, so it appears in both the JSON report and the HTML report without any extra command.
+Every BoardReadyOps run computes an explainable **release readiness score** from the configured vendor profile and the findings produced by the pipeline. The score is attached to the run result, so it appears in the JSON report without any extra command. The HTML report shows the readiness status and what it rests on.
 
 ## What the score measures
 
@@ -43,7 +43,7 @@ When no vendor profile is configured, `profile` is omitted and the score reflect
 
 ## HTML report
 
-The HTML report shows a **Release Readiness** section at the top of the page so reviewers see the decision first: the score, a status badge, the vendor profile, the blocking/non-blocking finding counts, an evidence checklist, and any warnings.
+The Checks tab of the [HTML report](../reports/html.md) has a **Release readiness** section with the status, the vendor profile, the outputs that are present or missing, and any warnings. It does not show the score: the answer at the top of the page names the problems to fix instead.
 
 ## Configuring the profile
 

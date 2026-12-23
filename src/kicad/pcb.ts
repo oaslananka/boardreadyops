@@ -56,7 +56,11 @@ export interface ParsedPcb {
 
 export async function parsePcb(file: string): Promise<ParsedPcb> {
   const text = (await readDesignFile(file)) ?? "";
-  const model = parseKicadDocument(text, "pcb");
+  return describePcb(parseKicadDocument(text, "pcb"));
+}
+
+/** The same facts from a board that is already parsed. */
+export function describePcb(model: KiCadDocumentModel): ParsedPcb {
   const copperLayerNames = copperLayers(model);
   const outlineBounds = rectangularOutlineBounds(model) ?? roundedRectangleOutlineBounds(model);
   return {

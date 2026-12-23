@@ -1,0 +1,71 @@
+<header class="top">
+  <h1>Board report</h1>
+  <div class="facts"></div>
+  <div class="end">
+    <button class="plain keys" type="button">Keys</button>
+    <button class="plain theme" type="button">Light or dark</button>
+  </div>
+</header>
+<section class="stage" aria-label="Board drawing">
+  <svg class="grid" aria-hidden="true"></svg>
+  <div class="world"><div class="face"></div></div>
+  <svg class="marks" aria-hidden="true"></svg>
+  <div class="pins"></div>
+  <div class="ruler x" aria-hidden="true"></div>
+  <div class="ruler y" aria-hidden="true"></div>
+  <div class="corner" aria-hidden="true">mm</div>
+  <span class="tag tx" aria-hidden="true" hidden></span>
+  <span class="tag ty" aria-hidden="true" hidden></span>
+  <fieldset class="seg legend" hidden><legend class="vh">Layers</legend></fieldset>
+  <div class="tools">
+    <fieldset class="seg"><legend class="vh">Side</legend>
+      <button type="button" data-side="front">Front</button>
+      <button type="button" data-side="back">Back</button>
+    </fieldset>
+    <fieldset class="seg view"><legend class="vh">View</legend>
+      <button type="button" data-view="photo">Photo</button>
+      <button type="button" data-view="layers">Layers</button>
+    </fieldset>
+    <fieldset class="seg zoom"><legend class="vh">Zoom</legend>
+      <button type="button" data-zoom="out" aria-label="Zoom out">−</button>
+      <button type="button" data-zoom="fit">Fit</button>
+      <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
+    </fieldset>
+  </div>
+</section>
+<main class="panel">
+  <div class="answer">
+    <h2>This report needs JavaScript</h2>
+    <p>Turn on JavaScript for this file to see the results.</p>
+  </div>
+  <div class="tabs" role="tablist" aria-label="Report">
+    <button type="button" role="tab" id="tab-problems" data-tab="problems" aria-controls="list">Problems</button>
+    <button type="button" role="tab" id="tab-parts" data-tab="parts" aria-controls="list">Parts</button>
+    <button type="button" role="tab" id="tab-checks" data-tab="checks" aria-controls="list">Checks</button>
+  </div>
+  <div class="body">
+    <div class="find" hidden>
+      <input type="search" aria-label="Find a part" placeholder="Reference, value or footprint">
+    </div>
+    <div id="list" role="tabpanel" tabindex="-1"></div>
+  </div>
+</main>
+<p id="say" class="vh" aria-live="polite"></p>
+<dialog aria-labelledby="keys-title">
+  <h2 id="keys-title">Keys</h2>
+  <dl>
+    <dt>J, K</dt>
+    <dd>Next and previous place</dd>
+    <dt>F</dt>
+    <dd>Turn the board over</dd>
+    <dt>L</dt>
+    <dd>Photo or layers</dd>
+    <dt>+, −, 0</dt>
+    <dd>Zoom in, out, fit</dd>
+    <dt>/</dt>
+    <dd>Find a part</dd>
+    <dt>Esc</dt>
+    <dd>Clear the selection</dd>
+  </dl>
+  <form method="dialog"><button type="submit" class="btn">Close</button></form>
+</dialog>

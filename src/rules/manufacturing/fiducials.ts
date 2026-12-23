@@ -10,6 +10,7 @@ export const fiducialsRule = rule(
     rationale: "Fiducials help assembly equipment align the board reliably before pick-and-place.",
     defaultSeverity: "medium",
     appliesTo: ["pcb"],
+    optIn: true,
     configKeys: ["rules.manufacturing.fiducials.minimum"],
     kicadVersions: ["9", "10", "future"],
     tags: ["assembly", "dfa", "manufacturing", "pcb"],

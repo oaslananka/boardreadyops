@@ -13,7 +13,8 @@ import {
   resolveRuleProfile,
   sanitizeProfileReference,
 } from "../../../src/core/profiles.js";
-import { formatHtml } from "../../../src/report/html.js";
+import { boardPageData } from "../../../src/report/board/data.js";
+import { boardPageHtml } from "../../../src/report/board/page.js";
 import { formatJson } from "../../../src/report/json.js";
 import { formatMarkdown } from "../../../src/report/markdown.js";
 import { formatReviewComment } from "../../../src/report/review-comment.js";
@@ -363,10 +364,10 @@ describe("named rule profiles", () => {
     expect(validate(json), JSON.stringify(validate.errors)).toBe(true);
 
     expect(formatMarkdown(result)).toContain(FIRST_RUN_NOTICE);
-    expect(formatHtml(result)).toContain(FIRST_RUN_NOTICE);
+    expect(boardPageHtml(boardPageData({ result }))).toContain(FIRST_RUN_NOTICE);
     expect(formatReviewComment(result)).toContain(FIRST_RUN_NOTICE);
     expect(formatMarkdown(result)).not.toContain("**Rule Profile:**");
-    expect(formatHtml(result)).not.toContain("Rule profile:");
+    expect(boardPageHtml(boardPageData({ result }))).not.toContain("Rule profile:");
     expect(formatReviewComment(result)).not.toContain("rule profile First-run default");
 
     const io = capturingStreams();
@@ -387,7 +388,11 @@ describe("named rule profiles", () => {
 
     const json = JSON.parse(formatJson(result)) as { ruleProfile?: { id: string; name: string } };
     expect(json.ruleProfile).toEqual({ id: "standard", name: "Standard" });
-    for (const output of [formatMarkdown(result), formatHtml(result), formatReviewComment(result)]) {
+    for (const output of [
+      formatMarkdown(result),
+      boardPageHtml(boardPageData({ result })),
+      formatReviewComment(result),
+    ]) {
       expect(output).not.toContain(FIRST_RUN_NOTICE);
       expect(output).not.toContain("Rule Profile");
       expect(output).not.toContain("Rule profile");

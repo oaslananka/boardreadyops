@@ -30,8 +30,9 @@ The required AA criteria are:
 
 ## Automated Checks
 
-The HTML report is checked with axe-core in `tests/unit/report/html.test.ts`. The test renders the standalone
-report in a DOM environment and runs the WCAG A and AA rulesets against the static report shell.
+The HTML report is checked with axe-core in `tests/unit/report/html.test.ts`, which runs the WCAG A and AA rulesets on
+every tab. `tests/e2e/board-report.spec.ts` opens a generated report from disk in a real browser and repeats the check at
+three window widths in light and dark, together with keyboard use, printing, and the position of the markers.
 
 
 ### Hosted run investigation

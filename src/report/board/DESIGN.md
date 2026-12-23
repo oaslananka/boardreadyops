@@ -1,0 +1,39 @@
+# Board report page
+
+A hardware engineer opens this page just before ordering boards. It answers, in this order: can I order, what is wrong, where is it, how do I fix it.
+
+## Idea
+
+The board lies on a millimetre grid between two rulers, like on a measuring bench. Choosing a problem moves the board to that place and measures it on both rulers. The board is the only loud element; everything around it is quiet.
+
+## Layout
+
+- Header: project name, size, copper layers, number of parts, revision, time of the check.
+- Left: the board with rulers, markers and tools. The layer list lies in the upper right corner of the board area. Right: the answer, then Problems, Parts, Checks.
+- Up to 860 px wide: board on top, panel below, no rulers.
+- Without a drawing: only the panel, centred.
+
+## Tokens
+
+- Font: Barlow 400, 500 and 600. Tabular numbers for measurements. Smallest text 11 px on the rulers, 13 px in lists, 15 px body.
+- Colours are the custom properties at the top of `page.css`. Green is the solder mask and marks what is selected or can be used. Red, amber and blue belong to the three levels and to nothing else.
+- A level is never shown by colour alone: block is a diamond, look is a triangle, note is a circle.
+- Layer colours follow the default theme of KiCad.
+
+## Behaviour
+
+- Zero on the rulers is the front left corner of the board on both sides, so on the back the numbers run to the left.
+- Markers show the problems of the visible side. A selected place on the other side turns the board over.
+- A level can be closed: its list and its markers disappear. The list can be limited to the visible side.
+- If a check that should have run could not run and nothing blocks an order, the answer is "Not fully checked" in the neutral colour. Green needs a complete run.
+- Keys: J and K next and previous place, F other side, L photo or layers, + - 0 zoom, / find a part, Escape clears.
+- The list is the accessible way to every place; markers are hidden from screen readers. A live region says what was selected.
+- `prefers-reduced-motion` removes all movement. Printing gives the board and the full list on white.
+
+## Words
+
+Plain verbs, sentence case, no exclamation marks, no scores and no grades. Say what was not checked as clearly as what was checked. Never say that a manufacturer accepted the board or that the board will work.
+
+## Do not add
+
+Cards with shadows, gradients, badges, progress rings, icons without text, middle dots as separators, labels in capitals, a second accent colour, or any request to the network.

@@ -10,6 +10,7 @@ export const toolingHolesRule = rule(
     rationale: "Tooling holes help fixture, panel, and assembly workflows locate the board mechanically.",
     defaultSeverity: "medium",
     appliesTo: ["pcb"],
+    optIn: true,
     configKeys: ["rules.manufacturing.tooling-holes.minimum"],
     kicadVersions: ["9", "10", "future"],
     tags: ["assembly", "dfa", "dfm", "manufacturing", "pcb"],

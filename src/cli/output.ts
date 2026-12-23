@@ -2,14 +2,14 @@ import path from "node:path";
 import type { LoadedConfig } from "../core/config.js";
 import type { RunResult } from "../core/result.js";
 import type { Locale } from "../i18n/t.js";
-import { formatHtml } from "../report/html.js";
-import type { ReportArtifact } from "../report/html-render.js";
+import type { ReportArtifact } from "../report/board/data-evidence.js";
 import { formatJson } from "../report/json.js";
 import { formatJunit } from "../report/junit.js";
 import { formatMarkdown } from "../report/markdown.js";
 import { formatSarif } from "../report/sarif.js";
 import { writeTextFile } from "../util/fs.js";
 import { normalizePathInput } from "../util/path.js";
+import { type BoardReportOptions, createBoardReport } from "./board-report.js";
 
 export interface OutputOptions {
   json?: string | undefined;
@@ -19,6 +19,9 @@ export interface OutputOptions {
   html?: string | undefined;
 }
 
+/** What the HTML report needs besides the result. */
+export type BoardReportInput = Pick<BoardReportOptions, "checks" | "kicadCli" | "signal" | "onDraw">;
+
 export async function writeReports(
   result: RunResult,
   root: string,
@@ -26,6 +29,7 @@ export async function writeReports(
   loaded: LoadedConfig,
   stdout: NodeJS.WritableStream,
   locale: Locale = "en",
+  board: BoardReportInput = {},
 ): Promise<{ json?: string; sarif?: string; markdown?: string; junit?: string; html?: string }> {
   const targets = {
     json: outputs.json ?? configOutput(loaded, "json"),
@@ -54,7 +58,8 @@ export async function writeReports(
   }
   if (targets.html) {
     const artifacts = targets.html === "-" ? [] : htmlArtifactLinks(root, targets, targets.html);
-    written.html = await writeOrStdout(root, targets.html, formatHtml(result, locale, artifacts), stdout);
+    const report = await createBoardReport(result, { ...board, root, artifacts });
+    written.html = await writeOrStdout(root, targets.html, report, stdout);
   }
   return written;
 }

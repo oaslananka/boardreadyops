@@ -27,6 +27,9 @@
   },
   "include": ["src/**/*.ts", "packages/**/*.ts", "functions/**/*.ts", "tests/**/*.ts", "vitest.config.ts"],
   "exclude": [
+    "src/report/board/client/**",
+    "tests/unit/report/client/**",
+    "tests/unit/report/html.test.ts",
     "dist",
     "node_modules",
     "coverage",

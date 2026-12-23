@@ -137,7 +137,7 @@ const VISUAL_PATTERNS = [
   ...WEB_UI_PATTERNS,
   // Tenant-scoped web route behavior may also depend on its server-side view models.
   /^apps\/web\/lib\//,
-  /^src\/report\/(?:html(?:-|\.)|templates\/html)/,
+  /^src\/report\/board\//,
 ];
 // Mirrors the vitest coverage `include` set so the coverage gate runs whenever a
 // measured source file (or any test/config that affects it) changes.

@@ -5,7 +5,8 @@ import { describe, expect, it } from "vitest";
 import { releasePrepareCommand } from "../../../src/cli/commands/release.js";
 import { runPipeline, sanitizeRuleErrorMessage } from "../../../src/core/pipeline.js";
 import { clearRulesForTests, type Rule, registerRule } from "../../../src/core/rule-registry.js";
-import { formatHtml } from "../../../src/report/html.js";
+import { boardPageData } from "../../../src/report/board/data.js";
+import { boardPageHtml } from "../../../src/report/board/page.js";
 import { formatJson } from "../../../src/report/json.js";
 import { formatJunit } from "../../../src/report/junit.js";
 import { formatMarkdown } from "../../../src/report/markdown.js";
@@ -103,7 +104,7 @@ describe("pipeline not-checked rules", () => {
 
       // Reports show Not checked and do not leak paths/stacks.
       const markdown = formatMarkdown(result);
-      const html = formatHtml(result);
+      const html = boardPageHtml(boardPageData({ result }));
       const sarif = formatSarif(result);
       const junit = formatJunit(result);
       const json = formatJson(result);

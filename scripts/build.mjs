@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { chmod, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { build } from "esbuild";
+import { reportPageEsbuildPlugin } from "./report-page-assets.mjs";
 
 await mkdir("dist/action", { recursive: true });
 await mkdir("dist/cli", { recursive: true });
@@ -17,6 +18,7 @@ const common = {
     ".json": "json",
     ".mustache": "text",
   },
+  plugins: [reportPageEsbuildPlugin()],
   // supports-color: `debug` (pulled in transitively via @actions/github's
   // octokit dependencies) does `try { require("supports-color") } catch {}`
   // -- it's optional, debug runs fine without it. Since adding

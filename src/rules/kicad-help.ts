@@ -348,7 +348,7 @@ export const kicadHelp: Record<string, KicadHelp> = {
     consequence: "It may be hard to read; the board still works.",
     steps: [
       "In PCB Editor, select Inspect → Design Rules Checker and click the violation.",
-      "Move or resize the silkscreen text with Edit → Edit Text & Graphic Properties… so it does not collide.",
+      "Move or resize the silkscreen text with Edit → Edit Text & Graphics Properties… so it does not collide.",
     ],
   },
   silk_over_copper: {
@@ -357,7 +357,7 @@ export const kicadHelp: Record<string, KicadHelp> = {
       "Silkscreen printed over bare copper or substrate may flake off or be dropped by the fab; the board still works.",
     steps: [
       "In PCB Editor, select Inspect → Design Rules Checker and click the violation.",
-      "Move the silkscreen with Edit → Edit Text & Graphic Properties… so it sits over solder mask.",
+      "Move the silkscreen with Edit → Edit Text & Graphics Properties… so it sits over solder mask.",
     ],
   },
   silk_edge_clearance: {
@@ -366,14 +366,14 @@ export const kicadHelp: Record<string, KicadHelp> = {
       "Part of the silkscreen will be cut off at the board edge; it is cosmetic and does not affect function.",
     steps: [
       "In PCB Editor, select Inspect → Design Rules Checker and click the violation.",
-      "Move the silkscreen inward with Edit → Edit Text & Graphic Properties….",
+      "Move the silkscreen inward with Edit → Edit Text & Graphics Properties….",
     ],
   },
   text_height: {
     title: "Text height outside the allowed range",
     consequence: "Text below the fab minimum may be illegible on the finished board.",
     steps: [
-      "In PCB Editor, select the text and choose Edit → Edit Text & Graphic Properties… to adjust its height.",
+      "In PCB Editor, select the text and choose Edit → Edit Text & Graphics Properties… to adjust its height.",
       "Check the minimum in File → Board Setup → Design Rules → Constraints.",
     ],
   },
@@ -381,19 +381,19 @@ export const kicadHelp: Record<string, KicadHelp> = {
     title: "Text stroke too thin or too thick",
     consequence: "Very thin strokes may not print clearly on silkscreen.",
     steps: [
-      "In PCB Editor, select the text and choose Edit → Edit Text & Graphic Properties… to adjust its thickness.",
+      "In PCB Editor, select the text and choose Edit → Edit Text & Graphics Properties… to adjust its thickness.",
       "Check the minimum in File → Board Setup → Design Rules → Constraints.",
     ],
   },
   mirrored_text_on_front_layer: {
     title: "Mirrored text on the front side",
     consequence: "The text reads backwards from the front of the board; it is cosmetic.",
-    steps: ["In PCB Editor, select the text and choose Edit → Edit Text & Graphic Properties… to turn off mirroring."],
+    steps: ["In PCB Editor, select the text and choose Edit → Edit Text & Graphics Properties… to turn off mirroring."],
   },
   nonmirrored_text_on_back_layer: {
     title: "Back-side text is not mirrored",
     consequence: "The text reads backwards from the back of the board; it is cosmetic.",
-    steps: ["In PCB Editor, select the text and choose Edit → Edit Text & Graphic Properties… to enable mirroring."],
+    steps: ["In PCB Editor, select the text and choose Edit → Edit Text & Graphics Properties… to enable mirroring."],
   },
 
   // DRC: miscellaneous
@@ -409,7 +409,7 @@ export const kicadHelp: Record<string, KicadHelp> = {
     title: "Text or graphic drawn on Edge.Cuts",
     consequence: "Fabrication tools may treat all Edge.Cuts graphics as the board outline and cut the wrong path.",
     steps: [
-      "In PCB Editor, select the item and choose Edit → Edit Text & Graphic Properties… to move it to a silkscreen or documentation layer.",
+      "In PCB Editor, select the item and choose Edit → Edit Text & Graphics Properties… to move it to a silkscreen or documentation layer.",
       "Check the outline with Inspect → Design Rules Checker.",
     ],
   },
@@ -702,7 +702,7 @@ export const kicadHelp: Record<string, KicadHelp> = {
   unit_value_mismatch: {
     title: "Units of one symbol have different values",
     consequence: "The units belong to one part, so conflicting values make the BOM ambiguous.",
-    steps: ["In Schematic Editor, choose Tools → Edit Symbol Fields… and set the same Value on all units."],
+    steps: ["In Schematic Editor, choose Tools → Bulk Edit Symbol Fields… and set the same Value on all units."],
   },
   different_unit_footprint: {
     title: "Symbol units have different footprints",

@@ -423,7 +423,7 @@ boardreadyops run . --markdown -
 Remove-Item Env:\BOARDREADY_LOCALE
 ```
 
-The locale setting affects status lines, configuration and environment error prefixes, doctor text output, and Markdown/HTML report labels produced by the CLI. JSON, SARIF, JUnit, rule IDs, and finding messages remain locale-independent for automation and stable references.
+The locale setting affects status lines, configuration and environment error prefixes, doctor text output, and Markdown report labels produced by the CLI. The HTML report is in English. JSON, SARIF, JUnit, rule IDs, and finding messages remain locale-independent for automation and stable references.
 
 ## Doctor
 

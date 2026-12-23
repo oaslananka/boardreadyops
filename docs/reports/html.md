@@ -1,6 +1,6 @@
 # HTML Reports
 
-The HTML report is a standalone release review page for sharing BoardReadyOps results outside CI log views. It has no external assets or network dependencies: CSS and filtering JavaScript are embedded in the generated file.
+The HTML report shows your board with every finding at its place. It is one file: the drawing, the styles, the fonts and the script are inside it, and it opens from disk without a network connection. Send it to a colleague or keep it with the release.
 
 Enable it from `boardreadyops.yml`:
 
@@ -10,36 +10,29 @@ report:
   html: build/boardreadyops.report.html
 ```
 
-When the HTML report is written by the CLI, its headings, controls, table captions, and empty-state labels honor `BOARDREADY_LOCALE` or `LANG`. Use `BOARDREADY_LOCALE=__PSEUDO__` for pseudo-locale smoke testing:
+## What the page shows
 
-Linux and macOS:
+- **The answer first.** How many problems to fix before you order, or that nothing found blocks an order. If a check could not run, the answer names it.
+- **The board** on a millimetre grid between two rulers, from the front and the back, as a photo or as layers. Choose a problem and the board moves to that place and measures it from the front left corner.
+- **Problems**, grouped by check. Each group explains why it matters, how to fix it in KiCad, and every place where it occurs. Levels can be closed, and the list can be limited to the side that is shown.
+- **Parts**, with a search by reference, value, footprint or part number.
+- **Checks**: what ran, what did not run and why, the limit and policy of the run, release readiness, waivers, changes since the previous release, and links to other report files of the same run.
 
-```sh
-BOARDREADY_LOCALE=__PSEUDO__ boardreadyops run .
-```
+A finding needs a position to get a marker. Findings about parts are placed at the part; findings about schematics and files are in the list only.
 
-Windows 11 PowerShell:
+## What is needed for the drawing
 
-```powershell
-$env:BOARDREADY_LOCALE = "__PSEUDO__"
-boardreadyops run .
-Remove-Item Env:\BOARDREADY_LOCALE
-```
+| Available | Drawing |
+| --- | --- |
+| KiCad 9 or later and the board file | Photo of both sides, layers, outline, markers |
+| Board file only | Outline and markers |
+| Neither | No drawing; all lists still work |
 
-Finding messages, rule IDs, and resource paths remain English and stable for cross-tool references.
+Drawing the board starts KiCad and takes several seconds. When a run covers several projects, the board with the most positioned findings is drawn; use `--project` to choose another one. The Checks tab says what is missing from the drawing and why.
 
-The report is laid out as a release review page, with the decision first:
+## Links to other files
 
-- A **release decision** banner at the top showing the pass/fail gate result, the [readiness status](../release/readiness-scoring.md), and the finding summary, so reviewers see the outcome before scrolling.
-- A **release readiness** section with the score, vendor profile, blocking/non-blocking finding counts, an evidence checklist, and warnings.
-- An **artifacts** section linking the sibling reports written in the same run (JSON, SARIF, Markdown, JUnit) with paths relative to the HTML file.
-- Summary counts by severity.
-- Per-project finding totals.
-- Per-rule finding totals.
-- A filterable findings table with severity, rule, and project filters.
-- Expandable finding details with message, resource, location, fix steps, context, and references.
-
-The artifacts section appears only when the run writes other report files alongside the HTML report, for example:
+The Checks tab links the other reports only when the same run writes them, with paths relative to the HTML file:
 
 ```yaml
 version: 1
@@ -49,4 +42,19 @@ report:
   sarif: build/boardreadyops.sarif
 ```
 
-The generated markup is intended to be readable in browsers, valid under `html-validate:recommended`, usable with assistive technology, and printable with a simplified stylesheet.
+## Keys
+
+| Key | Action |
+| --- | --- |
+| J, K | Next and previous place |
+| F | Turn the board over |
+| L | Photo or layers |
+| +, -, 0 | Zoom in, zoom out, whole board |
+| / | Find a part |
+| Esc | Clear the selection |
+
+Everything can be done with the keyboard, and the lists reach every place without the drawing. The page follows the light or dark setting and the reduced motion setting of the system. Printing gives the board and all problems on white.
+
+## Limits
+
+The report repeats what the checks found. It does not replace the manufacturer's own check. The page is in English and does not follow `BOARDREADY_LOCALE`.

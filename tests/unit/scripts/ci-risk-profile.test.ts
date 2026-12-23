@@ -73,7 +73,7 @@ describe("ci-risk-profile", () => {
   });
 
   it("runs the coverage gate for report-only changes since the report is measured", () => {
-    const profile = classifyChangedFiles(["src/report/html-render.ts"], { eventName: "pull_request" });
+    const profile = classifyChangedFiles(["src/report/board/page.ts"], { eventName: "pull_request" });
 
     expect(profile.docs_only).toBe(false);
     expect(profile.needs_coverage).toBe(true);
@@ -233,7 +233,7 @@ describe("ci-risk-profile", () => {
     for (const file of ["apps/web/app/page.tsx", "apps/web/components/review-detail.tsx", "tests/e2e/visual.spec.ts"]) {
       expect(classifyChangedFiles([file], { eventName: "pull_request" }).needs_visual, file).toBe(true);
     }
-    expect(classifyChangedFiles(["src/report/html-render.ts"], { eventName: "pull_request" }).needs_visual).toBe(true);
+    expect(classifyChangedFiles(["src/report/board/page.ts"], { eventName: "pull_request" }).needs_visual).toBe(true);
     expect(classifyChangedFiles(["docs/readme.md"], { eventName: "push" }).needs_visual).toBe(true);
   });
 
@@ -292,7 +292,7 @@ describe("ci-risk-profile", () => {
       "packages/cloud-core/src/lifecycle-executor.ts",
       "deploy/Caddyfile",
       "tests/integration/remote-mcp-findings-postgres.test.ts",
-      "src/report/html-render.ts",
+      "src/report/board/page.ts",
     ]) {
       const profile = classifyChangedFiles([changed], { eventName: "pull_request" });
       expect(profile.domain_cloud, changed).toBe(true);

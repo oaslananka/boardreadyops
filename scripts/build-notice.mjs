@@ -6,6 +6,9 @@ import * as yaml from "js-yaml";
 import { readPnpmLicenseReport } from "./lib/pnpm-licenses.mjs";
 
 const OUTPUT_FILE = "NOTICE";
+const FONT_LICENSE = readFileSync(new URL("../LICENSES/OFL-1.1.txt", import.meta.url), "utf8")
+  .replaceAll("\r\n", "\n")
+  .trimEnd();
 const HOST_NATIVE_PACKAGE_PATTERNS = Object.freeze([
   /^@biomejs\/cli-/,
   /^@esbuild\//,
@@ -173,6 +176,15 @@ export function renderNotice(report, excludedPackageVersions = new Set()) {
     "",
     "Container image redistributes KiCad under GPL terms.",
     "The image preserves the KiCad package license text at `/usr/share/doc/boardreadyops/LICENSE-KICAD` and the package notices under `/usr/share/doc/kicad/`.",
+    "",
+    "## Barlow Typeface",
+    "",
+    "The HTML report embeds subsets of the Barlow typeface.",
+    "Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)",
+    "",
+    "```text",
+    FONT_LICENSE,
+    "```",
     "",
     "## npm Dependency Notices",
     "",

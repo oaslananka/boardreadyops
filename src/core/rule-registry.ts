@@ -73,6 +73,8 @@ export interface RuleMetadata {
   fixability: RuleFixability;
   vendorDependence: RuleVendorDependence;
   docUrl?: string;
+  /** The rule only runs when the configuration has `enabled: true` for it. */
+  optIn?: boolean | undefined;
   requiresNetlist?: boolean | undefined;
   requiredCapabilities?: RequiredCapability[] | undefined;
 }

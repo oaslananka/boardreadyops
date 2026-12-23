@@ -74135,7 +74135,9 @@ async function readDesignFile(file3) {
 // src/kicad/pcb.ts
 async function parsePcb(file3) {
   const text = await readDesignFile(file3) ?? "";
-  const model = parseKicadDocument(text, "pcb");
+  return describePcb(parseKicadDocument(text, "pcb"));
+}
+function describePcb(model) {
   const copperLayerNames = copperLayers(model);
   const outlineBounds = rectangularOutlineBounds(model) ?? roundedRectangleOutlineBounds(model);
   return {
@@ -74816,6 +74818,7 @@ var complianceRule = rule(
     rationale: "Non-compliant or undocumented parts create regulatory and shipment risk for the assembled product.",
     defaultSeverity: "high",
     appliesTo: ["bom"],
+    optIn: true,
     configKeys: ["rules.bom.compliance.enabled", "rules.bom.compliance.require", "rules.bom.compliance.severity"],
     kicadVersions: ["9", "10", "future"],
     tags: ["bom", "compliance", "rohs", "reach", "sourcing"],
@@ -75667,6 +75670,7 @@ var uniqueReferencesRule = rule(
     rationale: "Duplicate reference designators make BOM, placement, and assembly mapping ambiguous.",
     defaultSeverity: "high",
     appliesTo: ["pcb"],
+    optIn: true,
     configKeys: ["rules.design.unique-references.enabled", "rules.design.unique-references.ignore-refs"],
     kicadVersions: ["9", "10", "future"],
     tags: ["design", "dfm", "pcb"],
@@ -96636,7 +96640,7 @@ var kicadHelp = {
     consequence: "It may be hard to read; the board still works.",
     steps: [
       "In PCB Editor, select Inspect \u2192 Design Rules Checker and click the violation.",
-      "Move or resize the silkscreen text with Edit \u2192 Edit Text & Graphic Properties\u2026 so it does not collide."
+      "Move or resize the silkscreen text with Edit \u2192 Edit Text & Graphics Properties\u2026 so it does not collide."
     ]
   },
   silk_over_copper: {
@@ -96644,7 +96648,7 @@ var kicadHelp = {
     consequence: "Silkscreen printed over bare copper or substrate may flake off or be dropped by the fab; the board still works.",
     steps: [
       "In PCB Editor, select Inspect \u2192 Design Rules Checker and click the violation.",
-      "Move the silkscreen with Edit \u2192 Edit Text & Graphic Properties\u2026 so it sits over solder mask."
+      "Move the silkscreen with Edit \u2192 Edit Text & Graphics Properties\u2026 so it sits over solder mask."
     ]
   },
   silk_edge_clearance: {
@@ -96652,14 +96656,14 @@ var kicadHelp = {
     consequence: "Part of the silkscreen will be cut off at the board edge; it is cosmetic and does not affect function.",
     steps: [
       "In PCB Editor, select Inspect \u2192 Design Rules Checker and click the violation.",
-      "Move the silkscreen inward with Edit \u2192 Edit Text & Graphic Properties\u2026."
+      "Move the silkscreen inward with Edit \u2192 Edit Text & Graphics Properties\u2026."
     ]
   },
   text_height: {
     title: "Text height outside the allowed range",
     consequence: "Text below the fab minimum may be illegible on the finished board.",
     steps: [
-      "In PCB Editor, select the text and choose Edit \u2192 Edit Text & Graphic Properties\u2026 to adjust its height.",
+      "In PCB Editor, select the text and choose Edit \u2192 Edit Text & Graphics Properties\u2026 to adjust its height.",
       "Check the minimum in File \u2192 Board Setup \u2192 Design Rules \u2192 Constraints."
     ]
   },
@@ -96667,19 +96671,19 @@ var kicadHelp = {
     title: "Text stroke too thin or too thick",
     consequence: "Very thin strokes may not print clearly on silkscreen.",
     steps: [
-      "In PCB Editor, select the text and choose Edit \u2192 Edit Text & Graphic Properties\u2026 to adjust its thickness.",
+      "In PCB Editor, select the text and choose Edit \u2192 Edit Text & Graphics Properties\u2026 to adjust its thickness.",
       "Check the minimum in File \u2192 Board Setup \u2192 Design Rules \u2192 Constraints."
     ]
   },
   mirrored_text_on_front_layer: {
     title: "Mirrored text on the front side",
     consequence: "The text reads backwards from the front of the board; it is cosmetic.",
-    steps: ["In PCB Editor, select the text and choose Edit \u2192 Edit Text & Graphic Properties\u2026 to turn off mirroring."]
+    steps: ["In PCB Editor, select the text and choose Edit \u2192 Edit Text & Graphics Properties\u2026 to turn off mirroring."]
   },
   nonmirrored_text_on_back_layer: {
     title: "Back-side text is not mirrored",
     consequence: "The text reads backwards from the back of the board; it is cosmetic.",
-    steps: ["In PCB Editor, select the text and choose Edit \u2192 Edit Text & Graphic Properties\u2026 to enable mirroring."]
+    steps: ["In PCB Editor, select the text and choose Edit \u2192 Edit Text & Graphics Properties\u2026 to enable mirroring."]
   },
   // DRC: miscellaneous
   items_not_allowed: {
@@ -96694,7 +96698,7 @@ var kicadHelp = {
     title: "Text or graphic drawn on Edge.Cuts",
     consequence: "Fabrication tools may treat all Edge.Cuts graphics as the board outline and cut the wrong path.",
     steps: [
-      "In PCB Editor, select the item and choose Edit \u2192 Edit Text & Graphic Properties\u2026 to move it to a silkscreen or documentation layer.",
+      "In PCB Editor, select the item and choose Edit \u2192 Edit Text & Graphics Properties\u2026 to move it to a silkscreen or documentation layer.",
       "Check the outline with Inspect \u2192 Design Rules Checker."
     ]
   },
@@ -96981,7 +96985,7 @@ var kicadHelp = {
   unit_value_mismatch: {
     title: "Units of one symbol have different values",
     consequence: "The units belong to one part, so conflicting values make the BOM ambiguous.",
-    steps: ["In Schematic Editor, choose Tools \u2192 Edit Symbol Fields\u2026 and set the same Value on all units."]
+    steps: ["In Schematic Editor, choose Tools \u2192 Bulk Edit Symbol Fields\u2026 and set the same Value on all units."]
   },
   different_unit_footprint: {
     title: "Symbol units have different footprints",
@@ -99863,6 +99867,7 @@ var assemblySidesRule = rule(
     rationale: "Bottom-side placement adds a second assembly pass and stencil; flag it when single-side assembly is expected.",
     defaultSeverity: "low",
     appliesTo: ["pcb"],
+    optIn: true,
     configKeys: ["rules.manufacturing.assembly-sides.enabled", "rules.manufacturing.assembly-sides.allow-bottom-side"],
     kicadVersions: ["9", "10", "future"],
     tags: ["assembly", "dfa", "manufacturing", "pcb"],
@@ -101006,6 +101011,7 @@ var fiducialsRule = rule(
     rationale: "Fiducials help assembly equipment align the board reliably before pick-and-place.",
     defaultSeverity: "medium",
     appliesTo: ["pcb"],
+    optIn: true,
     configKeys: ["rules.manufacturing.fiducials.minimum"],
     kicadVersions: ["9", "10", "future"],
     tags: ["assembly", "dfa", "manufacturing", "pcb"],
@@ -101807,6 +101813,7 @@ var pin1MarkersRule = rule(
     rationale: "Without a clear pin-1 marker, components can be placed 180\xB0 rotated, causing immediate board failure and difficult rework.",
     defaultSeverity: "low",
     appliesTo: ["pcb"],
+    optIn: true,
     configKeys: ["rules.manufacturing.dfm-pin1-markers"],
     kicadVersions: ["9", "10", "future"],
     tags: ["assembly", "dfa", "dfm", "manufacturing", "pcb", "pin1"],
@@ -101871,6 +101878,7 @@ var polarityMarkersRule = rule(
     rationale: "Missing or ambiguous polarity marks cause assembly errors and can permanently damage polarized components on the first power-on.",
     defaultSeverity: "low",
     appliesTo: ["pcb"],
+    optIn: true,
     configKeys: ["rules.manufacturing.dfm-polarity-markers"],
     kicadVersions: ["9", "10", "future"],
     tags: ["assembly", "dfa", "dfm", "manufacturing", "pcb", "polarity"],
@@ -101918,6 +101926,7 @@ var positionCoverageRule = rule(
     rationale: "Pick-and-place data must cover populated components so assembly review does not miss placements.",
     defaultSeverity: "medium",
     appliesTo: ["pcb", "manifest"],
+    optIn: true,
     configKeys: ["rules.manufacturing.position-coverage.patterns"],
     kicadVersions: ["9", "10", "future"],
     tags: ["assembly", "cpl", "dfa", "manufacturing", "position"],
@@ -101987,6 +101996,7 @@ var silkscreenOverPadRule = rule(
     rationale: "Silkscreen ink on solder pads can cause poor solder joints and tombstoning. Dense SMD layouts are particularly at risk. KiCad DRC includes a silkscreen clearance check that should be enabled for production boards.",
     defaultSeverity: "info",
     appliesTo: ["pcb"],
+    optIn: true,
     configKeys: ["rules.manufacturing.dfm-silkscreen-over-pad.minimum-smd-count"],
     kicadVersions: ["9", "10", "future"],
     tags: ["assembly", "dfa", "dfm", "manufacturing", "pcb", "silkscreen"],
@@ -102034,6 +102044,7 @@ var testPointsRule = rule(
     rationale: "Accessible test points let assembly and QA validate power and key nets without reworking the board.",
     defaultSeverity: "low",
     appliesTo: ["pcb"],
+    optIn: true,
     configKeys: ["rules.manufacturing.test-points.enabled", "rules.manufacturing.test-points.minimum"],
     kicadVersions: ["9", "10", "future"],
     tags: ["assembly", "dfa", "manufacturing", "pcb", "test"],
@@ -102077,6 +102088,7 @@ var toolingHolesRule = rule(
     rationale: "Tooling holes help fixture, panel, and assembly workflows locate the board mechanically.",
     defaultSeverity: "medium",
     appliesTo: ["pcb"],
+    optIn: true,
     configKeys: ["rules.manufacturing.tooling-holes.minimum"],
     kicadVersions: ["9", "10", "future"],
     tags: ["assembly", "dfa", "dfm", "manufacturing", "pcb"],
@@ -104522,15 +104534,7 @@ async function validatePhase(ctx, loadedWithPluginErrors, projects) {
     ),
     ...projectShapeFindings(projects)
   ];
-  const activeRules = listRules().filter((rule2) => {
-    if (ctx.options.rules.length > 0 && !ctx.options.rules.includes(rule2.meta.id)) {
-      return false;
-    }
-    if (ctx.options.skips.includes(rule2.meta.id)) {
-      return false;
-    }
-    return true;
-  });
+  const activeRules = listRules().filter((rule2) => isRuleSelected(ctx.options, rule2));
   const projectFindings = await mapLimit(projects, ctx.options.concurrency, async (project) => {
     ctx.options.signal?.throwIfAborted();
     const projectConfig = configForProject(ctx.root, ctx.config, project);
@@ -104550,6 +104554,7 @@ async function validatePhase(ctx, loadedWithPluginErrors, projects) {
       logger: ctx.logger
     };
     const output3 = [];
+    reportInactiveRules(ctx.options, projectConfig, project);
     for (const rule2 of activeRules) {
       ctx.options.signal?.throwIfAborted();
       const capCheck = checkRuleCapabilities(rule2, project.capabilities);
@@ -104595,6 +104600,9 @@ async function validatePhase(ctx, loadedWithPluginErrors, projects) {
           });
         }
         output3.push(...await rulePromise);
+        if (inactiveState(ctx.options, projectConfig, rule2) === void 0) {
+          ctx.options.onCheck?.({ ruleId: rule2.meta.id, project: project.projectFile, state: "ran" });
+        }
         ctx.logger.debug("pipeline.rule.finish", {
           rule: rule2.meta.id,
           project: project.projectFile,
@@ -104623,6 +104631,23 @@ async function validatePhase(ctx, loadedWithPluginErrors, projects) {
     findings.push(...group);
   }
   return findings;
+}
+function isRuleSelected(options, rule2) {
+  const requested = options.rules.length === 0 || options.rules.includes(rule2.meta.id);
+  return requested && !options.skips.includes(rule2.meta.id);
+}
+function inactiveState(options, config3, rule2) {
+  if (!isRuleSelected(options, rule2)) return "not-selected";
+  if (!isRuleEnabled(config3, rule2.meta.id)) return "off";
+  if (rule2.meta.optIn && ruleConfig(config3, rule2.meta.id).enabled !== true) return "opt-in";
+  return void 0;
+}
+function reportInactiveRules(options, config3, project) {
+  if (!options.onCheck) return;
+  for (const rule2 of listRules()) {
+    const state3 = inactiveState(options, config3, rule2);
+    if (state3) options.onCheck({ ruleId: rule2.meta.id, project: project.projectFile, state: state3 });
+  }
 }
 function logFalsePositiveSignals(ctx, signals) {
   if (signals.length === 0) {
@@ -104848,6 +104873,7 @@ function normalizeOptions(cwd, root, config3, input3, gate, forceFailOn) {
     releaseMode: input3.releaseMode ?? config3.releaseMode,
     requireKicad: input3.requireKicad ?? false,
     kicadCli: input3.kicadCli,
+    ...input3.onCheck ? { onCheck: input3.onCheck } : {},
     bom: input3.bom,
     pinmap: input3.pinmap,
     variant: input3.variant,
@@ -105888,105 +105914,32 @@ var en = {
   "doctor.suppressions.noBaseline": "No baseline captured.",
   "doctor.suppressions.noSuppressions": "No suppressions file found.",
   "doctor.suppressions.suppressionsFound": "{file} suppressions file found.",
-  "report.allProjects": "All projects",
-  "report.allRules": "All rules",
-  "report.allSeverities": "All severities",
   "report.artifacts": "Artifacts",
   "report.bom": "BOM",
   "report.bomDiffTruncated": "BOM diff truncated.",
-  "report.confidence": "Confidence",
-  "report.context": "Context",
   "report.count": "Count",
   "report.current": "Current",
-  "report.decision.fail": "Fail",
-  "report.decision.pass": "Pass",
-  "report.decision.policyFail": "Policy: fail",
-  "report.decision.policyPass": "Policy: pass",
-  "report.decision.readiness": "Readiness score: {score}/100.",
-  "report.decision.summary": "{total} findings \u2014 {critical} critical, {high} high.",
-  "report.decision.title": "Release Decision",
-  "report.details": "Details",
-  "report.diff.changes": "Changes",
-  "report.diff.output": "Output",
-  "report.diff.status.added": "Added",
-  "report.diff.status.changed": "Changed",
-  "report.diff.status.removed": "Removed",
-  "report.diff.status.unchanged": "Unchanged",
   "report.fabricationChanges": "Fabrication Changes",
-  "report.filterFindings": "Filter findings",
-  "report.filterableFindingList": "Filterable finding list",
-  "report.finding": "Finding",
   "report.finding.count": "{count} {findingWord}",
   "report.finding.word": "finding",
   "report.finding.word.plural": "findings",
   "report.findings": "Findings",
   "report.fix": "Fix",
-  "report.generatedMetadata": "Generated {date} by {tool} {version}. {threshold}",
-  "report.groupedByRule": "Findings grouped by rule",
-  "report.location.board": "board",
-  "report.location.column": "column {column}",
-  "report.location.line": "line {line}",
-  "report.location.lines": "lines {startLine}-{endLine}",
   "report.manufacturingOutputs": "Manufacturing Outputs",
   "report.metric": "Metric",
   "report.moreNewFindings": "...and {count} more new {findingWord}.",
   "report.newFindings": "New Findings",
   "report.noBomChanges": "No BOM changes recorded.",
   "report.noFindings": "No findings.",
-  "report.noFix": "No fix suggestion provided.",
-  "report.noLocation": "No location provided.",
-  "report.noProjects": "No projects were reported.",
-  "report.noReferences": "No references provided.",
-  "report.noRules": "No rules produced findings.",
   "report.output.added": "{count} added",
   "report.output.changed": "{count} changed",
   "report.output.removed": "{count} removed",
-  "report.perProjectBreakdown": "Per-project Breakdown",
-  "report.perRuleGrouping": "Per-rule Grouping",
   "report.previous": "Previous",
-  "report.project": "Project",
-  "report.readiness.evidence": "Evidence checklist",
-  "report.readiness.evidenceStatus": "Status",
-  "report.readiness.findingsSummary": "{blocking} blocking, {nonBlocking} non-blocking findings",
-  "report.readiness.importance": "Importance",
-  "report.readiness.missing": "missing",
-  "report.readiness.noProfile": "No vendor profile configured.",
-  "report.readiness.output": "Output",
-  "report.readiness.present": "present",
-  "report.readiness.profile": "Profile: {name} ({id})",
-  "report.readiness.recommended": "recommended",
-  "report.readiness.required": "required",
-  "report.readiness.status.atRisk": "At risk",
-  "report.readiness.status.blocked": "Blocked",
-  "report.readiness.status.ready": "Ready",
-  "report.readiness.title": "Release Readiness",
-  "report.readiness.warnings": "Warnings",
   "report.ref": "Ref",
-  "report.references": "References",
-  "report.resource": "Resource",
-  "report.rule": "Rule",
-  "report.severity": "Severity",
-  "report.severityCounts": "Severity counts",
   "report.status": "Status",
-  "report.summaryBySeverity": "Summary by Severity",
-  "report.threshold.failed": "Threshold failed.",
-  "report.threshold.passed": "Threshold passed.",
   "report.title": "BoardReadyOps Report",
   "report.topFindings": "Top Findings",
   "report.total": "Total",
-  "report.unassigned": "Unassigned",
-  "report.waivers.approvedBy": "Approved by",
-  "report.waivers.active": "active",
-  "report.waivers.caption": "Release waivers and approvals",
-  "report.waivers.evidence": "Evidence",
-  "report.waivers.expired": "expired",
-  "report.waivers.expires": "Expires",
-  "report.waivers.owner": "Owner",
-  "report.waivers.reason": "Reason",
-  "report.waivers.rule": "Rule",
-  "report.waivers.stale": "stale",
-  "report.waivers.state": "State",
-  "report.waivers.title": "Waivers",
   "report.evidence.title": "What This Rests On",
   "report.evidence.measured": "measured",
   "report.evidence.inferred": "inferred",
@@ -106045,7 +105998,7 @@ function normalizeLocale(value) {
 }
 
 // src/report/fabrication-summary.ts
-function outputChangeSummary(output3, locale) {
+function outputChangeSummary(output3, locale = "en") {
   if (output3.status !== "changed") {
     return "";
   }
