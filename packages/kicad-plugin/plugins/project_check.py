@@ -9,7 +9,7 @@ import os
 import re
 import shutil
 import signal
-import subprocess
+import subprocess  # nosec B404 - starting BoardReadyOps is the purpose of this file
 import sys
 import tempfile
 import threading
@@ -155,7 +155,8 @@ class ProjectCheck:
         if process is None or process.poll() is not None:
             return
         if sys.platform == "win32":
-            subprocess.run(
+            # A fixed Windows program, a list of arguments and no shell.
+            subprocess.run(  # nosec B603
                 [str(_system_folder() / "taskkill.exe"), "/PID", str(process.pid), "/T", "/F"],
                 check=False,
                 **_quiet(),
@@ -168,7 +169,8 @@ class ProjectCheck:
         with self._lock:
             if self._stopped:
                 return -1
-            self._process = subprocess.Popen(
+            # The program that the user installed, a list of arguments and no shell.
+            self._process = subprocess.Popen(  # nosec B603
                 command,
                 cwd=self._output,
                 env=environment,

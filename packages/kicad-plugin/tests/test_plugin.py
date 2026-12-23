@@ -23,9 +23,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "plugins"))
 
-import check_board  # noqa: E402
-import project_check  # noqa: E402
-import windows  # noqa: E402
+import check_board
+import project_check
+import windows
 
 NODE_FOLDER = str(Path(shutil.which("node") or "").parent)
 # A folder name that is hard for a command line: spaces, other alphabets and signs with a meaning in a shell.
