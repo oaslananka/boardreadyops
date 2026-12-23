@@ -3,6 +3,8 @@ node_modules/
 __pycache__/
 *.py[cod]
 dist/binary/
+dist/kicad-plugin/
+packages/kicad-plugin/dist/
 coverage/
 !tests/unit/coverage/
 .tsbuild/

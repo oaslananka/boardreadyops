@@ -94,6 +94,7 @@ nav:
       - API Tokens: api-tokens.md
       - Production Outcomes Pilot: production-outcomes.md
       - How-to Guides:
+          - Check a Board from KiCad: how-to/kicad-plugin.md
           - CI Quality Gates: how-to/ci-quality-gates.md
           - Altium Package Export: guides/export-altium.md
           - EasyEDA Package Export: guides/export-easyeda.md

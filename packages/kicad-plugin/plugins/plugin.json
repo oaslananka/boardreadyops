@@ -1,0 +1,19 @@
+{
+  "$schema": "https://go.kicad.org/api/schemas/v1",
+  "identifier": "com.github.oaslananka.boardreadyops",
+  "name": "BoardReadyOps",
+  "description": "Checks the project of the open board and opens the board report.",
+  "runtime": { "type": "python", "min_version": "3.9" },
+  "actions": [
+    {
+      "identifier": "check-board",
+      "name": "Check board",
+      "description": "Check the saved files of this project and open the board report",
+      "show-button": true,
+      "scopes": ["pcb"],
+      "entrypoint": "check_board.py",
+      "icons-light": ["icons/check-light-24.png", "icons/check-light-48.png"],
+      "icons-dark": ["icons/check-dark-24.png", "icons/check-dark-48.png"]
+    }
+  ]
+}

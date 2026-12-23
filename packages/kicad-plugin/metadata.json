@@ -1,0 +1,23 @@
+{
+  "$schema": "https://go.kicad.org/pcm/schemas/v1",
+  "name": "BoardReadyOps",
+  "description": "Checks the open board and shows what to fix before you order it.",
+  "description_full": "Adds the button Check board to the PCB editor. It runs BoardReadyOps on the project of the open board and opens the board report in the browser: the board with every problem at its place. The check reads the saved files and changes nothing in the project. BoardReadyOps itself is not part of this package and is not installed by it. It needs Node.js or an installed BoardReadyOps.",
+  "identifier": "com.github.oaslananka.boardreadyops",
+  "type": "plugin",
+  "author": { "name": "Osman Aslan", "contact": { "web": "https://github.com/oaslananka/boardreadyops" } },
+  "license": "AGPL-3.0-only",
+  "resources": {
+    "homepage": "https://github.com/oaslananka/boardreadyops",
+    "issues": "https://github.com/oaslananka/boardreadyops/issues"
+  },
+  "tags": ["drc", "erc", "bom", "manufacturing", "review"],
+  "versions": [
+    {
+      "status": "testing",
+      "kicad_version": "9.0",
+      "runtime": "ipc",
+      "platforms": ["linux", "macos", "windows"]
+    }
+  ]
+}
