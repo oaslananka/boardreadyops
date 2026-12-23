@@ -163,14 +163,15 @@ function notChecked(result: RunResult): string {
 function links({ reportUrl, runUrl }: ReviewComment): string {
   const report = reportUrl ? `[Open the board report](${reportUrl})` : "";
   if (!runUrl) return report;
-  return report ? `${report} or [see all results of this run](${runUrl})` : `[See all results of this run](${runUrl})`;
+  const run = (words: string) => `[${words}](${runUrl})`;
+  return report ? `${report} or ${run("see all results of this run")}` : run("See all results of this run");
 }
 
 function bullets(items: readonly string[]): string {
   return items.map((item) => `- ${item}`).join("\n");
 }
 
-const ENTITIES = new Map([...`&<>[]\\*_~|\``].map((sign) => [sign, `&#${sign.charCodeAt(0)};`]));
+const ENTITIES = new Map([...`&<>[]\\*_~|\``].map((sign) => [sign, `&#${sign.codePointAt(0)};`]));
 /** GitHub looks for names, issues and addresses after it has read the entities, so only a gap stops it. */
 const GAP = "&#8203;";
 

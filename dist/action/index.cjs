@@ -135612,12 +135612,13 @@ ${bullets(more > 0 ? [...shown, `${more} more in the board report`] : shown)}`;
 function links({ reportUrl, runUrl }) {
   const report = reportUrl ? `[Open the board report](${reportUrl})` : "";
   if (!runUrl) return report;
-  return report ? `${report} or [see all results of this run](${runUrl})` : `[See all results of this run](${runUrl})`;
+  const run = (words) => `[${words}](${runUrl})`;
+  return report ? `${report} or ${run("see all results of this run")}` : run("See all results of this run");
 }
 function bullets(items) {
   return items.map((item) => `- ${item}`).join("\n");
 }
-var ENTITIES = new Map([...`&<>[]\\*_~|\``].map((sign) => [sign, `&#${sign.charCodeAt(0)};`]));
+var ENTITIES = new Map([...`&<>[]\\*_~|\``].map((sign) => [sign, `&#${sign.codePointAt(0)};`]));
 var GAP = "&#8203;";
 var DOLLAR = ["span", "/span"].map((tag) => `<${tag}>`).join("$");
 function plain(text) {
