@@ -85,6 +85,21 @@ describe("agent plan command", () => {
     expect(plan.nextActions[0]?.location).toMatchObject({ sheet: "/Child/" });
   });
 
+  it("gives no action for a violation the designer excluded in KiCad", async () => {
+    const fixture = await copyFixture("safe-basic", true);
+    const report = {
+      $schema: "https://schemas.kicad.org/drc.v1.json",
+      violations: [{ type: "copper_edge_clearance", severity: "error", description: "Edge", excluded: true }],
+    };
+    const cli = await fakeKicadCli(fixture, report);
+    const streams = captureStreams();
+    await planCommand(fixture, { kicadCli: cli, rule: ["drc.kicad"], failOn: "high" }, streams);
+
+    const plan = JSON.parse(streams.stdoutText()) as AgentPlanPayload;
+    expectValidAgentPlan(plan);
+    expect(plan.nextActions).toEqual([]);
+  });
+
   it("fails safely and points agents at invalid configuration fixes", async () => {
     const { exitCode, plan } = await runPlan(["plan", malformedConfigFixture]);
 

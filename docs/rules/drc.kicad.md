@@ -17,7 +17,7 @@ Runs KiCad PCB design-rule checks and normalizes their diagnostics into findings
 
 ## When It Fires
 
-Fires for every KiCad DRC diagnostic in the JSON report.
+Fires for every KiCad DRC diagnostic in the JSON report. A violation that is excluded in the KiCad project is still listed, with severity info and "(excluded in KiCad)" after its message. It does not fail a run, a gate or a `forbid-rules` policy, and `plan` and `fix` propose nothing for it. Severity settings do not raise it.
 
 ## Configuration Example
 

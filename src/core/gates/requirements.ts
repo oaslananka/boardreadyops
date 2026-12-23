@@ -1,5 +1,5 @@
 import type { ProjectContext } from "../context.js";
-import { createFinding, type Finding } from "../findings.js";
+import { createFinding, type Finding, isExcludedInKicad } from "../findings.js";
 
 const gateRequirementNames = [
   "clean-drc",
@@ -78,7 +78,9 @@ function requirementFindings(
   requirement: GateRequirementName,
   projects?: ProjectContext[],
 ): Array<{ requirement: GateRequirementName; blockedBy: Finding[]; reason?: string }> {
-  const blockedBy = findings.filter((finding) => requirementMatchesFinding(requirement, finding));
+  const blockedBy = findings.filter(
+    (finding) => !isExcludedInKicad(finding) && requirementMatchesFinding(requirement, finding),
+  );
   if (blockedBy.length > 0) {
     return [{ requirement, blockedBy }];
   }
