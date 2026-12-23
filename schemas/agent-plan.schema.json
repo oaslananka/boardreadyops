@@ -193,6 +193,9 @@
         },
         "boardCoordinates": {
           "$ref": "#/$defs/boardCoordinates"
+        },
+        "sheet": {
+          "type": "string"
         }
       }
     },
