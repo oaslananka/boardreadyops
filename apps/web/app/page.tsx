@@ -387,16 +387,23 @@ export default function HomePage() {
                 <a href={reportDemoHref} className="font-semibold text-primary underline underline-offset-4">
                   Open this report
                 </a>
-                . The board is{" "}
+                . Choose a problem in it to see its place on the board. The board is{" "}
                 <a
                   href="https://github.com/LordsBoards/RoyalBlue54L-Feather-Hardware"
                   className="text-primary underline"
                 >
                   RoyalBlue54L Feather
                 </a>{" "}
-                by LordsBoards (CERN-OHL-P-2.0). The report is not a manufacturing approval.
+                by LordsBoards (CERN-OHL-P-2.0). The report is not a manufacturing approval. The tool does not simulate
+                the circuit or verify impedance.
               </figcaption>
             </figure>
+            <p className="min-w-0 max-w-3xl text-base text-muted-foreground lg:col-span-2">
+              It checks the KiCad DRC and ERC results, the bill of materials, pin maps and manufacturing files, and it
+              names every check that could not run. Some findings can be deliberate choices of the designer: you decide.
+              When nothing blocks an order, one more command packs the Gerber, drill, BOM and placement files into one
+              ZIP.
+            </p>
           </div>
         </section>
 
@@ -409,7 +416,8 @@ export default function HomePage() {
               <p className="text-sm text-muted-foreground">
                 Connect a GitHub repository, check the exact design revision, and open visual findings. Your source and
                 branch protections stay in GitHub. Already using BoardReadyOps? Sign in to revisit your connected
-                repositories and review their existing results without reinstalling the GitHub App.
+                repositories and review their existing results without reinstalling the GitHub App. The command and the
+                GitHub Action work without the app and without an account.
               </p>
             </div>
             <div className="mt-6 flex flex-wrap items-center gap-3">
