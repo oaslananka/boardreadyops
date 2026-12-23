@@ -1,8 +1,8 @@
 import { execFile } from "node:child_process";
-import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { expect, type Page, test } from "@playwright/test";
 import { runAxe } from "../../qa/audit/checks.js";
@@ -120,6 +120,34 @@ test.describe("Board report from disk @smoke", () => {
     await expect(page.getByRole("button", { name: "Back", exact: true })).toHaveAttribute("aria-pressed", "true");
     await page.keyboard.press("Escape");
     await expect(page.locator(".group.open")).toHaveCount(0);
+  });
+
+  test("shows what is new and what is fixed after a comparison", async ({ page }) => {
+    await open(page);
+    await expect(page.locator("[data-change]")).toHaveCount(0);
+    const file = fileURLToPath(report);
+    const html = await readFile(file, "utf8");
+    // Both places belong to one group: R1 is fixed and R2 is new.
+    let places = 0;
+    const compared = html
+      .replaceAll('"text":', () => `"change":"${["fixed", "new"][places++] ?? "unchanged"}","text":`)
+      .replace('id="data">{', 'id="data">{"compared":"commit aaaaaaa",');
+    expect(places).toBe(2);
+    await writeFile(`${file}.compared.html`, compared);
+    await page.goto(`${report}.compared.html`);
+    await page.getByRole("button", { name: "Fixed 1" }).click();
+    await expect(page.locator(".pin.fixed")).toHaveCount(1);
+    await page.locator(".group > button").first().click();
+    await expect(page.locator(".item")).toHaveCount(1);
+    await expect(page.locator(".item")).toContainText("Fixed, Front");
+    expect(await runAxe(page)).toEqual([]);
+    await page.getByRole("button", { name: "New 1" }).focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("button", { name: "New 1" })).toBeFocused();
+    await expect(page.locator(".group.open")).toHaveCount(0);
+    await page.locator(".group > button").first().click();
+    await expect(page.locator(".item")).toContainText("New, Back");
+    await expect(page.locator(".pin.fixed")).toHaveCount(0);
   });
 
   test("lists every problem on paper", async ({ page }) => {

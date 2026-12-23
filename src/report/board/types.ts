@@ -26,6 +26,8 @@ export interface BoardPageData {
   photos: Partial<Record<"front" | "back", { src: string; rect: [number, number, number, number] }>>;
   /** Sanitised SVG text by layer name with an underscore, for example F_Cu, In1_Cu, B_Silkscreen, Edge_Cuts. viewBox equals region. */
   layers: Record<string, string>;
+  /** The earlier result that this one is compared with, for example "commit 1a2b3c4". Only then places have a change. */
+  compared?: string;
   /** Sorted: level first, then number of places. */
   groups: BoardPageGroup[];
   parts: BoardPagePart[];
@@ -59,6 +61,8 @@ export interface BoardPageGroup {
 
 export interface BoardPagePlace {
   text: string;
+  /** Against the earlier result. A fixed place is not a problem any more and does not count. */
+  change?: "new" | "fixed" | "unchanged";
   /** Position in board millimetres. Without it the place is only in the list. */
   x?: number;
   y?: number;

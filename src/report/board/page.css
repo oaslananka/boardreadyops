@@ -322,6 +322,11 @@ ol {
   stroke-width: 1.6;
   paint-order: stroke;
 }
+.pin.fixed path {
+  fill: #fff;
+  stroke: var(--c);
+  stroke-width: 2.6;
+}
 .pin:hover svg {
   scale: 1.5;
 }
@@ -514,6 +519,12 @@ ol {
   margin-left: auto;
   color: var(--muted);
   font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.changes {
+  margin: 14px 20px 0;
+  width: fit-content;
+  background: none;
   font-variant-numeric: tabular-nums;
 }
 .only {
@@ -857,6 +868,9 @@ dialog dt {
   }
   .group > button,
   .level button,
+  .changes {
+    margin-inline: 16px;
+  }
   .only {
     min-height: 44px;
   }
@@ -899,6 +913,7 @@ dialog dt {
   .top .end,
   .live,
   .walk,
+  .changes,
   .only,
   .detail details,
   .find {

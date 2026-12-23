@@ -53,10 +53,10 @@
 *Bundle*: `dist/action/index.cjs`
 
 ### Action Inputs
-- `path`, `project`, `config`, `mode`, `release-mode`, `safe-mode`, `require-kicad`, `kicad-cli`, `bom`, `pinmap`, `variant`, `gate`, `sarif`, `json`, `markdown`, `hbom`, `upload-sarif`, `upload-artifacts`, `comment-pr`, `comment-format`, `artifact-name`, `fail-on`, `annotations`, `log-level`, `log-format`, `log-file`, `log-file-max-bytes`, `log-file-retention`, `cloud-upload`, `cloud-server`.
+- `path`, `project`, `config`, `mode`, `release-mode`, `safe-mode`, `require-kicad`, `kicad-cli`, `bom`, `pinmap`, `variant`, `gate`, `sarif`, `json`, `markdown`, `hbom`, `html`, `upload-sarif`, `upload-artifacts`, `comment-pr`, `comment-format`, `artifact-name`, `fail-on`, `annotations`, `log-level`, `log-format`, `log-file`, `log-file-max-bytes`, `log-file-retention`, `cloud-upload`, `cloud-server`.
 
 ### Action Outputs
-- `findings`, `critical`, `high`, `medium`, `low`, `sarif-path`, `json-path`, `markdown-path`, `hbom-path`, `review-url`, `cloud-run-id`, `evidence-pack-id`.
+- `findings`, `critical`, `high`, `medium`, `low`, `sarif-path`, `json-path`, `markdown-path`, `hbom-path`, `html-path`, `report-url`, `review-url`, `cloud-run-id`, `evidence-pack-id`.
 
 *Testing*: [`tests/unit/action/index.test.ts`](file:///C:/Users/Admin/Desktop/PROJECTS/boardreadyops/tests/unit/action/index.test.ts), [`tests/unit/action/hardware-impact.test.ts`](file:///C:/Users/Admin/Desktop/PROJECTS/boardreadyops/tests/unit/action/hardware-impact.test.ts).
 

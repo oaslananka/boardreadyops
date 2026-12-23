@@ -42,6 +42,13 @@ export async function loadExactBaseRunResult(input: ExactBaseRunResultInput): Pr
   ) {
     return { status: "unavailable", baseSha: input.baseSha, reason: "candidate-mismatch" };
   }
+  return loadCommitRunResult(input);
+}
+
+/** The result that this workflow kept for the commit `baseSha`. */
+export async function loadCommitRunResult(
+  input: Omit<ExactBaseRunResultInput, "candidateSha" | "analyzedSha">,
+): Promise<ExactBaseRunResultLookup> {
   if (!fullLowercaseSha.test(input.baseSha)) {
     throw new Error("exact-base lookup requires a full lowercase base commit SHA");
   }

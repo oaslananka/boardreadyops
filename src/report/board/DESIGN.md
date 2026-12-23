@@ -25,6 +25,7 @@ The board lies on a millimetre grid between two rulers, like on a measuring benc
 - Zero on the rulers is the front left corner of the board on both sides, so on the back the numbers run to the left.
 - Markers show the problems of the visible side. A selected place on the other side turns the board over.
 - A level can be closed: its list and its markers disappear. The list can be limited to the visible side.
+- A report that was compared with an earlier result starts the list with a choice: all, new, fixed. It limits the list and the markers together. A fixed place keeps the shape of its level but is only an outline, and says "Fixed" in words. Numbers count what is still a problem. Without a comparison the choice is not there.
 - If a check that should have run could not run and nothing blocks an order, the answer is "Not fully checked" in the neutral colour. Green needs a complete run.
 - Keys: J and K next and previous place, F other side, L photo or layers, + - 0 zoom, / find a part, Escape clears.
 - The list is the accessible way to every place; markers are hidden from screen readers. A live region says what was selected.

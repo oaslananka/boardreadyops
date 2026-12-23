@@ -1,9 +1,9 @@
 import path from "node:path";
+import { type BoardReportOptions, drawBoard, mainBoardFile, pageData } from "../board/board-report.js";
 import type { RuleCheck } from "../core/context.js";
 import type { RunResult } from "../core/result.js";
 import { type DrawnBoard, projectToDraw } from "../report/board/data.js";
 import { sha256File } from "../util/fs.js";
-import { type BoardReportOptions, drawBoard, mainBoardFile, pageData } from "./board-report.js";
 import type { LiveServer } from "./live-server.js";
 
 interface LiveRun {

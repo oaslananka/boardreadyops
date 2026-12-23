@@ -1073,14 +1073,14 @@ var require_util = __commonJS({
         }
         const port = url4.port != null ? url4.port : url4.protocol === "https:" ? 443 : 80;
         let origin = url4.origin != null ? url4.origin : `${url4.protocol || ""}//${url4.hostname || ""}:${port}`;
-        let path62 = url4.path != null ? url4.path : `${url4.pathname || ""}${url4.search || ""}`;
+        let path65 = url4.path != null ? url4.path : `${url4.pathname || ""}${url4.search || ""}`;
         if (origin[origin.length - 1] === "/") {
           origin = origin.slice(0, origin.length - 1);
         }
-        if (path62 && path62[0] !== "/") {
-          path62 = `/${path62}`;
+        if (path65 && path65[0] !== "/") {
+          path65 = `/${path65}`;
         }
-        return new URL(`${origin}${path62}`);
+        return new URL(`${origin}${path65}`);
       }
       if (!isHttpOrHttpsPrefixed(url4.origin || url4.protocol)) {
         throw new InvalidArgumentError("Invalid URL protocol: the URL must start with `http:` or `https:`.");
@@ -1531,39 +1531,39 @@ var require_diagnostics = __commonJS({
       });
       diagnosticsChannel.channel("undici:client:sendHeaders").subscribe((evt) => {
         const {
-          request: { method, path: path62, origin }
+          request: { method, path: path65, origin }
         } = evt;
-        debuglog("sending request to %s %s/%s", method, origin, path62);
+        debuglog("sending request to %s %s/%s", method, origin, path65);
       });
       diagnosticsChannel.channel("undici:request:headers").subscribe((evt) => {
         const {
-          request: { method, path: path62, origin },
+          request: { method, path: path65, origin },
           response: { statusCode }
         } = evt;
         debuglog(
           "received response to %s %s/%s - HTTP %d",
           method,
           origin,
-          path62,
+          path65,
           statusCode
         );
       });
       diagnosticsChannel.channel("undici:request:trailers").subscribe((evt) => {
         const {
-          request: { method, path: path62, origin }
+          request: { method, path: path65, origin }
         } = evt;
-        debuglog("trailers received from %s %s/%s", method, origin, path62);
+        debuglog("trailers received from %s %s/%s", method, origin, path65);
       });
       diagnosticsChannel.channel("undici:request:error").subscribe((evt) => {
         const {
-          request: { method, path: path62, origin },
+          request: { method, path: path65, origin },
           error: error124
         } = evt;
         debuglog(
           "request to %s %s/%s errored - %s",
           method,
           origin,
-          path62,
+          path65,
           error124.message
         );
       });
@@ -1612,9 +1612,9 @@ var require_diagnostics = __commonJS({
         });
         diagnosticsChannel.channel("undici:client:sendHeaders").subscribe((evt) => {
           const {
-            request: { method, path: path62, origin }
+            request: { method, path: path65, origin }
           } = evt;
-          debuglog("sending request to %s %s/%s", method, origin, path62);
+          debuglog("sending request to %s %s/%s", method, origin, path65);
         });
       }
       diagnosticsChannel.channel("undici:websocket:open").subscribe((evt) => {
@@ -1677,7 +1677,7 @@ var require_request = __commonJS({
     var kHandler = /* @__PURE__ */ Symbol("handler");
     var Request = class {
       constructor(origin, {
-        path: path62,
+        path: path65,
         method,
         body: body2,
         headers,
@@ -1692,11 +1692,11 @@ var require_request = __commonJS({
         expectContinue,
         servername
       }, handler2) {
-        if (typeof path62 !== "string") {
+        if (typeof path65 !== "string") {
           throw new InvalidArgumentError("path must be a string");
-        } else if (path62[0] !== "/" && !(path62.startsWith("http://") || path62.startsWith("https://")) && method !== "CONNECT") {
+        } else if (path65[0] !== "/" && !(path65.startsWith("http://") || path65.startsWith("https://")) && method !== "CONNECT") {
           throw new InvalidArgumentError("path must be an absolute URL or start with a slash");
-        } else if (invalidPathRegex.test(path62)) {
+        } else if (invalidPathRegex.test(path65)) {
           throw new InvalidArgumentError("invalid request path");
         }
         if (typeof method !== "string") {
@@ -1762,7 +1762,7 @@ var require_request = __commonJS({
         this.completed = false;
         this.aborted = false;
         this.upgrade = upgrade || null;
-        this.path = query ? buildURL(path62, query) : path62;
+        this.path = query ? buildURL(path65, query) : path65;
         this.origin = origin;
         this.idempotent = idempotent == null ? method === "HEAD" || method === "GET" : idempotent;
         this.blocking = blocking == null ? false : blocking;
@@ -3667,8 +3667,8 @@ var require_webidl = __commonJS({
       return new TypeError(`${message.header}: ${message.message}`);
     };
     webidl.errors.conversionFailed = function(context5) {
-      const plural3 = context5.types.length === 1 ? "" : " one of";
-      const message = `${context5.argument} could not be converted to${plural3}: ${context5.types.join(", ")}.`;
+      const plural4 = context5.types.length === 1 ? "" : " one of";
+      const message = `${context5.argument} could not be converted to${plural4}: ${context5.types.join(", ")}.`;
       return webidl.errors.exception({
         header: context5.prefix,
         message
@@ -4102,17 +4102,17 @@ var require_util2 = __commonJS({
       if (!redirectStatusSet.has(response.status)) {
         return null;
       }
-      let location2 = response.headersList.get("location", true);
-      if (location2 !== null && isValidHeaderValue(location2)) {
-        if (!isValidEncodedURL(location2)) {
-          location2 = normalizeBinaryStringToUtf8(location2);
+      let location = response.headersList.get("location", true);
+      if (location !== null && isValidHeaderValue(location)) {
+        if (!isValidEncodedURL(location)) {
+          location = normalizeBinaryStringToUtf8(location);
         }
-        location2 = new URL(location2, responseURL(response));
+        location = new URL(location, responseURL(response));
       }
-      if (location2 && !location2.hash) {
-        location2.hash = requestFragment;
+      if (location && !location.hash) {
+        location.hash = requestFragment;
       }
-      return location2;
+      return location;
     }
     function isValidEncodedURL(url4) {
       for (let i = 0; i < url4.length; ++i) {
@@ -5804,35 +5804,35 @@ var require_client_h1 = __commonJS({
       return await WebAssembly.instantiate(mod, {
         env: {
           /* eslint-disable camelcase */
-          wasm_on_url: (p, at, len) => {
+          wasm_on_url: (p, at2, len) => {
             return 0;
           },
-          wasm_on_status: (p, at, len) => {
+          wasm_on_status: (p, at2, len) => {
             assert3(currentParser.ptr === p);
-            const start = at - currentBufferPtr + currentBufferRef.byteOffset;
+            const start = at2 - currentBufferPtr + currentBufferRef.byteOffset;
             return currentParser.onStatus(new FastBuffer(currentBufferRef.buffer, start, len)) || 0;
           },
           wasm_on_message_begin: (p) => {
             assert3(currentParser.ptr === p);
             return currentParser.onMessageBegin() || 0;
           },
-          wasm_on_header_field: (p, at, len) => {
+          wasm_on_header_field: (p, at2, len) => {
             assert3(currentParser.ptr === p);
-            const start = at - currentBufferPtr + currentBufferRef.byteOffset;
+            const start = at2 - currentBufferPtr + currentBufferRef.byteOffset;
             return currentParser.onHeaderField(new FastBuffer(currentBufferRef.buffer, start, len)) || 0;
           },
-          wasm_on_header_value: (p, at, len) => {
+          wasm_on_header_value: (p, at2, len) => {
             assert3(currentParser.ptr === p);
-            const start = at - currentBufferPtr + currentBufferRef.byteOffset;
+            const start = at2 - currentBufferPtr + currentBufferRef.byteOffset;
             return currentParser.onHeaderValue(new FastBuffer(currentBufferRef.buffer, start, len)) || 0;
           },
           wasm_on_headers_complete: (p, statusCode, upgrade, shouldKeepAlive) => {
             assert3(currentParser.ptr === p);
             return currentParser.onHeadersComplete(statusCode, Boolean(upgrade), Boolean(shouldKeepAlive)) || 0;
           },
-          wasm_on_body: (p, at, len) => {
+          wasm_on_body: (p, at2, len) => {
             assert3(currentParser.ptr === p);
-            const start = at - currentBufferPtr + currentBufferRef.byteOffset;
+            const start = at2 - currentBufferPtr + currentBufferRef.byteOffset;
             return currentParser.onBody(new FastBuffer(currentBufferRef.buffer, start, len)) || 0;
           },
           wasm_on_message_complete: (p) => {
@@ -6167,7 +6167,7 @@ var require_client_h1 = __commonJS({
         } else {
           socket[kReset] = true;
         }
-        const pause = request2.onHeaders(statusCode, headers, this.resume, statusText) === false;
+        const pause2 = request2.onHeaders(statusCode, headers, this.resume, statusText) === false;
         if (request2.aborted) {
           return -1;
         }
@@ -6181,7 +6181,7 @@ var require_client_h1 = __commonJS({
           socket[kBlocking] = false;
           client2[kResume]();
         }
-        return pause ? constants3.ERROR.PAUSED : 0;
+        return pause2 ? constants3.ERROR.PAUSED : 0;
       }
       onBody(buf) {
         const { client: client2, socket, statusCode, maxResponseSize } = this;
@@ -6455,7 +6455,7 @@ var require_client_h1 = __commonJS({
       return method !== "GET" && method !== "HEAD" && method !== "OPTIONS" && method !== "TRACE" && method !== "CONNECT";
     }
     function writeH1(client2, request2) {
-      const { method, path: path62, host, upgrade, blocking, reset } = request2;
+      const { method, path: path65, host, upgrade, blocking, reset } = request2;
       let { body: body2, headers, contentLength: contentLength2 } = request2;
       const expectsPayload = method === "PUT" || method === "POST" || method === "PATCH" || method === "QUERY" || method === "PROPFIND" || method === "PROPPATCH";
       if (util3.isFormDataLike(body2)) {
@@ -6536,7 +6536,7 @@ var require_client_h1 = __commonJS({
       if (blocking) {
         socket[kBlocking] = true;
       }
-      let header = `${method} ${path62} HTTP/1.1\r
+      let header = `${method} ${path65} HTTP/1.1\r
 `;
       if (typeof host === "string") {
         header += `host: ${host}\r
@@ -7065,7 +7065,7 @@ var require_client_h2 = __commonJS({
     }
     function writeH2(client2, request2) {
       const session = client2[kHTTP2Session];
-      const { method, path: path62, host, upgrade, expectContinue, signal, headers: reqHeaders } = request2;
+      const { method, path: path65, host, upgrade, expectContinue, signal, headers: reqHeaders } = request2;
       let { body: body2 } = request2;
       if (upgrade) {
         util3.errorRequest(client2, request2, new Error("Upgrade not supported for H2"));
@@ -7162,7 +7162,7 @@ var require_client_h2 = __commonJS({
         });
         return true;
       }
-      headers[HTTP2_HEADER_PATH] = path62;
+      headers[HTTP2_HEADER_PATH] = path65;
       headers[HTTP2_HEADER_SCHEME] = "https";
       const expectsPayload = method === "PUT" || method === "POST" || method === "PATCH";
       if (body2 && typeof body2.read === "function") {
@@ -7515,9 +7515,9 @@ var require_redirect_handler = __commonJS({
           return this.handler.onHeaders(statusCode, headers, resume, statusText);
         }
         const { origin, pathname, search } = util3.parseURL(new URL(this.location, this.opts.origin && new URL(this.opts.path, this.opts.origin)));
-        const path62 = search ? `${pathname}${search}` : pathname;
+        const path65 = search ? `${pathname}${search}` : pathname;
         this.opts.headers = cleanRequestHeaders(this.opts.headers, statusCode === 303, this.opts.origin !== origin);
-        this.opts.path = path62;
+        this.opts.path = path65;
         this.opts.origin = origin;
         this.opts.maxRedirections = 0;
         this.opts.query = null;
@@ -8756,10 +8756,10 @@ var require_proxy_agent = __commonJS({
         };
         const {
           origin,
-          path: path62 = "/",
+          path: path65 = "/",
           headers = {}
         } = opts;
-        opts.path = origin + path62;
+        opts.path = origin + path65;
         if (!("host" in headers) && !("Host" in headers)) {
           const { host } = new URL2(origin);
           headers.host = host;
@@ -10731,20 +10731,20 @@ var require_mock_utils = __commonJS({
       }
       return true;
     }
-    function safeUrl(path62) {
-      if (typeof path62 !== "string") {
-        return path62;
+    function safeUrl(path65) {
+      if (typeof path65 !== "string") {
+        return path65;
       }
-      const pathSegments = path62.split("?");
+      const pathSegments = path65.split("?");
       if (pathSegments.length !== 2) {
-        return path62;
+        return path65;
       }
       const qp = new URLSearchParams(pathSegments.pop());
       qp.sort();
       return [...pathSegments, qp.toString()].join("?");
     }
-    function matchKey(mockDispatch2, { path: path62, method, body: body2, headers }) {
-      const pathMatch = matchValue(mockDispatch2.path, path62);
+    function matchKey(mockDispatch2, { path: path65, method, body: body2, headers }) {
+      const pathMatch = matchValue(mockDispatch2.path, path65);
       const methodMatch = matchValue(mockDispatch2.method, method);
       const bodyMatch = typeof mockDispatch2.body !== "undefined" ? matchValue(mockDispatch2.body, body2) : true;
       const headersMatch = matchHeaders(mockDispatch2, headers);
@@ -10766,7 +10766,7 @@ var require_mock_utils = __commonJS({
     function getMockDispatch(mockDispatches, key) {
       const basePath = key.query ? buildURL(key.path, key.query) : key.path;
       const resolvedPath = typeof basePath === "string" ? safeUrl(basePath) : basePath;
-      let matchedMockDispatches = mockDispatches.filter(({ consumed }) => !consumed).filter(({ path: path62 }) => matchValue(safeUrl(path62), resolvedPath));
+      let matchedMockDispatches = mockDispatches.filter(({ consumed }) => !consumed).filter(({ path: path65 }) => matchValue(safeUrl(path65), resolvedPath));
       if (matchedMockDispatches.length === 0) {
         throw new MockNotMatchedError(`Mock dispatch not matched for path '${resolvedPath}'`);
       }
@@ -10804,9 +10804,9 @@ var require_mock_utils = __commonJS({
       }
     }
     function buildKey(opts) {
-      const { path: path62, method, body: body2, headers, query } = opts;
+      const { path: path65, method, body: body2, headers, query } = opts;
       return {
-        path: path62,
+        path: path65,
         method,
         body: body2,
         headers,
@@ -11231,9 +11231,9 @@ var require_pluralizer = __commonJS({
       this: "these"
     };
     module2.exports = class Pluralizer {
-      constructor(singular, plural3) {
+      constructor(singular, plural4) {
         this.singular = singular;
-        this.plural = plural3;
+        this.plural = plural4;
       }
       pluralize(count) {
         const one = count === 1;
@@ -11269,10 +11269,10 @@ var require_pending_interceptors_formatter = __commonJS({
       }
       format(pendingInterceptors) {
         const withPrettyHeaders = pendingInterceptors.map(
-          ({ method, path: path62, data: { statusCode }, persist, times, timesInvoked, origin }) => ({
+          ({ method, path: path65, data: { statusCode }, persist, times, timesInvoked, origin }) => ({
             Method: method,
             Origin: origin,
-            Path: path62,
+            Path: path65,
             "Status code": statusCode,
             Persistent: persist ? PERSISTENT : NOT_PERSISTENT,
             Invocations: timesInvoked,
@@ -14460,14 +14460,14 @@ var require_fetch = __commonJS({
               if (status < 200) {
                 return;
               }
-              let location2 = "";
+              let location = "";
               const headersList = new HeadersList();
               for (let i = 0; i < rawHeaders.length; i += 2) {
                 headersList.append(bufferToLowerCasedHeaderName(rawHeaders[i]), rawHeaders[i + 1].toString("latin1"), true);
               }
-              location2 = headersList.get("location", true);
+              location = headersList.get("location", true);
               const decoders = [];
-              const willFollow = location2 && request2.redirect === "follow" && redirectStatusSet.has(status);
+              const willFollow = location && request2.redirect === "follow" && redirectStatusSet.has(status);
               if (request2.method !== "HEAD" && request2.method !== "CONNECT" && !nullBodyStatus.includes(status) && !willFollow) {
                 const contentEncoding = headersList.get("content-encoding", true);
                 const codings = contentEncoding ? contentEncoding.toLowerCase().split(",") : [];
@@ -16151,9 +16151,9 @@ var require_util6 = __commonJS({
         }
       }
     }
-    function validateCookiePath(path62) {
-      for (let i = 0; i < path62.length; ++i) {
-        const code = path62.charCodeAt(i);
+    function validateCookiePath(path65) {
+      for (let i = 0; i < path65.length; ++i) {
+        const code = path65.charCodeAt(i);
         if (code < 32 || // exclude CTLs (0-31)
         code > 126 || // exclude DEL and non-ascii
         code === 59) {
@@ -19073,11 +19073,11 @@ var require_undici = __commonJS({
           if (typeof opts.path !== "string") {
             throw new InvalidArgumentError("invalid opts.path");
           }
-          let path62 = opts.path;
+          let path65 = opts.path;
           if (!opts.path.startsWith("/")) {
-            path62 = `/${path62}`;
+            path65 = `/${path65}`;
           }
-          url4 = new URL(util3.parseOrigin(url4).origin + path62);
+          url4 = new URL(util3.parseOrigin(url4).origin + path65);
         } else {
           if (!opts) {
             opts = typeof url4 === "object" ? url4 : {};
@@ -20388,8 +20388,8 @@ var require_util9 = __commonJS({
     })(Type || (exports2.Type = Type = {}));
     function getErrorPath(dataProp, dataPropType, jsPropertySyntax) {
       if (dataProp instanceof codegen_1.Name) {
-        const isNumber = dataPropType === Type.Num;
-        return jsPropertySyntax ? isNumber ? (0, codegen_1._)`"[" + ${dataProp} + "]"` : (0, codegen_1._)`"['" + ${dataProp} + "']"` : isNumber ? (0, codegen_1._)`"/" + ${dataProp}` : (0, codegen_1._)`"/" + ${dataProp}.replace(/~/g, "~0").replace(/\\//g, "~1")`;
+        const isNumber2 = dataPropType === Type.Num;
+        return jsPropertySyntax ? isNumber2 ? (0, codegen_1._)`"[" + ${dataProp} + "]"` : (0, codegen_1._)`"['" + ${dataProp} + "']"` : isNumber2 ? (0, codegen_1._)`"/" + ${dataProp}` : (0, codegen_1._)`"/" + ${dataProp}.replace(/~/g, "~0").replace(/\\//g, "~1")`;
       }
       return jsPropertySyntax ? (0, codegen_1.getProperty)(dataProp).toString() : "/" + escapeJsonPointer(dataProp);
     }
@@ -21999,9 +21999,9 @@ var require_validate = __commonJS({
       }
       let expr = data;
       const segments = jsonPointer.split("/");
-      for (const segment2 of segments) {
-        if (segment2) {
-          data = (0, codegen_1._)`${data}${(0, codegen_1.getProperty)((0, util_1.unescapeJsonPointer)(segment2))}`;
+      for (const segment3 of segments) {
+        if (segment3) {
+          data = (0, codegen_1._)`${data}${(0, codegen_1.getProperty)((0, util_1.unescapeJsonPointer)(segment3))}`;
           expr = (0, codegen_1._)`${expr} && ${data}`;
         }
       }
@@ -22449,8 +22449,8 @@ var require_utils2 = __commonJS({
       }
       return ind;
     }
-    function removeDotSegments(path62) {
-      let input3 = path62;
+    function removeDotSegments(path65) {
+      let input3 = path65;
       const output3 = [];
       let nextSlash = -1;
       let len = 0;
@@ -22524,18 +22524,18 @@ var require_utils2 = __commonJS({
       }
       return output3.join("");
     }
-    function removeDotSegmentsRelative(path62) {
-      if (path62 === "" || path62[0] === "/") {
-        return removeDotSegments(path62);
+    function removeDotSegmentsRelative(path65) {
+      if (path65 === "" || path65[0] === "/") {
+        return removeDotSegments(path65);
       }
-      const segments = path62.split("/");
+      const segments = path65.split("/");
       const last = segments.length - 1;
       const output3 = [];
       let trailingDirectory = false;
       for (let i = 0; i <= last; i++) {
-        const segment2 = segments[i];
-        if (segment2 === "." || segment2 === "..") {
-          if (segment2 === "..") {
+        const segment3 = segments[i];
+        if (segment3 === "." || segment3 === "..") {
+          if (segment3 === "..") {
             if (output3.length !== 0 && output3[output3.length - 1] !== "..") {
               output3.pop();
             } else {
@@ -22544,7 +22544,7 @@ var require_utils2 = __commonJS({
           }
           trailingDirectory = i === last;
         } else {
-          output3.push(segment2);
+          output3.push(segment3);
         }
       }
       if (trailingDirectory && output3[output3.length - 1] !== "..") {
@@ -22891,8 +22891,8 @@ var require_schemes = __commonJS({
       }
       if (wsComponent.resourceName) {
         const queryIndex = wsComponent.resourceName.indexOf("?");
-        const path62 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
-        wsComponent.path = path62 && path62 !== "/" ? path62 : void 0;
+        const path65 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
+        wsComponent.path = path65 && path65 !== "/" ? path65 : void 0;
         wsComponent.query = queryIndex === -1 ? void 0 : wsComponent.resourceName.slice(queryIndex + 1);
         wsComponent.resourceName = void 0;
       }
@@ -26021,11 +26021,11 @@ var require_format = __commonJS({
           }
           function getFormat(fmtDef) {
             const code = fmtDef instanceof RegExp ? (0, codegen_1.regexpCode)(fmtDef) : opts.code.formats ? (0, codegen_1._)`${opts.code.formats}${(0, codegen_1.getProperty)(schema)}` : void 0;
-            const fmt = gen.scopeValue("formats", { key: schema, ref: fmtDef, code });
+            const fmt2 = gen.scopeValue("formats", { key: schema, ref: fmtDef, code });
             if (typeof fmtDef == "object" && !(fmtDef instanceof RegExp)) {
-              return [fmtDef.type || "string", fmtDef.validate, (0, codegen_1._)`${fmt}.validate`];
+              return [fmtDef.type || "string", fmtDef.validate, (0, codegen_1._)`${fmt2}.validate`];
             }
-            return ["string", fmtDef, fmt];
+            return ["string", fmtDef, fmt2];
           }
           function validCondition() {
             if (typeof formatDef == "object" && !(formatDef instanceof RegExp) && formatDef.async) {
@@ -27192,8 +27192,8 @@ var require_limit = __commonJS({
             ref: self2.formats,
             code: opts.code.formats
           });
-          const fmt = gen.const("fmt", (0, codegen_1._)`${fmts}[${fCxt.schemaCode}]`);
-          cxt.fail$data((0, codegen_1.or)((0, codegen_1._)`typeof ${fmt} != "object"`, (0, codegen_1._)`${fmt} instanceof RegExp`, (0, codegen_1._)`typeof ${fmt}.compare != "function"`, compareCode(fmt)));
+          const fmt2 = gen.const("fmt", (0, codegen_1._)`${fmts}[${fCxt.schemaCode}]`);
+          cxt.fail$data((0, codegen_1.or)((0, codegen_1._)`typeof ${fmt2} != "object"`, (0, codegen_1._)`${fmt2} instanceof RegExp`, (0, codegen_1._)`typeof ${fmt2}.compare != "function"`, compareCode(fmt2)));
         }
         function validateFormat() {
           const format = fCxt.schema;
@@ -27203,15 +27203,15 @@ var require_limit = __commonJS({
           if (typeof fmtDef != "object" || fmtDef instanceof RegExp || typeof fmtDef.compare != "function") {
             throw new Error(`"${keyword}": format "${format}" does not define "compare" function`);
           }
-          const fmt = gen.scopeValue("formats", {
+          const fmt2 = gen.scopeValue("formats", {
             key: format,
             ref: fmtDef,
             code: opts.code.formats ? (0, codegen_1._)`${opts.code.formats}${(0, codegen_1.getProperty)(format)}` : void 0
           });
-          cxt.fail$data(compareCode(fmt));
+          cxt.fail$data(compareCode(fmt2));
         }
-        function compareCode(fmt) {
-          return (0, codegen_1._)`${fmt}.compare(${data}, ${schemaCode}) ${KWDs[keyword].fail} 0`;
+        function compareCode(fmt2) {
+          return (0, codegen_1._)`${fmt2}.compare(${data}, ${schemaCode}) ${KWDs[keyword].fail} 0`;
         }
       },
       dependencies: ["format"]
@@ -27270,7 +27270,7 @@ var require_dist = __commonJS({
 var require_resolve_from = __commonJS({
   "node_modules/resolve-from/index.js"(exports2, module2) {
     "use strict";
-    var path62 = require("path");
+    var path65 = require("path");
     var Module = require("module");
     var fs32 = require("fs");
     var resolveFrom = (fromDir, moduleId, silent) => {
@@ -27284,14 +27284,14 @@ var require_resolve_from = __commonJS({
         fromDir = fs32.realpathSync(fromDir);
       } catch (err) {
         if (err.code === "ENOENT") {
-          fromDir = path62.resolve(fromDir);
+          fromDir = path65.resolve(fromDir);
         } else if (silent) {
           return null;
         } else {
           throw err;
         }
       }
-      const fromFile = path62.join(fromDir, "noop.js");
+      const fromFile = path65.join(fromDir, "noop.js");
       const resolveFileName = () => Module._resolveFilename(moduleId, {
         id: fromFile,
         filename: fromFile,
@@ -27363,7 +27363,7 @@ var require_parent_module = __commonJS({
 var require_import_fresh = __commonJS({
   "node_modules/import-fresh/index.js"(exports2, module2) {
     "use strict";
-    var path62 = require("path");
+    var path65 = require("path");
     var resolveFrom = require_resolve_from();
     var parentModule = require_parent_module();
     module2.exports = (moduleId) => {
@@ -27371,7 +27371,7 @@ var require_import_fresh = __commonJS({
         throw new TypeError("Expected a string");
       }
       const parentPath = parentModule(__filename);
-      const cwd = parentPath ? path62.dirname(parentPath) : __dirname;
+      const cwd = parentPath ? path65.dirname(parentPath) : __dirname;
       const filePath = resolveFrom(cwd, moduleId);
       const oldModule = require.cache[filePath];
       if (oldModule && oldModule.parent) {
@@ -27534,9 +27534,9 @@ var require_json_parse_even_better_errors = __commonJS({
         const start = errIdx <= context5 ? 0 : errIdx - context5;
         const end = errIdx + context5 >= txt.length ? txt.length : errIdx + context5;
         const slice = (start === 0 ? "" : "...") + txt.slice(start, end) + (end === txt.length ? "" : "...");
-        const near = txt === slice ? "" : "near ";
+        const near2 = txt === slice ? "" : "near ";
         return {
-          message: msg + ` while parsing ${near}${JSON.stringify(slice)}`,
+          message: msg + ` while parsing ${near2}${JSON.stringify(slice)}`,
           position: errIdx
         };
       } else {
@@ -27651,8 +27651,8 @@ var require_build = __commonJS({
           var column = index - offsets[line];
           return { line, column };
         };
-        LinesAndColumns2.prototype.indexForLocation = function(location2) {
-          var line = location2.line, column = location2.column;
+        LinesAndColumns2.prototype.indexForLocation = function(location) {
+          var line = location.line, column = location.column;
           if (line < 0 || line >= this.offsets.length) {
             return null;
           }
@@ -28069,13 +28069,13 @@ ${frame}`;
         }
       }
       colNumber = Math.max(colNumber, 0);
-      const location2 = {
+      const location = {
         start: {
           column: colNumber,
           line: lineNumber
         }
       };
-      return codeFrameColumns(rawLines, location2, opts);
+      return codeFrameColumns(rawLines, location, opts);
     }
     exports2.codeFrameColumns = codeFrameColumns;
     exports2.default = index;
@@ -28117,10 +28117,10 @@ var require_parse_json = __commonJS({
         if (indexMatch && indexMatch.length > 0) {
           const lines = new LinesAndColumns(string7);
           const index = Number(indexMatch[1]);
-          const location2 = lines.locationForIndex(index);
+          const location = lines.locationForIndex(index);
           const codeFrame = codeFrameColumns(
             string7,
-            { start: { line: location2.line + 1, column: location2.column + 1 } },
+            { start: { line: location.line + 1, column: location.column + 1 } },
             { highlightCode: true }
           );
           jsonError.codeFrame = codeFrame;
@@ -28828,7 +28828,7 @@ var require_timestamp = __commonJS({
     }
     function constructYamlTimestamp(data) {
       let fraction = 0;
-      let delta2 = null;
+      let delta = null;
       let match = YAML_DATE_REGEXP2.exec(data);
       if (match === null) match = YAML_TIMESTAMP_REGEXP2.exec(data);
       if (match === null) throw new Error("Date resolve error");
@@ -28851,11 +28851,11 @@ var require_timestamp = __commonJS({
       if (match[9]) {
         const tzHour = +match[10];
         const tzMinute = +(match[11] || 0);
-        delta2 = (tzHour * 60 + tzMinute) * 6e4;
-        if (match[9] === "-") delta2 = -delta2;
+        delta = (tzHour * 60 + tzMinute) * 6e4;
+        if (match[9] === "-") delta = -delta;
       }
       const date9 = new Date(Date.UTC(year, month, day, hour, minute, second, fraction));
-      if (delta2) date9.setTime(date9.getTime() - delta2);
+      if (delta) date9.setTime(date9.getTime() - delta);
       return date9;
     }
     function representYamlTimestamp(object3) {
@@ -30704,14 +30704,14 @@ var require_dumper = __commonJS({
       let hasFoldableLine = false;
       const shouldTrackWidth = lineWidth !== -1;
       let previousLineBreak = -1;
-      let plain = isPlainSafeFirst(codePointAt(string7, 0)) && isPlainSafeLast(codePointAt(string7, string7.length - 1));
+      let plain2 = isPlainSafeFirst(codePointAt(string7, 0)) && isPlainSafeLast(codePointAt(string7, string7.length - 1));
       if (singleLineOnly || forceQuotes) {
         for (i = 0; i < string7.length; char >= 65536 ? i += 2 : i++) {
           char = codePointAt(string7, i);
           if (!isPrintable(char)) {
             return STYLE_DOUBLE;
           }
-          plain = plain && isPlainSafe(char, prevChar, inblock);
+          plain2 = plain2 && isPlainSafe(char, prevChar, inblock);
           prevChar = char;
         }
       } else {
@@ -30727,13 +30727,13 @@ var require_dumper = __commonJS({
           } else if (!isPrintable(char)) {
             return STYLE_DOUBLE;
           }
-          plain = plain && isPlainSafe(char, prevChar, inblock);
+          plain2 = plain2 && isPlainSafe(char, prevChar, inblock);
           prevChar = char;
         }
         hasFoldableLine = hasFoldableLine || shouldTrackWidth && (i - previousLineBreak - 1 > lineWidth && string7[previousLineBreak + 1] !== " ");
       }
       if (!hasLineBreak && !hasFoldableLine) {
-        if (plain && !forceQuotes && !testAmbiguousType(string7)) {
+        if (plain2 && !forceQuotes && !testAmbiguousType(string7)) {
           return STYLE_PLAIN;
         }
         return quotingType === QUOTING_TYPE_DOUBLE ? STYLE_DOUBLE : STYLE_SINGLE;
@@ -31307,7 +31307,7 @@ ${error124.message}`;
         return typescript.sys.fileExists(fileName);
       });
       if (filePath !== void 0) {
-        const { config: config3, error: error124 } = typescript.readConfigFile(filePath, (path62) => typescript.sys.readFile(path62));
+        const { config: config3, error: error124 } = typescript.readConfigFile(filePath, (path65) => typescript.sys.readFile(path65));
         if (error124) {
           throw new Error(`Error in ${filePath}: ${error124.messageText.toString()}`);
         }
@@ -31430,42 +31430,42 @@ var require_defaults2 = __commonJS({
 var require_env_paths = __commonJS({
   "node_modules/env-paths/index.js"(exports2, module2) {
     "use strict";
-    var path62 = require("path");
+    var path65 = require("path");
     var os13 = require("os");
     var homedir = os13.homedir();
     var tmpdir = os13.tmpdir();
     var { env } = process;
     var macos = (name) => {
-      const library = path62.join(homedir, "Library");
+      const library = path65.join(homedir, "Library");
       return {
-        data: path62.join(library, "Application Support", name),
-        config: path62.join(library, "Preferences", name),
-        cache: path62.join(library, "Caches", name),
-        log: path62.join(library, "Logs", name),
-        temp: path62.join(tmpdir, name)
+        data: path65.join(library, "Application Support", name),
+        config: path65.join(library, "Preferences", name),
+        cache: path65.join(library, "Caches", name),
+        log: path65.join(library, "Logs", name),
+        temp: path65.join(tmpdir, name)
       };
     };
     var windows = (name) => {
-      const appData = env.APPDATA || path62.join(homedir, "AppData", "Roaming");
-      const localAppData = env.LOCALAPPDATA || path62.join(homedir, "AppData", "Local");
+      const appData = env.APPDATA || path65.join(homedir, "AppData", "Roaming");
+      const localAppData = env.LOCALAPPDATA || path65.join(homedir, "AppData", "Local");
       return {
         // Data/config/cache/log are invented by me as Windows isn't opinionated about this
-        data: path62.join(localAppData, name, "Data"),
-        config: path62.join(appData, name, "Config"),
-        cache: path62.join(localAppData, name, "Cache"),
-        log: path62.join(localAppData, name, "Log"),
-        temp: path62.join(tmpdir, name)
+        data: path65.join(localAppData, name, "Data"),
+        config: path65.join(appData, name, "Config"),
+        cache: path65.join(localAppData, name, "Cache"),
+        log: path65.join(localAppData, name, "Log"),
+        temp: path65.join(tmpdir, name)
       };
     };
     var linux = (name) => {
-      const username = path62.basename(homedir);
+      const username = path65.basename(homedir);
       return {
-        data: path62.join(env.XDG_DATA_HOME || path62.join(homedir, ".local", "share"), name),
-        config: path62.join(env.XDG_CONFIG_HOME || path62.join(homedir, ".config"), name),
-        cache: path62.join(env.XDG_CACHE_HOME || path62.join(homedir, ".cache"), name),
+        data: path65.join(env.XDG_DATA_HOME || path65.join(homedir, ".local", "share"), name),
+        config: path65.join(env.XDG_CONFIG_HOME || path65.join(homedir, ".config"), name),
+        cache: path65.join(env.XDG_CACHE_HOME || path65.join(homedir, ".cache"), name),
         // https://wiki.debian.org/XDGBaseDirectorySpecification#state
-        log: path62.join(env.XDG_STATE_HOME || path62.join(homedir, ".local", "state"), name),
-        temp: path62.join(tmpdir, username, name)
+        log: path65.join(env.XDG_STATE_HOME || path65.join(homedir, ".local", "state"), name),
+        temp: path65.join(tmpdir, username, name)
       };
     };
     var envPaths = (name, options) => {
@@ -31546,11 +31546,11 @@ var require_util10 = __commonJS({
       map3.set(key, result);
       return result;
     }
-    function getPropertyByPath(source, path62) {
-      if (typeof path62 === "string" && Object.prototype.hasOwnProperty.call(source, path62)) {
-        return source[path62];
+    function getPropertyByPath(source, path65) {
+      if (typeof path65 === "string" && Object.prototype.hasOwnProperty.call(source, path65)) {
+        return source[path65];
       }
-      const parsedPath = typeof path62 === "string" ? path62.split(".") : path62;
+      const parsedPath = typeof path65 === "string" ? path65.split(".") : path65;
       return parsedPath.reduce((previous, key) => {
         if (previous === void 0) {
           return previous;
@@ -31561,9 +31561,9 @@ var require_util10 = __commonJS({
     function removeUndefinedValuesFromObject(options) {
       return Object.fromEntries(Object.entries(options).filter(([, value]) => value !== void 0));
     }
-    async function isDirectory2(path62) {
+    async function isDirectory2(path65) {
       try {
-        const stat3 = await fs_1.promises.stat(path62);
+        const stat3 = await fs_1.promises.stat(path65);
         return stat3.isDirectory();
       } catch (e) {
         if (e.code === "ENOENT") {
@@ -31572,9 +31572,9 @@ var require_util10 = __commonJS({
         throw e;
       }
     }
-    function isDirectorySync(path62) {
+    function isDirectorySync(path65) {
       try {
-        const stat3 = fs_1.default.statSync(path62);
+        const stat3 = fs_1.default.statSync(path65);
         return stat3.isDirectory();
       } catch (e) {
         if (e.code === "ENOENT") {
@@ -31672,7 +31672,7 @@ var require_ExplorerBase = __commonJS({
           const idx = importStack.indexOf(fullPath);
           if (idx !== -1) {
             throw new Error(`Circular import detected:
-${[...importStack, fullPath].map((path62, i) => `${i + 1}. ${path62}`).join("\n")} (same as ${idx + 1}.)`);
+${[...importStack, fullPath].map((path65, i) => `${i + 1}. ${path65}`).join("\n")} (same as ${idx + 1}.)`);
           }
         }
       }
@@ -31859,9 +31859,9 @@ var require_Explorer = __commonJS({
           throw error124;
         }
       }
-      async #fileExists(path62) {
+      async #fileExists(path65) {
         try {
-          await promises_1.default.stat(path62);
+          await promises_1.default.stat(path65);
           return true;
         } catch (e) {
           return false;
@@ -32021,9 +32021,9 @@ var require_ExplorerSync = __commonJS({
           throw error124;
         }
       }
-      #fileExists(path62) {
+      #fileExists(path65) {
         try {
-          fs_1.default.statSync(path62);
+          fs_1.default.statSync(path65);
           return true;
         } catch (e) {
           return false;
@@ -32149,7 +32149,7 @@ var require_dist2 = __commonJS({
       };
     }
     function getResolvedSearchPlaces(moduleName, toolDefinedSearchPlaces, userConfiguredOptions) {
-      const userConfiguredSearchPlaces = userConfiguredOptions.searchPlaces?.map((path62) => path62.replace("{name}", moduleName));
+      const userConfiguredSearchPlaces = userConfiguredOptions.searchPlaces?.map((path65) => path65.replace("{name}", moduleName));
       if (userConfiguredOptions.mergeSearchPlaces) {
         return [...userConfiguredSearchPlaces ?? [], ...toolDefinedSearchPlaces];
       }
@@ -32499,8 +32499,8 @@ var require_utils3 = __commonJS({
       }
       return output3;
     };
-    exports2.basename = (path62, { windows } = {}) => {
-      const segs = path62.split(windows ? /[\\/]/ : "/");
+    exports2.basename = (path65, { windows } = {}) => {
+      const segs = path65.split(windows ? /[\\/]/ : "/");
       const last = segs[segs.length - 1];
       if (last === "") {
         return segs[segs.length - 2];
@@ -39343,20 +39343,20 @@ var require_ms = __commonJS({
     function fmtLong(ms) {
       var msAbs = Math.abs(ms);
       if (msAbs >= d) {
-        return plural3(ms, msAbs, d, "day");
+        return plural4(ms, msAbs, d, "day");
       }
       if (msAbs >= h) {
-        return plural3(ms, msAbs, h, "hour");
+        return plural4(ms, msAbs, h, "hour");
       }
       if (msAbs >= m) {
-        return plural3(ms, msAbs, m, "minute");
+        return plural4(ms, msAbs, m, "minute");
       }
       if (msAbs >= s) {
-        return plural3(ms, msAbs, s, "second");
+        return plural4(ms, msAbs, s, "second");
       }
       return ms + " ms";
     }
-    function plural3(ms, msAbs, n, name) {
+    function plural4(ms, msAbs, n, name) {
       var isPlural = msAbs >= n * 1.5;
       return Math.round(ms / n) + " " + name + (isPlural ? "s" : "");
     }
@@ -40658,9 +40658,9 @@ var require_commonjs4 = __commonJS({
       let out = "";
       let last = 0;
       for (let i = 0; i < open4.length; i++) {
-        const at = open4[i];
-        out += masked.slice(last, at) + "\0";
-        last = at + 1;
+        const at2 = open4[i];
+        out += masked.slice(last, at2) + "\0";
+        last = at2 + 1;
       }
       return out + masked.slice(last);
     }
@@ -41880,9 +41880,9 @@ var require_commonjs6 = __commonJS({
     var cacheMax = 256;
     var cacheMaxWeight = 1 << 15;
     var cacheMaxEntryWeight = 1 << 12;
-    var cacheWeight = (mm) => {
-      let w = mm.pattern.length;
-      for (const s of mm.globSet) {
+    var cacheWeight = (mm3) => {
+      let w = mm3.pattern.length;
+      for (const s of mm3.globSet) {
         w += s.length + 1;
         if (w > cacheMaxEntryWeight)
           break;
@@ -41971,13 +41971,13 @@ var require_commonjs6 = __commonJS({
     var cachedMinimatch = (pattern, options) => {
       options ||= noOptions;
       const key = optionsKey(options);
-      let mm = cache.get(key)?.get(pattern);
-      if (mm)
-        return mm;
-      mm = oldCache.get(key)?.get(pattern) ?? new Minimatch(pattern, copyOptions(options));
-      const weight = cacheWeight(mm);
+      let mm3 = cache.get(key)?.get(pattern);
+      if (mm3)
+        return mm3;
+      mm3 = oldCache.get(key)?.get(pattern) ?? new Minimatch(pattern, copyOptions(options));
+      const weight = cacheWeight(mm3);
       if (weight > cacheMaxEntryWeight)
-        return mm;
+        return mm3;
       if (cacheSize >= cacheMax || cacheTotalWeight + weight > cacheMaxWeight) {
         oldCache = cache;
         cache = /* @__PURE__ */ new Map();
@@ -41987,23 +41987,23 @@ var require_commonjs6 = __commonJS({
       let byPattern = cache.get(key);
       if (!byPattern)
         cache.set(key, byPattern = /* @__PURE__ */ new Map());
-      byPattern.set(pattern, mm);
+      byPattern.set(pattern, mm3);
       cacheSize++;
       cacheTotalWeight += weight;
-      return mm;
+      return mm3;
     };
     var defaultPlatform = typeof process === "object" && process ? process.env?.__MINIMATCH_TESTING_PLATFORM__ || process.platform : "posix";
-    var path62 = {
+    var path65 = {
       win32: { sep: "\\" },
       posix: { sep: "/" }
     };
-    exports2.sep = defaultPlatform === "win32" ? path62.win32.sep : path62.posix.sep;
+    exports2.sep = defaultPlatform === "win32" ? path65.win32.sep : path65.posix.sep;
     exports2.minimatch.sep = exports2.sep;
     exports2.GLOBSTAR = /* @__PURE__ */ Symbol("globstar **");
     exports2.minimatch.GLOBSTAR = exports2.GLOBSTAR;
     var filter = (pattern, options) => {
-      let mm;
-      return (p) => (mm ??= cachedMinimatch(pattern, options)).match(p);
+      let mm3;
+      return (p) => (mm3 ??= cachedMinimatch(pattern, options)).match(p);
     };
     exports2.filter = filter;
     exports2.minimatch.filter = exports2.filter;
@@ -42069,9 +42069,9 @@ var require_commonjs6 = __commonJS({
       return false;
     };
     var match = (list, pattern, options = {}) => {
-      const mm = new Minimatch(pattern, options);
-      list = list.filter((f) => mm.match(f));
-      if (mm.options.nonull && !list.length) {
+      const mm3 = new Minimatch(pattern, options);
+      list = list.filter((f) => mm3.match(f));
+      if (mm3.options.nonull && !list.length) {
         list.push(pattern);
       }
       return list;
@@ -42591,7 +42591,7 @@ var require_commonjs6 = __commonJS({
       // that the path does not change when it is resolved.
       #canMatch(f) {
         const sep3 = !this.isWindows || !f.includes("\\") ? "/" : f.includes("/") ? "both" : "\\";
-        let ends = this.#endCheck ? 0 : -1;
+        let ends2 = this.#endCheck ? 0 : -1;
         let last = "";
         let lastStart = 0;
         let prev;
@@ -42600,8 +42600,8 @@ var require_commonjs6 = __commonJS({
         ROWS: for (let r = 0; r < this.set.length; r++) {
           const row = this.set[r];
           const p = row[row.length - 1];
-          let end = ends !== -1 && this.#endRows[r] && p !== exports2.GLOBSTAR;
-          if (end && ends === 0) {
+          let end = ends2 !== -1 && this.#endRows[r] && p !== exports2.GLOBSTAR;
+          if (end && ends2 === 0) {
             const i = lastSep(f, f.length, sep3);
             lastStart = i + 1;
             last = f.slice(lastStart);
@@ -42613,7 +42613,7 @@ var require_commonjs6 = __commonJS({
               prev = f.slice(prevStart, j);
             }
             const resolves = this.#level2 && (isDots(last) || last === "" && prev !== void 0 && isDots(prev));
-            ends = resolves ? -1 : 1;
+            ends2 = resolves ? -1 : 1;
             end = !resolves;
           }
           let tailStart = -1;
@@ -43296,7 +43296,7 @@ var require_dist7 = __commonJS({
     var fs32 = __toESM2(require("fs"));
     var events = __toESM2(require("events"));
     var minimatch = __toESM2(require_commonjs6());
-    var path62 = __toESM2(require("path"));
+    var path65 = __toESM2(require("path"));
     function readdir2(dir, strict) {
       return new Promise((resolve$1, reject) => {
         fs32.readdir(dir, { withFileTypes: true }, (err, files) => {
@@ -43418,7 +43418,7 @@ var require_dist7 = __commonJS({
           const skipPatterns = Array.isArray(this.options.skip) ? this.options.skip : [this.options.skip];
           this.skipMatchers = skipPatterns.map((skip) => new minimatch.Minimatch(skip, { dot: true }));
         }
-        this.iterator = explore((0, path62.resolve)(cwd || "."), this.options.follow, this.options.stat, this._shouldSkipDirectory.bind(this));
+        this.iterator = explore((0, path65.resolve)(cwd || "."), this.options.follow, this.options.stat, this._shouldSkipDirectory.bind(this));
         this.paused = false;
         this.inactive = false;
         this.aborted = false;
@@ -44857,8 +44857,8 @@ var require_async = __commonJS({
       }
       var race$1 = awaitify(race, 2);
       function reduceRight(array3, memo3, iteratee, callback) {
-        var reversed = [...array3].reverse();
-        return reduce$1(reversed, memo3, iteratee, callback);
+        var reversed2 = [...array3].reverse();
+        return reduce$1(reversed2, memo3, iteratee, callback);
       }
       function reflect(fn) {
         var _fn = wrapAsync(fn);
@@ -45402,14 +45402,14 @@ var require_polyfills = __commonJS({
       fs32.fstatSync = statFixSync(fs32.fstatSync);
       fs32.lstatSync = statFixSync(fs32.lstatSync);
       if (fs32.chmod && !fs32.lchmod) {
-        fs32.lchmod = function(path62, mode, cb) {
+        fs32.lchmod = function(path65, mode, cb) {
           if (cb) process.nextTick(cb);
         };
         fs32.lchmodSync = function() {
         };
       }
       if (fs32.chown && !fs32.lchown) {
-        fs32.lchown = function(path62, uid, gid, cb) {
+        fs32.lchown = function(path65, uid, gid, cb) {
           if (cb) process.nextTick(cb);
         };
         fs32.lchownSync = function() {
@@ -45476,9 +45476,9 @@ var require_polyfills = __commonJS({
         };
       })(fs32.readSync);
       function patchLchmod(fs33) {
-        fs33.lchmod = function(path62, mode, callback) {
+        fs33.lchmod = function(path65, mode, callback) {
           fs33.open(
-            path62,
+            path65,
             constants3.O_WRONLY | constants3.O_SYMLINK,
             mode,
             function(err, fd) {
@@ -45494,8 +45494,8 @@ var require_polyfills = __commonJS({
             }
           );
         };
-        fs33.lchmodSync = function(path62, mode) {
-          var fd = fs33.openSync(path62, constants3.O_WRONLY | constants3.O_SYMLINK, mode);
+        fs33.lchmodSync = function(path65, mode) {
+          var fd = fs33.openSync(path65, constants3.O_WRONLY | constants3.O_SYMLINK, mode);
           var threw = true;
           var ret;
           try {
@@ -45516,25 +45516,25 @@ var require_polyfills = __commonJS({
       }
       function patchLutimes(fs33) {
         if (constants3.hasOwnProperty("O_SYMLINK") && fs33.futimes) {
-          fs33.lutimes = function(path62, at, mt, cb) {
-            fs33.open(path62, constants3.O_SYMLINK, function(er, fd) {
+          fs33.lutimes = function(path65, at2, mt, cb) {
+            fs33.open(path65, constants3.O_SYMLINK, function(er, fd) {
               if (er) {
                 if (cb) cb(er);
                 return;
               }
-              fs33.futimes(fd, at, mt, function(er2) {
+              fs33.futimes(fd, at2, mt, function(er2) {
                 fs33.close(fd, function(er22) {
                   if (cb) cb(er2 || er22);
                 });
               });
             });
           };
-          fs33.lutimesSync = function(path62, at, mt) {
-            var fd = fs33.openSync(path62, constants3.O_SYMLINK);
+          fs33.lutimesSync = function(path65, at2, mt) {
+            var fd = fs33.openSync(path65, constants3.O_SYMLINK);
             var ret;
             var threw = true;
             try {
-              ret = fs33.futimesSync(fd, at, mt);
+              ret = fs33.futimesSync(fd, at2, mt);
               threw = false;
             } finally {
               if (threw) {
@@ -45648,11 +45648,11 @@ var require_legacy_streams = __commonJS({
         ReadStream,
         WriteStream
       };
-      function ReadStream(path62, options) {
-        if (!(this instanceof ReadStream)) return new ReadStream(path62, options);
+      function ReadStream(path65, options) {
+        if (!(this instanceof ReadStream)) return new ReadStream(path65, options);
         Stream.call(this);
         var self2 = this;
-        this.path = path62;
+        this.path = path65;
         this.fd = null;
         this.readable = true;
         this.paused = false;
@@ -45697,10 +45697,10 @@ var require_legacy_streams = __commonJS({
           self2._read();
         });
       }
-      function WriteStream(path62, options) {
-        if (!(this instanceof WriteStream)) return new WriteStream(path62, options);
+      function WriteStream(path65, options) {
+        if (!(this instanceof WriteStream)) return new WriteStream(path65, options);
         Stream.call(this);
-        this.path = path62;
+        this.path = path65;
         this.fd = null;
         this.writable = true;
         this.flags = "w";
@@ -45843,14 +45843,14 @@ var require_graceful_fs = __commonJS({
       fs33.createWriteStream = createWriteStream2;
       var fs$readFile = fs33.readFile;
       fs33.readFile = readFile2;
-      function readFile2(path62, options, cb) {
+      function readFile2(path65, options, cb) {
         if (typeof options === "function")
           cb = options, options = null;
-        return go$readFile(path62, options, cb);
-        function go$readFile(path63, options2, cb2, startTime) {
-          return fs$readFile(path63, options2, function(err) {
+        return go$readFile(path65, options, cb);
+        function go$readFile(path66, options2, cb2, startTime) {
+          return fs$readFile(path66, options2, function(err) {
             if (err && (err.code === "EMFILE" || err.code === "ENFILE"))
-              enqueue([go$readFile, [path63, options2, cb2], err, startTime || Date.now(), Date.now()]);
+              enqueue([go$readFile, [path66, options2, cb2], err, startTime || Date.now(), Date.now()]);
             else {
               if (typeof cb2 === "function")
                 cb2.apply(this, arguments);
@@ -45860,14 +45860,14 @@ var require_graceful_fs = __commonJS({
       }
       var fs$writeFile = fs33.writeFile;
       fs33.writeFile = writeFile2;
-      function writeFile2(path62, data, options, cb) {
+      function writeFile2(path65, data, options, cb) {
         if (typeof options === "function")
           cb = options, options = null;
-        return go$writeFile(path62, data, options, cb);
-        function go$writeFile(path63, data2, options2, cb2, startTime) {
-          return fs$writeFile(path63, data2, options2, function(err) {
+        return go$writeFile(path65, data, options, cb);
+        function go$writeFile(path66, data2, options2, cb2, startTime) {
+          return fs$writeFile(path66, data2, options2, function(err) {
             if (err && (err.code === "EMFILE" || err.code === "ENFILE"))
-              enqueue([go$writeFile, [path63, data2, options2, cb2], err, startTime || Date.now(), Date.now()]);
+              enqueue([go$writeFile, [path66, data2, options2, cb2], err, startTime || Date.now(), Date.now()]);
             else {
               if (typeof cb2 === "function")
                 cb2.apply(this, arguments);
@@ -45878,14 +45878,14 @@ var require_graceful_fs = __commonJS({
       var fs$appendFile = fs33.appendFile;
       if (fs$appendFile)
         fs33.appendFile = appendFile2;
-      function appendFile2(path62, data, options, cb) {
+      function appendFile2(path65, data, options, cb) {
         if (typeof options === "function")
           cb = options, options = null;
-        return go$appendFile(path62, data, options, cb);
-        function go$appendFile(path63, data2, options2, cb2, startTime) {
-          return fs$appendFile(path63, data2, options2, function(err) {
+        return go$appendFile(path65, data, options, cb);
+        function go$appendFile(path66, data2, options2, cb2, startTime) {
+          return fs$appendFile(path66, data2, options2, function(err) {
             if (err && (err.code === "EMFILE" || err.code === "ENFILE"))
-              enqueue([go$appendFile, [path63, data2, options2, cb2], err, startTime || Date.now(), Date.now()]);
+              enqueue([go$appendFile, [path66, data2, options2, cb2], err, startTime || Date.now(), Date.now()]);
             else {
               if (typeof cb2 === "function")
                 cb2.apply(this, arguments);
@@ -45916,31 +45916,31 @@ var require_graceful_fs = __commonJS({
       var fs$readdir = fs33.readdir;
       fs33.readdir = readdir2;
       var noReaddirOptionVersions = /^v[0-5]\./;
-      function readdir2(path62, options, cb) {
+      function readdir2(path65, options, cb) {
         if (typeof options === "function")
           cb = options, options = null;
-        var go$readdir = noReaddirOptionVersions.test(process.version) ? function go$readdir2(path63, options2, cb2, startTime) {
-          return fs$readdir(path63, fs$readdirCallback(
-            path63,
+        var go$readdir = noReaddirOptionVersions.test(process.version) ? function go$readdir2(path66, options2, cb2, startTime) {
+          return fs$readdir(path66, fs$readdirCallback(
+            path66,
             options2,
             cb2,
             startTime
           ));
-        } : function go$readdir2(path63, options2, cb2, startTime) {
-          return fs$readdir(path63, options2, fs$readdirCallback(
-            path63,
+        } : function go$readdir2(path66, options2, cb2, startTime) {
+          return fs$readdir(path66, options2, fs$readdirCallback(
+            path66,
             options2,
             cb2,
             startTime
           ));
         };
-        return go$readdir(path62, options, cb);
-        function fs$readdirCallback(path63, options2, cb2, startTime) {
+        return go$readdir(path65, options, cb);
+        function fs$readdirCallback(path66, options2, cb2, startTime) {
           return function(err, files) {
             if (err && (err.code === "EMFILE" || err.code === "ENFILE"))
               enqueue([
                 go$readdir,
-                [path63, options2, cb2],
+                [path66, options2, cb2],
                 err,
                 startTime || Date.now(),
                 Date.now()
@@ -46011,7 +46011,7 @@ var require_graceful_fs = __commonJS({
         enumerable: true,
         configurable: true
       });
-      function ReadStream(path62, options) {
+      function ReadStream(path65, options) {
         if (this instanceof ReadStream)
           return fs$ReadStream.apply(this, arguments), this;
         else
@@ -46031,7 +46031,7 @@ var require_graceful_fs = __commonJS({
           }
         });
       }
-      function WriteStream(path62, options) {
+      function WriteStream(path65, options) {
         if (this instanceof WriteStream)
           return fs$WriteStream.apply(this, arguments), this;
         else
@@ -46049,22 +46049,22 @@ var require_graceful_fs = __commonJS({
           }
         });
       }
-      function createReadStream4(path62, options) {
-        return new fs33.ReadStream(path62, options);
+      function createReadStream4(path65, options) {
+        return new fs33.ReadStream(path65, options);
       }
-      function createWriteStream2(path62, options) {
-        return new fs33.WriteStream(path62, options);
+      function createWriteStream2(path65, options) {
+        return new fs33.WriteStream(path65, options);
       }
       var fs$open = fs33.open;
       fs33.open = open4;
-      function open4(path62, flags, mode, cb) {
+      function open4(path65, flags, mode, cb) {
         if (typeof mode === "function")
           cb = mode, mode = null;
-        return go$open(path62, flags, mode, cb);
-        function go$open(path63, flags2, mode2, cb2, startTime) {
-          return fs$open(path63, flags2, mode2, function(err, fd) {
+        return go$open(path65, flags, mode, cb);
+        function go$open(path66, flags2, mode2, cb2, startTime) {
+          return fs$open(path66, flags2, mode2, function(err, fd) {
             if (err && (err.code === "EMFILE" || err.code === "ENFILE"))
-              enqueue([go$open, [path63, flags2, mode2, cb2], err, startTime || Date.now(), Date.now()]);
+              enqueue([go$open, [path66, flags2, mode2, cb2], err, startTime || Date.now(), Date.now()]);
             else {
               if (typeof cb2 === "function")
                 cb2.apply(this, arguments);
@@ -46281,10 +46281,10 @@ var require_util11 = __commonJS({
       return arg == null;
     }
     exports2.isNullOrUndefined = isNullOrUndefined;
-    function isNumber(arg) {
+    function isNumber2(arg) {
       return typeof arg === "number";
     }
-    exports2.isNumber = isNumber;
+    exports2.isNumber = isNumber2;
     function isString(arg) {
       return typeof arg === "string";
     }
@@ -48169,22 +48169,22 @@ var require_lazystream = __commonJS({
 // node_modules/normalize-path/index.js
 var require_normalize_path = __commonJS({
   "node_modules/normalize-path/index.js"(exports2, module2) {
-    module2.exports = function(path62, stripTrailing) {
-      if (typeof path62 !== "string") {
+    module2.exports = function(path65, stripTrailing) {
+      if (typeof path65 !== "string") {
         throw new TypeError("expected path to be a string");
       }
-      if (path62 === "\\" || path62 === "/") return "/";
-      var len = path62.length;
-      if (len <= 1) return path62;
+      if (path65 === "\\" || path65 === "/") return "/";
+      var len = path65.length;
+      if (len <= 1) return path65;
       var prefix2 = "";
-      if (len > 4 && path62[3] === "\\") {
-        var ch = path62[2];
-        if ((ch === "?" || ch === ".") && path62.slice(0, 2) === "\\\\") {
-          path62 = path62.slice(2);
+      if (len > 4 && path65[3] === "\\") {
+        var ch = path65[2];
+        if ((ch === "?" || ch === ".") && path65.slice(0, 2) === "\\\\") {
+          path65 = path65.slice(2);
           prefix2 = "//";
         }
       }
-      var segs = path62.split(/[/\\]+/);
+      var segs = path65.split(/[/\\]+/);
       if (stripTrailing !== false && segs[segs.length - 1] === "") {
         segs.pop();
       }
@@ -50441,9 +50441,9 @@ var require_validators = __commonJS({
           return result;
         }
         for (let i = 0; i < hintsLength; i++) {
-          const link = hints[i];
-          validateLinkHeaderFormat(link, "hints");
-          result += link;
+          const link2 = hints[i];
+          validateLinkHeaderFormat(link2, "hints");
+          result += link2;
           if (i !== hintsLength - 1) {
             result += ", ";
           }
@@ -52404,7 +52404,7 @@ var require_readable3 = __commonJS({
         cleanedUp = true;
         if (ondrain && state3.awaitDrainWriters && (!dest._writableState || dest._writableState.needDrain)) ondrain();
       }
-      function pause() {
+      function pause2() {
         if (!cleanedUp) {
           if (state3.pipes.length === 1 && state3.pipes[0] === dest) {
             debug2("false write response, pause", 0);
@@ -52427,7 +52427,7 @@ var require_readable3 = __commonJS({
         const ret = dest.write(chunk);
         debug2("dest.write", ret);
         if (ret === false) {
-          pause();
+          pause2();
         }
       }
       function onerror(er) {
@@ -52461,7 +52461,7 @@ var require_readable3 = __commonJS({
       }
       dest.emit("pipe", src);
       if (dest.writableNeedDrain === true) {
-        pause();
+        pause2();
       } else if (!state3.flowing) {
         debug2("pipe resume");
         src.resume();
@@ -58038,7 +58038,7 @@ var require_index_min = __commonJS({
       j.isReadable = Wn;
       var zn = (r) => !!r && typeof r == "object" && r instanceof Ve.EventEmitter && typeof r.write == "function" && typeof r.end == "function";
       j.isWritable = zn;
-      var H = /* @__PURE__ */ Symbol("EOF"), X = /* @__PURE__ */ Symbol("maybeEmitEnd"), Z = /* @__PURE__ */ Symbol("emittedEnd"), Kt = /* @__PURE__ */ Symbol("emittingEnd"), gt = /* @__PURE__ */ Symbol("emittedError"), Vt = /* @__PURE__ */ Symbol("closed"), Zs = /* @__PURE__ */ Symbol("read"), Yt = /* @__PURE__ */ Symbol("flush"), Qs = /* @__PURE__ */ Symbol("flushChunk"), W = /* @__PURE__ */ Symbol("encoding"), at = /* @__PURE__ */ Symbol("decoder"), M = /* @__PURE__ */ Symbol("flowing"), wt = /* @__PURE__ */ Symbol("paused"), lt = /* @__PURE__ */ Symbol("resume"), k = /* @__PURE__ */ Symbol("buffer"), F = /* @__PURE__ */ Symbol("pipes"), A = /* @__PURE__ */ Symbol("bufferLength"), $e = /* @__PURE__ */ Symbol("bufferPush"), Jt = /* @__PURE__ */ Symbol("bufferShift"), P = /* @__PURE__ */ Symbol("objectMode"), x = /* @__PURE__ */ Symbol("destroyed"), Ue = /* @__PURE__ */ Symbol("error"), qe = /* @__PURE__ */ Symbol("emitData"), ti = /* @__PURE__ */ Symbol("emitEnd"), He = /* @__PURE__ */ Symbol("emitEnd2"), G = /* @__PURE__ */ Symbol("async"), Xe = /* @__PURE__ */ Symbol("abort"), Zt = /* @__PURE__ */ Symbol("aborted"), bt = /* @__PURE__ */ Symbol("signal"), st = /* @__PURE__ */ Symbol("dataListeners"), N = /* @__PURE__ */ Symbol("discarded"), yt = (r) => Promise.resolve().then(r), Bn = (r) => r(), Gn = (r) => r === "end" || r === "finish" || r === "prefinish", In = (r) => r instanceof ArrayBuffer || !!r && typeof r == "object" && r.constructor && r.constructor.name === "ArrayBuffer" && r.byteLength >= 0, $n = (r) => !Buffer.isBuffer(r) && ArrayBuffer.isView(r), Qt = class {
+      var H = /* @__PURE__ */ Symbol("EOF"), X = /* @__PURE__ */ Symbol("maybeEmitEnd"), Z = /* @__PURE__ */ Symbol("emittedEnd"), Kt = /* @__PURE__ */ Symbol("emittingEnd"), gt = /* @__PURE__ */ Symbol("emittedError"), Vt = /* @__PURE__ */ Symbol("closed"), Zs = /* @__PURE__ */ Symbol("read"), Yt = /* @__PURE__ */ Symbol("flush"), Qs = /* @__PURE__ */ Symbol("flushChunk"), W = /* @__PURE__ */ Symbol("encoding"), at2 = /* @__PURE__ */ Symbol("decoder"), M = /* @__PURE__ */ Symbol("flowing"), wt = /* @__PURE__ */ Symbol("paused"), lt = /* @__PURE__ */ Symbol("resume"), k = /* @__PURE__ */ Symbol("buffer"), F = /* @__PURE__ */ Symbol("pipes"), A = /* @__PURE__ */ Symbol("bufferLength"), $e = /* @__PURE__ */ Symbol("bufferPush"), Jt = /* @__PURE__ */ Symbol("bufferShift"), P = /* @__PURE__ */ Symbol("objectMode"), x = /* @__PURE__ */ Symbol("destroyed"), Ue = /* @__PURE__ */ Symbol("error"), qe = /* @__PURE__ */ Symbol("emitData"), ti = /* @__PURE__ */ Symbol("emitEnd"), He = /* @__PURE__ */ Symbol("emitEnd2"), G = /* @__PURE__ */ Symbol("async"), Xe = /* @__PURE__ */ Symbol("abort"), Zt = /* @__PURE__ */ Symbol("aborted"), bt = /* @__PURE__ */ Symbol("signal"), st = /* @__PURE__ */ Symbol("dataListeners"), N = /* @__PURE__ */ Symbol("discarded"), yt = (r) => Promise.resolve().then(r), Bn = (r) => r(), Gn = (r) => r === "end" || r === "finish" || r === "prefinish", In = (r) => r instanceof ArrayBuffer || !!r && typeof r == "object" && r.constructor && r.constructor.name === "ArrayBuffer" && r.byteLength >= 0, $n = (r) => !Buffer.isBuffer(r) && ArrayBuffer.isView(r), Qt = class {
         src;
         dest;
         opts;
@@ -58069,7 +58069,7 @@ var require_index_min = __commonJS({
         [P];
         [W];
         [G];
-        [at];
+        [at2];
         [H] = false;
         [Z] = false;
         [Kt] = false;
@@ -58086,7 +58086,7 @@ var require_index_min = __commonJS({
         constructor(...t2) {
           let e = t2[0] || {};
           if (super(), e.objectMode && typeof e.encoding == "string") throw new TypeError("Encoding and objectMode may not be used together");
-          Un(e) ? (this[P] = true, this[W] = null) : qn(e) ? (this[W] = e.encoding, this[P] = false) : (this[P] = false, this[W] = null), this[G] = !!e.async, this[at] = this[W] ? new Dn.StringDecoder(this[W]) : null, e && e.debugExposeBuffer === true && Object.defineProperty(this, "buffer", { get: () => this[k] }), e && e.debugExposePipes === true && Object.defineProperty(this, "pipes", { get: () => this[F] });
+          Un(e) ? (this[P] = true, this[W] = null) : qn(e) ? (this[W] = e.encoding, this[P] = false) : (this[P] = false, this[W] = null), this[G] = !!e.async, this[at2] = this[W] ? new Dn.StringDecoder(this[W]) : null, e && e.debugExposeBuffer === true && Object.defineProperty(this, "buffer", { get: () => this[k] }), e && e.debugExposePipes === true && Object.defineProperty(this, "pipes", { get: () => this[F] });
           let { signal: s } = e;
           s && (this[bt] = s, s.aborted ? this[Xe]() : s.addEventListener("abort", () => this[Xe]()));
         }
@@ -58133,7 +58133,7 @@ var require_index_min = __commonJS({
             else if (In(t2)) t2 = Buffer.from(t2);
             else if (typeof t2 != "string") throw new Error("Non-contiguous data written to non-objectMode stream");
           }
-          return this[P] ? (this[M] && this[A] !== 0 && this[Yt](true), this[M] ? this.emit("data", t2) : this[$e](t2), this[A] !== 0 && this.emit("readable"), s && i(s), this[M]) : t2.length ? (typeof t2 == "string" && !(e === this[W] && !this[at]?.lastNeed) && (t2 = Buffer.from(t2, e)), Buffer.isBuffer(t2) && this[W] && (t2 = this[at].write(t2)), this[M] && this[A] !== 0 && this[Yt](true), this[M] ? this.emit("data", t2) : this[$e](t2), this[A] !== 0 && this.emit("readable"), s && i(s), this[M]) : (this[A] !== 0 && this.emit("readable"), s && i(s), this[M]);
+          return this[P] ? (this[M] && this[A] !== 0 && this[Yt](true), this[M] ? this.emit("data", t2) : this[$e](t2), this[A] !== 0 && this.emit("readable"), s && i(s), this[M]) : t2.length ? (typeof t2 == "string" && !(e === this[W] && !this[at2]?.lastNeed) && (t2 = Buffer.from(t2, e)), Buffer.isBuffer(t2) && this[W] && (t2 = this[at2].write(t2)), this[M] && this[A] !== 0 && this[Yt](true), this[M] ? this.emit("data", t2) : this[$e](t2), this[A] !== 0 && this.emit("readable"), s && i(s), this[M]) : (this[A] !== 0 && this.emit("readable"), s && i(s), this[M]);
         }
         read(t2) {
           if (this[x]) return null;
@@ -58259,8 +58259,8 @@ var require_index_min = __commonJS({
           return this[Z] ? false : (this[Z] = true, this.readable = false, this[G] ? (yt(() => this[He]()), true) : this[He]());
         }
         [He]() {
-          if (this[at]) {
-            let e = this[at].end();
+          if (this[at2]) {
+            let e = this[at2].end();
             if (e) {
               for (let s of this[F]) s.dest.write(e);
               this[N] || super.emit("data", e);
@@ -59762,7 +59762,7 @@ var require_index_min = __commonJS({
 var require_file2 = __commonJS({
   "node_modules/archiver-utils/file.js"(exports2, module2) {
     var fs32 = require_graceful_fs();
-    var path62 = require("path");
+    var path65 = require("path");
     var flatten = require_flatten();
     var difference = require_difference();
     var union3 = require_union();
@@ -59787,7 +59787,7 @@ var require_file2 = __commonJS({
       return result;
     };
     file3.exists = function() {
-      var filepath = path62.join.apply(path62, arguments);
+      var filepath = path65.join.apply(path65, arguments);
       return fs32.existsSync(filepath);
     };
     file3.expand = function(...args) {
@@ -59801,7 +59801,7 @@ var require_file2 = __commonJS({
       });
       if (options.filter) {
         matches = matches.filter(function(filepath) {
-          filepath = path62.join(options.cwd || "", filepath);
+          filepath = path65.join(options.cwd || "", filepath);
           try {
             if (typeof options.filter === "function") {
               return options.filter(filepath);
@@ -59818,7 +59818,7 @@ var require_file2 = __commonJS({
     file3.expandMapping = function(patterns, destBase, options) {
       options = Object.assign({
         rename: function(destBase2, destPath) {
-          return path62.join(destBase2 || "", destPath);
+          return path65.join(destBase2 || "", destPath);
         }
       }, options);
       var files = [];
@@ -59826,14 +59826,14 @@ var require_file2 = __commonJS({
       file3.expand(options, patterns).forEach(function(src) {
         var destPath = src;
         if (options.flatten) {
-          destPath = path62.basename(destPath);
+          destPath = path65.basename(destPath);
         }
         if (options.ext) {
           destPath = destPath.replace(/(\.[^\/]*)?$/, options.ext);
         }
         var dest = options.rename(destBase, destPath, options);
         if (options.cwd) {
-          src = path62.join(options.cwd, src);
+          src = path65.join(options.cwd, src);
         }
         dest = dest.replace(pathSeparatorRe, "/");
         src = src.replace(pathSeparatorRe, "/");
@@ -59915,7 +59915,7 @@ var require_file2 = __commonJS({
 var require_archiver_utils = __commonJS({
   "node_modules/archiver-utils/index.js"(exports2, module2) {
     var fs32 = require_graceful_fs();
-    var path62 = require("path");
+    var path65 = require("path");
     var isStream = require_is_stream();
     var lazystream = require_lazystream();
     var normalizePath3 = require_normalize_path();
@@ -60003,11 +60003,11 @@ var require_archiver_utils = __commonJS({
           if (!file3) {
             return callback(null, results);
           }
-          filepath = path62.join(dirpath, file3);
+          filepath = path65.join(dirpath, file3);
           fs32.stat(filepath, function(err2, stats) {
             results.push({
               path: filepath,
-              relative: path62.relative(base, filepath).replace(/\\/g, "/"),
+              relative: path65.relative(base, filepath).replace(/\\/g, "/"),
               stats
             });
             if (stats && stats.isDirectory()) {
@@ -60069,7 +60069,7 @@ var require_core5 = __commonJS({
     var fs32 = require("fs");
     var glob = require_dist7();
     var async = require_async();
-    var path62 = require("path");
+    var path65 = require("path");
     var util3 = require_archiver_utils();
     var inherits = require("util").inherits;
     var ArchiverError = require_error();
@@ -60345,9 +60345,9 @@ var require_core5 = __commonJS({
         task.source = Buffer.concat([]);
       } else if (stats.isSymbolicLink() && this._moduleSupports("symlink")) {
         var linkPath = fs32.readlinkSync(task.filepath);
-        var dirName = path62.dirname(task.filepath);
+        var dirName = path65.dirname(task.filepath);
         task.data.type = "symlink";
-        task.data.linkname = path62.relative(dirName, path62.resolve(dirName, linkPath));
+        task.data.linkname = path65.relative(dirName, path65.resolve(dirName, linkPath));
         task.data.sourceType = "buffer";
         task.source = Buffer.concat([]);
       } else {
@@ -64748,7 +64748,7 @@ var require_traverse = __commonJS({
       })(this.value);
     };
     function walk(root, cb, immutable) {
-      var path62 = [];
+      var path65 = [];
       var parents = [];
       var alive = true;
       return (function walker(node_) {
@@ -64757,11 +64757,11 @@ var require_traverse = __commonJS({
         var state3 = {
           node: node3,
           node_,
-          path: [].concat(path62),
+          path: [].concat(path65),
           parent: parents.slice(-1)[0],
-          key: path62.slice(-1)[0],
-          isRoot: path62.length === 0,
-          level: path62.length,
+          key: path65.slice(-1)[0],
+          isRoot: path65.length === 0,
+          level: path65.length,
           circular: null,
           update: function(x) {
             if (!state3.isRoot) {
@@ -64816,7 +64816,7 @@ var require_traverse = __commonJS({
           parents.push(state3);
           var keys = Object.keys(state3.node);
           keys.forEach(function(key, i2) {
-            path62.push(key);
+            path65.push(key);
             if (modifiers.pre) modifiers.pre.call(state3, state3.node[key], key);
             var child = walker(state3.node[key]);
             if (immutable && Object.hasOwnProperty.call(state3.node, key)) {
@@ -64825,7 +64825,7 @@ var require_traverse = __commonJS({
             child.isLast = i2 == keys.length - 1;
             child.isFirst = i2 == 0;
             if (modifiers.post) modifiers.post.call(state3, child);
-            path62.pop();
+            path65.pop();
           });
           parents.pop();
         }
@@ -65846,11 +65846,11 @@ var require_unzip_stream = __commonJS({
           return requiredLength;
         case states.CENTRAL_DIRECTORY_FILE_HEADER_SUFFIX:
           var isUtf8 = (this.parsedEntity.flags & 2048) !== 0;
-          var path62 = this._decodeString(chunk.slice(0, this.parsedEntity.fileNameLength), isUtf8);
+          var path65 = this._decodeString(chunk.slice(0, this.parsedEntity.fileNameLength), isUtf8);
           var extraDataBuffer = chunk.slice(this.parsedEntity.fileNameLength, this.parsedEntity.fileNameLength + this.parsedEntity.extraFieldLength);
           var extra = this._readExtraFields(extraDataBuffer);
           if (extra && extra.parsed && extra.parsed.path && !isUtf8) {
-            path62 = extra.parsed.path;
+            path65 = extra.parsed.path;
           }
           this.parsedEntity.extra = extra.parsed;
           var isUnix = (this.parsedEntity.versionMadeBy & 65280) >> 8 === 3;
@@ -65862,7 +65862,7 @@ var require_unzip_stream = __commonJS({
           }
           if (this.options.debug) {
             const debugObj2 = Object.assign({}, this.parsedEntity, {
-              path: path62,
+              path: path65,
               flags: "0x" + this.parsedEntity.flags.toString(16),
               unixAttrs: unixAttrs && "0" + unixAttrs.toString(8),
               isSymlink,
@@ -66299,7 +66299,7 @@ var require_parser_stream = __commonJS({
 // node_modules/mkdirp/index.js
 var require_mkdirp = __commonJS({
   "node_modules/mkdirp/index.js"(exports2, module2) {
-    var path62 = require("path");
+    var path65 = require("path");
     var fs32 = require("fs");
     var _0777 = parseInt("0777", 8);
     module2.exports = mkdirP.mkdirp = mkdirP.mkdirP = mkdirP;
@@ -66319,7 +66319,7 @@ var require_mkdirp = __commonJS({
       var cb = f || /* istanbul ignore next */
       function() {
       };
-      p = path62.resolve(p);
+      p = path65.resolve(p);
       xfs.mkdir(p, mode, function(er) {
         if (!er) {
           made = made || p;
@@ -66327,8 +66327,8 @@ var require_mkdirp = __commonJS({
         }
         switch (er.code) {
           case "ENOENT":
-            if (path62.dirname(p) === p) return cb(er);
-            mkdirP(path62.dirname(p), opts, function(er2, made2) {
+            if (path65.dirname(p) === p) return cb(er);
+            mkdirP(path65.dirname(p), opts, function(er2, made2) {
               if (er2) cb(er2, made2);
               else mkdirP(p, opts, cb, made2);
             });
@@ -66355,14 +66355,14 @@ var require_mkdirp = __commonJS({
         mode = _0777;
       }
       if (!made) made = null;
-      p = path62.resolve(p);
+      p = path65.resolve(p);
       try {
         xfs.mkdirSync(p, mode);
         made = made || p;
       } catch (err0) {
         switch (err0.code) {
           case "ENOENT":
-            made = sync(path62.dirname(p), opts, made);
+            made = sync(path65.dirname(p), opts, made);
             sync(p, opts, made);
             break;
           // In the case of any other error, just see if there's a dir
@@ -66388,7 +66388,7 @@ var require_mkdirp = __commonJS({
 var require_extract2 = __commonJS({
   "node_modules/unzip-stream/lib/extract.js"(exports2, module2) {
     var fs32 = require("fs");
-    var path62 = require("path");
+    var path65 = require("path");
     var util3 = require("util");
     var mkdirp = require_mkdirp();
     var Transform3 = require("stream").Transform;
@@ -66430,8 +66430,8 @@ var require_extract2 = __commonJS({
     };
     Extract.prototype._processEntry = function(entry) {
       var self2 = this;
-      var destPath = path62.join(this.opts.path, entry.path);
-      var directory = entry.isDirectory ? destPath : path62.dirname(destPath);
+      var destPath = path65.join(this.opts.path, entry.path);
+      var directory = entry.isDirectory ? destPath : path65.dirname(destPath);
       this.unfinishedEntries++;
       var writeFileFn = function() {
         var pipedStream = fs32.createWriteStream(destPath);
@@ -67565,12 +67565,12 @@ var require_light = __commonJS({
           stop(options = {}) {
             var done, waitForExecuting;
             options = parser$5.load(options, this.stopDefaults);
-            waitForExecuting = (at) => {
+            waitForExecuting = (at2) => {
               var finished;
               finished = () => {
                 var counts;
                 counts = this._states.counts;
-                return counts[0] + counts[1] + counts[2] + counts[3] === at;
+                return counts[0] + counts[1] + counts[2] + counts[3] === at2;
               };
               return new this.Promise((resolve2, reject) => {
                 if (finished()) {
@@ -67802,8 +67802,8 @@ __export(index_exports, {
   runAction: () => runAction
 });
 module.exports = __toCommonJS(index_exports);
-var import_promises27 = __toESM(require("node:fs/promises"), 1);
-var import_node_path60 = __toESM(require("node:path"), 1);
+var import_promises28 = __toESM(require("node:fs/promises"), 1);
+var import_node_path63 = __toESM(require("node:path"), 1);
 
 // node_modules/@actions/core/lib/command.js
 var os = __toESM(require("os"), 1);
@@ -69251,11 +69251,11 @@ function resultDecision(result) {
 function notCheckedWarning(entry) {
   return `Rule ${entry.ruleId} could not be checked for ${entry.project}: ${entry.message}`;
 }
-function notCheckedWarningList(notChecked) {
-  return notChecked.map(notCheckedWarning);
+function notCheckedWarningList(notChecked2) {
+  return notChecked2.map(notCheckedWarning);
 }
-function applyNotCheckedOutcome(summary2, readiness, notChecked) {
-  if (notChecked.length === 0) {
+function applyNotCheckedOutcome(summary2, readiness, notChecked2) {
+  if (notChecked2.length === 0) {
     return { summary: summary2, readiness };
   }
   return {
@@ -69263,7 +69263,7 @@ function applyNotCheckedOutcome(summary2, readiness, notChecked) {
     readiness: {
       ...readiness,
       status: "blocked",
-      warnings: [...readiness.warnings, ...notCheckedWarningList(notChecked)]
+      warnings: [...readiness.warnings, ...notCheckedWarningList(notChecked2)]
     }
   };
 }
@@ -69748,21 +69748,21 @@ async function dispatchNotifications(config3, payload, options = {}) {
   }
   return results;
 }
-function notificationPayloadFromResult(result, links = {}) {
+function notificationPayloadFromResult(result, links2 = {}) {
   const severity = result.summary.maxSeverity === "none" ? "info" : result.summary.maxSeverity;
-  const notChecked = result.notChecked ?? [];
+  const notChecked2 = result.notChecked ?? [];
   const nonPass = runResultIsNonPass(result);
-  const title = notificationTitle(result.summary.total, notChecked.length);
-  const summary2 = nonPass && notChecked.length > 0 ? `${summaryText(result.summary.total, severity)} ${notChecked.length} rule(s) could not be checked.` : summaryText(result.summary.total, severity);
+  const title = notificationTitle(result.summary.total, notChecked2.length);
+  const summary2 = nonPass && notChecked2.length > 0 ? `${summaryText(result.summary.total, severity)} ${notChecked2.length} rule(s) could not be checked.` : summaryText(result.summary.total, severity);
   return {
     title,
     summary: summary2,
     severity,
     findings: result.findings,
-    ...notChecked.length > 0 ? { notChecked } : {},
+    ...notChecked2.length > 0 ? { notChecked: notChecked2 } : {},
     links: {
-      ...links.reportUrl ? { reportUrl: links.reportUrl } : {},
-      ...links.runUrl ? { runUrl: links.runUrl } : {}
+      ...links2.reportUrl ? { reportUrl: links2.reportUrl } : {},
+      ...links2.runUrl ? { runUrl: links2.runUrl } : {}
     }
   };
 }
@@ -71155,7 +71155,7 @@ function getDoubleQuotedValue(input3, start, end) {
   }
   return result + input3.slice(captureStart, end);
 }
-function getBlockValue(input3, start, end, indent, chomping, folded) {
+function getBlockValue(input3, start, end, indent, chomping, folded2) {
   const textIndent = indent < 0 ? 0 : indent;
   const region = input3.slice(start, end).replace(/\r\n?/g, "\n");
   const lines = region === "" ? [] : (region.endsWith("\n") ? region.slice(0, -1) : region).split("\n");
@@ -71172,7 +71172,7 @@ function getBlockValue(input3, start, end, indent, chomping, folded) {
     }
     const content = line.slice(textIndent);
     const first = content.charCodeAt(0);
-    if (folded) if (first === 32 || first === 9) {
+    if (folded2) if (first === 32 || first === 9) {
       atMoreIndented = true;
       result += "\n".repeat(didReadContent ? 1 + emptyLines : emptyLines);
     } else if (atMoreIndented) {
@@ -73422,7 +73422,7 @@ function configFor(context5, id) {
 }
 function finding(context5, input3) {
   const absolute = import_node_path5.default.isAbsolute(input3.path) ? input3.path : import_node_path5.default.resolve(context5.root, input3.path);
-  const location2 = input3.line || input3.column ? { line: input3.line, column: input3.column } : void 0;
+  const location = input3.line || input3.column ? { line: input3.line, column: input3.column } : void 0;
   const reference = `https://github.com/oaslananka/boardreadyops/blob/main/docs/rules/${input3.ruleId.split(".")[0]}.md`;
   const base = {
     ruleId: input3.ruleId,
@@ -73439,7 +73439,7 @@ function finding(context5, input3) {
   };
   return createFinding({
     ...base,
-    ...location2 ? { location: location2 } : {},
+    ...location ? { location } : {},
     ...input3.details ? { details: input3.details } : {}
   });
 }
@@ -73551,6 +73551,9 @@ var HostileInputError = class extends Error {
 var UnsafeConfigPatternError = class extends Error {
   name = "UnsafeConfigPatternError";
 };
+function errorMessage(error124) {
+  return error124 instanceof Error ? error124.message : String(error124);
+}
 
 // src/bom/identity.ts
 var import_node_crypto3 = __toESM(require("node:crypto"), 1);
@@ -74067,11 +74070,11 @@ function parseTransformPlacement(node3) {
   return rotation === void 0 ? void 0 : { x: translatePair[0], y: translatePair[1], rotation };
 }
 function verifiedFootprintPlacement(footprint) {
-  const at = exactlyOne(directChildLists(footprint, "at"));
+  const at2 = exactlyOne(directChildLists(footprint, "at"));
   const transform3 = exactlyOne(directChildLists(footprint, "transform"));
-  if (at.kind === "many" || transform3.kind === "many") return void 0;
-  if (at.kind === "one" && transform3.kind === "one") return void 0;
-  if (at.kind === "one") return parseAtPlacement(at.value);
+  if (at2.kind === "many" || transform3.kind === "many") return void 0;
+  if (at2.kind === "one" && transform3.kind === "one") return void 0;
+  if (at2.kind === "one") return parseAtPlacement(at2.value);
   if (transform3.kind === "one") return parseTransformPlacement(transform3.value);
   return void 0;
 }
@@ -74196,7 +74199,7 @@ function parsePcb(file3) {
 }
 function describePcb(model) {
   const copperLayerNames = copperLayers(model);
-  const outlineBounds = rectangularOutlineBounds(model) ?? roundedRectangleOutlineBounds(model);
+  const outlineBounds2 = rectangularOutlineBounds(model) ?? roundedRectangleOutlineBounds(model);
   return {
     footprints: footprints(model),
     revision: revision(model),
@@ -74206,7 +74209,7 @@ function describePcb(model) {
     plotCopperLayers: pcbPlotLayers(model),
     copperAreas: copperAreas(model),
     boardArea: boardArea(model),
-    ...outlineBounds ? { outlineBounds } : {},
+    ...outlineBounds2 ? { outlineBounds: outlineBounds2 } : {},
     outlineClosed: isOutlineClosed(model),
     copperLayerCount: copperLayerNames.length,
     stackupLayerCount: stackupLayerCount(model),
@@ -74269,8 +74272,8 @@ function drillSizes(model) {
 function pcbPlotLayers(model) {
   const definitions = findKiCadLists(model, "layers")[0];
   if (!definitions) return copperLayers(model);
-  const layers = directChildLists(definitions).filter((layer) => ["signal", "power", "jumper"].includes(listValue(layer, 2) ?? "")).map((layer) => listValue(layer, 1) ?? "").filter((layer) => /^(?:F|B|In\d+)\.Cu$/u.test(layer));
-  return layers.length ? [...new Set(layers)] : copperLayers(model);
+  const layers2 = directChildLists(definitions).filter((layer) => ["signal", "power", "jumper"].includes(listValue(layer, 2) ?? "")).map((layer) => listValue(layer, 1) ?? "").filter((layer) => /^(?:F|B|In\d+)\.Cu$/u.test(layer));
+  return layers2.length ? [...new Set(layers2)] : copperLayers(model);
 }
 function layerNames(model) {
   const table = findKiCadLists(model, "layers").at(0);
@@ -74281,9 +74284,9 @@ function layerNames(model) {
 function copperLayers(model) {
   const layerBlock = findKiCadLists(model, "layers")[0];
   if (layerBlock) {
-    const layers = directChildLists(layerBlock).filter((layer) => /^\d+$/.test(listHead(layer) ?? "")).filter((layer) => ["signal", "power"].includes(listValue(layer, 2) ?? "")).map((layer) => listValue(layer, 1) ?? "").filter(Boolean);
-    if (layers.length > 0) {
-      return [...new Set(layers)];
+    const layers2 = directChildLists(layerBlock).filter((layer) => /^\d+$/.test(listHead(layer) ?? "")).filter((layer) => ["signal", "power"].includes(listValue(layer, 2) ?? "")).map((layer) => listValue(layer, 1) ?? "").filter(Boolean);
+    if (layers2.length > 0) {
+      return [...new Set(layers2)];
     }
   }
   return [
@@ -74324,12 +74327,12 @@ function straightRoundedRectangleSides(lines) {
   const horizontal = [];
   const vertical = [];
   for (const block of lines) {
-    const segment2 = startEndFromList(block);
-    if (!segment2) return void 0;
-    if (Math.abs(segment2.start.y - segment2.end.y) < 1e-4 && Math.abs(segment2.start.x - segment2.end.x) > 1e-3) {
-      horizontal.push(segment2);
-    } else if (Math.abs(segment2.start.x - segment2.end.x) < 1e-4 && Math.abs(segment2.start.y - segment2.end.y) > 1e-3) {
-      vertical.push(segment2);
+    const segment3 = startEndFromList(block);
+    if (!segment3) return void 0;
+    if (Math.abs(segment3.start.y - segment3.end.y) < 1e-4 && Math.abs(segment3.start.x - segment3.end.x) > 1e-3) {
+      horizontal.push(segment3);
+    } else if (Math.abs(segment3.start.x - segment3.end.x) < 1e-4 && Math.abs(segment3.start.y - segment3.end.y) > 1e-3) {
+      vertical.push(segment3);
     } else {
       return void 0;
     }
@@ -74337,8 +74340,8 @@ function straightRoundedRectangleSides(lines) {
   return horizontal.length === 2 && vertical.length === 2 ? { horizontal, vertical } : void 0;
 }
 function completeRoundedRectangleSides(horizontal, vertical, bounds) {
-  const near = (a, b) => Math.abs(a - b) < 1e-4;
-  return bounds.maxX > bounds.minX && bounds.maxY > bounds.minY && horizontal.every((line) => near(line.start.y, bounds.minY) || near(line.start.y, bounds.maxY)) && vertical.every((line) => near(line.start.x, bounds.minX) || near(line.start.x, bounds.maxX)) && horizontal.some((line) => near(line.start.y, bounds.minY)) && horizontal.some((line) => near(line.start.y, bounds.maxY)) && vertical.some((line) => near(line.start.x, bounds.minX)) && vertical.some((line) => near(line.start.x, bounds.maxX));
+  const near2 = (a, b) => Math.abs(a - b) < 1e-4;
+  return bounds.maxX > bounds.minX && bounds.maxY > bounds.minY && horizontal.every((line) => near2(line.start.y, bounds.minY) || near2(line.start.y, bounds.maxY)) && vertical.every((line) => near2(line.start.x, bounds.minX) || near2(line.start.x, bounds.maxX)) && horizontal.some((line) => near2(line.start.y, bounds.minY)) && horizontal.some((line) => near2(line.start.y, bounds.maxY)) && vertical.some((line) => near2(line.start.x, bounds.minX)) && vertical.some((line) => near2(line.start.x, bounds.maxX));
 }
 function registerVerifiedQuarterCorner(arc, hEnds, vEnds, bounds, used, corners) {
   const start = pointFromChild(arc, "start");
@@ -74368,15 +74371,15 @@ function roundedRectangleOutlineBounds(model) {
     return void 0;
   const sides2 = straightRoundedRectangleSides(lines);
   if (!sides2) return void 0;
-  const hEnds = sides2.horizontal.flatMap((segment2) => [segment2.start, segment2.end]);
-  const vEnds = sides2.vertical.flatMap((segment2) => [segment2.start, segment2.end]);
-  const ends = [...hEnds, ...vEnds];
-  if (ends.some((point, index) => ends.slice(index + 1).some((other) => samePoint(point, other)))) return void 0;
+  const hEnds = sides2.horizontal.flatMap((segment3) => [segment3.start, segment3.end]);
+  const vEnds = sides2.vertical.flatMap((segment3) => [segment3.start, segment3.end]);
+  const ends2 = [...hEnds, ...vEnds];
+  if (ends2.some((point, index) => ends2.slice(index + 1).some((other) => samePoint(point, other)))) return void 0;
   const bounds = {
-    minX: Math.min(...ends.map((point) => point.x)),
-    maxX: Math.max(...ends.map((point) => point.x)),
-    minY: Math.min(...ends.map((point) => point.y)),
-    maxY: Math.max(...ends.map((point) => point.y))
+    minX: Math.min(...ends2.map((point) => point.x)),
+    maxX: Math.max(...ends2.map((point) => point.x)),
+    minY: Math.min(...ends2.map((point) => point.y)),
+    maxY: Math.max(...ends2.map((point) => point.y))
   };
   if (!completeRoundedRectangleSides(sides2.horizontal, sides2.vertical, bounds)) return void 0;
   const used = /* @__PURE__ */ new Set();
@@ -74387,11 +74390,11 @@ function roundedRectangleOutlineBounds(model) {
   return corners.size === 4 && used.size === 8 ? bounds : void 0;
 }
 function boardArea(model) {
-  const rect = edgePrimitiveLists(model, "gr_rect").map((block) => startEndFromList(block)).find((segment2) => Boolean(segment2));
+  const rect = edgePrimitiveLists(model, "gr_rect").map((block) => startEndFromList(block)).find((segment3) => Boolean(segment3));
   if (rect) {
     return Math.abs((rect.end.x - rect.start.x) * (rect.end.y - rect.start.y));
   }
-  const circle = edgePrimitiveLists(model, "gr_circle").map((block) => circleRadiusPoints(block)).find((segment2) => Boolean(segment2));
+  const circle = edgePrimitiveLists(model, "gr_circle").map((block) => circleRadiusPoints(block)).find((segment3) => Boolean(segment3));
   if (circle) {
     const radius = distance(circle.start, circle.end);
     return Math.PI * radius * radius;
@@ -74403,8 +74406,8 @@ function isOutlineClosed(model) {
     return true;
   }
   const counts = /* @__PURE__ */ new Map();
-  for (const segment2 of edgeSegments(model)) {
-    for (const point of [segment2.start, segment2.end]) {
+  for (const segment3 of edgeSegments(model)) {
+    for (const point of [segment3.start, segment3.end]) {
       const key = `${point.x.toFixed(4)},${point.y.toFixed(4)}`;
       counts.set(key, (counts.get(key) ?? 0) + 1);
     }
@@ -74419,7 +74422,7 @@ function stackupLayerCount(model) {
   return findKiCadLists(stackup, "layer").filter((layer) => (listValue(layer) ?? "").endsWith(".Cu")).length;
 }
 function edgeSegments(model) {
-  return [...edgePrimitiveLists(model, "gr_line"), ...edgePrimitiveLists(model, "gr_arc")].map(startEndFromList).filter((segment2) => Boolean(segment2));
+  return [...edgePrimitiveLists(model, "gr_line"), ...edgePrimitiveLists(model, "gr_arc")].map(startEndFromList).filter((segment3) => Boolean(segment3));
 }
 function edgePrimitiveLists(model, head) {
   return findKiCadLists(model, head).filter((block) => layerName(block) === "Edge.Cuts");
@@ -74475,7 +74478,7 @@ function orderedLoopArea(segments) {
     const points = [first.start, first.end];
     while (!samePoint(points[0], points.at(-1))) {
       const tail = points.at(-1);
-      const nextIndex = unused.findIndex((segment2) => samePoint(segment2.start, tail) || samePoint(segment2.end, tail));
+      const nextIndex = unused.findIndex((segment3) => samePoint(segment3.start, tail) || samePoint(segment3.end, tail));
       if (nextIndex === -1) {
         return void 0;
       }
@@ -74531,6 +74534,12 @@ async function mapLimit(items, limit, worker) {
   });
   await Promise.all(workers);
   return results;
+}
+async function settleAll(tasks) {
+  for (const outcome of await Promise.allSettled(tasks)) {
+    if (outcome.status === "rejected") throw outcome.reason;
+  }
+  return await Promise.all(tasks);
 }
 
 // src/rules/bom/project-files.ts
@@ -74669,7 +74678,7 @@ function validUuid(value) {
 function exactInstanceReference(symbol3, project, instancePath) {
   const instances = directChildLists(symbol3, "instances").flatMap((entry) => directChildLists(entry, "project"));
   if (instances.length === 0) return void 0;
-  const matchingPaths = (projectName) => instances.filter((entry) => listValue(entry) === projectName).flatMap((entry) => directChildLists(entry, "path")).filter((entry) => instancePath !== void 0 && listValue(entry)?.toLowerCase() === instancePath);
+  const matchingPaths = (projectName2) => instances.filter((entry) => listValue(entry) === projectName2).flatMap((entry) => directChildLists(entry, "path")).filter((entry) => instancePath !== void 0 && listValue(entry)?.toLowerCase() === instancePath);
   const named = matchingPaths(project);
   const matching = named.length > 0 ? named : matchingPaths("");
   const reference = matching.length === 1 && matching[0] ? listChildValue(matching[0], "reference") : void 0;
@@ -74829,7 +74838,7 @@ function queueChildren(queue, next, parsed) {
 async function loadProjectSchematicRows(workspace, project) {
   if (project.schematicFiles.length === 0) return [];
   const scope = await createScope(workspace, project);
-  const projectName = import_node_path9.default.basename(scope.projectFile, ".kicad_pro");
+  const projectName2 = import_node_path9.default.basename(scope.projectFile, ".kicad_pro");
   const queue = project.schematicFiles.map((file3) => ({
     file: import_node_path9.default.resolve(workspace, file3),
     instancePath: null,
@@ -74846,7 +74855,7 @@ async function loadProjectSchematicRows(workspace, project) {
     totalBytes += await validateSheet(scope, next.file);
     if (totalBytes > MAX_TOTAL_BYTES)
       throw new HostileInputError("BOM schematic hierarchy exceeds the maximum total size.");
-    const parsed = parseBomSchematic(await import_promises5.default.readFile(next.file, "utf8"), next.file, projectName, next.instancePath);
+    const parsed = parseBomSchematic(await import_promises5.default.readFile(next.file, "utf8"), next.file, projectName2, next.instancePath);
     collectInstanceRows(next, parsed, visited, instancePaths, rows);
     queueChildren(queue, next, parsed);
   });
@@ -75296,11 +75305,11 @@ function hasApprovedAlternates(mpn, map3) {
 }
 
 // src/util/risk-level.ts
-function riskLevelFromScore(score2) {
-  if (score2 === 0) return "none";
-  if (score2 >= 60) return "critical";
-  if (score2 >= 40) return "high";
-  if (score2 >= 20) return "medium";
+function riskLevelFromScore(score) {
+  if (score === 0) return "none";
+  if (score >= 60) return "critical";
+  if (score >= 40) return "high";
+  if (score >= 20) return "medium";
   return "low";
 }
 
@@ -75711,8 +75720,8 @@ async function checkBoardCopperBalance(context5, board, minimum) {
   if (!parsed.boardArea || parsed.boardArea <= 0) {
     return [];
   }
-  const layers = parsed.copperLayers.length > 0 ? parsed.copperLayers : [...parsed.copperAreas.keys()];
-  for (const layer of layers) {
+  const layers2 = parsed.copperLayers.length > 0 ? parsed.copperLayers : [...parsed.copperAreas.keys()];
+  for (const layer of layers2) {
     const area = parsed.copperAreas.get(layer) ?? 0;
     const coveragePercent = area / parsed.boardArea * 100;
     if (coveragePercent < minimum) {
@@ -75967,7 +75976,7 @@ async function runWithLocks(locks, command, args, options) {
 }
 async function removeOwnLocks(locks, startedAt) {
   const written = await Promise.all(locks.map(fileMtimeMs));
-  const own3 = (at = 0) => at >= startedAt - 1e3 && at <= startedAt + OWN_LOCK_MS;
+  const own3 = (at2 = 0) => at2 >= startedAt - 1e3 && at2 <= startedAt + OWN_LOCK_MS;
   await Promise.all(locks.filter((_lock, index) => own3(written.at(index))).map(removeFile));
 }
 async function removeViewState(viewState, locks, endedAt) {
@@ -76794,10 +76803,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema) {
   return mergeDefs(schema._zod.def);
 }
-function getElementAtPath(obj, path62) {
-  if (!path62)
+function getElementAtPath(obj, path65) {
+  if (!path65)
     return obj;
-  return path62.reduce((acc, key) => acc?.[key], obj);
+  return path65.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -77137,11 +77146,11 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path62, issues) {
+function prefixIssues(path65, issues) {
   return issues.map((iss) => {
     var _a5;
     (_a5 = iss).path ?? (_a5.path = []);
-    iss.path.unshift(path62);
+    iss.path.unshift(path65);
     return iss;
   });
 }
@@ -77603,16 +77612,16 @@ function flattenError(error124, mapper = (issue4) => issue4.message) {
 }
 function formatError2(error124, mapper = (issue4) => issue4.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error125, path62 = []) => {
+  const processError = (error125, path65 = []) => {
     for (const issue4 of error125.issues) {
       if (issue4.code === "invalid_union" && issue4.errors.length) {
-        issue4.errors.map((issues) => processError({ issues }, [...path62, ...issue4.path]));
+        issue4.errors.map((issues) => processError({ issues }, [...path65, ...issue4.path]));
       } else if (issue4.code === "invalid_key") {
-        processError({ issues: issue4.issues }, [...path62, ...issue4.path]);
+        processError({ issues: issue4.issues }, [...path65, ...issue4.path]);
       } else if (issue4.code === "invalid_element") {
-        processError({ issues: issue4.issues }, [...path62, ...issue4.path]);
+        processError({ issues: issue4.issues }, [...path65, ...issue4.path]);
       } else {
-        const fullpath = [...path62, ...issue4.path];
+        const fullpath = [...path65, ...issue4.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue4));
         } else {
@@ -77651,17 +77660,17 @@ function formatError2(error124, mapper = (issue4) => issue4.message) {
 }
 function treeifyError(error124, mapper = (issue4) => issue4.message) {
   const result = { errors: [] };
-  const processError = (error125, path62 = []) => {
+  const processError = (error125, path65 = []) => {
     var _a5;
     for (const issue4 of error125.issues) {
       if (issue4.code === "invalid_union" && issue4.errors.length) {
-        issue4.errors.map((issues) => processError({ issues }, [...path62, ...issue4.path]));
+        issue4.errors.map((issues) => processError({ issues }, [...path65, ...issue4.path]));
       } else if (issue4.code === "invalid_key") {
-        processError({ issues: issue4.issues }, [...path62, ...issue4.path]);
+        processError({ issues: issue4.issues }, [...path65, ...issue4.path]);
       } else if (issue4.code === "invalid_element") {
-        processError({ issues: issue4.issues }, [...path62, ...issue4.path]);
+        processError({ issues: issue4.issues }, [...path65, ...issue4.path]);
       } else {
-        const fullpath = [...path62, ...issue4.path];
+        const fullpath = [...path65, ...issue4.path];
         if (fullpath.length === 0) {
           result.errors.push(mapper(issue4));
           continue;
@@ -77700,8 +77709,8 @@ function treeifyError(error124, mapper = (issue4) => issue4.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path62 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path62) {
+  const path65 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path65) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -81054,26 +81063,26 @@ function isRecursive(inst, stack, resolve2) {
   let result = NONE;
   const check3 = (child) => {
     if (result !== PROVEN && child?._zod) {
-      const answer = isRecursive(child, stack, resolve2);
-      if (answer > result)
-        result = answer;
+      const answer2 = isRecursive(child, stack, resolve2);
+      if (answer2 > result)
+        result = answer2;
     }
   };
   const shape = (sh, spread) => {
-    let answer = NONE;
+    let answer2 = NONE;
     for (const key of Reflect.ownKeys(sh)) {
       const desc = Object.getOwnPropertyDescriptor(sh, key);
       if (spread && !desc.enumerable)
         continue;
       const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack, resolve2) : NONE;
-      if (child > answer)
-        answer = child;
+      if (child > answer2)
+        answer2 = child;
     }
-    return answer;
+    return answer2;
   };
-  const merge4 = (answer) => {
-    if (answer > result)
-      result = answer;
+  const merge4 = (answer2) => {
+    if (answer2 > result)
+      result = answer2;
   };
   const def = inst._zod.def;
   const kind = def.type;
@@ -81176,10 +81185,10 @@ function isRecursive(inst, stack, resolve2) {
   stack.delete(inst);
   return settle(inst, result);
 }
-function settle(inst, answer) {
-  if (answer !== ASSUMED)
-    recursive.set(inst, answer === PROVEN);
-  return answer;
+function settle(inst, answer2) {
+  if (answer2 !== ASSUMED)
+    recursive.set(inst, answer2 === PROVEN);
+  return answer2;
 }
 function isRecursiveSchema(inst) {
   return isRecursive(inst, /* @__PURE__ */ new Set(), true) !== NONE;
@@ -83807,13 +83816,13 @@ var error21 = () => {
           return `${sizing?.longLabel ?? "\u05D0\u05E8\u05D5\u05DA"} \u05DE\u05D3\u05D9: ${subject} \u05E6\u05E8\u05D9\u05DB\u05D4 \u05DC\u05D4\u05DB\u05D9\u05DC ${issue4.maximum.toString()} ${sizing?.unit ?? ""} ${issue4.inclusive ? "\u05D0\u05D5 \u05E4\u05D7\u05D5\u05EA" : "\u05DC\u05DB\u05DC \u05D4\u05D9\u05D5\u05EA\u05E8"}`.trim();
         }
         if (issue4.origin === "number") {
-          const comparison = issue4.inclusive ? `\u05E7\u05D8\u05DF \u05D0\u05D5 \u05E9\u05D5\u05D5\u05D4 \u05DC-${issue4.maximum}` : `\u05E7\u05D8\u05DF \u05DE-${issue4.maximum}`;
-          return `\u05D2\u05D3\u05D5\u05DC \u05DE\u05D3\u05D9: ${subject} \u05E6\u05E8\u05D9\u05DA \u05DC\u05D4\u05D9\u05D5\u05EA ${comparison}`;
+          const comparison2 = issue4.inclusive ? `\u05E7\u05D8\u05DF \u05D0\u05D5 \u05E9\u05D5\u05D5\u05D4 \u05DC-${issue4.maximum}` : `\u05E7\u05D8\u05DF \u05DE-${issue4.maximum}`;
+          return `\u05D2\u05D3\u05D5\u05DC \u05DE\u05D3\u05D9: ${subject} \u05E6\u05E8\u05D9\u05DA \u05DC\u05D4\u05D9\u05D5\u05EA ${comparison2}`;
         }
         if (issue4.origin === "array" || issue4.origin === "set") {
           const verb = issue4.origin === "set" ? "\u05E6\u05E8\u05D9\u05DB\u05D4" : "\u05E6\u05E8\u05D9\u05DA";
-          const comparison = issue4.inclusive ? `${issue4.maximum} ${sizing?.unit ?? ""} \u05D0\u05D5 \u05E4\u05D7\u05D5\u05EA` : `\u05E4\u05D7\u05D5\u05EA \u05DE-${issue4.maximum} ${sizing?.unit ?? ""}`;
-          return `\u05D2\u05D3\u05D5\u05DC \u05DE\u05D3\u05D9: ${subject} ${verb} \u05DC\u05D4\u05DB\u05D9\u05DC ${comparison}`.trim();
+          const comparison2 = issue4.inclusive ? `${issue4.maximum} ${sizing?.unit ?? ""} \u05D0\u05D5 \u05E4\u05D7\u05D5\u05EA` : `\u05E4\u05D7\u05D5\u05EA \u05DE-${issue4.maximum} ${sizing?.unit ?? ""}`;
+          return `\u05D2\u05D3\u05D5\u05DC \u05DE\u05D3\u05D9: ${subject} ${verb} \u05DC\u05D4\u05DB\u05D9\u05DC ${comparison2}`.trim();
         }
         const adj = issue4.inclusive ? "<=" : "<";
         const be = verbFor(issue4.origin ?? "value");
@@ -83829,8 +83838,8 @@ var error21 = () => {
           return `${sizing?.shortLabel ?? "\u05E7\u05E6\u05E8"} \u05DE\u05D3\u05D9: ${subject} \u05E6\u05E8\u05D9\u05DB\u05D4 \u05DC\u05D4\u05DB\u05D9\u05DC ${issue4.minimum.toString()} ${sizing?.unit ?? ""} ${issue4.inclusive ? "\u05D0\u05D5 \u05D9\u05D5\u05EA\u05E8" : "\u05DC\u05E4\u05D7\u05D5\u05EA"}`.trim();
         }
         if (issue4.origin === "number") {
-          const comparison = issue4.inclusive ? `\u05D2\u05D3\u05D5\u05DC \u05D0\u05D5 \u05E9\u05D5\u05D5\u05D4 \u05DC-${issue4.minimum}` : `\u05D2\u05D3\u05D5\u05DC \u05DE-${issue4.minimum}`;
-          return `\u05E7\u05D8\u05DF \u05DE\u05D3\u05D9: ${subject} \u05E6\u05E8\u05D9\u05DA \u05DC\u05D4\u05D9\u05D5\u05EA ${comparison}`;
+          const comparison2 = issue4.inclusive ? `\u05D2\u05D3\u05D5\u05DC \u05D0\u05D5 \u05E9\u05D5\u05D5\u05D4 \u05DC-${issue4.minimum}` : `\u05D2\u05D3\u05D5\u05DC \u05DE-${issue4.minimum}`;
+          return `\u05E7\u05D8\u05DF \u05DE\u05D3\u05D9: ${subject} \u05E6\u05E8\u05D9\u05DA \u05DC\u05D4\u05D9\u05D5\u05EA ${comparison2}`;
         }
         if (issue4.origin === "array" || issue4.origin === "set") {
           const verb = issue4.origin === "set" ? "\u05E6\u05E8\u05D9\u05DB\u05D4" : "\u05E6\u05E8\u05D9\u05DA";
@@ -83838,8 +83847,8 @@ var error21 = () => {
             const singularPhrase = issue4.origin === "set" ? "\u05DC\u05E4\u05D7\u05D5\u05EA \u05E4\u05E8\u05D9\u05D8 \u05D0\u05D7\u05D3" : "\u05DC\u05E4\u05D7\u05D5\u05EA \u05E4\u05E8\u05D9\u05D8 \u05D0\u05D7\u05D3";
             return `\u05E7\u05D8\u05DF \u05DE\u05D3\u05D9: ${subject} ${verb} \u05DC\u05D4\u05DB\u05D9\u05DC ${singularPhrase}`;
           }
-          const comparison = issue4.inclusive ? `${issue4.minimum} ${sizing?.unit ?? ""} \u05D0\u05D5 \u05D9\u05D5\u05EA\u05E8` : `\u05D9\u05D5\u05EA\u05E8 \u05DE-${issue4.minimum} ${sizing?.unit ?? ""}`;
-          return `\u05E7\u05D8\u05DF \u05DE\u05D3\u05D9: ${subject} ${verb} \u05DC\u05D4\u05DB\u05D9\u05DC ${comparison}`.trim();
+          const comparison2 = issue4.inclusive ? `${issue4.minimum} ${sizing?.unit ?? ""} \u05D0\u05D5 \u05D9\u05D5\u05EA\u05E8` : `\u05D9\u05D5\u05EA\u05E8 \u05DE-${issue4.minimum} ${sizing?.unit ?? ""}`;
+          return `\u05E7\u05D8\u05DF \u05DE\u05D3\u05D9: ${subject} ${verb} \u05DC\u05D4\u05DB\u05D9\u05DC ${comparison2}`.trim();
         }
         const adj = issue4.inclusive ? ">=" : ">";
         const be = verbFor(issue4.origin ?? "value");
@@ -86688,8 +86697,8 @@ var error44 = () => {
       case "not_multiple_of":
         return `N\xFAmero inv\xE1lido: deve ser m\xFAltiplo de ${issue4.divisor}`;
       case "unrecognized_keys": {
-        const plural3 = issue4.keys.length > 1 ? "s" : "";
-        return `Chave${plural3} inv\xE1lida${plural3}: ${joinValues(issue4.keys, ", ")}`;
+        const plural4 = issue4.keys.length > 1 ? "s" : "";
+        return `Chave${plural4} inv\xE1lida${plural4}: ${joinValues(issue4.keys, ", ")}`;
       }
       case "invalid_key":
         return `Entrada inv\xE1lida n${translateOriginWithArticle(issue4.origin, "definite")}`;
@@ -86833,8 +86842,8 @@ var error45 = () => {
       case "not_multiple_of":
         return `N\xFAmero inv\xE1lido: deve ser m\xFAltiplo de ${issue4.divisor}`;
       case "unrecognized_keys": {
-        const plural3 = issue4.keys.length > 1 ? "s" : "";
-        return `Chave${plural3} inv\xE1lida${plural3}: ${joinValues(issue4.keys, ", ")}`;
+        const plural4 = issue4.keys.length > 1 ? "s" : "";
+        return `Chave${plural4} inv\xE1lida${plural4}: ${joinValues(issue4.keys, ", ")}`;
       }
       case "invalid_key":
         return `Entrada inv\xE1lida n${translateOriginWithArticle(issue4.origin, "definite")}`;
@@ -89381,45 +89390,45 @@ var PATTERN_IS_COMPLETE = /* @__PURE__ */ new Set([
   "xid"
 ]);
 function generateStringFormatCheck(doc, ctx, def, accessor, needsValue = true) {
-  const fmt = def.format;
-  if (fmt === "base64") {
+  const fmt2 = def.format;
+  if (fmt2 === "base64") {
     const validator = addConstant(ctx, isValidBase64);
     doc.write(`if (!${validator}(${accessor})) return INVALID;`);
     return accessor;
   }
-  if (fmt === "base64url") {
+  if (fmt2 === "base64url") {
     const validator = addConstant(ctx, isValidBase64URL);
     doc.write(`if (!${validator}(${accessor})) return INVALID;`);
     return accessor;
   }
-  if (fmt === "jwt") {
+  if (fmt2 === "jwt") {
     const validator = addConstant(ctx, isValidJWT);
     const alg = addConstant(ctx, def.alg ?? null);
     doc.write(`if (!${validator}(${accessor}, ${alg})) return INVALID;`);
     return accessor;
   }
-  if (fmt === "ipv6") {
+  if (fmt2 === "ipv6") {
     const validator = addConstant(ctx, isValidIPv6);
     doc.write(`if (!${validator}(${accessor})) return INVALID;`);
     return accessor;
   }
-  if (fmt === "cidrv6") {
+  if (fmt2 === "cidrv6") {
     const validator = addConstant(ctx, isValidCIDRv6);
     doc.write(`if (!${validator}(${accessor})) return INVALID;`);
     return accessor;
   }
-  if (fmt === "credit_card") {
+  if (fmt2 === "credit_card") {
     const validator = addConstant(ctx, isValidCreditCard);
     doc.write(`if (!${validator}(${accessor})) return INVALID;`);
     return accessor;
   }
-  if (fmt === "iban") {
+  if (fmt2 === "iban") {
     const validator = addConstant(ctx, isValidIBAN);
     doc.write(`if (!${validator}(${accessor})) return INVALID;`);
     return accessor;
   }
   const formatDef = def;
-  if (fmt === "url" || fmt === "httpurl" || formatDef.normalize || formatDef.hostname !== void 0 || formatDef.protocol !== void 0) {
+  if (fmt2 === "url" || fmt2 === "httpurl" || formatDef.normalize || formatDef.hostname !== void 0 || formatDef.protocol !== void 0) {
     const parseConst = addConstant(ctx, validateURL);
     const defConst = addConstant(ctx, def);
     const trimVar = newVar(ctx);
@@ -89445,12 +89454,12 @@ function generateStringFormatCheck(doc, ctx, def, accessor, needsValue = true) {
   const customFn = def.fn;
   if (customFn) {
     if (isAsyncFunction(customFn))
-      throw new ZodCompileUnsupportedError(`async string format ${fmt}`);
+      throw new ZodCompileUnsupportedError(`async string format ${fmt2}`);
     const fnConst = addConstant(ctx, customFn);
     doc.write(`if (!${fnConst}(${accessor})) return INVALID;`);
     return accessor;
   }
-  if (PATTERN_IS_COMPLETE.has(fmt) && def.pattern) {
+  if (PATTERN_IS_COMPLETE.has(fmt2) && def.pattern) {
     const patternConst = addConstant(ctx, def.pattern);
     doc.write(`${patternConst}.lastIndex = 0;`);
     doc.write(`if (!${patternConst}.test(${accessor})) return INVALID;`);
@@ -91689,8 +91698,8 @@ function processSchema(schema, ctx, _params = { path: [], schemaPath: [] }) {
   const _result = ctx.seen.get(schema);
   return _result.schema;
 }
-function encodeJSONPointerSegment(segment2) {
-  return segment2.replace(/~/g, "~0").replace(/\//g, "~1");
+function encodeJSONPointerSegment(segment3) {
+  return segment3.replace(/~/g, "~0").replace(/\//g, "~1");
 }
 function extractDefs(ctx, schema) {
   const root = ctx.seen.get(schema);
@@ -91847,11 +91856,11 @@ function foldObjects(members3) {
     for (const key of object3.required ?? [])
       required3.add(key);
   }
-  const folded = { type: "object", properties };
+  const folded2 = { type: "object", properties };
   if (required3.size)
-    folded.required = [...required3];
+    folded2.required = [...required3];
   if (objects.every((object3) => object3.additionalProperties === false)) {
-    folded.additionalProperties = false;
+    folded2.additionalProperties = false;
   } else {
     const constraints = [];
     for (const object3 of objects) {
@@ -91860,11 +91869,11 @@ function foldObjects(members3) {
         constraints.push(constraint);
     }
     if (constraints.length === 1)
-      folded.additionalProperties = constraints[0];
+      folded2.additionalProperties = constraints[0];
     else if (constraints.length > 1)
-      folded.additionalProperties = { allOf: constraints };
+      folded2.additionalProperties = { allOf: constraints };
   }
-  return folded;
+  return folded2;
 }
 function foldIntersection(json3) {
   const allOf = json3.allOf;
@@ -91874,9 +91883,9 @@ function foldIntersection(json3) {
     if (key in json3)
       return;
   const unions = allOf.filter((m) => UNION_KEYS.some((k) => Array.isArray(m[k])));
-  let folded = null;
+  let folded2 = null;
   if (!unions.length) {
-    folded = foldObjects(allOf);
+    folded2 = foldObjects(allOf);
   } else {
     const union3 = unions[0];
     const keyword = UNION_KEYS.find((k) => Array.isArray(union3[k]));
@@ -91886,12 +91895,12 @@ function foldIntersection(json3) {
     const branches = union3[keyword].map((branch) => foldObjects([...rest, branch]));
     if (branches.some((b) => !b))
       return;
-    folded = { [keyword]: branches };
+    folded2 = { [keyword]: branches };
   }
-  if (!folded)
+  if (!folded2)
     return;
   delete json3.allOf;
-  assignProps(json3, folded);
+  assignProps(json3, folded2);
 }
 function finalize(ctx, schema) {
   const root = ctx.seen.get(schema);
@@ -94832,20 +94841,20 @@ function detectVersion(schema, defaultTarget) {
 function applyMinItems(items, minItems) {
   return items.map((item, index) => index < minItems ? item : item.optional());
 }
-function decodeJSONPointerSegment(segment2) {
-  return segment2.replace(/~1/g, "/").replace(/~0/g, "~");
+function decodeJSONPointerSegment(segment3) {
+  return segment3.replace(/~1/g, "/").replace(/~0/g, "~");
 }
 function resolveRef(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path62 = ref.slice(1).split("/").filter(Boolean);
-  if (path62.length === 0) {
+  const path65 = ref.slice(1).split("/").filter(Boolean);
+  if (path65.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path62[0] === defsKey) {
-    const key = path62[1] === void 0 ? void 0 : decodeJSONPointerSegment(path62[1]);
+  if (path65[0] === defsKey) {
+    const key = path65[1] === void 0 ? void 0 : decodeJSONPointerSegment(path65[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -96303,15 +96312,15 @@ function parseItem(entry, units) {
 function itemTextFields(entry, description) {
   const schematic = schematicInfo(description);
   const kind = itemKind(description) ?? schematic?.kind;
-  const layers = itemLayer(description);
+  const layers2 = itemLayer(description);
   return {
     uuid: itemUuid(entry.uuid),
     kind,
     net: hasNetKind(kind) ? netValue(description) : void 0,
     pad: itemPad(description, kind, schematic),
     reference: schematic?.reference ?? itemReference(description, kind),
-    layer: layers.layer,
-    layers: layers.layers
+    layer: layers2.layer,
+    layers: layers2.layers
   };
 }
 function itemPad(description, kind, schematic) {
@@ -97537,10 +97546,10 @@ async function runKicadReportRule(context5, options) {
 }
 function enrichKicadFinding(base, diagnostic, command) {
   const items = parseKicadReportItems(diagnostic.raw, diagnostic.coordinateUnits);
-  const location2 = kicadFindingLocation(base.location, diagnostic, command, items);
+  const location = kicadFindingLocation(base.location, diagnostic, command, items);
   return {
     ...base,
-    ...location2 === void 0 ? {} : { location: location2 },
+    ...location === void 0 ? {} : { location },
     ...items.length === 0 ? {} : { affectedItems: items }
   };
 }
@@ -97714,7 +97723,7 @@ function normalizeHardwareKey(value) {
   return value.trim().replace(/\s+/g, "").toUpperCase();
 }
 function compareFirmwareContract(pins, hardwareBySignal) {
-  const comparison = {
+  const comparison2 = {
     unknownFirmwareSignals: [],
     mismatches: [],
     missingHardwareSignals: []
@@ -97724,21 +97733,21 @@ function compareFirmwareContract(pins, hardwareBySignal) {
     firmwareSignals.add(assignment.signal);
     const hardware = hardwareBySignal.get(assignment.signal);
     if (!hardware) {
-      comparison.unknownFirmwareSignals.push(assignment);
+      comparison2.unknownFirmwareSignals.push(assignment);
       continue;
     }
     const netMismatch = Boolean(assignment.net && assignment.net !== hardware.net);
     const hardwareMismatch = normalizeHardwareKey(assignment.hardware) !== hardware.hardware;
     if (netMismatch || hardwareMismatch) {
-      comparison.mismatches.push({ assignment, hardware });
+      comparison2.mismatches.push({ assignment, hardware });
     }
   }
   for (const hardware of hardwareBySignal.values()) {
     if (!firmwareSignals.has(hardware.signal)) {
-      comparison.missingHardwareSignals.push(hardware);
+      comparison2.missingHardwareSignals.push(hardware);
     }
   }
-  return comparison;
+  return comparison2;
 }
 
 // src/firmware/arduino.ts
@@ -98044,8 +98053,8 @@ async function runFirmwareContractRule(context5, options) {
       }
     ])
   );
-  const comparison = compareFirmwareContract(contract.document?.pins ?? [], hardwareBySignal);
-  for (const assignment of comparison.unknownFirmwareSignals) {
+  const comparison2 = compareFirmwareContract(contract.document?.pins ?? [], hardwareBySignal);
+  for (const assignment of comparison2.unknownFirmwareSignals) {
     output3.push(
       finding(context5, {
         ruleId: ruleId6,
@@ -98058,7 +98067,7 @@ async function runFirmwareContractRule(context5, options) {
       })
     );
   }
-  for (const { assignment, hardware } of comparison.mismatches) {
+  for (const { assignment, hardware } of comparison2.mismatches) {
     const netSuffix = assignment.net ? ` / ${assignment.net}` : "";
     output3.push(
       finding(context5, {
@@ -98079,7 +98088,7 @@ async function runFirmwareContractRule(context5, options) {
       })
     );
   }
-  for (const hardware of comparison.missingHardwareSignals) {
+  for (const hardware of comparison2.missingHardwareSignals) {
     output3.push(
       finding(context5, {
         ruleId: ruleId6,
@@ -98246,10 +98255,10 @@ function dependencyFrom(key, value, warnings) {
   const table = value;
   const versionSpec = stringField(table.version);
   const git = stringField(table.git);
-  const path62 = stringField(table.path);
+  const path65 = stringField(table.path);
   const overridePath = stringField(table.override_path);
   if (git) {
-    const subPath = path62;
+    const subPath = path65;
     return {
       declaredName: key,
       source: subPath === void 0 ? { kind: "git", url: git } : { kind: "git", url: git, path: subPath },
@@ -98261,8 +98270,8 @@ function dependencyFrom(key, value, warnings) {
     warnings.push(`Dependency "${key}" is overridden by local source at "${overridePath}".`);
     return { declaredName: key, source: { kind: "local", path: overridePath }, versionSpec, pinned: false };
   }
-  if (path62) {
-    return { declaredName: key, source: { kind: "local", path: path62 }, versionSpec, pinned: false };
+  if (path65) {
+    return { declaredName: key, source: { kind: "local", path: path65 }, versionSpec, pinned: false };
   }
   return {
     declaredName: key,
@@ -98271,7 +98280,7 @@ function dependencyFrom(key, value, warnings) {
     pinned: isPinned(versionSpec)
   };
 }
-function parseIdfManifest(content, path62) {
+function parseIdfManifest(content, path65) {
   const warnings = [];
   let document2;
   try {
@@ -98280,12 +98289,12 @@ function parseIdfManifest(content, path62) {
     return {
       dependencies: [],
       warnings: [
-        `${path62 ?? "idf_component.yml"} is not valid YAML: ${error124 instanceof Error ? error124.message : "unknown"}`
+        `${path65 ?? "idf_component.yml"} is not valid YAML: ${error124 instanceof Error ? error124.message : "unknown"}`
       ]
     };
   }
   if (typeof document2 !== "object" || document2 === null || Array.isArray(document2)) {
-    return { dependencies: [], warnings: [`${path62 ?? "idf_component.yml"} does not contain a mapping.`] };
+    return { dependencies: [], warnings: [`${path65 ?? "idf_component.yml"} does not contain a mapping.`] };
   }
   const root = document2;
   const raw = root.dependencies;
@@ -98300,7 +98309,7 @@ function parseIdfManifest(content, path62) {
   if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
     return {
       dependencies: [],
-      warnings: [`${path62 ?? "idf_component.yml"} has a "dependencies" key that is not a mapping.`]
+      warnings: [`${path65 ?? "idf_component.yml"} has a "dependencies" key that is not a mapping.`]
     };
   }
   const dependencies = [];
@@ -98643,8 +98652,8 @@ var import_node_path31 = __toESM(require("node:path"), 1);
 var assumedMetricFormat = { integerDigits: 3, decimalDigits: 3 };
 var assumedInchFormat = { integerDigits: 2, decimalDigits: 4 };
 var inchToMm = 25.4;
-function warning2(code, message, path62) {
-  return path62 === void 0 ? { code, message } : { code, message, path: path62 };
+function warning2(code, message, path65) {
+  return path65 === void 0 ? { code, message } : { code, message, path: path65 };
 }
 function attributeBody(line) {
   const match = /^;\s*#@!\s*(.+)$/u.exec(line.trim());
@@ -98669,7 +98678,7 @@ function coordinateValue(raw, format) {
   const parsed = Number.parseFloat(`${integerPart}.${decimalPart || "0"}`);
   return negative ? -parsed : parsed;
 }
-function parseHeaderLine(line, state3, warnings, path62) {
+function parseHeaderLine(line, state3, warnings, path65) {
   const trimmed = line.trim();
   const attribute = attributeBody(trimmed);
   if (attribute) {
@@ -98706,14 +98715,14 @@ function parseHeaderLine(line, state3, warnings, path62) {
           state3.decimalDigits = mask[2].length;
         } else if (modifier !== "000.000") {
           warnings.push(
-            warning2("excellon.unknown-unit-modifier", `Ignored an unrecognised unit modifier: ${modifier}.`, path62)
+            warning2("excellon.unknown-unit-modifier", `Ignored an unrecognised unit modifier: ${modifier}.`, path65)
           );
         }
       }
     }
   }
 }
-function parseExcellon(content, path62) {
+function parseExcellon(content, path65) {
   const warnings = [];
   const state3 = {
     units: void 0,
@@ -98747,7 +98756,7 @@ function parseExcellon(content, path62) {
         warning2(
           "excellon.assumed-coordinate-format",
           `No coordinate format declared; assumed ${format.integerDigits}.${format.decimalDigits} for ${units}. Coordinates from this file are an assumption, not a measurement.`,
-          path62
+          path65
         )
       );
     }
@@ -98778,7 +98787,7 @@ function parseExcellon(content, path62) {
       const diameterMm = (state3.units ?? "mm") === "inch" ? rawDiameter * inchToMm : rawDiameter;
       if (!Number.isFinite(diameterMm) || diameterMm <= 0) {
         warnings.push(
-          warning2("excellon.invalid-tool-diameter", `Tool T${code} declares a diameter that is not usable.`, path62)
+          warning2("excellon.invalid-tool-diameter", `Tool T${code} declares a diameter that is not usable.`, path65)
         );
       } else {
         toolsByCode.set(code, { code, diameterMm, plated: pendingToolPlated ?? state3.filePlated });
@@ -98787,7 +98796,7 @@ function parseExcellon(content, path62) {
       continue;
     }
     if (inHeader && !bodyStarted) {
-      parseHeaderLine(trimmed, state3, warnings, path62);
+      parseHeaderLine(trimmed, state3, warnings, path65);
       continue;
     }
     const toolSelect = /^T(\d+)\s*$/u.exec(trimmed);
@@ -98798,7 +98807,7 @@ function parseExcellon(content, path62) {
           warning2(
             "excellon.undefined-tool",
             `The body selects tool T${toolSelect[1]}, which the header never defines. Its holes are not counted.`,
-            path62
+            path65
           )
         );
       }
@@ -98807,7 +98816,7 @@ function parseExcellon(content, path62) {
     const coordinate = /^(?:G0[05]\s*)?X([+-]?[\d.]+)Y([+-]?[\d.]+)(.*)$/u.exec(trimmed);
     if (!coordinate?.[1] || !coordinate[2]) continue;
     if (!currentTool) {
-      warnings.push(warning2("excellon.hole-before-tool", "A coordinate appears before any tool is selected.", path62));
+      warnings.push(warning2("excellon.hole-before-tool", "A coordinate appears before any tool is selected.", path65));
       continue;
     }
     const active = resolvedFormat();
@@ -98826,19 +98835,19 @@ function parseExcellon(content, path62) {
       warning2(
         "excellon.assumed-plating",
         "Nothing in this file states whether its holes are plated; treated as plated. A rule must not block a release on this.",
-        path62
+        path65
       )
     );
   }
   if (state3.units === void 0) {
-    warnings.push(warning2("excellon.assumed-units", "No METRIC or INCH declaration; assumed millimetres.", path62));
+    warnings.push(warning2("excellon.assumed-units", "No METRIC or INCH declaration; assumed millimetres.", path65));
   }
   if (slotCount > 0) {
     warnings.push(
       warning2(
         "excellon.slots-collapsed",
         `${slotCount} slot(s) recorded at their start point only; slot length is not represented.`,
-        path62
+        path65
       )
     );
   }
@@ -98925,13 +98934,13 @@ function applyApertureBlockWord(ledger, compact) {
   if (ledger.block !== void 0) ledger.block.selected = code;
   referenceBlockAperture(ledger, code);
 }
-function readApertureEvidence(ledger, scale, path62) {
+function readApertureEvidence(ledger, scale, path65) {
   return {
     apertures: [...ledger.file].map(([code, definition]) => inMillimetres(code, definition, scale)),
     warnings: [
-      ...definitionWarnings(ledger, path62),
-      ...undefinedApertureWarnings(ledger, path62),
-      ...placementWarnings(ledger, path62)
+      ...definitionWarnings(ledger, path65),
+      ...undefinedApertureWarnings(ledger, path65),
+      ...placementWarnings(ledger, path65)
     ]
   };
 }
@@ -99120,9 +99129,9 @@ function noteFlash(ledger) {
   ledger.placements.count += 1;
   if (!ledger.placements.codes.includes(selected)) ledger.placements.codes.push(selected);
 }
-function recordProblem(ledger, problem) {
+function recordProblem(ledger, problem2) {
   const scoped = {
-    ...problem,
+    ...problem2,
     inBlock: ledger.block !== void 0,
     blockCode: ledger.block?.code
   };
@@ -99177,13 +99186,13 @@ function inMillimetres(code, definition, scale) {
 function holeInMillimetres(hole, scale) {
   return hole === void 0 ? void 0 : { kind: "diameter", diameterMm: hole.diameter * scale };
 }
-function definitionWarnings(ledger, path62) {
+function definitionWarnings(ledger, path65) {
   const shown = ledger.problems.slice(0, maxDefinitionWarnings);
   const warnings = shown.map(
-    (problem) => warning3(
-      problem.kind === "malformed" ? "gerber.malformed-aperture-definition" : "gerber.unsupported-aperture-definition",
-      `${problemSubject(problem)}, but ${problem.detail}; ${problem.kind === "malformed" ? "nothing is read from that definition." : "its shape is not read from this file. The numbers are the file's own, in whatever units it declares."}`,
-      path62
+    (problem2) => warning3(
+      problem2.kind === "malformed" ? "gerber.malformed-aperture-definition" : "gerber.unsupported-aperture-definition",
+      `${problemSubject(problem2)}, but ${problem2.detail}; ${problem2.kind === "malformed" ? "nothing is read from that definition." : "its shape is not read from this file. The numbers are the file's own, in whatever units it declares."}`,
+      path65
     )
   );
   const rest = ledger.problems.length - shown.length;
@@ -99192,25 +99201,25 @@ function definitionWarnings(ledger, path62) {
       warning3(
         "gerber.unreadable-aperture-definition",
         `There ${rest === 1 ? "is 1 further definition" : `are ${rest} further definitions`} this reader could not use, which ${rest === 1 ? "is" : "are"} not listed here.`,
-        path62
+        path65
       )
     );
   }
   return warnings;
 }
-function problemSubject(problem) {
-  if (!problem.inBlock) return `The file defines aperture D${problem.code}`;
-  const block = problem.blockCode === void 0 ? "An unnamed aperture block" : `Aperture block D${problem.blockCode}`;
-  return `${block} defines aperture D${problem.code}`;
+function problemSubject(problem2) {
+  if (!problem2.inBlock) return `The file defines aperture D${problem2.code}`;
+  const block = problem2.blockCode === void 0 ? "An unnamed aperture block" : `Aperture block D${problem2.blockCode}`;
+  return `${block} defines aperture D${problem2.code}`;
 }
-function undefinedApertureWarnings(ledger, path62) {
+function undefinedApertureWarnings(ledger, path65) {
   const warnings = [];
   if (ledger.undefinedInFileScope.length > 0) {
     warnings.push(
       warning3(
         "gerber.undefined-aperture",
         `The file selects ${listApertureCodes(ledger.undefinedInFileScope.map((code) => ({ code })))}, which it never defines; what is plotted with it cannot be read from this file.`,
-        path62
+        path65
       )
     );
   }
@@ -99224,20 +99233,20 @@ function undefinedApertureWarnings(ledger, path62) {
             qualifier: entry.blockCode === void 0 ? void 0 : `(in block D${entry.blockCode})`
           }))
         )}, which the block never defines; what those blocks draw cannot be read from this file.`,
-        path62
+        path65
       )
     );
   }
   return warnings;
 }
-function placementWarnings(ledger, path62) {
+function placementWarnings(ledger, path65) {
   if (ledger.placements.count === 0) return [];
   const codes = listApertureCodes(ledger.placements.codes.map((code) => ({ code })));
   return [
     warning3(
       "gerber.unmodelled-aperture-block",
       `Aperture block ${codes} is placed ${ledger.placements.count === 1 ? "once" : `${ledger.placements.count} times`}. A block's own shape is not modelled, so each placement contributes its flash point only and the geometry read from this file is incomplete.`,
-      path62
+      path65
     )
   ];
 }
@@ -99246,8 +99255,8 @@ function listApertureCodes(codes) {
   const rest = codes.length - maxListedApertureCodes;
   return rest > 0 ? `${shown} and ${rest} more` : shown;
 }
-function warning3(code, message, path62) {
-  return path62 === void 0 ? { code, message } : { code, message, path: path62 };
+function warning3(code, message, path65) {
+  return path65 === void 0 ? { code, message } : { code, message, path: path65 };
 }
 
 // src/multicad/gerber-geometry.ts
@@ -99344,14 +99353,14 @@ function createGerberGeometryCollector(input3) {
         })
       );
     },
-    flash(at, context5) {
+    flash(at2, context5) {
       const resolved = context5.inRegion ? void 0 : resolve2(context5.apertureCode);
       if (resolved !== void 0) recordApertureUncertainty(resolved);
       if (!reserve()) return;
       primitives.push(
         Object.freeze({
           kind: "flash",
-          at: frozenPoint(at),
+          at: frozenPoint(at2),
           inRegion: context5.inRegion,
           apertureCode: context5.apertureCode,
           aperture: resolved?.kind === "modelled" ? frozenAperture(resolved.aperture) : void 0
@@ -99389,14 +99398,14 @@ function sweptWidthMm(aperture) {
 function distanceMm(a, b) {
   return Math.hypot(a.x - b.x, a.y - b.y);
 }
-function pointToSegmentDistanceMm(point, segment2) {
-  const dx = segment2.to.x - segment2.from.x;
-  const dy = segment2.to.y - segment2.from.y;
+function pointToSegmentDistanceMm(point, segment3) {
+  const dx = segment3.to.x - segment3.from.x;
+  const dy = segment3.to.y - segment3.from.y;
   const lengthSquared = dx * dx + dy * dy;
-  if (lengthSquared === 0) return distanceMm(point, segment2.from);
-  const along = ((point.x - segment2.from.x) * dx + (point.y - segment2.from.y) * dy) / lengthSquared;
+  if (lengthSquared === 0) return distanceMm(point, segment3.from);
+  const along = ((point.x - segment3.from.x) * dx + (point.y - segment3.from.y) * dy) / lengthSquared;
   const fraction = Math.min(1, Math.max(0, along));
-  return distanceMm(point, { x: segment2.from.x + fraction * dx, y: segment2.from.y + fraction * dy });
+  return distanceMm(point, { x: segment3.from.x + fraction * dx, y: segment3.from.y + fraction * dy });
 }
 function segmentToSegmentDistanceMm(first, second) {
   if (crosses(first, second)) return 0;
@@ -99407,8 +99416,8 @@ function segmentToSegmentDistanceMm(first, second) {
     pointToSegmentDistanceMm(second.to, first)
   );
 }
-function isDegenerate(segment2) {
-  return segment2.from.x === segment2.to.x && segment2.from.y === segment2.to.y;
+function isDegenerate(segment3) {
+  return segment3.from.x === segment3.to.x && segment3.from.y === segment3.to.y;
 }
 function orientation(a, b, c) {
   return (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
@@ -99505,7 +99514,7 @@ function recordUnterminated(evidence, body2) {
   if (evidence.count === 0) evidence.excerpt = boundedExcerpt(body2);
   evidence.count += 1;
 }
-function unterminatedWarnings(unterminated, path62) {
+function unterminatedWarnings(unterminated, path65) {
   const warnings = [];
   const extended3 = unterminated.extended;
   if (extended3.count > 0) {
@@ -99513,7 +99522,7 @@ function unterminatedWarnings(unterminated, path62) {
       warning4(
         "gerber.unterminated-extended-command",
         `An extended command is not closed by "%". There ${extended3.count === 1 ? "is 1" : `are ${extended3.count}`} of them, the first reading "${extended3.excerpt}". The commands after it are still read, but this file's structure is not verified.`,
-        path62
+        path65
       )
     );
   }
@@ -99523,7 +99532,7 @@ function unterminatedWarnings(unterminated, path62) {
       warning4(
         "gerber.unterminated-word-command",
         `A command is not terminated by "*". There ${word.count === 1 ? "is 1" : `are ${word.count}`} of them, the first reading "${word.excerpt}". The commands after it are still read, but this file's structure is not verified.`,
-        path62
+        path65
       )
     );
   }
@@ -99557,8 +99566,8 @@ function samePoint2(a, b) {
   return Math.abs(a.x - b.x) <= closureToleranceMm && Math.abs(a.y - b.y) <= closureToleranceMm;
 }
 var plottedOperation = /^(?:G\d+)?(?:X([+-]?\d+))?(?:Y([+-]?\d+))?(?:I[+-]?\d+)?(?:J[+-]?\d+)?D(0?[123])$/u;
-function warning4(code, message, path62) {
-  return path62 === void 0 ? { code, message } : { code, message, path: path62 };
+function warning4(code, message, path65) {
+  return path65 === void 0 ? { code, message } : { code, message, path: path65 };
 }
 function snapshotFileState(state3, apertures) {
   return {
@@ -99648,7 +99657,7 @@ function readFileState(commands, unterminated) {
   }
   return snapshotFileState(state3, apertures);
 }
-function parseGerber(content, path62) {
+function parseGerber(content, path65) {
   const commands = tokenizeGerber(content);
   const unterminated = {
     extended: { count: 0, excerpt: void 0 },
@@ -99667,14 +99676,14 @@ function parseGerber(content, path62) {
   const identity = state3.fileFunction ? identityFromFileFunction(state3.fileFunction) : void 0;
   const warnings = [];
   if (units === void 0) {
-    warnings.push(warning4("gerber.assumed-units", "No %MO% units declaration; assumed millimetres.", path62));
+    warnings.push(warning4("gerber.assumed-units", "No %MO% units declaration; assumed millimetres.", path65));
   }
   if (!declaredFormat) {
     warnings.push(
       warning4(
         "gerber.assumed-coordinate-format",
         "No %FS% format specification; assumed 3.5 with leading zeros omitted. Coordinates from this file are an assumption, not a measurement.",
-        path62
+        path65
       )
     );
   }
@@ -99683,7 +99692,7 @@ function parseGerber(content, path62) {
       warning4(
         "gerber.incremental-coordinates",
         "This file uses incremental coordinates, which are not interpreted; no geometry was read from it.",
-        path62
+        path65
       )
     );
   }
@@ -99692,13 +99701,13 @@ function parseGerber(content, path62) {
       warning4(
         "gerber.unmodelled-file-function",
         `The file declares TF.FileFunction "${state3.fileFunction}", which is not a stackup layer; its role comes from the filename.`,
-        path62
+        path65
       )
     );
   }
-  warnings.push(...unterminatedWarnings(unterminated, path62));
+  warnings.push(...unterminatedWarnings(unterminated, path65));
   const scale = units === "inch" ? inchToMm2 : 1;
-  const apertureEvidence = readApertureEvidence(state3.apertures, scale, path62);
+  const apertureEvidence = readApertureEvidence(state3.apertures, scale, path65);
   warnings.push(...apertureEvidence.warnings);
   const collector = createGerberGeometryCollector({
     apertures: apertureEvidence.apertures,
@@ -99799,7 +99808,7 @@ function parseGerber(content, path62) {
 
 // src/multicad/gerber-normalizer.ts
 function accumulateLayers(files) {
-  const layers = [];
+  const layers2 = [];
   const drillFiles = [];
   const warnings = [];
   const identity = { declared: 0, assumed: 0, unidentified: 0 };
@@ -99814,7 +99823,7 @@ function accumulateLayers(files) {
       continue;
     }
     if (!parsed?.identity && classification?.role === "drill") {
-      layers.push(toLayer(classification, entry.filename, "assumed"));
+      layers2.push(toLayer(classification, entry.filename, "assumed"));
       drillFiles.push({ filename: entry.filename, content: entry.content });
       continue;
     }
@@ -99832,7 +99841,7 @@ function accumulateLayers(files) {
         path: entry.filename
       });
     }
-    layers.push(toLayer(resolved, entry.filename, declared ? "declared" : "assumed"));
+    layers2.push(toLayer(resolved, entry.filename, declared ? "declared" : "assumed"));
     if (resolved.role === "copper") copperLayerCount++;
     if (resolved.role === "outline" && parsed) {
       outline = {
@@ -99842,7 +99851,7 @@ function accumulateLayers(files) {
       };
     }
   }
-  return { layers, outline, copperLayerCount, drillFiles, identity, warnings };
+  return { layers: layers2, outline, copperLayerCount, drillFiles, identity, warnings };
 }
 function toLayer(classification, filename, identitySource) {
   return {
@@ -99885,9 +99894,9 @@ function buildStackupWarnings(hasAnyDrill, hasOutlines) {
 }
 function normalizeGerberStackup(files) {
   const accumulated = accumulateLayers(files);
-  const { layers, outline, copperLayerCount, drillFiles, identity } = accumulated;
-  const hasAnyDrill = layers.some((l) => l.role === "drill");
-  const hasOutlines = layers.some((l) => l.role === "outline");
+  const { layers: layers2, outline, copperLayerCount, drillFiles, identity } = accumulated;
+  const hasAnyDrill = layers2.some((l) => l.role === "drill");
+  const hasOutlines = layers2.some((l) => l.role === "outline");
   const warnings = buildStackupWarnings(hasAnyDrill, hasOutlines);
   const drill = readDrillFiles(drillFiles);
   warnings.push(...accumulated.warnings, ...drill.warnings);
@@ -99919,7 +99928,7 @@ function normalizeGerberStackup(files) {
   };
   return {
     board,
-    layers,
+    layers: layers2,
     drillHoles: drill.holes,
     capabilities,
     warnings,
@@ -100907,9 +100916,9 @@ function measureCopperFeatures(parsed, outlineSegments) {
 function isModelledAperture(aperture) {
   return aperture !== void 0 && (aperture.shape === "circle" || aperture.shape === "rectangle" || aperture.shape === "obround" || aperture.shape === "polygon");
 }
-function flashedApertureClearance(aperture, at, outlineSegments) {
+function flashedApertureClearance(aperture, at2, outlineSegments) {
   const core = apertureCore(aperture);
-  const points = core.points.map((point) => translate(point, at));
+  const points = core.points.map((point) => translate(point, at2));
   return Math.max(0, distanceFromCoreToOutline(points, outlineSegments) - core.roundRadiusMm);
 }
 function sweptApertureClearance(aperture, from, to, outlineSegments) {
@@ -101001,13 +101010,13 @@ function measureRegions(primitives, outlineSegments) {
   if (regionSegments.length === 0) return { measurement: void 0, exact: true };
   const { contours, exact } = splitRegionContours(regionSegments);
   let minimum = Number.POSITIVE_INFINITY;
-  let location2 = {};
+  let location = {};
   for (const regionSegment of regionSegments) {
     for (const outline of outlineSegments) {
       const distance2 = segmentToSegmentDistanceMm(regionSegment, outline);
       if (distance2 < minimum) {
         minimum = distance2;
-        location2 = { from: regionSegment.from, to: regionSegment.to };
+        location = { from: regionSegment.from, to: regionSegment.to };
       }
       if (minimum === 0) break;
     }
@@ -101021,7 +101030,7 @@ function measureRegions(primitives, outlineSegments) {
       };
       if (contours.some((contour) => pointInContour(midpoint, contour))) {
         minimum = 0;
-        location2 = { at: midpoint, relation: "board-edge-inside-region" };
+        location = { at: midpoint, relation: "board-edge-inside-region" };
         break;
       }
     }
@@ -101030,7 +101039,7 @@ function measureRegions(primitives, outlineSegments) {
     measurement: {
       clearanceMm: minimum,
       kind: "region",
-      location: location2,
+      location,
       extentEvidence: "filled-region-contour"
     },
     exact
@@ -102612,7 +102621,7 @@ function canonicalGeneratedPath(value) {
   if (!value || value.includes("\\") || import_node_path40.default.isAbsolute(value) || import_node_path40.default.win32.isAbsolute(value)) return false;
   if (import_node_path40.default.posix.normalize(value) !== value) return false;
   return value.split("/").every(
-    (segment2) => segment2 !== "" && segment2 !== "." && segment2 !== ".." && !/[<>:"|?*]/u.test(segment2) && [...segment2].every((character) => (character.codePointAt(0) ?? 0) >= 32) && !/[. ]$/u.test(segment2) && !/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\..*)?$/iu.test(segment2)
+    (segment3) => segment3 !== "" && segment3 !== "." && segment3 !== ".." && !/[<>:"|?*]/u.test(segment3) && [...segment3].every((character) => (character.codePointAt(0) ?? 0) >= 32) && !/[. ]$/u.test(segment3) && !/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\..*)?$/iu.test(segment3)
   );
 }
 function recordOutputFile(result, relative) {
@@ -102911,9 +102920,9 @@ async function verifyExportProvenance(root, manifestOrPath, options = {}) {
   }
   let gitShaMatch;
   if (options.currentGitSha) {
-    const comparison = compareReviewedCommit(options.currentGitSha, manifest.git);
-    gitShaMatch = comparison.match;
-    if (comparison.reason) reasons.push(comparison.reason);
+    const comparison2 = compareReviewedCommit(options.currentGitSha, manifest.git);
+    gitShaMatch = comparison2.match;
+    if (comparison2.reason) reasons.push(comparison2.reason);
   }
   const artifactMismatches = [];
   const missingArtifacts = [];
@@ -104153,8 +104162,8 @@ function messageFromError(error124) {
 // src/core/policy.ts
 function evaluatePolicy(policy, input3) {
   const rules = (policy.rules ?? []).map((rule2) => evaluateRule(rule2, input3));
-  const notChecked = input3.notChecked ?? [];
-  const status = rules.some((rule2) => rule2.status === "fail") || notChecked.length > 0 ? "fail" : "pass";
+  const notChecked2 = input3.notChecked ?? [];
+  const status = rules.some((rule2) => rule2.status === "fail") || notChecked2.length > 0 ? "fail" : "pass";
   return {
     status,
     enforced: policy.enforce ?? false,
@@ -104226,11 +104235,11 @@ function checkMaxFindings(max, summary2) {
     message: summary2.total <= max ? `${summary2.total} finding(s) within the limit of ${max}.` : `${summary2.total} finding(s) exceed the limit of ${max}.`
   };
 }
-function checkMinReadinessScore(score2, readiness) {
+function checkMinReadinessScore(score, readiness) {
   const actual = readiness?.score ?? 0;
   return {
-    ok: actual >= score2,
-    message: actual >= score2 ? `Readiness score ${actual} meets the minimum of ${score2}.` : `Readiness score ${actual} is below the minimum of ${score2}.`
+    ok: actual >= score,
+    message: actual >= score ? `Readiness score ${actual} meets the minimum of ${score}.` : `Readiness score ${actual} is below the minimum of ${score}.`
   };
 }
 function checkReadinessStatus(allowed, readiness) {
@@ -104489,12 +104498,12 @@ function computeReadiness(input3) {
   const { blocking, nonBlocking } = countFindings(input3.findings, input3.failOn);
   const warnings = readinessWarnings(missingRequired, missingRecommended, blocking, isProduction, expiredWaivers);
   const productionBlockers = isProduction ? missingRecommended.length + expiredWaivers : 0;
-  const score2 = clampScore(
+  const score = clampScore(
     100 - missingRequired.length * REQUIRED_PENALTY - missingRecommended.length * RECOMMENDED_PENALTY - blocking * BLOCKING_PENALTY - nonBlocking * NON_BLOCKING_PENALTY - productionBlockers * REQUIRED_PENALTY
   );
   return {
     profile: input3.profile,
-    score: score2,
+    score,
     status: readinessStatus(missingRequired, missingRecommended, blocking, nonBlocking, productionBlockers),
     blocking,
     nonBlocking,
@@ -105073,7 +105082,7 @@ function assembleRunResult({
 }) {
   const bomRisk = bomRiskSummaryFromFindings(effectiveFindings);
   const releaseMode = ctx.options.releaseMode;
-  const notChecked = ctx.notChecked.length > 0 ? ctx.notChecked : void 0;
+  const notChecked2 = ctx.notChecked.length > 0 ? ctx.notChecked : void 0;
   return {
     schemaVersion: 1,
     tool: {
@@ -105098,7 +105107,7 @@ function assembleRunResult({
     ...firmware.dependencies.length > 0 || firmware.warnings.length > 0 ? { firmware } : {},
     plugins: pluginLoad.plugins,
     generatedAt: (/* @__PURE__ */ new Date()).toISOString(),
-    ...notChecked ? { notChecked } : {}
+    ...notChecked2 ? { notChecked: notChecked2 } : {}
   };
 }
 async function dispatchNotificationsPhase(ctx, result) {
@@ -106383,7 +106392,7 @@ var summary_default = "# {{labels.reportTitle}}\n\n| {{labels.metric}} | {{label
 var stickyMarker = "<!-- boardreadyops:sticky:v1 -->";
 function formatMarkdown(result, artifacts = [], fabrication, locale = "en") {
   const fabricationView = fabrication && !result.hardwareImpact ? formatFabricationDiff(fabrication, locale) : void 0;
-  const topFindings3 = result.findings.slice(0, 10).map(markdownFinding);
+  const topFindings2 = result.findings.slice(0, 10).map(markdownFinding);
   const fixFindings = result.findings.filter((finding2) => finding2.fix).slice(0, 10).map(markdownFinding);
   const plugins = (result.plugins ?? []).map((plugin) => ({
     ...plugin,
@@ -106394,13 +106403,13 @@ function formatMarkdown(result, artifacts = [], fabrication, locale = "en") {
   const evidenceView = result.evidence && result.evidence.exact + result.evidence.heuristic + result.evidence.unclassified > 0 ? { ...result.evidence, hasBlockingOnInference: result.evidence.blockingOnInference.length > 0 } : void 0;
   const releaseModeView = result.releaseMode ? formatReleaseMode(result.releaseMode, locale) : void 0;
   const firstRunNotice = result.ruleProfile?.id === "first-run" ? t("report.ruleProfile.firstRunNotice", {}, locale) : void 0;
-  const notChecked = result.notChecked ?? [];
+  const notChecked2 = result.notChecked ?? [];
   return mustache_default.render(
     pr_comment_default,
     {
       ...result,
       hasFindings: result.findings.length > 0,
-      topFindings: topFindings3,
+      topFindings: topFindings2,
       hasFixes: fixFindings.length > 0,
       fixFindings,
       hasArtifacts: artifacts.length > 0,
@@ -106419,8 +106428,8 @@ function formatMarkdown(result, artifacts = [], fabrication, locale = "en") {
       releaseModeView,
       hasFirstRunNotice: Boolean(firstRunNotice),
       firstRunNotice,
-      hasNotChecked: notChecked.length > 0,
-      notChecked,
+      hasNotChecked: notChecked2.length > 0,
+      notChecked: notChecked2,
       labels: markdownLabels(locale)
     },
     { summary: summary_default }
@@ -106567,7 +106576,7 @@ function formatSarif(result) {
     }
   }
   const ruleTagsByRuleId = buildRuleTagsIndex();
-  const notChecked = result.notChecked ?? [];
+  const notChecked2 = result.notChecked ?? [];
   const sarif = {
     version: "2.1.0",
     $schema: "https://json.schemastore.org/sarif-2.1.0.json",
@@ -106592,11 +106601,11 @@ function formatSarif(result) {
             }))
           }
         },
-        ...notChecked.length > 0 ? {
+        ...notChecked2.length > 0 ? {
           invocations: [
             {
               executionSuccessful: false,
-              toolExecutionNotifications: notChecked.map((entry) => ({
+              toolExecutionNotifications: notChecked2.map((entry) => ({
                 descriptor: { id: "rule.not-checked" },
                 level: "error",
                 message: {
@@ -106698,11 +106707,2185 @@ function sarifPositiveInteger(value) {
   return value;
 }
 
+// src/board/board-report.ts
+var import_node_path55 = __toESM(require("node:path"), 1);
+
+// src/kicad/board-images.ts
+var import_node_path54 = __toESM(require("node:path"), 1);
+
+// src/kicad/board-outline.ts
+var EDGE_HEADS = ["gr_line", "gr_rect", "gr_circle", "gr_arc", "gr_poly", "gr_curve"];
+function boardOutlineBounds(model) {
+  const primitives = edgePrimitives(model);
+  return primitives.length > 0 ? outlineBounds(primitives) : void 0;
+}
+var JOIN_TOLERANCE_MM = 0.01;
+function boardOutlinePath(model) {
+  const open4 = [];
+  let closed = "";
+  for (const primitive of edgePrimitives(model)) {
+    if (primitive.kind === "line" || primitive.kind === "arc" || primitive.kind === "curve") open4.push(primitive);
+    else closed += closedShape(primitive);
+  }
+  const chains = joinPrimitives(open4);
+  return chains === void 0 ? "" : chains + closed;
+}
+function closedShape(shape) {
+  if (shape.kind === "rect") {
+    return `M${at(shape.start)}H${mm(shape.end.x)}V${mm(shape.end.y)}H${mm(shape.start.x)}Z`;
+  }
+  if (shape.kind === "circle") {
+    const r = mm(shape.radius);
+    const width = mm(2 * shape.radius);
+    const left = at({ x: shape.center.x - shape.radius, y: shape.center.y });
+    return `M${left}a${r} ${r} 0 1 0 ${width} 0a${r} ${r} 0 1 0 -${width} 0Z`;
+  }
+  return `M${shape.points.map(at).join("L")}Z`;
+}
+function ends(primitive) {
+  return primitive.kind === "curve" ? [primitive.p0, primitive.p3] : [primitive.start, primitive.end];
+}
+function reversed(primitive) {
+  if (primitive.kind === "curve") {
+    return { kind: "curve", p0: primitive.p3, p1: primitive.p2, p2: primitive.p1, p3: primitive.p0 };
+  }
+  return { ...primitive, start: primitive.end, end: primitive.start };
+}
+function joinPrimitives(primitives) {
+  const rest = [...primitives];
+  let path65 = "";
+  for (let first = rest.shift(); first; first = rest.shift()) {
+    const [start, firstEnd] = ends(first);
+    let end = firstEnd;
+    path65 += `M${at(start)}${segment2(first)}`;
+    while (!near(end, start)) {
+      const next = takeNext(rest, end);
+      if (!next) return void 0;
+      path65 += segment2(next);
+      end = ends(next)[1];
+    }
+    path65 += "Z";
+  }
+  return path65;
+}
+function takeNext(rest, from) {
+  const index = rest.findIndex((primitive) => ends(primitive).some((end) => near(end, from)));
+  const found = index < 0 ? void 0 : rest.splice(index, 1).at(0);
+  if (found === void 0) return void 0;
+  return near(ends(found)[0], from) ? found : reversed(found);
+}
+function segment2(primitive) {
+  if (primitive.kind === "curve") return `C${at(primitive.p1)} ${at(primitive.p2)} ${at(primitive.p3)}`;
+  const info2 = primitive.kind === "arc" ? arcInfo(primitive) : void 0;
+  if (!info2) return `L${at(primitive.end)}`;
+  const radius = mm(info2.radius);
+  return `A${radius} ${radius} 0 ${info2.span > Math.PI ? 1 : 0} ${info2.sweep} ${at(primitive.end)}`;
+}
+function near(a, b) {
+  return Math.hypot(a.x - b.x, a.y - b.y) < JOIN_TOLERANCE_MM;
+}
+function at(point) {
+  return `${mm(point.x)} ${mm(point.y)}`;
+}
+function mm(value) {
+  return String(Number(value.toFixed(3)));
+}
+function edgePrimitives(model) {
+  const primitives = [];
+  for (const head of EDGE_HEADS) {
+    for (const list of findKiCadLists(model, head)) {
+      if (listChildValue(list, "layer") !== "Edge.Cuts") continue;
+      const primitive = parsePrimitive(head, list);
+      if (primitive) primitives.push(primitive);
+    }
+  }
+  return primitives;
+}
+function parsePrimitive(head, list) {
+  if (head === "gr_line") return linePrimitive(list);
+  if (head === "gr_rect") return rectPrimitive(list);
+  if (head === "gr_circle") return circlePrimitive(list);
+  if (head === "gr_arc") return arcPrimitive(list);
+  if (head === "gr_poly") return polyPrimitive(list);
+  return curvePrimitive(list);
+}
+function linePrimitive(list) {
+  const start = childPoint(list, "start");
+  const end = childPoint(list, "end");
+  return start && end ? { kind: "line", start, end } : void 0;
+}
+function rectPrimitive(list) {
+  const start = childPoint(list, "start");
+  const end = childPoint(list, "end");
+  return start && end ? { kind: "rect", start, end } : void 0;
+}
+function circlePrimitive(list) {
+  const center = childPoint(list, "center");
+  const end = childPoint(list, "end");
+  if (!center || !end) return void 0;
+  const radius = Math.hypot(end.x - center.x, end.y - center.y);
+  return radius > 0 ? { kind: "circle", center, radius } : void 0;
+}
+function arcPrimitive(list) {
+  const start = childPoint(list, "start");
+  const mid = childPoint(list, "mid");
+  const end = childPoint(list, "end");
+  return start && mid && end ? { kind: "arc", start, mid, end } : void 0;
+}
+function polyPrimitive(list) {
+  for (const points of polygonPointSets(list)) {
+    if (points.length >= 3) return { kind: "poly", points };
+  }
+  return void 0;
+}
+function curvePrimitive(list) {
+  const points = polygonPointSets(list).at(0);
+  if (points?.length !== 4) return void 0;
+  const p0 = points.at(0);
+  const p1 = points.at(1);
+  const p2 = points.at(2);
+  const p3 = points.at(3);
+  if (!p0 || !p1 || !p2 || !p3) return void 0;
+  return { kind: "curve", p0, p1, p2, p3 };
+}
+function childPoint(list, head) {
+  const child = directChildLists(list, head).at(0);
+  if (!child) return void 0;
+  const x = Number(listValue(child, 1));
+  const y = Number(listValue(child, 2));
+  return Number.isFinite(x) && Number.isFinite(y) ? { x, y } : void 0;
+}
+function polygonPointSets(list) {
+  return directChildLists(list, "pts").map(
+    (set3) => directChildLists(set3, "xy").map((xy) => pointFromValues(listValue(xy, 1), listValue(xy, 2))).filter((point) => point !== void 0)
+  );
+}
+function pointFromValues(rawX, rawY) {
+  const x = Number(rawX);
+  const y = Number(rawY);
+  return Number.isFinite(x) && Number.isFinite(y) ? { x, y } : void 0;
+}
+function outlineBounds(primitives) {
+  let minX = Number.POSITIVE_INFINITY;
+  let minY = Number.POSITIVE_INFINITY;
+  let maxX = Number.NEGATIVE_INFINITY;
+  let maxY = Number.NEGATIVE_INFINITY;
+  const add = (point) => {
+    if (point.x < minX) minX = point.x;
+    if (point.y < minY) minY = point.y;
+    if (point.x > maxX) maxX = point.x;
+    if (point.y > maxY) maxY = point.y;
+  };
+  for (const primitive of primitives) {
+    addPrimitiveBounds(primitive, add);
+  }
+  if (!Number.isFinite(minX) || maxX <= minX || maxY <= minY) return void 0;
+  return { minX, minY, maxX, maxY };
+}
+function addPrimitiveBounds(primitive, add) {
+  if (primitive.kind === "line" || primitive.kind === "rect") {
+    add(primitive.start);
+    add(primitive.end);
+    return;
+  }
+  if (primitive.kind === "circle") {
+    add({ x: primitive.center.x - primitive.radius, y: primitive.center.y - primitive.radius });
+    add({ x: primitive.center.x + primitive.radius, y: primitive.center.y + primitive.radius });
+    return;
+  }
+  if (primitive.kind === "arc") {
+    addArcBounds(primitive, add);
+    return;
+  }
+  if (primitive.kind === "poly") {
+    for (const point of primitive.points) add(point);
+    return;
+  }
+  for (const point of cubicBounds(primitive.p0, primitive.p1, primitive.p2, primitive.p3)) add(point);
+}
+function addArcBounds(arc, add) {
+  const info2 = arcInfo(arc);
+  if (!info2) {
+    add(arc.start);
+    add(arc.mid);
+    add(arc.end);
+    return;
+  }
+  add(arc.start);
+  add(arc.end);
+  const base = Math.atan2(arc.start.y - info2.center.y, arc.start.x - info2.center.x);
+  const candidates = cardinalPoints(info2.center, info2.radius);
+  for (const candidate of candidates) {
+    const angle = Math.atan2(candidate.y - info2.center.y, candidate.x - info2.center.x);
+    const delta = info2.sweep === 1 ? positiveModulo(angle - base) : positiveModulo(base - angle);
+    if (delta <= info2.span + 1e-9) add(candidate);
+  }
+}
+function cardinalPoints(center, radius) {
+  return [
+    { x: center.x + radius, y: center.y },
+    { x: center.x - radius, y: center.y },
+    { x: center.x, y: center.y + radius },
+    { x: center.x, y: center.y - radius }
+  ];
+}
+function arcInfo(arc) {
+  const circle = circumcircle(arc.start, arc.mid, arc.end);
+  if (!circle || circle.radius <= 0) return void 0;
+  const base = Math.atan2(arc.start.y - circle.center.y, arc.start.x - circle.center.x);
+  const through = Math.atan2(arc.mid.y - circle.center.y, arc.mid.x - circle.center.x);
+  const target = Math.atan2(arc.end.y - circle.center.y, arc.end.x - circle.center.x);
+  const direction = normalizeAngle(through - base);
+  if (direction === 0) return void 0;
+  const sweep = direction > 0 ? 1 : 0;
+  const span = sweep === 1 ? positiveModulo(target - base) : positiveModulo(base - target);
+  if (span <= 0) return void 0;
+  return { center: circle.center, radius: circle.radius, sweep, span };
+}
+function circumcircle(a, b, c) {
+  const denominator = 2 * (a.x * (b.y - c.y) + b.x * (c.y - a.y) + c.x * (a.y - b.y));
+  if (Math.abs(denominator) < 1e-9) return void 0;
+  const a2 = a.x * a.x + a.y * a.y;
+  const b2 = b.x * b.x + b.y * b.y;
+  const c2 = c.x * c.x + c.y * c.y;
+  const center = {
+    x: (a2 * (b.y - c.y) + b2 * (c.y - a.y) + c2 * (a.y - b.y)) / denominator,
+    y: (a2 * (c.x - b.x) + b2 * (a.x - c.x) + c2 * (b.x - a.x)) / denominator
+  };
+  return { center, radius: Math.hypot(a.x - center.x, a.y - center.y) };
+}
+function normalizeAngle(angle) {
+  const wrapped = positiveModulo(angle + Math.PI) - Math.PI;
+  return Object.is(wrapped, -Math.PI) ? Math.PI : wrapped;
+}
+function positiveModulo(angle) {
+  const full = Math.PI * 2;
+  return (angle % full + full) % full;
+}
+function cubicBounds(p0, p1, p2, p3) {
+  const result = [p0, p3];
+  for (const t2 of cubicExtrema(p0.x, p1.x, p2.x, p3.x)) {
+    result.push({ x: cubicAt(p0.x, p1.x, p2.x, p3.x, t2), y: p0.y });
+  }
+  for (const t2 of cubicExtrema(p0.y, p1.y, p2.y, p3.y)) {
+    result.push({ x: p0.x, y: cubicAt(p0.y, p1.y, p2.y, p3.y, t2) });
+  }
+  return result;
+}
+function cubicExtrema(p0, p1, p2, p3) {
+  const a = -p0 + 3 * p1 - 3 * p2 + p3;
+  const b = 2 * (p0 - 2 * p1 + p2);
+  const c = p1 - p0;
+  const roots = [];
+  if (Math.abs(a) < 1e-12) {
+    if (Math.abs(b) > 1e-12) roots.push(-c / b);
+  } else {
+    const discriminant = b * b - 4 * a * c;
+    if (discriminant >= 0) {
+      const sqrt = Math.sqrt(discriminant);
+      roots.push((-b + sqrt) / (2 * a), (-b - sqrt) / (2 * a));
+    }
+  }
+  return roots.filter((t2) => t2 > 0 && t2 < 1);
+}
+function cubicAt(p0, p1, p2, p3, t2) {
+  const inv = 1 - t2;
+  return inv * inv * inv * p0 + 3 * inv * inv * t2 * p1 + 3 * inv * t2 * t2 * p2 + t2 * t2 * t2 * p3;
+}
+
+// src/kicad/board-svg.ts
+var MAX_SVG_BYTES = 4 * 1024 * 1024;
+var MAX_SVG_DEPTH = 24;
+var PATH_DATA = /^[0-9eE\s.,+\-MLHVZmlhvzCSQqTtAa]+$/;
+var LENGTH_UNITS = ["%", "px", "mm", "cm", "in", "pt", "em", "ex"];
+var TRANSFORM_NAMES = /* @__PURE__ */ new Set(["matrix", "translate", "scale", "rotate", "skewX", "skewY"]);
+var SVG_ELEMENTS = /* @__PURE__ */ new Set([
+  "svg",
+  "g",
+  "defs",
+  "path",
+  "rect",
+  "circle",
+  "ellipse",
+  "line",
+  "polyline",
+  "polygon",
+  "text",
+  "tspan"
+]);
+var STYLE_PROPERTIES = /* @__PURE__ */ new Set([
+  "fill",
+  "fill-opacity",
+  "fill-rule",
+  "stroke",
+  "stroke-width",
+  "stroke-opacity",
+  "stroke-linecap",
+  "stroke-linejoin",
+  "stroke-miterlimit",
+  "stroke-dasharray",
+  "stroke-dashoffset",
+  "opacity",
+  "display",
+  "visibility",
+  "font-family",
+  "font-size",
+  "font-weight",
+  "font-style",
+  "text-anchor",
+  "letter-spacing",
+  "word-spacing",
+  "paint-order"
+]);
+var ATTRIBUTE_RULES = /* @__PURE__ */ new Map([
+  ["viewBox", isViewBox],
+  ["width", isNumberWithUnit],
+  ["height", isNumberWithUnit],
+  ["x", isNumberWithUnit],
+  ["y", isNumberWithUnit],
+  ["cx", isNumberWithUnit],
+  ["cy", isNumberWithUnit],
+  ["r", isNumberWithUnit],
+  ["rx", isNumberWithUnit],
+  ["ry", isNumberWithUnit],
+  ["x1", isNumberWithUnit],
+  ["y1", isNumberWithUnit],
+  ["x2", isNumberWithUnit],
+  ["y2", isNumberWithUnit],
+  ["font-size", isNumberWithUnit],
+  ["textLength", isNumberWithUnit],
+  ["opacity", isNumberWithUnit],
+  ["fill-opacity", isNumberWithUnit],
+  ["stroke-opacity", isNumberWithUnit],
+  ["stroke-width", isNumberWithUnit],
+  ["stroke-miterlimit", isNumberWithUnit],
+  ["stroke-dashoffset", isNumberWithUnit],
+  ["stroke-dasharray", (value) => value === "none" || isNumberList(value)],
+  ["stroke-linecap", (value) => /^(?:butt|round|square)$/.test(value)],
+  ["stroke-linejoin", (value) => /^(?:miter|round|bevel)$/.test(value)],
+  ["fill-rule", (value) => /^(?:evenodd|nonzero)$/.test(value)],
+  ["text-anchor", (value) => /^(?:start|middle|end)$/.test(value)],
+  ["lengthAdjust", (value) => /^(?:spacing|spacingAndGlyphs)$/.test(value)],
+  ["font-family", (value) => /^[\w\s,'-]+$/.test(value)],
+  ["font-weight", (value) => /^[\w ]+$/.test(value)],
+  ["font-style", (value) => /^(?:normal|italic|oblique)$/.test(value)],
+  ["display", (value) => /^\w+$/.test(value)],
+  ["visibility", (value) => /^\w+$/.test(value)],
+  ["version", (value) => /^[\d.]+$/.test(value)],
+  ["transform", isValidTransform],
+  ["fill", isColor],
+  ["stroke", isColor],
+  ["color", isColor],
+  ["d", (value) => PATH_DATA.test(value) && /[MLHVZmlhvz]/.test(value)],
+  ["points", isNumberList]
+]);
+function isColor(value) {
+  if (/^#[0-9a-f]{3,8}$/iu.test(value)) return true;
+  if (/^[a-z]+$/iu.test(value)) return true;
+  if ((value.startsWith("rgb(") || value.startsWith("rgba(")) && value.endsWith(")")) {
+    const inner = value.slice(value.indexOf("(") + 1, -1);
+    const parts = splitList(inner);
+    return parts.length > 0 && parts.every(isNumberWithUnit);
+  }
+  return false;
+}
+function isNumber(value) {
+  const trimmed = value.trim();
+  return trimmed !== "" && !/[^0-9.eE+-]/u.test(trimmed) && Number.isFinite(Number(trimmed));
+}
+function splitList(value) {
+  const trimmed = value.trim();
+  return trimmed === "" ? [] : trimmed.split(/[\s,]+/u);
+}
+function isNumberList(value) {
+  const parts = splitList(value);
+  return parts.length > 0 && parts.every(isNumber);
+}
+function isNumberWithUnit(value) {
+  const trimmed = value.trim();
+  for (const unit of LENGTH_UNITS) {
+    if (trimmed.endsWith(unit)) return isNumber(trimmed.slice(0, -unit.length));
+  }
+  return isNumber(trimmed);
+}
+function isViewBox(value) {
+  const parts = splitList(value);
+  return parts.length === 4 && parts.every(isNumber);
+}
+function isTransformGap(value) {
+  return /^[\s,]*$/u.test(value);
+}
+function isValidTransform(value) {
+  if (value.trim().length === 0) return true;
+  let cursor = 0;
+  let count = 0;
+  while (cursor < value.length) {
+    const open4 = value.indexOf("(", cursor);
+    if (open4 < 0) return count > 0 && isTransformGap(value.slice(cursor));
+    const rawName = value.slice(cursor, open4);
+    const leading = /^[\s,]*/u.exec(rawName)?.at(0) ?? "";
+    const name = rawName.slice(leading.length);
+    if (!isTransformGap(leading) || !TRANSFORM_NAMES.has(name)) return false;
+    const close = value.indexOf(")", open4 + 1);
+    if (close < 0) return false;
+    if (!isNumberList(value.slice(open4 + 1, close))) return false;
+    cursor = close + 1;
+    count += 1;
+  }
+  return count > 0;
+}
+function sanitizeBoardSvg(raw, idPrefix, crop) {
+  const document2 = parseSvgDocument(raw);
+  if (!document2) return void 0;
+  const serialized = serializeSvg(document2, idPrefix, crop);
+  if (!serialized || Buffer.byteLength(serialized, "utf8") > MAX_SVG_BYTES) return void 0;
+  return serialized;
+}
+function parseSvgDocument(raw) {
+  const root = { name: "#root", attrs: [], children: [], text: "" };
+  const stack = [root];
+  let index = 0;
+  while (index < raw.length) {
+    const open4 = raw.indexOf("<", index);
+    if (open4 < 0) {
+      if (!appendText(stack, raw.slice(index))) return void 0;
+      break;
+    }
+    if (open4 > index && !appendText(stack, raw.slice(index, open4))) return void 0;
+    const end = parseTag(raw, open4, stack);
+    if (end === void 0) return void 0;
+    index = end;
+  }
+  if (stack.length !== 1) return void 0;
+  if (root.children.length !== 1) return void 0;
+  const candidates = root.children.filter((child) => child.name === "svg");
+  return candidates.length === 1 ? candidates.at(0) : void 0;
+}
+function parseTag(raw, open4, stack) {
+  const next = raw.charAt(open4 + 1);
+  if (next === "?") return parseProcessingInstruction(raw, open4);
+  if (next === "!") return skipDeclaration(raw, open4);
+  if (next === "/") return parseClosingTag(raw, open4, stack);
+  return parseElementTag(raw, open4, stack);
+}
+function parseProcessingInstruction(raw, open4) {
+  const end = raw.indexOf("?>", open4 + 2);
+  return end < 0 ? void 0 : end + 2;
+}
+function parseClosingTag(raw, open4, stack) {
+  const close = raw.indexOf(">", open4 + 2);
+  if (close < 0) return void 0;
+  const name = raw.slice(open4 + 2, close).trim();
+  const top = stack.at(-1);
+  if (stack.length === 1 || top?.name !== name) return void 0;
+  stack.pop();
+  return close + 1;
+}
+function parseElementTag(raw, open4, stack) {
+  const tag = parseOpenTag(raw, open4);
+  if (!tag) return void 0;
+  const parent = stack.at(-1);
+  if (!parent) return void 0;
+  const node3 = { name: tag.name, attrs: tag.attrs, children: [], text: "" };
+  parent.children.push(node3);
+  if (!tag.selfClosing) {
+    stack.push(node3);
+    if (stack.length > MAX_SVG_DEPTH + 1) return void 0;
+  }
+  return tag.end;
+}
+function skipDeclaration(raw, start) {
+  if (raw.startsWith("<!--", start)) {
+    const end = raw.indexOf("-->", start + 4);
+    return end < 0 ? void 0 : end + 3;
+  }
+  if (raw.startsWith("<![CDATA[", start)) return void 0;
+  if (/^<!ENTITY\b/iu.test(raw.slice(start))) return void 0;
+  if (raw.startsWith("<!DOCTYPE", start)) {
+    return skipDoctype(raw, start);
+  }
+  return void 0;
+}
+function skipDoctype(raw, start) {
+  let depth = 0;
+  let quote;
+  for (let index = start; index < raw.length; index += 1) {
+    const char = raw.charAt(index);
+    if (quote) {
+      if (char === quote) quote = void 0;
+      continue;
+    }
+    if (char === '"' || char === "'") {
+      quote = char;
+      continue;
+    }
+    if (char === "<") depth += 1;
+    if (char === ">") {
+      depth -= 1;
+      if (depth === 0) return index + 1;
+    }
+  }
+  return void 0;
+}
+function appendText(stack, value) {
+  if (value.length === 0) return true;
+  const node3 = stack.at(-1);
+  if (!node3) return false;
+  if (node3.name === "#root") return value.trim().length === 0;
+  node3.text += decodeXmlText(value);
+  return true;
+}
+function decodeXmlText(value) {
+  return value.replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&quot;", '"').replaceAll("&apos;", "'").replaceAll("&amp;", "&");
+}
+function parseOpenTag(text, start) {
+  const nameMatch = /^<([a-zA-Z][\w:-]*)/u.exec(text.slice(start));
+  const name = nameMatch?.at(1);
+  if (!name) return void 0;
+  let cursor = start + (nameMatch?.at(0)?.length ?? 0);
+  const attrs = [];
+  while (cursor < text.length) {
+    cursor = skipSpaces(text, cursor);
+    const current = text.charAt(cursor);
+    if (current === ">") return { name, attrs, end: cursor + 1, selfClosing: false };
+    if (current === "/" && text.charAt(cursor + 1) === ">") {
+      return { name, attrs, end: cursor + 2, selfClosing: true };
+    }
+    const parsed = parseAttribute(text, cursor);
+    if (!parsed) return void 0;
+    attrs.push(parsed.attr);
+    cursor = parsed.end;
+  }
+  return void 0;
+}
+function parseAttribute(text, start) {
+  const nameMatch = /^[\w:.-]+/u.exec(text.slice(start));
+  const name = nameMatch?.at(0);
+  if (!name) return void 0;
+  let cursor = start + name.length;
+  cursor = skipSpaces(text, cursor);
+  let value = "";
+  if (text.charAt(cursor) === "=") {
+    cursor = skipSpaces(text, cursor + 1);
+    const quote = text.charAt(cursor);
+    if (quote === '"' || quote === "'") {
+      const end = text.indexOf(quote, cursor + 1);
+      if (end < 0) return void 0;
+      value = decodeXmlText(text.slice(cursor + 1, end));
+      cursor = end + 1;
+    } else {
+      const unquoted = /^[^\s>]*/u.exec(text.slice(cursor));
+      const rawValue2 = unquoted?.at(0) ?? "";
+      if (rawValue2.length === 0) return void 0;
+      value = decodeXmlText(rawValue2);
+      cursor += rawValue2.length;
+    }
+  }
+  return { attr: [name, value], end: cursor };
+}
+function serializeSvg(root, idPrefix, crop) {
+  const cleaned = {
+    attrs: cleanAttributes(root.attrs, idPrefix),
+    body: cleanChildren(root, idPrefix, 0)
+  };
+  const attributes = applyCrop(cleaned.attrs, crop);
+  if (!attributes) return void 0;
+  if (!attributes.some(([name]) => name === "xmlns")) {
+    attributes.unshift(["xmlns", "http://www.w3.org/2000/svg"]);
+  }
+  return `<svg${renderAttributes(attributes)}>${cleaned.body}</svg>`;
+}
+function applyCrop(attrs, crop) {
+  const filtered2 = attrs.filter(([name]) => name !== "viewBox" && name !== "width" && name !== "height");
+  if (crop) {
+    filtered2.push(
+      ["width", mm2(crop.w)],
+      ["height", mm2(crop.h)],
+      ["viewBox", [crop.x, crop.y, crop.w, crop.h].map(fmt).join(" ")]
+    );
+    return filtered2;
+  }
+  const viewBox = attrs.find(([name]) => name === "viewBox");
+  const rule2 = ATTRIBUTE_RULES.get("viewBox");
+  if (!viewBox || !rule2?.(viewBox.at(1) ?? "")) return void 0;
+  return attrs;
+}
+function cleanNode(node3, idPrefix, depth) {
+  if (depth > MAX_SVG_DEPTH || !SVG_ELEMENTS.has(node3.name)) return void 0;
+  const attrs = cleanAttributes(node3.attrs, idPrefix);
+  const body2 = cleanChildren(node3, idPrefix, depth);
+  return { attrs, body: body2 };
+}
+function cleanAttributes(attrs, idPrefix) {
+  const out = [];
+  for (const [name, value] of attrs) {
+    const cleaned = cleanAttribute(name, value, idPrefix);
+    if (cleaned) out.push(cleaned);
+  }
+  return out;
+}
+function cleanAttribute(name, value, idPrefix) {
+  if (/^on/iu.test(name)) return void 0;
+  if (name === "id") {
+    return /^[\w:.-]+$/u.test(value) ? [name, idPrefix + value] : void 0;
+  }
+  if (name === "xmlns") {
+    return value === "http://www.w3.org/2000/svg" ? [name, value] : void 0;
+  }
+  if (name === "style") {
+    const style = cleanStyle(value);
+    return style ? [name, style] : void 0;
+  }
+  const rule2 = ATTRIBUTE_RULES.get(name);
+  return rule2?.(value) ? [name, value] : void 0;
+}
+function cleanChildren(node3, idPrefix, depth) {
+  const parts = [];
+  const text = meaningfulText(node3);
+  if (text) parts.push(escapeText(text));
+  for (const child of node3.children) {
+    const rendered = renderChild(child, idPrefix, depth);
+    if (rendered) parts.push(rendered);
+  }
+  return parts.join("");
+}
+function meaningfulText(node3) {
+  if (node3.text.length === 0) return "";
+  if (node3.text.trim().length === 0) return "";
+  return node3.text;
+}
+function renderChild(child, idPrefix, depth) {
+  const cleaned = cleanNode(child, idPrefix, depth + 1);
+  if (!cleaned) return void 0;
+  const attrs = renderAttributes(cleaned.attrs);
+  return `<${child.name}${attrs}>${cleaned.body}</${child.name}>`;
+}
+function cleanStyle(value) {
+  const declarations = [];
+  for (const declaration of value.split(";")) {
+    const cleaned = cleanStyleDeclaration(declaration);
+    if (cleaned) declarations.push(cleaned);
+  }
+  return declarations.length > 0 ? declarations.join("; ") : void 0;
+}
+function cleanStyleDeclaration(declaration) {
+  const separator = declaration.indexOf(":");
+  if (separator < 0) return void 0;
+  const property2 = declaration.slice(0, separator).trim().toLowerCase();
+  const candidate = declaration.slice(separator + 1).trim();
+  if (!STYLE_PROPERTIES.has(property2) || candidate === "") return void 0;
+  if (!styleValueAcceptable(property2, candidate)) return void 0;
+  return `${property2}: ${candidate}`;
+}
+function styleValueAcceptable(property2, value) {
+  if (/[<>\\]/u.test(value) || /url\(/iu.test(value) || /@|expression|javascript|vbscript/iu.test(value)) {
+    return false;
+  }
+  if (property2 === "fill" || property2 === "stroke") return isColor(value);
+  if (property2 === "fill-rule") return /^(?:evenodd|nonzero)$/.test(value);
+  if (property2 === "stroke-linecap") return /^(?:butt|round|square)$/.test(value);
+  if (property2 === "stroke-linejoin") return /^(?:miter|round|bevel)$/.test(value);
+  if (property2 === "text-anchor") return /^(?:start|middle|end)$/.test(value);
+  if (property2 === "font-family") return /^[\w\s,'-]+$/.test(value);
+  if (property2 === "font-weight") return /^[\w ]+$/.test(value);
+  if (property2 === "font-style") return /^(?:normal|italic|oblique)$/.test(value);
+  if (property2 === "display" || property2 === "visibility" || property2 === "paint-order") {
+    return /^\w[\w\s]*$/.test(value);
+  }
+  if (property2 === "stroke-dasharray") return value === "none" || isNumberList(value);
+  return isNumberWithUnit(value);
+}
+function skipSpaces(value, start) {
+  let index = start;
+  while (index < value.length && /\s/u.test(value.charAt(index))) index += 1;
+  return index;
+}
+function renderAttributes(attributes) {
+  return attributes.map(([name, value]) => ` ${name}="${escapeAttribute(value)}"`).join("");
+}
+function escapeText(value) {
+  return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+}
+function escapeAttribute(value) {
+  return escapeText(value).replaceAll('"', "&quot;");
+}
+function round3(value) {
+  const rounded = Math.round(value * 1e3) / 1e3;
+  return Object.is(rounded, -0) ? 0 : rounded;
+}
+function fmt(value) {
+  return String(round3(value));
+}
+function mm2(value) {
+  return `${fmt(value)}mm`;
+}
+
+// src/kicad/png-bounds.ts
+var import_node_zlib = require("node:zlib");
+var MAX_PNG_BYTES = 32 * 1024 * 1024;
+var MAX_PNG_PIXELS = 4e7;
+var PIXEL_BYTES = 4;
+var PNG_SIGNATURE = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+async function readPng(file3) {
+  const content = await readPngContent(file3);
+  return content ? unfilterPng(content.raw, content.width, content.height) : void 0;
+}
+async function readPngAsset(file3) {
+  const content = await readPngContent(file3);
+  if (!content || content.raw.length < (content.width * PIXEL_BYTES + 1) * content.height) return void 0;
+  return { png: content.png, width: content.width, height: content.height };
+}
+async function readPngContent(file3) {
+  const read = await readBinaryFileLimited(file3, MAX_PNG_BYTES);
+  if (read.status !== "ok") return void 0;
+  const png = read.value;
+  if (!png.subarray(0, PNG_SIGNATURE.length).equals(PNG_SIGNATURE)) return void 0;
+  const header = readPngHeader(png);
+  if (!header) return void 0;
+  try {
+    return { png, width: header.width, height: header.height, raw: (0, import_node_zlib.inflateSync)(Buffer.concat(header.idat)) };
+  } catch {
+    return void 0;
+  }
+}
+function readPngHeader(buffer2) {
+  let offset = PNG_SIGNATURE.length;
+  let width = 0;
+  let height = 0;
+  let bitDepth = 0;
+  let colorType = 0;
+  let interlace = 0;
+  let sawHeader = false;
+  const idat = [];
+  while (offset + 8 <= buffer2.length) {
+    const length = buffer2.readUInt32BE(offset);
+    const type = buffer2.toString("latin1", offset + 4, offset + 8);
+    if (offset + 12 + length > buffer2.length) return void 0;
+    const data = buffer2.subarray(offset + 8, offset + 8 + length);
+    if (type === "IHDR") {
+      if (length !== 13) return void 0;
+      width = data.readUInt32BE(0);
+      height = data.readUInt32BE(4);
+      bitDepth = data.at(8) ?? 0;
+      colorType = data.at(9) ?? 0;
+      interlace = data.at(12) ?? 0;
+      sawHeader = true;
+    } else if (type === "IDAT") {
+      idat.push(data);
+    } else if (type === "IEND") {
+      break;
+    }
+    offset += 12 + length;
+  }
+  if (!sawHeader || idat.length === 0 || bitDepth !== 8 || colorType !== 6 || interlace !== 0) return void 0;
+  if (!width || !height || width * height > MAX_PNG_PIXELS) return void 0;
+  return { width, height, idat };
+}
+function unfilterPng(raw, width, height) {
+  const stride = width * PIXEL_BYTES;
+  if (raw.length < (stride + 1) * height) return void 0;
+  const data = Buffer.alloc(stride * height);
+  const source = viewOf(raw);
+  const target = viewOf(data);
+  for (let y = 0; y < height; y += 1) {
+    const from = y * (stride + 1) + 1;
+    const row = { source, target, from, to: y * stride, stride, first: y === 0 };
+    if (!unfilterRow(source.getUint8(from - 1), row)) return void 0;
+  }
+  return { width, height, data };
+}
+function viewOf(buffer2) {
+  return new DataView(buffer2.buffer, buffer2.byteOffset, buffer2.byteLength);
+}
+function unfilterRow(filter, row) {
+  switch (filter) {
+    case 0:
+      unfilterNone(row);
+      return true;
+    case 1:
+      unfilterSub(row);
+      return true;
+    case 2:
+      unfilterUp(row);
+      return true;
+    case 3:
+      unfilterAverage(row);
+      return true;
+    case 4:
+      unfilterPaeth(row);
+      return true;
+    default:
+      return false;
+  }
+}
+function unfilterNone({ source, target, from, to, stride }) {
+  for (let x = 0; x < stride; x += 1) target.setUint8(to + x, source.getUint8(from + x));
+}
+function unfilterSub({ source, target, from, to, stride }) {
+  for (let x = 0; x < stride; x += 1) {
+    const left = x >= PIXEL_BYTES ? target.getUint8(to + x - PIXEL_BYTES) : 0;
+    target.setUint8(to + x, source.getUint8(from + x) + left);
+  }
+}
+function unfilterUp({ source, target, from, to, stride, first }) {
+  for (let x = 0; x < stride; x += 1) {
+    const up = first ? 0 : target.getUint8(to + x - stride);
+    target.setUint8(to + x, source.getUint8(from + x) + up);
+  }
+}
+function unfilterAverage({ source, target, from, to, stride, first }) {
+  for (let x = 0; x < stride; x += 1) {
+    const left = x >= PIXEL_BYTES ? target.getUint8(to + x - PIXEL_BYTES) : 0;
+    const up = first ? 0 : target.getUint8(to + x - stride);
+    target.setUint8(to + x, source.getUint8(from + x) + (left + up >> 1));
+  }
+}
+function unfilterPaeth({ source, target, from, to, stride, first }) {
+  for (let x = 0; x < stride; x += 1) {
+    const hasLeft = x >= PIXEL_BYTES;
+    const left = hasLeft ? target.getUint8(to + x - PIXEL_BYTES) : 0;
+    const up = first ? 0 : target.getUint8(to + x - stride);
+    const upLeft = hasLeft && !first ? target.getUint8(to + x - stride - PIXEL_BYTES) : 0;
+    target.setUint8(to + x, source.getUint8(from + x) + paeth(left, up, upLeft));
+  }
+}
+function paeth(left, up, upLeft) {
+  const estimate = left + up - upLeft;
+  const distanceLeft = Math.abs(estimate - left);
+  const distanceUp = Math.abs(estimate - up);
+  const distanceUpLeft = Math.abs(estimate - upLeft);
+  if (distanceLeft <= distanceUp && distanceLeft <= distanceUpLeft) return left;
+  return distanceUp <= distanceUpLeft ? up : upLeft;
+}
+function opaqueBounds(image, alphaMin = 200) {
+  const pixels = viewOf(image.data);
+  const rect = { minX: image.width, minY: image.height, maxX: -1, maxY: -1 };
+  for (let y = 0; y < image.height; y += 1) {
+    for (let x = 0; x < image.width; x += 1) {
+      if (pixels.getUint8((y * image.width + x) * PIXEL_BYTES + 3) < alphaMin) continue;
+      rect.minX = Math.min(rect.minX, x);
+      rect.maxX = Math.max(rect.maxX, x);
+      rect.minY = Math.min(rect.minY, y);
+      rect.maxY = y;
+    }
+  }
+  return rect.maxX < 0 ? void 0 : rect;
+}
+
+// src/kicad/board-images.ts
+var boardImageReason = {
+  kicadMissing: "KiCad not found",
+  kicadTooOld: "KiCad version too old",
+  boardUnreadable: "board file unreadable",
+  noOutline: "no board outline",
+  timedOut: "timed out",
+  photoScaleInconsistent: "photo scale inconsistent"
+};
+var boardImagesTempPrefix = "boardreadyops-images-";
+var DEFAULT_TIMEOUT_MS = 12e4;
+var MAX_BOARD_BYTES = 64 * 1024 * 1024;
+var MAX_SVG_BYTES2 = 4 * 1024 * 1024;
+var OUTLINE_MARGIN_MM = 4;
+var OUTLINE_SIDE_MARGIN_MM = 7;
+var INNER_COPPER = /^In\d+\.Cu$/u;
+var PHOTO_QUALITY = "basic";
+var PHOTO_WIDTH_PX = 3200;
+var PHOTO_HEIGHT_PX = 1800;
+var PROCESS_STDIO_LIMIT = 64 * 1024;
+var PX_PER_MM_TOLERANCE = 0.01;
+var ALPHA_MIN = 200;
+var BYTES_PER_MB = 1024 * 1024;
+var LAYER_GROUPS = [
+  { group: "copper", front: "F.Cu", back: "B.Cu" },
+  { group: "mask", front: "F.Mask", back: "B.Mask" },
+  { group: "silkscreen", front: "F.SilkS", back: "B.SilkS" },
+  { group: "paste", front: "F.Paste", back: "B.Paste" },
+  { group: "fabrication", front: "F.Fab", back: "B.Fab" },
+  { group: "courtyard", front: "F.CrtYd", back: "B.CrtYd" }
+];
+var DEFAULT_LAYER_FILE_NAMES = /* @__PURE__ */ new Map([
+  ["F.Cu", "F_Cu"],
+  ["B.Cu", "B_Cu"],
+  ["F.Mask", "F_Mask"],
+  ["B.Mask", "B_Mask"],
+  ["F.SilkS", "F_Silkscreen"],
+  ["B.SilkS", "B_Silkscreen"],
+  ["F.Paste", "F_Paste"],
+  ["B.Paste", "B_Paste"],
+  ["F.Fab", "F_Fab"],
+  ["B.Fab", "B_Fab"],
+  ["F.CrtYd", "F_Courtyard"],
+  ["B.CrtYd", "B_Courtyard"],
+  ["Edge.Cuts", "Edge_Cuts"]
+]);
+var LAYER_FILE_UNSAFE = /* @__PURE__ */ new Set([".", "/", "\\", ":", "*", "?", '"', "<", ">", "|", "%"]);
+function layerFileSuffix(layer, userName) {
+  const base = userName && userName.length > 0 ? userName : DEFAULT_LAYER_FILE_NAMES.get(layer) ?? layer;
+  let out = "";
+  for (const char of base) out += LAYER_FILE_UNSAFE.has(char) ? "_" : char;
+  return out;
+}
+async function drawBoardImages(boardFile, options = {}) {
+  const detection = await detectKicadCli(options.kicadCli, options.signal);
+  if (!detection.found || !detection.path) {
+    return emptyBoardImages([boardImageReason.kicadMissing]);
+  }
+  const reasons = [];
+  const majorVersion = parseKicadMajor(detection.version ?? "");
+  const tooOld = majorVersion !== void 0 && majorVersion < 9;
+  const canRender = !tooOld && options.only !== "layers";
+  if (tooOld) reasons.push(boardImageReason.kicadTooOld);
+  const runner = createRunner(detection.path, options);
+  const tempDir = await createTempDirectory(boardImagesTempPrefix);
+  try {
+    const images = await drawWithTempDir({
+      boardFile,
+      tempDir,
+      canRender,
+      canExport: options.only !== "photos",
+      reasons,
+      runner
+    });
+    return detection.version ? { ...images, kicadVersion: detection.version } : images;
+  } finally {
+    await removePath(tempDir);
+  }
+}
+async function drawWithTempDir(context5) {
+  const { boardFile, tempDir, canRender, canExport, reasons, runner } = context5;
+  const boardRead = await readTextFileLimited(boardFile, MAX_BOARD_BYTES);
+  if (boardRead.status === "tooLarge") {
+    return emptyBoardImages([...reasons, boardTooLargeReason(boardRead.bytes)]);
+  }
+  if (boardRead.status !== "ok") {
+    return emptyBoardImages([...reasons, boardImageReason.boardUnreadable]);
+  }
+  const parsed = parseBoardModel(boardRead.value);
+  if (!parsed) return emptyBoardImages([...reasons, boardImageReason.boardUnreadable]);
+  const bounds = boardOutlineBounds(parsed.model);
+  const crop = bounds ? cropViewBox(bounds) : void 0;
+  if (!bounds) reasons.push(boardImageReason.noOutline);
+  const layerReasons = [];
+  const photoReasons = [];
+  const [layers2, photo] = await settleAll([
+    canExport ? exportLayers({ boardFile, declared: parsed.declared, crop, runner, tempDir, reasons: layerReasons }) : Promise.resolve({ front: [], back: [], inner: [] }),
+    canRender ? renderPhotos({
+      boardFile,
+      boardText: boardRead.value,
+      root: parsed.model.root,
+      bounds,
+      runner,
+      tempDir,
+      reasons: photoReasons
+    }) : Promise.resolve({})
+  ]);
+  reasons.push(...layerReasons, ...photoReasons);
+  if (runner.timedOut()) reasons.push(boardImageReason.timedOut);
+  return buildResult(layers2, photo, bounds, crop, reasons);
+}
+function parseBoardModel(boardText) {
+  try {
+    const model = parseKicadDocument(boardText, "pcb");
+    return { model, declared: declaredLayers(model) };
+  } catch {
+    return void 0;
+  }
+}
+function createRunner(cliPath, options) {
+  const budget = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+  const startedAt = Date.now();
+  let timedOut = false;
+  return {
+    async run(args) {
+      if (timedOut) return void 0;
+      const remaining = budget - (Date.now() - startedAt);
+      if (remaining <= 0) {
+        timedOut = true;
+        return void 0;
+      }
+      const result = await runOnDesign(args.at(-1) ?? "", cliPath, args, {
+        timeoutMs: remaining,
+        maxStdoutBytes: PROCESS_STDIO_LIMIT,
+        maxStderrBytes: PROCESS_STDIO_LIMIT,
+        ...options.signal ? { signal: options.signal } : {}
+      });
+      if (result.timedOut) {
+        timedOut = true;
+        return void 0;
+      }
+      return result;
+    },
+    timedOut() {
+      return timedOut;
+    }
+  };
+}
+function cropViewBox(bounds) {
+  return {
+    x: round32(bounds.minX - OUTLINE_SIDE_MARGIN_MM),
+    y: round32(bounds.minY - OUTLINE_MARGIN_MM),
+    w: round32(bounds.maxX - bounds.minX + 2 * OUTLINE_SIDE_MARGIN_MM),
+    h: round32(bounds.maxY - bounds.minY + 2 * OUTLINE_MARGIN_MM)
+  };
+}
+function collectLayerRequests(declared) {
+  const requests = [];
+  for (const { group, front, back } of LAYER_GROUPS) {
+    const drillShape = group === "copper" ? "2" : "0";
+    const sides2 = [
+      layerRequest(group, front, "front", declared, drillShape),
+      layerRequest(group, back, "back", declared, drillShape)
+    ];
+    requests.push(...sides2.filter((request2) => declared.has(request2.layer)));
+  }
+  for (const layer of declared.keys()) {
+    if (INNER_COPPER.test(layer)) requests.push(layerRequest("copper", layer, "inner", declared, "2"));
+  }
+  if (declared.has("Edge.Cuts")) {
+    requests.push(layerRequest("outline", "Edge.Cuts", "outline", declared, "0"));
+  }
+  return requests;
+}
+function layerRequest(group, layer, side, declared, drillShape) {
+  return { group, layer, side, drillShape, fileSuffix: layerFileSuffix(layer, declared.get(layer)) };
+}
+async function exportLayers(context5) {
+  const requests = collectLayerRequests(context5.declared);
+  const byDrill = groupByDrillShape(requests);
+  for (const [drillShape, group] of byDrill.entries()) {
+    await exportLayerGroup({
+      boardFile: context5.boardFile,
+      requests: group,
+      drillShape,
+      runner: context5.runner,
+      tempDir: context5.tempDir
+    });
+  }
+  return readExportedLayers({
+    requests,
+    boardFile: context5.boardFile,
+    crop: context5.crop,
+    tempDir: context5.tempDir,
+    reasons: context5.reasons
+  });
+}
+function groupByDrillShape(requests) {
+  const groups = /* @__PURE__ */ new Map();
+  for (const request2 of requests) {
+    const existing = groups.get(request2.drillShape) ?? [];
+    existing.push(request2);
+    groups.set(request2.drillShape, existing);
+  }
+  return groups;
+}
+async function exportLayerGroup(context5) {
+  const layers2 = context5.requests.map((request2) => request2.layer).join(",");
+  await context5.runner.run([
+    "pcb",
+    "export",
+    "svg",
+    "--layers",
+    layers2,
+    "--mode-multi",
+    "--page-size-mode",
+    "0",
+    "--exclude-drawing-sheet",
+    "--theme",
+    "_builtin_default",
+    "--drill-shape-opt",
+    context5.drillShape,
+    "--output",
+    context5.tempDir,
+    context5.boardFile
+  ]);
+}
+async function readExportedLayers(context5) {
+  const layers2 = { front: [], back: [], inner: [] };
+  const stem = import_node_path54.default.basename(context5.boardFile, import_node_path54.default.extname(context5.boardFile));
+  for (const request2 of context5.requests) {
+    const image = await readExportedLayer({
+      request: request2,
+      stem,
+      crop: context5.crop,
+      tempDir: context5.tempDir,
+      reasons: context5.reasons
+    });
+    if (!image) continue;
+    if (request2.side === "front") layers2.front.push(image);
+    else if (request2.side === "back") layers2.back.push(image);
+    else if (request2.side === "inner") layers2.inner.push(image);
+    else layers2.outline = image;
+  }
+  return layers2;
+}
+async function readExportedLayer(context5) {
+  const { request: request2, stem, crop, tempDir, reasons } = context5;
+  const file3 = import_node_path54.default.join(tempDir, `${stem}-${request2.fileSuffix}.svg`);
+  const read = await readTextFileLimited(file3, MAX_SVG_BYTES2);
+  if (read.status === "tooLarge") {
+    reasons.push(`layer drawing too large (${request2.layer})`);
+    return void 0;
+  }
+  if (read.status !== "ok" || read.value.length === 0) {
+    reasons.push(`layer export failed (${request2.layer})`);
+    return void 0;
+  }
+  const svg = sanitizeBoardSvg(read.value, `bri-${request2.layer.replaceAll(/\W/gu, "_")}-`, crop);
+  if (!svg) {
+    reasons.push(`invalid layer SVG (${request2.layer})`);
+    return void 0;
+  }
+  return { group: request2.group, layer: request2.layer, svg };
+}
+async function renderPhoto(request2) {
+  const args = [
+    "pcb",
+    "render",
+    "--output",
+    request2.output,
+    "--width",
+    String(PHOTO_WIDTH_PX),
+    "--height",
+    String(PHOTO_HEIGHT_PX),
+    "--side",
+    request2.side,
+    "--background",
+    "transparent",
+    "--quality",
+    PHOTO_QUALITY,
+    request2.boardFile
+  ];
+  const result = await request2.runner.run(args);
+  if (!result) return { ok: false };
+  if (result.code === 0) return { ok: true };
+  return { ok: false, reason: photoFailureReason(request2.label, result.stderr) };
+}
+function photoFailureReason(side, stderr) {
+  const missing3d = /3d\s*model|opengl|3d\s*render|raytrac/iu.test(stderr);
+  if (missing3d) return `photo render failed (${side}): 3D models or renderer unavailable`;
+  return `photo render failed (${side})`;
+}
+async function renderPhotos(context5) {
+  const { boardFile, runner, tempDir, reasons } = context5;
+  const frontPng = import_node_path54.default.join(tempDir, "photo-front.png");
+  const backPng = import_node_path54.default.join(tempDir, "photo-back.png");
+  const rectReasons = [];
+  const [frontOutcome, backOutcome, rect] = await settleAll([
+    renderPhoto({
+      boardFile,
+      output: frontPng,
+      side: "top",
+      runner,
+      label: "front"
+    }),
+    renderPhoto({
+      boardFile,
+      output: backPng,
+      side: "bottom",
+      runner,
+      label: "back"
+    }),
+    context5.bounds ? measureBoardRect({ ...context5, bounds: context5.bounds, reasons: rectReasons }) : Promise.resolve(void 0)
+  ]);
+  if (frontOutcome.reason) reasons.push(frontOutcome.reason);
+  if (backOutcome.reason) reasons.push(backOutcome.reason);
+  const frontAsset = frontOutcome.ok ? await readPngAsset(frontPng) : void 0;
+  const backAsset = backOutcome.ok ? await readPngAsset(backPng) : void 0;
+  if (frontOutcome.ok && !frontAsset) reasons.push("invalid render image (front)");
+  if (backOutcome.ok && !backAsset) reasons.push("invalid render image (back)");
+  if (frontAsset || backAsset) reasons.push(...rectReasons);
+  const photo = {};
+  if (frontAsset) photo.front = makeBoardPhoto(frontAsset, rect);
+  if (backAsset) photo.back = makeBoardPhoto(backAsset, rect);
+  return photo;
+}
+function makeBoardPhoto(asset, rect) {
+  return {
+    png: asset.png,
+    width: asset.width,
+    height: asset.height,
+    ...rect ? { rect } : {}
+  };
+}
+async function measureBoardRect(context5) {
+  const { boardText, root, bounds, runner, tempDir, reasons } = context5;
+  const bareBoard = import_node_path54.default.join(tempDir, "board-bare.kicad_pcb");
+  await writeTextFile(bareBoard, stripTopLevelFootprints(boardText, root));
+  const output3 = import_node_path54.default.join(tempDir, "photo-bare.png");
+  const outcome = await renderPhoto({
+    boardFile: bareBoard,
+    output: output3,
+    side: "top",
+    runner,
+    label: "outline"
+  });
+  if (outcome.reason) reasons.push(outcome.reason);
+  if (!outcome.ok) return void 0;
+  const image = await readPng(output3);
+  if (!image) {
+    reasons.push("invalid render image (outline)");
+    return void 0;
+  }
+  const box = opaqueBounds(image, ALPHA_MIN);
+  if (!box) {
+    reasons.push(boardImageReason.noOutline);
+    return void 0;
+  }
+  const rect = {
+    x: box.minX / image.width,
+    y: box.minY / image.height,
+    width: (box.maxX + 1 - box.minX) / image.width,
+    height: (box.maxY + 1 - box.minY) / image.height
+  };
+  const scaleReason = scaleMismatchReason(rect, image, bounds);
+  if (scaleReason) {
+    reasons.push(scaleReason);
+    return void 0;
+  }
+  return rect;
+}
+function scaleMismatchReason(rect, image, bounds) {
+  const boardWidthMm = bounds.maxX - bounds.minX;
+  const boardHeightMm = bounds.maxY - bounds.minY;
+  if (boardWidthMm <= 0 || boardHeightMm <= 0) return boardImageReason.photoScaleInconsistent;
+  const pxPerMmX = rect.width * image.width / boardWidthMm;
+  const pxPerMmY = rect.height * image.height / boardHeightMm;
+  const denom = Math.max(pxPerMmX, pxPerMmY);
+  if (denom <= 0) return boardImageReason.photoScaleInconsistent;
+  const diff = Math.abs(pxPerMmX - pxPerMmY) / denom;
+  if (diff > PX_PER_MM_TOLERANCE) return boardImageReason.photoScaleInconsistent;
+  return void 0;
+}
+function stripTopLevelFootprints(boardText, root) {
+  if (!root) return boardText;
+  let cursor = 0;
+  let stripped = "";
+  for (const child of root.children) {
+    if (child.kind !== "list" || !isFootprintHead(sexprHead(child))) continue;
+    const start = child.span.start.offset;
+    const end = child.span.end.offset;
+    if (start < cursor) continue;
+    stripped += boardText.slice(cursor, start);
+    cursor = end;
+  }
+  return stripped + boardText.slice(cursor);
+}
+function isFootprintHead(head) {
+  return head === "footprint" || head === "module";
+}
+function buildResult(layers2, photo, bounds, crop, reasons) {
+  const outline = bounds ? { minX: bounds.minX, minY: bounds.minY, maxX: bounds.maxX, maxY: bounds.maxY } : void 0;
+  return {
+    layers: layers2,
+    photo,
+    ...outline ? { outline } : {},
+    reasons: uniqueStrings(reasons),
+    toPicture: (x, y, side) => toPicture(x, y, side, bounds, crop, photo)
+  };
+}
+function toPicture(x, y, side, bounds, crop, photo) {
+  if (!bounds || !crop) return void 0;
+  const position = {
+    layer: { x: (x - crop.x) / crop.w, y: (y - crop.y) / crop.h }
+  };
+  const current = side === "front" ? photo.front : photo.back;
+  const photoPosition = photoPositionFor(current, side, x, y, bounds);
+  if (photoPosition) position.photo = photoPosition;
+  return position;
+}
+function photoPositionFor(photo, side, x, y, bounds) {
+  const rect = photo?.rect;
+  if (!rect) return void 0;
+  const widthMm = bounds.maxX - bounds.minX;
+  const heightMm = bounds.maxY - bounds.minY;
+  if (widthMm <= 0 || heightMm <= 0) return void 0;
+  const fractionX = (x - bounds.minX) / widthMm;
+  const fractionY = (y - bounds.minY) / heightMm;
+  return {
+    x: rect.x + (side === "front" ? fractionX : 1 - fractionX) * rect.width,
+    y: rect.y + fractionY * rect.height
+  };
+}
+function emptyBoardImages(reasons) {
+  return {
+    layers: { front: [], back: [], inner: [] },
+    photo: {},
+    reasons: uniqueStrings(reasons),
+    toPicture: () => void 0
+  };
+}
+function boardTooLargeReason(bytes) {
+  return `board file too large (${Math.round(bytes / BYTES_PER_MB)} MB, limit ${Math.round(MAX_BOARD_BYTES / BYTES_PER_MB)} MB)`;
+}
+function declaredLayers(model) {
+  const declared = /* @__PURE__ */ new Map();
+  const block = findKiCadLists(model, "layers").at(0);
+  if (!block) return declared;
+  for (const entry of directChildLists(block)) {
+    const layer = listValue(entry, 1);
+    if (!layer) continue;
+    declared.set(layer, listValue(entry, 3));
+  }
+  return declared;
+}
+function round32(value) {
+  const rounded = Math.round(value * 1e3) / 1e3;
+  return Object.is(rounded, -0) ? 0 : rounded;
+}
+function uniqueStrings(values) {
+  return [...new Set(values)];
+}
+
+// src/kicad/board-plan.ts
+async function readBoardPlan(file3) {
+  const text = await readDesignFile(file3);
+  if (!text || Buffer.byteLength(text) > MAX_KICAD_TEXT_BYTES) return void 0;
+  const model = parseKicadDocument(text, "pcb");
+  if (!model.root) return void 0;
+  const board = describePcb(model);
+  const bounds = boardOutlineBounds(model);
+  const crop = bounds ? cropViewBox(bounds) : void 0;
+  return {
+    ...bounds ? { box: [bounds.minX, bounds.minY, bounds.maxX - bounds.minX, bounds.maxY - bounds.minY] } : {},
+    ...crop ? { region: [crop.x, crop.y, crop.w, crop.h] } : {},
+    outline: boardOutlinePath(model),
+    ...board.revision ? { revision: board.revision } : {},
+    copper: board.copperLayerCount,
+    parts: board.footprints.flatMap(plannedPart)
+  };
+}
+function plannedPart(footprint) {
+  const { reference, at: at2 } = footprint;
+  if (!reference || !at2) return [];
+  const side = footprint.layers.at(0)?.startsWith("B.") ? "back" : "front";
+  return [{ ref: reference, fp: footprint.footprint, dnp: footprint.dnp, x: at2.x, y: at2.y, side }];
+}
+
+// src/report/board/check-names.ts
+var CHECK_NAMES = /* @__PURE__ */ new Map([
+  ["bom.compliance", "RoHS and REACH data"],
+  ["bom.dnp-consistency", "Parts that are not fitted"],
+  ["bom.eol-detection", "Discontinued parts"],
+  ["bom.evidence", "Parts list"],
+  ["bom.footprint-mismatch", "Footprints in the parts list"],
+  ["bom.identity-conflicts", "Conflicting part data"],
+  ["bom.lifecycle", "Lifecycle of parts"],
+  ["bom.missing-mpn", "Manufacturer part numbers"],
+  ["bom.risk-score", "Supply risk of parts"],
+  ["bom.single-source", "Parts with one supplier"],
+  ["bom.unknown-lifecycle", "Parts with unknown lifecycle"],
+  ["bom.variant-consistency", "Variants in the parts list"],
+  ["design.board-outline", "Board outline"],
+  ["design.copper-balance", "Copper balance"],
+  ["design.unique-references", "Reference designators"],
+  ["drc.kicad", "KiCad design rules"],
+  ["erc.kicad", "KiCad electrical rules"],
+  ["firmware.arduino-pin-contract", "Arduino pins"],
+  ["firmware.dependency-identification", "Firmware dependencies"],
+  ["firmware.esp-idf-pin-contract", "ESP-IDF pins"],
+  ["firmware.platformio-pin-contract", "PlatformIO pins"],
+  ["firmware.stm32cubemx-pin-contract", "STM32CubeMX pins"],
+  ["firmware.zephyr-pin-contract", "Zephyr pins"],
+  ["manufacturing.assembly-sides", "Assembly sides"],
+  ["manufacturing.board-edge-clearance", "Copper at the board edge"],
+  ["manufacturing.dfm-pin1-markers", "Pin 1 markers"],
+  ["manufacturing.dfm-polarity-markers", "Polarity markers"],
+  ["manufacturing.dfm-silkscreen-over-pad", "Silkscreen on pads"],
+  ["manufacturing.drill-coverage", "Drill file"],
+  ["manufacturing.fab-notes", "Fabrication notes"],
+  ["manufacturing.fiducials", "Fiducials"],
+  ["manufacturing.jobset-outputs", "KiCad jobset files"],
+  ["manufacturing.layer-stackup", "Layer stackup"],
+  ["manufacturing.mask-coverage", "Solder mask files"],
+  ["manufacturing.outputs-present", "Manufacturing files"],
+  ["manufacturing.package-completeness", "Release package"],
+  ["manufacturing.panel-sanity", "Panel files"],
+  ["manufacturing.paste-coverage", "Solder paste files"],
+  ["manufacturing.position-coverage", "Placement file"],
+  ["manufacturing.test-points", "Test points"],
+  ["manufacturing.tooling-holes", "Tooling holes"],
+  ["pinmap.collision", "Duplicate pins in the pin map"],
+  ["pinmap.net-label", "Net labels in the pin map"],
+  ["pinmap.unmapped-pin", "Pins missing from the pin map"],
+  ["pinmap.verify", "Nets in the pin map"],
+  ["release.artifact-provenance", "Origin of the manufacturing files"],
+  ["release.changelog-present", "Changelog"],
+  ["release.revision-set", "Board revision"],
+  ["release.tag-matches-revision", "Git tag and revision"],
+  ["release.version-format", "Revision format"]
+]);
+function checkName(ruleId6) {
+  return CHECK_NAMES.get(ruleId6) ?? readableId(ruleId6);
+}
+function readableId(ruleId6) {
+  const words = ruleId6.slice(ruleId6.lastIndexOf(".") + 1).replaceAll(/[-_]/gu, " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+// src/report/board/missing-checks.ts
+var UNAVAILABLE = ".kicad-cli-unavailable";
+function isNotCheckedNote(finding2) {
+  return finding2.severity === "info" && (finding2.ruleId.endsWith(UNAVAILABLE) || finding2.details?.skipped === true);
+}
+function missingChecks(result) {
+  const failed = notCheckedList(result).map(({ ruleId: ruleId6, project, message }) => ({ ruleId: ruleId6, project, reason: message }));
+  const unavailable = result.findings.filter((finding2) => finding2.ruleId.endsWith(UNAVAILABLE)).map((finding2) => ({
+    ruleId: `${finding2.ruleId.slice(0, -UNAVAILABLE.length)}.kicad`,
+    project: finding2.project,
+    reason: finding2.message
+  }));
+  const skipped = result.findings.filter((finding2) => finding2.details?.skipped === true).map((finding2) => ({ ruleId: finding2.ruleId, project: finding2.project, reason: skipReason(finding2) }));
+  return [...failed, ...unavailable, ...skipped];
+}
+function skipReason(finding2) {
+  const reason = finding2.details?.reason;
+  return typeof reason === "string" ? reason : finding2.message;
+}
+function missingByReason(result) {
+  const reasons = /* @__PURE__ */ new Map();
+  for (const { ruleId: ruleId6, reason } of missingChecks(result)) {
+    reasons.set(reason, (reasons.get(reason) ?? /* @__PURE__ */ new Set()).add(checkName(ruleId6)));
+  }
+  return [...reasons].map(([reason, names]) => [reason, [...names]]);
+}
+function ruleFinder() {
+  const rules = new Set(listRules().map((rule2) => rule2.meta.id));
+  return ({ ruleId: ruleId6 }) => rules.has(ruleId6) ? ruleId6 : `${ruleId6.split(".").at(0)}.kicad`;
+}
+
+// src/report/board/words.ts
+function plural2(count, word) {
+  return `${count} ${word}${count === 1 ? "" : "s"}`;
+}
+function openPlaces(group) {
+  return group.places.filter((place) => place.change !== "fixed");
+}
+function changeCounts(data) {
+  const places = data.groups.flatMap((group) => group.places);
+  const count = (change) => places.filter((place) => place.change === change).length;
+  return { new: count("new"), fixed: count("fixed"), unchanged: count("unchanged") };
+}
+function answer(data, hasBoard) {
+  const blocking = data.groups.filter((group) => group.level === "block" && openPlaces(group).length > 0);
+  const missing = data.missing.length > 0 ? `Could not be checked: ${data.missing.join(", ")}.` : "";
+  if (blocking.length > 0) {
+    const places = blocking.reduce((sum, group) => sum + openPlaces(group).length, 0);
+    const onBoard = hasBoard && blocking.some((group) => openPlaces(group).some((place) => place.x !== void 0));
+    const next = onBoard ? "Choose one to see it on the board." : "Choose one for the details.";
+    return {
+      tone: "block",
+      title: `${plural2(blocking.length, "problem")} to fix before you order`,
+      text: [`${blocking.length === 1 ? "It appears" : "They appear"} in ${plural2(places, "place")}. ${next}`, missing].filter(Boolean).join(" ")
+    };
+  }
+  if (missing) {
+    return {
+      tone: "open",
+      title: "Not fully checked",
+      text: `${missing} The other checks found nothing that blocks an order.`
+    };
+  }
+  return { tone: "clear", title: "Nothing found that blocks an order", text: coverage(data) };
+}
+function coverage(data) {
+  const ran = data.checked_list.length;
+  const left = data.not_checked.length;
+  if (ran === 0) return "The Checks tab shows what was covered.";
+  if (left === 0) return `${plural2(ran, "check")} ran.`;
+  return `${plural2(ran, "check")} ran, ${left} did not. The Checks tab says which.`;
+}
+function sourceLine(data) {
+  const tools = [data.kicad ? `KiCad ${data.kicad}` : "", `BoardReadyOps ${data.tool}`].filter(Boolean).join(" and ");
+  return `Made with ${tools}. This report does not replace the manufacturer's own check.`;
+}
+var SIDES = { front: "Front", back: "Back", both: "Both sides" };
+function placeWhere(place, box) {
+  if (place.x === void 0 || place.y === void 0) {
+    const source = place.sheet === void 0 ? place.file : sheetWords(place.sheet);
+    return [source, place.value].filter(Boolean).join(", ");
+  }
+  const [left, top] = box ?? [0, 0];
+  const position = `${(place.x - left).toFixed(2)} \xD7 ${(place.y - top).toFixed(2)} mm`;
+  return [layerWords(place), position, place.value].filter(Boolean).join(", ");
+}
+function sheetWords(sheet) {
+  return `Schematic sheet ${sheet === "/" ? "(main)" : sheet}`;
+}
+function layerWords(place) {
+  const { layer } = place;
+  if (layer === "Edge.Cuts") return "Board edge";
+  if (layer && !/^[FB]\./u.test(layer)) return layer.replace(/\.Cu$/u, " copper");
+  return SIDES[place.side ?? "both"];
+}
+
+// src/report/board/comparison.ts
+function compareResults(base, now, checks) {
+  const ruleOf = ruleFinder();
+  const idle = checks.filter((check3) => check3.state !== "ran");
+  const missingNow = checkKeys([...missingChecks(now), ...idle]);
+  const missingBefore = checkKeys(missingChecks(base.result));
+  const lacks = (keys, finding2) => keys.has(checkKey(ruleOf(finding2), finding2.project));
+  const left = byFingerprint(problems(base.result));
+  const changes = /* @__PURE__ */ new Map();
+  const unknownNow = [];
+  for (const finding2 of problems(now)) {
+    if (left.get(finding2.fingerprint)?.shift()) changes.set(finding2, "unchanged");
+    else if (lacks(missingBefore, finding2)) unknownNow.push(finding2);
+    else changes.set(finding2, "new");
+  }
+  const gone = [...left.values()].flat();
+  const fixed = gone.filter((finding2) => !lacks(missingNow, finding2));
+  for (const finding2 of fixed) changes.set(finding2, "fixed");
+  const count = (findings) => ({
+    count: findings.length,
+    names: [...new Set(findings.map((finding2) => checkName(ruleOf(finding2))))]
+  });
+  return {
+    name: base.name,
+    fixed,
+    changeOf: (finding2) => changes.get(finding2),
+    notCompared: { now: count(unknownNow), before: count(gone.filter((finding2) => lacks(missingNow, finding2))) }
+  };
+}
+function problems(result) {
+  return result.findings.filter((finding2) => !isNotCheckedNote(finding2));
+}
+function byFingerprint(findings) {
+  const found = /* @__PURE__ */ new Map();
+  for (const finding2 of findings) {
+    const same = found.get(finding2.fingerprint);
+    if (same) same.push(finding2);
+    else found.set(finding2.fingerprint, [finding2]);
+  }
+  return found;
+}
+function checkKeys(checks) {
+  return new Set(checks.map(({ ruleId: ruleId6, project }) => checkKey(ruleId6, project)));
+}
+function checkKey(ruleId6, project) {
+  return `${ruleId6} ${project ?? ""}`;
+}
+function comparisonSection(comparison2, counts) {
+  return {
+    title: "Comparison",
+    rows: [
+      ["Compared with", comparison2.name],
+      ["New", String(counts.new)],
+      ["Fixed", String(counts.fixed)],
+      ["Unchanged", String(counts.unchanged)],
+      ...notComparedRow(comparison2.notCompared.before, "earlier problem", "this time"),
+      ...notComparedRow(comparison2.notCompared.now, "problem", "in the earlier result")
+    ]
+  };
+}
+function notComparedRow({ count, names }, noun, when) {
+  if (count === 0) return [];
+  const checks = `${count === 1 ? "its check" : "their checks"} did not run ${when}: ${names.join(", ")}`;
+  return [["Not compared", `${plural2(count, noun)}, because ${checks}`]];
+}
+
+// src/report/board/data-evidence.ts
+var SEVERITIES2 = ["critical", "high", "medium", "low", "info"];
+var READINESS = { ready: "Ready", "at-risk": "At risk", blocked: "Blocked" };
+var MAX_NEW_FINDINGS = 10;
+function evidenceSections(result, artifacts, changes) {
+  const sections = [
+    { title: "This run", rows: runRows(result) },
+    { title: "Problems in each project", rows: projectRows(result) },
+    { title: "Release readiness", rows: readinessRows(result) },
+    { title: "Accepted problems", rows: waiverRows(result) },
+    ...changes ? changeSections(changes) : []
+  ];
+  if (artifacts.length > 0) {
+    sections.push({
+      title: "Other files of this run",
+      rows: [],
+      links: artifacts.map((artifact) => [artifact.label, artifact.href])
+    });
+  }
+  return sections.filter((section) => section.rows.length > 0 || section.links !== void 0);
+}
+function runRows(result) {
+  const rows = [
+    ["Problems", severityText(result.findings)],
+    ["Limit for this run", result.summary.failed ? "Not met" : "Met"]
+  ];
+  if (result.policy) {
+    rows.push(["Release policy", result.policy.status === "fail" ? "Not met" : "Met"]);
+    for (const rule2 of result.policy.rules) rows.push([`Policy ${rule2.id}`, rule2.message]);
+  }
+  if (result.ruleProfile?.id === "first-run") rows.push(["Settings", t("report.ruleProfile.firstRunNotice")]);
+  return rows;
+}
+function severityText(findings) {
+  const parts = SEVERITIES2.map((severity) => ({
+    severity,
+    count: findings.filter((finding2) => finding2.severity === severity).length
+  })).filter((entry) => entry.count > 0);
+  if (parts.length === 0) return "0";
+  const counts = parts.map((entry) => `${entry.count} ${entry.severity}`).join(", ");
+  return `${findings.length}: ${counts}`;
+}
+function projectRows(result) {
+  if (result.projects.length < 2) return [];
+  const byProject = new Map(result.projects.map((project) => [project.projectFile, []]));
+  for (const finding2 of result.findings) {
+    const name = finding2.project ?? "No project";
+    const findings = byProject.get(name) ?? [];
+    findings.push(finding2);
+    byProject.set(name, findings);
+  }
+  return [...byProject].map(([name, findings]) => [name, severityText(findings)]);
+}
+function readinessRows(result) {
+  const readiness = result.readiness;
+  if (!readiness) return [];
+  return [
+    ["State", READINESS[readiness.status]],
+    ["Manufacturer profile", readiness.profile ? `${readiness.profile.name} (${readiness.profile.id})` : "None chosen"],
+    ["Problems that block a release", String(readiness.blocking)],
+    ["Other problems", String(readiness.nonBlocking)],
+    ...readiness.evidence.map((entry) => [
+      `Output ${entry.output}, ${entry.importance}`,
+      entry.present ? "Found" : "Missing"
+    ]),
+    ...readiness.warnings.map((warning5) => ["Note", warning5])
+  ];
+}
+function waiverRows(result) {
+  const waivers = [...result.waivers?.active ?? [], ...result.waivers?.expired ?? []];
+  return waivers.map((waiver) => {
+    const facts = [
+      waiver.reason,
+      `Owner: ${waiver.owner}`,
+      waiver.approvedBy ? `Approved by: ${waiver.approvedBy}` : "",
+      waiver.evidence ? `Evidence: ${waiver.evidence}` : "",
+      waiver.expires ? `Expires: ${waiver.expires}` : "",
+      `State: ${waiverState(waiver)}`
+    ];
+    return [waiver.rule, facts.filter(Boolean).join("\n")];
+  });
+}
+function waiverState(waiver) {
+  if (waiver.expired) return "expired";
+  return waiver.stale ? "no longer matches anything" : "active";
+}
+function changeSections(changes) {
+  const added = changes.findings.added;
+  const more = added.length - MAX_NEW_FINDINGS;
+  return [
+    { title: "Parts changed since the previous release", rows: partRows(changes.bom) },
+    {
+      title: "Files changed since the previous release",
+      rows: changes.outputs.map((output3) => [
+        output3.kind,
+        [output3.status, outputChangeSummary(output3)].filter(Boolean).join(": ")
+      ])
+    },
+    {
+      title: "New problems since the previous release",
+      rows: [
+        ...added.slice(0, MAX_NEW_FINDINGS).map((finding2) => [finding2.ruleId, `${finding2.severity}: ${finding2.message}`]),
+        ...more > 0 ? [["More", `${more} further new problems are in the list`]] : []
+      ]
+    }
+  ];
+}
+function partRows(bom) {
+  if (bom.addedCount + bom.removedCount + bom.changedCount === 0) return [["Parts list", "No changes"]];
+  const rows = bom.rows.map((row) => [
+    row.reference,
+    `${row.status}: ${row.previous || "nothing"} \u2192 ${row.current || "nothing"}`
+  ]);
+  return bom.truncated ? [...rows, ["More", "Further parts changed; the list is shortened"]] : rows;
+}
+
+// src/report/board/data-findings.ts
+var LEVEL_ORDER = { block: 0, look: 1, note: 2 };
+var GENERIC_FIX = /^Resolve the \S+ finding before fabrication\.$/u;
+function findingGroups(findings, placement) {
+  const rules = new Map(listRules().map((rule2) => [rule2.meta.id, rule2.meta]));
+  const byKey = /* @__PURE__ */ new Map();
+  for (const finding2 of findings) {
+    const level = findingLevel(finding2, placement.blockFrom);
+    const key = `${level} ${finding2.ruleId}`;
+    const group = byKey.get(key) ?? { level, ruleId: finding2.ruleId, findings: [] };
+    group.findings.push(finding2);
+    byKey.set(key, group);
+  }
+  return [...byKey.values()].map((group) => ({
+    key: group.ruleId,
+    level: group.level,
+    ...groupText(group.ruleId, group.findings, rules.get(group.ruleId)),
+    places: openFirst(group.findings.map((finding2) => findingPlace(finding2, placement)))
+  })).sort(
+    (a, b) => LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level] || openPlaces(b).length - openPlaces(a).length || compareCodePoints(a.key, b.key)
+  );
+}
+function openFirst(places) {
+  return places.toSorted((a, b) => Number(a.change === "fixed") - Number(b.change === "fixed"));
+}
+function findingLevel(finding2, blockFrom) {
+  if (finding2.suppressed) return "note";
+  const rank = severityRankValue(finding2.severity);
+  if (rank >= severityRankValue(blockFrom)) return "block";
+  return rank >= severityRankValue("medium") ? "look" : "note";
+}
+function groupText(ruleId6, findings, rule2) {
+  const first = findings.at(0);
+  const fix = first?.fix;
+  const reference = [...first?.references ?? [], ...fix?.references ?? []].find(
+    (url4) => url4.startsWith("https://")
+  );
+  const link2 = reference ? { link: reference } : {};
+  if (rule2) {
+    const generic = fix === void 0 || GENERIC_FIX.test(fix.description);
+    return { title: rule2.title, why: rule2.rationale, steps: generic ? [] : [...fix.steps ?? []], ...link2 };
+  }
+  const explained = fix?.steps && fix.steps.length > 0 ? splitExplanation(fix.description) : void 0;
+  if (explained) return { title: explained.title, why: explained.why, steps: [...fix?.steps ?? []], ...link2 };
+  const sameMessage = new Set(findings.map((finding2) => finding2.message)).size === 1;
+  return { title: sameMessage && first ? first.message : readableId(ruleId6), why: "", steps: [], ...link2 };
+}
+function splitExplanation(description) {
+  const open4 = description.indexOf(" (");
+  const stop = description.indexOf(". ");
+  const close = open4 < 0 || stop >= 0 && stop < open4 ? -1 : description.indexOf("). ", open4);
+  if (close >= 0) {
+    return {
+      title: description.slice(0, open4),
+      values: description.slice(open4 + 2, close),
+      why: description.slice(close + 3)
+    };
+  }
+  return stop < 0 ? void 0 : { title: description.slice(0, stop), why: description.slice(stop + 2) };
+}
+function findingPlace(finding2, placement) {
+  const value = measuredValue(finding2);
+  const onOtherBoard = placement.severalProjects && finding2.project !== placement.project;
+  const position = onOtherBoard ? void 0 : boardPosition(finding2, placement.parts);
+  const sheet = finding2.location?.sheet;
+  const change = placement.changeOf?.(finding2);
+  return {
+    text: `${placeText(finding2)}${finding2.suppressed ? " (accepted for this project)" : ""}`,
+    ...change === void 0 ? {} : { change },
+    ...position,
+    ...sheet === void 0 ? {} : { sheet },
+    ...value === void 0 ? {} : { value },
+    ...position || sheet !== void 0 || aboutWholeFolder(finding2) ? {} : { file: finding2.resource.path },
+    facts: placeFacts(finding2)
+  };
+}
+function measuredValue(finding2) {
+  const values = splitExplanation(finding2.fix?.description ?? "")?.values;
+  return values?.startsWith("required ") ? values.split(", nets ").at(0)?.split(", reference ").at(0) : void 0;
+}
+function boardPosition(finding2, parts) {
+  const board = finding2.location?.boardCoordinates;
+  const items = finding2.affectedItems ?? [];
+  if (board?.units === "mm") {
+    const item = items.find((entry) => entry.x === board.x && entry.y === board.y);
+    return {
+      x: board.x,
+      y: board.y,
+      side: itemSide(item, board.layer, parts),
+      ...board.layer === void 0 ? {} : { layer: board.layer }
+    };
+  }
+  const reference = items.find((entry) => entry.reference !== void 0)?.reference ?? detailReference(finding2);
+  return reference === void 0 ? void 0 : parts.get(reference);
+}
+function detailReference(finding2) {
+  const reference = finding2.details?.reference;
+  return typeof reference === "string" ? reference : void 0;
+}
+function itemSide(item, layer, parts) {
+  const layers2 = item?.layers ?? (layer === void 0 ? [] : [layer]);
+  const sides2 = new Set(layers2.map(layerSide));
+  if (sides2.size === 1) return layers2.map(layerSide)[0] ?? "both";
+  if (sides2.size === 0 && item?.kind === "footprint" && item.reference !== void 0) {
+    return parts.get(item.reference)?.side ?? "both";
+  }
+  return "both";
+}
+function layerSide(layer) {
+  if (layer.startsWith("F.")) return "front";
+  return layer.startsWith("B.") ? "back" : "both";
+}
+var MAX_NAMED_ITEMS = 2;
+function placeText(finding2) {
+  const items = itemDescriptions(finding2.details?.items);
+  if (items.length === 0) return finding2.message;
+  const named = items.slice(0, MAX_NAMED_ITEMS).map(shortItem);
+  const more = items.length - named.length;
+  if (more > 0) named.push(`${more} more`);
+  return named.join(" and ");
+}
+function itemDescriptions(value) {
+  if (!Array.isArray(value)) return [];
+  const descriptions = value.map(
+    (entry) => typeof entry === "object" && entry !== null && "description" in entry ? entry.description : void 0
+  );
+  const texts = descriptions.filter((entry) => typeof entry === "string" && entry !== "");
+  return [...texts.filter((text) => !isBoardEdge(text)), ...texts.filter(isBoardEdge)];
+}
+function isBoardEdge(text) {
+  return text.includes(" on Edge.Cuts");
+}
+function shortItem(text) {
+  if (isBoardEdge(text)) return "the board edge";
+  const length = text.lastIndexOf(", length ");
+  const item = length < 0 ? text : text.slice(0, length);
+  const layer = item.lastIndexOf(" on ");
+  return layer < 0 ? item : item.slice(0, layer);
+}
+function placeFacts(finding2) {
+  const facts = [
+    ["Severity", finding2.severity],
+    ["Message", finding2.message],
+    ["Project", finding2.project],
+    ["File", aboutWholeFolder(finding2) ? void 0 : fileWithLine(finding2)],
+    ["Confidence", finding2.confidence],
+    ["Fingerprint", finding2.fingerprint],
+    ...Object.entries(finding2.details ?? {}).map(([name, value]) => [name, detailText(value)])
+  ];
+  return facts.filter((fact) => fact[1] !== void 0 && fact[1] !== "");
+}
+function aboutWholeFolder(finding2) {
+  return finding2.resource.path === ".";
+}
+function fileWithLine(finding2) {
+  const region = finding2.location?.region;
+  if (region) return `${finding2.resource.path}, lines ${region.startLine} to ${region.endLine}`;
+  const { line, column } = finding2.location ?? {};
+  if (line === void 0) return finding2.resource.path;
+  const place = `${finding2.resource.path}, line ${line}`;
+  return column === void 0 ? place : `${place}, column ${column}`;
+}
+function detailText(value) {
+  if (value === void 0) return "";
+  return typeof value === "string" ? value : JSON.stringify(value);
+}
+
+// src/report/board/data.ts
+function projectToDraw(result) {
+  const positions = /* @__PURE__ */ new Map();
+  for (const finding2 of result.findings) {
+    if (finding2.location?.boardCoordinates) positions.set(finding2.project, (positions.get(finding2.project) ?? 0) + 1);
+  }
+  const withBoard = result.projects.filter((project) => project.boardFiles.length > 0);
+  const count = (project) => positions.get(project.projectFile) ?? 0;
+  return withBoard.toSorted((a, b) => count(b) - count(a)).at(0);
+}
+function boardPageData(input3) {
+  const { result, board } = input3;
+  const project = board?.project ?? result.projects.at(0)?.projectFile;
+  const checks = checkLists(input3);
+  const comparison2 = input3.base && compareResults(input3.base, result, input3.checks ?? []);
+  const parts = new Map(board?.parts.map((part) => [part.ref, { x: part.x, y: part.y, side: part.side }]));
+  const groups = findingGroups(
+    [...result.findings.filter((finding2) => !isNotCheckedNote(finding2)), ...comparison2?.fixed ?? []],
+    {
+      project,
+      parts,
+      severalProjects: result.projects.length > 1,
+      blockFrom: blockingSeverity(result),
+      changeOf: comparison2?.changeOf
+    }
+  );
+  return {
+    project: projectName(project),
+    checked: utcMinutes(result.generatedAt),
+    tool: result.tool.version,
+    ...drawing(board),
+    ...comparison2 ? { compared: comparison2.name } : {},
+    groups,
+    parts: partList(
+      result.boms?.find((bom) => bom.project === project),
+      board?.parts ?? []
+    ),
+    checked_list: checks.checked,
+    not_checked: checks.notChecked,
+    missing: checks.missing,
+    evidence: [
+      ...comparison2 ? [comparisonSection(comparison2, changeCounts({ groups }))] : [],
+      ...drawingNotes(input3),
+      ...evidenceSections(result, input3.artifacts ?? [], input3.changes)
+    ]
+  };
+}
+function drawing(board) {
+  if (!board) return { outline: "", photos: {}, layers: {} };
+  const { revision: revision2, kicad, copper, box, region, outline, photos: photos2, layers: layers2 } = board;
+  return {
+    outline,
+    photos: photos2,
+    layers: layers2,
+    ...revision2 ? { revision: revision2 } : {},
+    ...kicad ? { kicad } : {},
+    ...copper ? { copper } : {},
+    ...box ? { box, size: [box[2], box[3]] } : {},
+    ...region ? { region } : {}
+  };
+}
+function projectName(projectFile) {
+  const name = projectFile?.split(/[\\/]/u).at(-1) ?? "";
+  const dot = name.lastIndexOf(".");
+  return (dot > 0 ? name.slice(0, dot) : name) || "Hardware project";
+}
+function utcMinutes(iso) {
+  return `${iso.slice(0, 10)} ${iso.slice(11, 16)} UTC`;
+}
+var BELOW_HIGH = ["medium", "low", "info"];
+function blockingSeverity(result) {
+  const open4 = result.findings.filter((finding2) => !finding2.suppressed);
+  const blocking = result.readiness?.blocking ?? 0;
+  const counted = /* @__PURE__ */ new Set(["critical", "high"]);
+  let total = open4.filter((finding2) => counted.has(finding2.severity)).length;
+  let from = "high";
+  for (const severity of BELOW_HIGH) {
+    if (blocking <= total) break;
+    total += open4.filter((finding2) => finding2.severity === severity).length;
+    from = severity;
+  }
+  return from;
+}
+var INACTIVE = /* @__PURE__ */ new Map([
+  ["off", "Switched off in the settings"],
+  ["opt-in", "Runs only when the settings switch it on"],
+  ["not-selected", "Left out of this run"]
+]);
+function checkLists(input3) {
+  const missing = missingChecks(input3.result);
+  const missingNames = [...new Set(missing.map((entry) => checkName(entry.ruleId)))];
+  const states = /* @__PURE__ */ new Map();
+  for (const check3 of input3.checks ?? []) {
+    if (states.get(check3.ruleId) !== "ran") states.set(check3.ruleId, check3.state);
+  }
+  const counts = resultCounts(input3.result.findings);
+  const lists = { checked: [], notChecked: missingRows(missing), missing: missingNames };
+  for (const [ruleId6, state3] of states) {
+    const name = checkName(ruleId6);
+    if (missingNames.includes(name)) continue;
+    if (state3 === "ran") lists.checked.push([name, resultText(counts.get(ruleId6) ?? 0)]);
+    else lists.notChecked.push([name, INACTIVE.get(state3) ?? state3]);
+  }
+  return lists;
+}
+function missingRows(missing) {
+  const reasons = /* @__PURE__ */ new Map();
+  for (const { ruleId: ruleId6, reason } of missing) {
+    const name = checkName(ruleId6);
+    reasons.set(name, (reasons.get(name) ?? /* @__PURE__ */ new Set()).add(reason));
+  }
+  return [...reasons].map(([name, texts]) => [name, [...texts].join(" ")]);
+}
+function resultCounts(findings) {
+  const ruleOf = ruleFinder();
+  const counts = /* @__PURE__ */ new Map();
+  for (const finding2 of findings) {
+    const ruleId6 = ruleOf(finding2);
+    counts.set(ruleId6, (counts.get(ruleId6) ?? 0) + 1);
+  }
+  return counts;
+}
+function resultText(count) {
+  if (count === 0) return "No results";
+  return count === 1 ? "1 result" : `${count} results`;
+}
+function drawingNotes({ result, board }) {
+  const rows = [...new Set(board?.reasons)].map((reason) => ["Missing", reason]);
+  if (!board) rows.push(["Missing", "No board file was found"]);
+  const others = result.projects.filter((project) => project.projectFile !== board?.project);
+  if (board && others.length > 0) {
+    const names = others.map((project) => project.projectFile).join(", ");
+    rows.push(["Not shown", `${names}. Run with --project to see one of them.`]);
+  }
+  return rows.length > 0 ? [{ title: "Board drawing", rows }] : [];
+}
+function partList(bom, drawn) {
+  const byRef = new Map(drawn.map((part) => [part.ref, part]));
+  if (!bom || bom.components.length === 0) return drawn.map((part) => pagePart(part.ref, void 0, part));
+  return bom.components.flatMap(
+    (component) => splitRefs(component.reference).map((ref) => pagePart(ref, component, byRef.get(ref)))
+  );
+}
+function pagePart(ref, component, drawn) {
+  return {
+    ref,
+    value: component?.value ?? "",
+    fp: footprintName(component?.footprint ?? drawn?.fp ?? ""),
+    mpn: component?.mpn ?? "",
+    dnp: component?.dnp ?? drawn?.dnp ?? false,
+    ...drawn ? { x: drawn.x, y: drawn.y, side: drawn.side } : {}
+  };
+}
+function footprintName(footprint) {
+  return footprint.slice(footprint.indexOf(":") + 1);
+}
+
+// src/report/board/page.ts
+var import_node_crypto6 = require("node:crypto");
+
+// page:virtual:board-report-page
+var page_default = '<header class="top">\n  <h1>Board report</h1>\n  <div class="facts"></div>\n  <div class="end">\n    <button class="plain keys" type="button">Keys</button>\n    <button class="plain theme" type="button">Light or dark</button>\n  </div>\n</header>\n<section class="stage" aria-label="Board drawing">\n  <svg class="grid" aria-hidden="true"></svg>\n  <div class="world"><div class="face"></div></div>\n  <svg class="marks" aria-hidden="true"></svg>\n  <div class="pins"></div>\n  <div class="ruler x" aria-hidden="true"></div>\n  <div class="ruler y" aria-hidden="true"></div>\n  <div class="corner" aria-hidden="true">mm</div>\n  <span class="tag tx" aria-hidden="true" hidden></span>\n  <span class="tag ty" aria-hidden="true" hidden></span>\n  <fieldset class="seg legend" hidden><legend class="vh">Layers</legend></fieldset>\n  <div class="tools">\n    <fieldset class="seg"><legend class="vh">Side</legend>\n      <button type="button" data-side="front">Front</button>\n      <button type="button" data-side="back">Back</button>\n    </fieldset>\n    <fieldset class="seg view"><legend class="vh">View</legend>\n      <button type="button" data-view="photo">Photo</button>\n      <button type="button" data-view="layers">Layers</button>\n    </fieldset>\n    <fieldset class="seg zoom"><legend class="vh">Zoom</legend>\n      <button type="button" data-zoom="out" aria-label="Zoom out">\u2212</button>\n      <button type="button" data-zoom="fit">Fit</button>\n      <button type="button" data-zoom="in" aria-label="Zoom in">+</button>\n    </fieldset>\n  </div>\n</section>\n<main class="panel">\n  <div class="answer">\n    <h2>This report needs JavaScript</h2>\n    <p>Turn on JavaScript for this file to see the results.</p>\n  </div>\n  <div class="tabs" role="tablist" aria-label="Report">\n    <button type="button" role="tab" id="tab-problems" data-tab="problems" aria-controls="list">Problems</button>\n    <button type="button" role="tab" id="tab-parts" data-tab="parts" aria-controls="list">Parts</button>\n    <button type="button" role="tab" id="tab-checks" data-tab="checks" aria-controls="list">Checks</button>\n  </div>\n  <div class="body">\n    <div class="find" hidden>\n      <input type="search" aria-label="Find a part" placeholder="Reference, value or footprint">\n    </div>\n    <div id="list" role="tabpanel" tabindex="-1"></div>\n  </div>\n</main>\n<p id="say" class="vh" aria-live="polite"></p>\n<dialog aria-labelledby="keys-title">\n  <h2 id="keys-title">Keys</h2>\n  <dl>\n    <dt>J, K</dt>\n    <dd>Next and previous place</dd>\n    <dt>F</dt>\n    <dd>Turn the board over</dd>\n    <dt>L</dt>\n    <dd>Photo or layers</dd>\n    <dt>+, \u2212, 0</dt>\n    <dd>Zoom in, out, fit</dd>\n    <dt>/</dt>\n    <dd>Find a part</dd>\n    <dt>Esc</dt>\n    <dd>Clear the selection</dd>\n  </dl>\n  <form method="dialog"><button type="submit" class="btn">Close</button></form>\n</dialog>\n';
+var barlow_latin_400_default = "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";
+var barlow_latin_ext_400_default = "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";
+var barlow_latin_500_default = "d09GMgABAAAAAFX4ABEAAAAAxBgAAFWVAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGoE6G64UHIl2BmAAhQ4IgSAJnBURCAqCjRyB5xELhCIAATYCJAOIQAQgBYM4B4h2DIFWG72tJ9DbdpQCyhtI7Z1N9qs7zEbU4DwI2Q5HyoQbQw8bB0APynj2//9nLBU5bIIn7YbBPEQlC7Mqo6lnKXE/quocWaDr7M5S9OY7q8cJiueKoUihQ+OdZ7vJyDDz7igY0cz2DoUdD+hvKPRoi427fTHwCj0mCUKhBLfKyWudRPGLtSXFcgvzR7TN/vkXr2CGLQnTthZMSPNr+RcPef+QOIxGocIKi5QskgKJSA8ZRzTSOxww78XiWrWdOGUl615QtJG53irAnV9MKGbkkuf/8w/efe68bweAa4BVVjoAHaSvKp08P89v88+971IPizBQhwiMVMpCTFBxIsZQly6MxtiMXLgKf5Xrdu06XPfv0uFpTp9cXpK7R9fGCgkQiBExuYgjSbAgIqXUZqwyMSZV52/ViVGZSrdf13VWOhMK1kYrnKKYrljEYDL/p1CG518O2J97X1tRS0IKs5YHaUswoQ+kf/f/muu/WxgSIiLJhChFVYGZJNqpFEOHPK/P903I69ms027TPSGtnv///rR3733OhacnA8lAAwSSZ0ayBvXB/kkchZTnmURfU4XQSwH/LlUP2KWoU6fHovzkrTWTsrra9MEpZD5IO9njZFlhcywHNDbV33mgdP/7sxHHNE88uYjlIi6L6PRQt8zvqcvvV2u9/Xp6eu9m4YBgPyAkm4qORRWj0Qli5aNc5q2rPnl7S12DhoYrqbDG5TL9wWswsBq7s9A41fVh+F9rGiYXWWHr6yoUkuz42nv2/4msBBIONQt1m73MBhDAws2c9TXiKWNNbYkA3/LXsodJZZaZkD3JayoeYrJ78KeHpqSr1P+fvzJaVGJELnmpZg8/Yis/xtiq8KIwVtRT1HTVhXWo1rYsx4Vus4YTNCRLnW63fY1qEEGw2PTvTbVK3+sGKEBmFxhLnhXWUmN85STPWJdeTXjV+P83un//bhBogBqgQWkoQNKQ4BiA4ExRpGYKDYK6ptkrjuYMNbNn/BpjQEKjpZHhCNKY5XqtOedc6HxofBDthZddkF6SuuyCNNjwooMo9vtV3lvMDrzEHxpDJZYvymJ2SGaIoiF5CaTKEAkl0zo8/8/V+J4oHMAPOK7tr2XFQBqwFsowweEojsIgqDM1k80C3WQ8aGeY9KW81P7CxbNia1Er6IdU+Pckqu/HNrgd1BpxqkZEjN/2/lvO2NcjpYjcBknFHURccUWCDFm5hH5nd1kzCSTgWCeOhRAFfPfXYWw62LN4qZ+IKEi0gtv72Kv6UYydsb46naFtbSOJcQcHArvte1CRmwzii1R4TDpr2vvo6yXASgDjIYNoGCgYmDCG3nUPQNAQT74QfxKIlBaiFw0xM0MsUiB26RCHbEiuCZBJKiButZB6TZAWLZA2nZAus2APPIA98gjyxFPIc88hP/gBMmgQFUABKgSxgIKAscxa4B12cuaD+KeoqQ68EEAfgoJQGPbRQSGYp584tQ6iNflDbQNdoKbWp1B5gqEsHNY6COaM0aQXI4QuW80LswCCnT8p9NwU88AWL5qBhpxYAD5kT49DJrcfsklL7vb/X+lbu0/ybO7dvv62Nz4TJJ2RmTXWOYUIhF0IPQhPITyG8IAo3CIg4nPuHQIjIvMJr2liY1XCwaO/+c0A+L897UtwsK7mtMV/7QU89A0V3/V28YenraOLdcAM7m5b23olhq6pKKrIyvZl+xh7rAVLYlbLeEs+1NCqW6nhRGuM4i7TnXX05vYzm9ws30hkUzUJ8q2CJZLTqO15DlsrEzxYf9Uv9V29qWf1oG4Jr1rnST9Zl1V/7aud4ps1tLaW1+fgh9YSWPPM0MzqGCYq0lVNVYeVVjHxwkQfpaiHc8vBU8FENPtT0SSFpUrE4hIigcWsmREUY/Qf/mH9tES+yas8WflebuRyzuZ4DqUv27MR/MP6CQd+M3RldXrzKfg+//RcfBHkaf6HwsEnFf6+VKgMpNLgMmjd4W8Q7m13+HsM8zcE+z9p3lM2BoQ3Pl56jMVz/fk224+XRq3Qoy8XAXz8yvljWqe9AUZ17LO5yroDi5YGNmbqRiRFyqdheiiU616u5Qg6BWfoL6k+Ke/sBxPDAvCwgctoqEhqi0JeUwxnH0KtRKFWhA0YtCAmVEVKFTBS8SRi2gNhBnJiGK0ZaTSIMYtl1gqXwTR9so7sGcXdN0tvLFvqrDGz1tP8+zGFacpCOrYxesO1NDyRAKyHEUq/mmlJrCfLWEWBsbgdBxRv6QZg4UMgcsIIJ4ZYEnFSwGgmvJooIUv6TCQHuVtncLJLZhFJR0UqmB8Un1aHAYixTZPHharrtMll+C2piOoQ9qmqEAdcBQyPdoXIcz9gnb4NEg+JhhggGogcWErmbCCtwfwvmrU8US6X70hld8MSzn85IxZgbIzxySOdlSiVD0yIAOsIhGDQn0OQFzCKXTakSCXkggsQDJRBBOTjCLF02AxBKJWe3AK3zV/ZmwubL7d5MHtpxfNlCt4njp1cCc2Rnw7DcZ8b4FuLuPAYePEAtzb9FdfNokQqzJ0XFkCdkVVrMvFL93cYg76VJul/eooHR5+9+p1w3Q033XMfFoLg4vDkxZs/f97ExDzIqXjT0PKmo+PNwMCLkRFTDDMWizhsCVJ5ssuG5chByZULmWgSWpFKWJVqtBo1EDc3Wq1aXPXqURo0IZq1YGjVykebDgwzzETp1t3ELPb3CjGCrgaeMKb+MHYizHQ9TLkRJm4KRnkbRXCVI6BdWf08+QM0AgnwT6LK1E+0heyiczP6jpv+3AbNpfz2vlYKbZ+jZIjwp3g9i8kiWsJ9tBWJhQpJMOYH47KvW1397GryhsV4EVovSJrxt4Fd3n9tWotXZoFJcz9M+asyqe/Xdv89pgmW8dMKWkQufS/dzoTLrnYXTgrf55Zl0fsLWWJzSu394ls4aGZVqR0e87tagkRJklnZpEgT7J8z5Mg1kst4hf3wc5FiJUqVKVfRFdZIuPWb//c27Tp0u+BvGRCOd5umz5Dbcy511UFByBmPV9TRjwl8Ner4mvP9Z9F5zvQck4ZUxm6jlhE/X5aKkDPe47RsPM/4q79p+I2z/aZ3RyYH/5S46/AdYNU7lVjM3W44cs4yL2z2GVKgNOyadVCzrFfP/GzIK6UVoSSEQDSVYiZz5io3SQ7kPvvj2P8RIHwhW6GcFkJdptSzJS9mm5oyk16d2m0K3ATrbtvXO7GzMbeV9OcvfX+YiMFX16zV/fPLeNhD1vfy+MYrQND79TJzPXFHXF5hF9S2sGe2qbzWRg2xeGDIh6/d5xb06bULV3tVvPtizohE1gpR3VWRoT7qFlxa2Szkmg6ewXfG36y3ZO77s6EMzfFBvq1eYvv5YUvQ6hL2pG+8Zn+35lvJCjT2R4t2p+7STiS6Kkp98UyQ1HrTeYNWhq+cUjvo6cAuZ/b8KNJ4kYJVkG6o3ohEsHG12rIICvRziqJv/FeYErKjtYzWvElCA/4RdUrMn4u4EMrhOuqYud9QFWJjxL6aKpivyroFuxouPE95wUviqld5Dft1QYlpAS4PSSlMUbksp6ymEoyNADZvN/QN1IYnOBmXiJqlYFwLg+vKCIVNRRM9cX89I+tMmSXRFRncaEh5AzTINJzL2WUxdGqoYp6SRUuJZ4kps7gzywJrK730kHU8oSmLGVcqA4sY01D1XsbPyvg+FUsrstrhYzMEx7S1whQ6O6fp4TIBXAnF1UjhWqRx/bbDDVv86mWA+0SIbSfbxySTXSqCePAKLCX/MHjvrJOJY4u8FpcCziLQHh+fJ01h26Wj+AdkFKihXtj7mo6FzEfC6egZWCTs8f+u06ofYpoRKgHYCtga2AbYFtgO2B7YAdhpgfQFRiyQsYDDZHLKkl25E4oUK0npT5lyFSpTU3e1M7qj27fcfi0u6CdBAAaH8ZzYnwb4uYkHmTlpPNJXYoCJhY2Dxm179N959pe84r3DA5+AkC+/+FuJ90BKFvmZ4aKgpKKhTZii061hKGFnEiVJMiubFKll35p0I2RwyOSUJbs/Z59yN2viLk0aKZJiJUqVpRwVKlNFqklNn7u/du/qVqrfpwZMMVWjpmreh5a0bm3a00HXOTTDzLzt3qy+DdpL7duh/dcnds+F9fubD4KGLkNi98cH6T9igImFjYPGbRtHYgbMYsuye3HVN2XvEjlGr0PcTcAKxvTqe4yNuOF9+bxgEgTYigpGQL838o/ncYQ+7IWXMMr8vwZ70VBeQnuaaUVycHgDci91jSAueyoXWgLDwmHhgY+jpyvswk2o/M/xV0H47C48FyMm2BwlAgefj4QtNsVRB2y30fL/7Od67m/OBWbp0qJBtUIuCM9c88y3wEKLLLbEUj2+ssZaG22202HYAE8Ba4XyxcByfKvwIDt3B0ltpqAVyvZOs33eWnAF4sT22VJ2qfVYsltZPaa0YJRCHBYch1/4Ux3wX224FXPbw9Ik8OmbNd/CM99c7dXv1nF2/ueqPfHTlXm2KtCHYGPx5i/EcOGiJKgTMXnxIyYXJlL8JBiHSXceRkYrQhxORHgQCialYWKZTkThEggSSs0odhqH0fgCpc4ZmHEqFoSDR0RJL+b4HllXHc1HAAXdq5DE75LaBnRSX49OqKuvRf3V/1bahxPafb06o6qiCG19bH2JG62XV8pfyh/LPdenBWc1105Fs/g5ny8m1AXpgvenlksB4Sl7yCyZIWOZkpFMZCZ6ibarCa4t2FQJpuanPPoQfYj0picdJzIlLzPgc4s0UED8iZiUl9nmvLTyhS99pdcyy62w0iqrk1QScgmKuvEXss56G2y0yWZbbD2sTGeieQ2ICbAjkBPXahzQjCGfjlwgH4gHV3uIhmfBxl7k7o0SYn580KbBCnXBXGai5Cg04064uDhdiOsmRFftwhUtlm7hp2jr3DH7HzDkPZ8DI4GiQKMgfIgOCDCFEf7CauLG4O788BpbMdN3xg7/CHlPrI8QEno7iOHwXD3WSJegshCBLAwUUJscckRPLwwNMyDLlbksF3CAy7FE2J00qS8sp5BmTl9q/8glUE3PZCxSTPQbBqhrawywu3mechRTtH+zdxv1NjngwzYWjoPlXqmb3QyGQ/y9DNBtgPxX/cAypQmgx05HQWFSHWKzPe97WyAwgV6s6YbQL6nqr7P1oB41RBGKQ8mWEUoCJWKJVKKQREgsklTJ1tCRlC/1HfIAJpAwsFgZY5J1OCwCVKPYjxVIAiTBH9UkiRXoSk06cHOXfnv+v4OLPp8+NxiA/xbPHwTM/zf/w/lnPymb734WPtUfzXw0DhDARsB+HoDcmc/N4dzsc8yN+dBGm4PuOe6JH/3svlNOO+alvS7oc2KcH/raW+9c/LQHOJ68r1uiMxxAVBlCIpR0D2HDbM7INFS3Essi3jknnfe9K/GAhCOti0dweMfe91YdY4mGe9H6U8T/e+yMf5z1nYcOeeSZx57716/hwm9mu+VbF/0eT/jTN7bbETb84BdHwoFt5rhtt1326MfGwERj4eDy4otPQGiYQEGC+ZBRGU5BQ+k1tWgRIkWJE66OVaIkKZLZpEqXLZNTljHyFRglw2RlipWoUOqNck2mmKpRu2odtCr97z+DYcINN1113YBrZnP2rd33t/JXAN18SZosyHsJtYLapUub3Eedb+uc/fwiRbxf4uUwxWhYOL2nV4rxFo/ln79Uxj//x3bKRP/T+Ah9BTauSDrfoF7+CtxYJruPM+SPO7Kn65RkeT2WkbGW8J2USa8Skk70jgi0y8xRgFixjjlgcmpmHtzwXRaIGH3hma4vo4GMzMM5KBoFdtOEcjav3GoxevaaZxZTXqPZm7tnOMrE10Jq8UriRHgNU63lJEwG+bJcUGNAJR10tfORGkzAH0bJv+o01dkf96nbwTLnuv87RJabfFa+nt05r22mbzen94oC9qQJp0ptKG/SwlhQwY8SzJD/Wg+o8ugZNt6ovkkJJJmoGrcKBafIMek9kB5OuXV1o6T2SOswXWVlTGx4ZWVfdZKUiEZVHnSdLFO8OhaAPpj3NAFLfFiMnnmmzBtr4wvFsWhrBSGKxet7bImuppGdoAxtKZUq2bMPj5zI9tdnirIYcpnPeyHumrSvQdQqyC8DcvOXxOQ4mmMJrHChguBjKK9cMS8gOJuJ3J8Rb02GXq90KoCipRLHVyL7JQd0Top2p2Jv+5qqqJVp6fR9x0YN1NxRZIocsiiEG6B4dJw8qB6llrah6w3lVJZebq0Mjb+aPfZzqQ9NcvgBadIjkIg2JafhpNj2w/LWiNWOdWygCK1tPk3Z4yij1AFOg+uDo1vGvDKkge9CDhU0lZ1apBGu8vI6Dypz/KDnUlmVR5BlFWwchiLvPX3NeiNzD1p798LGwXnS2FJudVZRQOGRnp/HEdUzF6pPkd2XzAVmxxBzAua8MYrtEpS7k9/qlHuyPSs5sco0JOCopVeDygyHhSKjTA1P1eO/NQvBNOsRJF3/opQul9dwo5CwfRiYN48+o3mQobHAK4qr3jKRqJfVhZswI/fED8QJjsqIX0cpjo75t1h+pY46CmixgiEhMCUB2lIOOlIeulIBelIR+lIJLKkMA6myewzxwpLUsnEYBA3R85xRCu+kY1PZ99F1umns+3yB2LjBTGhLzfSdkzPhk2mGbCPKoTDlUoSiFKM8yqdGY2EGtEkL8/LIakFXrqIbVh2tsRS5iQVe9ChfMT3HJYAhfJqXtCjFvX6iYQyHgJ3lSzS8HXfNuOyVQprth7dqoBnapn5yIQI+Kb0rxg0wy7Y4hwg1JsetCvo/AHb4JoslSpqZL5AEaDFUPUPKzM8ixxWaR61j2i9BsNHYsWsUQRqORjskZ84MruW3u/YrJoSRyb1jzdedhGbvd1T5BgT92+iS4iPtkymBXBv6XJjmJQPanEIPF2k0vBIsejFKB/xtZhnLz8Op6F3bzMV8t6M+3w5XiexQJ2RQHVa5ZI2Y89ja1CDPOBEWmCYmekkmg0bMdzXps0mQWJJlkBZN6VQ5WLdSVQq4x4gjQwAX1oieyBY82Zo9HEqWQHKem9V8WiVG1y5+6QYOpq+QQUbaxfCmqxSrJH0AZEISwPg1nmrCnKx4V/kWGrRijXZuQCUr35lUd6atHcAwD06a6GqgDIt3740ScfrKiJ9yauob82+GQ1KIAxW7fIVh1+xrQKtNWSR14aX79qPum93Zd+Pqpn6GM3ATk5XuwYvIdk3S6wuZd/qVsciGi2Q4pEBPTTM7PZMYVExvcn17QYtGFnlXHlGqg+77H+J4fqcYJjAxh5Swp2xl0dhU6bOqIpx2wyYcwm8dpe6zcqwaoumPd6Y25+1Ki1u/xwWS3vvmfvABBdAlyRXqj+98vcDTsUDfFjQY5EF1lP2MaFYeokfZC6o6OGo0SRBsFvRSIAzDCSNJEG8WTKSUpzgFyAgzWZBvESzkQHkeIKxkQb1FsJFjtOLwIHUEQr9ZcJACYxhucZIE82bBRYpYVcK9vJEt7FsEDzniBATgJQvuLYKPnNteFJz3xNdI0n1R+DRKw1icQlS6DVogg/ND9n5AuIFQjhh9FJOPigzoDRb1Bqof0PzgvdvEcPgYTh/D5WO4VQCHH3D6wS/YxPH2cXx8HF8fx08F8PsBs/pXPyr8Db+1w9tlqcs13xrYDmKNVfXNHcsNzcbufKX+S+sqDwA8OjIFAJwmAnSMiJPA+jfAiT8A/xHoUzj3PwMAADq620ewH/lvFIgRPHE1tdOqsZuZdj85NX2rIexig7rK1GM1lcZvcqFeO5n8mlXVArn/0DR6BunOoTid29GdS3TUSoqZp42udc+wbFRMlItWkR8y+Kw6KGYIIkWW8zF16qbRoKas+vIN2OWgFqy6QhheupKilTq2llhszhTfVqRZGDyISmEjbES9cKfaMyaTgc3q5zvCk9n4xR54UJ3G4oI+Eotl5gpU3O6r6qSRuVts8AnHkAODJJ6uZRMf2+KDJh9cyutUmUk90MuK0eSqzdnN/NpT+kyRfeUaMhY8MNY7VGWs7TC+mV95Zkj1VFusCzDYQ+L2PI+U2u35wjR3hXSHOoiLPezlx/P2TsLixFmnYSiO6cmSKItnM5Vk+74py25bMaibvizyi86ZptShN5MrjsS+6AgSN/wM7UA+AiGhGR0LWzogkohGgUCbdF/CM9gFpNc1Nm5CHtEMLdBU1ogS1JZ5GWxybjuxi8rIkvMkIlkUx4CiZyRvn/qfcVIAHUsr2W/4WPchDyxIdle18j8uC63IK/uauADNF6Adhgxp8zM2oz2IDPJknhnrrMhkPhierAoUBUdbW8gUNbDm3ij0ija2GaA1GhEUdnmSAODSJ4jyJYsqRUT73Fsg2hfEKf/4IpNhCQ0J0jlzpOmLFoZTT5BhpkpCK4htYi1n0HFz/ttJKTuq2mTuWSO4zafXtS80SQxgV6P12heail4fK/AanjoNrTqyPoS5OpIxM61UxKL0itYcwW6mQaXApzg5LVSgwDE52GrMNN3MWZ1Na8pU+ErUllyW25HT4m12VlpCwhtdp+HrQsED6TTjiUzKGTMfNWpWNDnpwpbSEYm3cTrfwhxFu4c0PizYTqXI4Wu8zc6GRPLanlc9RMJ5U0llJSnRqGVVCLLzhWIo0XhtpQUi13JdBdzh86aS2UX0yETaXpsmSqpjiQRx6oDp24H/qhL0jEwXuo2bPjKbWumzcraZMA8hmbEzgdmQWsMkXMtllEYzrBZKNdkMPy/ZOovTpkAvUOSOtHg7i3wFfI6jNjwNZ11vQhCB0vItOl0CyTce2HvyCOSn0ojYOi5SwNE5ygx2V8lgssDux7e4CDGxtmXDqa+pOxQyoMvG0gsfp7ZkNZ5IzTZqm/seN0QPYsf8YsE6XnJWkZtAg4BwmeuOex5UZL/ArbztJXJrqKF77mj5BH2lEA9p1vkaYFk6f1XPFkgeK4rc3PK8sYZY0Y5oWStgcReNX+lm7HKInB6xd14u/AXYRESvjFIJYLzRZFRJBhWxBOgDuNNbqn8NKvUuXiZfqEck+s+s4KwtZXXZ4JOk3f2FXMpP75yGWNKNaFGnzMWvAaFOixDeJTXBCm9tQ5l4mBc3QLu3yB6wE4Hx+dyX3BLczPwE7BMO2/JhAJaXusEMqAGFPn/665jjJb++E/EwFQHdqagXHJ5JvSFU4IN7yI2WYXe25+Y6RrJqia6o4TUS7sJOwjPYSBsLg/JgtMfYzhJGBdDW3YOjBoUxmLm3KeAlLh0zcsmAlAOJXaMorVxUmquPruLQHPt4Ep6A8Vejta0/u1Dd56BpETYJuzfkmQ1z8nfamDUFoGdXfyUhRMNcuRRml8A/NzkZrYCIyJWmC/ED+A47d8rIKvL1LV1chR9BisKfhMWk0rSe16WbGRFIPZ1N6mY88/NkMO7um4UWsrWya4J7TXcvWF5UZbTb2ZLSNcP7ovO1rAFi+vqBlnSPXPp1FSp9NXp3sOlOLs5fruUmgTH5yKxfaxlUd1npNTribWB/n7fIT4fWo9jbMqDXO2McSPMKZJ7teeTXfCSDUKD4dP9Dd5oRMSS50TO/jpOhH6yKSunMPe+YBaKGi+gNUy0roUf85f+2lo6xA/2mvgHSNKvK6sA0zB7J9IxRSW2zTaiV5sqllsFlPwRTBtOuilaVVvgsbiehKcTQntfPkZ4cJWHjGXxOD6q5wZtdPV2ueVcKO9sZ3NQHPZbFxBtM1f7qvUDhneW6Te/hzHln4xZ5R+gQgGDcQR/D7pOs2exJSHSBmZeP3vp5WQLRutj1i0T9nAmDPk7XSFZx6JXIQCsV47SYtLAwuHDI0GlepcosKYYIntIwXATwlWr0OhIskU6geLhJMjpelE66Vd+EcAlj24XpkgzOnCPACj6X7DhzPOFaZljK8QRExi1h0Gd+prpPgZnWxyyjXZx9ngyIMuyUQDHSjSi3xdQOaRzd1AbM28hDd/HvhJYlLKlyjWYQmlbdkxmws5aAmngJ9KV9XHK0CfSDAtj48o/xRVZ8uhUx2OQoxuipEEFAXOA88ZXyUx9vh1e+LdlFTdFKs7YpDSRtMqBepB1iacdGRZsDe2pnxxO/93KqxnmcDC3+DDC/zeClLctlvttJ37LGTPN7Ga1ygil2aHIaWNINSyniktPJM1lyMZ9a1bvOPbUMPPrajxd6zskewfOlt2mTz7vTZv5JXfL0r+HrG7/3fgtRoaCctCW9c+m4ut5tvm6770MJF7yPW+2iIceavsAzfKKt2xRfqNEMrCi2ok9uG6/OBXez2LqjbvxJhYCKkzBUouGpvk6GvBVr0X/ErLNQQohhjC8EWqhaC3MlSBo5z5Cv9EVhIlIcGNpgJ0hRk2G4o0gDL7m8QLMmlvdJkYdd/jmTPT6nR7O6JxMm6QLy4o/yWor1oLWbYC2X1Hi4Zpt2w6vZzA1TlCrXEFTS4sD+Rh8HrdstQZ+ulpLLXjxV3bIC5wVLFlI8hkl5nBdCqM6fUZvSVat2YLi/4sNdsUPua6Al1xgM+VKxDshasJFqB9N/oNEryj/jlsH3SG4uRB5lkiwjk7KchAfdPOUI8uglRO6boC+GnsuiHMahjfwKY1tHxiABd2SMBnSOrhscDdFVt9O1pkSERNpKCzMLeJE99WCHe1IbR1IT59JRHbT9SEGzLTKXCNS4OLWlZEuVFxgz5qY8gwKTxULIeAE/LPAizoM4KD6S80ERDKUdQDskP8wYf2fDteZMePSZmftF67rf9YNelzLAiytyYFx2oAUVUi4NW6gLUqE1wLVCAqkcAVM1AGl47qewvUZDUNtUe75qBhs6ps3KdufOXE7qukAsxdoeJqn0XHrmKlrfHWrj0xBuyxMH49pWIKaQIO1apCR29BQm7LGfuhCkciFmlDs5OD/AWdOV9E3nD2buu0Up7tu5qUoUB9S4nIvqzu5m1FFNeJSZcNdUL0w3UnBngrykh4+urJpRh11vgcECWDTMcFONt1dV/ZoZf25WxMH5fBlvREFjk0A3PiHxE0QbJD7G6RYz+qSi9yF2DtBmW8W5cFyw52FBw9kEsvChfX81kx+DuN/wU6TBp5vDmQ3FzXwHPM65zUAiaDgljzuPjJ6lwCo5LSNCtY7MBzbBFK3yCCeRfQxNoyMdRC3X4nANPU1R5icwgVMuebc3/e0QuL5oR5bUNcxJAm1uoKzlgkzu1blE36iBSxTJ4vG3QHGiS/8WGRcrsmDkUXGiy7TNsOum4dVZYoMX+tVM44qi5xS5LGDOpc/5J5KZYpwInoizvosujS31b9X3I1qEo1MbZCBguC9PDNUZmxxZL+J2celNTidhyEk81buvkXGAtG/9VaEkJ0b9jtTImL20mrUGBNNnqlTy/mQbs6/CF3CwAm6MFLFrokbtlsVCwbieRoEEu1M5FXJJsZJIsbFQF4z5eiMGBZNQVGXIGMbIl/3BaAn0e3jMIBG9aRD14qOxDHzjdGyENTvEScIiN2+zsYWhzj16E8Br+N0o2rYL9nwWAngmw97Svsj2i6k4w74rBhn2iM7qEazmf6skQGQFhKb9nsFjFcnhNcMTC5xCWBsf7jturaB+fx6fBozv73s6P0Ei+1dxMm+DamkJBMR8uXtrMwqcFdJYVM0OjYfArDmNfJTIYaPeJMWIIBPYj0X1LWpoplQDt8hcTpbHq2dcQXz6m8CudFkFwYtcxiRbdm9PqNzXU2TJVrRmdJ68Ulbc0K84jDEsd6XG7BimV/ncXuNonB60uIj3I9XrzVoJExZP/8j8iOYHOlKtlHgr05t1UNKvKfeasMFs/VZ9/enMw9wFzrCWkfeBujoirLL+RBcqMl8IXPgENYGgsslKWpgqIaQ31/o4za9xwDigcR5vxDcXMZuuRbnZeOPjIXDvq01WmvQr8ighrxAkom/wnd/Qobzf/rxzKihkqUCwgzsLQgKE9zjKIz5PSdCuarM8V8PgQKhFnvtCwHyUyVzNZK5iVkwrZaMIkU1EqLMYK8+WnZ58YG2Y+OwkxcKSli/5+DqWEuaMEIBOKdC7MWa8G5YAcMK0X6Bpd/sFQs6Kkqp9kqZHGt/EfMdcEVZBMjGbJld+Otzy4h2MY4TMJxJpb8+zvlNl61YsrFvQ2vJH/2+QO5VTG2r7miTMv8hNQlZacKtOj9ttK08IbS6TyeeyrwPkMiEb9d+idRZHl5/od3RsjyQc7jc5WnECqQLEiBAjekoTPl9ZwgM9ZQJKswgGgz8bIO5o6zeHHcUX0jR/VN3mlg6rDyEJT6m48qF8LnvsoQAPaNFsyRaM5jD/XIOsJbT6sYqJHRKelL50urKzr1ZROzXsmi5wgXUWfzCb6hBE5eJMxZ3DXR1w73rv0LQdADWEGgjVAPAgvDPndnxaCqwtHCWkuxW6B38gZK1FV2Q7+V2w1cnyz/LPcis/WFJku6Ue0XlJcot8F+4WpBDGyXggJ/iW4rR3z+rGdw6bHS2u7KshzFEWxZtGXrI3lfDjcb8jkQkPgwsuHfTAnIc6hyzHp/gQdJMUAA5nCoRwp1/IS55QaLAlmnCQVW20NntCmCYhRyzscSXCjsv1u1xOtjT3GgOSAetzIxoCx2dEq8gmw/csjPw7R4CQnUUpgRN2BLLyJjAIl/q4qG+hFoAaI297OSR/iiLHqbOodZGn7kexRZTA03exkfivNMdCjXtIQGxjqL7X5BgRStDyLzYQs/7Z6FHPZ25ssb9j19udfaEf0hN6t2QkepF6oW/5qC+ZSgXu2vPSfn8yHbybZoR/Wdw5OJmuiSDI/0fQnKz6WyPuCY1uawrpSxm09/nwmtCaNYxhXeeGBxRF+71ZwN1ivykJZ+QIf2u7Okm3n3llFNv0bDf0+VQ+Ko56X/bB+mVFCI92u0yscjRbzZ04CZ+UbaJDVcb5jhaKiImLuv9VZZW6MHeizO2ySczltPKfuvJAoU5X63Doaxq0rn2AFJgO/3tAM6V+3Gsy47h5JyDfErLT8HhxXEfGbjcGHGu9j4QcHhnaqPbg7uiQ2/wsXDuLZyO736ux2LuDf48rnVdxjwbUBkrXXJRbJvO3Paw8jQk99dqWXebx2J141uux5KdEi2UIcYIQMfcf1vc4MlptjT0YbvJQtfQJOYFIQUtVXeAiITuj/o2M+i/eID9LaVA7quwcCCMQsvRV3kQgYFUX2f1CLzucn1aao9bKhc3d0UGto8bOhDAG4SxD0h9x+XQaHhvn+tnB/CqVNW6tfrB82MSagskQvk1IRryekfA6eJpcCP2TVWdxdvmP4poct7pKfb7yUu/x+sDR1PiuFzvCC77zp/J20RxTjom3SYJAAE2PlLJLx2m+aFy5Ur7sPXZ4I7PpkWMCLv05FOr8ySxKz06/BKPZP5fER6QNffetPOEvT2GMpzc2nbHy8Gj5lSN8vm0owGRO3ij7vRUQNGAf5RrJXuLyUYwv74mugRIRBAoskbfMr+g5Q9a1P2cNucYo7paDojZCOKkR9hWuv4b/Fz4HwrgAlcIgaqgnZwmEimiCA9Gb1OirOljvABmZJq5NzvFvShK+xlGgijZF4yV91S1DAOQruAaZp1b6YBl8htHRH03lTSXMcjsADfaAUlockM95nFUWiMT6qih34CorjZIhiP1Tym7rj5RYqtV0ppCb1uoD/XGaJwW8LgiNABBmO4Iqo3zgP/MnRXNNDZ3ugLlSjuuR0VaZ67aWnCOELpt7WCPbO1dB3XUrM0KrAKDR4ROK+FXK13462GPC2Z6GYFgwVU3jIbxo/WvuAg6lVX8qzWyMML1lH2W57lyLN7+73pVcdMxi+3DqGVZNnOH9PjPtSpI7FosNxrBGKjrugAhFoh4+F6Y9uHR2nG3xym1axfejIGTl4Wj2MBlg8RmDkZhhyYaPv5Br4+2/jbT9pefKh7K5BVWryKvCbFGGAFa7ImQR85PHi67Bk/00pmThhuBsjzAWnBZaGyMx/qcGvpkvIGY6/fhJc/xXd1xZT521WY7VP451xF6L64lEwt3h+KtOia/989T4X9cGFvZmRz/ybhWD15SnIYsfJLJaQsxyfGELH5DQJKltgSmLZ5fnhHH8Tf6Aht6o7CJ7q15LdHYtX6KWPrG0zOOZv3SJSrJuedQ1JobQDQC/fKdNoY/eGxkrN2Y60KH3Rlrdjy1MR7bz/L2lifbWNtj8b2PHc2W0DNGM6l6xJ0x9tyLKOGPFk/1ipXliZW4Dv+6TE+h4YShS6OMvvzzLeP/fnd+dTrUvqJhDpU1A7AcVniNBBTFXjI7waBPl3i4fw/tZdt532slhPHmJJ0GKELdAJuO7R++Xye5/ZVtSYNXH2zWKgdH+hcTGhvLoZC/RrFuvUR/UWmIErtyVsCNf2RrXFxQ8FLQxeLODoEKJC96qEZBm19GEOXyOA1MFe81hq1KX5d39E52FixNVgmjWV7RftvoSWN23eZzykY9jI+GN85HsGrLI8ODzAsKqDCKKlaHisVlMQX0ng7ClvJssuH+txLZQozPlJTntJdh0PSrVaq2jBt2ahL8TQchHeLRX0vqQyCgQjJUUayrNl2/Jwsbxz1i10dn4bH8oa2G7N4iHe6I5HnogyPSX641GxMkD59eZLc9/3K+VwjFWW2xb37isDbsVIG3AydYi/OqxTHuoi07f+w5Oj/zrZ+2Lxi2v4qDmO1IAQX4+OWKdi6Ah7PhZNWQKZQc+Xp74R3yCYYSQQ9g72DLs4UsOfBy1KPzef1Vll4wsxuFGo9tUIftAKP8gpdGHu+NMz5u5smCHWyYiWmh/XyB7/9teG+1LqNONVghtAOR6Vw2G34yk+ufP3aCWPrW0A/c+2fqkWrph7HWfp5aZ6ACcJ4RtX7ZHE/vF7ghOC22N4QU1B3rm9Se+zp9h+YV56bUzrpX6l6WZcpmxkuppTeDJXciI3BkghtCfTNewkbAg6W+OwsxXkVq5oXTJNrW0bgQhHKRg1gSpbPeobfzvAvXcwkx82u4ozmRFQqQi3V2o8j1Z6f8K1y+8IZWwrpg1K4puYfofuXTZKA/fd38jkUtQBEriBxjjBIWibAjDEJIKPlGHjxVyHBufdnLjGl9XSZWtWqj2SokQBiEkcpZpFc0cTmLTCmdhndbfU1pjCsHbRQ0Dbc1jnVU6aXDEiz9nqHU2LugaNBwgPhKn3Y87bW7cY4TQAqFRt0qjnTKbfE7zXWxq9uym3QBgsrSE07fBHS9n3BSVA+AUYC84ARiTas8YAH1eUTr6N50pPUHNixEubSylTRZrI8YK+A1oNvTqdAf0Zv97ytW3KBaWxsT93QRA6OsWY6mscrXNN5WcNG+v+OlbmA1LMFZDD4FIaOphYYEz2NIdaOkuiWeFHcFEUhm7BBU3lwcCdWUtl/IKTMLtP/D5238UsrBy1Dj6ArjGzZ9GdSEooDxEg5BU/D2IEEYhX8lVf6j+UZChr69fB7f+h3U/ODS/Y3C+GDvjV5k5fiUeyfdRJChaCIMUA+qj0ZG/C14GwtBNmgFk8E0cVGvfTUQUcHQFp9KXz4kBMOQiGBKbbvRNIG5Wcky4COBanZ8siTQiXAjVEHKPFOjzaSima9P823k57N/TBlEW63nXNsbwrsmUsaxI9HjRK8hZxEWKYPE2v6b9ZZ/V1JLqIEDohFAzob7xVT4/+L+IkrivoEDPsZr3ZD6ez40X6vicAiyoH2MX3w0OXkYSwCzqFOZX4pIH+ZtZab9K7wg6dWcgLYSQjnBp00mmIypTxObOWW8qEgPgkX5XGCQrWtgKCRAqIFpn9eI6ryb7sE6953aKXqP0qv/cZlDvPRXc0Nz6roUCSduCOjbbsWBeMfe+rkTe8v20DsJ8CFfwvMJpGWmWNI8Nt7fPHy4bzB9ptyZ9uEVnqfpsFnAHi2LvFCvHvq3FEB61S0AlkikWWD5sydtfQUeUh22tbaVpJ8Wfs+Dp1GTdgFN90xB5aqZ4zTkncoaptF5m9zSq9SljqmZopP/+Pss3ecnGvyeU4eFwV6TkRUGvDTLKnq+Rxtn+LwwRvx0ZQdugRUjCFINIFLzwmpwEBcCSVsOk4Mp1PDpXGDDI7QQaxCGUA7BHNn3PBpqWTCTR+7sUaBkpyJxahfjIx4Qs74Ll3wxy83lMr35d3RONRjpDibUEo1gphpKd23rE0idWlhbzatsf0Yi/eUKFlkH4GE2PiTyHBQBkXY+20asye1tgpue8zOF0djU5AtEOX+JWTGRyuLnOnpFrS/TMSc4tplyp0n6imY5waXuTY9p634vh+sJPArLCz3+K1Hz+lWF4ZK/54SDzchWiI3e+m4Oj/V4I1/7dhg/kXsoo0VTpaXjAD3c1aD2eZt3TexLN9fU7rPhvfx+MtlOXVsvNlgr50qyHyVT+e7h1Rb30V5FKtsvp+IKiLfjw4/9DQ/65cG11tGbmy3b/Pr1eV/qVLfFz480cJYOaU2fIo21K2tPq+15xOFRdzY5AtN1XX/akoqsVcw/9oDPNupWSPmWexKZGTGZkuNkSEHUcQ9INHuPGjUbXdhduVAjbclcMI7qsM/clKAxgIx+liHajLJU37BipaBxV1g126E2n1L54R53M5l4xbZArmj6OSF30WDvDcoqdVLaX49Ho+Y27fU5Jb16+SC3G9z3VxxAPZlAPbXC3TJUfk9Zcyh80yOw3ZZkckUWRQy8q0YT0mvyuHDm1zHwdGpRvqfqisUhv2NHi3JzsMZVs14pKvqCmfVIrubxuIy9CXmAgPAwPUxjqCMzwX/dPtO5r6AjFor2hxKvRxuQc+kSOWrnuLfqGWvutphsJpfX+pkpt9PanlqokzUTxU/Ok8jUPTZWL5z20WCvZucK8McicTpy2GYmsTsJXwxTm9HWSpecHzbbdS6SNneqWm3RXXA1cnB01MoutSrpTdKzeUt75q1in+lUil7//uzgEu8aVcT/6JFzGVZ46uiZG8sIhq1ikOfipNtL1FZ78RdT93BhjcqS5zi5xaFKtwVkPq++GKq0Br5uy2vb1t4Vi0e5gSWqJprj7oU65WKxnrkrUapvokMgfW2xupYQCjl32qbPLFQ3YdzkauNA27svcdl5RuxlTVMGVlW1lGRVMNFRCWEsEr2LiBwWmtS+DpVBM8YfN3oUmjyDPxeGo8+/JZq3kFoWtZnvQrdXpvX+lOAh0ZEceXesPk3SXTHzuyCl12D+3cwPpHpaQLCw76qv44ZUQwQffK+hXfYgkfZRPBPqmFtoXeVWr12laTAqma/nlwaE++yRUQsgEoGms3rTBSy3xSKKhX5VsNSnI7L6F+Eg/AOVdUP6mZZo5WwXFnx+5rQn763SxJ0AxNSohI2Sh56iv6sjWQPby/7Lg3+lKVAvh1REuQPE52U5IPwl/SV08cilRuoUvbH3fqlXIb19tlr6mD9htJp9NjTH/hiOw/2sH0wq8CI/2plR06t3YnByqgiguv+LreyxZyKYqycKyb4R+15LR8SBzPEOgI0sIEULIA6iEuz8CJCD3oXoxqo1xny1kj71klSrlv92cH5i3eu0uKX/Lqo/92M9/fSMs7OiRWaLcJW9+IOVv+OLgezTTXX41IOBnaxycYUv+7B9wDe88x/dU+NHc3N9T42fS7P7f/P1+t8Xk24pelTZkVUNQXhJhzWIVcDmNXpCLP3mvTFrU9Z5VNpL/dcuclcuO4b/6dT85vC6H7vH95u97LBmN3Y2dbxJumrRTdOQVNzbWMzBnRQCIz7E4OEmgraGaRb+/5OFhBW8UcD5uW95Z5NxcScw7gXL82XmqEyitkt13g2YfTlVOWRbakatfsxYqDrzX2MO/BuMSxKGeraGH0vZco03KU/t6PlAqt2m0rynz4A+3v+E5Zn26QeWs7W9NKi6sYqlJ+UoIE5QvuSx0cqcbSeWXTfvpwz3d8PyjP1KcZ0jXf6CWVKP4HLR7uT2o0wX9Vgoo57KF/3uEbkB41HYblUgW8gh1J7zDTAXU09HmMniMYW27lcpDBiEUQThII1l7oEk0tOFQU1ndVjqLBBiPAspdqn7xcRJgrUc5sSw/EOSuAdTjTUoBMyHKmfHgBM/7JQre3KwjX52Yj09T+lhLnuzbSaU0s58H2E+SWZjAxBeLut6YYG5rQB9zn7m/O/l8ZKYRDZNNQnmJ5fSiTssJ+S9PI6KsXX8cIrtxJjgxIines8NyUtHa6vFKxzH55vfep2PhxKnNmiOOKltE4jX5luBr+mUHrfiB+fqpkIWveSGilY2/Hl+Q/57gsPrhAzbvwXn614IWgZajrAscR+RfcFprz2btMUebVcsdh9Mh/Kazcj4AVwhZcBX6v6pC3ITxBW3ouQRN38/nU1JGiJxC/k/XMEyA4hh3MKkohNcqZEMzhLvodSkw8g27MHRYiZpIAWA4zMKiE64/KOnvLXdi6tS7hpoSA5QbmEDry2h9W8xJMNZMwcasUYDoQQw1ztkUbbINotAY2WSYswFjcU9rUTuOKLBTThmCI9NH8I440/Me4NNn5A1uUMi7BNnv0JwotPBO2vhsw4dlhLxrBg5jKRx+KisbXfLXL17jr4613ySEEIH78nGEOND0JkLgR67fGX91pvZpQJaDhl4Is9IJuDku/TIcl3By+he+1OvJ/8YfT+s8xw+d5XSc5Unf6mi/VVHwmZSvdzsJz7JHugln29UON3+sxz2v8mZLecBvGhyxZXBZD/J4D6I2gI6vMc7iOZGulrYqDICsNAWXzrITUJ3d2lbKgTDw83Ek5Q178bH5XuGtQFCp0oBD8fqGMpgMTvReNYtoKrJbOkuZRvCn5MGEP2ifxrHYxWSRLz+pMuEfSnyNw2OqZ49HZzzD4cZHMtWeZr2xwe0AIAAhH8IAAMYq4XI9nINmnSczUouVIJTxTAyhsOo8Jo3Ji5u9AFzlaraIsWP04l0ILyc8ZllpSp0r4CPp2Dz3UzTtRVvvX6NoASAKoQ3CKAALmoZ6W0KNkRwfkTwcmkEki04AuelTRycAB8lwsHlTYK2jesoufL2aCfr2sqOXEBICYElFz+S4WLYDy+Ih+FQDgPla9Q/MuLo0aeWZmPWTKuEnIdYVArTP6v+syBGyRk19jcL1dEfehJtM5ZI3l6OG4mVvsqUDA3x+Xx9fnTfFR8kHWqPYrUNDZKuCEvKTHaEs1mjkomLu/1fRicwoSO7aEuL8jueyDT20HSgnjI5YHkkm68YjaITU5l1+sBgNUFpLh3lJ0wiUUAbmPH/QEAURtKK1GCbT+PXsxCv54U3fCUAIQrfLc2bFji7nbMU2RqDtxWYRKaCSs/vqcMEfPOHL0z81/decMLwKiUaqpsDEvGV9qPiZeUQUc2HiLg4CkEkXn/N5C3/1QEHlkqTC5SW9Z3uxHy0fjXqV+l16c+Wh3lSx2CeV6IRfBLrvDOESqdIuJeGvMwkXTEajWvLmNBSY1ntCoCjmC4t1xSJ9ceriEEmCYgopGIwyiosFEUoRHf93+yxv7MmMkmVj82QzGmo7w4LQr3K5sKrAEjRmaDAXT7096IxQmzbReAgVxdSkSmLexyQuF+WIDIGnI6hDj8wYrlyek1ldE7ONDnhiukzOEA8AwZM0QNJJ5xQ5ah/JiT47OTebMjCyfceYFtWtB76oE9TLsrMC5vkFh1c2tsbpKJtdypnqRolktJISkNK111qllsxIOhmIN+ByLd/sEwRFSkU4KTEmu2siznDmT4OsvrLFQABZ+7JCo0/PGSPHuxBEKDV7Rhr/lAv3vCblzZIKBGyxmBcx8fmsrytGlCNabaNUslvX+cdhmh6C0AChBoAxADQQGiF8hZCXJzkMLU6Ptb3T5pMt/3L8GELs79JzNFNxVCSfVoSQf3l6/cNh7Trbzp0/jLQ9ExXTKZTRcrkx0ZrJei7s9w2fLbksHH5FpP5q3N0bCuHmNXsuJJsaVE0adTglMZq65h6XqmZPqFjzXr4VGnp0uyHjoWwtrN9a3l6/ZW1hR+f2wjVR1uEq0Kgz5V2aGVual4wtEQ3S6SWZ0SWuVHSp+AZKa4dvGd/X3DJE3lCTNBBAyLonP/9v0Resf4ICOSwIBRBT/R5Rl/tRxmSoNlkMtRm9xWwVSFhMSvGXM8vqAxJJUCGV+ANiuUwpammpQhwMSmTetb1S5Mml/ZZlYOIBhDgDAAeEVAg307SFdZ6VlwukAMyGn3M9DnB9t9Efg8Mg/IlGhQwA3PxQzgWgkqVBdxFrnsnPlBGxZwIUiBodGURL/Jmm8XpxvWxsOMtlTQk8/cyhlUeVStselSlVatVArpJ6Vmlkq2XS6iiyVVLL2ik7s+TT/WTC9tlaUsLYO6UJ0KIcc7ZM/ymLE92kCTp0rSWXRaG0FBo8QlGxUPoULGhQMB87f/Gboya+zOYkMLH1bYQNrag4cVhCbf4jYEkRMUgk+oCJEgz0/kPdwIeJbL3sTxx24bJeEeYji4TB3iDFyFU5TIaSPiNWgRkF3c+CvdQQIwCCKUaNHbxVDtyr0eAejdZrT95ovF7tUh2bjTn/55a5ZW9y1OJsbkBPp/CnOoLYX8N4j9RqtTGAFkVr5j0uIzHekBdqZrdANYQIRO8UVavDNObsyD+8OvK0TuJt+dJpntGcnrhAyrjFs5J8pPKM6Jnrur8/OQoMCoUdLyiwf1Ts/l/qH/4mQmKrR/sePVuXnhMkCZiX5WT8ghQBGYUQuuVYQyvC6MUzDLrngE5ATKHVgaBHLS8eA/J4Ko8b8ji2FYUwTBFaRYkKAA+30sT8oJzrynmi/H4AJaBjVhG4p4mHmvha0xZLcHprCeFYljBqXJcBK8JoS03qngNag2IK1QSC1raOeKzXQZ8ONuhgozYvBI55+Bd5iToYAtpQALh7KnwpuzpCVG07KasVqy0Cmyxiv0WJuwS0ySoCO21go1nRvaF7Q/cGq63quxdgWtGWWAgjB+1cqdfgL5RFaXE2+tAXIEsGfomz8Such724tLXMhctxLq7ApfwrcRUuIa9mMeQnGEm9Dqk2Fpe304v7Dl/lQk2Hf5lv/dakpKrOsvkQXPn/SmkIfulcO/vLf/+act/5ffE5v6/B4/oWegiLlit71xMHwH+vkrrLCt+1ZrGRcBmPwivlO/xKb+SluFAOhP9/g90ECg8xR3FoyAhpVB982yJrZHNEjn0ewHPvHgp+/+OPoAIwav4W8f4rxa2flqaWvEJtvwAsvc6L7IEbLtphYClQB7VOM9P78D8Nd3Hx5bMa1DsByA5YHOiczDgw5EtW4NvnSe7V92pdkkbV1aCZJuzO98ocN7oWeicwJIVKja7gq8qF6scMA9jWJOVHmEd5k9Wg3gFstwAfJvsf+AfcJjOm4jpFHu0VCO5Zp3TgjVvCDvJNHRE9zq+jFs00AKUTSZrMLTcpaOr2fqvnkzpJ174rBNTa9QWfUQ25xv2dxYMzO/J6n39YPrIhSfKjPiGkJIJ6RwDBOJQ5RE9hTVXhnAiQK+ihYWZ4PMBEQQzYH7wC2B9sGXjhKi3FH9SfxATbCAzpP7FOlL6Emdy4vss9O1iLFtd5aHvGkwVFbi0euxEH9cJ9a7TVjqPV5GbODRJxd0axgw25nNMA6650OO+sbP//b9dIUB8Jru+lh/TJEtggiFV9OQuGRyjBz7D87vTf9F3Jx8nfx+8gN5eNYcEtHCBc9FGNgJhCHDVIQOo3SAmDCkh470wgBsKNq8FlmoirwfLIGfRMvWxRqixjI+aejUTscYCOD0nNhwUjsoUE1nqoKk9RUHTL8ZfA3//jwybmLvVDlF8nCGAPoUwNa2QEy2EISAMpNR+CmQ8KuLckmZbLTbiJcRBmTmZX3UbMJ8DwIB8y4wDZfFhECBgAWpIV257YnotPYVxyqzFfi6BWbl+nKRd9DDe5HZBQAdoHO1S1Q508GcRF83lmKqEscrNHxCJoBH87RFOCCYIpZSTfQ+6dUIxhlRCe5MkJxtTIxcvyQAseGBtVSfNpAVIPGZnBb4tdEmFpv9TIdSFEeVPdYsw3VSSyl0ORTOKIuw0qmDUfQkqTey3h+nGfuUOrBzWVdS2uuOWYEwBk1AuEbSGYGOVdRdGtxV9oDap/+CVzPrcboXVpMr5lkilyMrvAk198DFAQwxgBbsGHM3mNWJWIsVMMXrM8ZbQ9pmW3tscCi5y8hhm4Yeb4kDkTRqO9KObaOmT5hJ+FgBLFTeMWBzzRBRIFjsW0FEirMtTQWQKwqj7HcWGGmjkjq1UWgb3Q/ci8kdTiCpc6Z3yEhqI3BID9+maKojEzMu0p75aw6LpazZz+UgmEOJ5KZj2lSHmU73ZrLOYizWsTnsJZ5N3KsD0e54YKMGNzWmQnJLsVoNllxWobkJMdpGNKerYxHgwR8/7W1NMFNU0QZj0SK+S60E5+oh3vXrsMFrbl5xtcz8On/nrmtfVlgeI6xNTr790sLOiHramUjt9rxEfisrcCsPRHaT+tpmXmVa7Dep+Enfdx0gsHJeMIFAVD633l7xxgVO2gs7vnQcmMnFFgGqjUUUOPQ4grm8rT5shWlGrJQTW3GfNpEeBHUKagQQ65oiu47D4NaGFVs7ptKMrPiYSlxZdFGDyYD0uELAxV5Zfru0CrQxcPB1BXmcgoi9kZMLnCMPYYYHhNWnyjLW9LnNkY9KGudrkADduZicjjxhMIgcOY0Dkb2QSPiQ5NDME43DAuV84D7qoo1H4KLqS71l1bG/EExwFLcGADpYkNeCJgUelW5OgEza1TtaaoogusCvSuSq0e21A8H+2AcatiLJdAeGmLcIeBcmZ2lsaEim7lee7jtmS8meLoMy9f9HRts87WS2RDc0irhlOcKIgI6TerB7Al5InNAeu2YlPrbfgxfcUeDLYaEdWTzIk2MEJUGEowlk26T8uIEVUAVN9Xz3E+B55WybGi6n8lItcYAzo3Z+F8DBPjTUziiluJHz6br2feqgC8BOstaLDeYQS+6jPafDOWXpzUU0KNHuDDurBVzUDT7lPJVwix6jzh85PT82UpDxyUjAUoS/ZwIrff3w8ZYPfr+6++fzw9ZG+HN2h7MiPD7T0XN9x6DBvXrkFsohCC+gFpxlyzqxyV7lYx65BxTerMMCig8sjyBTYx8sp4QsOVK/A7l5KRBwNTIdXTxRa7k61k5S3rI6ZMiDJXK4T2JEfjMCdPyTGSPEFdpO56sQ944t0n9zt+uQmXI9vUi64hKqptiJWnxibzwRHSrGCfJh8igfaS6iTJrphRS3j2wc3FhIy6RagBQ/UQ5rS3ZiTGg/Hvvj3ez2djt6A98Qk2EAWv6iLWur4+TFg6ixVjZKTvgWB4S2SvhOvCkOSuqDIAj56Czky8ZH7O2UVOZsNP1YgngkUjmDhByrTgBhtqpWLsF1qq6Uk9CzuakwihE9ikZc428up0kVEaLUpuPeZ+D8HZA0hkFUk9U9CsZoDjulOEo6Ke4Cxl5IefB2yz/kcPC1rs7TO7t88sckUMgPpiUMo3qETtlLpFKvI+PWJdfOBeIWBGHUHissIzb5/3PrRzkaudjdoIWlWteSd57T0A+wFQQfFs5jOzcgXFRofafdcFaGCkpMt9efczhrP6aVT277pOjf+99AQE9h5/jl7PsWTJx4Sq8qKFYCCvApfdgY+kAONNirHLFolcBsIdm1t/fdTcteLW43/1EKxB0bISFL8JD9XWTGMm3MvImppef6umRT1019qrAs0PKrF6UJAf1+kXG1BLYLZvLKfNglGmPd26l7x/SKJ+123Ab4dIxd52wEleyfCQfdimFSMALiw5odEajx8Ar+LD+f3l9nh9edaVxCO+6FaNQkhUVKNAWrwJzyO8IlM2n+xolpbUKqwFa2usOkjs+pJgvUaESc21WbNi5pMwofcvvdZvC4KSGhNiM8Bgx5V8cAR3oRudCv9qI1poabYfAdgz1NBuSXpsxx7ZLrShFWwadborPXZDt234x3ujGowQRUxuoyrV3s+q1O3qIG5Z28BceInRq5KA9XBoQ8KCymJa++MiGJfPYrskylBrc0vh2Hx3ODf1FIbij3Yv/AfHZAvgdnje50ddLVKsOh2Z0aUdPfkr9Edm3dXZ9Oh8j7ERrlph8FlFDtv2T4dndwWc1Du/Dl0zOQr9mJT4vC8f3eHf94nAXOtfwLyOWq2oOhRF86EMg07JylHOb/eziffeZkPNka+n8vuu/TpE7p/PgC//Ov/u17/4eH95PO231xdpuJz5vsNtrSWLsCnlz4Zf+wJl9lrknKrOKaWIRQGDWrmargtMkoY67o4ZHx87uyiIHC45+0tLGdZ0BrZcR9ptGnbmpeLEMlCraadUsRyUpbk0W6pCtujwrK8ofsfTrcsXQHKqhY3MlZyfVQxnXTdmCUhCtVokIDylk6trvn+26YaoVQvo659+9nY67PjlOokmvjPsGC2Z3xiy0RVJ1RR2l06wD7jbNbQarfflqsNI3KXed+1M5Hgg/8/0bwxw6hyOF1OPmo45tLpiJSjne/4uyj9ycKwGjupRtCgbg4AToxqOED2MGkRYijaSck57UsoDOeX3BgrUurSKaEiDmQ9jo63Ic2s+IfzDDgQZNCphkXTjiIfge9zDoELw8N7IVBXo3MSWs7EZClT8+jbzq22PgMnVqF5qQYj66Zt+brTiAwYmgDnTQgCEXCwi1TYNJD4OM5H2qJrSamtkdHrd6hpa1cPlbJGOBtK4ItwbC8bdWSDwMZRTalgoNrpEB+x9IG5sYpLROC87D8KjlSoXQcdbp2tnCP01BVyxNN+TXeQAafEqRibhb8Fo3pFkPw0J5slGYuxwwuCEIXMTNz6Wj4fI4ndW5tQ3xrLtZha0eFSMlSOhOKauUzi+WgapRsKsoX4VAwADv2fBL7aA9Jlm5mFtvK+I/yZhlAFop8BpsEsNLbr6flQIR3lw5NereDbpttduKDaQiWjTJhwaIwYYY/R2ejupYIziGI/7kMnHveo1sPf/4QVXs2VMPrzuTz4gqbT9j1BS1Nu/XZ/dfB5/cp9t16v5FGZtLE5haGrP8XYgMqq2stLPUCjnliNzAW6xiVUKoDAKhalxtiaAC6bvcDQmYhl5hZTxQDqK0z6LZhAr5lBSrO+xmqFf6rHHR9JUZ4nnJ/LK+hNCnp6SBTuUKZK8b6o5XCAOu+IRH4pUdY+jt5wwJIwI0gcT2oJx/fhIoKrF6HM84lMcYcevqfyMD5/bdFeq+3k48hCbGIHUnjVxqhKiD+bpwwcNdW2sVJjcUzVGpJGjA75Af+f6h3gDti21rc68mS6vgHrYAOt5bfY/JPO5DFbBTUyzN382C9o+En05XQDu5NpHRgscJUkbQF8fJwWOyEx9klVMtgNL+4kI2hT3PHscSM1tVpF7jTbcWNxU0rJPB0KklRHe2Mo5LeDWPa+LiLw+J4mwsLsRdBbfLPCxIs1hfgAIsQbcsYQWDelFJhbMJuWjzcgvu2XEgJPnAgzhshKC9oaFePSE+zSQMKNX6kQFCARiRO7ql6yQ70auT7Z4M1gd40t6dKyYKn4Bf/8vfnq7nLcT7FNQAc1PL6c8Ij1ZUIK9h409090Y5lwjfvg0X8+ciqgVtcOpJEZX2P0nvD0loBhs81UUgRe1UtR98mQfVSWz/LtZ5w+//dXPP96eHk57fr1JM2ePI+xktlztBDWIrAVBGkew58tEFTFpTxrseu8Yy2oHQCYrO4lk12yA4iq1pM0eZCNe8T3AFQsz0jHUZsE1ojvqoDoZRBNpUu7bGfbZQOtpFSXB1bC0s9x25WHXPRZmP/+2E1qD5mYcjjI1ZdeOYiso7ckDz3uc+Pwr+Fp9Fd/cKbSxrf7Bz/bSXI0WYjLQDMnmIPDYHFVATZIzr0lptgwlBUYVnnyOBd3jlOSGTPFmISVTp63DgLy8x9Cjqq2g/JrcUV7Cgltqz4Goufhbhm5xWDBu9+qI3ZG/rcXNXgFLXAnVIWnmlJuJKxjeBNtixHCzJDE6UBWhhRYJF1WkiU81RQjePptkwXKGjwZ9JLL5SA2y3nGEly3wggDhW40s+cgkL55vj3HYauZrLnWzZIK1UoLI1AWBQQq2IYYtRvWtvjFYWti5eXORzid4nRRlK/86Q2o5NxiTp+jjTC9ochs2UEnWxaGUvMM7tJ/WUa+blOUBe7708uXx9pBlDiHOlNp7nrN1ckRXCdFisHGiZQri2xejgzO94pKe3sOLSTCf+mxkd9u6UvXwODtpptYs2SIq2KuABPv2h8W0HHMNjQQOBLgrFQ+ON5dOFpJWjKht3ZcmEIfIH21iQa8lHadoZSJoGCJDzmaIiNjdeT0aQapT0kGH/zFU0NqGMB6NkJkGQm+lvlyZOxvW57i0bo6sXiDZSkuM9W2rFjwqHfyHBN6YA1XSHP/D1OflhVis3b8OkPhdkLBHR/PQez12KVyPHxXjv3bhguxR7RWuAQv1sWDEyBpSlMGdHU7obXqY6jGtmtLlpaOzB1Wof4hxQ4CDaj1YzLZ8kQNHlhHk165tECfZeILxVjfTfV2DFRCnzx6uB8VIwujTGY5rCDUyBo5E5CLmt9yxhIgdCabs6jwZkFnCiu5LIaJN1mkdSO9YpNQpk8jJZuP7lgX04O5mz6/9tZ8GC8uzGB71u7oKGUyeiVyCFlULpfX2u5eToiS8ExTe69N6NDOWt6e1P2EBvcNHKYTCVYw6JycRHSMxpdgXY6qkmHZ6HoFRISvGpzyJWC7ydiys+Pv8pz/+XgPHHyeEEZ/QujN70ubT6SogQ6Uklih4rNcwja9KSUiYs/qipLeXTi9GfqIi3FdXjsc0PX4cv6WHdD+lrRJoRKiGoK8gYfA3D/CsaaC5nWI6OTZDG90m/tRDak8CJQ8TIsRMTD52OqiR4LMfXJkO7lfw7Mwf3QNefrz//v4KLzyfllOfYBxV3ZJoD//BQzYiDeSSPEZOUVHnC5y48O0xeFwp1VlYKkYtjLT+st2432A17q7Ysgx07I6d8atNRHHimLryQLZMXRYw1BTj/mqnwctXe4Ik+UEtB+Blz8nHgW7Zv1ODUKREEtJvkVEDA6zfwAz7YNjteVjji2oHeyfy3hh/gq8eHvaX6yT06fj8/rgbu6upk1OC+WlRjBqnIOm32QUS/R+jwEFthGtn8+BCHPhsaHVNqCjOnbCqiOGZepuUW1K+ucqMncO+6V7uKIulHU9uu5nhJxaWvlDb+omWgnJuKvQEJod1OklyPomhpuPWHD3NowhuLOn4CLjKTn+wqvW7wNqyJyVq4XAffnTOaYqm1rd90cC0J+Wi0YimNs9uj2Vn7VQyRVT/rKcMtvz6X11T0YirAlcAsTPzDtFMJf8loaB6UNP17gC/I/Wlfdyl/KzJgUtRmJnkUP3WG8IbISCnnHeqA3O+vON/q1jUO8CXj//dZc7+iXX8v5fVhu7BCoyCAQJOS8EvLqBxJGR+XCbnNeabj5+quoi46e0U2iGuTpI0RXq4uv59GoVRvKyGpakQQHZw6C94ewD41kfULrgFvISrcOXHVCcJ5aGkW7dDyzkbP2QX2fbuT7WTvi6KjsvEWmNJboCodUIbIZ0+t8TUJYEicPi1KpVeL4hRdtjcPM6KGdj0gDIopEUiW8huCJI9ljjAEtwruBmk64z81W/5s1MBdvJtSTwg/Sz0VYzPTiu6HIdOi0WvUUxVnJWwj5A5c1bMW4bqpWcKSfMkddx0ytwW3BuCcldAzvKbrvoecQeENFN2Ya7bL76dIYbI/PbmkQYJ0iG4JolpYipXZGdAWG20zQYLK8fmkpDOAlPvAV1nix6YiwYMR4k/HsMw6s9PjMEF6+efOEl8QlInIDpBsZOEg5tEwbEL4Lj8i3izOSfmf0rxx/srM6SHDbGp447ZqNOfuRGKKPyC/IEpPKSLmSxPCe56SXlB4Nhui6zbS3ElQ6j86GO78z4ZfB7otuNkmqjVYmOFEz51WIOK4OKxlY9OEVMeiJFqIh8QhZDeotupYQH/6um7SFI7IVd3RBkelh/JPp09lGZSBEp4GPnU8ArZL53rYkR3K32TJDkKXLOkvEPUFQRZlONEnMlE9tCQAuJBAv5/m2DvwCpuPPE9Lg/+qvBHcZRvpQHBPgOZS5wuIgtLkhOZQ5T+tz0CmawBwzIsmFy2pcBVz74IAoxWjoIGDoBbHV8ejwRa/3jMy+ePpxhUeomfM/BnI9Mfyb0mhzZvWpEGFvryRiWmqjp50w7rNHJ38Ppk8Qp6OeycbIqMu1m5VbgsZUpVaVZr1BZTA36h9epIGOlEMjC/XD1OPhebsXVGQRevQLi9Lk53CU955hq0ZywqCllcwsTAKIZE/gPLaoTyXGXrVaeihJu1ag5RWeBtjSRUFbEa73nFl3izzYqNl7R4bRKu1rBQrzhyQQ2bP6e+l8m3eyaDFGAUuQvOKbZNie3eN5xCKaWvqZQ576JL1DS0wlx2xVXXhJ8nhZf7StcNqHDTB3bYKWK8vpGiRIthdsttle6IZREn3rcSpCJbre5aa6U0dvXSfWOEhsK/9abI4JDJ6a4mLVpDQbOsEMiWEwbkGqmNS7tOXTqsMs0ueX448cm3xUKjjTHdTN1mGGuc8Qp955AJjjtxKmViZsEamg0YMHJuFnbmlP9bS411TnCSU5xuKi1V0w2z3en2+tbAHo4c7BLKPH9MRv1+87s/8HgbRmwLYg2p1U6ZzxMTXxIuDxNNliiZTxR228PmtDP67LXPfptsdtQxDHTCozLHEazozfVpDLz86CcHSIQK8ZG1ilhjxCbDscA8iy2yxOyYojfJu0TGGFPMscQaW+xxxBlX3JZ64p4eKR547P5D9tMLnE5Olc5dX+LOd2WymuuqDKZwle8rrW9iZ0xy6NxVFUV0+aTySVVfsnsvu2JS9Z2/ymD9H/EjmsqZ9XVld3ZTqyXYZ3ONymCdsuxKw1RVy77zGqvaqDVZ4lM3Y0mRqqs6WXCuRYwjcbZYT0QQtKgERzSnoscQUajYSMUOIqIwEaNHBNoTKAwqCs0pFAo9hkFg0IJCoXd0l2EX2/lNvoin2KbyK9v/Q4Y5KWS3kW22DeSNmchsn8m0jM9JRzHt3ppMl2fZ8+rbpXSy7cKIRXr3VeXjcUWPGqot5hSVnEIGdbsVlM9ly2mqcpeWFVG9q76+xl1asqXgUVrfZJOWzI4DsQPO+7ArPcq47LBKwy4sv09aVCGgl9MFTnBDvMv2Uks6lqpna6tNkuSs2JA5d6y3cr39T/kRpdt0nS62CSgjmOmDxy1j1Z9gwPZfjF7vnD/5n89LeCOx/v+WEY3Adux+0aTk/+Ux6DQ7//BtI2nWzcUHyYGuyJTr1k5e+IGODqfkd3/grpH/Fd4UtH0H";
+var barlow_latin_ext_500_default = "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";
+var barlow_latin_600_default = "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";
+var barlow_latin_ext_600_default = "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";
+var stdin_default = { script: '"use strict";(()=>{function l(n,e={},...t){let i=document.createElement(n);for(let[s,o]of Object.entries(e))i.setAttribute(s,o);return i.append(...t.filter(s=>s!==void 0)),i}function m(n,e,...t){let i=l("button",{type:"button",...n},...t);return i.addEventListener("click",e),i}function f(n,e={}){let t=document.createElementNS("http://www.w3.org/2000/svg",n);for(let[i,s]of Object.entries(e))t.setAttribute(i,String(s));return t}function h(n){let e=document.querySelector(n);if(!e)throw new Error(`The page has no ${n}`);return e}function g(n){return[...document.querySelectorAll(n)]}var S=[{level:"block",title:"Fix before ordering",shape:"M6 0 12 6 6 12 0 6Z"},{level:"look",title:"Look at these",shape:"M6 .5 12 11.5H0Z"},{level:"note",title:"Good to know",shape:"M6 0A6 6 0 1 1 6 12 6 6 0 0 1 6 0Z"}];function x(n,e){return`${n} ${e}${n===1?"":"s"}`}function R(n){return n.places.filter(e=>e.change!=="fixed")}function G(n){let e=n.groups.flatMap(i=>i.places),t=i=>e.filter(s=>s.change===i).length;return{new:t("new"),fixed:t("fixed"),unchanged:t("unchanged")}}function z(n,e){let t=n.groups.filter(s=>s.level==="block"&&R(s).length>0),i=n.missing.length>0?`Could not be checked: ${n.missing.join(", ")}.`:"";if(t.length>0){let s=t.reduce((a,c)=>a+R(c).length,0),r=e&&t.some(a=>R(a).some(c=>c.x!==void 0))?"Choose one to see it on the board.":"Choose one for the details.";return{tone:"block",title:`${x(t.length,"problem")} to fix before you order`,text:[`${t.length===1?"It appears":"They appear"} in ${x(s,"place")}. ${r}`,i].filter(Boolean).join(" ")}}return i?{tone:"open",title:"Not fully checked",text:`${i} The other checks found nothing that blocks an order.`}:{tone:"clear",title:"Nothing found that blocks an order",text:fe(n)}}function fe(n){let e=n.checked_list.length,t=n.not_checked.length;return e===0?"The Checks tab shows what was covered.":t===0?`${x(e,"check")} ran.`:`${x(e,"check")} ran, ${t} did not. The Checks tab says which.`}function H(n){return[n.size?`${n.size[0].toFixed(1)} \xD7 ${n.size[1].toFixed(1)} mm`:"",n.copper?x(n.copper,"copper layer"):"",n.parts.length>0?x(n.parts.length,"part"):"",n.revision?`Revision ${n.revision}`:"",`Checked ${n.checked}`].filter(Boolean)}function W(n){return`Made with ${[n.kicad?`KiCad ${n.kicad}`:"",`BoardReadyOps ${n.tool}`].filter(Boolean).join(" and ")}. This report does not replace the manufacturer\'s own check.`}function L({change:n}){return n==="new"?"New":n==="fixed"?"Fixed":""}var ge={front:"Front",back:"Back",both:"Both sides"};function K(n,e){if(n.x===void 0||n.y===void 0)return[n.sheet===void 0?n.file:me(n.sheet),n.value].filter(Boolean).join(", ");let[t,i]=e??[0,0],s=`${(n.x-t).toFixed(2)} \xD7 ${(n.y-i).toFixed(2)} mm`;return[ye(n),s,n.value].filter(Boolean).join(", ")}function me(n){return`Schematic sheet ${n==="/"?"(main)":n}`}function ye(n){let{layer:e}=n;return e==="Edge.Cuts"?"Board edge":e&&!/^[FB]\\./u.test(e)?e.replace(/\\.Cu$/u," copper"):ge[n.side??"both"]}function V(n){let e=n.side??"not on the board";return[n.fp,n.mpn||"no part number",n.dnp?"not fitted":"",e].filter(Boolean).join(", ")}function X(n,e){let t=e.trim().toLowerCase();return[n.ref,n.value,n.fp,n.mpn].join(" ").toLowerCase().includes(t)}var xe="button, fieldset";function q(n,e,t){let i=new Map,s=0,o=0,r=(d,u)=>{let p=n.getBoundingClientRect();return{x:d-p.left,y:u-p.top}},a=d=>d.target instanceof Element&&d.target.closest(xe)!==null;n.addEventListener("pointerdown",d=>{a(d)||(e.stop(),i.set(d.pointerId,{x:d.clientX,y:d.clientY}),s=0,n.setPointerCapture(d.pointerId),n.classList.add("drag"))}),n.addEventListener("pointermove",d=>{let u=i.get(d.pointerId);if(!u)return;let p={x:d.clientX,y:d.clientY};i.set(d.pointerId,p);let k=[...i].find(([v])=>v!==d.pointerId)?.[1];if(k){let v=Math.hypot(p.x-k.x,p.y-k.y);o>0&&e.zoom(v/o,r((p.x+k.x)/2,(p.y+k.y)/2)),o=v,s=4;return}s+=Math.abs(p.x-u.x)+Math.abs(p.y-u.y),e.drag(p.x-u.x,p.y-u.y)});let c=d=>{o=0,!(!i.delete(d.pointerId)||i.size>0)&&(n.classList.remove("drag"),d.type==="pointerup"&&s<4&&t())};n.addEventListener("pointerup",c),n.addEventListener("pointercancel",c),n.addEventListener("wheel",d=>{d.preventDefault(),e.stop();let u=d.deltaMode===WheelEvent.DOM_DELTA_PIXEL?.0016:.05;e.zoom(Math.exp(-d.deltaY*u),r(d.clientX,d.clientY))},{passive:!1}),n.addEventListener("dblclick",d=>{a(d)||e.zoom(2.2,r(d.clientX,d.clientY),!0)})}var be=[{key:"Silkscreen",title:"Silkscreen",front:"#f2eda1",back:"#f0c4bb",shown:!0},{key:"Cu",title:"Copper",front:"#c83434",back:"#4d7fc4",shown:!0},{key:"Mask",title:"Solder mask openings",front:"#d864ff",back:"#02d8cb",shown:!1},{key:"Courtyard",title:"Part outlines",front:"#ff6be8",back:"#5be4f7",shown:!1}],U=["#7fc87f","#ce7d2c","#4fcbcb","#db628b","#a7a5c6","#28ccd9"],ke=["Cu","Mask","Courtyard","Silkscreen"],Y="#d9c47a",we="#0b1a14",w=class{#i;#n;#e;#t=new Map;constructor(e){this.#i=new Map(Object.entries(e));let t=[...this.#i.keys()].filter(s=>/^In\\d+_Cu$/u.test(s)).map((s,o)=>{let r=U.at(o%U.length)??Y;return{key:s,title:`Inner copper ${o+1}`,front:r,back:r,shown:!1}}),i=be.filter(s=>this.#i.has(`F_${s.key}`)||this.#i.has(`B_${s.key}`));this.#n=[...i,...t],this.#e=new Set(this.#n.filter(s=>s.shown).map(s=>s.key))}replace(e){for(let{key:t}of e.#n.filter(i=>this.#n.some(s=>s.key===i.key)))e.#e.has(t)?this.#e.add(t):this.#e.delete(t);for(let t of e.#t.values())URL.revokeObjectURL(t)}get any(){return this.#n.length>0}legend(e){return this.#n.map(t=>({key:t.key,title:t.title,colour:e==="front"?t.front:t.back,shown:this.#e.has(t.key)}))}toggle(e){this.#e.delete(e)||this.#e.add(e)}pictures(e,t){let i=e==="front"?"F_":"B_",s=this.#n.filter(a=>a.key.startsWith("In")).map(a=>({row:a,name:a.key})),o=ke.flatMap(a=>{let c=this.#n.find(d=>d.key===a);return c?[{row:c,name:`${i}${a}`}]:[]}),r=[...s,...o].filter(({row:a})=>this.#e.has(a.key)).map(({row:a,name:c})=>({key:a.key,url:this.#s(c,e==="front"?a.front:a.back)}));return t&&r.unshift({key:"Edge_Cuts",url:this.#s("Edge_Cuts",Y)}),r.filter(a=>a.url!=="")}#s(e,t){let i=this.#i.get(e);if(i===void 0)return"";let s=this.#t.get(e);if(s!==void 0)return s;let o=URL.createObjectURL(new Blob([Pe(i,t)],{type:"image/svg+xml"}));return this.#t.set(e,o),o}};function Pe(n,e){return n.replaceAll(/#[0-9a-f]{6}\\b/giu,t=>/^#(?:0{6}|f{6})$/iu.test(t)?we:e)}function C(n){let e=f("svg",{viewBox:"0 0 12 12","aria-hidden":"true",class:`l-${n}`});return e.append(f("path",{d:S.find(t=>t.level===n)?.shape??""})),e}function Z(n){return{side:"front",view:n.photos.front?"photo":"layers",viewChosen:!1,tab:"problems",query:"",closed:new Set,onlyThisSide:!1,change:"all",place:0,printing:!1}}var ve=2;function J(n,e){let t=e.groups.find(({key:s,level:o})=>s===n.group?.key&&o===n.group.level),i=t&&Se(n.group?.places.at(n.place),t.places);return{...n,view:e.photos.front&&!n.viewChosen?"photo":n.view,group:i===void 0?void 0:t,place:i??0,part:e.parts.find(s=>s.ref===n.part?.ref)}}function Se(n,e){if(!n)return;let t=e.findIndex(s=>s.text===n.text&&s.x===n.x&&s.y===n.y);if(t>=0)return t;let i=e.map((s,o)=>({index:o,distance:Le(s,n)})).sort((s,o)=>s.distance-o.distance).at(0);return i&&i.distance<=ve?i.index:void 0}function Le(n,e){return n.x===void 0||n.y===void 0||e.x===void 0||e.y===void 0||n.side!==e.side?Number.POSITIVE_INFINITY:Math.hypot(n.x-e.x,n.y-e.y)}function Q(n,e){return n.side==="both"||n.side===e}function ee(n,{change:e}){return e==="all"||n.change===e}function b(n,e){return n.places.map((t,i)=>({group:n,place:t,index:i})).filter(({place:t})=>ee(t,e)&&(!e.onlyThisSide||Q(t,e.side)))}function te(n,e){let t=["note","look","block"];return n.groups.filter(i=>!e.closed.has(i.level)).flatMap(i=>i.places.map((s,o)=>({group:i,place:s,index:o}))).filter(({place:i})=>i.x!==void 0&&i.y!==void 0&&ee(i,e)).filter(i=>Q(i.place,e.side)||D(i,e)).sort((i,s)=>t.indexOf(i.group.level)-t.indexOf(s.group.level))}function D(n,e){return n.group===e.group&&n.index===e.place}function B(n){let e=n.part??n.group?.places.at(n.place);return e?.x===void 0||e.y===void 0?void 0:{x:e.x,y:e.y}}var E=class{#i;#n;#e;#t;#s=h(".body");#a=h("#list");#u;constructor(e,t,i,s){this.#i=e,this.#n=t,this.#t=i,this.#e=s}take(e,t){this.#i=e,this.#t=t}draw(){let{tab:e}=this.#n;for(let s of g("[data-tab]")){let o=s.dataset.tab===e;s.setAttribute("aria-selected",String(o)),s.tabIndex=o?0:-1}h(".find").hidden=e!=="parts",this.#a.setAttribute("aria-labelledby",`tab-${e}`),this.#a.tabIndex=e==="problems"?-1:0;let t=this.#u===e?this.#s.scrollTop:0,i=Ce(document.activeElement);this.#a.replaceChildren(...this.#y(e)),this.#u=e,this.#s.scrollTop=t,i&&this.#d(i)?.focus({preventScroll:!0})}#d(e){return g("#list [data-key]").find(t=>t.dataset.key===e)}#y(e){return e==="parts"?this.#b():e==="checks"?this.#r():this.#c()}revealSelection(){this.#a.querySelector(".group.open")?.scrollIntoView({block:"nearest"}),this.#a.querySelector(\'[aria-current="true"]\')?.scrollIntoView({block:"nearest"})}#c(){if(this.#i.groups.length===0)return[l("p",{class:"empty"},"No problems were found. The Checks tab shows what was covered.")];let e=S.flatMap(({level:i,title:s})=>{let o=this.#i.groups.filter(d=>d.level===i).map(d=>({group:d,places:b(d,this.#n)})).filter(({places:d})=>d.length>0);if(o.length===0)return[];let r=this.#n.printing||!this.#n.closed.has(i),a=m({"aria-expanded":String(r),"data-key":`level ${i}`},()=>{this.#e.filter({level:i})},C(i),s,this.#h(o.flatMap(({places:d})=>d))),c=r?o.map(({group:d,places:u})=>this.#f(d,u)):[];return[l("h3",{class:`level l-${i}`},a),...c]});return e.length===0&&e.push(l("p",{class:"empty"},this.#x())),[...[...this.#i.compared===void 0?[]:[this.#g()],...this.#t?[this.#m()]:[]],...e]}#x(){let{change:e,onlyThisSide:t}=this.#n,s=e==="new"?"Nothing is new":e==="fixed"?"Nothing was fixed":"There are no problems";return t?`${s} on this side.`:`${s}.`}#h(e){let t=e.filter(({place:s})=>s.change!=="fixed").length,i=this.#n.change==="fixed"?String(e.length):"Fixed";return l("span",{class:"n"},t>0?String(t):i)}#g(){let e=G(this.#i),t=[["all","All"],["new",`New ${e.new}`],["fixed",`Fixed ${e.fixed}`]];return l("fieldset",{class:"seg changes"},l("legend",{class:"vh"},`Compared with ${this.#i.compared??""}`),...t.map(([i,s])=>m({"data-change":i,"data-key":`change ${i}`,"aria-pressed":String(this.#n.change===i)},()=>{this.#e.filter({change:i})},s)))}#m(){let e=l("input",{type:"checkbox","data-key":"side filter"});return e.checked=this.#n.onlyThisSide,e.addEventListener("change",()=>{this.#e.filter({onlyThisSide:e.checked})}),l("label",{class:"only"},e,"Only the side that is shown")}#f(e,t){let i=e===this.#n.group||this.#n.printing,s=t.at(0),o=m({"aria-expanded":String(i),"data-key":`group ${e.level} ${e.key}`},()=>{this.#e.choose(e===this.#n.group?void 0:s)},l("span",{},e.title),this.#h(t)),r=l("div",{class:i?"group open":"group"},o);return i&&r.append(this.#o(e,t)),r}#o(e,t){let i=l("div",{class:"detail"});e.why&&i.append(l("p",{class:"why"},e.why)),e.steps.length>0&&i.append(l("ol",{},...e.steps.map(r=>l("li",{},r)))),i.append(Be(e));let s=t.findIndex(r=>r.index===this.#n.place);t.length>1&&i.append(this.#p(s+1,t.length)),i.append(l("div",{class:"places"},...t.map(r=>this.#l(r))));let o=e===this.#n.group?e.places.at(this.#n.place):void 0;return o&&o.facts.length>0&&i.append(l("details",{},l("summary",{"data-key":"facts"},"All details of this place"),ne(o.facts))),i}#p(e,t){return l("div",{class:"walk"},l("span",{},`Place ${e} of ${t}`),m({class:"btn","data-key":"previous"},()=>{this.#e.step(-1)},"Previous"),m({class:"btn","data-key":"next"},()=>{this.#e.step(1)},"Next"))}#l(e){let t=e.group===this.#n.group&&e.index===this.#n.place;return m({class:"item","data-key":`place ${e.group.key} ${e.index}`,...t?{"aria-current":"true"}:{}},()=>{this.#e.choose(e)},e.place.text,l("small",{},[L(e.place),K(e.place,this.#i.box)].filter(Boolean).join(", ")))}#b(){if(this.#i.parts.length===0)return[l("p",{class:"empty"},"This run has no parts list.")];let e=this.#i.parts.filter(t=>X(t,this.#n.query));return e.length===0?[l("p",{class:"empty"},`No part matches \u201C${this.#n.query}\u201D.`)]:e.map(t=>{let i=m({class:"part","data-key":`part ${t.ref}`,...t===this.#n.part?{"aria-current":"true"}:{}},()=>{this.#e.choosePart(t)},l("b",{},t.ref),l("span",{},t.value||"No value"),l("small",{},V(t)));return i.disabled=t.x===void 0||!this.#t,i})}#r(){let e=[{title:"Checked",rows:this.#i.checked_list},{title:"Not checked",rows:this.#i.not_checked},...this.#i.evidence].filter(t=>t.rows.length>0||t.links!==void 0);return[l("div",{class:"checks"},...e.flatMap(Ee),l("p",{},W(this.#i)))]}};function Ce(n){return n instanceof HTMLElement&&n.closest("#list")?n.dataset.key:void 0}function Be(n){let e=l("p",{class:"rule"},n.key);return n.link?.startsWith("https://")&&e.append(" ",l("a",{href:n.link,rel:"noreferrer",target:"_blank"},"Read more about this check")),e}function ne(n){return l("dl",{},...n.flatMap(([e,t])=>[l("dt",{},e),l("dd",{},t)]))}function Ee(n){let e=n.links?.map(([t,i])=>l("li",{},l("a",{href:i},t)))??[];return[l("h3",{},n.title),...n.rows.length>0?[ne(n.rows)]:[],...e.length>0?[l("ul",{},...e)]:[]]}var Te={left:60,top:44,right:34,bottom:78},Me={left:14,top:14,right:14,bottom:62},$e=620;function ie(n){return n.width>$e?Te:Me}function I(n,e,t){return e==="back"?2*t[0]+t[2]-n:n}function se(n,e,t,i){return{x:I(n.x,t,i)*e.k+e.tx,y:n.y*e.k+e.ty}}function M(n,e){let t=ie(n),i=(n.width-t.left-t.right)/(e[2]+4),s=(n.height-t.top-t.bottom)/(e[3]+3);return Math.max(Math.min(i,s),.05)}function _(n,e,t){return Math.min(400,Math.max(M(e,t)*.6,n))}function O(n,e,t){let i=ie(t);return{k:e,tx:i.left+(t.width-i.left-i.right)/2-n.x*e,ty:i.top+(t.height-i.top-i.bottom)/2-n.y*e}}function oe(n,e){return O({x:e[0]+e[2]/2,y:e[1]+e[3]/2},M(n,e),n)}function re(n,e,t,i,s){let o=_(n.k*e,i,s),r=o/n.k;return{k:o,tx:t.x-(t.x-n.tx)*r,ty:t.y-(t.y-n.ty)*r}}function ae(n,e,t){let i=e.width/2,s=(i-n.tx)/n.k;return{...n,tx:i-(2*t[0]+t[2]-s)*n.k}}function de(n,e,t,i){if(t>=1)return e;let s=e.k/n.k,o=n.k*s**t,r=Math.abs(s-1)<1e-6?t:(1-s**-t)/(1-1/s),a=T(n,i),c=T(e,i),d=a.x+(c.x-a.x)*r,u=a.y+(c.y-a.y)*r;return{k:o,tx:i.width/2-d*o,ty:i.height/2-u*o}}function T(n,e){return{x:(e.width/2-n.tx)/n.k,y:(e.height/2-n.ty)/n.k}}function le(n,e,t){let i=T(n,t),s=T(e,t),o=Math.hypot(i.x-s.x,i.y-s.y)*Math.min(n.k,e.k);return Math.min(620,240+o*.35+Math.abs(Math.log(e.k/n.k))*140)}var Ae=[.1,.2,.5,1,2,5,10,20,50,100,200,500],Ne=56,F=5;function j(n,e,t,i=!1){let s=Ae.find(a=>a*e>=Ne)??1e3,o=s*e/F,r=[];for(let a=Math.ceil(-n/o);n+a*o<t;a+=1){let c=n+a*o;a%F===0?r.push({at:c,label:Re(a/F*s,i)}):r.push({at:c})}return r}function Re(n,e){let t=Number((e?-n:n).toFixed(1));return String(t===0?0:t)}var y=24,P=17,$=26,A=class{#i;#n;#e;#t;#s;#a=h(".stage");#u=h(".world");#d=h(".face");#y=h(".pins");#c=h(".marks");#x=h(".grid");#h=h(".tag.tx");#g=h(".tag.ty");#m=matchMedia("(prefers-reduced-motion: reduce)");#f=[];#o={k:10,tx:0,ty:0};#p;#l=0;#b=0;constructor(e,t,i,s,o,r){this.#i=e,this.#n=t,this.#e=i,this.#t=s,this.#s=o,r&&(this.#o=r),this.#u.style.width=`${t.region[2]*y}px`,this.#u.style.height=`${t.region[3]*y}px`}get camera(){return this.#p??this.#o}get#r(){return{width:this.#a.clientWidth,height:this.#a.clientHeight}}draw(){this.#w(),this.#v(),this.drawPins()}#w(){let e=this.#i.photos[this.#e.side];if(this.#e.view==="photo"&&e){let[o,r,a,c]=e.rect,d=l("img",{src:e.src,alt:""});d.style.left=`${(o-this.#n.region[0])*y}px`,d.style.top=`${(r-this.#n.region[1])*y}px`,d.style.width=`${a*y}px`,d.style.height=`${c*y}px`,this.#d.replaceChildren(d);return}let t=this.#e.side==="back"?"sheet back":"sheet",i=f("svg",{viewBox:this.#n.region.join(" "),class:t});this.#i.outline&&i.append(f("path",{class:"board-body",d:this.#i.outline}));let s=this.#t.pictures(this.#e.side,!this.#i.outline).map(({key:o,url:r})=>l("img",{src:r,alt:"",class:o==="Mask"?`${t} thin`:t}));this.#d.replaceChildren(i,...s)}#v(){let{side:e,view:t}=this.#e;for(let s of g("[data-side]"))s.setAttribute("aria-pressed",String(s.dataset.side===e));for(let s of g("[data-view]"))s.setAttribute("aria-pressed",String(s.dataset.view===t)),s.hidden=!this.canShow(s.dataset.view==="photo"?"photo":"layers");h(".view").hidden=!this.#i.photos.front&&!this.#i.photos.back;let i=h(".legend");i.hidden=t!=="layers"||!this.#t.any,i.replaceChildren(l("legend",{class:"vh"},"Layers"),...this.#t.legend(e).map(s=>{let o=l("input",{type:"checkbox","data-key":`layer ${s.key}`});o.checked=s.shown,o.addEventListener("change",()=>{this.#t.toggle(s.key),this.#w()});let r=l("label",{},o,s.title);return r.style.setProperty("--c",s.colour),r}))}canShow(e){return e==="photo"?this.#i.photos[this.#e.side]!==void 0:!0}drawPins(){let e=this.#e.group!==void 0||this.#e.part!==void 0;this.#f=te(this.#i,this.#e).map(t=>{let i=D(t,this.#e),s=["pin",`l-${t.group.level}`];return t.place.change==="fixed"&&s.push("fixed"),i?s.push("on"):e&&t.group!==this.#e.group&&s.push("dim"),{element:m({class:s.join(" "),tabindex:"-1","aria-hidden":"true",title:t.group.title},()=>{this.#s.choose(t)},C(t.group.level)),x:t.place.x??0,y:t.place.y??0}}),this.#y.replaceChildren(...this.#f.map(t=>t.element)),this.#P()}#P(){cancelAnimationFrame(this.#b),this.#b=requestAnimationFrame(()=>{if(this.#r.width===0)return;let{k:e,tx:t,ty:i}=this.#o,[s,o]=this.#n.region;this.#u.style.transform=`translate(${s*e+t}px,${o*e+i}px) scale(${e/y})`;for(let r of this.#f){let a=this.#S(r);r.element.style.transform=`translate(${a.x}px,${a.y}px)`}this.#C(),this.#B()})}#S(e){return se(e,this.#o,this.#e.side,this.#n.box)}#C(){let{width:e,height:t}=this.#r,[i,s]=this.#n.box,o=this.#S({x:i,y:s}),r=j(o.x,this.#o.k,e,this.#e.side==="back"),a=j(o.y,this.#o.k,t);h(".ruler.x").replaceChildren(he(r,"x")),h(".ruler.y").replaceChildren(he(a,"y")),this.#x.replaceChildren(...r.filter(ce).map(({at:c})=>f("line",{x1:c,x2:c,y1:0,y2:t})),...a.filter(ce).map(({at:c})=>f("line",{y1:c,y2:c,x1:0,x2:e})))}#B(){let e=B(this.#e);if(this.#h.hidden=e===void 0,this.#g.hidden=e===void 0,!e){this.#c.replaceChildren();return}let{width:t,height:i}=this.#r,{x:s,y:o}=this.#S(e),r=[{x1:0,x2:s-P,y1:o,y2:o},{x1:s+P,x2:t,y1:o,y2:o},{x1:s,x2:s,y1:0,y2:o-P},{x1:s,x2:s,y1:o+P,y2:i}],a={cx:s,cy:o,r:P};this.#c.replaceChildren(...["under","over"].flatMap(u=>[...r.map(p=>f("line",{...p,class:u})),f("circle",{...a,class:u})]));let[c,d]=this.#n.box;this.#h.textContent=(e.x-c).toFixed(2),this.#h.style.left=`${s}px`,this.#g.textContent=(e.y-d).toFixed(2),this.#g.style.top=`${o}px`}#k(e){this.#o=e,this.#P()}stop(){cancelAnimationFrame(this.#l),this.#p=void 0}#L(e){let t=this.#r;if(t.width===0)return;if(this.stop(),this.#m.matches){this.#k(e);return}this.#p=e;let i=this.#o,s=le(i,e,t),o=performance.now(),r=a=>{let c=Math.min(1,(a-o)/s);this.#k(de(i,e,1-(1-c)**3,t)),c<1?this.#l=requestAnimationFrame(r):this.#p=void 0};this.#l=requestAnimationFrame(r)}showAll(e=!1){let t=oe(this.#r,this.#n.box);e?this.#k(t):this.#L(t)}resized(){B(this.#e)?this.#P():this.showAll(!0)}drag(e,t){this.#k({...this.#o,tx:this.#o.tx+e,ty:this.#o.ty+t})}zoom(e,t,i=!1){let s=this.#r,o={x:s.width/2,y:s.height/2},r=re(this.#o,e,t??o,s,this.#n.box);i?this.#L(r):this.#k(r)}turn(e){if(e===this.#e.side)return;let{camera:t}=this;this.stop(),this.#o=ae(t,this.#r,this.#n.box),this.#e.side=e,this.canShow(this.#e.view)||(this.#e.view="layers"),this.draw(),!this.#m.matches&&(this.#d.classList.remove("flip"),this.#d.style.setProperty("--from",e==="back"?"-90deg":"90deg"),this.#d.offsetWidth>=0&&this.#d.classList.add("flip"))}goToSelection(){let e=B(this.#e);if(!e){this.#P();return}let t=(this.#e.part??this.#e.group?.places.at(this.#e.place))?.side;(t==="front"||t==="back")&&this.turn(t);let{box:i}=this.#n,s=Math.max(this.#o.k,M(this.#r,i)*3.2),o={x:I(e.x,this.#e.side,i),y:e.y};this.#L(O(o,_(s,this.#r,i),this.#r))}};function ce(n){return n.label!==void 0}function he(n,e){let t=f("svg");for(let{at:i,label:s}of n){let o=s===void 0?$-6:$-11,r=e==="x"?{x1:i,x2:i,y1:o,y2:$}:{y1:i,y2:i,x1:o,x2:$};if(t.append(f("line",{...r,class:s===void 0?"minor":"main"})),s===void 0)continue;let a=f("text",e==="x"?{x:i+4,y:12}:{x:12,y:i-4,transform:`rotate(-90 12 ${i-4})`});a.textContent=s,t.append(a)}return t}var ue=1.6,N=class{#i;#n;#e;#t;#s;#a=h("dialog");#u=h("#say");constructor(e){this.#i=e,this.#t=Z(e),this.#n=new w(e.layers),this.#e=this.#d(),this.#s=new E(e,this.#t,this.#e!==void 0,{choose:t=>{this.#c(t)},choosePart:t=>{this.#t.part=t,this.#t.group=void 0,this.#x(!0)},step:t=>{this.#h(t)},filter:t=>{this.#g(t)}})}start(){this.#y(),this.#b(),this.#v(),this.#s.draw(),this.#e?.draw();let e=h(".stage");q(e,{stop:()=>this.#e?.stop(),drag:(i,s)=>this.#e?.drag(i,s),zoom:(...i)=>this.#e?.zoom(...i)},()=>{(this.#t.group||this.#t.part)&&this.#c(void 0,!1)}),new ResizeObserver(()=>{this.#e?.resized()}).observe(e)}update(e){let t=this.#t.group??this.#t.part,i=new w(e.layers);i.replace(this.#n),this.#i=e,this.#n=i,Object.assign(this.#t,J(this.#t,e)),this.#e?.stop(),this.#e=this.#d(this.#e?.camera),this.#e&&!this.#e.canShow(this.#t.view)&&(this.#t.view="layers"),this.#s.take(e,this.#e!==void 0),this.#y(),this.#e?.draw(),this.#s.draw(),t&&!this.#t.group&&!this.#t.part&&(this.#u.textContent="The chosen problem is no longer found.")}#d(e){let t=De(this.#i,this.#n);if(!t)return;let i=s=>{this.#t.tab="problems",this.#c(s,!1)};return new A(this.#i,t,this.#t,this.#n,{choose:i},e)}#y(){let e=this.#e!==void 0;document.body.classList.toggle("no-board",!e),h("h1").textContent=this.#i.project,h(".facts").replaceChildren(...H(this.#i).map(o=>l("span",{},o)));let{tone:t,title:i,text:s}=z(this.#i,e);h(".answer").className=`answer ${t}`,h(".answer h2").textContent=i,h(".answer p").textContent=s}#c(e,t=!0){if(this.#t.group=e?.group,this.#t.place=e?.index??0,this.#t.part=void 0,e&&this.#t.closed.delete(e.group.level),this.#x(t),!e)return;let i=L(e.place).toLowerCase(),s=[e.group.title,i,`${e.index+1} of ${e.group.places.length}`];this.#u.textContent=`${s.filter(Boolean).join(", ")}. ${e.place.text}`}#x(e){this.#e?.drawPins(),this.#s.draw(),e&&(this.#t.group||this.#t.part?this.#e?.goToSelection():this.#e?.showAll()),this.#s.revealSelection()}#h(e){this.#t.tab="problems";let t=this.#t.group??this.#i.groups.find(a=>b(a,this.#t).length>0);if(!t)return;let i=b(t,this.#t),s=i.findIndex(a=>t===this.#t.group&&a.index===this.#t.place),o=s<0?0:(s+e+i.length)%i.length,r=i.at(o);r&&this.#c(r)}#g(e){let{closed:t}=this.#t;"onlyThisSide"in e?this.#t.onlyThisSide=e.onlyThisSide:"change"in e?this.#t.change=e.change:t.delete(e.level)||t.add(e.level),this.#m(),this.#e?.drawPins(),this.#s.draw()}#m(){let{group:e,place:t,closed:i}=this.#t;if(!e)return;(!b(e,this.#t).some(o=>o.index===t)||i.has(e.level))&&(this.#t.group=void 0)}#f(e){this.#e?.turn(e),this.#m(),this.#e?.drawPins(),this.#s.draw()}#o(e){this.#e?.canShow(e)&&(this.#t.view=e,this.#t.viewChosen=!0,this.#e.draw())}#p(e){this.#t.tab=e,this.#s.draw()}#l(e){e==="in"?this.#e?.zoom(ue,void 0,!0):e==="out"?this.#e?.zoom(1/ue,void 0,!0):this.#e?.showAll()}#b(){for(let t of g("[data-side]"))t.addEventListener("click",()=>{this.#f(t.dataset.side==="back"?"back":"front")});for(let t of g("[data-view]"))t.addEventListener("click",()=>{this.#o(t.dataset.view==="photo"?"photo":"layers")});for(let t of g("[data-zoom]"))t.addEventListener("click",()=>{this.#l(t.dataset.zoom)});let e=h(".find input");e.addEventListener("input",()=>{this.#t.query=e.value,this.#s.draw()}),h(".keys").addEventListener("click",()=>{this.#a.showModal()}),h(".theme").addEventListener("click",Oe),addEventListener("beforeprint",()=>{this.#r(!0)}),addEventListener("afterprint",()=>{this.#r(!1)}),this.#w()}#r(e){this.#t.printing=e,this.#s.draw()}#w(){let e=g("[data-tab]");for(let[t,i]of e.entries())i.addEventListener("click",()=>{this.#p(Fe(i.dataset.tab))}),i.addEventListener("keydown",s=>{let o=Ie(s.key,t,e.length);if(o===void 0)return;s.preventDefault();let r=e.at(o);r?.click(),r?.focus()})}#v(){let e=new Map([["j",()=>{this.#h(1)}],["k",()=>{this.#h(-1)}],["f",()=>{this.#f(this.#t.side==="front"?"back":"front")}],["l",()=>{this.#o(this.#t.view==="photo"?"layers":"photo")}],["+",()=>{this.#l("in")}],["=",()=>{this.#l("in")}],["-",()=>{this.#l("out")}],["0",()=>{this.#l("fit")}],["?",()=>{this.#a.showModal()}],["Escape",()=>{this.#c(void 0)}],["/",()=>{this.#p("parts"),h(".find input").focus()}]]);addEventListener("keydown",t=>{if(t.ctrlKey||t.metaKey||t.altKey||this.#a.open||_e(t))return;let i=e.get(t.key);i&&(t.preventDefault(),i())})}};function De(n,e){let{box:t,region:i}=n;return!t||!i?void 0:n.outline!==""||n.photos.front||n.photos.back||e.any?{box:t,region:i}:void 0}function Fe(n){return n==="parts"||n==="checks"?n:"problems"}function Ie(n,e,t){return n==="ArrowRight"?(e+1)%t:n==="ArrowLeft"?e-1:n==="Home"?0:n==="End"?t-1:void 0}function _e(n){let{target:e}=n;return!(e instanceof HTMLInputElement)||e.type==="checkbox"?!1:(n.key==="Escape"&&e.blur(),!0)}function Oe(){let n=document.documentElement,e=n.dataset.theme?n.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;n.dataset.theme=e?"light":"dark"}var pe=new N(JSON.parse(h("#data").textContent));pe.start();addEventListener("board-data",n=>{n instanceof CustomEvent&&pe.update(n.detail)});})();', liveScript: '"use strict";(()=>{function l(e,t={},...n){let o=document.createElement(e);for(let[r,i]of Object.entries(t))o.setAttribute(r,i);return o.append(...n.filter(r=>r!==void 0)),o}function u(e){let t=document.querySelector(e);if(!t)throw new Error(`The page has no ${e}`);return t}var m="No connection to BoardReadyOps";function p(e,t){let n=l("p",{class:"live",role:"status"});u(".top .end").before(n);let o=new EventSource("events"),r=e,i=e,c=!1,d=(a,s)=>{n.textContent=a,n.classList.toggle("calm",s)},f=async()=>{if(!c){c=!0;for(let a=r;a<i;){a=i;try{t(await v()),r=a}catch{d(m,!1)}}c=!1}};o.addEventListener("message",a=>{let s=JSON.parse(a.data);d(g(s),s.phase==="ready"),i=s.version,s.phase==="stopped"&&o.close(),f()}),o.addEventListener("error",()=>{d(m,!1)})}function g({phase:e,message:t}){switch(e){case"checking":return"Checking your changes";case"drawing":return"Drawing the new photo";case"failed":return`The last save could not be checked: ${t??"unknown reason"}`;case"stopped":return"Stopped. This is the last result.";case"ready":return"Follows your saves"}}async function v(){let e=await fetch("report.json");if(!e.ok)throw new Error("no report");let t=await e.json();return await Promise.all(Object.values(t.photos).map(({src:n})=>w(n))),t}async function w(e){let t=new Image;t.src=e,await t.decode().catch(()=>{})}p(Number(document.documentElement.dataset.version),e=>{dispatchEvent(new CustomEvent("board-data",{detail:e}))});})();', css: ':root{color-scheme:light dark;--bench: light-dark(#dfe5e2, #141b18);--grid: light-dark(#cdd6d2, #202a26);--panel: light-dark(#fbfdfc, #1c2522);--raise: light-dark(#eef3f0, #27322e);--ink: light-dark(#12201b, #e9f0ec);--muted: light-dark(#50615a, #a3b5ad);--line: light-dark(#cbd5d0, #36443e);--mask: light-dark(#0c6040, #74d3a4);--on-mask: light-dark(#fff, #0c1f17);--block: light-dark(#b9301a, #ff8468);--look: light-dark(#8a5800, #f2b956);--note: light-dark(#38627a, #93bfd8);--body: #14392b;--ease: cubic-bezier(.3, .7, .2, 1)}:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}*{box-sizing:border-box}[hidden]{display:none!important}html,body{height:100%}body{margin:0;font:400 15px/1.5 Barlow,Segoe UI,system-ui,sans-serif;color:var(--ink);background:var(--bench);display:grid;grid-template:auto minmax(0,1fr) / minmax(0,1fr) clamp(360px,31vw,460px);overflow:hidden}button,input{font:inherit;color:inherit}fieldset{min-width:0;margin:0}a{color:var(--mask)}button{cursor:pointer}h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}ul,ol{list-style:none}:focus-visible{outline:2px solid var(--mask);outline-offset:2px}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.top{grid-column:1 / -1;display:flex;align-items:baseline;gap:6px 22px;flex-wrap:wrap;padding:11px 18px;background:var(--panel);border-bottom:1px solid var(--line)}.top h1{font-size:18px;font-weight:600;line-height:1.3}.facts{display:flex;flex-wrap:wrap;gap:2px 18px;color:var(--muted);font-variant-numeric:tabular-nums}.top .end{margin-left:auto;display:flex;gap:4px;align-self:center}.live{align-self:center;margin-left:auto;max-width:60ch;overflow-wrap:anywhere;font-weight:500}.live.calm{color:var(--muted);font-weight:400}.live+.end{margin-left:0}.plain{border:0;background:none;padding:5px 10px;border-radius:5px;color:var(--muted)}.plain:hover{background:var(--raise);color:var(--ink)}.stage{position:relative;overflow:hidden;touch-action:none;cursor:grab;user-select:none;--r: 26px}.stage.drag{cursor:grabbing}.grid,.marks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.grid line{stroke:var(--grid)}.marks .under{fill:none;stroke:#06140e;stroke-opacity:.5;stroke-width:4}.marks .over{fill:none;stroke:#7ff0ba;stroke-width:1.5}.world{position:absolute;left:0;top:0;transform-origin:0 0}.face{position:absolute;inset:0}.face>*{position:absolute;display:block;pointer-events:none}.sheet{inset:0;width:100%;height:100%}.sheet.thin{opacity:.55}.board-body{fill:var(--body);fill-rule:evenodd;stroke:#d9c47a;stroke-width:.12}.sheet.back{transform:scaleX(-1)}.flip{animation:flip .46s var(--ease)}@keyframes flip{0%{transform:perspective(2400px) rotateY(var(--from, 90deg))}to{transform:none}}.ruler{position:absolute;background:var(--panel);color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums;pointer-events:none}.ruler svg{display:block;width:100%;height:100%}.ruler text{fill:currentcolor}.ruler line{stroke:currentcolor;stroke-opacity:.8}.ruler .minor{stroke-opacity:.35}.ruler.x{left:0;right:0;top:0;height:var(--r);border-bottom:1px solid var(--line)}.ruler.y{left:0;top:0;bottom:0;width:var(--r);border-right:1px solid var(--line)}.corner{position:absolute;left:0;top:0;width:var(--r);height:var(--r);background:var(--panel);border:solid var(--line);border-width:0 1px 1px 0;display:grid;place-items:center;font-size:10px;color:var(--muted)}.tag{position:absolute;background:var(--mask);color:var(--on-mask);font-size:11px;font-weight:500;padding:1px 5px;border-radius:3px;font-variant-numeric:tabular-nums;white-space:nowrap}.level svg{width:11px;height:11px;flex:none;overflow:visible}.level path{fill:var(--c)}.tag.tx{top:4px;translate:-50% 0}.tag.ty{left:2px;translate:0 -50%}.pin{position:absolute;left:0;top:0;width:24px;height:24px;margin:-12px 0 0 -12px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer}.pin svg{width:13px;height:13px;overflow:visible;transition:scale .18s var(--ease)}.pin path{fill:var(--c);stroke:#fff;stroke-width:1.6;paint-order:stroke}.pin.fixed path{fill:#fff;stroke:var(--c);stroke-width:2.6}.pin:hover svg{scale:1.5}.pin.dim{opacity:.22}.pin.on{z-index:3}.pin.on svg{scale:1.9}.l-block{--t: var(--block);--c: #e0402a}.l-look{--t: var(--look);--c: #e8a21c}.l-note{--t: var(--note);--c: #4f9cc4}.tools{position:absolute;left:calc(var(--r) + 12px);right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;pointer-events:none}.tools>*{pointer-events:auto}.seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:3px}.seg button{border:0;background:none;padding:5px 12px;border-radius:4px;color:var(--muted);min-width:34px}.seg button:hover{color:var(--ink)}.seg [aria-pressed=true]{background:var(--mask);color:var(--on-mask);font-weight:500}.seg [aria-pressed=true]:hover{color:var(--on-mask)}.zoom{margin-left:auto}.legend{position:absolute;right:12px;top:calc(var(--r) + 12px);max-height:calc(100% - var(--r) - 84px);overflow:auto;display:flex;flex-direction:column;padding:6px;min-width:150px}.legend label{display:flex;align-items:center;gap:9px;padding:3px 7px;border-radius:4px;cursor:pointer}.legend label:hover{background:var(--raise)}.legend input{appearance:none;width:13px;height:13px;margin:0;border-radius:3px;border:2px solid var(--c);background:transparent}.legend input:checked{background:var(--c)}.panel{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}.answer{padding:20px 20px 16px}.answer h2{font-size:27px;line-height:1.15;font-weight:600;letter-spacing:-.01em;text-wrap:balance}.answer.block h2{color:var(--block)}.answer.clear h2{color:var(--mask)}.answer p{color:var(--muted);margin-top:6px;max-width:44ch}.tabs{display:flex;gap:2px;padding:0 12px;border-bottom:1px solid var(--line)}.tabs button{border:0;background:none;padding:8px 10px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}.tabs [aria-selected=true]{color:var(--ink);font-weight:600;border-color:var(--mask)}.tabs button:hover{color:var(--ink)}.body{overflow:auto;flex:1;overscroll-behavior:contain}.level{padding-top:8px;font-size:14px}.level button{display:flex;align-items:center;gap:8px;width:100%;padding:7px 20px;border:0;background:none;color:var(--t);font-weight:600;text-align:left}.level button:hover{background:var(--raise)}.level button:after{content:"";width:7px;height:7px;border:solid currentcolor;border-width:0 1.5px 1.5px 0;rotate:-45deg}.level button[aria-expanded=true]:after{rotate:45deg;translate:0 -2px}.level .n{margin-left:auto;color:var(--muted);font-weight:400;font-variant-numeric:tabular-nums}.changes{margin:14px 20px 0;width:fit-content;background:none;font-variant-numeric:tabular-nums}.only{display:flex;align-items:center;gap:8px;padding:12px 20px 0;color:var(--muted)}.only input{width:16px;height:16px;margin:0;accent-color:var(--mask)}.group>button{display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:100%;text-align:left;border:0;background:none;padding:9px 20px}.group>button:hover{background:var(--raise)}.group .n{color:var(--muted);font-variant-numeric:tabular-nums}.group.open{background:var(--raise)}.group.open>button{font-weight:600}.detail{padding:0 20px 16px}.detail .why{max-width:52ch}.detail ol{margin:10px 0 0;counter-reset:s}.detail li{position:relative;padding:3px 0 3px 22px;counter-increment:s}.detail li:before{content:counter(s);position:absolute;left:0;color:var(--mask);font-weight:600}.detail .rule{margin-top:10px;color:var(--muted);font-size:13px;overflow-wrap:anywhere}.detail details{margin-top:10px}.detail summary{color:var(--muted);cursor:pointer}.detail dl{display:grid;grid-template-columns:minmax(80px,auto) minmax(0,1fr);gap:4px 14px;margin-top:6px;font-size:13px}.detail dt{color:var(--muted)}.detail dd{overflow-wrap:anywhere}.walk{display:flex;align-items:center;gap:6px;margin:14px 0 6px}.walk span{font-variant-numeric:tabular-nums;color:var(--muted);margin-right:auto}.btn{border:1px solid var(--line);background:var(--panel);border-radius:5px;padding:5px 12px}.btn:hover{border-color:var(--mask)}.places{margin-top:10px;max-height:236px;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:6px}.item{display:block;width:100%;text-align:left;border:0;background:none;padding:6px 11px;overflow-wrap:anywhere}.item+.item{border-top:1px solid var(--line)}.item:hover{background:var(--raise)}.item[aria-current=true]{background:var(--mask);color:var(--on-mask)}.item small{display:block;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}.item[aria-current=true] small{color:inherit}.find{position:sticky;top:0;background:var(--panel);padding:12px 20px 8px;z-index:1}.find input{width:100%;padding:8px 11px;border:1px solid var(--line);border-radius:6px;background:var(--raise)}.part:disabled{cursor:default}.part{content-visibility:auto;contain-intrinsic-size:auto 52px;display:grid;grid-template-columns:58px 1fr;gap:0 10px;width:100%;text-align:left;border:0;background:none;padding:6px 20px}.part:hover{background:var(--raise)}.part[aria-current=true]{background:var(--mask);color:var(--on-mask)}.part b{font-weight:600}.part small{grid-column:2;color:var(--muted);font-size:13px;overflow-wrap:anywhere}.part[aria-current=true] small{color:inherit}.checks{padding:4px 20px 24px}.checks h3{font-size:14px;font-weight:600;padding:14px 0 4px}.checks dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}.checks dt,.checks dd{padding:6px 8px 6px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.checks dd{color:var(--muted);white-space:pre-line}.checks li{padding:4px 0}.checks p{color:var(--muted);margin-top:16px}.empty{padding:28px 20px;color:var(--muted)}dialog{border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink);padding:20px 24px;max-width:380px}dialog h2{font-size:18px}dialog::backdrop{background:#08100d73}dialog dl{display:grid;grid-template-columns:auto 1fr;gap:7px 18px;margin:12px 0 18px}dialog dt{font-weight:600}.no-board{grid-template:auto minmax(0,1fr) / minmax(0,1fr)}.no-board .stage{display:none}.no-board .panel{border:0;width:min(760px,100%);justify-self:center}@media(max-width:860px){body{grid-template:auto 44dvh minmax(0,1fr) / minmax(0,1fr)}.top{padding:9px 100px 9px 14px;position:relative}.top .end{position:absolute;right:6px;top:4px}.facts span:nth-child(n+4){display:none}.top .keys{display:none}.live{flex-basis:100%;margin-left:0}.stage{--r: 0px}.pin svg{width:10px;height:10px}.no-board{grid-template:auto minmax(0,1fr) / minmax(0,1fr)}.ruler,.corner,.tag{display:none}.tools{left:8px;right:8px;bottom:8px;gap:6px;flex-wrap:nowrap}.legend{display:none}.panel{border-left:0;border-top:1px solid var(--line)}.answer{padding:14px 16px 10px}.answer h2{font-size:22px}.seg{padding:2px}.seg button{padding:5px 9px;min-width:32px}.seg button,.btn,.plain{min-height:40px}.tabs button{min-height:44px}.group>button,.detail,.level button,.only,.part,.find{padding-left:16px;padding-right:16px}.group>button,.level button,.changes{margin-inline:16px}.only{min-height:44px}.only input{width:20px;height:20px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}@media(forced-colors:active){.seg [aria-pressed=true],.item[aria-current=true],.part[aria-current=true]{outline:2px solid Highlight}}@media print{:root,:root[data-theme]{color-scheme:light}body{display:block;overflow:visible;height:auto;background:#fff}.stage{height:88mm;break-inside:avoid;print-color-adjust:exact}.tools,.tabs,.top .end,.live,.walk,.changes,.only,.detail details,.find{display:none}.panel{border:0;display:block}.body,.places{overflow:visible;max-height:none}.group{break-inside:avoid}}', body: page_default, fonts: [{ weight: 400, subset: "latin", data: barlow_latin_400_default }, { weight: 400, subset: "latin-ext", data: barlow_latin_ext_400_default }, { weight: 500, subset: "latin", data: barlow_latin_500_default }, { weight: 500, subset: "latin-ext", data: barlow_latin_ext_500_default }, { weight: 600, subset: "latin", data: barlow_latin_600_default }, { weight: 600, subset: "latin-ext", data: barlow_latin_ext_600_default }] };
+
+// src/report/board/page.ts
+var UNICODE_RANGES = /* @__PURE__ */ new Map([
+  [
+    "latin",
+    "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD"
+  ],
+  [
+    "latin-ext",
+    "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF"
+  ]
+]);
+var FONT_NOTICE = "/* Barlow: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow), SIL Open Font License 1.1 */";
+function boardPageHtml(data, live) {
+  const scripts = live ? [stdin_default.script, stdin_default.liveScript] : [stdin_default.script];
+  return `<!DOCTYPE html>
+<html lang="en"${live ? ` data-version="${live.version}"` : ""}>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="${contentPolicy(scripts, live !== void 0)}">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+${live ? NO_ICON_HTML : ""}<title>${escapeText2(data.project)} board report</title>
+<style>${fontFaces()}${stdin_default.css}</style>
+</head>
+<body>
+${stdin_default.body}
+<script type="application/json" id="data">${embeddedJson(data)}</script>
+${scripts.map((script) => `<script>${script}</script>`).join("\n")}
+</body>
+</html>
+`;
+}
+var NO_ICON_HTML = '<link rel="icon" href="data:,">\n';
+function contentPolicy(scripts, live) {
+  const allowed = scripts.map((script) => `'sha256-${(0, import_node_crypto6.createHash)("sha256").update(script, "utf8").digest("base64")}'`);
+  return [
+    "default-src 'none'",
+    `script-src ${allowed.join(" ")}`,
+    ...live ? ["connect-src 'self'"] : [],
+    "style-src 'unsafe-inline'",
+    "img-src data: blob:",
+    "font-src data:",
+    "base-uri 'none'",
+    "form-action 'none'"
+  ].join("; ");
+}
+function fontFaces() {
+  const faces = stdin_default.fonts.map(({ weight, subset, data }) => {
+    const range2 = UNICODE_RANGES.get(subset) ?? "U+0-10FFFF";
+    return `@font-face{font-family:Barlow;font-weight:${weight};font-display:swap;src:url(data:font/woff2;base64,${data}) format("woff2");unicode-range:${range2}}`;
+  }).join("");
+  return FONT_NOTICE + faces;
+}
+function embeddedJson(data) {
+  return JSON.stringify(data).replaceAll("<", String.raw`\u003c`);
+}
+function escapeText2(text) {
+  return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+}
+
+// src/board/board-report.ts
+async function createBoardReport(result, options) {
+  const project = projectToDraw(result);
+  const data = pageData(result, project ? await drawBoard(project, options) : void 0, options);
+  return { data, page: boardPageHtml(data) };
+}
+function pageData(result, board, options) {
+  return boardPageData({
+    result,
+    board,
+    changes: options.changes,
+    base: options.base,
+    ...options.checks ? { checks: options.checks } : {},
+    ...options.artifacts ? { artifacts: options.artifacts } : {}
+  });
+}
+async function drawBoard(project, options, only) {
+  const file3 = mainBoardFile(project);
+  if (file3 === void 0) return void 0;
+  options.onDraw?.();
+  const boardFile = import_node_path55.default.resolve(options.root, file3);
+  const plan = await readBoardPlan(boardFile);
+  if (!plan) {
+    const reasons = [`${file3} could not be read`];
+    return { project: project.projectFile, outline: "", photos: {}, layers: {}, parts: [], reasons };
+  }
+  const images = await timed(
+    `draw ${import_node_path55.default.basename(boardFile)}`,
+    () => drawBoardImages(boardFile, {
+      ...options.kicadCli ? { kicadCli: options.kicadCli } : {},
+      ...options.signal ? { signal: options.signal } : {},
+      ...only ? { only } : {}
+    })
+  );
+  options.signal?.throwIfAborted();
+  return {
+    project: project.projectFile,
+    ...plan,
+    ...images.kicadVersion ? { kicad: images.kicadVersion } : {},
+    photos: photos(images, plan),
+    layers: layers(images, plan),
+    reasons: images.reasons
+  };
+}
+function mainBoardFile(project) {
+  const name = import_node_path55.default.parse(project.projectFile).name;
+  return project.boardFiles.find((file3) => import_node_path55.default.parse(file3).name === name) ?? project.boardFiles.at(0);
+}
+function photos(images, plan) {
+  const front = pagePhoto(images.photo.front, plan);
+  const back = pagePhoto(images.photo.back, plan);
+  return { ...front ? { front } : {}, ...back ? { back } : {} };
+}
+function pagePhoto(photo, { box }) {
+  if (!photo?.rect || !box) return void 0;
+  const width = box[2] / photo.rect.width;
+  const height = box[3] / photo.rect.height;
+  return {
+    src: `data:image/png;base64,${photo.png.toString("base64")}`,
+    rect: [box[0] - photo.rect.x * width, box[1] - photo.rect.y * height, width, height]
+  };
+}
+var SHOWN_LAYERS = /* @__PURE__ */ new Set(["copper", "mask", "silkscreen", "courtyard"]);
+function layers({ layers: drawn }, plan) {
+  const shown = [...drawn.front, ...drawn.back, ...drawn.inner].filter((image) => SHOWN_LAYERS.has(image.group));
+  if (plan.outline === "" && drawn.outline) shown.push(drawn.outline);
+  return Object.fromEntries(shown.map((image) => [layerFileSuffix(image.layer), image.svg]));
+}
+
+// src/action/board-report.ts
+async function writeBoardReport(result, file3, { base, ...input3 }) {
+  const options = { ...input3 };
+  if (base?.result) options.base = { result: base.result, name: `commit ${base.sha?.slice(0, 7) ?? ""}` };
+  if (file3 !== void 0) {
+    try {
+      const { data, page } = await createBoardReport(result, options);
+      await writeTextFile(file3, page);
+      return { data, file: file3 };
+    } catch (error124) {
+      warning(`The board report could not be written: ${errorMessage(error124)}`);
+    }
+  }
+  return { data: pageData(result, void 0, options) };
+}
+
 // src/action/cloud-publish.ts
 var import_node_child_process2 = require("node:child_process");
-var import_node_crypto9 = require("node:crypto");
+var import_node_crypto10 = require("node:crypto");
 var import_promises20 = __toESM(require("node:fs/promises"), 1);
-var import_node_path56 = __toESM(require("node:path"), 1);
+var import_node_path58 = __toESM(require("node:path"), 1);
 
 // packages/cloud-core/src/archive-sanitizer.ts
 var DEFAULT_MAX_COMPRESSED_SIZE = 50 * 1024 * 1024;
@@ -106818,7 +109001,7 @@ __export(external_exports2, {
   coerce: () => coerce_exports2,
   compile: () => compile2,
   config: () => config2,
-  core: () => core_exports4,
+  core: () => core_exports5,
   creditCard: () => creditCard4,
   cuid: () => cuid5,
   cuid2: () => cuid24,
@@ -106973,8 +109156,8 @@ __export(external_exports2, {
 });
 
 // node_modules/zod/v4/core/index.js
-var core_exports4 = {};
-__export(core_exports4, {
+var core_exports5 = {};
+__export(core_exports5, {
   $ZodAny: () => $ZodAny2,
   $ZodArray: () => $ZodArray2,
   $ZodAsyncError: () => $ZodAsyncError2,
@@ -107526,10 +109709,10 @@ function mergeDefs2(...defs) {
 function cloneDef2(schema) {
   return mergeDefs2(schema._zod.def);
 }
-function getElementAtPath2(obj, path62) {
-  if (!path62)
+function getElementAtPath2(obj, path65) {
+  if (!path65)
     return obj;
-  return path62.reduce((acc, key) => acc?.[key], obj);
+  return path65.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject2(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -107869,11 +110052,11 @@ function explicitlyAborted2(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues2(path62, issues) {
+function prefixIssues2(path65, issues) {
   return issues.map((iss) => {
     var _a5;
     (_a5 = iss).path ?? (_a5.path = []);
-    iss.path.unshift(path62);
+    iss.path.unshift(path65);
     return iss;
   });
 }
@@ -108335,16 +110518,16 @@ function flattenError2(error124, mapper = (issue4) => issue4.message) {
 }
 function formatError3(error124, mapper = (issue4) => issue4.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error125, path62 = []) => {
+  const processError = (error125, path65 = []) => {
     for (const issue4 of error125.issues) {
       if (issue4.code === "invalid_union" && issue4.errors.length) {
-        issue4.errors.map((issues) => processError({ issues }, [...path62, ...issue4.path]));
+        issue4.errors.map((issues) => processError({ issues }, [...path65, ...issue4.path]));
       } else if (issue4.code === "invalid_key") {
-        processError({ issues: issue4.issues }, [...path62, ...issue4.path]);
+        processError({ issues: issue4.issues }, [...path65, ...issue4.path]);
       } else if (issue4.code === "invalid_element") {
-        processError({ issues: issue4.issues }, [...path62, ...issue4.path]);
+        processError({ issues: issue4.issues }, [...path65, ...issue4.path]);
       } else {
-        const fullpath = [...path62, ...issue4.path];
+        const fullpath = [...path65, ...issue4.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue4));
         } else {
@@ -108383,17 +110566,17 @@ function formatError3(error124, mapper = (issue4) => issue4.message) {
 }
 function treeifyError2(error124, mapper = (issue4) => issue4.message) {
   const result = { errors: [] };
-  const processError = (error125, path62 = []) => {
+  const processError = (error125, path65 = []) => {
     var _a5;
     for (const issue4 of error125.issues) {
       if (issue4.code === "invalid_union" && issue4.errors.length) {
-        issue4.errors.map((issues) => processError({ issues }, [...path62, ...issue4.path]));
+        issue4.errors.map((issues) => processError({ issues }, [...path65, ...issue4.path]));
       } else if (issue4.code === "invalid_key") {
-        processError({ issues: issue4.issues }, [...path62, ...issue4.path]);
+        processError({ issues: issue4.issues }, [...path65, ...issue4.path]);
       } else if (issue4.code === "invalid_element") {
-        processError({ issues: issue4.issues }, [...path62, ...issue4.path]);
+        processError({ issues: issue4.issues }, [...path65, ...issue4.path]);
       } else {
-        const fullpath = [...path62, ...issue4.path];
+        const fullpath = [...path65, ...issue4.path];
         if (fullpath.length === 0) {
           result.errors.push(mapper(issue4));
           continue;
@@ -108432,8 +110615,8 @@ function treeifyError2(error124, mapper = (issue4) => issue4.message) {
 }
 function toDotPath2(_path) {
   const segs = [];
-  const path62 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path62) {
+  const path65 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path65) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -111786,26 +113969,26 @@ function isRecursive2(inst, stack, resolve2) {
   let result = NONE2;
   const check3 = (child) => {
     if (result !== PROVEN2 && child?._zod) {
-      const answer = isRecursive2(child, stack, resolve2);
-      if (answer > result)
-        result = answer;
+      const answer2 = isRecursive2(child, stack, resolve2);
+      if (answer2 > result)
+        result = answer2;
     }
   };
   const shape = (sh, spread) => {
-    let answer = NONE2;
+    let answer2 = NONE2;
     for (const key of Reflect.ownKeys(sh)) {
       const desc = Object.getOwnPropertyDescriptor(sh, key);
       if (spread && !desc.enumerable)
         continue;
       const child = desc.get ? ASSUMED2 : desc.value?._zod ? isRecursive2(desc.value, stack, resolve2) : NONE2;
-      if (child > answer)
-        answer = child;
+      if (child > answer2)
+        answer2 = child;
     }
-    return answer;
+    return answer2;
   };
-  const merge4 = (answer) => {
-    if (answer > result)
-      result = answer;
+  const merge4 = (answer2) => {
+    if (answer2 > result)
+      result = answer2;
   };
   const def = inst._zod.def;
   const kind = def.type;
@@ -111908,10 +114091,10 @@ function isRecursive2(inst, stack, resolve2) {
   stack.delete(inst);
   return settle2(inst, result);
 }
-function settle2(inst, answer) {
-  if (answer !== ASSUMED2)
-    recursive2.set(inst, answer === PROVEN2);
-  return answer;
+function settle2(inst, answer2) {
+  if (answer2 !== ASSUMED2)
+    recursive2.set(inst, answer2 === PROVEN2);
+  return answer2;
 }
 function isRecursiveSchema2(inst) {
   return isRecursive2(inst, /* @__PURE__ */ new Set(), true) !== NONE2;
@@ -114539,13 +116722,13 @@ var error82 = () => {
           return `${sizing?.longLabel ?? "\u05D0\u05E8\u05D5\u05DA"} \u05DE\u05D3\u05D9: ${subject} \u05E6\u05E8\u05D9\u05DB\u05D4 \u05DC\u05D4\u05DB\u05D9\u05DC ${issue4.maximum.toString()} ${sizing?.unit ?? ""} ${issue4.inclusive ? "\u05D0\u05D5 \u05E4\u05D7\u05D5\u05EA" : "\u05DC\u05DB\u05DC \u05D4\u05D9\u05D5\u05EA\u05E8"}`.trim();
         }
         if (issue4.origin === "number") {
-          const comparison = issue4.inclusive ? `\u05E7\u05D8\u05DF \u05D0\u05D5 \u05E9\u05D5\u05D5\u05D4 \u05DC-${issue4.maximum}` : `\u05E7\u05D8\u05DF \u05DE-${issue4.maximum}`;
-          return `\u05D2\u05D3\u05D5\u05DC \u05DE\u05D3\u05D9: ${subject} \u05E6\u05E8\u05D9\u05DA \u05DC\u05D4\u05D9\u05D5\u05EA ${comparison}`;
+          const comparison2 = issue4.inclusive ? `\u05E7\u05D8\u05DF \u05D0\u05D5 \u05E9\u05D5\u05D5\u05D4 \u05DC-${issue4.maximum}` : `\u05E7\u05D8\u05DF \u05DE-${issue4.maximum}`;
+          return `\u05D2\u05D3\u05D5\u05DC \u05DE\u05D3\u05D9: ${subject} \u05E6\u05E8\u05D9\u05DA \u05DC\u05D4\u05D9\u05D5\u05EA ${comparison2}`;
         }
         if (issue4.origin === "array" || issue4.origin === "set") {
           const verb = issue4.origin === "set" ? "\u05E6\u05E8\u05D9\u05DB\u05D4" : "\u05E6\u05E8\u05D9\u05DA";
-          const comparison = issue4.inclusive ? `${issue4.maximum} ${sizing?.unit ?? ""} \u05D0\u05D5 \u05E4\u05D7\u05D5\u05EA` : `\u05E4\u05D7\u05D5\u05EA \u05DE-${issue4.maximum} ${sizing?.unit ?? ""}`;
-          return `\u05D2\u05D3\u05D5\u05DC \u05DE\u05D3\u05D9: ${subject} ${verb} \u05DC\u05D4\u05DB\u05D9\u05DC ${comparison}`.trim();
+          const comparison2 = issue4.inclusive ? `${issue4.maximum} ${sizing?.unit ?? ""} \u05D0\u05D5 \u05E4\u05D7\u05D5\u05EA` : `\u05E4\u05D7\u05D5\u05EA \u05DE-${issue4.maximum} ${sizing?.unit ?? ""}`;
+          return `\u05D2\u05D3\u05D5\u05DC \u05DE\u05D3\u05D9: ${subject} ${verb} \u05DC\u05D4\u05DB\u05D9\u05DC ${comparison2}`.trim();
         }
         const adj = issue4.inclusive ? "<=" : "<";
         const be = verbFor(issue4.origin ?? "value");
@@ -114561,8 +116744,8 @@ var error82 = () => {
           return `${sizing?.shortLabel ?? "\u05E7\u05E6\u05E8"} \u05DE\u05D3\u05D9: ${subject} \u05E6\u05E8\u05D9\u05DB\u05D4 \u05DC\u05D4\u05DB\u05D9\u05DC ${issue4.minimum.toString()} ${sizing?.unit ?? ""} ${issue4.inclusive ? "\u05D0\u05D5 \u05D9\u05D5\u05EA\u05E8" : "\u05DC\u05E4\u05D7\u05D5\u05EA"}`.trim();
         }
         if (issue4.origin === "number") {
-          const comparison = issue4.inclusive ? `\u05D2\u05D3\u05D5\u05DC \u05D0\u05D5 \u05E9\u05D5\u05D5\u05D4 \u05DC-${issue4.minimum}` : `\u05D2\u05D3\u05D5\u05DC \u05DE-${issue4.minimum}`;
-          return `\u05E7\u05D8\u05DF \u05DE\u05D3\u05D9: ${subject} \u05E6\u05E8\u05D9\u05DA \u05DC\u05D4\u05D9\u05D5\u05EA ${comparison}`;
+          const comparison2 = issue4.inclusive ? `\u05D2\u05D3\u05D5\u05DC \u05D0\u05D5 \u05E9\u05D5\u05D5\u05D4 \u05DC-${issue4.minimum}` : `\u05D2\u05D3\u05D5\u05DC \u05DE-${issue4.minimum}`;
+          return `\u05E7\u05D8\u05DF \u05DE\u05D3\u05D9: ${subject} \u05E6\u05E8\u05D9\u05DA \u05DC\u05D4\u05D9\u05D5\u05EA ${comparison2}`;
         }
         if (issue4.origin === "array" || issue4.origin === "set") {
           const verb = issue4.origin === "set" ? "\u05E6\u05E8\u05D9\u05DB\u05D4" : "\u05E6\u05E8\u05D9\u05DA";
@@ -114570,8 +116753,8 @@ var error82 = () => {
             const singularPhrase = issue4.origin === "set" ? "\u05DC\u05E4\u05D7\u05D5\u05EA \u05E4\u05E8\u05D9\u05D8 \u05D0\u05D7\u05D3" : "\u05DC\u05E4\u05D7\u05D5\u05EA \u05E4\u05E8\u05D9\u05D8 \u05D0\u05D7\u05D3";
             return `\u05E7\u05D8\u05DF \u05DE\u05D3\u05D9: ${subject} ${verb} \u05DC\u05D4\u05DB\u05D9\u05DC ${singularPhrase}`;
           }
-          const comparison = issue4.inclusive ? `${issue4.minimum} ${sizing?.unit ?? ""} \u05D0\u05D5 \u05D9\u05D5\u05EA\u05E8` : `\u05D9\u05D5\u05EA\u05E8 \u05DE-${issue4.minimum} ${sizing?.unit ?? ""}`;
-          return `\u05E7\u05D8\u05DF \u05DE\u05D3\u05D9: ${subject} ${verb} \u05DC\u05D4\u05DB\u05D9\u05DC ${comparison}`.trim();
+          const comparison2 = issue4.inclusive ? `${issue4.minimum} ${sizing?.unit ?? ""} \u05D0\u05D5 \u05D9\u05D5\u05EA\u05E8` : `\u05D9\u05D5\u05EA\u05E8 \u05DE-${issue4.minimum} ${sizing?.unit ?? ""}`;
+          return `\u05E7\u05D8\u05DF \u05DE\u05D3\u05D9: ${subject} ${verb} \u05DC\u05D4\u05DB\u05D9\u05DC ${comparison2}`.trim();
         }
         const adj = issue4.inclusive ? ">=" : ">";
         const be = verbFor(issue4.origin ?? "value");
@@ -117420,8 +119603,8 @@ var error105 = () => {
       case "not_multiple_of":
         return `N\xFAmero inv\xE1lido: deve ser m\xFAltiplo de ${issue4.divisor}`;
       case "unrecognized_keys": {
-        const plural3 = issue4.keys.length > 1 ? "s" : "";
-        return `Chave${plural3} inv\xE1lida${plural3}: ${joinValues2(issue4.keys, ", ")}`;
+        const plural4 = issue4.keys.length > 1 ? "s" : "";
+        return `Chave${plural4} inv\xE1lida${plural4}: ${joinValues2(issue4.keys, ", ")}`;
       }
       case "invalid_key":
         return `Entrada inv\xE1lida n${translateOriginWithArticle(issue4.origin, "definite")}`;
@@ -117565,8 +119748,8 @@ var error106 = () => {
       case "not_multiple_of":
         return `N\xFAmero inv\xE1lido: deve ser m\xFAltiplo de ${issue4.divisor}`;
       case "unrecognized_keys": {
-        const plural3 = issue4.keys.length > 1 ? "s" : "";
-        return `Chave${plural3} inv\xE1lida${plural3}: ${joinValues2(issue4.keys, ", ")}`;
+        const plural4 = issue4.keys.length > 1 ? "s" : "";
+        return `Chave${plural4} inv\xE1lida${plural4}: ${joinValues2(issue4.keys, ", ")}`;
       }
       case "invalid_key":
         return `Entrada inv\xE1lida n${translateOriginWithArticle(issue4.origin, "definite")}`;
@@ -120113,45 +122296,45 @@ var PATTERN_IS_COMPLETE2 = /* @__PURE__ */ new Set([
   "xid"
 ]);
 function generateStringFormatCheck2(doc, ctx, def, accessor, needsValue = true) {
-  const fmt = def.format;
-  if (fmt === "base64") {
+  const fmt2 = def.format;
+  if (fmt2 === "base64") {
     const validator = addConstant2(ctx, isValidBase642);
     doc.write(`if (!${validator}(${accessor})) return INVALID;`);
     return accessor;
   }
-  if (fmt === "base64url") {
+  if (fmt2 === "base64url") {
     const validator = addConstant2(ctx, isValidBase64URL2);
     doc.write(`if (!${validator}(${accessor})) return INVALID;`);
     return accessor;
   }
-  if (fmt === "jwt") {
+  if (fmt2 === "jwt") {
     const validator = addConstant2(ctx, isValidJWT2);
     const alg = addConstant2(ctx, def.alg ?? null);
     doc.write(`if (!${validator}(${accessor}, ${alg})) return INVALID;`);
     return accessor;
   }
-  if (fmt === "ipv6") {
+  if (fmt2 === "ipv6") {
     const validator = addConstant2(ctx, isValidIPv62);
     doc.write(`if (!${validator}(${accessor})) return INVALID;`);
     return accessor;
   }
-  if (fmt === "cidrv6") {
+  if (fmt2 === "cidrv6") {
     const validator = addConstant2(ctx, isValidCIDRv62);
     doc.write(`if (!${validator}(${accessor})) return INVALID;`);
     return accessor;
   }
-  if (fmt === "credit_card") {
+  if (fmt2 === "credit_card") {
     const validator = addConstant2(ctx, isValidCreditCard2);
     doc.write(`if (!${validator}(${accessor})) return INVALID;`);
     return accessor;
   }
-  if (fmt === "iban") {
+  if (fmt2 === "iban") {
     const validator = addConstant2(ctx, isValidIBAN2);
     doc.write(`if (!${validator}(${accessor})) return INVALID;`);
     return accessor;
   }
   const formatDef = def;
-  if (fmt === "url" || fmt === "httpurl" || formatDef.normalize || formatDef.hostname !== void 0 || formatDef.protocol !== void 0) {
+  if (fmt2 === "url" || fmt2 === "httpurl" || formatDef.normalize || formatDef.hostname !== void 0 || formatDef.protocol !== void 0) {
     const parseConst = addConstant2(ctx, validateURL2);
     const defConst = addConstant2(ctx, def);
     const trimVar = newVar2(ctx);
@@ -120177,12 +122360,12 @@ function generateStringFormatCheck2(doc, ctx, def, accessor, needsValue = true) 
   const customFn = def.fn;
   if (customFn) {
     if (isAsyncFunction2(customFn))
-      throw new ZodCompileUnsupportedError2(`async string format ${fmt}`);
+      throw new ZodCompileUnsupportedError2(`async string format ${fmt2}`);
     const fnConst = addConstant2(ctx, customFn);
     doc.write(`if (!${fnConst}(${accessor})) return INVALID;`);
     return accessor;
   }
-  if (PATTERN_IS_COMPLETE2.has(fmt) && def.pattern) {
+  if (PATTERN_IS_COMPLETE2.has(fmt2) && def.pattern) {
     const patternConst = addConstant2(ctx, def.pattern);
     doc.write(`${patternConst}.lastIndex = 0;`);
     doc.write(`if (!${patternConst}.test(${accessor})) return INVALID;`);
@@ -122421,8 +124604,8 @@ function processSchema2(schema, ctx, _params = { path: [], schemaPath: [] }) {
   const _result = ctx.seen.get(schema);
   return _result.schema;
 }
-function encodeJSONPointerSegment2(segment2) {
-  return segment2.replace(/~/g, "~0").replace(/\//g, "~1");
+function encodeJSONPointerSegment2(segment3) {
+  return segment3.replace(/~/g, "~0").replace(/\//g, "~1");
 }
 function extractDefs2(ctx, schema) {
   const root = ctx.seen.get(schema);
@@ -122579,11 +124762,11 @@ function foldObjects2(members3) {
     for (const key of object3.required ?? [])
       required3.add(key);
   }
-  const folded = { type: "object", properties };
+  const folded2 = { type: "object", properties };
   if (required3.size)
-    folded.required = [...required3];
+    folded2.required = [...required3];
   if (objects.every((object3) => object3.additionalProperties === false)) {
-    folded.additionalProperties = false;
+    folded2.additionalProperties = false;
   } else {
     const constraints = [];
     for (const object3 of objects) {
@@ -122592,11 +124775,11 @@ function foldObjects2(members3) {
         constraints.push(constraint);
     }
     if (constraints.length === 1)
-      folded.additionalProperties = constraints[0];
+      folded2.additionalProperties = constraints[0];
     else if (constraints.length > 1)
-      folded.additionalProperties = { allOf: constraints };
+      folded2.additionalProperties = { allOf: constraints };
   }
-  return folded;
+  return folded2;
 }
 function foldIntersection2(json3) {
   const allOf = json3.allOf;
@@ -122606,9 +124789,9 @@ function foldIntersection2(json3) {
     if (key in json3)
       return;
   const unions = allOf.filter((m) => UNION_KEYS2.some((k) => Array.isArray(m[k])));
-  let folded = null;
+  let folded2 = null;
   if (!unions.length) {
-    folded = foldObjects2(allOf);
+    folded2 = foldObjects2(allOf);
   } else {
     const union3 = unions[0];
     const keyword = UNION_KEYS2.find((k) => Array.isArray(union3[k]));
@@ -122618,12 +124801,12 @@ function foldIntersection2(json3) {
     const branches = union3[keyword].map((branch) => foldObjects2([...rest, branch]));
     if (branches.some((b) => !b))
       return;
-    folded = { [keyword]: branches };
+    folded2 = { [keyword]: branches };
   }
-  if (!folded)
+  if (!folded2)
     return;
   delete json3.allOf;
-  assignProps2(json3, folded);
+  assignProps2(json3, folded2);
 }
 function finalize2(ctx, schema) {
   const root = ctx.seen.get(schema);
@@ -125564,20 +127747,20 @@ function detectVersion2(schema, defaultTarget) {
 function applyMinItems2(items, minItems) {
   return items.map((item, index) => index < minItems ? item : item.optional());
 }
-function decodeJSONPointerSegment2(segment2) {
-  return segment2.replace(/~1/g, "/").replace(/~0/g, "~");
+function decodeJSONPointerSegment2(segment3) {
+  return segment3.replace(/~1/g, "/").replace(/~0/g, "~");
 }
 function resolveRef2(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path62 = ref.slice(1).split("/").filter(Boolean);
-  if (path62.length === 0) {
+  const path65 = ref.slice(1).split("/").filter(Boolean);
+  if (path65.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path62[0] === defsKey) {
-    const key = path62[1] === void 0 ? void 0 : decodeJSONPointerSegment2(path62[1]);
+  if (path65[0] === defsKey) {
+    const key = path65[1] === void 0 ? void 0 : decodeJSONPointerSegment2(path65[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -125711,7 +127894,7 @@ function containsRef2(value) {
     return Object.values(sub).some(containsRef2);
   });
 }
-function plural2(n) {
+function plural3(n) {
   return n === 1 ? "element" : "elements";
 }
 function checkArrayGuards2(arraySchema, guards) {
@@ -125750,7 +127933,7 @@ function checkArrayGuards2(arraySchema, guards) {
       if (matches < minContains) {
         payload.issues.push({
           code: "custom",
-          message: `Array must contain at least ${minContains} matching ${plural2(minContains)}; found ${matches}`,
+          message: `Array must contain at least ${minContains} matching ${plural3(minContains)}; found ${matches}`,
           input: items,
           continue: true
         });
@@ -125758,7 +127941,7 @@ function checkArrayGuards2(arraySchema, guards) {
       if (guards.maxContains !== void 0 && matches > guards.maxContains) {
         payload.issues.push({
           code: "custom",
-          message: `Array must contain at most ${guards.maxContains} matching ${plural2(guards.maxContains)}`,
+          message: `Array must contain at most ${guards.maxContains} matching ${plural3(guards.maxContains)}`,
           input: items,
           continue: true
         });
@@ -126597,7 +128780,7 @@ function validArtifactStoragePath(value) {
   return !value.startsWith("/") && !value.includes("\\") && Array.from(value).every((character) => {
     const code = character.codePointAt(0) ?? 0;
     return code >= 32 && code !== 127;
-  }) && segments.every((segment2) => segment2.length > 0 && segment2 !== "." && segment2 !== "..");
+  }) && segments.every((segment3) => segment3.length > 0 && segment3 !== "." && segment3 !== "..");
 }
 var runnerArtifactUploadCapabilitySchema = external_exports2.object({
   artifactId: runnerIdentifierSchema,
@@ -126709,11 +128892,11 @@ var billingPriceConfigSchema = external_exports2.object({
 });
 
 // packages/contracts/src/cloud-finding-metadata.ts
-function cloudFindingMetadata(ruleId6, message, path62, project) {
-  if (ruleId6 !== "erc.lib_symbol_issues") return { message, path: path62, project };
+function cloudFindingMetadata(ruleId6, message, path65, project) {
+  if (ruleId6 !== "erc.lib_symbol_issues") return { message, path: path65, project };
   return {
     message: "KiCad reported a symbol library issue. Review the local ERC report for library details.",
-    path: relativeMetadataPath(path62),
+    path: relativeMetadataPath(path65),
     project: relativeMetadataPath(project)
   };
 }
@@ -126725,7 +128908,7 @@ function relativeMetadataPath(value) {
     (character) => (character.codePointAt(0) ?? 0) < 32 || character === String.fromCodePoint(127)
   ))
     return void 0;
-  if (value.split("/").some((segment2) => !segment2 || segment2 === "." || segment2 === "..")) return void 0;
+  if (value.split("/").some((segment3) => !segment3 || segment3 === "." || segment3 === "..")) return void 0;
   return value;
 }
 
@@ -128626,7 +130809,7 @@ var defaultReadinessWorkflowTemplate = [
 var maximumCsvBytes = 2 * 1024 * 1024;
 
 // packages/cloud-core/src/review-diff.ts
-var import_node_crypto6 = require("node:crypto");
+var import_node_crypto7 = require("node:crypto");
 function ordinalCompare(a, b) {
   if (a === b) return 0;
   return a < b ? -1 : 1;
@@ -128644,7 +130827,7 @@ function computeEvidenceDigest(input3) {
     findings: sortedFingerprints,
     artifacts: sortedArtifacts
   });
-  return (0, import_node_crypto6.createHash)("sha256").update(canonicalPayload).digest("hex");
+  return (0, import_node_crypto7.createHash)("sha256").update(canonicalPayload).digest("hex");
 }
 
 // packages/cloud-core/src/xml-sanitizer.ts
@@ -128674,26 +130857,26 @@ function mapFindingsForCloud(findings) {
 }
 
 // src/kicad/snapshots.ts
-var import_node_crypto8 = require("node:crypto");
+var import_node_crypto9 = require("node:crypto");
 
 // src/kicad/native-snapshots.ts
-var import_node_crypto7 = require("node:crypto");
+var import_node_crypto8 = require("node:crypto");
 var import_promises19 = __toESM(require("node:fs/promises"), 1);
 var import_node_os5 = __toESM(require("node:os"), 1);
-var import_node_path54 = __toESM(require("node:path"), 1);
-var MAX_SVG_BYTES = 4 * 1024 * 1024;
+var import_node_path56 = __toESM(require("node:path"), 1);
+var MAX_SVG_BYTES3 = 4 * 1024 * 1024;
 var MAX_SHEETS3 = 16;
 var EXPORT_TIMEOUT_MS = 45e3;
 var PROCESS_LIMITS = { timeoutMs: EXPORT_TIMEOUT_MS, maxStdoutBytes: 8192, maxStderrBytes: 8192 };
 function digest(value) {
-  return (0, import_node_crypto7.createHash)("sha256").update(value).digest("hex");
+  return (0, import_node_crypto8.createHash)("sha256").update(value).digest("hex");
 }
 function sourceDigest(file3) {
   return import_promises19.default.readFile(file3).then(digest);
 }
 function normalizeKicadSvg(raw) {
   const svg = raw.replace(/<\?xml[^?]*\?>/giu, "").replace(/<!DOCTYPE\s+svg\s+PUBLIC\s+["'][^"']+["']\s+["'][^"']+["']\s*>/giu, "").replace(/(<title>SVG Image created as [^<]*?) date \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?=\s*<\/title>)/giu, "$1").trim();
-  if (Buffer.byteLength(svg, "utf8") > MAX_SVG_BYTES || !svg.includes("</svg>")) return void 0;
+  if (Buffer.byteLength(svg, "utf8") > MAX_SVG_BYTES3 || !svg.includes("</svg>")) return void 0;
   const opening = /<svg\b[^>]*>/isu.exec(svg)?.[0];
   const coordinates = opening?.match(/\bviewBox\s*=\s*["']([^"']+)["']/iu)?.[1]?.trim().split(/\s+/u).map(Number);
   if (coordinates?.length !== 4) return void 0;
@@ -128774,7 +130957,7 @@ function verifiedNativePcbItemAnchors(snapshot2, bounds, findings) {
 }
 async function collectSvg(output3, beforeSha, sourceFile, kind, label) {
   const buffer2 = await import_promises19.default.readFile(output3);
-  if (!buffer2.length || buffer2.length > MAX_SVG_BYTES) return void 0;
+  if (!buffer2.length || buffer2.length > MAX_SVG_BYTES3) return void 0;
   const normalized = normalizeKicadSvg(buffer2.toString("utf8"));
   if (!normalized || await sourceDigest(sourceFile) !== beforeSha) return void 0;
   const id = digest([beforeSha, label].join(":")).slice(0, 16);
@@ -128795,15 +130978,15 @@ async function collectSvg(output3, beforeSha, sourceFile, kind, label) {
   };
 }
 async function copyStagedSource(context5, file3) {
-  const absolute = import_node_path54.default.resolve(file3);
+  const absolute = import_node_path56.default.resolve(file3);
   const canonical = await import_promises19.default.realpath(absolute).catch(() => void 0);
   if (!canonical || !isInside(context5.sourceRootInput, absolute) || !isInside(context5.sourceRootCanonical, canonical))
     return void 0;
   const stat3 = await import_promises19.default.stat(canonical);
-  if (!stat3.isFile() || stat3.size > MAX_SVG_BYTES * 4) return void 0;
+  if (!stat3.isFile() || stat3.size > MAX_SVG_BYTES3 * 4) return void 0;
   const sha256 = await sourceDigest(canonical);
-  const target = import_node_path54.default.join(context5.directory, import_node_path54.default.relative(context5.sourceRootInput, absolute));
-  await import_promises19.default.mkdir(import_node_path54.default.dirname(target), { recursive: true });
+  const target = import_node_path56.default.join(context5.directory, import_node_path56.default.relative(context5.sourceRootInput, absolute));
+  await import_promises19.default.mkdir(import_node_path56.default.dirname(target), { recursive: true });
   await import_promises19.default.copyFile(canonical, target);
   if (await sourceDigest(target) !== sha256) return void 0;
   context5.originals.set(canonical, sha256);
@@ -128815,7 +130998,7 @@ function referencedSheetFiles(text) {
   );
 }
 async function stageHierarchicalSheets(context5, master) {
-  const queue = [import_node_path54.default.resolve(master)];
+  const queue = [import_node_path56.default.resolve(master)];
   const visited = /* @__PURE__ */ new Set();
   while (queue.length) {
     const current = queue.shift();
@@ -128826,8 +131009,8 @@ async function stageHierarchicalSheets(context5, master) {
     if (visited.size > MAX_SHEETS3) return false;
     const references = referencedSheetFiles(await import_promises19.default.readFile(canonical, "utf8"));
     for (const reference of references) {
-      if (!reference || !/\.kicad_sch$/iu.test(reference) || import_node_path54.default.isAbsolute(reference)) return false;
-      const child = import_node_path54.default.resolve(import_node_path54.default.dirname(current), reference);
+      if (!reference || !/\.kicad_sch$/iu.test(reference) || import_node_path56.default.isAbsolute(reference)) return false;
+      const child = import_node_path56.default.resolve(import_node_path56.default.dirname(current), reference);
       if (!await copyStagedSource(context5, child)) return false;
       queue.push(child);
     }
@@ -128838,19 +131021,19 @@ async function stageSource(sourceFile, tempRoot, sourceSha) {
   const context5 = {
     // macOS aliases /var to /private/var; keep the caller's lexical root for
     // staging paths and use its realpath only to reject escaping symlinks.
-    sourceRootInput: import_node_path54.default.resolve(import_node_path54.default.dirname(sourceFile)),
-    sourceRootCanonical: await import_promises19.default.realpath(import_node_path54.default.dirname(sourceFile)),
-    directory: import_node_path54.default.join(tempRoot, "source"),
+    sourceRootInput: import_node_path56.default.resolve(import_node_path56.default.dirname(sourceFile)),
+    sourceRootCanonical: await import_promises19.default.realpath(import_node_path56.default.dirname(sourceFile)),
+    directory: import_node_path56.default.join(tempRoot, "source"),
     originals: /* @__PURE__ */ new Map()
   };
   await import_promises19.default.mkdir(context5.directory);
   const input3 = await copyStagedSource(context5, sourceFile);
   if (!input3 || await sourceDigest(input3) !== sourceSha) return void 0;
   const adjacent = (await import_promises19.default.readdir(context5.sourceRootInput, { withFileTypes: true })).filter(
-    (entry) => entry.isFile() && /\.(kicad_sch|kicad_pro)$/iu.test(entry.name) && entry.name !== import_node_path54.default.basename(sourceFile)
+    (entry) => entry.isFile() && /\.(kicad_sch|kicad_pro)$/iu.test(entry.name) && entry.name !== import_node_path56.default.basename(sourceFile)
   ).slice(0, 32);
   for (const { name } of adjacent) {
-    if (!await copyStagedSource(context5, import_node_path54.default.join(context5.sourceRootInput, name))) return void 0;
+    if (!await copyStagedSource(context5, import_node_path56.default.join(context5.sourceRootInput, name))) return void 0;
   }
   if (/\.kicad_sch$/iu.test(sourceFile) && !await stageHierarchicalSheets(context5, sourceFile)) return void 0;
   return {
@@ -128863,7 +131046,7 @@ async function pcbLayer(cliPath, input3, original, beforeSha, tempRoot, label, l
   const extras = [];
   if (layer === "F.Cu") extras.push("F.SilkS");
   if (layer === "B.Cu") extras.push("B.SilkS");
-  const output3 = import_node_path54.default.join(tempRoot, `pcb-${layer.replaceAll(".", "_")}.svg`);
+  const output3 = import_node_path56.default.join(tempRoot, `pcb-${layer.replaceAll(".", "_")}.svg`);
   const result = await runProcess(
     cliPath,
     [
@@ -128883,8 +131066,8 @@ async function pcbLayer(cliPath, input3, original, beforeSha, tempRoot, label, l
   if (result.code !== 0 || result.timedOut) return void 0;
   return collectSvg(output3, beforeSha, original, "pcb_layer", `${label} / ${layer}`).catch(() => void 0);
 }
-async function pcbSnapshots(cliPath, input3, original, beforeSha, tempRoot, label, layers) {
-  const selectedLayers = [...new Set(layers)].filter((layer) => /^(?:F|B|In\d+)\.Cu$/u.test(layer));
+async function pcbSnapshots(cliPath, input3, original, beforeSha, tempRoot, label, layers2) {
+  const selectedLayers = [...new Set(layers2)].filter((layer) => /^(?:F|B|In\d+)\.Cu$/u.test(layer));
   if (selectedLayers.length > MAX_SHEETS3) return [];
   const found = await Promise.all(
     selectedLayers.map((layer) => pcbLayer(cliPath, input3, original, beforeSha, tempRoot, label, layer))
@@ -128892,7 +131075,7 @@ async function pcbSnapshots(cliPath, input3, original, beforeSha, tempRoot, labe
   return found.every((artifact) => artifact !== void 0) ? found : [];
 }
 async function schematicSnapshots(cliPath, input3, original, beforeSha, tempRoot, label) {
-  const outputDirectory = import_node_path54.default.join(tempRoot, "sheets");
+  const outputDirectory = import_node_path56.default.join(tempRoot, "sheets");
   await import_promises19.default.mkdir(outputDirectory, { recursive: true });
   const result = await runProcess(
     cliPath,
@@ -128905,7 +131088,7 @@ async function schematicSnapshots(cliPath, input3, original, beforeSha, tempRoot
   const found = await Promise.all(
     names.map(
       (name) => collectSvg(
-        import_node_path54.default.join(outputDirectory, name),
+        import_node_path56.default.join(outputDirectory, name),
         beforeSha,
         original,
         "schematic",
@@ -128915,15 +131098,15 @@ async function schematicSnapshots(cliPath, input3, original, beforeSha, tempRoot
   );
   return found.every((artifact) => artifact !== void 0) ? found : [];
 }
-async function exportNativeKicadSnapshots(cliPath, sourceFile, kind, layers = []) {
+async function exportNativeKicadSnapshots(cliPath, sourceFile, kind, layers2 = []) {
   const beforeSha = await sourceDigest(sourceFile).catch(() => void 0);
   if (!beforeSha) return [];
-  const directory = await import_promises19.default.mkdtemp(import_node_path54.default.join(import_node_os5.default.tmpdir(), "boardreadyops-native-svg-"));
-  const label = import_node_path54.default.basename(sourceFile).replace(/\.(kicad_sch|kicad_pcb)$/iu, "");
+  const directory = await import_promises19.default.mkdtemp(import_node_path56.default.join(import_node_os5.default.tmpdir(), "boardreadyops-native-svg-"));
+  const label = import_node_path56.default.basename(sourceFile).replace(/\.(kicad_sch|kicad_pcb)$/iu, "");
   try {
     const staged = await stageSource(sourceFile, directory, beforeSha);
     if (!staged) return [];
-    const result = kind === "pcb_layer" ? await pcbSnapshots(cliPath, staged.input, sourceFile, beforeSha, directory, label, layers) : await schematicSnapshots(cliPath, staged.input, sourceFile, beforeSha, directory, label);
+    const result = kind === "pcb_layer" ? await pcbSnapshots(cliPath, staged.input, sourceFile, beforeSha, directory, label, layers2) : await schematicSnapshots(cliPath, staged.input, sourceFile, beforeSha, directory, label);
     const unchanged = await Promise.all(
       staged.originals.map(async ({ file: file3, sha256 }) => await sourceDigest(file3).catch(() => "") === sha256)
     );
@@ -128944,7 +131127,7 @@ async function renderSchematicFile(file3, findings) {
       Array.from(parsed.netLabels)
     );
     const linkedAnchors = findings ? linkFindingAnchors(anchors, findings) : anchors;
-    const sha256 = (0, import_node_crypto8.createHash)("sha256").update(svg).digest("hex");
+    const sha256 = (0, import_node_crypto9.createHash)("sha256").update(svg).digest("hex");
     return {
       id: `snap_sch_${sheetName2}`,
       name: `schematic_${sheetName2}.svg`,
@@ -128972,7 +131155,7 @@ async function renderPcbFile(file3, findings) {
         parsed.footprints.map((fp) => ({ reference: fp.reference, footprint: fp.footprint, at: fp.at }))
       );
       const linkedAnchors = findings ? linkFindingAnchors(anchors, findings) : anchors;
-      const sha256 = (0, import_node_crypto8.createHash)("sha256").update(svg).digest("hex");
+      const sha256 = (0, import_node_crypto9.createHash)("sha256").update(svg).digest("hex");
       artifacts.push({
         id: `snap_pcb_${layer.replaceAll(".", "_")}`,
         name: `pcb_${layer.replaceAll(".", "_")}.svg`,
@@ -128999,12 +131182,12 @@ async function schematicOrSummary(file3, cliPath, findings) {
 async function pcbOrSummary(file3, cliPath, findings) {
   if (cliPath) {
     const pcb = await parsePcb(file3).catch(() => void 0);
-    const layers = pcb?.plotCopperLayers ?? [];
+    const layers2 = pcb?.plotCopperLayers ?? [];
     const native = await exportNativeKicadSnapshots(
       cliPath,
       file3,
       "pcb_layer",
-      layers.length ? layers : ["F.Cu", "B.Cu"]
+      layers2.length ? layers2 : ["F.Cu", "B.Cu"]
     ).catch(() => []);
     if (native.length) {
       const bounds = pcb?.outlineBounds;
@@ -129030,7 +131213,7 @@ async function generateSnapshots(options) {
 
 // src/util/git-resolver.ts
 var import_node_fs4 = require("node:fs");
-var import_node_path55 = require("node:path");
+var import_node_path57 = require("node:path");
 function defaultIsRegularFile(filePath) {
   try {
     return (0, import_node_fs4.statSync)(filePath).isFile();
@@ -129045,7 +131228,7 @@ function resolveGitExecutable(options = {}) {
   const override = env.BOARDREADYOPS_GIT_PATH;
   if (override !== void 0 && override.trim() !== "") {
     const trimmed = override.trim();
-    if (!(0, import_node_path55.isAbsolute)(trimmed)) {
+    if (!(0, import_node_path57.isAbsolute)(trimmed)) {
       throw new Error(`BOARDREADYOPS_GIT_PATH must be an absolute path, got: "${trimmed}"`);
     }
     if (!checkFile(trimmed)) {
@@ -129085,7 +131268,7 @@ async function nativeEvidenceForAction(result, inputs, workspace, logger7) {
   }
   try {
     const realWorkspace = await import_promises20.default.realpath(workspace);
-    const scanRoot = await import_promises20.default.realpath(import_node_path56.default.resolve(workspace, inputs.path ?? "."));
+    const scanRoot = await import_promises20.default.realpath(import_node_path58.default.resolve(workspace, inputs.path ?? "."));
     if (!isInside(realWorkspace, scanRoot)) throw new Error("Scan directory must stay in the checked-out workspace");
     const sourceSha = (0, import_node_child_process2.execFileSync)(resolveGitExecutable(), ["-C", realWorkspace, "rev-parse", "HEAD"], {
       encoding: "utf8",
@@ -129096,7 +131279,7 @@ async function nativeEvidenceForAction(result, inputs, workspace, logger7) {
       const items = result.projects.flatMap((project) => project[key]);
       return await Promise.all(
         items.map(async (file3) => {
-          const absolute = await import_promises20.default.realpath(import_node_path56.default.resolve(scanRoot, file3));
+          const absolute = await import_promises20.default.realpath(import_node_path58.default.resolve(scanRoot, file3));
           if (!isInside(scanRoot, absolute)) throw new Error("Source file escapes selected scan directory");
           return absolute;
         })
@@ -129143,8 +131326,8 @@ async function publishActionRunToCloud(result, inputs, workspace, logger7) {
   const prMatch = process.env.GITHUB_REF?.match(/refs\/pull\/(\d+)/);
   const pullRequestNumber = prMatch?.[1] ? Number(prMatch[1]) : void 0;
   const findings = mapFindingsForCloud(result.findings);
-  const rulePackDigest = (0, import_node_crypto9.createHash)("sha256").update("boardreadyops-v1").digest("hex");
-  const configDigest = (0, import_node_crypto9.createHash)("sha256").update(JSON.stringify(inputs.config ?? {})).digest("hex");
+  const rulePackDigest = (0, import_node_crypto10.createHash)("sha256").update("boardreadyops-v1").digest("hex");
+  const configDigest = (0, import_node_crypto10.createHash)("sha256").update(JSON.stringify(inputs.config ?? {})).digest("hex");
   const evidenceDigest = computeEvidenceDigest({
     toolVersion: "1.34.0",
     rulePackDigest,
@@ -129169,7 +131352,7 @@ async function publishActionRunToCloud(result, inputs, workspace, logger7) {
       sha256: snapshot2.sha256
     }))
   }) : evidenceDigest;
-  const snapshotKey = native ? "-native-" + (0, import_node_crypto9.createHash)("sha256").update(JSON.stringify(native.snapshots.map((snapshot2) => [snapshot2.name, snapshot2.sha256]))).digest("hex").slice(0, 16) : "";
+  const snapshotKey = native ? "-native-" + (0, import_node_crypto10.createHash)("sha256").update(JSON.stringify(native.snapshots.map((snapshot2) => [snapshot2.name, snapshot2.sha256]))).digest("hex").slice(0, 16) : "";
   try {
     const response = await fetch(`${server}/api/v1/runs`, {
       method: "POST",
@@ -129211,8 +131394,11 @@ async function publishActionRunToCloud(result, inputs, workspace, logger7) {
   }
 }
 
+// src/action/comment.ts
+var import_promises26 = require("node:timers/promises");
+
 // node_modules/@actions/github/lib/context.js
-var import_fs22 = require("fs");
+var import_fs25 = require("fs");
 var import_os3 = require("os");
 var Context2 = class {
   /**
@@ -129222,11 +131408,11 @@ var Context2 = class {
     var _a5, _b, _c;
     this.payload = {};
     if (process.env.GITHUB_EVENT_PATH) {
-      if ((0, import_fs22.existsSync)(process.env.GITHUB_EVENT_PATH)) {
-        this.payload = JSON.parse((0, import_fs22.readFileSync)(process.env.GITHUB_EVENT_PATH, { encoding: "utf8" }));
+      if ((0, import_fs25.existsSync)(process.env.GITHUB_EVENT_PATH)) {
+        this.payload = JSON.parse((0, import_fs25.readFileSync)(process.env.GITHUB_EVENT_PATH, { encoding: "utf8" }));
       } else {
-        const path62 = process.env.GITHUB_EVENT_PATH;
-        process.stdout.write(`GITHUB_EVENT_PATH ${path62} does not exist${import_os3.EOL}`);
+        const path65 = process.env.GITHUB_EVENT_PATH;
+        process.stdout.write(`GITHUB_EVENT_PATH ${path65} does not exist${import_os3.EOL}`);
       }
     }
     this.eventName = process.env.GITHUB_EVENT_NAME;
@@ -130009,9 +132195,9 @@ var convertMarkedBigIntsReviver = (key, value, context5, userReviver) => {
 };
 var JSONParseV2 = (text, reviver) => {
   return JSON.parse(text, (key, value, context5) => {
-    const isNumber = typeof value === "number";
+    const isNumber2 = typeof value === "number";
     const isOutOfBounds = value > Number.MAX_SAFE_INTEGER || value < Number.MIN_SAFE_INTEGER;
-    const isBigNumber = isNumber && isOutOfBounds;
+    const isBigNumber = isNumber2 && isOutOfBounds;
     const isInt = context5 && intRegex.test(context5.source);
     const isBigInt = isBigNumber && isInt;
     if (isBigInt) return BigInt(context5.source);
@@ -133305,259 +135491,150 @@ function outputStatus2(previous, current, changed, added, removed) {
 }
 
 // src/report/review-comment.ts
-var SEVERITY_ORDER = ["critical", "high", "medium", "low", "info"];
-var TOP_PER_SEVERITY = 3;
-function formatReviewComment(result, reports = [], locale = "en") {
-  const lines = [
-    stickyMarker,
-    "",
-    "## BoardReadyOps release review",
-    "",
-    decisionLine(result),
-    ...firstRunNoticeLines(result, locale),
-    "",
-    ...severityTable(result, locale),
-    "",
-    ...topFindings2(result, locale)
+var SHOWN_PROBLEMS = 5;
+var FOLDED_LINES = 30;
+var FIXED_LINES = 10;
+var REASON_LINES = 5;
+var MAX_TEXT = 160;
+var SHORT_SHA = 7;
+function formatReviewComment(comment) {
+  const { result, data } = comment;
+  const blocking = data.groups.filter((group) => group.level === "block" && openPlaces(group).length > 0).sort((left, right) => Number(hasNew(right)) - Number(hasNew(left)));
+  const paragraphs = [
+    `${stickyMarker}
+### ${headline(comment)}`,
+    result.ruleProfile?.id === "first-run" ? t("report.ruleProfile.firstRunNotice", {}, comment.locale ?? "en") : "",
+    [comparisonLine(comment), ...notCompared(data), alsoChanged(result)].filter(Boolean).join("\n"),
+    blocking.slice(0, SHOWN_PROBLEMS).map((group, index) => problem(group, index + 1, data)).join("\n"),
+    foldedProblems(data, blocking.slice(SHOWN_PROBLEMS)),
+    foldedFixes(data),
+    notChecked(result),
+    links(comment),
+    `<sub>${sourceLine(data)}</sub>`
   ];
-  const notCheckedSection = formatNotChecked(result);
-  if (notCheckedSection.length > 0) {
-    lines.push("", ...notCheckedSection);
-  }
-  if (result.categoryBreakdown) {
-    const section = categoryBreakdownSection(result.categoryBreakdown);
-    if (section.length > 0) {
-      lines.push("", ...section);
-    }
-  }
-  if (result.hardwareImpact) {
-    lines.push("", ...hardwareImpactSection(result.hardwareImpact));
-  }
-  if (result.bomRisk && result.bomRisk.overallRiskScore > 0) {
-    lines.push("", ...bomRiskSection(result.bomRisk));
-  }
-  if (reports.length > 0) {
-    lines.push("", "### Reports", ...reports.map((report) => `- [${report.label}](${report.url})`));
-  }
-  lines.push(
-    "",
-    "---",
-    "Add the BoardReadyOps GitHub Action to post this review on every pull request \u2014 see the review app guide for the prototype workflow."
-  );
-  return `${lines.join("\n")}
+  return `${paragraphs.filter(Boolean).join("\n\n")}
 `;
 }
-function firstRunNoticeLines(result, locale) {
-  if (result.ruleProfile?.id !== "first-run") {
-    return [];
-  }
-  return ["", t("report.ruleProfile.firstRunNotice", {}, locale)];
+function headline({ result, data }) {
+  const { tone, title } = answer(data, false);
+  const policyFailed = result.policy?.enforced === true && result.policy.status === "fail";
+  return policyFailed && tone !== "block" ? "The policy of this project is not met" : title;
 }
-function reviewDecisionFailed(result) {
-  return result.summary.failed || result.policy?.enforced === true && result.policy.status === "fail";
-}
-function decisionLine(result) {
-  const failed = reviewDecisionFailed(result);
-  const parts = [
-    result.summary.total > 0 ? `${result.summary.total} finding(s), max severity ${result.summary.maxSeverity}` : "no findings"
-  ];
-  const notCheckedCount = result.notChecked?.length ?? 0;
-  if (notCheckedCount > 0) {
-    parts.push(`${notCheckedCount} check(s) could not run`);
+function comparisonLine({ data, base }) {
+  if (!base) return "";
+  const commit = base.sha?.slice(0, SHORT_SHA);
+  if (data.compared !== void 0) {
+    const counts = changeCounts(data);
+    return `Compared with ${commit ?? data.compared}: ${counts.new} new, ${counts.fixed} fixed, ${counts.unchanged} unchanged.`;
   }
-  if (result.readiness) {
-    parts.push(`readiness ${result.readiness.score}/100 (${result.readiness.status})`);
+  const what = commit ? `earlier result for ${commit}` : "earlier result";
+  const unknown3 = "so this comment cannot say what is new.";
+  if (base.missing === "not-found") {
+    return `There is no ${what}, ${unknown3} Run this workflow on pushes to the base branch too.`;
   }
-  if (result.policy?.enforced) {
-    parts.push(`policy ${result.policy.status}`);
+  if (base.missing === "candidate-mismatch") {
+    return `The checked files are not the ones of this pull request, ${unknown3}`;
   }
-  const modeBadge = result.releaseMode ? `${releaseModeEmoji(result.releaseMode)} ${result.releaseMode} | ` : "";
-  return `**Decision: ${failed ? "\u274C FAIL" : "\u2705 PASS"}** \u2014 ${modeBadge}${parts.join("; ")}`;
+  return `The ${what} could not be ${base.missing === "failed" ? "loaded" : "read"}, ${unknown3}`;
 }
-var RELEASE_MODE_EMOJI = {
-  prototype: "\u{1F52C}",
-  pilot: "\u{1F9EA}",
-  production: "\u{1F3ED}"
-};
-function releaseModeEmoji(mode) {
-  return RELEASE_MODE_EMOJI[mode];
+function notCompared(data) {
+  const rows = data.evidence.find((section) => section.title === "Comparison")?.rows ?? [];
+  return rows.filter(([name]) => name === "Not compared").map(([name, text]) => `${name}: ${plain(text)}.`);
 }
-function severityTable(result, locale) {
-  const rows = ["| Severity | Count |", "| --- | ---: |"];
-  for (const severity of SEVERITY_ORDER) {
-    const count = result.summary[severity];
-    if (severity === "info" && count === 0) {
-      continue;
-    }
-    rows.push(`| ${severityLabel(severity, locale)} | ${count} |`);
-  }
-  return rows;
+function alsoChanged({ hardwareImpact: impact }) {
+  if (impact?.baseline.status !== "available") return "";
+  const { bom, manufacturing } = impact.facts;
+  const rows = bom.added + bom.removed + bom.changed;
+  const outputs = manufacturing.outputsAdded + manufacturing.outputsRemoved + manufacturing.outputsChanged;
+  const changed = [
+    rows > 0 ? `${plural2(rows, "row")} of the parts list` : "",
+    outputs > 0 ? plural2(outputs, "manufacturing output") : ""
+  ].filter(Boolean);
+  return changed.length > 0 ? `Also changed: ${changed.join(", ")}.` : "";
 }
-function topFindings2(result, locale) {
-  if (result.findings.length === 0) {
-    return ["No blocking findings \u2014 this board is ready for the next release step."];
-  }
-  const lines = ["### Top findings"];
-  for (const severity of SEVERITY_ORDER) {
-    const group = result.findings.filter((finding2) => finding2.severity === severity);
-    if (group.length === 0) {
-      continue;
-    }
-    lines.push("", `**${severityLabel(severity, locale)}** (${group.length})`);
-    for (const finding2 of group.slice(0, TOP_PER_SEVERITY)) {
-      lines.push(`- \`${finding2.ruleId}\` \u2014 ${finding2.message} (${location(finding2)})`);
-    }
-    if (group.length > TOP_PER_SEVERITY) {
-      lines.push(`- \u2026and ${group.length - TOP_PER_SEVERITY} more.`);
-    }
-  }
-  return lines;
+function hasNew(group) {
+  return group.places.some((place) => place.change === "new");
 }
-function formatNotChecked(result) {
-  const entries = result.notChecked ?? [];
-  if (entries.length === 0) return [];
-  const grouped = /* @__PURE__ */ new Map();
-  for (const entry of entries) {
-    const key = `${entry.project}\0${entry.message}`;
-    const existing = grouped.get(key);
-    if (existing) {
-      existing.ruleIds.push(entry.ruleId);
-    } else {
-      grouped.set(key, { project: entry.project, message: entry.message, ruleIds: [entry.ruleId] });
-    }
-  }
-  const lines = ["### Not checked"];
-  for (const group of grouped.values()) {
-    const rules = group.ruleIds.map((id) => `\`${escapeCommentCode(id)}\``).join(", ");
-    lines.push(`- ${escapeCommentText(group.message)} \u2014 ${rules} (\`${escapeCommentCode(group.project)}\`)`);
-  }
-  return lines;
+function problem(group, number7, data) {
+  const places = openPlaces(group);
+  const added = places.filter((place) => place.change === "new");
+  const count = [plural2(places.length, "place"), added.length > 0 ? `${added.length} new` : ""];
+  const shown = added.at(0) ?? places.at(0);
+  const step = group.steps.at(0);
+  return [
+    `${number7}. **${plain(group.title)}** in ${count.filter(Boolean).join(", ")}`,
+    shown ? placeLine(shown, data) : "",
+    step ? `First step: ${plain(step)}` : ""
+  ].filter(Boolean).join("\\\n   ");
 }
-function escapeCommentText(value) {
-  return value.replaceAll(/[\r\n]+/g, " ").replaceAll("&", "&amp;").replaceAll("\\", "&#92;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll("[", "&#91;").replaceAll("]", "&#93;").replaceAll("@", "&#64;").replaceAll("://", ":&#8203;//");
+function placeLine(place, data) {
+  return [place.text.replace(/\.$/u, ""), placeWhere(place, data.box)].filter(Boolean).map(plain).join(", ");
 }
-function escapeCommentCode(value) {
-  return value.replace(/[\r\n`]+/g, " ").trim();
+var REST = [
+  ["block", "more to fix"],
+  ["look", "to look at"],
+  ["note", "good to know"]
+];
+function foldedProblems(data, moreBlocking) {
+  const levels = REST.map(([level, words]) => {
+    const groups = level === "block" ? moreBlocking : data.groups.filter((group) => group.level === level);
+    return { words, groups: groups.filter((group) => openPlaces(group).length > 0) };
+  }).filter(({ groups }) => groups.length > 0);
+  const summary2 = levels.map(({ words, groups }) => `${groups.length} ${words}`).join(", ");
+  const items = levels.flatMap(({ groups }) => groups).map((group) => `${plain(group.title)}: ${plural2(openPlaces(group).length, "place")}`);
+  return folded(summary2, items, FOLDED_LINES);
 }
-function location(finding2) {
-  const line = finding2.location?.line ? `:${finding2.location.line}` : "";
-  return `\`${finding2.resource.path}${line}\``;
-}
-function severityLabel(severity, locale) {
-  return t(`severity.${severity}`, {}, locale);
-}
-var CATEGORY_LABEL = {
-  electrical: "Electrical",
-  manufacturability: "Manufacturability (DFM)",
-  assembly: "Assembly (DFA)",
-  testability: "Testability (DFT)",
-  sourcing: "Sourcing / BOM",
-  release: "Release",
-  unclassified: "Other"
-};
-function categoryBreakdownSection(breakdown) {
-  const withFindings = breakdown.filter((category) => category.total > 0);
-  if (withFindings.length === 0) {
-    return [];
-  }
-  const lines = ["### By domain", "", "| Domain | Findings | Blocking |", "| --- | ---: | ---: |"];
-  for (const category of withFindings) {
-    const blocking = category.critical + category.high;
-    lines.push(`| ${CATEGORY_LABEL[category.category]} | ${category.total} | ${blocking} |`);
-  }
-  return lines;
-}
-function hardwareImpactSection(impact) {
-  const lines = ["### Hardware impact"];
-  if (impact.baseline.status === "unavailable") {
-    lines.push(
-      "",
-      "Exact base SHA evidence unavailable; the current run result is still valid, but no authoritative PR change comparison was produced."
-    );
-    return lines;
-  }
-  const domains = impact.assessment.affectedDomains.length;
-  lines.push(
-    "",
-    `${impact.assessment.materialChange ? "Material change" : "No material change"} \xB7 risk ${impact.assessment.riskDirection} \xB7 ${domains} affected ${domains === 1 ? "domain" : "domains"}`,
-    "",
-    "#### Changed facts",
-    "",
-    ...hardwareImpactFactLines(impact),
-    "",
-    "#### Impact assessment",
-    "",
-    `- Risk direction: ${impact.assessment.riskDirection}`,
-    `- Material change: ${impact.assessment.materialChange ? "yes" : "no"}`,
-    `- Affected domains: ${impact.assessment.affectedDomains.length > 0 ? impact.assessment.affectedDomains.join(", ") : "none"}`
+function foldedFixes(data) {
+  const items = data.groups.flatMap(
+    (group) => group.places.filter((place) => place.change === "fixed").map((place) => `${plain(group.title)}: ${placeLine(place, data)}`)
   );
-  return lines;
+  return folded(`${items.length} fixed`, items, FIXED_LINES);
 }
-function hardwareImpactFactLines(impact) {
-  const lines = [];
-  const readiness = impact.facts.readiness;
-  if (readiness.conclusion?.changed) {
-    lines.push(`- Release conclusion: ${readiness.conclusion.previous} \u2192 ${readiness.conclusion.current}`);
-  }
-  if (readiness.scoreDelta !== 0 || readiness.statusChanged) {
-    lines.push(
-      `- Readiness: ${score(readiness.previousScore)} \u2192 ${score(readiness.currentScore)} (${delta(readiness.scoreDelta)})`
-    );
-  }
-  const findings = impact.facts.findings;
-  if (findings.added > 0 || findings.resolved > 0 || (findings.worsened ?? 0) > 0 || (findings.improved ?? 0) > 0) {
-    const blocker = blockerSuffix(findings.addedBlocking, "new");
-    const resolved = blockerSuffix(findings.resolvedBlocking, "resolved");
-    const severityChanges = (findings.worsened ?? 0) > 0 || (findings.improved ?? 0) > 0 ? `; severity \u2191${findings.worsened ?? 0} / \u2193${findings.improved ?? 0}` : "";
-    lines.push(`- Findings: +${findings.added} / -${findings.resolved}${blocker}${resolved}${severityChanges}`);
-  }
-  const bomChanged = impact.facts.bom.added + impact.facts.bom.removed + impact.facts.bom.changed;
-  if (bomChanged > 0) {
-    lines.push(`- BOM: ${bomChanged} changed ${bomChanged === 1 ? "row" : "rows"}`);
-  }
-  const outputChanged = impact.facts.manufacturing.outputsAdded + impact.facts.manufacturing.outputsRemoved + impact.facts.manufacturing.outputsChanged;
-  if (outputChanged > 0) {
-    lines.push(`- Manufacturing: ${outputChanged} changed ${outputChanged === 1 ? "output" : "outputs"}`);
-  }
-  return lines.length > 0 ? lines : ["- No supported v1 facts changed."];
+function folded(summary2, items, limit) {
+  if (items.length === 0) return "";
+  return `<details><summary>${summary2}</summary>
+
+${bullets(firstOf(items, limit))}
+
+</details>`;
 }
-function blockerSuffix(count, state3) {
-  if (count <= 0) return "";
-  const noun = count === 1 ? "blocker" : "blockers";
-  return `; ${count} ${state3} ${noun}`;
+function notChecked(result) {
+  const reasons = missingByReason(result);
+  if (reasons.length === 0) return "";
+  const lines = reasons.map(([reason, names]) => `${plain(names.join(", "))}: ${plain(reason)}`);
+  return `Not checked:
+
+${bullets(firstOf(lines, REASON_LINES))}`;
 }
-function score(value) {
-  return value === null ? "n/a" : String(value);
+function firstOf(items, limit) {
+  const more = items.length - limit;
+  return more > 0 ? [...items.slice(0, limit), `${more} more in the board report`] : items;
 }
-function delta(value) {
-  if (value === null) return "n/a";
-  return value > 0 ? `+${value}` : String(value);
+function links({ reportUrl, runUrl }) {
+  const report = reportUrl && link("Open the board report", reportUrl);
+  if (!runUrl) return report ?? "";
+  return report ? [report, link("see all results of this run", runUrl)].join(" or ") : link("See all results of this run", runUrl);
 }
-function bomRiskSection(risk) {
-  const atRisk = risk.components.filter((c) => c.riskLevel !== "none");
-  const lines = [
-    "### BOM Supply-Chain Risk",
-    "",
-    `Overall risk score: **${risk.overallRiskScore}/100** (${risk.overallRiskLevel}) \u2014 ${risk.totalComponents} component(s) evaluated, ${atRisk.length} at risk.`
-  ];
-  if (atRisk.length > 0) {
-    lines.push("", "| Component | Score | Level | Factors |", "| --- | ---: | --- | --- |");
-    for (const c of atRisk) {
-      const parts = [];
-      if (c.factors.missingMpn) parts.push("no MPN");
-      if (c.factors.missingManufacturer) parts.push("no manufacturer");
-      if (c.factors.noSuppliers) parts.push("no suppliers");
-      else if (c.factors.singleSourceNoAlternates) parts.push("single source");
-      lines.push(`| \`${c.reference}\` | ${c.riskScore} | ${c.riskLevel} | ${parts.join(", ") || "\u2014"} |`);
-    }
-  }
-  return lines;
+function link(words, address) {
+  return `[${words}](${address})`;
+}
+function bullets(items) {
+  return items.map((item) => `- ${item}`).join("\n");
+}
+var ENTITIES = new Map([...`&<>[]\\*_~|\``].map((sign) => [sign, `&#${sign.codePointAt(0)};`]));
+var GAP = "&#8203;";
+var DOLLAR = ["span", "/span"].map((tag) => `<${tag}>`).join("$");
+function plain(text) {
+  const line = text.replaceAll(/\s+/gu, " ").trim();
+  const signs = [...line];
+  const short = signs.length > MAX_TEXT ? `${signs.slice(0, MAX_TEXT).join("")}\u2026` : line;
+  return short.replaceAll(/[&<>[\]\\*_~|`]/gu, (sign) => ENTITIES.get(sign) ?? "").replaceAll("@", `@${GAP}`).replaceAll(/#(?=\d)(?!\d+;)/gu, `#${GAP}`).replaceAll(/\bGH-/giu, (start) => `${start.slice(0, 2)}${GAP}-`).replaceAll("://", `:${GAP}//`).replaceAll(/\bwww\./giu, (start) => `${start.slice(0, 3)}${GAP}.`).split("$").join(DOLLAR);
 }
 
 // src/action/previous-result.ts
 var import_promises24 = __toESM(require("node:fs/promises"), 1);
 var import_node_os8 = __toESM(require("node:os"), 1);
-var import_node_path57 = __toESM(require("node:path"), 1);
+var import_node_path59 = __toESM(require("node:path"), 1);
 
 // node_modules/@actions/artifact/lib/internal/shared/config.js
 var import_os4 = __toESM(require("os"), 1);
@@ -133637,7 +135714,7 @@ function getMaxArtifactListCount() {
 
 // node_modules/@actions/artifact/lib/internal/upload/upload-artifact.js
 var fs27 = __toESM(require("fs"), 1);
-var path56 = __toESM(require("path"), 1);
+var path58 = __toESM(require("path"), 1);
 
 // node_modules/@actions/artifact/lib/generated/google/protobuf/timestamp.js
 var import_runtime = __toESM(require_commonjs(), 1);
@@ -135315,13 +137392,13 @@ These characters are not allowed in the artifact name due to limitations with ce
   }
   info(`Artifact name is valid!`);
 }
-function validateFilePath(path62) {
-  if (!path62) {
+function validateFilePath(path65) {
+  if (!path65) {
     throw new Error(`Provided file path input during validation is empty`);
   }
   for (const [invalidCharacterKey, errorMessageForCharacter] of invalidArtifactFilePathCharacters) {
-    if (path62.includes(invalidCharacterKey)) {
-      throw new Error(`The path for one of the files in artifact is not valid: ${path62}. Contains the following character: ${errorMessageForCharacter}
+    if (path65.includes(invalidCharacterKey)) {
+      throw new Error(`The path for one of the files in artifact is not valid: ${path65}. Contains the following character: ${errorMessageForCharacter}
 
 Invalid characters include: ${Array.from(invalidArtifactFilePathCharacters.values()).toString()}
 
@@ -135584,7 +137661,7 @@ var ArtifactHttpClient = class {
   retryableRequest(operation) {
     return __awaiter5(this, void 0, void 0, function* () {
       let attempt = 0;
-      let errorMessage = "";
+      let errorMessage2 = "";
       let rawBody = "";
       while (attempt < this.maxAttempts) {
         let isRetryable = false;
@@ -135601,12 +137678,12 @@ var ArtifactHttpClient = class {
             return { response, body: body2 };
           }
           isRetryable = this.isRetryableHttpStatusCode(statusCode);
-          errorMessage = `Failed request: (${statusCode}) ${response.message.statusMessage}`;
+          errorMessage2 = `Failed request: (${statusCode}) ${response.message.statusMessage}`;
           if (body2.msg) {
             if (UsageError.isUsageErrorMessage(body2.msg)) {
               throw new UsageError();
             }
-            errorMessage = `${errorMessage}: ${body2.msg}`;
+            errorMessage2 = `${errorMessage2}: ${body2.msg}`;
           }
         } catch (error124) {
           if (error124 instanceof SyntaxError) {
@@ -135619,16 +137696,16 @@ var ArtifactHttpClient = class {
             throw new NetworkError(error124 === null || error124 === void 0 ? void 0 : error124.code);
           }
           isRetryable = true;
-          errorMessage = error124.message;
+          errorMessage2 = error124.message;
         }
         if (!isRetryable) {
-          throw new Error(`Received non-retryable error: ${errorMessage}`);
+          throw new Error(`Received non-retryable error: ${errorMessage2}`);
         }
         if (attempt + 1 === this.maxAttempts) {
-          throw new Error(`Failed to make request after ${this.maxAttempts} attempts: ${errorMessage}`);
+          throw new Error(`Failed to make request after ${this.maxAttempts} attempts: ${errorMessage2}`);
         }
         const retryTimeMilliseconds = this.getExponentialRetryTimeMilliseconds(attempt);
-        info(`Attempt ${attempt + 1} of ${this.maxAttempts} failed with error: ${errorMessage}. Retrying request in ${retryTimeMilliseconds} ms...`);
+        info(`Attempt ${attempt + 1} of ${this.maxAttempts} failed with error: ${errorMessage2}. Retrying request in ${retryTimeMilliseconds} ms...`);
         yield this.sleep(retryTimeMilliseconds);
         attempt++;
       }
@@ -136530,7 +138607,7 @@ function stringToUint8Array(value, format) {
 // node_modules/@typespec/ts-http-runtime/dist/esm/nodeHttpClient.js
 var import_node_http = __toESM(require("node:http"), 1);
 var import_node_https = __toESM(require("node:https"), 1);
-var import_node_zlib = __toESM(require("node:zlib"), 1);
+var import_node_zlib2 = __toESM(require("node:zlib"), 1);
 var import_node_stream = require("node:stream");
 
 // node_modules/@typespec/ts-http-runtime/dist/esm/log.js
@@ -136776,11 +138853,11 @@ function getResponseHeaders(res) {
 function getDecodedResponseStream(stream4, headers) {
   const contentEncoding = headers.get("Content-Encoding");
   if (contentEncoding === "gzip") {
-    const unzip2 = import_node_zlib.default.createGunzip();
+    const unzip2 = import_node_zlib2.default.createGunzip();
     stream4.pipe(unzip2);
     return unzip2;
   } else if (contentEncoding === "deflate") {
-    const inflate = import_node_zlib.default.createInflate();
+    const inflate = import_node_zlib2.default.createInflate();
     stream4.pipe(inflate);
     return inflate;
   }
@@ -139729,15 +141806,15 @@ function getRequestUrl(baseUri, operationSpec, operationArguments, fallbackObjec
   let isAbsolutePath = false;
   let requestUrl = replaceAll(baseUri, urlReplacements);
   if (operationSpec.path) {
-    let path62 = replaceAll(operationSpec.path, urlReplacements);
-    if (operationSpec.path === "/{nextLink}" && path62.startsWith("/")) {
-      path62 = path62.substring(1);
+    let path65 = replaceAll(operationSpec.path, urlReplacements);
+    if (operationSpec.path === "/{nextLink}" && path65.startsWith("/")) {
+      path65 = path65.substring(1);
     }
-    if (isAbsoluteUrl(path62)) {
-      requestUrl = path62;
+    if (isAbsoluteUrl(path65)) {
+      requestUrl = path65;
       isAbsolutePath = true;
     } else {
-      requestUrl = appendPath(requestUrl, path62);
+      requestUrl = appendPath(requestUrl, path65);
     }
   }
   const { queryParams, sequenceParams } = calculateQueryParameters(operationSpec, operationArguments, fallbackObject);
@@ -139783,9 +141860,9 @@ function appendPath(url4, pathToAppend) {
   }
   const searchStart = pathToAppend.indexOf("?");
   if (searchStart !== -1) {
-    const path62 = pathToAppend.substring(0, searchStart);
+    const path65 = pathToAppend.substring(0, searchStart);
     const search = pathToAppend.substring(searchStart + 1);
-    newPath = newPath + path62;
+    newPath = newPath + path65;
     if (search) {
       parsedUrl.search = parsedUrl.search ? `${parsedUrl.search}&${search}` : search;
     }
@@ -141278,9 +143355,9 @@ var EntityDecoder = class {
           }
         }
         if (limitLength) {
-          const delta2 = replacement.length - (token.length + 2);
-          if (delta2 > 0) {
-            this._expandedLength += delta2;
+          const delta = replacement.length - (token.length + 2);
+          if (delta > 0) {
+            this._expandedLength += delta;
             if (this._expandedLength > this._maxExpandedLength) {
               throw new Error(
                 `[EntityReplacer] Expanded content length limit exceeded: ${this._expandedLength} > ${this._maxExpandedLength}`
@@ -142371,7 +144448,7 @@ var Expression = class {
    * @returns {Object} Segment object
    */
   _parseSegment(part) {
-    const segment2 = { type: "tag" };
+    const segment3 = { type: "tag" };
     let bracketContent = null;
     let withoutBrackets = part;
     const bracketMatch = part.match(/^([^\[]+)(\[[^\]]*\])(.*)$/);
@@ -142413,29 +144490,29 @@ var Expression = class {
     if (!tag) {
       throw new Error(`Invalid segment pattern: ${part}`);
     }
-    segment2.tag = tag;
+    segment3.tag = tag;
     if (namespace) {
-      segment2.namespace = namespace;
+      segment3.namespace = namespace;
     }
     if (bracketContent) {
       if (bracketContent.includes("=")) {
         const eqIndex = bracketContent.indexOf("=");
-        segment2.attrName = bracketContent.substring(0, eqIndex).trim();
-        segment2.attrValue = bracketContent.substring(eqIndex + 1).trim();
+        segment3.attrName = bracketContent.substring(0, eqIndex).trim();
+        segment3.attrValue = bracketContent.substring(eqIndex + 1).trim();
       } else {
-        segment2.attrName = bracketContent.trim();
+        segment3.attrName = bracketContent.trim();
       }
     }
     if (positionMatch) {
       const nthMatch = positionMatch.match(/^nth\((\d+)\)$/);
       if (nthMatch) {
-        segment2.position = "nth";
-        segment2.positionValue = parseInt(nthMatch[1], 10);
+        segment3.position = "nth";
+        segment3.positionValue = parseInt(nthMatch[1], 10);
       } else {
-        segment2.position = positionMatch;
+        segment3.position = positionMatch;
       }
     }
-    return segment2;
+    return segment3;
   }
   /**
    * Get the number of segments
@@ -142663,16 +144740,16 @@ var MatcherView = class {
    * @returns {string|undefined}
    */
   getCurrentTag() {
-    const path62 = this._matcher.path;
-    return path62.length > 0 ? path62[path62.length - 1].tag : void 0;
+    const path65 = this._matcher.path;
+    return path65.length > 0 ? path65[path65.length - 1].tag : void 0;
   }
   /**
    * Get current namespace.
    * @returns {string|undefined}
    */
   getCurrentNamespace() {
-    const path62 = this._matcher.path;
-    return path62.length > 0 ? path62[path62.length - 1].namespace : void 0;
+    const path65 = this._matcher.path;
+    return path65.length > 0 ? path65[path65.length - 1].namespace : void 0;
   }
   /**
    * Get current node's attribute value.
@@ -142680,9 +144757,9 @@ var MatcherView = class {
    * @returns {*}
    */
   getAttrValue(attrName) {
-    const path62 = this._matcher.path;
-    if (path62.length === 0) return void 0;
-    return path62[path62.length - 1].values?.[attrName];
+    const path65 = this._matcher.path;
+    if (path65.length === 0) return void 0;
+    return path65[path65.length - 1].values?.[attrName];
   }
   /**
    * Check if current node has an attribute.
@@ -142690,9 +144767,9 @@ var MatcherView = class {
    * @returns {boolean}
    */
   hasAttr(attrName) {
-    const path62 = this._matcher.path;
-    if (path62.length === 0) return false;
-    const current = path62[path62.length - 1];
+    const path65 = this._matcher.path;
+    if (path65.length === 0) return false;
+    const current = path65[path65.length - 1];
     return current.values !== void 0 && attrName in current.values;
   }
   /**
@@ -142718,18 +144795,18 @@ var MatcherView = class {
    * @returns {number}
    */
   getPosition() {
-    const path62 = this._matcher.path;
-    if (path62.length === 0) return -1;
-    return path62[path62.length - 1].position ?? 0;
+    const path65 = this._matcher.path;
+    if (path65.length === 0) return -1;
+    return path65[path65.length - 1].position ?? 0;
   }
   /**
    * Get current node's repeat counter (occurrence count of this tag name).
    * @returns {number}
    */
   getCounter() {
-    const path62 = this._matcher.path;
-    if (path62.length === 0) return -1;
-    return path62[path62.length - 1].counter ?? 0;
+    const path65 = this._matcher.path;
+    if (path65.length === 0) return -1;
+    return path65[path65.length - 1].counter ?? 0;
   }
   /**
    * Get current node's sibling index (alias for getPosition).
@@ -143039,8 +145116,8 @@ var Matcher = class {
     let pathIdx = this.path.length - 1;
     let segIdx = segments.length - 1;
     while (segIdx >= 0 && pathIdx >= 0) {
-      const segment2 = segments[segIdx];
-      if (segment2.type === "deep-wildcard") {
+      const segment3 = segments[segIdx];
+      if (segment3.type === "deep-wildcard") {
         segIdx--;
         if (segIdx < 0) {
           return true;
@@ -143059,7 +145136,7 @@ var Matcher = class {
           return false;
         }
       } else {
-        if (!this._matchSegment(segment2, this.path[pathIdx], pathIdx === this.path.length - 1)) {
+        if (!this._matchSegment(segment3, this.path[pathIdx], pathIdx === this.path.length - 1)) {
           return false;
         }
         pathIdx--;
@@ -143071,40 +145148,40 @@ var Matcher = class {
   /**
    * @private
    */
-  _matchSegment(segment2, node3, isCurrentNode) {
-    if (segment2.tag !== "*" && segment2.tag !== node3.tag) {
+  _matchSegment(segment3, node3, isCurrentNode) {
+    if (segment3.tag !== "*" && segment3.tag !== node3.tag) {
       return false;
     }
-    if (segment2.namespace !== void 0) {
-      if (segment2.namespace !== "*" && segment2.namespace !== node3.namespace) {
+    if (segment3.namespace !== void 0) {
+      if (segment3.namespace !== "*" && segment3.namespace !== node3.namespace) {
         return false;
       }
     }
-    if (segment2.attrName !== void 0) {
+    if (segment3.attrName !== void 0) {
       if (!isCurrentNode) {
         return false;
       }
-      if (!node3.values || !(segment2.attrName in node3.values)) {
+      if (!node3.values || !(segment3.attrName in node3.values)) {
         return false;
       }
-      if (segment2.attrValue !== void 0) {
-        if (String(node3.values[segment2.attrName]) !== String(segment2.attrValue)) {
+      if (segment3.attrValue !== void 0) {
+        if (String(node3.values[segment3.attrName]) !== String(segment3.attrValue)) {
           return false;
         }
       }
     }
-    if (segment2.position !== void 0) {
+    if (segment3.position !== void 0) {
       if (!isCurrentNode) {
         return false;
       }
       const counter = node3.counter ?? 0;
-      if (segment2.position === "first" && counter !== 0) {
+      if (segment3.position === "first" && counter !== 0) {
         return false;
-      } else if (segment2.position === "odd" && counter % 2 !== 1) {
+      } else if (segment3.position === "odd" && counter % 2 !== 1) {
         return false;
-      } else if (segment2.position === "even" && counter % 2 !== 0) {
+      } else if (segment3.position === "even" && counter % 2 !== 0) {
         return false;
-      } else if (segment2.position === "nth" && counter !== segment2.positionValue) {
+      } else if (segment3.position === "nth" && counter !== segment3.positionValue) {
         return false;
       }
     }
@@ -144734,7 +146811,7 @@ function safeComment(val) {
 function safeCdata(val) {
   return valToStr(val).replace(/\]\]>/g, "]]]]><![CDATA[>");
 }
-function escapeAttribute(val) {
+function escapeAttribute2(val) {
   return valToStr(val).replace(/"/g, "&quot;").replace(/'/g, "&apos;");
 }
 function resolveName(name, isAttribute2, options, matcher, validator) {
@@ -144887,7 +146964,7 @@ function extractAttributeValues(attrMap, options) {
   for (let attr in attrMap) {
     if (!Object.prototype.hasOwnProperty.call(attrMap, attr)) continue;
     const cleanAttrName = attr.startsWith(options.attributeNamePrefix) ? attr.substr(options.attributeNamePrefix.length) : attr;
-    attrValues[cleanAttrName] = escapeAttribute(attrMap[attr]);
+    attrValues[cleanAttrName] = escapeAttribute2(attrMap[attr]);
     hasAttrs = true;
   }
   return hasAttrs ? attrValues : null;
@@ -144935,7 +147012,7 @@ function attr_to_str_raw(attrMap, options) {
       if (attrVal === true && options.suppressBooleanAttributes) {
         attrStr += ` ${attr.substr(options.attributeNamePrefix.length)}`;
       } else {
-        attrStr += ` ${attr.substr(options.attributeNamePrefix.length)}="${escapeAttribute(attrVal)}"`;
+        attrStr += ` ${attr.substr(options.attributeNamePrefix.length)}="${escapeAttribute2(attrVal)}"`;
       }
     }
   }
@@ -144966,7 +147043,7 @@ function attr_to_str(attrMap, options, isStopNode, matcher, qNameValidator) {
       if (attrVal === true && options.suppressBooleanAttributes) {
         attrStr += ` ${resolvedAttrName}`;
       } else {
-        attrStr += ` ${resolvedAttrName}="${escapeAttribute(attrVal)}"`;
+        attrStr += ` ${resolvedAttrName}="${escapeAttribute2(attrVal)}"`;
       }
     }
   }
@@ -145248,7 +147325,7 @@ Builder.prototype.buildAttrPairStr = function(attrName, val, isStopNode) {
   }
   if (this.options.suppressBooleanAttributes && val === "true") {
     return " " + attrName;
-  } else return " " + attrName + '="' + escapeAttribute(val) + '"';
+  } else return " " + attrName + '="' + escapeAttribute2(val) + '"';
 };
 function processTextOrObjNode(object3, key, level, matcher, qNameValidator) {
   const attrValues = this.extractAttributes(object3);
@@ -145279,7 +147356,7 @@ Builder.prototype.extractAttributes = function(obj) {
     for (let attrKey in attrGroup) {
       if (!Object.prototype.hasOwnProperty.call(attrGroup, attrKey)) continue;
       const cleanKey = attrKey.startsWith(this.options.attributeNamePrefix) ? attrKey.substring(this.options.attributeNamePrefix.length) : attrKey;
-      attrValues[cleanKey] = escapeAttribute(attrGroup[attrKey]);
+      attrValues[cleanKey] = escapeAttribute2(attrGroup[attrKey]);
       hasAttrs = true;
     }
   } else {
@@ -145287,7 +147364,7 @@ Builder.prototype.extractAttributes = function(obj) {
       if (!Object.prototype.hasOwnProperty.call(obj, key)) continue;
       const attr = this.isAttribute(key);
       if (attr) {
-        attrValues[attr] = escapeAttribute(obj[key]);
+        attrValues[attr] = escapeAttribute2(obj[key]);
         hasAttrs = true;
       }
     }
@@ -145355,7 +147432,7 @@ Builder.prototype.buildAttributesForStopNode = function(obj) {
       if (val === true && this.options.suppressBooleanAttributes) {
         attrStr += " " + cleanKey;
       } else {
-        attrStr += " " + cleanKey + '="' + escapeAttribute(val) + '"';
+        attrStr += " " + cleanKey + '="' + escapeAttribute2(val) + '"';
       }
     }
   } else {
@@ -145367,7 +147444,7 @@ Builder.prototype.buildAttributesForStopNode = function(obj) {
         if (val === true && this.options.suppressBooleanAttributes) {
           attrStr += " " + attr;
         } else {
-          attrStr += " " + attr + '="' + escapeAttribute(val) + '"';
+          attrStr += " " + attr + '="' + escapeAttribute2(val) + '"';
         }
       }
     }
@@ -146204,7 +148281,7 @@ var AnonymousCredential = class extends Credential {
 };
 
 // node_modules/@azure/storage-common/dist/esm/credentials/StorageSharedKeyCredential.js
-var import_node_crypto10 = require("node:crypto");
+var import_node_crypto11 = require("node:crypto");
 
 // node_modules/@azure/storage-common/dist/esm/utils/SharedKeyComparator.js
 var table_lv0 = new Uint32Array([
@@ -146731,9 +148808,9 @@ var StorageSharedKeyCredentialPolicy = class extends CredentialPolicy {
    * @param request -
    */
   getCanonicalizedResourceString(request2) {
-    const path62 = getURLPath(request2.url) || "/";
+    const path65 = getURLPath(request2.url) || "/";
     let canonicalizedResourceString = "";
-    canonicalizedResourceString += `/${this.factory.accountName}${path62}`;
+    canonicalizedResourceString += `/${this.factory.accountName}${path65}`;
     const queries = getURLQueries(request2.url);
     const lowercaseQueries = {};
     if (queries) {
@@ -146790,7 +148867,7 @@ var StorageSharedKeyCredential = class extends Credential {
    * @param stringToSign -
    */
   computeHMACSHA256(stringToSign) {
-    return (0, import_node_crypto10.createHmac)("sha256", this.accountKey).update(stringToSign, "utf8").digest("base64");
+    return (0, import_node_crypto11.createHmac)("sha256", this.accountKey).update(stringToSign, "utf8").digest("base64");
   }
 };
 
@@ -147164,7 +149241,7 @@ function storageRetryPolicy(options = {}) {
 }
 
 // node_modules/@azure/storage-common/dist/esm/policies/StorageSharedKeyCredentialPolicyV2.js
-var import_node_crypto11 = require("node:crypto");
+var import_node_crypto12 = require("node:crypto");
 var storageSharedKeyCredentialPolicyName = "storageSharedKeyCredentialPolicy";
 function storageSharedKeyCredentialPolicy(options) {
   function signRequest(request2) {
@@ -147186,7 +149263,7 @@ function storageSharedKeyCredentialPolicy(options) {
       getHeaderValueToSign(request2, HeaderConstants.IF_UNMODIFIED_SINCE),
       getHeaderValueToSign(request2, HeaderConstants.RANGE)
     ].join("\n") + "\n" + getCanonicalizedHeadersString(request2) + getCanonicalizedResourceString(request2);
-    const signature = (0, import_node_crypto11.createHmac)("sha256", options.accountKey).update(stringToSign, "utf8").digest("base64");
+    const signature = (0, import_node_crypto12.createHmac)("sha256", options.accountKey).update(stringToSign, "utf8").digest("base64");
     request2.headers.set(HeaderConstants.AUTHORIZATION, `SharedKey ${options.accountName}:${signature}`);
   }
   function getHeaderValueToSign(request2, headerName) {
@@ -147223,9 +149300,9 @@ function storageSharedKeyCredentialPolicy(options) {
     return canonicalizedHeadersStringToSign;
   }
   function getCanonicalizedResourceString(request2) {
-    const path62 = getURLPath(request2.url) || "/";
+    const path65 = getURLPath(request2.url) || "/";
     let canonicalizedResourceString = "";
-    canonicalizedResourceString += `/${options.accountName}${path62}`;
+    canonicalizedResourceString += `/${options.accountName}${path65}`;
     const queries = getURLQueries(request2.url);
     const lowercaseQueries = {};
     if (queries) {
@@ -147276,7 +149353,7 @@ function storageRequestFailureDetailsParserPolicy() {
 }
 
 // node_modules/@azure/storage-common/dist/esm/credentials/UserDelegationKeyCredential.js
-var import_node_crypto12 = require("node:crypto");
+var import_node_crypto13 = require("node:crypto");
 var UserDelegationKeyCredential = class {
   /**
    * Azure Storage account name; readonly.
@@ -147306,7 +149383,7 @@ var UserDelegationKeyCredential = class {
    * @param stringToSign -
    */
   computeHMACSHA256(stringToSign) {
-    return (0, import_node_crypto12.createHmac)("sha256", this.key).update(stringToSign, "utf8").digest("base64");
+    return (0, import_node_crypto13.createHmac)("sha256", this.key).update(stringToSign, "utf8").digest("base64");
   }
 };
 
@@ -161166,10 +163243,10 @@ var StorageContextClient = class extends StorageClient {
 // node_modules/@azure/storage-blob/dist/esm/utils/utils.common.js
 function escapeURLPath(url4) {
   const urlParsed = new URL(url4);
-  let path62 = urlParsed.pathname;
-  path62 = path62 || "/";
-  path62 = escape2(path62);
-  urlParsed.pathname = path62;
+  let path65 = urlParsed.pathname;
+  path65 = path65 || "/";
+  path65 = escape2(path65);
+  urlParsed.pathname = path65;
   return urlParsed.toString();
 }
 function getProxyUriFromDevConnString(connectionString) {
@@ -161254,9 +163331,9 @@ function escape2(text) {
 }
 function appendToURLPath(url4, name) {
   const urlParsed = new URL(url4);
-  let path62 = urlParsed.pathname;
-  path62 = path62 ? path62.endsWith("/") ? `${path62}${name}` : `${path62}/${name}` : name;
-  urlParsed.pathname = path62;
+  let path65 = urlParsed.pathname;
+  path65 = path65 ? path65.endsWith("/") ? `${path65}${name}` : `${path65}/${name}` : name;
+  urlParsed.pathname = path65;
   return urlParsed.toString();
 }
 function setURLParameter2(url4, name, value) {
@@ -168062,7 +170139,7 @@ var zipEndCallback = () => {
 };
 
 // node_modules/@actions/artifact/lib/internal/upload/types.js
-var path55 = __toESM(require("path"), 1);
+var path57 = __toESM(require("path"), 1);
 var mimeTypes = {
   // Text
   ".txt": "text/plain",
@@ -168123,7 +170200,7 @@ var mimeTypes = {
   ".eot": "application/vnd.ms-fontobject"
 };
 function getMimeType(filePath) {
-  const ext = path55.extname(filePath).toLowerCase();
+  const ext = path57.extname(filePath).toLowerCase();
   return mimeTypes[ext] || "application/octet-stream";
 }
 
@@ -168168,7 +170245,7 @@ function uploadArtifact(name, files, rootDirectory, options) {
       if (!fs27.existsSync(files[0])) {
         throw new FilesNotFoundError(files);
       }
-      artifactFileName = path56.basename(files[0]);
+      artifactFileName = path58.basename(files[0]);
       name = artifactFileName;
     }
     validateArtifactName(name);
@@ -168237,7 +170314,7 @@ var import_promises23 = __toESM(require("fs/promises"), 1);
 var fsSync = __toESM(require("fs"), 1);
 var crypto7 = __toESM(require("crypto"), 1);
 var stream3 = __toESM(require("stream"), 1);
-var path57 = __toESM(require("path"), 1);
+var path59 = __toESM(require("path"), 1);
 var import_unzip_stream = __toESM(require_unzip(), 1);
 var __awaiter10 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
@@ -168271,10 +170348,10 @@ var scrubQueryParameters = (url4) => {
   parsed.search = "";
   return parsed.toString();
 };
-function exists2(path62) {
+function exists2(path65) {
   return __awaiter10(this, void 0, void 0, function* () {
     try {
-      yield import_promises23.default.access(path62);
+      yield import_promises23.default.access(path65);
       return true;
     } catch (error124) {
       if (error124.code === "ENOENT") {
@@ -168319,7 +170396,7 @@ function streamExtractExternal(url_1, directory_1) {
     const filenamePlain = contentDisposition.match(/(?<!\*)filename\s*=\s*['"]?([^;\r\n"']*)['"]?/i);
     const rawName = (filenameStar === null || filenameStar === void 0 ? void 0 : filenameStar[1]) || (filenamePlain === null || filenamePlain === void 0 ? void 0 : filenamePlain[1]);
     if (rawName) {
-      fileName = path57.basename(decodeURIComponent(rawName.trim()));
+      fileName = path59.basename(decodeURIComponent(rawName.trim()));
     }
     debug(`Content-Type: ${contentType2}, mimeType: ${mimeType}, urlEndsWithZip: ${urlEndsWithZip}, isZip: ${isZip}, skipDecompress: ${skipDecompress}`);
     debug(`Content-Disposition: ${contentDisposition}, fileName: ${fileName}`);
@@ -168354,7 +170431,7 @@ function streamExtractExternal(url_1, directory_1) {
       if (isZip && !skipDecompress) {
         passThrough.pipe(import_unzip_stream.default.Extract({ path: directory })).on("close", onClose).on("error", onError);
       } else {
-        const filePath = path57.join(directory, fileName);
+        const filePath = path59.join(directory, fileName);
         const writeStream = fsSync.createWriteStream(filePath);
         info(`Downloading raw file (non-zip) to: ${filePath}`);
         passThrough.pipe(writeStream).on("close", onClose).on("error", onError);
@@ -168380,14 +170457,14 @@ function downloadArtifactPublic(artifactId, repositoryOwner, repositoryName, tok
     if (status !== 302) {
       throw new Error(`Unable to download artifact. Unexpected status: ${status}`);
     }
-    const { location: location2 } = headers;
-    if (!location2) {
+    const { location } = headers;
+    if (!location) {
       throw new Error(`Unable to redirect to artifact download url`);
     }
-    info(`Redirecting to blob download url: ${scrubQueryParameters(location2)}`);
+    info(`Redirecting to blob download url: ${scrubQueryParameters(location)}`);
     try {
       info(`Starting download of artifact to: ${downloadPath}`);
-      const extractResponse = yield streamExtract(location2, downloadPath, options === null || options === void 0 ? void 0 : options.skipDecompress);
+      const extractResponse = yield streamExtract(location, downloadPath, options === null || options === void 0 ? void 0 : options.skipDecompress);
       info(`Artifact download completed successfully.`);
       if (options === null || options === void 0 ? void 0 : options.expectedHash) {
         if ((options === null || options === void 0 ? void 0 : options.expectedHash) !== extractResponse.sha256Digest) {
@@ -168485,17 +170562,17 @@ function requestLog(octokit) {
     octokit.log.debug("request", options);
     const start = Date.now();
     const requestOptions = octokit.request.endpoint.parse(options);
-    const path62 = requestOptions.url.replace(options.baseUrl, "");
+    const path65 = requestOptions.url.replace(options.baseUrl, "");
     return request2(options).then((response) => {
       const requestId2 = response.headers["x-github-request-id"];
       octokit.log.info(
-        `${requestOptions.method} ${path62} - ${response.status} with id ${requestId2} in ${Date.now() - start}ms`
+        `${requestOptions.method} ${path65} - ${response.status} with id ${requestId2} in ${Date.now() - start}ms`
       );
       return response;
     }).catch((error124) => {
       const requestId2 = error124.response?.headers["x-github-request-id"] || "UNKNOWN";
       octokit.log.error(
-        `${requestOptions.method} ${path62} - ${error124.status} with id ${requestId2} in ${Date.now() - start}ms`
+        `${requestOptions.method} ${path65} - ${error124.status} with id ${requestId2} in ${Date.now() - start}ms`
       );
       throw error124;
     });
@@ -169054,6 +171131,9 @@ async function loadExactBaseRunResult(input3) {
   if (!fullLowercaseSha.test(input3.candidateSha) || !fullLowercaseSha.test(input3.analyzedSha) || input3.candidateSha !== input3.analyzedSha) {
     return { status: "unavailable", baseSha: input3.baseSha, reason: "candidate-mismatch" };
   }
+  return loadCommitRunResult(input3);
+}
+async function loadCommitRunResult(input3) {
   if (!fullLowercaseSha.test(input3.baseSha)) {
     throw new Error("exact-base lookup requires a full lowercase base commit SHA");
   }
@@ -169096,7 +171176,7 @@ async function loadExactBaseRunResult(input3) {
     );
     if (!artifact) continue;
     sawNamedArtifact = true;
-    const directory = await import_promises24.default.mkdtemp(import_node_path57.default.join(import_node_os8.default.tmpdir(), "boardreadyops-exact-base-"));
+    const directory = await import_promises24.default.mkdtemp(import_node_path59.default.join(import_node_os8.default.tmpdir(), "boardreadyops-exact-base-"));
     try {
       const downloaded = await client2.downloadArtifact(artifact.id, { path: directory, findBy });
       const parsed = await findComparisonRunResultArtifact(downloaded.downloadPath ?? directory);
@@ -169128,7 +171208,7 @@ async function loadPreviousRunResult(token, owner, repo, artifactName2, pull) {
       if (!artifact) {
         continue;
       }
-      const directory = await import_promises24.default.mkdtemp(import_node_path57.default.join(import_node_os8.default.tmpdir(), "boardreadyops-previous-"));
+      const directory = await import_promises24.default.mkdtemp(import_node_path59.default.join(import_node_os8.default.tmpdir(), "boardreadyops-previous-"));
       try {
         const downloaded = await client2.downloadArtifact(artifact.id, { path: directory, findBy }).catch(() => void 0);
         const previous = await findRunResultArtifact(downloaded?.downloadPath ?? directory);
@@ -169230,7 +171310,7 @@ function isRecord3(value) {
 }
 async function artifactFiles(root) {
   const entries = await import_promises24.default.readdir(root, { recursive: true, withFileTypes: true }).catch(() => []);
-  return entries.filter((entry) => entry.isFile()).map((entry) => import_node_path57.default.join(entry.parentPath, entry.name)).sort(compareText);
+  return entries.filter((entry) => entry.isFile()).map((entry) => import_node_path59.default.join(entry.parentPath, entry.name)).sort(compareText);
 }
 function compareText(left, right) {
   if (left < right) return -1;
@@ -169252,61 +171332,130 @@ function isPreviousRunResult(payload) {
   return candidate.tool?.name === "boardreadyops" && Array.isArray(candidate.findings);
 }
 
+// src/action/upload.ts
+var import_promises25 = __toESM(require("node:fs/promises"), 1);
+var import_node_path60 = __toESM(require("node:path"), 1);
+var import_node_zlib3 = __toESM(require("node:zlib"), 1);
+async function uploadArtifacts(name, files, root) {
+  if (files.length === 0 || process.env.GITHUB_ACTIONS !== "true") {
+    return;
+  }
+  const client2 = new DefaultArtifactClient();
+  await client2.uploadArtifact(name, files, root, { retentionDays: 14 });
+}
+function workflowRunUrl() {
+  const server = process.env.GITHUB_SERVER_URL;
+  const repository = process.env.GITHUB_REPOSITORY;
+  const runId2 = process.env.GITHUB_RUN_ID;
+  return server && repository && runId2 ? `${server}/${repository}/actions/runs/${runId2}` : void 0;
+}
+async function uploadBoardReport(file3, root) {
+  const runUrl = workflowRunUrl();
+  if (process.env.GITHUB_ACTIONS !== "true" || !runUrl) return void 0;
+  try {
+    const client2 = new DefaultArtifactClient();
+    const options = { retentionDays: 14, skipArchive: true };
+    const { id } = await client2.uploadArtifact(import_node_path60.default.basename(file3), [file3], root, options);
+    return id === void 0 ? void 0 : `${runUrl}/artifacts/${id}`;
+  } catch (error124) {
+    warning(`The board report could not be uploaded on its own: ${errorMessage(error124)}`);
+    return void 0;
+  }
+}
+async function uploadSarif(sarifPath) {
+  const token = process.env.GITHUB_TOKEN;
+  const repository = process.env.GITHUB_REPOSITORY;
+  const ref = process.env.GITHUB_REF;
+  const commitSha = process.env.GITHUB_SHA;
+  const pull = context2.payload.pull_request;
+  if (!token || !repository || !ref || !commitSha) {
+    return;
+  }
+  if (pull?.head?.repo?.full_name && pull.head.repo.full_name !== repository) {
+    return;
+  }
+  const [owner, repo] = repository.split("/");
+  if (!owner || !repo) {
+    return;
+  }
+  const octokit = getOctokit(token);
+  const sarif = import_node_zlib3.default.gzipSync(await import_promises25.default.readFile(sarifPath)).toString("base64");
+  await octokit.request("POST /repos/{owner}/{repo}/code-scanning/sarifs", {
+    owner,
+    repo,
+    commit_sha: commitSha,
+    ref,
+    sarif
+  });
+}
+
 // src/action/comment.ts
-async function upsertPullRequestComment(result, artifactName2, format = "report") {
+var ATTEMPTS = 3;
+var PAUSE_MS = 2e3;
+async function upsertPullRequestComment(result, comment) {
   const token = process.env.GITHUB_TOKEN;
   const repository = process.env.GITHUB_REPOSITORY;
   const pull = context2.payload.pull_request;
   if (!token || !repository || !pull) {
-    return "";
+    return;
   }
   const baseRepo = pull.base?.repo?.full_name;
   const headRepo = pull.head?.repo?.full_name;
   if (!baseRepo || !headRepo || baseRepo !== repository || headRepo !== baseRepo) {
-    return "";
+    return;
   }
   const [owner, repo] = repository.split("/");
   if (!owner || !repo) {
-    return "";
+    return;
   }
-  const octokit = getOctokit(token);
-  let body2;
-  if (format === "review") {
-    body2 = formatReviewComment(result, reviewReports(artifactName2));
-  } else {
-    const legacyDiff = result.hardwareImpact ? void 0 : await fabricationDiff(token, owner, repo, artifactName2, pull, result);
-    body2 = formatMarkdown(result, [], legacyDiff);
+  const body2 = comment.format === "review" ? formatReviewComment({ ...comment, result, runUrl: workflowRunUrl() }) : await fullReport(result, comment, { token, owner, repo, pull });
+  try {
+    await withRetries(() => writeComment(token, { owner, repo, issue_number: pull.number }, body2));
+  } catch (error124) {
+    const hint = errorStatus(error124) === 403 ? " Give the job the permission pull-requests: write." : "";
+    warning(`The pull request comment could not be written: ${errorMessage(error124)}.${hint}`);
   }
-  const comments = await octokit.paginate(octokit.rest.issues.listComments, {
-    owner,
-    repo,
-    issue_number: pull.number
-  });
-  const existing = comments.find((comment) => comment.body?.includes(stickyMarker));
+}
+async function writeComment(token, issue4, body2) {
+  const { paginate: paginate2, rest } = getOctokit(token);
+  const comments = await paginate2(rest.issues.listComments, { ...issue4, per_page: 100 });
+  const existing = comments.find((comment) => comment.body?.startsWith(stickyMarker));
+  const { owner, repo } = issue4;
   if (existing) {
-    const updated = await octokit.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body: body2 });
-    return updated.data.html_url ?? "";
+    await rest.issues.updateComment({ owner, repo, comment_id: existing.id, body: body2 });
+  } else {
+    await rest.issues.createComment({ ...issue4, body: body2 });
   }
-  const created = await octokit.rest.issues.createComment({ owner, repo, issue_number: pull.number, body: body2 });
-  return created.data.html_url ?? "";
 }
-async function fabricationDiff(token, owner, repo, artifactName2, pull, result) {
-  const previous = await loadPreviousRunResult(token, owner, repo, artifactName2, pull);
-  return previous?.fabrication ? diffFabrication(previous.fabrication, result.fabrication, previous.findings, result.findings) : void 0;
-}
-function reviewReports(artifactName2) {
-  const server = process.env.GITHUB_SERVER_URL;
-  const repository = process.env.GITHUB_REPOSITORY;
-  const runId2 = process.env.GITHUB_RUN_ID;
-  if (server && repository && runId2) {
-    return [{ label: `Reports (artifact: ${artifactName2})`, url: `${server}/${repository}/actions/runs/${runId2}` }];
+async function withRetries(work, attempt = 1) {
+  try {
+    return await work();
+  } catch (error124) {
+    if (attempt === ATTEMPTS || !isTemporary(errorStatus(error124))) throw error124;
   }
-  return [];
+  await (0, import_promises26.setTimeout)(PAUSE_MS * attempt);
+  return withRetries(work, attempt + 1);
+}
+function errorStatus(error124) {
+  const status = typeof error124 === "object" && error124 !== null && "status" in error124 ? error124.status : void 0;
+  return typeof status === "number" ? status : void 0;
+}
+function isTemporary(status) {
+  return status === void 0 || status === 429 || status >= 500;
+}
+async function fullReport(result, { artifactName: artifactName2, reportUrl }, source) {
+  const { token, owner, repo, pull } = source;
+  const previous = result.hardwareImpact ? void 0 : await loadPreviousRunResult(token, owner, repo, artifactName2, pull);
+  const changes = previous?.fabrication ? diffFabrication(previous.fabrication, result.fabrication, previous.findings, result.findings) : void 0;
+  return formatMarkdown(result, boardReportLinks(reportUrl), changes);
+}
+function boardReportLinks(reportUrl) {
+  return reportUrl ? [{ label: "Board report", url: reportUrl }] : [];
 }
 
 // src/action/hardware-impact.ts
-var import_promises25 = require("node:fs/promises");
-var import_node_path58 = __toESM(require("node:path"), 1);
+var import_promises27 = require("node:fs/promises");
+var import_node_path61 = __toESM(require("node:path"), 1);
 
 // src/core/diff/run.ts
 function diffRuns(previous, current, options = {}) {
@@ -169459,8 +171608,8 @@ function factsFromDiff(diff, previous, current) {
     findings: {
       added: diff.findings.added.length,
       resolved: diff.findings.resolved.length,
-      addedBlocking: diff.findings.added.filter((finding2) => blockingSeverity(finding2.severity)).length,
-      resolvedBlocking: diff.findings.resolved.filter((finding2) => blockingSeverity(finding2.severity)).length,
+      addedBlocking: diff.findings.added.filter((finding2) => blockingSeverity2(finding2.severity)).length,
+      resolvedBlocking: diff.findings.resolved.filter((finding2) => blockingSeverity2(finding2.severity)).length,
       worsened: diff.findings.worsened.length,
       improved: diff.findings.improved.length
     },
@@ -169515,10 +171664,10 @@ function domainChanged(domain3, facts) {
 }
 function statusMoved(previous, current, direction) {
   if (previous === null || current === null) return false;
-  const delta2 = STATUS_RANK[current] - STATUS_RANK[previous];
-  return direction === "worse" ? delta2 > 0 : delta2 < 0;
+  const delta = STATUS_RANK[current] - STATUS_RANK[previous];
+  return direction === "worse" ? delta > 0 : delta < 0;
 }
-function blockingSeverity(severity) {
+function blockingSeverity2(severity) {
   return severity === "critical" || severity === "high";
 }
 function countByStatus(entries, status) {
@@ -169609,44 +171758,57 @@ function capitalize(value) {
 var readinessCheckName = "BoardReadyOps / release readiness";
 var fullLowercaseSha2 = /^[0-9a-f]{40}$/u;
 var baseMarker = /^Impact base SHA: ([0-9a-f]{40})$/gmu;
-async function buildActionHardwareImpact(result, context5) {
+async function compareWithBase(result, context5) {
   const token = process.env.GITHUB_TOKEN;
   const repository = process.env.GITHUB_REPOSITORY;
   const currentRunId = numericRunId(process.env.GITHUB_RUN_ID);
-  if (!token || !repository || currentRunId === void 0) return void 0;
+  if (!token || !repository || currentRunId === void 0) return {};
   const [owner, repo] = repository.split("/");
-  if (!owner || !repo) return void 0;
+  if (!owner || !repo) return {};
   const binding = directPullRequestBinding(repository) ?? await hostedPullRequestBinding(token, owner, repo);
-  if (!binding) return void 0;
-  const analyzedSha = await checkoutSha(context5.workspace);
-  const lookup2 = await loadExactBaseRunResult({
+  if (!binding) return {};
+  const input3 = {
     token,
     owner,
     repo,
     artifactName: context5.artifactName ?? "boardreadyops",
     baseSha: binding.baseSha,
     candidateSha: binding.headSha,
-    analyzedSha,
+    analyzedSha: await checkoutSha(context5.workspace),
     currentRunId
-  });
-  return lookup2.status === "available" ? buildHardwareImpact({
+  };
+  const lookup2 = await loadExactBaseRunResult(input3);
+  const mismatch = lookup2.status === "unavailable" && lookup2.reason === "candidate-mismatch";
+  const base = mismatch ? await mergedBase(input3).catch(() => ({ missing: "failed" })) : reviewBase(lookup2);
+  if (binding.fromFork) return { base };
+  const candidate = { sha: binding.headSha, result };
+  const hardwareImpact = lookup2.status === "available" ? buildHardwareImpact({
     baseline: { status: "available", sha: lookup2.baseSha, result: lookup2.result },
-    candidate: { sha: binding.headSha, result }
+    candidate
   }) : buildHardwareImpact({
     baseline: { status: "unavailable", sha: lookup2.baseSha, reason: lookup2.reason },
-    candidate: { sha: binding.headSha, result }
+    candidate
   });
+  return { hardwareImpact, base };
+}
+function reviewBase(lookup2) {
+  return lookup2.status === "available" ? { sha: lookup2.baseSha, result: lookup2.result } : { sha: lookup2.baseSha, missing: lookup2.reason };
+}
+async function mergedBase(input3) {
+  const { owner, repo, analyzedSha } = input3;
+  const commit = await getOctokit(input3.token).rest.git.getCommit({ owner, repo, commit_sha: analyzedSha });
+  const [base, head, ...more] = commit.data.parents.map(({ sha }) => sha);
+  if (base === void 0 || head !== input3.candidateSha || more.length > 0) return { missing: "candidate-mismatch" };
+  return reviewBase(await loadCommitRunResult({ ...input3, baseSha: base }));
 }
 function directPullRequestBinding(repository) {
   const pull = context2.payload.pull_request;
   const baseSha = pull?.base?.sha;
   const headSha = pull?.head?.sha;
-  const baseRepository = pull?.base?.repo?.full_name;
-  const headRepository = pull?.head?.repo?.full_name;
-  if (typeof baseSha !== "string" || typeof headSha !== "string" || !fullLowercaseSha2.test(baseSha) || !fullLowercaseSha2.test(headSha) || baseRepository !== repository || headRepository !== repository) {
+  if (typeof baseSha !== "string" || typeof headSha !== "string" || !fullLowercaseSha2.test(baseSha) || !fullLowercaseSha2.test(headSha) || pull?.base?.repo?.full_name !== repository) {
     return void 0;
   }
-  return { baseSha, headSha };
+  return pull.head?.repo?.full_name === repository ? { baseSha, headSha } : { baseSha, headSha, fromFork: true };
 }
 async function hostedPullRequestBinding(token, owner, repo) {
   const headSha = process.env.BOARDREADYOPS_PR_HEAD_SHA;
@@ -169674,7 +171836,7 @@ async function hostedPullRequestBinding(token, owner, repo) {
 }
 async function checkoutSha(workspace) {
   const gitDirectory = await resolveGitDirectory(workspace);
-  const head = (await (0, import_promises25.readFile)(import_node_path58.default.join(gitDirectory, "HEAD"), "utf8")).trim();
+  const head = (await (0, import_promises27.readFile)(import_node_path61.default.join(gitDirectory, "HEAD"), "utf8")).trim();
   if (fullLowercaseSha2.test(head)) return head;
   const match = /^ref: (refs\/[^\r\n]+)$/u.exec(head);
   const ref = match?.[1];
@@ -169682,9 +171844,9 @@ async function checkoutSha(workspace) {
     throw new Error("analyzed checkout did not resolve to a full lowercase commit SHA");
   }
   const commonDirectory = await resolveCommonGitDirectory(gitDirectory);
-  const looseSha = await readOptionalText(import_node_path58.default.join(commonDirectory, ...ref.split("/")));
+  const looseSha = await readOptionalText(import_node_path61.default.join(commonDirectory, ...ref.split("/")));
   if (looseSha && fullLowercaseSha2.test(looseSha.trim())) return looseSha.trim();
-  const packedRefs = await readOptionalText(import_node_path58.default.join(commonDirectory, "packed-refs"));
+  const packedRefs = await readOptionalText(import_node_path61.default.join(commonDirectory, "packed-refs"));
   const packedSha = packedRefs ? packedRefSha(packedRefs, ref) : void 0;
   if (packedSha) return packedSha;
   throw new Error("analyzed checkout did not resolve to a full lowercase commit SHA");
@@ -169700,22 +171862,22 @@ function packedRefSha(packedRefs, ref) {
   return void 0;
 }
 async function resolveGitDirectory(workspace) {
-  const dotGit = import_node_path58.default.join(workspace, ".git");
-  const metadata2 = await (0, import_promises25.stat)(dotGit);
+  const dotGit = import_node_path61.default.join(workspace, ".git");
+  const metadata2 = await (0, import_promises27.stat)(dotGit);
   if (metadata2.isDirectory()) return dotGit;
   if (!metadata2.isFile()) throw new Error("workspace .git metadata is unavailable");
-  const marker2 = (await (0, import_promises25.readFile)(dotGit, "utf8")).trim();
+  const marker2 = (await (0, import_promises27.readFile)(dotGit, "utf8")).trim();
   const match = /^gitdir: (.+)$/u.exec(marker2);
   if (!match?.[1]) throw new Error("workspace .git metadata is invalid");
-  return import_node_path58.default.resolve(import_node_path58.default.dirname(dotGit), match[1]);
+  return import_node_path61.default.resolve(import_node_path61.default.dirname(dotGit), match[1]);
 }
 async function resolveCommonGitDirectory(gitDirectory) {
-  const commonMarker = await readOptionalText(import_node_path58.default.join(gitDirectory, "commondir"));
-  return commonMarker ? import_node_path58.default.resolve(gitDirectory, commonMarker.trim()) : gitDirectory;
+  const commonMarker = await readOptionalText(import_node_path61.default.join(gitDirectory, "commondir"));
+  return commonMarker ? import_node_path61.default.resolve(gitDirectory, commonMarker.trim()) : gitDirectory;
 }
 async function readOptionalText(file3) {
   try {
-    return await (0, import_promises25.readFile)(file3, "utf8");
+    return await (0, import_promises27.readFile)(file3, "utf8");
   } catch (error124) {
     if (error124 instanceof Error && "code" in error124 && error124.code === "ENOENT") return void 0;
     throw error124;
@@ -169723,7 +171885,7 @@ async function readOptionalText(file3) {
 }
 function safeGitRef(ref) {
   if (!ref.startsWith("refs/") || ref.includes("\\")) return false;
-  return ref.split("/").every((segment2) => segment2.length > 0 && segment2 !== "." && segment2 !== "..");
+  return ref.split("/").every((segment3) => segment3.length > 0 && segment3 !== "." && segment3 !== "..");
 }
 function numericRunId(value) {
   if (!value) return void 0;
@@ -169732,9 +171894,9 @@ function numericRunId(value) {
 }
 
 // src/action/inputs.ts
-var import_node_path59 = __toESM(require("node:path"), 1);
+var import_node_path62 = __toESM(require("node:path"), 1);
 function readActionInputs(workspace = process.env.GITHUB_WORKSPACE ?? process.cwd()) {
-  const root = import_node_path59.default.resolve(workspace);
+  const root = import_node_path62.default.resolve(workspace);
   const gate = empty(getInput("gate"));
   return {
     cwd: root,
@@ -169762,13 +171924,14 @@ function readActionInputs(workspace = process.env.GITHUB_WORKSPACE ?? process.cw
       sarif: optionalPath(root, getInput("sarif")),
       json: optionalPath(root, getInput("json")),
       markdown: optionalPath(root, getInput("markdown")),
-      hbom: optionalPath(root, getInput("hbom"))
+      hbom: optionalPath(root, getInput("hbom")),
+      boardReport: optionalPath(root, getInput("html"))
     },
     uploadSarif: boolInput("upload-sarif", true),
     uploadArtifacts: boolInput("upload-artifacts", true),
     githubToken: getInput("github-token").trim(),
     commentPr: boolInput("comment-pr", true),
-    commentFormat: commentFormatInput(getInput("comment-format") || "report"),
+    commentFormat: commentFormatInput(getInput("comment-format") || "review"),
     artifactName: artifactName(getInput("artifact-name") || "boardreadyops"),
     logLevel: logLevelInput(getInput("log-level") || process.env.BOARDREADY_LOG_LEVEL || "info"),
     logFormat: logFormatInput(getInput("log-format") || process.env.BOARDREADY_LOG_FORMAT || "text"),
@@ -169874,7 +172037,7 @@ function optionalNonNegativeInteger(value, name) {
   return Number.parseInt(trimmed, 10);
 }
 function workspacePath(workspace, value) {
-  const resolved = import_node_path59.default.resolve(workspace, value);
+  const resolved = import_node_path62.default.resolve(workspace, value);
   if (!isInside(workspace, resolved)) {
     throw new Error(`Input path must stay inside GITHUB_WORKSPACE: ${value}`);
   }
@@ -169888,7 +172051,7 @@ async function resolveActionConfig(workspace, config3) {
   if (config3 === void 0) {
     return void 0;
   }
-  const defaultConfig2 = import_node_path59.default.resolve(workspace, "boardreadyops.yml");
+  const defaultConfig2 = import_node_path62.default.resolve(workspace, "boardreadyops.yml");
   if (config3 !== defaultConfig2) {
     return config3;
   }
@@ -169923,46 +172086,11 @@ function setActionOutputs(result, paths) {
   setOutput("json-path", paths.json ?? "");
   setOutput("markdown-path", paths.markdown ?? "");
   setOutput("hbom-path", paths.hbom ?? "");
+  setOutput("html-path", paths.boardReport ?? "");
+  setOutput("report-url", paths.reportUrl ?? "");
   setOutput("review-url", paths.reviewUrl ?? "");
   setOutput("cloud-run-id", paths.cloudRunId ?? "");
   setOutput("evidence-pack-id", paths.evidencePackId ?? "");
-}
-
-// src/action/upload.ts
-var import_promises26 = __toESM(require("node:fs/promises"), 1);
-var import_node_zlib2 = __toESM(require("node:zlib"), 1);
-async function uploadArtifacts(name, files, root) {
-  if (files.length === 0 || process.env.GITHUB_ACTIONS !== "true") {
-    return;
-  }
-  const client2 = new DefaultArtifactClient();
-  await client2.uploadArtifact(name, files, root, { retentionDays: 14 });
-}
-async function uploadSarif(sarifPath) {
-  const token = process.env.GITHUB_TOKEN;
-  const repository = process.env.GITHUB_REPOSITORY;
-  const ref = process.env.GITHUB_REF;
-  const commitSha = process.env.GITHUB_SHA;
-  const pull = context2.payload.pull_request;
-  if (!token || !repository || !ref || !commitSha) {
-    return;
-  }
-  if (pull?.head?.repo?.full_name && pull.head.repo.full_name !== repository) {
-    return;
-  }
-  const [owner, repo] = repository.split("/");
-  if (!owner || !repo) {
-    return;
-  }
-  const octokit = getOctokit(token);
-  const sarif = import_node_zlib2.default.gzipSync(await import_promises26.default.readFile(sarifPath)).toString("base64");
-  await octokit.request("POST /repos/{owner}/{repo}/code-scanning/sarifs", {
-    owner,
-    repo,
-    commit_sha: commitSha,
-    ref,
-    sarif
-  });
 }
 
 // src/action/index.ts
@@ -169989,52 +172117,55 @@ async function runAction() {
     path: inputs.path,
     gate: inputs.gate
   });
+  const checks = [];
   const pipelineResult = await runPipeline(
     {
       ...inputs,
       notificationLinks: {
-        runUrl: githubRunUrl()
-      }
+        runUrl: workflowRunUrl()
+      },
+      onCheck: (check3) => checks.push(check3)
     },
     logger7
   );
-  const result = await attachHardwareImpact(pipelineResult, workspace, inputs.artifactName, logger7);
-  const written = {};
-  if (inputs.outputs.json) {
-    written.json = inputs.outputs.json;
-    await writeTextFile(written.json, formatJson(result));
-  }
-  if (inputs.outputs.sarif) {
-    written.sarif = inputs.outputs.sarif;
-    await writeTextFile(written.sarif, formatSarif(result));
-  }
-  if (inputs.outputs.markdown) {
-    written.markdown = inputs.outputs.markdown;
-    await writeTextFile(written.markdown, formatMarkdown(result));
-  }
-  if (inputs.outputs.hbom) {
-    written.hbom = inputs.outputs.hbom;
-    await writeTextFile(written.hbom, formatHbom(result));
-  }
+  const { hardwareImpact, base } = await comparison(pipelineResult, workspace, inputs.artifactName, logger7);
+  const result = hardwareImpact ? { ...pipelineResult, hardwareImpact } : pipelineResult;
+  const written = await writeReports(result, inputs.outputs);
+  const report = await writeBoardReport(result, inputs.outputs.boardReport, {
+    root: inputs.path ?? workspace,
+    checks,
+    kicadCli: inputs.kicadCli,
+    base
+  });
   if (inputs.annotations) {
     emitAnnotations(result.findings);
   }
   const cloudOutputs = await publishActionRunToCloud(result, inputs, workspace, logger7);
-  setActionOutputs(result, { ...written, ...cloudOutputs });
-  await summary.addRaw(formatMarkdown(result)).write();
   const trustedWritesAllowed = inputs.executionPolicy !== "safe";
-  if (trustedWritesAllowed && inputs.uploadArtifacts) {
-    await uploadArtifacts(
-      inputs.artifactName,
-      Object.values(written).filter((entry) => Boolean(entry)),
-      workspace
-    );
+  const uploads = trustedWritesAllowed && inputs.uploadArtifacts;
+  const reportUrl = uploads && report.file ? await uploadBoardReport(report.file, workspace) : void 0;
+  setActionOutputs(result, {
+    ...written,
+    ...cloudOutputs,
+    boardReport: report.file,
+    reportUrl
+  });
+  await summary.addRaw(formatMarkdown(result, boardReportLinks(reportUrl))).write();
+  if (uploads) {
+    const files = [...Object.values(written), reportUrl ? "" : report.file ?? ""].filter(Boolean);
+    await uploadArtifacts(inputs.artifactName, files, workspace);
   }
   if (trustedWritesAllowed && inputs.uploadSarif && written.sarif) {
     await uploadSarif(written.sarif);
   }
   if (trustedWritesAllowed && inputs.commentPr) {
-    await upsertPullRequestComment(result, inputs.artifactName, inputs.commentFormat);
+    await upsertPullRequestComment(result, {
+      artifactName: inputs.artifactName,
+      format: inputs.commentFormat,
+      data: report.data,
+      base,
+      reportUrl
+    });
   }
   logger7.info("action.finish", {
     findings: result.summary.total,
@@ -170050,29 +172181,42 @@ async function runAction() {
 runAction().catch((error124) => {
   setFailed(error124 instanceof Error ? error124.message : "BoardReadyOps failed.");
 });
-async function attachHardwareImpact(pipelineResult, workspace, artifactName2, logger7) {
+async function writeReports(result, outputs) {
+  const written = {};
+  if (outputs.json) {
+    written.json = outputs.json;
+    await writeTextFile(written.json, formatJson(result));
+  }
+  if (outputs.sarif) {
+    written.sarif = outputs.sarif;
+    await writeTextFile(written.sarif, formatSarif(result));
+  }
+  if (outputs.markdown) {
+    written.markdown = outputs.markdown;
+    await writeTextFile(written.markdown, formatMarkdown(result));
+  }
+  if (outputs.hbom) {
+    written.hbom = outputs.hbom;
+    await writeTextFile(written.hbom, formatHbom(result));
+  }
+  return written;
+}
+async function comparison(result, workspace, artifactName2, logger7) {
   try {
-    const hardwareImpact = await buildActionHardwareImpact(pipelineResult, { workspace, artifactName: artifactName2 });
-    return hardwareImpact ? { ...pipelineResult, hardwareImpact } : pipelineResult;
+    return await compareWithBase(result, { workspace, artifactName: artifactName2 });
   } catch (error124) {
     logger7.warn("action.hardware_impact.unavailable", {
       errorClass: error124 instanceof Error ? error124.name || "Error" : "UnknownError"
     });
-    return pipelineResult;
+    return { base: { missing: "failed" } };
   }
 }
 async function ensureRunnerFile(file3) {
   if (!file3) {
     return;
   }
-  await import_promises27.default.mkdir(import_node_path60.default.dirname(file3), { recursive: true });
-  await import_promises27.default.appendFile(file3, "", "utf8");
-}
-function githubRunUrl() {
-  const server = process.env.GITHUB_SERVER_URL;
-  const repository = process.env.GITHUB_REPOSITORY;
-  const runId2 = process.env.GITHUB_RUN_ID;
-  return server && repository && runId2 ? `${server}/${repository}/actions/runs/${runId2}` : void 0;
+  await import_promises28.default.mkdir(import_node_path63.default.dirname(file3), { recursive: true });
+  await import_promises28.default.appendFile(file3, "", "utf8");
 }
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
