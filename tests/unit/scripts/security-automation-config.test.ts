@@ -442,6 +442,7 @@ describe("dependency and security automation configuration", () => {
       "deepmerge-ts",
       "diff",
       "effect",
+      "es-toolkit",
       "esbuild",
       "fast-uri",
       "fast-xml-parser",
