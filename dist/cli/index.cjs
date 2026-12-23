@@ -8762,9 +8762,9 @@ var require_picocolors = __commonJS({
     var argv = p.argv || [];
     var env = p.env || {};
     var isColorSupported = !(!!env.NO_COLOR || argv.includes("--no-color")) && (!!env.FORCE_COLOR || argv.includes("--color") || p.platform === "win32" || (p.stdout || {}).isTTY && env.TERM !== "dumb" || !!env.CI);
-    var formatter = (open7, close, replace = open7) => (input3) => {
-      let string7 = "" + input3, index = string7.indexOf(close, open7.length);
-      return ~index ? open7 + replaceClose(string7, close, replace, index) + close : open7 + string7 + close;
+    var formatter = (open8, close, replace = open8) => (input3) => {
+      let string7 = "" + input3, index = string7.indexOf(close, open8.length);
+      return ~index ? open8 + replaceClose(string7, close, replace, index) + close : open8 + string7 + close;
     };
     var replaceClose = (string7, close, replace, index) => {
       let result = "", cursor = 0;
@@ -14520,16 +14520,16 @@ var require_parse = __commonJS({
         const analysis = analyzeRepeatedExtglob(body, opts);
         if ((token.type === "plus" || token.type === "star") && analysis.risky) {
           const safeOutput = analysis.safeOutput ? (token.output ? "" : ONE_CHAR) + (opts.capture ? `(${analysis.safeOutput})` : analysis.safeOutput) : void 0;
-          const open7 = tokens[token.tokensIndex];
-          open7.type = "text";
-          open7.value = literal3;
-          open7.output = safeOutput || utils.escapeRegex(literal3);
+          const open8 = tokens[token.tokensIndex];
+          open8.type = "text";
+          open8.value = literal3;
+          open8.output = safeOutput || utils.escapeRegex(literal3);
           for (let i = token.tokensIndex + 1; i < tokens.length; i++) {
             tokens[i].value = "";
             tokens[i].output = "";
             delete tokens[i].suffix;
           }
-          state.output = token.output + open7.output;
+          state.output = token.output + open8.output;
           state.backtrack = true;
           push2({ type: "paren", extglob: true, value, output: "" });
           decrement("parens");
@@ -14749,15 +14749,15 @@ var require_parse = __commonJS({
         }
         if (value === "{" && opts.nobrace !== true) {
           increment("braces");
-          const open7 = {
+          const open8 = {
             type: "brace",
             value,
             output: "(",
             outputIndex: state.output.length,
             tokensIndex: state.tokens.length
           };
-          braces.push(open7);
-          push2(open7);
+          braces.push(open8);
+          push2(open8);
           continue;
         }
         if (value === "}") {
@@ -20859,7 +20859,7 @@ function isBackEdge2(ctx, value) {
   const backEdges = ctx[STATE2]?.backEdges;
   return backEdges !== void 0 && isRef2(value) && backEdges.has(value);
 }
-var $ZodCyclicError2, STATE2, NO_ISSUES2, recursive2, NONE2, ASSUMED2, PROVEN2, handoff2, open3, memo2;
+var $ZodCyclicError2, STATE2, NO_ISSUES2, recursive2, NONE2, ASSUMED2, PROVEN2, handoff2, open4, memo2;
 var init_memoizer = __esm({
   "node_modules/zod/v4/core/memoizer.js"() {
     init_util();
@@ -20875,7 +20875,7 @@ var init_memoizer = __esm({
     NONE2 = 0;
     ASSUMED2 = 1;
     PROVEN2 = 2;
-    open3 = [];
+    open4 = [];
     memo2 = {
       alloc(_inst, payload, empty) {
         const bucket = handoff2;
@@ -20884,7 +20884,7 @@ var init_memoizer = __esm({
         handoff2 = void 0;
         const entry = { value: empty, issues: null };
         bucket.set(payload.value, entry);
-        open3.push(entry);
+        open4.push(entry);
         return empty;
       },
       guard(inst) {
@@ -20955,10 +20955,10 @@ var init_memoizer = __esm({
               return payload;
             }
             handoff2 = bucket;
-            const depth = open3.length;
+            const depth = open4.length;
             const result = base(payload, ctx);
             handoff2 = void 0;
-            const entry = open3.length > depth ? open3.pop() : void 0;
+            const entry = open4.length > depth ? open4.pop() : void 0;
             if (result instanceof Promise) {
               return result.then((r) => {
                 if (entry)
@@ -53778,7 +53778,7 @@ function bucketFor(state, inst) {
   return bucket;
 }
 var handoff;
-var open = [];
+var open2 = [];
 var memo = {
   alloc(_inst, payload, empty) {
     const bucket = handoff;
@@ -53787,7 +53787,7 @@ var memo = {
     handoff = void 0;
     const entry = { value: empty, issues: null };
     bucket.set(payload.value, entry);
-    open.push(entry);
+    open2.push(entry);
     return empty;
   },
   guard(inst) {
@@ -53858,10 +53858,10 @@ var memo = {
           return payload;
         }
         handoff = bucket;
-        const depth = open.length;
+        const depth = open2.length;
         const result = base(payload, ctx);
         handoff = void 0;
-        const entry = open.length > depth ? open.pop() : void 0;
+        const entry = open2.length > depth ? open2.pop() : void 0;
         if (result instanceof Promise) {
           return result.then((r) => {
             if (entry)

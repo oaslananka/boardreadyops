@@ -18,7 +18,7 @@ type EdgePrimitive =
   | { kind: "circle"; center: Point; radius: number }
   | { kind: "arc"; start: Point; mid: Point; end: Point }
   | { kind: "poly"; points: Point[] }
-  | { kind: "curve"; points: Point[] };
+  | { kind: "curve"; p0: Point; p1: Point; p2: Point; p3: Point };
 
 const EDGE_HEADS = ["gr_line", "gr_rect", "gr_circle", "gr_arc", "gr_poly", "gr_curve"] as const;
 
@@ -88,7 +88,13 @@ function polyPrimitive(list: Parameters<typeof directChildLists>[0]): EdgePrimit
 
 function curvePrimitive(list: Parameters<typeof directChildLists>[0]): EdgePrimitive | undefined {
   const points = polygonPointSets(list).at(0);
-  return points && points.length === 4 ? { kind: "curve", points } : undefined;
+  if (points?.length !== 4) return undefined;
+  const p0 = points.at(0);
+  const p1 = points.at(1);
+  const p2 = points.at(2);
+  const p3 = points.at(3);
+  if (!p0 || !p1 || !p2 || !p3) return undefined;
+  return { kind: "curve", p0, p1, p2, p3 };
 }
 
 function childPoint(list: Parameters<typeof directChildLists>[0], head: string): Point | undefined {
@@ -150,7 +156,7 @@ function addPrimitiveBounds(primitive: EdgePrimitive, add: (point: Point) => voi
     for (const point of primitive.points) add(point);
     return;
   }
-  for (const point of cubicBounds(primitive.points)) add(point);
+  for (const point of cubicBounds(primitive.p0, primitive.p1, primitive.p2, primitive.p3)) add(point);
 }
 
 interface ArcInfo {
@@ -225,15 +231,13 @@ function positiveModulo(angle: number): number {
   return ((angle % full) + full) % full;
 }
 
-function cubicBounds(points: Point[]): Point[] {
-  const [p0, p1, p2, p3] = points;
-  if (!p0 || !p1 || !p2 || !p3) return points;
+function cubicBounds(p0: Point, p1: Point, p2: Point, p3: Point): Point[] {
   const result: Point[] = [p0, p3];
-  for (const axis of ["x", "y"] as const) {
-    for (const t of cubicExtrema(p0[axis], p1[axis], p2[axis], p3[axis])) {
-      const value = cubicAt(p0[axis], p1[axis], p2[axis], p3[axis], t);
-      result.push(axis === "x" ? { x: value, y: p0.y } : { x: p0.x, y: value });
-    }
+  for (const t of cubicExtrema(p0.x, p1.x, p2.x, p3.x)) {
+    result.push({ x: cubicAt(p0.x, p1.x, p2.x, p3.x, t), y: p0.y });
+  }
+  for (const t of cubicExtrema(p0.y, p1.y, p2.y, p3.y)) {
+    result.push({ x: p0.x, y: cubicAt(p0.y, p1.y, p2.y, p3.y, t) });
   }
   return result;
 }

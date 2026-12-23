@@ -24,7 +24,7 @@ import {
 import { type SexprListNode, sexprHead } from "./sexpr.js";
 import { parseKicadMajor } from "./version.js";
 
-export type BoardSide = "front" | "back";
+type BoardSide = "front" | "back";
 export type BoardLayerGroup = "copper" | "mask" | "silkscreen" | "paste" | "fabrication" | "courtyard";
 
 export interface BoardLayerImage {
@@ -43,14 +43,14 @@ export interface BoardPhoto {
   rect?: { x: number; y: number; width: number; height: number };
 }
 
-export interface BoardOutline {
+interface BoardOutline {
   minX: number;
   minY: number;
   maxX: number;
   maxY: number;
 }
 
-export interface BoardPicturePosition {
+interface BoardPicturePosition {
   /** 0..1 inside the shared layer viewBox (outline plus margin). */
   layer: { x: number; y: number };
   /** 0..1 inside the photo of the requested side; absent while the photo is missing. */

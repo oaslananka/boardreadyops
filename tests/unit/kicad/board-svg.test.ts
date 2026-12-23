@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sanitizeBoardSvg } from "../../../src/kicad/board-svg.js";
+import { isColor, isValidTransform, sanitizeBoardSvg } from "../../../src/kicad/board-svg.js";
 
 describe("sanitizeBoardSvg", () => {
   it("removes scripts, foreign content, event attributes and external references, and prefixes ids", () => {
@@ -43,6 +43,46 @@ describe("sanitizeBoardSvg", () => {
     const clean = sanitizeBoardSvg(raw, "p-", { x: -0.0001, y: 0, w: 2, h: 2 });
     expect(clean).toContain('viewBox="0 0 2 2"');
     expect(clean).not.toContain("style=");
+  });
+
+  it("accepts and rejects color values with a small table", () => {
+    const valid = [
+      "#abc",
+      "#AABBCCDD",
+      "none",
+      "currentColor",
+      "rgb(1, 2, 3)",
+      "rgba(1, 2, 3, 0.5)",
+      "rgb(50%, 0%, 10%)",
+    ];
+    for (const value of valid) expect(isColor(value), value).toBe(true);
+
+    const invalid = [
+      "",
+      "#12",
+      "#ggg",
+      "rgb(1, 2, 3",
+      "rgb(1, bad, 3)",
+      "url(#x)",
+      "red;fill:blue",
+      "expression(alert(1))",
+    ];
+    for (const value of invalid) expect(isColor(value), value).toBe(false);
+  });
+
+  it("walks transforms with a small table", () => {
+    const valid = ["", "translate(1, 2)", "translate(1 2) scale(2)", "matrix(1 0 0 1 0 0), rotate(90)", "skewX(10)"];
+    for (const value of valid) expect(isValidTransform(value), value).toBe(true);
+
+    const invalid = [
+      "scale()",
+      "translate(1, 2",
+      "translate(1, 2) nope",
+      "foo(1)",
+      "translate(1) )",
+      "translate(1,2)bad(3)",
+    ];
+    for (const value of invalid) expect(isValidTransform(value), value).toBe(false);
   });
 
   it("drops whitespace-only text nodes but keeps real labels", () => {

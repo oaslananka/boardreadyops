@@ -137,14 +137,14 @@ function unfilterNone(row: Buffer, current: Buffer): void {
 function unfilterSub(row: Buffer, current: Buffer): void {
   for (let x = 0; x < row.length; x += 1) {
     const left = x >= 4 ? (current.at(x - 4) ?? 0) : 0;
-    current[x] = ((row.at(x) ?? 0) + left) & 0xff;
+    current.writeUInt8(((row.at(x) ?? 0) + left) & 0xff, x);
   }
 }
 
 function unfilterUp(row: Buffer, previous: Buffer | undefined, current: Buffer): void {
   for (let x = 0; x < row.length; x += 1) {
     const up = previous ? (previous.at(x) ?? 0) : 0;
-    current[x] = ((row.at(x) ?? 0) + up) & 0xff;
+    current.writeUInt8(((row.at(x) ?? 0) + up) & 0xff, x);
   }
 }
 
@@ -152,7 +152,7 @@ function unfilterAverage(row: Buffer, previous: Buffer | undefined, current: Buf
   for (let x = 0; x < row.length; x += 1) {
     const left = x >= 4 ? (current.at(x - 4) ?? 0) : 0;
     const up = previous ? (previous.at(x) ?? 0) : 0;
-    current[x] = ((row.at(x) ?? 0) + ((left + up) >> 1)) & 0xff;
+    current.writeUInt8(((row.at(x) ?? 0) + ((left + up) >> 1)) & 0xff, x);
   }
 }
 
@@ -161,7 +161,7 @@ function unfilterPaeth(row: Buffer, previous: Buffer | undefined, current: Buffe
     const left = x >= 4 ? (current.at(x - 4) ?? 0) : 0;
     const up = previous ? (previous.at(x) ?? 0) : 0;
     const upLeft = previous && x >= 4 ? (previous.at(x - 4) ?? 0) : 0;
-    current[x] = ((row.at(x) ?? 0) + paeth(left, up, upLeft)) & 0xff;
+    current.writeUInt8(((row.at(x) ?? 0) + paeth(left, up, upLeft)) & 0xff, x);
   }
 }
 
@@ -174,6 +174,19 @@ function paeth(left: number, up: number, upLeft: number): number {
   return distanceUp <= distanceUpLeft ? up : upLeft;
 }
 
+function opaqueRowBounds(row: Buffer, width: number, alphaMin: number): { minX: number; maxX: number } | undefined {
+  let minX = -1;
+  let maxX = -1;
+  for (let x = 0; x < width; x += 1) {
+    const alpha = row.at(x * 4 + 3) ?? 0;
+    if (alpha < alphaMin) continue;
+    if (minX < 0) minX = x;
+    maxX = x;
+  }
+  if (minX < 0) return undefined;
+  return { minX, maxX };
+}
+
 /** Bounding box of pixels whose alpha is at least `alphaMin` (default 200). */
 export function opaqueBounds(image: RgbaImage, alphaMin = 200): PixelRect | undefined {
   let minX = Number.POSITIVE_INFINITY;
@@ -181,14 +194,13 @@ export function opaqueBounds(image: RgbaImage, alphaMin = 200): PixelRect | unde
   let maxX = -1;
   let maxY = -1;
   for (let y = 0; y < image.height; y += 1) {
-    for (let x = 0; x < image.width; x += 1) {
-      const alpha = image.data.at((y * image.width + x) * 4 + 3) ?? 0;
-      if (alpha < alphaMin) continue;
-      if (x < minX) minX = x;
-      if (y < minY) minY = y;
-      if (x > maxX) maxX = x;
-      if (y > maxY) maxY = y;
-    }
+    const row = image.data.subarray(y * image.width * 4, (y + 1) * image.width * 4);
+    const bounds = opaqueRowBounds(row, image.width, alphaMin);
+    if (!bounds) continue;
+    if (bounds.minX < minX) minX = bounds.minX;
+    if (bounds.maxX > maxX) maxX = bounds.maxX;
+    if (y < minY) minY = y;
+    if (y > maxY) maxY = y;
   }
   if (maxX < 0 || maxY < 0) return undefined;
   return { minX, minY, maxX, maxY };

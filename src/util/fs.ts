@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
-import fs from "node:fs/promises";
+import { constants } from "node:fs";
+import fs, { type FileHandle, open } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
@@ -33,44 +34,33 @@ export async function readTextFile(file: string): Promise<string> {
   return stripBom(await fs.readFile(file, "utf8"));
 }
 
-async function checkReadableSize(
-  file: string,
-  maxBytes: number,
-): Promise<{ status: "ok"; size: number } | { status: "missing" } | { status: "tooLarge"; bytes: number }> {
+async function readFileLimited(file: string, maxBytes: number): Promise<BoundedFileRead<Buffer>> {
+  let handle: FileHandle | undefined;
   try {
-    const stat = await fs.stat(file);
+    handle = await open(file, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
+    const stat = await handle.stat();
     if (!stat.isFile()) return { status: "missing" };
     if (stat.size > maxBytes) return { status: "tooLarge", bytes: stat.size };
-    return { status: "ok", size: stat.size };
+    const value = await handle.readFile();
+    return { status: "ok", value, bytes: stat.size };
   } catch {
     return { status: "missing" };
+  } finally {
+    await handle?.close().catch(() => undefined);
   }
 }
 
 export async function readTextFileLimited(file: string, maxBytes: number): Promise<BoundedFileRead<string>> {
-  const checked = await checkReadableSize(file, maxBytes);
-  if (checked.status === "tooLarge") return checked;
-  if (checked.status === "missing") return checked;
-  try {
-    const value = stripBom(await fs.readFile(file, "utf8"));
-    return { status: "ok", value, bytes: checked.size };
-  } catch {
-    return { status: "missing" };
-  }
+  const read = await readFileLimited(file, maxBytes);
+  if (read.status !== "ok") return read;
+  return { status: "ok", value: stripBom(read.value.toString("utf8")), bytes: read.bytes };
 }
 
 export async function readBinaryFileLimited(file: string, maxBytes: number): Promise<BoundedFileRead<Buffer>> {
-  const checked = await checkReadableSize(file, maxBytes);
-  if (checked.status === "tooLarge") return checked;
-  if (checked.status === "missing") return checked;
-  try {
-    return { status: "ok", value: await fs.readFile(file), bytes: checked.size };
-  } catch {
-    return { status: "missing" };
-  }
+  return readFileLimited(file, maxBytes);
 }
 
-export async function createTempDirectory(prefix: string): Promise<string> {
+export function createTempDirectory(prefix: string): Promise<string> {
   return fs.mkdtemp(path.join(os.tmpdir(), prefix));
 }
 

@@ -14,10 +14,7 @@ interface SvgNode {
 
 const MAX_SVG_BYTES = 4 * 1024 * 1024;
 const MAX_SVG_DEPTH = 24;
-const COLOR =
-  /^(?:#[0-9a-fA-F]{3,8}|none|currentcolor|transparent|[a-zA-Z]+|rgb\(\s*[\d.%\s,]+\)|rgba\(\s*[\d.%\s,]+\))$/;
 const PATH_DATA = /^[0-9eE\s.,+\-MLHVZmlhvzCSQqTtAa]+$/;
-const TRANSFORM_PATTERN = /([a-zA-Z]+)\(([^()]*)\)/gu;
 const LENGTH_UNITS = ["%", "px", "mm", "cm", "in", "pt", "em", "ex"];
 
 const TRANSFORM_NAMES = new Set(["matrix", "translate", "scale", "rotate", "skewX", "skewY"]);
@@ -100,12 +97,23 @@ const ATTRIBUTE_RULES = new Map<string, AttrRule>([
   ["visibility", (value) => /^\w+$/.test(value)],
   ["version", (value) => /^[\d.]+$/.test(value)],
   ["transform", isValidTransform],
-  ["fill", (value) => COLOR.test(value)],
-  ["stroke", (value) => COLOR.test(value)],
-  ["color", (value) => COLOR.test(value)],
+  ["fill", isColor],
+  ["stroke", isColor],
+  ["color", isColor],
   ["d", (value) => PATH_DATA.test(value) && /[MLHVZmlhvz]/.test(value)],
   ["points", isNumberList],
 ]);
+
+export function isColor(value: string): boolean {
+  if (/^#[0-9a-f]{3,8}$/iu.test(value)) return true;
+  if (/^[a-z]+$/iu.test(value)) return true;
+  if ((value.startsWith("rgb(") || value.startsWith("rgba(")) && value.endsWith(")")) {
+    const inner = value.slice(value.indexOf("(") + 1, -1);
+    const parts = splitList(inner);
+    return parts.length > 0 && parts.every(isNumberWithUnit);
+  }
+  return false;
+}
 
 function isNumber(value: string): boolean {
   const trimmed = value.trim();
@@ -139,21 +147,24 @@ function isTransformGap(value: string): boolean {
   return /^[\s,]*$/u.test(value);
 }
 
-function isValidTransform(value: string): boolean {
+export function isValidTransform(value: string): boolean {
+  if (value.trim().length === 0) return true;
   let cursor = 0;
   let count = 0;
-  for (const match of value.matchAll(TRANSFORM_PATTERN)) {
-    const start = match.index ?? 0;
-    const text = match.at(0) ?? "";
-    const name = match.at(1) ?? "";
-    const args = match.at(2) ?? "";
-    if (!isTransformGap(value.slice(cursor, start))) return false;
-    if (!TRANSFORM_NAMES.has(name) || !isNumberList(args)) return false;
-    cursor = start + text.length;
+  while (cursor < value.length) {
+    const open = value.indexOf("(", cursor);
+    if (open < 0) return count > 0 && isTransformGap(value.slice(cursor));
+    const rawName = value.slice(cursor, open);
+    const leading = /^[\s,]*/u.exec(rawName)?.at(0) ?? "";
+    const name = rawName.slice(leading.length);
+    if (!isTransformGap(leading) || !TRANSFORM_NAMES.has(name)) return false;
+    const close = value.indexOf(")", open + 1);
+    if (close < 0) return false;
+    if (!isNumberList(value.slice(open + 1, close))) return false;
+    cursor = close + 1;
     count += 1;
   }
-  if (!isTransformGap(value.slice(cursor))) return false;
-  return count > 0 || value.trim().length === 0;
+  return count > 0;
 }
 
 /**
@@ -166,7 +177,6 @@ export function sanitizeBoardSvg(raw: string, idPrefix: string, crop?: Crop): st
   if (!document) return undefined;
   const serialized = serializeSvg(document, idPrefix, crop);
   if (!serialized || Buffer.byteLength(serialized, "utf8") > MAX_SVG_BYTES) return undefined;
-  if (!serialized.includes("</svg>")) return undefined;
   return serialized;
 }
 
@@ -209,7 +219,7 @@ function parseClosingTag(raw: string, open: number, stack: SvgNode[]): number | 
   if (close < 0) return undefined;
   const name = raw.slice(open + 2, close).trim();
   const top = stack.at(-1);
-  if (stack.length === 1 || !top || top.name !== name) return undefined;
+  if (stack.length === 1 || top?.name !== name) return undefined;
   stack.pop();
   return close + 1;
 }
@@ -349,9 +359,11 @@ function serializeSvg(root: SvgNode, idPrefix: string, crop: Crop | undefined): 
 function applyCrop(attrs: [string, string][], crop: Crop | undefined): [string, string][] | undefined {
   const filtered = attrs.filter(([name]) => name !== "viewBox" && name !== "width" && name !== "height");
   if (crop) {
-    filtered.push(["width", mm(crop.w)]);
-    filtered.push(["height", mm(crop.h)]);
-    filtered.push(["viewBox", [crop.x, crop.y, crop.w, crop.h].map(fmt).join(" ")]);
+    filtered.push(
+      ["width", mm(crop.w)],
+      ["height", mm(crop.h)],
+      ["viewBox", [crop.x, crop.y, crop.w, crop.h].map(fmt).join(" ")],
+    );
     return filtered;
   }
   const viewBox = attrs.find(([name]) => name === "viewBox");
@@ -444,7 +456,7 @@ function styleValueAcceptable(property: string, value: string): boolean {
   if (/[<>\\]/u.test(value) || /url\(/iu.test(value) || /@|expression|javascript|vbscript/iu.test(value)) {
     return false;
   }
-  if (property === "fill" || property === "stroke") return COLOR.test(value);
+  if (property === "fill" || property === "stroke") return isColor(value);
   if (property === "fill-rule") return /^(?:evenodd|nonzero)$/.test(value);
   if (property === "stroke-linecap") return /^(?:butt|round|square)$/.test(value);
   if (property === "stroke-linejoin") return /^(?:miter|round|bevel)$/.test(value);

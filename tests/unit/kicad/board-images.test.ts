@@ -7,10 +7,7 @@ import {
   type BoardImages,
   type BoardLayerGroup,
   type BoardLayerImage,
-  type BoardOutline,
   type BoardPhoto,
-  type BoardPicturePosition,
-  type BoardSide,
   boardImageReason,
   boardImagesTempPrefix,
   drawBoardImages,
@@ -20,6 +17,23 @@ import { detectKicadCli } from "../../../src/kicad/cli.js";
 import { opaqueBounds, type RgbaImage, readPng } from "../../../src/kicad/png-bounds.js";
 import { writeExecutable } from "./fake-cli.js";
 import { encodePng, fillRect, makeRgba } from "./png-fixture.js";
+
+function required<T>(value: T | undefined | null): T {
+  if (value === undefined || value === null) throw new Error("required value missing");
+  return value;
+}
+
+function assertPhotoPad(
+  image: RgbaImage,
+  photo: BoardPhoto,
+  pos: { x: number; y: number },
+  pxPerMmX: number,
+  pxPerMmY: number,
+): void {
+  const measured = measurePadCenter(image, pos.x * photo.width, pos.y * photo.height);
+  expect(Math.abs(measured.x - pos.x * photo.width) / pxPerMmX).toBeLessThan(0.2);
+  expect(Math.abs(measured.y - pos.y * photo.height) / pxPerMmY).toBeLessThan(0.2);
+}
 
 /**
  * Hand-written KiCad 10 board whose outline starts away from the origin
@@ -718,13 +732,10 @@ describe("drawBoardImages failure modes", () => {
 realCliTest("real kicad-cli board drawings", () => {
   it("maps a known front and back pad onto the drawn SVG and rendered photo within 0.2 mm", async () => {
     const board = await writeBoard();
-    const result: BoardImages = await drawBoardImages(board, {
-      kicadCli: cliPath,
-      timeoutMs: 180_000,
-    });
+    const result: BoardImages = await drawBoardImages(board, { kicadCli: cliPath, timeoutMs: 180_000 });
     expect(result.reasons).toEqual([]);
-    const outline: BoardOutline | undefined = result.outline;
-    expect(outline).toMatchObject({ minX: 20, minY: 15, maxX: 50, maxY: 35 });
+    expect(required(result.outline)).toMatchObject({ minX: 20, minY: 15, maxX: 50, maxY: 35 });
+
     const expectedGroups: BoardLayerGroup[] = ["copper", "mask", "silkscreen", "paste", "fabrication", "courtyard"];
     expect(result.layers.front.map((layer) => layer.group)).toEqual(expectedGroups);
     expect(result.layers.back.map((layer) => layer.group)).toEqual(expectedGroups);
@@ -734,70 +745,40 @@ realCliTest("real kicad-cli board drawings", () => {
     const allLayers: BoardLayerImage[] = [
       ...result.layers.front,
       ...result.layers.back,
-      ...(result.layers.outline ? [result.layers.outline] : []),
+      required(result.layers.outline),
     ];
     const boxes = allLayers.map((layer) => viewBox(layer.svg));
-    const sharedBox = boxes[0];
-    expect(sharedBox).toBeDefined();
+    const sharedBox = required(boxes[0]);
     for (const box of boxes) expect(box).toEqual(sharedBox);
 
     // Layer coordinates reproduce the known pad centres in millimetres.
-    const frontSide: BoardSide = "front";
-    const backSide: BoardSide = "back";
-    const frontLayer: BoardPicturePosition | undefined = result.toPicture(FRONT_PAD.x, FRONT_PAD.y, frontSide);
-    const backLayer: BoardPicturePosition | undefined = result.toPicture(BACK_PAD.x, BACK_PAD.y, backSide);
-    expect(frontLayer?.layer).toBeDefined();
-    expect(backLayer?.layer).toBeDefined();
-    expect((sharedBox?.x ?? 0) + (frontLayer?.layer.x ?? 0) * (sharedBox?.w ?? 0)).toBeCloseTo(FRONT_PAD.x, 2);
-    expect((sharedBox?.y ?? 0) + (frontLayer?.layer.y ?? 0) * (sharedBox?.h ?? 0)).toBeCloseTo(FRONT_PAD.y, 2);
-    expect((sharedBox?.x ?? 0) + (backLayer?.layer.x ?? 0) * (sharedBox?.w ?? 0)).toBeCloseTo(BACK_PAD.x, 2);
-    expect((sharedBox?.y ?? 0) + (backLayer?.layer.y ?? 0) * (sharedBox?.h ?? 0)).toBeCloseTo(BACK_PAD.y, 2);
+    const frontLayer = required(result.toPicture(FRONT_PAD.x, FRONT_PAD.y, "front"));
+    const backLayer = required(result.toPicture(BACK_PAD.x, BACK_PAD.y, "back"));
+    const frontSvg = required(frontLayer.layer);
+    const backSvg = required(backLayer.layer);
+    expect(sharedBox.x + frontSvg.x * sharedBox.w).toBeCloseTo(FRONT_PAD.x, 2);
+    expect(sharedBox.y + frontSvg.y * sharedBox.h).toBeCloseTo(FRONT_PAD.y, 2);
+    expect(sharedBox.x + backSvg.x * sharedBox.w).toBeCloseTo(BACK_PAD.x, 2);
+    expect(sharedBox.y + backSvg.y * sharedBox.h).toBeCloseTo(BACK_PAD.y, 2);
 
-    expect(result.photo.front).toBeDefined();
-    expect(result.photo.back).toBeDefined();
-    const front = result.photo.front as BoardPhoto;
-    const back = result.photo.back as BoardPhoto;
+    const front = required(result.photo.front);
+    const back = required(result.photo.back);
     expect(front.width).toBeGreaterThanOrEqual(1500);
     expect(front.width).toBeLessThanOrEqual(1650);
     expect(front.png.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
 
-    const frontImage = await decodeRenderedPng(front.png);
-    const backImage = await decodeRenderedPng(back.png);
-    expect(frontImage).toBeDefined();
-    expect(backImage).toBeDefined();
-    const silhouette = opaqueBounds(frontImage as RgbaImage);
-    expect(silhouette).toBeDefined();
-    if (!silhouette) throw new Error("front silhouette missing");
-    const boardWidthPx = silhouette.maxX + 1 - silhouette.minX;
-    const boardHeightPx = silhouette.maxY + 1 - silhouette.minY;
-    const pxPerMmX = boardWidthPx / (50 - 20);
-    const pxPerMmY = boardHeightPx / (35 - 15);
-
-    // Photo scale is consistent in x and y (within 1%).
+    const frontImage = required(await decodeRenderedPng(front.png));
+    const backImage = required(await decodeRenderedPng(back.png));
+    const silhouette = required(opaqueBounds(frontImage));
+    const pxPerMmX = (silhouette.maxX + 1 - silhouette.minX) / (50 - 20);
+    const pxPerMmY = (silhouette.maxY + 1 - silhouette.minY) / (35 - 15);
     expect(Math.abs(pxPerMmX - pxPerMmY) / Math.max(pxPerMmX, pxPerMmY)).toBeLessThanOrEqual(0.01);
 
-    // Front pad centre measured from real rendered pixels.
-    const frontPos = frontLayer?.photo;
-    expect(frontPos).toBeDefined();
-    const frontMeasured = measurePadCenter(
-      frontImage as RgbaImage,
-      (frontPos?.x ?? 0) * front.width,
-      (frontPos?.y ?? 0) * front.height,
-    );
-    expect(Math.abs(frontMeasured.x - (frontPos?.x ?? 0) * front.width) / pxPerMmX).toBeLessThan(0.2);
-    expect(Math.abs(frontMeasured.y - (frontPos?.y ?? 0) * front.height) / pxPerMmY).toBeLessThan(0.2);
-
-    // Back pad centre, mirrored on the bottom view, measured from real pixels.
-    const backPos = backLayer?.photo;
-    expect(backPos).toBeDefined();
-    expect(backPos?.x).not.toBeCloseTo(frontPos?.x ?? 0, 2);
-    const backMeasured = measurePadCenter(
-      backImage as RgbaImage,
-      (backPos?.x ?? 0) * back.width,
-      (backPos?.y ?? 0) * back.height,
-    );
-    expect(Math.abs(backMeasured.x - (backPos?.x ?? 0) * back.width) / pxPerMmX).toBeLessThan(0.2);
-    expect(Math.abs(backMeasured.y - (backPos?.y ?? 0) * back.height) / pxPerMmY).toBeLessThan(0.2);
+    const frontPos = required(frontLayer.photo);
+    assertPhotoPad(frontImage, front, frontPos, pxPerMmX, pxPerMmY);
+    const backPos = required(backLayer.photo);
+    expect(backPos.x).not.toBeCloseTo(frontPos.x, 2);
+    assertPhotoPad(backImage, back, backPos, pxPerMmX, pxPerMmY);
   }, 180_000);
 
   it("uses a renamed layer's user name file from real kicad-cli", async () => {
