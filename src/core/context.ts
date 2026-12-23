@@ -4,6 +4,7 @@ import type { ReleaseMode } from "./config.types.js";
 import type { FailOn } from "./findings.js";
 import type { Logger } from "./logger.js";
 
+export type RuleProfileId = "standard" | "first-run";
 type RunMode = "warn" | "enforce";
 type ExecutionPolicy = "safe" | "standard";
 
@@ -24,6 +25,7 @@ export interface PipelineOptions {
   mode: RunMode;
   executionPolicy?: ExecutionPolicy | undefined;
   releaseMode?: ReleaseMode | undefined;
+  ruleProfileOverride?: RuleProfileId | undefined;
   requireKicad: boolean;
   kicadCli: string | undefined;
   bom: string | undefined;

@@ -15,7 +15,7 @@ Checks CHANGELOG.md for an entry matching the board revision.
 
 ## When It Fires
 
-Fires when CHANGELOG.md is missing or lacks the current revision entry.
+Fires when CHANGELOG.md is missing or lacks the current revision entry. The first-run default profile reports it as an info next step.
 
 ## Configuration Example
 

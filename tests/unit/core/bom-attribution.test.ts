@@ -44,6 +44,7 @@ describe("BOM attribution on the run result", () => {
       "other/other.kicad_pro": "{}",
       "other/other.kicad_sch": '(kicad_sch (symbol (property "Reference" "U88")))',
       "other/other.kicad_pcb": emptyBoard,
+      "boardreadyops.yml": "version: 1\nfail-on: never\n",
     });
 
     const result = await runPipeline({
@@ -72,6 +73,7 @@ describe("BOM attribution on the run result", () => {
       "main.kicad_sch": `(kicad_sch (uuid ${rootId}) (sheet (uuid ${left}) (property "Sheetfile" "channel.kicad_sch")) (sheet (uuid ${right}) (property "Sheetfile" "channel.kicad_sch")))`,
       "main.kicad_pcb": emptyBoard,
       "channel.kicad_sch": `(kicad_sch (symbol (property "Reference" "R99") (instances (project "foreign" (path "/${rootId}/${left}" (reference "R88"))) (project "main" (path "/${rootId}/${left}" (reference "R1")) (path "/${rootId}/${right}" (reference "R2"))))))`,
+      "boardreadyops.yml": "version: 1\nfail-on: never\n",
     });
     const result = await runPipeline({ path: root, rules: ["bom.missing-mpn"], failOn: "never" });
     expect(result.boms?.[0]?.components.map((component) => component.reference)).toEqual(["R1", "R2"]);
@@ -441,6 +443,7 @@ describe("BOM attribution on the run result", () => {
       "main.kicad_sch": '(kicad_sch (sheet (property "Sheetfile" "missing.kicad_sch")))',
       "main.kicad_pcb": emptyBoard,
       "export.csv": "Reference,MPN\nU1,EXPORTED-PART\nR1,\n",
+      "boardreadyops.yml": "version: 1\nfail-on: never\n",
     });
     const result = await runPipeline({ path: root, bom: "export.csv", rules: ["bom.missing-mpn"], failOn: "never" });
     expect(result.boms?.[0]?.components.map((row) => row.reference)).toEqual(["U1", "R1"]);

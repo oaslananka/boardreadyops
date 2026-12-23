@@ -4,6 +4,10 @@
 
 > **{{labels.releaseModeTitle}}:** {{releaseModeView.badge}} — {{releaseModeView.description}}
 {{/hasReleaseMode}}
+{{#hasFirstRunNotice}}
+
+> {{{firstRunNotice}}}
+{{/hasFirstRunNotice}}
 
 {{#hasNotChecked}}
 ## {{labels.notChecked}}

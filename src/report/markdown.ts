@@ -46,6 +46,8 @@ export function formatMarkdown(
       ? { ...result.evidence, hasBlockingOnInference: result.evidence.blockingOnInference.length > 0 }
       : undefined;
   const releaseModeView = result.releaseMode ? formatReleaseMode(result.releaseMode, locale) : undefined;
+  const firstRunNotice =
+    result.ruleProfile?.id === "first-run" ? t("report.ruleProfile.firstRunNotice", {}, locale) : undefined;
   const notChecked = result.notChecked ?? [];
   return Mustache.render(
     prCommentTemplate,
@@ -69,6 +71,8 @@ export function formatMarkdown(
       bomRisk: bomRiskView,
       hasReleaseMode: Boolean(releaseModeView),
       releaseModeView,
+      hasFirstRunNotice: Boolean(firstRunNotice),
+      firstRunNotice,
       hasNotChecked: notChecked.length > 0,
       notChecked,
       labels: markdownLabels(locale),

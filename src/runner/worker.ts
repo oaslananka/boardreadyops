@@ -68,6 +68,7 @@ type RunnerExecutionReport = {
   boms?: NonNullable<ReleaseRunResult["boms"]>;
   firmware?: NonNullable<ReleaseRunResult["firmware"]>;
   notChecked?: NonNullable<ReleaseRunResult["notChecked"]>;
+  ruleProfile?: NonNullable<ReleaseRunResult["ruleProfile"]>;
   findings: Array<{
     ruleId: string;
     severity: "critical" | "high" | "medium" | "low" | "info";
@@ -673,6 +674,7 @@ function terminalResultFromExecution(
       artifacts_suppressed: Math.max(0, execution.artifacts.length - artifacts.length),
       ...(execution.report?.readiness ? { readiness_score: execution.report.readiness.score } : {}),
     },
+    ...(execution.report?.ruleProfile ? { ruleProfile: execution.report.ruleProfile } : {}),
     ...(execution.report?.readiness ? { readiness: execution.report.readiness } : {}),
     ...(execution.report?.waivers ? { waivers: execution.report.waivers } : {}),
     ...(execution.report?.hardwareImpact

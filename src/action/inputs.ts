@@ -3,6 +3,7 @@ import * as core from "@actions/core";
 import type { PipelineOptions } from "../core/context.js";
 import type { FailOn } from "../core/findings.js";
 import { type LogFormat, type LogLevel, parseLogFormat, parseLogLevel } from "../core/logger.js";
+import { pathExists } from "../util/fs.js";
 import { isInside } from "../util/path.js";
 
 export interface ActionInputs extends Partial<PipelineOptions> {
@@ -193,6 +194,22 @@ function workspacePath(workspace: string, value: string): string {
 function optionalPath(workspace: string, value: string): string | undefined {
   const trimmed = value.trim();
   return trimmed === "" ? undefined : workspacePath(workspace, trimmed);
+}
+
+/**
+ * The Action's default `boardreadyops.yml` is optional: when that exact workspace-root file is
+ * absent, omit it so the pipeline can select the first-run profile. Any other configured path,
+ * including a `boardreadyops.yml` in another folder, remains explicit and must exist.
+ */
+export async function resolveActionConfig(workspace: string, config: string | undefined): Promise<string | undefined> {
+  if (config === undefined) {
+    return undefined;
+  }
+  const defaultConfig = path.resolve(workspace, "boardreadyops.yml");
+  if (config !== defaultConfig) {
+    return config;
+  }
+  return (await pathExists(config)) ? config : undefined;
 }
 
 function bomInput(workspace: string, value: string): string | undefined {

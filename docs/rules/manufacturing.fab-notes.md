@@ -15,7 +15,7 @@ Checks known project paths for fabrication notes that travel with board outputs.
 
 ## When It Fires
 
-Fires when no fabrication notes file is present.
+Fires when no fabrication notes file is present. The first-run default profile reports it as an info next step.
 
 ## Configuration Example
 

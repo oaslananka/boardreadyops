@@ -1,6 +1,9 @@
+import fs from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { detectActionGate, readActionInputs } from "../../../src/action/inputs.js";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import { detectActionGate, readActionInputs, resolveActionConfig } from "../../../src/action/inputs.js";
+import { loadConfig } from "../../../src/core/config.js";
 
 describe("action gate detection", () => {
   afterEach(() => {
@@ -154,5 +157,34 @@ describe("action gate detection", () => {
       cloudUpload: "snapshots",
       cloudServer: "https://custom.boardreadyops.com",
     });
+  });
+
+  it("omits only an absent workspace-root default config and keeps explicit paths", async () => {
+    const workspace = await fs.mkdtemp(path.join(os.tmpdir(), "boardreadyops-action-config-"));
+    onTestFinished(async () => {
+      await fs.rm(workspace, { recursive: true, force: true });
+    });
+    const defaultConfig = path.join(workspace, "boardreadyops.yml");
+    vi.stubEnv("INPUT_CONFIG", "boardreadyops.yml");
+    expect(readActionInputs(workspace).config).toBe(defaultConfig);
+    expect(await resolveActionConfig(workspace, readActionInputs(workspace).config)).toBeUndefined();
+    expect(await resolveActionConfig(workspace, undefined)).toBeUndefined();
+
+    await fs.writeFile(defaultConfig, "version: 1\n", "utf8");
+    expect(await resolveActionConfig(workspace, readActionInputs(workspace).config)).toBe(defaultConfig);
+
+    vi.stubEnv("INPUT_CONFIG", "config/custom.yml");
+    const custom = readActionInputs(workspace).config;
+    expect(custom).toBe(path.join(workspace, "config/custom.yml"));
+    expect(await resolveActionConfig(workspace, custom)).toBe(custom);
+
+    vi.stubEnv("INPUT_CONFIG", "nested/boardreadyops.yml");
+    const nested = readActionInputs(workspace).config;
+    expect(nested).toBe(path.join(workspace, "nested/boardreadyops.yml"));
+    expect(await resolveActionConfig(workspace, nested)).toBe(nested);
+    const loaded = await loadConfig(workspace, nested);
+    expect(loaded.path).toBe(nested);
+    expect(loaded.errors).toHaveLength(1);
+    expect(loaded.errors[0]).toContain("config file not found");
   });
 });
