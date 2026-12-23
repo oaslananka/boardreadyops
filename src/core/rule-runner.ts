@@ -107,6 +107,6 @@ async function withTimeout(rule: Rule, context: RuleContext, timeoutMs: number |
   });
   return withCleanup(
     () => Promise.race([rule.run(context), expired]),
-    async () => clearTimeout(timer),
+    () => clearTimeout(timer),
   );
 }
