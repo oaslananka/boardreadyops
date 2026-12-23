@@ -14,7 +14,7 @@ import { writeTextFile } from "../util/fs.js";
 import { publishActionRunToCloud } from "./cloud-publish.js";
 import { upsertPullRequestComment } from "./comment.js";
 import { buildActionHardwareImpact } from "./hardware-impact.js";
-import { readActionInputs } from "./inputs.js";
+import { readActionInputs, resolveActionConfig } from "./inputs.js";
 import { setActionOutputs } from "./outputs.js";
 import { uploadArtifacts, uploadSarif } from "./upload.js";
 
@@ -22,7 +22,8 @@ export async function runAction(): Promise<void> {
   const workspace = process.env.GITHUB_WORKSPACE ?? process.cwd();
   await ensureRunnerFile(process.env.GITHUB_OUTPUT);
   await ensureRunnerFile(process.env.GITHUB_STEP_SUMMARY);
-  const inputs = readActionInputs(workspace);
+  const rawInputs = readActionInputs(workspace);
+  const inputs = { ...rawInputs, config: await resolveActionConfig(workspace, rawInputs.config) };
   // `comment-pr` and `upload-sarif` default to true, and every consumer of the token reads
   // `GITHUB_TOKEN` from the environment -- which Actions does not export. Without a workflow that
   // happens to set `env: GITHUB_TOKEN`, all three silently did nothing and said nothing. The

@@ -44,6 +44,20 @@
       "enum": ["prototype", "pilot", "production"],
       "description": "Manufacturing release context used for this run."
     },
+    "ruleProfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name"],
+      "description": "Named rule profile used to interpret findings for this run.",
+      "properties": {
+        "id": {
+          "enum": ["standard", "first-run"]
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    },
     "projects": {
       "type": "array"
     },
@@ -752,12 +766,30 @@
     },
     "bomMissingMpnDetails": {
       "type": "object",
-      "required": ["reference"],
       "properties": {
         "reference": {
           "type": "string"
+        },
+        "references": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 1
         }
       },
+      "anyOf": [
+        {
+          "required": ["reference"]
+        },
+        {
+          "required": ["references"]
+        }
+      ],
       "additionalProperties": true
     },
     "bomSingleSourceDetails": {

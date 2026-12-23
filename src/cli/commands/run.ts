@@ -196,6 +196,9 @@ export async function runCommand(
 
         if (spinner) {
           spinner.stop(preflightStatusMessage(resultExitCode, result.findings.length));
+          if (result.ruleProfile?.id === "first-run" && !writesReportToStdout(options)) {
+            streams.stderr.write(`${t("report.ruleProfile.firstRunNotice", {}, locale)}\n`);
+          }
         }
 
         await writeReports(cliResult, root, outputOptions(options), loaded, streams.stdout, locale);
@@ -496,6 +499,11 @@ function optionPath(value: string | boolean | undefined, fallback: string): stri
 
 function hasExplicitReportOutput(options: CommonCliOptions): boolean {
   return Boolean(writesJsonToStdout(options) || options.json || options.sarif || options.markdown);
+}
+
+/** The report carries the first-run notice itself, so the terminal must not repeat it. */
+function writesReportToStdout(options: CommonCliOptions): boolean {
+  return !hasExplicitReportOutput(options) || Object.values(outputOptions(options)).includes("-");
 }
 
 function writesJsonToStdout(options: CommonCliOptions): boolean {

@@ -19,7 +19,7 @@ inputs:
     required: false
     default: ""
   config:
-    description: Path to boardreadyops.yml.
+    description: Path to boardreadyops.yml. If the default file is absent, the first-run default profile is used.
     required: false
     default: boardreadyops.yml
   mode:

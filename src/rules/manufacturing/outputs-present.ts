@@ -19,6 +19,15 @@ interface OutputInspection {
   vendorAssumptions: string[];
 }
 
+/** True only when the message reports an absent output, not an outdated one. */
+export function isMissingOutputsPresentFinding(finding: { message: string }): boolean {
+  return finding.message.endsWith(" is missing.");
+}
+
+function outputStatus(inspection: OutputInspection): "missing" | "stale" {
+  return inspection.found.length === 0 ? "missing" : "stale";
+}
+
 export const outputsPresentRule = {
   ...rule(
     {
@@ -50,9 +59,7 @@ export const outputsPresentRule = {
           finding(context, {
             ruleId: "manufacturing.outputs-present",
             severity: configuredSeverity(context, "manufacturing.outputs-present", "high"),
-            message: `Required manufacturing output ${inspection.required} is ${
-              inspection.found.length === 0 ? "missing" : "stale"
-            }.`,
+            message: `Required manufacturing output ${inspection.required} is ${outputStatus(inspection)}.`,
             path: ".",
             kind: "manifest",
             details: {

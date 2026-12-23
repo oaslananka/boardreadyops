@@ -6,7 +6,10 @@ import type { RuleContext } from "../../../../src/core/context.js";
 import { discoverProjects } from "../../../../src/core/discovery.js";
 import { createLogger } from "../../../../src/core/logger.js";
 import { runPipeline } from "../../../../src/core/pipeline.js";
-import { outputsPresentRule } from "../../../../src/rules/manufacturing/outputs-present.js";
+import {
+  isMissingOutputsPresentFinding,
+  outputsPresentRule,
+} from "../../../../src/rules/manufacturing/outputs-present.js";
 import { globFiles } from "../../../../src/util/glob.js";
 import { copyFixture, expectRule, runFixture, writeFixture } from "../helpers.js";
 
@@ -15,6 +18,31 @@ describe("manufacturing.outputs-present", () => {
     const result = await runFixture("manufacturing-missing-outputs");
     const findings = expectRule(result, "manufacturing.outputs-present");
     expect(findings.map((finding) => finding.details?.required)).toContain("gerber");
+  });
+
+  it("distinguishes missing from stale with the exact message text and no extra details", async () => {
+    const missingResult = await runFixture("manufacturing-missing-outputs");
+    const missing = expectRule(missingResult, "manufacturing.outputs-present").find(
+      (finding) => finding.details?.required === "gerber",
+    );
+    expect(missing?.message).toBe("Required manufacturing output gerber is missing.");
+    if (!missing) throw new Error("Expected a missing gerber finding.");
+    expect(isMissingOutputsPresentFinding(missing)).toBe(true);
+    expect(missing.details).toEqual({ required: "gerber" });
+
+    const staleRoot = await copyFixture("manufacturing-stale-outputs");
+    await fs.utimes(path.join(staleRoot, "old.drl"), new Date(0), new Date(0));
+    const staleResult = await runPipeline({
+      path: staleRoot,
+      rules: ["manufacturing.outputs-present"],
+      failOn: "never",
+    });
+    const stale = expectRule(staleResult, "manufacturing.outputs-present", 1)[0];
+    expect(stale?.message).toBe("Required manufacturing output drill is stale.");
+    if (!stale) throw new Error("Expected a stale drill finding.");
+    expect(isMissingOutputsPresentFinding(stale)).toBe(false);
+    expect(stale.details).toEqual({ required: "drill" });
+    expect(stale.severity).toBe("high");
   });
 
   it.each(["jlcpcb-layout", "pcbway-layout", "aisler-layout", "oshpark-layout", "custom-layout"])(

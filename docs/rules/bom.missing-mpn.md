@@ -16,7 +16,7 @@ Checks populated BOM and schematic rows for missing manufacturer part numbers.
 
 ## When It Fires
 
-Fires when a populated BOM row has no MPN and the reference is not ignored.
+Fires when a populated BOM row has no MPN and the reference is not ignored. The first-run default profile groups missing MPNs into one low-severity finding per project instead of one high-severity finding per row.
 
 ## Configuration Example
 
@@ -31,7 +31,7 @@ rules:
 ## JSON Finding Details Shape
 
 ```text
-{ reference, value, footprint }
+{ reference } for standard per-row findings, or { references, total } for a first-run grouped finding
 ```
 
 ## Report Context

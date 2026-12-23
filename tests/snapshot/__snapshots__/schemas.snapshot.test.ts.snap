@@ -2042,14 +2042,33 @@ exports[`public schema shape snapshots > keeps the public contract shape of ever
                 "properties": {
                   "details": {
                     "additionalProperties": true,
+                    "anyOf": [
+                      {
+                        "required": [
+                          "reference",
+                        ],
+                      },
+                      {
+                        "required": [
+                          "references",
+                        ],
+                      },
+                    ],
                     "properties": {
                       "reference": {
                         "type": "string",
                       },
+                      "references": {
+                        "items": {
+                          "type": "string",
+                        },
+                        "type": "array",
+                      },
+                      "total": {
+                        "minimum": 1,
+                        "type": "integer",
+                      },
                     },
-                    "required": [
-                      "reference",
-                    ],
                     "type": "object",
                   },
                 },
@@ -2827,6 +2846,25 @@ exports[`public schema shape snapshots > keeps the public contract shape of ever
           "production",
           "prototype",
         ],
+      },
+      "ruleProfile": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "enum": [
+              "first-run",
+              "standard",
+            ],
+          },
+          "name": {
+            "type": "string",
+          },
+        },
+        "required": [
+          "id",
+          "name",
+        ],
+        "type": "object",
       },
       "schemaVersion": {
         "const": 1,

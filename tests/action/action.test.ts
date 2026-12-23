@@ -43,6 +43,57 @@ describe("action bundle", () => {
     ).toBe(0);
   });
 
+  it("uses the first-run profile when the default config file is absent", async () => {
+    const workspace = await workspaceFromFixture("safe-basic");
+    await fs.rm(path.join(workspace, "boardreadyops.yml"), { force: true });
+    const result = runActionBundle(workspace, {
+      INPUT_PATH: ".",
+      INPUT_CONFIG: "boardreadyops.yml",
+      "INPUT_KICAD-CLI": path.join(os.tmpdir(), "boardreadyops-no-such-kicad-cli"),
+      "INPUT_UPLOAD-SARIF": "false",
+      "INPUT_UPLOAD-ARTIFACTS": "false",
+      "INPUT_COMMENT-PR": "false",
+      INPUT_ANNOTATIONS: "false",
+      "INPUT_FAIL-ON": "high",
+    });
+    expect(result.status, `${result.stdout}\n${result.stderr}`).toBe(0);
+    const report = JSON.parse(await fs.readFile(path.join(workspace, "boardreadyops.findings.json"), "utf8"));
+    expect(report.ruleProfile).toEqual({ id: "first-run", name: "First-run default" });
+    expect(
+      report.findings.find(
+        (finding: { ruleId: string; details?: { required?: string } }) =>
+          finding.ruleId === "manufacturing.outputs-present" && finding.details?.required === "gerber",
+      ),
+    ).toMatchObject({ severity: "info", message: "Required manufacturing output gerber is missing." });
+    expect(await fs.readFile(path.join(workspace, "github-summary.md"), "utf8")).toContain(
+      "No configuration file found. Missing part numbers and release files are listed as next steps and do not block. Add boardreadyops.yml (`boardreadyops init`) for the strict checks.",
+    );
+  });
+
+  it("keeps an explicitly missing config path as an error in another folder", async () => {
+    const workspace = await workspaceFromFixture("safe-basic");
+    const result = runActionBundle(workspace, {
+      INPUT_PATH: ".",
+      INPUT_CONFIG: "config/boardreadyops.yml",
+      "INPUT_KICAD-CLI": path.join(os.tmpdir(), "boardreadyops-no-such-kicad-cli"),
+      "INPUT_UPLOAD-SARIF": "false",
+      "INPUT_UPLOAD-ARTIFACTS": "false",
+      "INPUT_COMMENT-PR": "false",
+      INPUT_ANNOTATIONS: "false",
+      "INPUT_FAIL-ON": "high",
+    });
+    expect(result.status, `${result.stdout}\n${result.stderr}`).toBe(1);
+    const report = JSON.parse(await fs.readFile(path.join(workspace, "boardreadyops.findings.json"), "utf8"));
+    expect(report.ruleProfile).toEqual({ id: "standard", name: "Standard" });
+    expect(report.findings).toContainEqual(
+      expect.objectContaining({
+        ruleId: "config.invalid",
+        severity: "high",
+        message: expect.stringContaining("config file not found"),
+      }),
+    );
+  });
+
   it("reports the expected pinmap finding count through action outputs", async () => {
     const workspace = await workspaceFromFixture("pinmap-mismatch");
     const result = runActionBundle(workspace, {
