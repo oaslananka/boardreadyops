@@ -10,6 +10,7 @@ export const testPointsRule = rule(
     rationale: "Accessible test points let assembly and QA validate power and key nets without reworking the board.",
     defaultSeverity: "low",
     appliesTo: ["pcb"],
+    optIn: true,
     configKeys: ["rules.manufacturing.test-points.enabled", "rules.manufacturing.test-points.minimum"],
     kicadVersions: ["9", "10", "future"],
     tags: ["assembly", "dfa", "manufacturing", "pcb", "test"],

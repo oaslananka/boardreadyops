@@ -16,6 +16,7 @@ export const positionCoverageRule = rule(
     rationale: "Pick-and-place data must cover populated components so assembly review does not miss placements.",
     defaultSeverity: "medium",
     appliesTo: ["pcb", "manifest"],
+    optIn: true,
     configKeys: ["rules.manufacturing.position-coverage.patterns"],
     kicadVersions: ["9", "10", "future"],
     tags: ["assembly", "cpl", "dfa", "manufacturing", "position"],

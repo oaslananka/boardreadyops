@@ -12,6 +12,7 @@ export const uniqueReferencesRule = rule(
     rationale: "Duplicate reference designators make BOM, placement, and assembly mapping ambiguous.",
     defaultSeverity: "high",
     appliesTo: ["pcb"],
+    optIn: true,
     configKeys: ["rules.design.unique-references.enabled", "rules.design.unique-references.ignore-refs"],
     kicadVersions: ["9", "10", "future"],
     tags: ["design", "dfm", "pcb"],

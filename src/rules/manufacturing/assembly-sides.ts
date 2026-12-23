@@ -11,6 +11,7 @@ export const assemblySidesRule = rule(
       "Bottom-side placement adds a second assembly pass and stencil; flag it when single-side assembly is expected.",
     defaultSeverity: "low",
     appliesTo: ["pcb"],
+    optIn: true,
     configKeys: ["rules.manufacturing.assembly-sides.enabled", "rules.manufacturing.assembly-sides.allow-bottom-side"],
     kicadVersions: ["9", "10", "future"],
     tags: ["assembly", "dfa", "manufacturing", "pcb"],

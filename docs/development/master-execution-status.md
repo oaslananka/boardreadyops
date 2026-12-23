@@ -213,7 +213,7 @@ Phase 8: Moat & Predictive Intelligence [P3, Data-Triggered] (W36)
 - **Status:** `Partial`
 - **Remaining:** No true 3D viewer implementation exists (3d_render is a schema enum value only, no renderer); no dedicated Gerber-layer-stack/drill-overlay parser (the view is generated from parsed .kicad_pcb data, not exported Gerbers); no large-board performance/LOD test; no dedicated documentation page.
 - **Scope:** Interactive HTML fabrication reports with findings overlay, Playwright visual snapshot regression baselines, and web components.
-- **Code & Test Evidence:** `src/report/html.ts`, `tests/e2e/visual.spec.ts`, `apps/web/components/`.
+- **Code & Test Evidence:** `src/report/board/page.ts`, `tests/e2e/visual.spec.ts`, `apps/web/components/`.
 
 ### W22 — Enterprise Trust: SSO, SCIM, Customer-Hosted Agent
 - **Status:** `Partial`

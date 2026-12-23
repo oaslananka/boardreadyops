@@ -2,14 +2,14 @@ import path from "node:path";
 import type { LoadedConfig } from "../core/config.js";
 import type { RunResult } from "../core/result.js";
 import type { Locale } from "../i18n/t.js";
-import { formatHtml } from "../report/html.js";
-import type { ReportArtifact } from "../report/html-render.js";
+import type { ReportArtifact } from "../report/board/data-evidence.js";
 import { formatJson } from "../report/json.js";
 import { formatJunit } from "../report/junit.js";
 import { formatMarkdown } from "../report/markdown.js";
 import { formatSarif } from "../report/sarif.js";
 import { writeTextFile } from "../util/fs.js";
 import { normalizePathInput } from "../util/path.js";
+import { type BoardReportOptions, createBoardReport } from "./board-report.js";
 
 export interface OutputOptions {
   json?: string | undefined;
@@ -19,6 +19,11 @@ export interface OutputOptions {
   html?: string | undefined;
 }
 
+type ReportFormat = keyof OutputOptions;
+
+/** What the HTML report needs besides the result. */
+export type BoardReportInput = Pick<BoardReportOptions, "checks" | "kicadCli" | "signal" | "onDraw">;
+
 export async function writeReports(
   result: RunResult,
   root: string,
@@ -26,75 +31,73 @@ export async function writeReports(
   loaded: LoadedConfig,
   stdout: NodeJS.WritableStream,
   locale: Locale = "en",
-): Promise<{ json?: string; sarif?: string; markdown?: string; junit?: string; html?: string }> {
-  const targets = {
-    json: outputs.json ?? configOutput(loaded, "json"),
-    sarif: outputs.sarif ?? configOutput(loaded, "sarif"),
-    markdown: outputs.markdown ?? configOutput(loaded, "markdown"),
-    junit: outputs.junit ?? configOutput(loaded, "junit"),
-    html: outputs.html ?? configOutput(loaded, "html"),
-  };
-  const written: { json?: string; sarif?: string; markdown?: string; junit?: string; html?: string } = {};
-  if (targets.json) {
-    written.json = await writeOrStdout(root, targets.json, formatJson(result), stdout);
-  }
-  if (targets.sarif) {
-    written.sarif = await writeOrStdout(root, targets.sarif, formatSarif(result), stdout);
-  }
-  if (targets.markdown) {
-    written.markdown = await writeOrStdout(
+  board: BoardReportInput = {},
+): Promise<Partial<Record<ReportFormat, string>>> {
+  const targets = reportTargets(outputs, loaded);
+  const written = new Map<ReportFormat, string>();
+  for (const [format, target] of targets) {
+    const text = await reportText(format, result, locale, () => ({
+      ...board,
       root,
-      targets.markdown,
-      formatMarkdown(result, [], undefined, locale),
-      stdout,
-    );
+      artifacts: target === "-" ? [] : reportLinks(root, targets, target),
+    }));
+    written.set(format, await writeOrStdout(root, target, text, stdout));
   }
-  if (targets.junit) {
-    written.junit = await writeOrStdout(root, targets.junit, formatJunit(result), stdout);
-  }
-  if (targets.html) {
-    const artifacts = targets.html === "-" ? [] : htmlArtifactLinks(root, targets, targets.html);
-    written.html = await writeOrStdout(root, targets.html, formatHtml(result, locale, artifacts), stdout);
-  }
-  return written;
+  return Object.fromEntries(written);
 }
 
-const ARTIFACT_LABELS: Record<"json" | "sarif" | "markdown" | "junit", string> = {
-  json: "JSON report",
-  sarif: "SARIF report",
-  markdown: "Markdown report",
-  junit: "JUnit report",
-};
-
-function htmlArtifactLinks(
-  root: string,
-  targets: {
-    json?: string | undefined;
-    sarif?: string | undefined;
-    markdown?: string | undefined;
-    junit?: string | undefined;
-  },
-  htmlTarget: string,
-): ReportArtifact[] {
-  const htmlDir = path.dirname(path.resolve(root, normalizePathInput(htmlTarget)));
-  const artifacts: ReportArtifact[] = [];
-  for (const key of ["json", "sarif", "markdown", "junit"] as const) {
-    const target = targets[key];
-    if (!target || target === "-") {
-      continue;
-    }
-    const href = path
-      .relative(htmlDir, path.resolve(root, normalizePathInput(target)))
-      .split(path.sep)
-      .join("/");
-    artifacts.push({ label: ARTIFACT_LABELS[key], href });
+function reportText(
+  format: ReportFormat,
+  result: RunResult,
+  locale: Locale,
+  page: () => BoardReportOptions,
+): string | Promise<string> {
+  switch (format) {
+    case "json":
+      return formatJson(result);
+    case "sarif":
+      return formatSarif(result);
+    case "markdown":
+      return formatMarkdown(result, [], undefined, locale);
+    case "junit":
+      return formatJunit(result);
+    case "html":
+      return createBoardReport(result, page());
   }
-  return artifacts;
 }
 
-function configOutput(loaded: LoadedConfig, key: "json" | "sarif" | "markdown" | "junit" | "html"): string | undefined {
-  const val = loaded.config.report?.[key];
-  return typeof val === "string" ? val : undefined;
+const REPORT_LABELS = new Map<ReportFormat, string>([
+  ["json", "JSON report"],
+  ["sarif", "SARIF report"],
+  ["markdown", "Markdown report"],
+  ["junit", "JUnit report"],
+]);
+
+/** Links from the page to the other reports of the same run. */
+function reportLinks(root: string, targets: ReadonlyMap<ReportFormat, string>, pageTarget: string): ReportArtifact[] {
+  const directory = path.dirname(path.resolve(root, normalizePathInput(pageTarget)));
+  return [...REPORT_LABELS].flatMap(([format, label]) => {
+    const target = targets.get(format);
+    if (!target || target === "-") return [];
+    const file = path.relative(directory, path.resolve(root, normalizePathInput(target)));
+    return [{ label, href: file.split(path.sep).join("/") }];
+  });
+}
+
+const REPORT_FORMATS: readonly ReportFormat[] = ["json", "sarif", "markdown", "junit", "html"];
+
+/** Where each wanted report goes. An option of the command wins over the configuration. */
+function reportTargets(outputs: OutputOptions, loaded: LoadedConfig): Map<ReportFormat, string> {
+  const chosen = new Map<string, string>();
+  for (const [format, target] of [...Object.entries(loaded.config.report ?? {}), ...Object.entries(outputs)]) {
+    if (typeof target === "string") chosen.set(format, target);
+  }
+  const targets = new Map<ReportFormat, string>();
+  for (const format of REPORT_FORMATS) {
+    const target = chosen.get(format);
+    if (target) targets.set(format, target);
+  }
+  return targets;
 }
 
 async function writeOrStdout(

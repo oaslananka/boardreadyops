@@ -17,6 +17,13 @@ export interface ProjectContext {
   capabilities?: IngestionCapabilities | undefined;
 }
 
+/** Whether a rule looked at a project. Rules that failed are in the `notChecked` list of the result instead. */
+export interface RuleCheck {
+  ruleId: string;
+  project: string;
+  state: "ran" | "off" | "opt-in" | "not-selected";
+}
+
 export interface PipelineOptions {
   cwd: string;
   path: string;
@@ -43,6 +50,8 @@ export interface PipelineOptions {
   verbose: boolean;
   color: "auto" | "always" | "never";
   signal?: AbortSignal;
+  /** Called once per project and rule, for reports that list what was covered. */
+  onCheck?: ((check: RuleCheck) => void) | undefined;
   notificationLinks?: {
     reportUrl?: string | undefined;
     runUrl?: string | undefined;

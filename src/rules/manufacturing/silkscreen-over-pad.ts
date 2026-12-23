@@ -22,6 +22,7 @@ export const silkscreenOverPadRule = rule(
       "Silkscreen ink on solder pads can cause poor solder joints and tombstoning. Dense SMD layouts are particularly at risk. KiCad DRC includes a silkscreen clearance check that should be enabled for production boards.",
     defaultSeverity: "info",
     appliesTo: ["pcb"],
+    optIn: true,
     configKeys: ["rules.manufacturing.dfm-silkscreen-over-pad.minimum-smd-count"],
     kicadVersions: ["9", "10", "future"],
     tags: ["assembly", "dfa", "dfm", "manufacturing", "pcb", "silkscreen"],

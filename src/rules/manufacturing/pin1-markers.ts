@@ -39,6 +39,7 @@ export const pin1MarkersRule = rule(
       "Without a clear pin-1 marker, components can be placed 180° rotated, causing immediate board failure and difficult rework.",
     defaultSeverity: "low",
     appliesTo: ["pcb"],
+    optIn: true,
     configKeys: ["rules.manufacturing.dfm-pin1-markers"],
     kicadVersions: ["9", "10", "future"],
     tags: ["assembly", "dfa", "dfm", "manufacturing", "pcb", "pin1"],

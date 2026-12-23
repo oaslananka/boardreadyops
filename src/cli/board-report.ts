@@ -1,0 +1,100 @@
+import path from "node:path";
+import type { ProjectContext, RuleCheck } from "../core/context.js";
+import type { FabricationDiff } from "../core/diff/fabrication.js";
+import type { RunResult } from "../core/result.js";
+import {
+  type BoardImages,
+  type BoardLayerImage,
+  type BoardPhoto,
+  drawBoardImages,
+  layerFileSuffix,
+} from "../kicad/board-images.js";
+import { type BoardPlan, readBoardPlan } from "../kicad/board-plan.js";
+import { boardPageData, type DrawnBoard, projectToDraw } from "../report/board/data.js";
+import type { ReportArtifact } from "../report/board/data-evidence.js";
+import { boardPageHtml } from "../report/board/page.js";
+
+export interface BoardReportOptions {
+  /** The scanned directory. Board files in the result are relative to it. */
+  root: string;
+  checks?: readonly RuleCheck[] | undefined;
+  kicadCli?: string | undefined;
+  signal?: AbortSignal | undefined;
+  artifacts?: readonly ReportArtifact[] | undefined;
+  /** Changes since the previous release. */
+  changes?: FabricationDiff | undefined;
+  /** Called before the board is drawn, which takes several seconds. */
+  onDraw?: (() => void) | undefined;
+}
+
+/** Draws the board of the run and returns the report as one HTML file. */
+export async function createBoardReport(result: RunResult, options: BoardReportOptions): Promise<string> {
+  const project = projectToDraw(result);
+  const board = project ? await drawBoard(project, options) : undefined;
+  return boardPageHtml(
+    boardPageData({
+      result,
+      board,
+      changes: options.changes,
+      ...(options.checks ? { checks: options.checks } : {}),
+      ...(options.artifacts ? { artifacts: options.artifacts } : {}),
+    }),
+  );
+}
+
+async function drawBoard(project: ProjectContext, options: BoardReportOptions): Promise<DrawnBoard | undefined> {
+  const file = mainBoardFile(project);
+  if (file === undefined) return undefined;
+  options.onDraw?.();
+  const boardFile = path.resolve(options.root, file);
+  const plan = await readBoardPlan(boardFile);
+  if (!plan) {
+    const reasons = [`${file} could not be read`];
+    return { project: project.projectFile, outline: "", photos: {}, layers: {}, parts: [], reasons };
+  }
+  const images = await drawBoardImages(boardFile, {
+    ...(options.kicadCli ? { kicadCli: options.kicadCli } : {}),
+    ...(options.signal ? { signal: options.signal } : {}),
+  });
+  options.signal?.throwIfAborted();
+  return {
+    project: project.projectFile,
+    ...plan,
+    ...(images.kicadVersion ? { kicad: images.kicadVersion } : {}),
+    photos: photos(images, plan),
+    layers: layers(images, plan),
+    reasons: images.reasons,
+  };
+}
+
+/** The board with the name of the project; KiCad opens the same one. */
+function mainBoardFile(project: ProjectContext): string | undefined {
+  const name = path.parse(project.projectFile).name;
+  return project.boardFiles.find((file) => path.parse(file).name === name) ?? project.boardFiles.at(0);
+}
+
+function photos(images: BoardImages, plan: BoardPlan): DrawnBoard["photos"] {
+  const front = pagePhoto(images.photo.front, plan);
+  const back = pagePhoto(images.photo.back, plan);
+  return { ...(front ? { front } : {}), ...(back ? { back } : {}) };
+}
+
+/** The renderer says where the board is in the picture; the page needs where the picture is around the board. */
+function pagePhoto(photo: BoardPhoto | undefined, { box }: BoardPlan): DrawnBoard["photos"]["front"] {
+  if (!photo?.rect || !box) return undefined;
+  const width = box[2] / photo.rect.width;
+  const height = box[3] / photo.rect.height;
+  return {
+    src: `data:image/png;base64,${photo.png.toString("base64")}`,
+    rect: [box[0] - photo.rect.x * width, box[1] - photo.rect.y * height, width, height],
+  };
+}
+
+const SHOWN_LAYERS = new Set<BoardLayerImage["group"]>(["copper", "mask", "silkscreen", "courtyard"]);
+
+function layers({ layers: drawn }: BoardImages, plan: BoardPlan): DrawnBoard["layers"] {
+  const shown = [...drawn.front, ...drawn.back, ...drawn.inner].filter((image) => SHOWN_LAYERS.has(image.group));
+  // The edge drawing is only needed when the outline could not be read from the board file.
+  if (plan.outline === "" && drawn.outline) shown.push(drawn.outline);
+  return Object.fromEntries(shown.map((image) => [layerFileSuffix(image.layer), image.svg]));
+}

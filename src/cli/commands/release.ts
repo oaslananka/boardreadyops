@@ -2,6 +2,7 @@ import { execFile } from "node:child_process";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
+import type { RuleCheck } from "../../core/context.js";
 import { discoverProjects } from "../../core/discovery.js";
 import { runResultIsNonPass } from "../../core/not-checked.js";
 import { canonicalRoot, runPipeline } from "../../core/pipeline.js";
@@ -42,13 +43,13 @@ import {
   verifyReleaseBundleSignature,
   verifyReleaseBundleSignatureAgainstTrustStore,
 } from "../../release/signing.js";
-import { formatHtml } from "../../report/html.js";
 import { pathExists, readTextFile, sha256File, writeTextFile } from "../../util/fs.js";
 import { globFiles } from "../../util/glob.js";
 import { normalizePathInput, normalizeRelative } from "../../util/path.js";
 import { createZipBuffer } from "../../util/zip.js";
 import { VENDOR_OUTPUT_KINDS, VENDOR_OUTPUT_PATTERNS } from "../../vendor/outputs.js";
 import { listVendorProfiles, resolveVendorProfile } from "../../vendor/profiles.js";
+import { createBoardReport } from "../board-report.js";
 import { type CommonCliOptions, loadConfigOrReportErrors, pipelineInputFromCli } from "./run.js";
 
 const execFileAsync = promisify(execFile);
@@ -562,9 +563,11 @@ export async function releaseDiffCommand(
     return 2;
   }
 
+  const checks: RuleCheck[] = [];
   const result = await runPipeline({
     ...pipelineInputFromCli(root, options, false),
     ruleProfileOverride: "standard",
+    onCheck: (check) => checks.push(check),
   });
   const current: ReleaseSnapshot = {
     fabrication: result.fabrication,
@@ -579,7 +582,7 @@ export async function releaseDiffCommand(
   if (options.html) {
     await writeTextFile(
       path.resolve(root, normalizePathInput(options.html)),
-      formatHtml(result, resolveLocale(), [], diff.fabrication),
+      await createBoardReport(result, { root, checks, kicadCli: options.kicadCli, changes: diff.fabrication }),
     );
   }
   if (options.format === "json") {

@@ -48,3 +48,12 @@ path = [
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Osman Aslan"
 SPDX-License-Identifier = "MIT"
+
+# Subsets of the Barlow typeface that the HTML report embeds.
+[[annotations]]
+path = [
+  "src/report/board/fonts/**",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "2017 The Barlow Project Authors (https://github.com/jpt/barlow)"
+SPDX-License-Identifier = "OFL-1.1"

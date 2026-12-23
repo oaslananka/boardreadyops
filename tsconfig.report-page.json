@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "types": ["node"]
+  },
+  "include": [
+    "src/types/*.d.ts",
+    "src/report/board/client/**/*.ts",
+    "tests/unit/report/client/**/*.ts",
+    "tests/unit/report/html.test.ts"
+  ],
+  "exclude": ["node_modules"]
+}

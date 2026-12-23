@@ -58,9 +58,17 @@ interface BoardPicturePosition {
 }
 
 export interface BoardImages {
-  layers: { front: BoardLayerImage[]; back: BoardLayerImage[]; outline?: BoardLayerImage };
+  layers: {
+    front: BoardLayerImage[];
+    back: BoardLayerImage[];
+    /** Inner copper from the front to the back. */
+    inner: BoardLayerImage[];
+    outline?: BoardLayerImage;
+  };
   photo: { front?: BoardPhoto; back?: BoardPhoto };
   outline?: BoardOutline;
+  /** Version of the KiCad that drew the board. */
+  kicadVersion?: string;
   reasons: string[];
   toPicture(x: number, y: number, side: BoardSide): BoardPicturePosition | undefined;
 }
@@ -88,7 +96,13 @@ const DEFAULT_TIMEOUT_MS = 120_000;
 const MAX_BOARD_BYTES = 64 * 1024 * 1024;
 const MAX_SVG_BYTES = 4 * 1024 * 1024;
 const OUTLINE_MARGIN_MM = 4;
-const PHOTO_WIDTH_PX = 1600;
+/** Connectors reach over the left and right edge more often, so there is more room at the sides. */
+const OUTLINE_SIDE_MARGIN_MM = 7;
+const INNER_COPPER = /^In\d+\.Cu$/u;
+/** The better qualities of KiCad add a floor shadow around the board and take several times as long. */
+const PHOTO_QUALITY = "basic";
+const PHOTO_WIDTH_PX = 3200;
+const PHOTO_HEIGHT_PX = 1800;
 const PROCESS_STDIO_LIMIT = 64 * 1024;
 const PX_PER_MM_TOLERANCE = 0.01;
 const ALPHA_MIN = 200;
@@ -102,7 +116,6 @@ const LAYER_GROUPS: { group: BoardLayerGroup; front: string; back: string }[] = 
   { group: "fabrication", front: "F.Fab", back: "B.Fab" },
   { group: "courtyard", front: "F.CrtYd", back: "B.CrtYd" },
 ];
-const SIDES: BoardSide[] = ["front", "back"];
 
 /** KiCad 10 mode-multi filename suffixes when a board does not name its layers. */
 const DEFAULT_LAYER_FILE_NAMES = new Map<string, string>([
@@ -156,7 +169,8 @@ export async function drawBoardImages(boardFile: string, options: BoardImagesOpt
   const runner = createRunner(detection.path, options);
   const tempDir = await createTempDirectory(boardImagesTempPrefix);
   try {
-    return await drawWithTempDir({ boardFile, tempDir, canRender, reasons, runner });
+    const images = await drawWithTempDir({ boardFile, tempDir, canRender, reasons, runner });
+    return detection.version ? { ...images, kicadVersion: detection.version } : images;
   } finally {
     await removePath(tempDir);
     await cleanupBoardSidecars(sidecar, runner.lastCommandAt());
@@ -265,11 +279,12 @@ function createRunner(cliPath: string, options: BoardImagesOptions): Runner {
   };
 }
 
-function cropViewBox(bounds: PcbOutlineBounds): Crop {
+/** The area that every drawing of a board shows. It has the same middle as the board. */
+export function cropViewBox(bounds: PcbOutlineBounds): Crop {
   return {
-    x: round3(bounds.minX - OUTLINE_MARGIN_MM),
+    x: round3(bounds.minX - OUTLINE_SIDE_MARGIN_MM),
     y: round3(bounds.minY - OUTLINE_MARGIN_MM),
-    w: round3(bounds.maxX - bounds.minX + 2 * OUTLINE_MARGIN_MM),
+    w: round3(bounds.maxX - bounds.minX + 2 * OUTLINE_SIDE_MARGIN_MM),
     h: round3(bounds.maxY - bounds.minY + 2 * OUTLINE_MARGIN_MM),
   };
 }
@@ -277,7 +292,7 @@ function cropViewBox(bounds: PcbOutlineBounds): Crop {
 interface LayerRequest {
   group: BoardLayerGroup | "outline";
   layer: string;
-  side: BoardSide | "outline";
+  side: BoardSide | "inner" | "outline";
   drillShape: "0" | "2";
   fileSuffix: string;
 }
@@ -285,14 +300,18 @@ interface LayerRequest {
 function collectLayerRequests(declared: Map<string, string | undefined>): LayerRequest[] {
   const requests: LayerRequest[] = [];
   for (const { group, front, back } of LAYER_GROUPS) {
-    for (const side of SIDES) {
-      const layer = side === "front" ? front : back;
-      if (!declared.has(layer)) continue;
-      requests.push(layerRequest(group, layer, side, declared.get(layer), group === "copper" ? "2" : "0"));
-    }
+    const drillShape = group === "copper" ? "2" : "0";
+    const sides = [
+      layerRequest(group, front, "front", declared, drillShape),
+      layerRequest(group, back, "back", declared, drillShape),
+    ];
+    requests.push(...sides.filter((request) => declared.has(request.layer)));
+  }
+  for (const layer of declared.keys()) {
+    if (INNER_COPPER.test(layer)) requests.push(layerRequest("copper", layer, "inner", declared, "2"));
   }
   if (declared.has("Edge.Cuts")) {
-    requests.push(layerRequest("outline", "Edge.Cuts", "outline", declared.get("Edge.Cuts"), "0"));
+    requests.push(layerRequest("outline", "Edge.Cuts", "outline", declared, "0"));
   }
   return requests;
 }
@@ -300,11 +319,11 @@ function collectLayerRequests(declared: Map<string, string | undefined>): LayerR
 function layerRequest(
   group: BoardLayerGroup | "outline",
   layer: string,
-  side: BoardSide | "outline",
-  userName: string | undefined,
+  side: LayerRequest["side"],
+  declared: Map<string, string | undefined>,
   drillShape: "0" | "2",
 ): LayerRequest {
-  return { group, layer, side, drillShape, fileSuffix: layerFileSuffix(layer, userName) };
+  return { group, layer, side, drillShape, fileSuffix: layerFileSuffix(layer, declared.get(layer)) };
 }
 
 interface LayerExportContext {
@@ -386,7 +405,7 @@ interface ReadLayersContext {
 }
 
 async function readExportedLayers(context: ReadLayersContext): Promise<BoardImages["layers"]> {
-  const layers: BoardImages["layers"] = { front: [], back: [] };
+  const layers: BoardImages["layers"] = { front: [], back: [], inner: [] };
   const stem = path.basename(context.boardFile, path.extname(context.boardFile));
   for (const request of context.requests) {
     const image = await readExportedLayer({
@@ -399,6 +418,7 @@ async function readExportedLayers(context: ReadLayersContext): Promise<BoardImag
     if (!image) continue;
     if (request.side === "front") layers.front.push(image);
     else if (request.side === "back") layers.back.push(image);
+    else if (request.side === "inner") layers.inner.push(image);
     else layers.outline = image;
   }
   return layers;
@@ -443,9 +463,6 @@ interface RenderPhotoRequest {
   boardFile: string;
   output: string;
   side: "top" | "bottom";
-  width: number;
-  height?: number;
-  quality: "high" | "basic";
   runner: Runner;
   label: string;
 }
@@ -462,14 +479,15 @@ async function renderPhoto(request: RenderPhotoRequest): Promise<PhotoRenderOutc
     "--output",
     request.output,
     "--width",
-    String(request.width),
-    ...(request.height === undefined ? [] : ["--height", String(request.height)]),
+    String(PHOTO_WIDTH_PX),
+    "--height",
+    String(PHOTO_HEIGHT_PX),
     "--side",
     request.side,
     "--background",
     "transparent",
     "--quality",
-    request.quality,
+    PHOTO_QUALITY,
     request.boardFile,
   ];
   const result = await request.runner.run(args);
@@ -503,8 +521,6 @@ async function renderPhotos(context: PhotoContext): Promise<{ front?: BoardPhoto
       boardFile,
       output: frontPng,
       side: "top",
-      width: PHOTO_WIDTH_PX,
-      quality: "high",
       runner,
       label: "front",
     }),
@@ -512,8 +528,6 @@ async function renderPhotos(context: PhotoContext): Promise<{ front?: BoardPhoto
       boardFile,
       output: backPng,
       side: "bottom",
-      width: PHOTO_WIDTH_PX,
-      quality: "high",
       runner,
       label: "back",
     }),
@@ -568,13 +582,11 @@ async function measureBoardRect(context: MeasureRectContext): Promise<PhotoRect 
   const bareBoard = path.join(tempDir, "board-bare.kicad_pcb");
   await writeTextFile(bareBoard, stripTopLevelFootprints(boardText, root));
   const output = path.join(tempDir, "photo-bare.png");
-  // Same width as the photos; omit height so KiCad keeps the same camera.
+  // The same picture size as the photos, so that KiCad keeps the same camera.
   const outcome = await renderPhoto({
     boardFile: bareBoard,
     output,
     side: "top",
-    width: PHOTO_WIDTH_PX,
-    quality: "basic",
     runner,
     label: "outline",
   });
@@ -721,7 +733,7 @@ async function cleanupBoardSidecars(sidecar: BoardSidecars, lastCommandAt: numbe
 
 function emptyBoardImages(reasons: string[]): BoardImages {
   return {
-    layers: { front: [], back: [] },
+    layers: { front: [], back: [], inner: [] },
     photo: {},
     reasons: uniqueStrings(reasons),
     toPicture: () => undefined,

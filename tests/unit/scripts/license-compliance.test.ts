@@ -50,6 +50,8 @@ describe("license compliance scripts", () => {
     expect(notice).toContain("## MIT OR Apache-2.0");
     expect(notice).toContain("- `dual@1.0.0`, `dual@2.0.0`");
     expect(notice).toContain("Container image redistributes KiCad under GPL terms.");
+    expect(notice).toContain("Copyright 2017 The Barlow Project Authors");
+    expect(notice).toContain("SIL OPEN FONT LICENSE Version 1.1");
     expect(notice).toMatch(/[^\n]\n$/);
   });
 

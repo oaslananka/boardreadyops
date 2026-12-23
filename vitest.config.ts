@@ -1,11 +1,13 @@
 import { fileURLToPath } from "node:url";
 import { transform } from "esbuild";
 import { defineConfig } from "vitest/config";
+import { reportPageVitePlugin } from "./scripts/report-page-assets.mjs";
 
 const PIPELINE_TEST_TIMEOUT_MS = 15_000;
 
 export default defineConfig({
   plugins: [
+    reportPageVitePlugin(),
     {
       name: "web-tsx-tests",
       enforce: "pre",

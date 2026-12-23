@@ -6,7 +6,7 @@ import { type Locale, t } from "../i18n/t.js";
  * (e.g. "2 changed, 1 added"). Returns an empty string for outputs that
  * were not modified in place. Shared by the Markdown and HTML reports.
  */
-export function outputChangeSummary(output: FabricationOutputDiff, locale: Locale): string {
+export function outputChangeSummary(output: FabricationOutputDiff, locale: Locale = "en"): string {
   if (output.status !== "changed") {
     return "";
   }

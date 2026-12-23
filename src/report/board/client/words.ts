@@ -1,0 +1,103 @@
+import type { BoardPageData, BoardPageGroup, BoardPagePart, BoardPagePlace } from "../types.js";
+
+export type Level = BoardPageGroup["level"];
+
+export const LEVELS: readonly { level: Level; title: string; shape: string }[] = [
+  { level: "block", title: "Fix before ordering", shape: "M6 0 12 6 6 12 0 6Z" },
+  { level: "look", title: "Look at these", shape: "M6 .5 12 11.5H0Z" },
+  { level: "note", title: "Good to know", shape: "M6 0A6 6 0 1 1 6 12 6 6 0 0 1 6 0Z" },
+];
+
+function plural(count: number, word: string): string {
+  return `${count} ${word}${count === 1 ? "" : "s"}`;
+}
+
+export interface Answer {
+  /** Colour of the headline: red, green, or neutral when the answer is open. */
+  tone: "block" | "clear" | "open";
+  title: string;
+  text: string;
+}
+
+/** The first thing on the page: can this board be ordered? */
+export function answer(data: BoardPageData, hasBoard: boolean): Answer {
+  const blocking = data.groups.filter((group) => group.level === "block");
+  const missing = data.missing.length > 0 ? `Could not be checked: ${data.missing.join(", ")}.` : "";
+  if (blocking.length > 0) {
+    const places = blocking.reduce((sum, group) => sum + group.places.length, 0);
+    const onBoard = hasBoard && blocking.some((group) => group.places.some((place) => place.x !== undefined));
+    const next = onBoard ? "Choose one to see it on the board." : "Choose one for the details.";
+    return {
+      tone: "block",
+      title: `${plural(blocking.length, "problem")} to fix before you order`,
+      text: [`${blocking.length === 1 ? "It appears" : "They appear"} in ${plural(places, "place")}. ${next}`, missing]
+        .filter(Boolean)
+        .join(" "),
+    };
+  }
+  if (missing) {
+    return {
+      tone: "open",
+      title: "Not fully checked",
+      text: `${missing} The other checks found nothing that blocks an order.`,
+    };
+  }
+  return { tone: "clear", title: "Nothing found that blocks an order", text: coverage(data) };
+}
+
+function coverage(data: BoardPageData): string {
+  const ran = data.checked_list.length;
+  const left = data.not_checked.length;
+  if (ran === 0) return "The Checks tab shows what was covered.";
+  if (left === 0) return `${plural(ran, "check")} ran.`;
+  return `${plural(ran, "check")} ran, ${left} did not. The Checks tab says which.`;
+}
+
+export function boardFacts(data: BoardPageData): string[] {
+  return [
+    data.size ? `${data.size[0].toFixed(1)} × ${data.size[1].toFixed(1)} mm` : "",
+    data.copper ? plural(data.copper, "copper layer") : "",
+    data.parts.length > 0 ? plural(data.parts.length, "part") : "",
+    data.revision ? `Revision ${data.revision}` : "",
+    `Checked ${data.checked}`,
+  ].filter(Boolean);
+}
+
+/** What made this report, and what it is not. */
+export function sourceLine(data: BoardPageData): string {
+  const tools = [data.kicad ? `KiCad ${data.kicad}` : "", `BoardReadyOps ${data.tool}`].filter(Boolean).join(" and ");
+  return `Made with ${tools}. This report does not replace the manufacturer's own check.`;
+}
+
+const SIDES = { front: "Front", back: "Back", both: "Both sides" };
+
+export function placeWhere(place: BoardPagePlace, box: BoardPageData["box"]): string {
+  if (place.x === undefined || place.y === undefined) {
+    const source = place.sheet === undefined ? place.file : sheetWords(place.sheet);
+    return [source, place.value].filter(Boolean).join(", ");
+  }
+  const [left, top] = box ?? [0, 0];
+  const position = `${(place.x - left).toFixed(2)} × ${(place.y - top).toFixed(2)} mm`;
+  return [layerWords(place), position, place.value].filter(Boolean).join(", ");
+}
+
+function sheetWords(sheet: string): string {
+  return `Schematic sheet ${sheet === "/" ? "(main)" : sheet}`;
+}
+
+function layerWords(place: BoardPagePlace): string {
+  const { layer } = place;
+  if (layer === "Edge.Cuts") return "Board edge";
+  if (layer && !/^[FB]\./u.test(layer)) return layer.replace(/\.Cu$/u, " copper");
+  return SIDES[place.side ?? "both"];
+}
+
+export function partWords(part: BoardPagePart): string {
+  const side = part.side ?? "not on the board";
+  return [part.fp, part.mpn || "no part number", part.dnp ? "not fitted" : "", side].filter(Boolean).join(", ");
+}
+
+export function partMatches(part: BoardPagePart, query: string): boolean {
+  const wanted = query.trim().toLowerCase();
+  return [part.ref, part.value, part.fp, part.mpn].join(" ").toLowerCase().includes(wanted);
+}

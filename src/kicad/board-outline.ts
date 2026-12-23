@@ -28,6 +28,95 @@ export function boardOutlineBounds(model: KiCadDocumentModel): PcbOutlineBounds 
   return primitives.length > 0 ? outlineBounds(primitives) : undefined;
 }
 
+/** Ends of two outline items closer than this belong together; KiCad joins them as well. */
+const JOIN_TOLERANCE_MM = 0.01;
+
+/** SVG path data of the Edge.Cuts shapes in board millimetres; empty when the outline is missing or open. */
+export function boardOutlinePath(model: KiCadDocumentModel): string {
+  const open: OpenPrimitive[] = [];
+  let closed = "";
+  for (const primitive of edgePrimitives(model)) {
+    if (primitive.kind === "line" || primitive.kind === "arc" || primitive.kind === "curve") open.push(primitive);
+    else closed += closedShape(primitive);
+  }
+  const chains = joinPrimitives(open);
+  return chains === undefined ? "" : chains + closed;
+}
+
+type OpenPrimitive = Extract<EdgePrimitive, { kind: "line" | "arc" | "curve" }>;
+type ClosedPrimitive = Exclude<EdgePrimitive, OpenPrimitive>;
+
+function closedShape(shape: ClosedPrimitive): string {
+  if (shape.kind === "rect") {
+    return `M${at(shape.start)}H${mm(shape.end.x)}V${mm(shape.end.y)}H${mm(shape.start.x)}Z`;
+  }
+  if (shape.kind === "circle") {
+    const r = mm(shape.radius);
+    const width = mm(2 * shape.radius);
+    const left = at({ x: shape.center.x - shape.radius, y: shape.center.y });
+    return `M${left}a${r} ${r} 0 1 0 ${width} 0a${r} ${r} 0 1 0 -${width} 0Z`;
+  }
+  return `M${shape.points.map(at).join("L")}Z`;
+}
+
+function ends(primitive: OpenPrimitive): [Point, Point] {
+  return primitive.kind === "curve" ? [primitive.p0, primitive.p3] : [primitive.start, primitive.end];
+}
+
+function reversed(primitive: OpenPrimitive): OpenPrimitive {
+  if (primitive.kind === "curve") {
+    return { kind: "curve", p0: primitive.p3, p1: primitive.p2, p2: primitive.p1, p3: primitive.p0 };
+  }
+  return { ...primitive, start: primitive.end, end: primitive.start };
+}
+
+/** Joins the items end to end. Undefined when one of the chains does not close. */
+function joinPrimitives(primitives: readonly OpenPrimitive[]): string | undefined {
+  const rest = [...primitives];
+  let path = "";
+  for (let first = rest.shift(); first; first = rest.shift()) {
+    const [start, firstEnd] = ends(first);
+    let end = firstEnd;
+    path += `M${at(start)}${segment(first)}`;
+    while (!near(end, start)) {
+      const next = takeNext(rest, end);
+      if (!next) return undefined;
+      path += segment(next);
+      end = ends(next)[1];
+    }
+    path += "Z";
+  }
+  return path;
+}
+
+/** Removes the item that starts or ends at the point and returns it in the direction of travel. */
+function takeNext(rest: OpenPrimitive[], from: Point): OpenPrimitive | undefined {
+  const index = rest.findIndex((primitive) => ends(primitive).some((end) => near(end, from)));
+  const found = index < 0 ? undefined : rest.splice(index, 1).at(0);
+  if (found === undefined) return undefined;
+  return near(ends(found)[0], from) ? found : reversed(found);
+}
+
+function segment(primitive: OpenPrimitive): string {
+  if (primitive.kind === "curve") return `C${at(primitive.p1)} ${at(primitive.p2)} ${at(primitive.p3)}`;
+  const info = primitive.kind === "arc" ? arcInfo(primitive) : undefined;
+  if (!info) return `L${at(primitive.end)}`;
+  const radius = mm(info.radius);
+  return `A${radius} ${radius} 0 ${info.span > Math.PI ? 1 : 0} ${info.sweep} ${at(primitive.end)}`;
+}
+
+function near(a: Point, b: Point): boolean {
+  return Math.hypot(a.x - b.x, a.y - b.y) < JOIN_TOLERANCE_MM;
+}
+
+function at(point: Point): string {
+  return `${mm(point.x)} ${mm(point.y)}`;
+}
+
+function mm(value: number): string {
+  return String(Number(value.toFixed(3)));
+}
+
 function edgePrimitives(model: KiCadDocumentModel): EdgePrimitive[] {
   const primitives: EdgePrimitive[] = [];
   for (const head of EDGE_HEADS) {

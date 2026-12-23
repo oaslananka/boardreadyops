@@ -44,6 +44,7 @@ export const polarityMarkersRule = rule(
       "Missing or ambiguous polarity marks cause assembly errors and can permanently damage polarized components on the first power-on.",
     defaultSeverity: "low",
     appliesTo: ["pcb"],
+    optIn: true,
     configKeys: ["rules.manufacturing.dfm-polarity-markers"],
     kicadVersions: ["9", "10", "future"],
     tags: ["assembly", "dfa", "dfm", "manufacturing", "pcb", "polarity"],

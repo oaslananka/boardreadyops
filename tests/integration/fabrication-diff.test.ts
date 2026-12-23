@@ -63,10 +63,10 @@ describe("fabrication diff integration", () => {
 
     expect(exit, stderr).toBe(0);
     const html = await fs.readFile(htmlPath, "utf8");
-    expect(html).toContain('id="fabrication-diff-heading"');
-    expect(html).toContain("Fabrication Changes");
-    expect(html).toContain("<code>C45</code>");
-    expect(html).toContain('<span class="badge diff-added">Added</span>');
+    const data = /<script type="application\/json" id="data">([^<]*)<\/script>/u.exec(html)?.[1] ?? "{}";
+    const { evidence } = JSON.parse(data) as { evidence: { title: string; rows: [string, string][] }[] };
+    const changes = evidence.find((section) => section.title.includes("previous release"));
+    expect(changes?.rows.map((row) => row.join(" ")).join("\n")).toMatch(/C45.*added/iu);
   });
 });
 
