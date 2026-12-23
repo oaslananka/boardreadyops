@@ -80332,12 +80332,14 @@ async function writeReports(result, root, outputs, loaded, stdout, locale = "en"
     written.junit = await writeOrStdout(root, targets.junit, formatJunit(result), stdout);
   }
   if (targets.html) {
-    const { html: target } = targets;
-    const artifacts = target === "-" ? [] : htmlArtifactLinks(root, targets, target);
+    const artifacts = targets.html === "-" ? [] : htmlArtifactLinks(root, targets, targets.html);
     const report = await createBoardReport(result, { ...board, root, artifacts });
-    written.html = await writeOrStdout(root, target, report, stdout);
+    written.html = await writeHtmlReport(root, targets.html, report, stdout);
   }
   return written;
+}
+async function writeHtmlReport(root, target, page, stdout) {
+  return await writeOrStdout(root, target, page, stdout);
 }
 var ARTIFACT_LABELS = {
   json: "JSON report",
@@ -85893,15 +85895,14 @@ async function releaseDiffCommand(previousInput, pathInput, options, streams) {
     await writeTextFile(import_node_path80.default.resolve(root, normalizePathInput(options.output)), `${JSON.stringify(diff, null, 2)}
 `);
   }
-  const { html: reportTarget } = options;
-  if (reportTarget) {
+  if (options.html) {
     const report = await createBoardReport(result, {
       root,
       checks,
       kicadCli: options.kicadCli,
       changes: diff.fabrication
     });
-    await writeTextFile(import_node_path80.default.resolve(root, normalizePathInput(reportTarget)), report);
+    await writeHtmlFile(root, options.html, report);
   }
   if (options.format === "json") {
     streams.stdout.write(`${JSON.stringify(diff, null, 2)}
@@ -85960,6 +85961,9 @@ async function gitState2(root) {
   } catch {
     return {};
   }
+}
+async function writeHtmlFile(root, target, page) {
+  await writeTextFile(import_node_path80.default.resolve(root, normalizePathInput(target)), page);
 }
 
 // src/cli/commands/review.ts

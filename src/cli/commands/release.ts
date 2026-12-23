@@ -579,15 +579,14 @@ export async function releaseDiffCommand(
   if (options.output) {
     await writeTextFile(path.resolve(root, normalizePathInput(options.output)), `${JSON.stringify(diff, null, 2)}\n`);
   }
-  const { html: reportTarget } = options;
-  if (reportTarget) {
+  if (options.html) {
     const report = await createBoardReport(result, {
       root,
       checks,
       kicadCli: options.kicadCli,
       changes: diff.fabrication,
     });
-    await writeTextFile(path.resolve(root, normalizePathInput(reportTarget)), report);
+    await writeHtmlFile(root, options.html, report);
   }
   if (options.format === "json") {
     streams.stdout.write(`${JSON.stringify(diff, null, 2)}\n`);
@@ -649,4 +648,9 @@ async function gitState(root: string): Promise<{ sha?: string; dirty?: boolean }
   } catch {
     return {};
   }
+}
+
+/** Writes a finished page; every text in it is escaped when the page is made. */
+async function writeHtmlFile(root: string, target: string, page: string): Promise<void> {
+  await writeTextFile(path.resolve(root, normalizePathInput(target)), page);
 }

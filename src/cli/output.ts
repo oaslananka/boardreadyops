@@ -57,12 +57,21 @@ export async function writeReports(
     written.junit = await writeOrStdout(root, targets.junit, formatJunit(result), stdout);
   }
   if (targets.html) {
-    const { html: target } = targets;
-    const artifacts = target === "-" ? [] : htmlArtifactLinks(root, targets, target);
+    const artifacts = targets.html === "-" ? [] : htmlArtifactLinks(root, targets, targets.html);
     const report = await createBoardReport(result, { ...board, root, artifacts });
-    written.html = await writeOrStdout(root, target, report, stdout);
+    written.html = await writeHtmlReport(root, targets.html, report, stdout);
   }
   return written;
+}
+
+/** Writes a finished page; every text in it is escaped when the page is made. */
+async function writeHtmlReport(
+  root: string,
+  target: string,
+  page: string,
+  stdout: NodeJS.WritableStream,
+): Promise<string> {
+  return await writeOrStdout(root, target, page, stdout);
 }
 
 const ARTIFACT_LABELS: Record<"json" | "sarif" | "markdown" | "junit", string> = {
