@@ -1,6 +1,6 @@
 import path from "node:path";
 import type { RuleContext } from "../core/context.js";
-import type { Finding, Severity } from "../core/findings.js";
+import { type Finding, isExcludedInKicad, type Severity } from "../core/findings.js";
 import { detectKicadCli, runKicadReport } from "../kicad/cli.js";
 import type { KicadDiagnostic } from "../kicad/parsers/drc-report.js";
 import { parseKicadReportItems } from "../kicad/parsers/report-items.js";
@@ -11,6 +11,7 @@ import { configuredSeverity, finding } from "./helpers.js";
 import { explainKicadFinding } from "./kicad-help.js";
 
 const MAX_SHEET_NAME_LENGTH = 256;
+const EXCLUDED_NOTE = " (excluded in KiCad)";
 
 export interface KicadReportRuleOptions {
   command: "drc" | "erc";
@@ -52,6 +53,7 @@ function enrichKicadFinding(base: Finding, diagnostic: KicadDiagnostic, command:
   const location = kicadFindingLocation(base.location, diagnostic, command, items);
   return {
     ...base,
+    ...(isExcludedInKicad(base) ? { message: `${base.message}${EXCLUDED_NOTE}` } : {}),
     ...(location === undefined ? {} : { location }),
     ...(items.length === 0 ? {} : { affectedItems: items }),
   };
@@ -119,7 +121,10 @@ async function processDesignFileReport(
     ...(context.options.signal ? { signal: context.options.signal } : {}),
   });
   for (const diagnostic of result.diagnostics) {
-    const severity = options.severity(context, diagnostic.ruleId, kicadSeverityToFindingSeverity(diagnostic.severity));
+    const severity =
+      diagnostic.raw.excluded === true
+        ? "info"
+        : options.severity(context, diagnostic.ruleId, kicadSeverityToFindingSeverity(diagnostic.severity));
     const help = explainKicadFinding(diagnostic.ruleId, diagnostic.message);
     const base = finding(context, {
       ruleId: `${options.command}.${diagnostic.ruleId ?? "violation"}`,

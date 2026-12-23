@@ -11,6 +11,21 @@ import { runPipeline } from "../../../src/core/pipeline.js";
 import { writeFixture } from "../rules/helpers.js";
 
 describe("gate requirements", () => {
+  it("is not blocked by a violation the designer excluded in KiCad", () => {
+    const excluded = (ruleId: string) =>
+      createFinding({
+        ruleId,
+        severity: "info",
+        message: "excluded",
+        resource: { path: "board.kicad_pcb", kind: "pcb" },
+        details: { excluded: true },
+      });
+
+    expect(
+      gateRequirementFindings([excluded("drc.clearance"), excluded("erc.pin")], ["clean-drc", "clean-erc"]),
+    ).toEqual([]);
+  });
+
   it("maps rule findings into gate requirement findings", () => {
     const findings = gateRequirementFindings(
       [

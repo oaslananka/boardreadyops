@@ -56,11 +56,11 @@
     "details": "{ reference, count }"
   },
   "drc.kicad": {
-    "fires": "Fires for every KiCad DRC diagnostic in the JSON report.",
+    "fires": "Fires for every KiCad DRC diagnostic in the JSON report. A violation that is excluded in the KiCad project is still listed, with severity info and \"(excluded in KiCad)\" after its message. It does not fail a run, a gate or a `forbid-rules` policy, and `plan` and `fix` propose nothing for it. Severity settings do not raise it.",
     "details": "{ source: 'kicad-cli', diagnostic: <KiCad diagnostic object> }"
   },
   "erc.kicad": {
-    "fires": "Fires for every KiCad ERC diagnostic in the JSON report.",
+    "fires": "Fires for every KiCad ERC diagnostic in the JSON report. A violation that is excluded in the KiCad project is still listed, with severity info and \"(excluded in KiCad)\" after its message. It does not fail a run, a gate or a `forbid-rules` policy, and `plan` and `fix` propose nothing for it. Severity settings do not raise it.",
     "details": "{ source: 'kicad-cli', diagnostic: <KiCad diagnostic object> }"
   },
   "firmware.arduino-pin-contract": {

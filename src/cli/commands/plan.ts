@@ -1,6 +1,6 @@
 import path from "node:path";
 import { loadConfig } from "../../core/config.js";
-import { createFinding, type Finding, summarizeFindings } from "../../core/findings.js";
+import { createFinding, type Finding, isExcludedInKicad, summarizeFindings } from "../../core/findings.js";
 import { createLogger } from "../../core/logger.js";
 import { runResultIsNonPass } from "../../core/not-checked.js";
 import { canonicalRoot, runPipeline } from "../../core/pipeline.js";
@@ -127,7 +127,9 @@ function diagnosticResult(findings: Finding[], exitCode: number): RunResult {
 }
 
 function toAgentPlan(root: string, result: RunResult, exitCode: number): AgentPlan {
-  const nextActions = result.findings.map((finding) => findingToAction(root, finding));
+  const nextActions = result.findings
+    .filter((finding) => !isExcludedInKicad(finding))
+    .map((finding) => findingToAction(root, finding));
   return {
     schemaVersion: 1,
     tool: { name: "boardreadyops", version: boardReadyVersion },

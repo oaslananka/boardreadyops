@@ -1,5 +1,5 @@
 import type { Finding, Severity } from "../../core/findings.js";
-import { severityRankValue } from "../../core/findings.js";
+import { isExcludedInKicad, severityRankValue } from "../../core/findings.js";
 import { listRules, type RuleMetadata } from "../../core/rule-registry.js";
 import { compareCodePoints } from "../../util/strings.js";
 import { readableId } from "./check-names.js";
@@ -116,7 +116,7 @@ function findingPlace(finding: Finding, placement: FindingPlacement): BoardPageP
   const sheet = finding.location?.sheet;
   const change = placement.changeOf?.(finding);
   return {
-    text: `${placeText(finding)}${finding.suppressed ? " (accepted for this project)" : ""}`,
+    text: `${placeText(finding)}${placeNote(finding)}`,
     ...(change === undefined ? {} : { change }),
     ...position,
     ...(sheet === undefined ? {} : { sheet }),
@@ -177,6 +177,14 @@ function layerSide(layer: string): "front" | "back" | "both" {
 const MAX_NAMED_ITEMS = 2;
 
 /** The items that KiCad names, or the message of the check. */
+function placeNote(finding: Finding): string {
+  if (finding.suppressed) return " (accepted for this project)";
+  // Without items the text is the message, which already says it.
+  return isExcludedInKicad(finding) && itemDescriptions(finding.details?.items).length > 0
+    ? " (excluded in KiCad)"
+    : "";
+}
+
 function placeText(finding: Finding): string {
   const items = itemDescriptions(finding.details?.items);
   if (items.length === 0) return finding.message;

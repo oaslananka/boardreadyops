@@ -45277,6 +45277,9 @@ function severityRankValue(severity) {
 function compareSeverity(a, b) {
   return severityRankValue(b) - severityRankValue(a);
 }
+function isExcludedInKicad(finding2) {
+  return finding2.details?.excluded === true && /^(?:drc|erc)\./u.test(finding2.ruleId);
+}
 function createFinding(input3) {
   return {
     ...input3,
@@ -70233,6 +70236,7 @@ function explainKicadFinding(ruleKey, message2) {
 
 // src/rules/kicad-report.ts
 var MAX_SHEET_NAME_LENGTH = 256;
+var EXCLUDED_NOTE = " (excluded in KiCad)";
 async function runKicadReportRule(context, options) {
   const cli = await detectKicadCli(context.options.kicadCli, context.options.signal);
   if (!cli.found || !cli.path) {
@@ -70260,6 +70264,7 @@ function enrichKicadFinding(base, diagnostic, command) {
   const location = kicadFindingLocation(base.location, diagnostic, command, items);
   return {
     ...base,
+    ...isExcludedInKicad(base) ? { message: `${base.message}${EXCLUDED_NOTE}` } : {},
     ...location === void 0 ? {} : { location },
     ...items.length === 0 ? {} : { affectedItems: items }
   };
@@ -70306,7 +70311,7 @@ async function processDesignFileReport(context, cliPath, cliVersion, options, ab
     ...context.options.signal ? { signal: context.options.signal } : {}
   });
   for (const diagnostic of result.diagnostics) {
-    const severity = options.severity(context, diagnostic.ruleId, kicadSeverityToFindingSeverity(diagnostic.severity));
+    const severity = diagnostic.raw.excluded === true ? "info" : options.severity(context, diagnostic.ruleId, kicadSeverityToFindingSeverity(diagnostic.severity));
     const help = explainKicadFinding(diagnostic.ruleId, diagnostic.message);
     const base = finding(context, {
       ruleId: `${options.command}.${diagnostic.ruleId ?? "violation"}`,
@@ -76327,7 +76332,9 @@ function isGateRequirement(value) {
   return gateRequirementNames.includes(value);
 }
 function requirementFindings(findings, requirement, projects) {
-  const blockedBy = findings.filter((finding2) => requirementMatchesFinding(requirement, finding2));
+  const blockedBy = findings.filter(
+    (finding2) => !isExcludedInKicad(finding2) && requirementMatchesFinding(requirement, finding2)
+  );
   if (blockedBy.length > 0) {
     return [{ requirement, blockedBy }];
   }
@@ -80115,7 +80122,7 @@ function findingPlace(finding2, placement) {
   const sheet = finding2.location?.sheet;
   const change = placement.changeOf?.(finding2);
   return {
-    text: `${placeText(finding2)}${finding2.suppressed ? " (accepted for this project)" : ""}`,
+    text: `${placeText(finding2)}${placeNote(finding2)}`,
     ...change === void 0 ? {} : { change },
     ...position,
     ...sheet === void 0 ? {} : { sheet },
@@ -80161,6 +80168,10 @@ function layerSide(layer) {
   return layer.startsWith("B.") ? "back" : "both";
 }
 var MAX_NAMED_ITEMS = 2;
+function placeNote(finding2) {
+  if (finding2.suppressed) return " (accepted for this project)";
+  return isExcludedInKicad(finding2) && itemDescriptions(finding2.details?.items).length > 0 ? " (excluded in KiCad)" : "";
+}
 function placeText(finding2) {
   const items = itemDescriptions(finding2.details?.items);
   if (items.length === 0) return finding2.message;
@@ -83250,6 +83261,9 @@ async function planDrcSuggestions(root, selectedRules, drcReport, plan) {
   const reportPath = resolveInsideRoot(root, drcReport);
   const diagnostics = parseKicadDiagnostics(await readTextFile(reportPath), "drc", { allowLoose: true });
   for (const diagnostic of diagnostics) {
+    if (diagnostic.raw.excluded === true) {
+      continue;
+    }
     const suggestion = suggestionFromDiagnostic(diagnostic.raw, diagnostic.message);
     if (!suggestion) {
       continue;
@@ -85460,7 +85474,7 @@ function diagnosticResult2(findings, exitCode) {
   };
 }
 function toAgentPlan(root, result, exitCode) {
-  const nextActions = result.findings.map((finding2) => findingToAction(root, finding2));
+  const nextActions = result.findings.filter((finding2) => !isExcludedInKicad(finding2)).map((finding2) => findingToAction(root, finding2));
   return {
     schemaVersion: 1,
     tool: { name: "boardreadyops", version: boardReadyVersion },
@@ -85608,7 +85622,7 @@ async function policyCommand(pathInput, options, streams) {
     const sourceBound = await sourceBoundEvidence(root, options);
     const input3 = {
       summary: result.summary,
-      ruleIds: [...new Set(result.findings.map((finding2) => finding2.ruleId))],
+      ruleIds: [...new Set(result.findings.filter((f) => !isExcludedInKicad(f)).map((finding2) => finding2.ruleId))],
       readiness: result.readiness,
       expiredWaivers: result.waivers?.expired.length ?? 0,
       staleWaivers: result.waivers?.active.filter((waiver) => waiver.stale).length ?? 0,

@@ -1,5 +1,6 @@
 import path from "node:path";
 import { loadConfig } from "../../core/config.js";
+import { isExcludedInKicad } from "../../core/findings.js";
 import { canonicalRoot, runPipeline } from "../../core/pipeline.js";
 import {
   evaluatePolicy,
@@ -96,7 +97,7 @@ export async function policyCommand(
     const sourceBound = await sourceBoundEvidence(root, options);
     const input: PolicyInput = {
       summary: result.summary,
-      ruleIds: [...new Set(result.findings.map((finding) => finding.ruleId))],
+      ruleIds: [...new Set(result.findings.filter((f) => !isExcludedInKicad(f)).map((finding) => finding.ruleId))],
       readiness: result.readiness,
       expiredWaivers: result.waivers?.expired.length ?? 0,
       staleWaivers: result.waivers?.active.filter((waiver) => waiver.stale).length ?? 0,

@@ -85,6 +85,14 @@ function compareSeverity(a: Severity, b: Severity): number {
   return severityRankValue(b) - severityRankValue(a);
 }
 
+/**
+ * A DRC or ERC violation that the designer excluded in the KiCad project. KiCad still lists it in its
+ * report, so it stays visible, but it is a decision that was already made and blocks nothing.
+ */
+export function isExcludedInKicad(finding: Pick<Finding, "ruleId" | "details">): boolean {
+  return finding.details?.excluded === true && /^(?:drc|erc)\./u.test(finding.ruleId);
+}
+
 export function createFinding(input: FindingInput): Finding {
   return {
     ...input,
