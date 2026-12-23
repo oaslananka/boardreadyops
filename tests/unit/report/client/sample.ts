@@ -57,7 +57,7 @@ export function sampleData(rest: Partial<BoardPageData> = {}): BoardPageData {
     ],
     checked_list: [
       ["Clearance", "3 results"],
-      ["Outline", "No results"],
+      ["Outline", "Nothing found"],
     ],
     not_checked: [["Drill files", "No drill file"]],
     missing: [],

@@ -121,7 +121,10 @@ describe("board report page", () => {
     expect(get(".answer").classList.contains("block")).toBe(true);
     expect(get(".face img").getAttribute("src")).toBe("data:image/png;base64,AAAA");
     expect(texts(".level button")).toEqual(["Fix before ordering3", "Look at these1", "Good to know1"]);
-    // The place on the back has no marker on the front; the one in the middle has.
+    // Good to know starts closed, and a place on the back has no marker on the front.
+    expect(get('[data-key="level note"]').getAttribute("aria-expanded")).toBe("false");
+    expect(all(".pin")).toHaveLength(2);
+    click('[data-key="level note"]');
     expect(all(".pin")).toHaveLength(3);
     expect(get(".legend").hidden).toBe(true);
     expect(texts(".ruler.x text")).toContain("0");
@@ -207,8 +210,15 @@ describe("board report page", () => {
     expect(all(".group.open")).toHaveLength(0);
   });
 
+  it("shows the notes from the start when there is nothing more important", () => {
+    open(sampleData({ groups: [group("a", "note", [place("x", { x: 110, y: 60, side: "front" })])] }));
+    expect(get('[data-key="level note"]').getAttribute("aria-expanded")).toBe("true");
+    expect(all(".pin")).toHaveLength(1);
+  });
+
   it("opens the problem behind a marker without moving the board", () => {
     open();
+    click('[data-key="level note"]');
     click('[data-tab="parts"]');
     const before = get(".world").style.transform;
     get(".pin.l-block").click();

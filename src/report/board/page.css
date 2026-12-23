@@ -108,6 +108,11 @@ ol {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
+.by {
+  color: var(--muted);
+  font-size: 13px;
+  text-underline-offset: 3px;
+}
 .top .end {
   margin-left: auto;
   display: flex;
