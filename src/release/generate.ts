@@ -21,6 +21,8 @@ interface GenerateRecipeStep {
   kind: GenerateOutputKind;
   enabled?: boolean;
   output?: string;
+  /** Extra kicad-cli arguments for this step, inserted before the input file. */
+  options?: string[];
 }
 
 export interface GenerateRecipe {
@@ -66,6 +68,7 @@ export interface GeneratePlanStep {
   artifactKind: GeneratedArtifactKind;
   isDirectory: boolean;
   output: string;
+  options?: string[] | undefined;
 }
 
 interface SkippedGenerateStep {
@@ -114,6 +117,7 @@ export function buildGeneratePlan(recipe: GenerateRecipe, available: GenerateAva
       artifactKind: spec.artifactKind,
       isDirectory: spec.isDirectory,
       output: toPosix(step.output ?? spec.defaultOutput),
+      ...(step.options ? { options: [...step.options] } : {}),
     });
   }
   return { steps, skipped };
@@ -132,15 +136,19 @@ export function generateStepArgs(step: GeneratePlanStep, context: GenerateStepAr
     throw new Error(`generate step ${step.kind} requires a ${step.source} input file`);
   }
   const variantArgs = context.variant ? ["--define-var", `BOARDREADYOPS_VARIANT=${context.variant}`] : [];
+  let args: string[] = [];
   switch (step.kind) {
     case "gerbers":
-      return ["pcb", "export", "gerbers", "--output", context.outputPath, ...variantArgs, input];
+      args = ["pcb", "export", "gerbers", "--output", context.outputPath, ...variantArgs];
+      break;
     case "drill":
-      return ["pcb", "export", "drill", "--output", context.outputPath, ...variantArgs, input];
+      args = ["pcb", "export", "drill", "--output", context.outputPath, ...variantArgs];
+      break;
     case "bom":
-      return ["sch", "export", "bom", "--output", context.outputPath, ...variantArgs, input];
+      args = ["sch", "export", "bom", "--output", context.outputPath, ...variantArgs];
+      break;
     case "positions":
-      return [
+      args = [
         "pcb",
         "export",
         "pos",
@@ -153,13 +161,20 @@ export function generateStepArgs(step: GeneratePlanStep, context: GenerateStepAr
         "--side",
         "both",
         ...variantArgs,
-        input,
       ];
+      break;
     case "schematic-pdf":
-      return ["sch", "export", "pdf", "--output", context.outputPath, ...variantArgs, input];
+      args = ["sch", "export", "pdf", "--output", context.outputPath, ...variantArgs];
+      break;
     case "board-pdf":
-      return ["pcb", "export", "pdf", "--output", context.outputPath, ...variantArgs, input];
+      args = ["pcb", "export", "pdf", "--output", context.outputPath, ...variantArgs];
+      break;
   }
+  if (step.options?.length) {
+    args.push(...step.options);
+  }
+  args.push(input);
+  return args;
 }
 
 interface GenerateRunnerResult {

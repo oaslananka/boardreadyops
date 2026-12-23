@@ -220,16 +220,17 @@ export function registerAllCommands(
       .description("create a vendor-specific manufacturer handoff package and zip archive"),
   );
 
-  program
+  const order = program
     .command("order")
     .description("create a fabrication order package for a chosen manufacturer")
-    .argument("[path]", "directory to scan (defaults to current)")
-    .option("--for <profile>", "vendor profile: jlcpcb, pcbway, or generic", "jlcpcb")
-    .option("--out <path>", "output ZIP file path", "build/boardreadyops-order.zip")
-    .option("--dry-run", "list what would be created without writing files")
-    .action(async (pathInput: string | undefined, options: OrderCliOptions) => {
-      process.exitCode = await orderCommand(pathInput, options, streams);
-    });
+    .argument("[path]", "directory to scan (defaults to current)");
+  order.option("--for <profile>", "vendor profile: jlcpcb, pcbway, or generic");
+  order.option("--out <path>", "output ZIP file path");
+  order.option("--dry-run", "list what would be created without writing files");
+  addCommonOptions(order);
+  order.action(async (pathInput: string | undefined, options: OrderCliOptions) => {
+    process.exitCode = await orderCommand(pathInput, options, streams);
+  });
 
   addCommonOptions(program.command("policy").argument("[path]", "directory to scan"))
     .description("evaluate release policy, including opt-in signed source-to-export trust")

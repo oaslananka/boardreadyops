@@ -18,6 +18,10 @@ export interface PcbFootprint {
   footprint: string;
   dnp: boolean;
   boardOnly: boolean;
+  /** Present as the `exclude_from_pos_files` footprint attribute. */
+  excludeFromPosFiles: boolean;
+  /** Present as the `exclude_from_bom` footprint attribute. */
+  excludeFromBom: boolean;
   mountType?: "smd" | "through_hole" | "virtual" | "unknown" | undefined;
   layers: string[];
   at?:
@@ -42,6 +46,7 @@ export interface ParsedPcb {
   outlineBounds?: PcbOutlineBounds | undefined;
   revision?: string | undefined;
   drillSizes: string[];
+  layerNames: string[];
   copperLayers: string[];
   /** Actual plot-capable copper, including KiCad jumper-layer designation. */
   plotCopperLayers: string[];
@@ -62,6 +67,7 @@ export async function parsePcb(file: string): Promise<ParsedPcb> {
     footprints: footprints(model),
     revision: revision(model),
     drillSizes: drillSizes(model),
+    layerNames: layerNames(model),
     copperLayers: copperLayerNames,
     plotCopperLayers: pcbPlotLayers(model),
     copperAreas: copperAreas(model),
@@ -88,6 +94,8 @@ function footprints(model: KiCadDocumentModel): PcbFootprint[] {
       footprint: listValue(footprint) ?? "",
       dnp: attributes.has("dnp") || /not\s+populated/i.test(sourceText(model, footprint)),
       boardOnly: attributes.has("board_only"),
+      excludeFromPosFiles: attributes.has("exclude_from_pos_files"),
+      excludeFromBom: attributes.has("exclude_from_bom"),
       mountType: footprintMountType(footprint, attributes),
       layers: findKiCadLists(footprint, "layer")
         .map((layer) => listValue(layer) ?? "")
@@ -155,6 +163,26 @@ function pcbPlotLayers(model: KiCadDocumentModel): string[] {
     .map((layer) => listValue(layer, 1) ?? "")
     .filter((layer) => /^(?:F|B|In\d+)\.Cu$/u.test(layer));
   return layers.length ? [...new Set(layers)] : copperLayers(model);
+}
+
+function layerNames(model: KiCadDocumentModel): string[] {
+  const names: string[] = [];
+  const layerBlock = findKiCadLists(model, "layers")[0];
+  if (layerBlock) {
+    for (const layer of directChildLists(layerBlock)) {
+      const name = listValue(layer, 1);
+      if (name && !names.includes(name)) {
+        names.push(name);
+      }
+    }
+  }
+  for (const layer of findKiCadLists(model, "layer")) {
+    const name = listValue(layer) ?? listValue(layer, 1);
+    if (name && !names.includes(name)) {
+      names.push(name);
+    }
+  }
+  return names;
 }
 
 function copperLayers(model: KiCadDocumentModel): string[] {

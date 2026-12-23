@@ -1,451 +1,269 @@
-import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import { discoverProjects } from "../../core/discovery.js";
-import type { Finding } from "../../core/findings.js";
+import type { FailOn, Finding } from "../../core/findings.js";
 import { shouldFail } from "../../core/findings.js";
-import { canonicalRoot } from "../../core/pipeline.js";
+import { canonicalRoot, runPipeline } from "../../core/pipeline.js";
 import { resolveLocale, t } from "../../i18n/t.js";
 import { detectKicadCli } from "../../kicad/cli.js";
-import { createKicadCliRunner, DEFAULT_GENERATE_RECIPE, runGenerate } from "../../release/generate.js";
-import { globFiles } from "../../util/glob.js";
-import { normalizePathInput } from "../../util/path.js";
-import { createZipBuffer } from "../../util/zip.js";
-import type { VendorProfile } from "../../vendor/profiles.js";
-import {
-  resolveVendorProfile,
-  type VendorEvidenceRequirement,
-  type VendorProfileConfig,
-} from "../../vendor/profiles.js";
-import { type CommonCliOptions, loadConfigOrReportErrors } from "./run.js";
+import { parsePcb } from "../../kicad/pcb.js";
+import { parseSchematic } from "../../kicad/schematic.js";
+import { parseKicadMajor } from "../../kicad/version.js";
+import { type OrderPackageContext, runOrderPackage } from "../../release/order-package.js";
+import type { OrderBoardFacts } from "../../release/order-package-board.js";
+import { requiredOrderGerberLayers } from "../../release/order-package-board.js";
+import { type OrderProfile, orderProfile } from "../../release/order-package-profiles.js";
+import { runProcess } from "../../util/process.js";
+import { type CommonCliOptions, loadConfigOrReportErrors, pipelineInputFromCli } from "./run.js";
 
-// Mapping from vendor output kinds to generate artifact kinds
-const VENDOR_TO_GENERATE_KIND: Record<string, string> = {
-  gerber: "gerber",
-  drill: "drill",
-  bom: "bom",
-  position: "cpl",
-  pdf: "pdf",
-  step: "step",
-};
-
-const PROFILE_IDS = ["jlcpcb", "pcbway", "generic"] as const;
-
-function validateProfileId(id: string | undefined): id is (typeof PROFILE_IDS)[number] {
-  return id !== undefined && (PROFILE_IDS as readonly string[]).includes(id);
-}
-
-function getProfile(forId: OrderOptions["for"]): VendorProfile {
-  const profile = resolveVendorProfile({ profile: forId });
-  if (!profile) {
-    throw new Error(`Unknown vendor profile: ${forId}`);
-  }
-  return profile.profile;
-}
-
-function getRequiredOutputs(profile: VendorProfile): Set<string> {
-  const service = profile.service;
-  const required = new Set<string>();
-  for (const requirement of profile.evidence) {
-    if (!serviceMatches(service, requirement.requiredFor)) {
-      continue;
-    }
-    if (requirement.importance === "recommended") {
-      // recommended outputs are optional
-    } else {
-      required.add(requirement.output);
-    }
-  }
-  return required;
-}
-
-function serviceMatches(
-  service: NonNullable<VendorProfileConfig["service"]>,
-  requiredFor: VendorEvidenceRequirement["requiredFor"],
-): boolean {
-  return requiredFor === "documentation" || service === "fabrication+assembly" || service === requiredFor;
-}
-
-// Normalize gerber data by removing creation timestamps for reproducibility.
-// KiCad's kicad-cli adds variable timestamp lines that change on each run.
-function normalizeGerberData(data: Buffer): Buffer {
-  const text = data.toString("utf8");
-  // Remove %TF.CreationDate,YYYY-MM-DDTHH:MM:SS+HH:MM*% lines and replace with placeholder
-  // Also remove G04 Created by KiCad ... date ...*% lines
-  const normalized = text.replace(
-    /%TF\.CreationDate,.*?\*%|G04 Created by KiCad \(PCBNEW[^)]*\) date \d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\*[ ,]?/g,
-    "%TF.CreationDate,*%",
-  );
-  // Also normalize %TF.*% lines in gerber data (but not inside JSON strings)
-  const normalized2 = normalized.replace(/%TF\.[^%,]*%/g, "%TF.CreationDate,*%");
-  return Buffer.from(normalized2, "utf8");
-}
-
-// Normalize the job (.gbrjob) file by fixing the CreationDate JSON field for reproducibility.
-function normalizeJobFile(data: Buffer): Buffer {
-  const text = data.toString("utf8");
-  // Replace the JSON CreationDate value with a fixed placeholder
-  const normalized = text.replace(/"CreationDate": "[^"]*"/g, '"CreationDate":"%TF.CreationDate,,*%"');
-  return Buffer.from(normalized, "utf8");
-}
-
-// Normalize drill file data by removing creation timestamps for reproducibility.
-function normalizeDrillData(data: Buffer): Buffer {
-  const text = data.toString("utf8");
-  // Remove TF.CreationDate comments and Kicad version date lines
-  const normalized = text.replace(/; #@! TF\.CreationDate,.*/g, "; #@! TF.CreationDate,,");
-  // Remove the "date YYYY-MM-DD" line from the header
-  const normalized2 = normalized.replace(/; DRILL file KiCad [^\n]+\n/g, "; DRILL file KiCad VERSION\n");
-  return Buffer.from(normalized2, "utf8");
-}
-
-// Normalize BOM data for reproducibility by fixing the header and ensuring DNP column.
-function normalizeBomData(data: Buffer): Buffer {
-  const text = data.toString("utf8");
-  // Fix header to standard format and ensure DNP column is present
-  const normalized = text.replace(
-    /^"Refs","Value","Footprint","Qty"(?:[^"]*)$/m,
-    '"Refs","Value","Footprint","Qty","DNP"',
-  );
-  return Buffer.from(normalized, "utf8");
-}
-
-// Normalize positions data header for reproducibility.
-function normalizePositionsData(data: Buffer): Buffer {
-  const text = data.toString("utf8");
-  // Fix header to standard format
-  const normalized = text.replace(
-    /^"Ref","Val","Package","PosX","PosY","Rot","Side"(?:[^"]*)$/m,
-    '"Ref","Val","Package","PosX","PosY","Rot","Side"',
-  );
-  return Buffer.from(normalized, "utf8");
-}
+type Streams = { stdout: NodeJS.WritableStream; stderr: NodeJS.WritableStream };
 
 export interface OrderOptions extends CommonCliOptions {
-  for?: "jlcpcb" | "pcbway" | "generic";
+  for?: string;
   out?: string;
   dryRun?: boolean;
+}
+
+const ORDER_PROFILE_IDS = ["jlcpcb", "pcbway", "generic"];
+
+interface OrderStatsJson {
+  board?: {
+    width?: string | null;
+    height?: string | null;
+    board_thickness?: string | null;
+  };
+  components?: {
+    tht?: { total?: number };
+    smd?: { total?: number };
+    unspecified?: { total?: number };
+  };
+  drill_holes?: Array<{
+    count?: number;
+    plated?: boolean;
+    start_layer?: string;
+    stop_layer?: string;
+  }>;
 }
 
 export async function orderCommand(
   pathInput: string | undefined,
   options: OrderOptions,
-  streams: { stdout: NodeJS.WritableStream; stderr: NodeJS.WritableStream },
+  streams: Streams,
 ): Promise<number> {
-  // Dry run: list what would be created without writing files
-  if (options.dryRun) {
-    const root = await canonicalRoot(path.resolve(normalizePathInput(pathInput ?? ".")));
-    if (!(await loadConfigOrReportErrors(root, options.config, streams, resolveLocale()))) {
-      return 2;
-    }
-    const forId = options.for;
-    if (!forId || !validateProfileId(forId)) {
-      streams.stderr.write(`Unknown manufacturer profile: ${forId}. Choose from: ${PROFILE_IDS.join(", ")}\n`);
-      streams.stderr.write(`Use \`boardreadyops vendor explain ${forId}\` for details.\n`);
-      return 2;
-    }
-    const profile = getProfile(forId);
-    const projects = await discoverProjects(root, options.project);
-    const project = projects[0];
-    if (!project) {
-      streams.stderr.write(`No KiCad project found in ${root}.\n`);
-      return 2;
-    }
-    streams.stdout.write(`Dry run: would create order package for ${forId} profile\n`);
-    streams.stdout.write(`- Board: ${path.basename(project.boardFiles[0] ?? project.projectFile, ".kicad_pcb")}\n`);
-    streams.stdout.write(`- Profile: ${profile.name} (${forId})\n`);
-    streams.stdout.write(`- Gerbers, drill, BOM, placement files would be generated\n`);
-    streams.stdout.write(`- ORDER.txt would be created with manufacturer requirements\n`);
-    streams.stdout.write(`- ZIP archive would be written\n`);
-    return 0;
-  }
-
   const locale = resolveLocale();
-  const root = await canonicalRoot(path.resolve(normalizePathInput(pathInput ?? ".")));
-
+  const root = await canonicalRoot(path.resolve(path.normalize(pathInput ?? ".")));
   if (!(await loadConfigOrReportErrors(root, options.config, streams, locale))) {
     return 2;
   }
-
-  const forId = options.for;
-  if (!forId || !validateProfileId(forId)) {
-    streams.stderr.write(`Unknown manufacturer profile: ${forId}. Choose from: ${PROFILE_IDS.join(", ")}\n`);
-    streams.stderr.write(`Use \`boardreadyops vendor explain ${forId}\` for details.\n`);
+  if (options.for === undefined || options.for.trim() === "") {
+    streams.stderr.write(`Missing --for. Choose from: ${ORDER_PROFILE_IDS.join(", ")}\n`);
     return 2;
   }
-
-  const profile = getProfile(forId);
-  const requiredOutputs = getRequiredOutputs(profile);
-
+  const profile: OrderProfile | undefined = orderProfile(options.for);
+  if (!profile) {
+    streams.stderr.write(`Unknown vendor profile: ${options.for}. Choose from: ${ORDER_PROFILE_IDS.join(", ")}\n`);
+    return 2;
+  }
   const projects = await discoverProjects(root, options.project);
+  if (options.project === undefined && projects.length > 1) {
+    streams.stderr.write(
+      `Multiple projects found without --project. List: ${projects.map((project) => path.relative(root, project.projectFile)).join(", ")}\n`,
+    );
+    return 2;
+  }
   const project = projects[0];
   if (!project) {
     streams.stderr.write(`No KiCad project found in ${root}.\n`);
     return 2;
   }
-
   const boardFile = project.boardFiles[0] ? path.resolve(root, project.boardFiles[0]) : undefined;
   if (!boardFile) {
     streams.stderr.write(`No .kicad_pcb board file found in ${root}.\n`);
     return 2;
   }
-
+  if (options.out !== undefined) {
+    const target = path.resolve(options.out);
+    if (!target.endsWith(".zip")) {
+      streams.stderr.write(`--out must be a ZIP file path (ending in .zip).\n`);
+      return 2;
+    }
+    const stat = await statOptional(target);
+    if (stat?.isDirectory()) {
+      streams.stderr.write(`--out must not be an existing folder: ${target}\n`);
+      return 2;
+    }
+  }
   const cli = await detectKicadCli(options.kicadCli);
   if (!cli.found || !cli.path) {
     streams.stderr.write(`${t("cli.error.environment.kicadMissing", {}, locale)}\n`);
     return 3;
   }
-
-  // Run generation with the default recipe
-  const generateOutputDir = path.resolve(root, "build/boardreadyops-order-outputs");
-  await fs.rm(generateOutputDir, { recursive: true, force: true });
-  await fs.mkdir(generateOutputDir, { recursive: true });
-
-  const generated = await runGenerate(DEFAULT_GENERATE_RECIPE, {
-    outputDir: generateOutputDir,
-    boardFile,
-    schematicFile: project.schematicFiles[0] ? path.resolve(root, project.schematicFiles[0]) : undefined,
-    variant: options.variant,
-    runner: createKicadCliRunner(cli.path),
-    projectName: path.basename(project.projectFile, ".kicad_pro"),
-    gitRoot: root,
-  });
-
-  // Collect all findings from generation steps
-  const allFindings: Finding[] = [];
-  for (const step of generated.steps) {
-    if (step.error) {
-      const finding: Finding = {
-        ruleId: step.kind,
-        severity: "high",
-        message: step.error,
-        fingerprint: createHash("sha256")
-          .update(step.kind + step.error)
-          .digest("hex"),
-        resource: { path: root, kind: "project" },
-      };
-      allFindings.push(finding);
-    }
+  if (!kicadCliHasStatsSupport(cli.version)) {
+    streams.stderr.write("order requires KiCad 9 or newer (pcb export stats is required).\n");
+    return 3;
   }
-
-  // Summarize findings and check for blocking ones
-  const blockingFindings = allFindings.filter(
-    (f) => !f.suppressed && f.severity !== "info" && shouldFail([f], "never"),
-  );
-
-  if (blockingFindings.length > 0) {
-    streams.stderr.write(`Blocking findings found, aborting order:\n`);
-    for (const f of blockingFindings) {
-      streams.stderr.write(`  - [${f.severity}] ${f.ruleId}: ${f.message}\n`);
-    }
-    await fs.rm(generateOutputDir, { recursive: true, force: true });
+  const schematicFile = project.schematicFiles[0] ? path.resolve(root, project.schematicFiles[0]) : undefined;
+  const facts = await collectOrderBoardFacts(cli.path, boardFile);
+  const partNumbers = await collectPartNumbers(schematicFile);
+  const pipelineResult = await runPipeline(pipelineInputFromCli(root, options, false));
+  if (pipelineResult.summary.failed) {
+    printBlockingFindings(pipelineResult.findings, options.failOn ?? "high", streams.stderr);
     return 1;
   }
-
-  // Validate that required outputs are present
-  const generatedKinds = new Set<string>(generated.artifacts.map((a) => a.kind));
-  const missingRequired = [...requiredOutputs].filter(
-    (k) => !generatedKinds.has(VENDOR_TO_GENERATE_KIND[k as keyof typeof VENDOR_TO_GENERATE_KIND] ?? k),
-  );
-
-  if (missingRequired.length > 0) {
-    streams.stderr.write(`Missing required outputs for ${profile.name} profile:\n`);
-    for (const kind of missingRequired) {
-      streams.stderr.write(`  - ${kind}\n`);
-    }
-    await fs.rm(generateOutputDir, { recursive: true, force: true });
-    return 1;
-  }
-
-  // ===== Create the output directory =====
-  const outputDir = path.resolve(root, normalizePathInput(options.out ?? `build/boardreadyops-order-${forId}`));
-  await fs.rm(outputDir, { recursive: true, force: true });
-  await fs.mkdir(outputDir, { recursive: true });
-
-  // ===== Copy gerbers (with normalization for reproducibility) =====
-  // Determine board information for ORDER.txt
-  const boardName = path.basename(boardFile, ".kicad_pcb");
-  const revision = "unknown";
-  const copperLayers = ["F.Cu", "B.Cu"];
-  const maskLayer = "F.Mask";
-  const silkscreenLayer = "F.SilkS";
-  const outlineLayer = "Edge.Cuts";
-  const thickness = 1.6;
-  const numPartsTop = 0;
-  const numPartsBottom = 0;
-
-  // Determine manufacturer choices (color, surface finish, etc.)
-  const choices: string[] = [];
-  if (profile.id === "jlcpcb") {
-    choices.push("Surface finish: HASL or ENIG (select on website)");
-    choices.push("Color: Green, Blue, Red, Black, White (select on website)");
-  } else if (profile.id === "pcbway") {
-    choices.push("Surface finish: HASL, ENIG, OSP (select on website)");
-    choices.push("Color: Green, Blue, Red, Black, White (select on website)");
-  } else if (profile.id === "generic") {
-    choices.push("Surface finish: Select on vendor website");
-    choices.push("Color: Select on vendor website");
-  }
-
-  // Create ORDER.txt
-  function getOrderText(
-    profile: VendorProfile,
-    boardName: string,
-    revision: string,
-    copperLayers: string[],
-    maskLayer: string,
-    silkscreenLayer: string,
-    outlineLayer: string,
-    thickness: number,
-    numPartsTop: number,
-    numPartsBottom: number,
-    choices: string[],
-  ): string {
-    const lines: string[] = [];
-    lines.push(`Board: ${boardName}`);
-    lines.push(`Revision: ${revision}`);
-    lines.push(`Copper layers: ${copperLayers.join(", ")}`);
-    lines.push(`Mask layer: ${maskLayer}`);
-    lines.push(`Silkscreen layer: ${silkscreenLayer}`);
-    lines.push(`Outline layer: ${outlineLayer}`);
-    lines.push(`Board thickness: ${thickness} mm`);
-    lines.push(`Top side parts: ${numPartsTop}`);
-    lines.push(`Bottom side parts: ${numPartsBottom}`);
-    lines.push("");
-    lines.push(`Manufacturer: ${profile.name} (${profile.id})`);
-    lines.push(`Service: ${profile.service}`);
-    lines.push("");
-    if (choices.length > 0) {
-      lines.push(`Please choose on the website:`);
-      for (const choice of choices) {
-        lines.push(`- ${choice}`);
-      }
-      lines.push("");
-    }
-    lines.push(`---`);
-    lines.push(`Note: Check the placement preview for correct rotations.`);
-    lines.push(`Rotations may differ between libraries and manufacturers;`);
-    lines.push(`do not correct rotations silently.`);
-    return lines.join("\n");
-  }
-
-  const orderContent = getOrderText(
+  const context: OrderPackageContext = {
+    root,
     profile,
-    boardName,
-    revision,
-    copperLayers,
-    maskLayer,
-    silkscreenLayer,
-    outlineLayer,
-    thickness,
-    numPartsTop,
-    numPartsBottom,
-    choices,
-  );
+    boardFile,
+    facts,
+    partNumbers,
+    cliPath: cli.path,
+    streams,
+  };
+  if (schematicFile) {
+    context.schematicFile = schematicFile;
+  }
+  if (options.variant !== undefined) {
+    context.variant = options.variant;
+  }
+  if (options.out !== undefined) {
+    context.out = options.out;
+  }
+  if (options.dryRun) {
+    context.dryRun = true;
+  }
+  return await runOrderPackage(context);
+}
 
-  await fs.writeFile(path.join(outputDir, "ORDER.txt"), orderContent, "utf8");
+async function statOptional(target: string): Promise<{ isDirectory(): boolean } | undefined> {
+  try {
+    return await fs.stat(target);
+  } catch {
+    return undefined;
+  }
+}
 
-  // Copy gerbers (with normalization for reproducibility)
-  const gerberDir = path.join(generateOutputDir, "gerbers");
-  if (
-    await fs
-      .stat(gerberDir)
-      .then(() => true)
-      .catch(() => false)
-  ) {
-    await fs.mkdir(path.join(outputDir, "gerbers"), { recursive: true });
-    const gerberOutputFiles = await fs.readdir(gerberDir);
-    for (const gf of gerberOutputFiles) {
-      const gfSource = path.join(gerberDir, gf);
-      const gfTarget = path.join(outputDir, "gerbers", gf);
-      const gfData = await fs.readFile(gfSource);
-      const normalizedData = gf === "safe-basic-job.gbrjob" ? normalizeJobFile(gfData) : normalizeGerberData(gfData);
-      await fs.writeFile(gfTarget, normalizedData);
+export function kicadCliHasStatsSupport(version?: string): boolean {
+  if (version === undefined || version.trim() === "") {
+    return true;
+  }
+  const major = parseKicadMajor(version);
+  return major === undefined || major >= 9;
+}
+
+async function collectOrderBoardFacts(cliPath: string, boardFile: string): Promise<OrderBoardFacts> {
+  try {
+    const board = await parsePcb(boardFile);
+    const stats = await collectOrderBoardStats(cliPath, boardFile);
+    return {
+      layerNames: board.layerNames,
+      copperLayers: board.copperLayers,
+      requiredGerberLayers: requiredOrderGerberLayers(board.layerNames),
+      revision: board.revision,
+      width: stats.width,
+      height: stats.height,
+      thickness: stats.thickness,
+      componentCounts: {
+        tht: stats.components.tht ?? 0,
+        smd: stats.components.smd ?? 0,
+        unspecified: stats.components.unspecified ?? 0,
+      },
+      drillHoles: (stats.drillHoles ?? []).map((hole) => ({
+        count: hole.count ?? 0,
+        plated: hole.plated ?? false,
+        ...(hole.start_layer ? { startLayer: hole.start_layer } : {}),
+        ...(hole.stop_layer ? { stopLayer: hole.stop_layer } : {}),
+      })),
+      footprints: board.footprints,
+    };
+  } catch {
+    // Unreadable board or stats: report "not stated in the board file"
+    // instead of guessing.
+    return {
+      layerNames: [],
+      copperLayers: [],
+      requiredGerberLayers: [],
+      revision: undefined,
+      width: undefined,
+      height: undefined,
+      thickness: undefined,
+      componentCounts: { tht: 0, smd: 0, unspecified: 0 },
+      drillHoles: [],
+      footprints: [],
+    };
+  }
+}
+
+async function collectOrderBoardStats(
+  cliPath: string,
+  boardFile: string,
+): Promise<{
+  width?: string | undefined;
+  height?: string | undefined;
+  thickness?: string | undefined;
+  components: { tht: number; smd: number; unspecified: number };
+  drillHoles: Array<{ count?: number; plated?: boolean; start_layer?: string; stop_layer?: string }>;
+}> {
+  const workDir = await fs.mkdtemp(path.join(os.tmpdir(), "boardreadyops-order-stats-"));
+  try {
+    const statsPath = path.join(workDir, "order-board-stats.json");
+    const result = await runProcess(cliPath, [
+      "pcb",
+      "export",
+      "stats",
+      "--format",
+      "json",
+      "--units",
+      "mm",
+      "--output",
+      statsPath,
+      boardFile,
+    ]);
+    if (result.code !== 0) {
+      throw new Error(
+        `kicad-cli pcb export stats failed: ${[result.stdout, result.stderr]
+          .map((text) => text.trim())
+          .filter(Boolean)
+          .join(" ")}`,
+      );
+    }
+    const json = JSON.parse(await fs.readFile(statsPath, "utf8")) as OrderStatsJson;
+    const components = json.components ?? {};
+    return {
+      width: json.board?.width ?? undefined,
+      height: json.board?.height ?? undefined,
+      thickness: json.board?.board_thickness ?? undefined,
+      components: {
+        tht: components.tht?.total ?? 0,
+        smd: components.smd?.total ?? 0,
+        unspecified: components.unspecified?.total ?? 0,
+      },
+      drillHoles: json.drill_holes ?? [],
+    };
+  } finally {
+    await fs.rm(workDir, { recursive: true, force: true }).catch(() => undefined);
+  }
+}
+
+async function collectPartNumbers(schematicFile?: string): Promise<Map<string, string>> {
+  const partNumbers = new Map<string, string>();
+  if (!schematicFile) {
+    return partNumbers;
+  }
+  const schematic = await parseSchematic(schematicFile);
+  for (const component of schematic.components) {
+    if (component.reference && component.mpn) {
+      partNumbers.set(component.reference, component.mpn);
     }
   }
+  return partNumbers;
+}
 
-  // Copy drill file (with normalization for reproducibility)
-  const drillOutputFiles = await globFiles(generateOutputDir, ["**/*.drl", "**/*.xln"]);
-  for (const df of drillOutputFiles) {
-    const dfTarget = path.join(outputDir, path.basename(df));
-    const dfData = await fs.readFile(df);
-    const normalizedData = normalizeDrillData(dfData);
-    await fs.writeFile(dfTarget, normalizedData);
-  }
-
-  // Copy BOM (with normalization for reproducibility)
-  const bomOutputFiles = await globFiles(generateOutputDir, ["**/bom.csv", "**/BOM*.csv", "**/bill-of-materials*.csv"]);
-  for (const bf of bomOutputFiles) {
-    const bfTarget = path.join(outputDir, path.basename(bf));
-    const bfData = await fs.readFile(bf);
-    const normalizedData = normalizeBomData(bfData);
-    await fs.writeFile(bfTarget, normalizedData);
-  }
-
-  // Copy position file (with normalization for reproducibility)
-  const positionOutputFiles = await globFiles(generateOutputDir, [
-    "**/positions.csv",
-    "**/CPL*.csv",
-    "**/*-top-pos.csv",
-    "**/*-bottom-pos.csv",
-  ]);
-  for (const pf of positionOutputFiles) {
-    const pfTarget = path.join(outputDir, path.basename(pf));
-    const pfData = await fs.readFile(pf);
-    const normalizedData = normalizePositionsData(pfData);
-    await fs.writeFile(pfTarget, normalizedData);
-  }
-
-  // ===== Create the ZIP =====
-  // Create ZIP with deterministic timestamp and stored compression for reproducibility.
-  // Same input (board + profile) always produces same file contents and ordering,
-  // so fixed timestamps and stored (uncompressed) mode ensure the ZIP bytes are
-  // identical across runs. Using stored mode avoids non-deterministic zlib output.
-  const zipPath = options.out ?? `${outputDir}.zip`;
-
-  // Collect all files for ZIP
-  const zipFiles: Array<{ name: string; data: Buffer; store: boolean }> = [];
-
-  // Add all files from output directory with stored compression
-  const outputDirFiles = await fs.readdir(outputDir);
-  for (const file of outputDirFiles) {
-    const filePath = path.join(outputDir, file);
-    const stat = await fs.stat(filePath);
-    if (stat.isFile()) {
-      zipFiles.push({ name: file, data: await fs.readFile(filePath), store: true });
+function printBlockingFindings(findings: Finding[], failOn: FailOn, stream: NodeJS.WritableStream): void {
+  for (const finding of findings) {
+    if (!shouldFail([finding], failOn)) {
+      continue;
     }
+    stream.write(`Blocking finding: ${finding.ruleId}: ${finding.message} (${finding.resource.path})\n`);
   }
-
-  // Add gerbers subdirectory files with stored compression
-  const gerberDir2 = path.join(outputDir, "gerbers");
-  if (
-    await fs
-      .stat(gerberDir2)
-      .then(() => true)
-      .catch(() => false)
-  ) {
-    const gerberFiles2 = await fs.readdir(gerberDir2);
-    for (const gf of gerberFiles2) {
-      const gfPath = path.join(gerberDir2, gf);
-      const gfStat = await fs.stat(gfPath);
-      if (gfStat.isFile()) {
-        zipFiles.push({ name: `gerbers/${gf}`, data: await fs.readFile(gfPath), store: true });
-      }
-    }
-  }
-
-  const zipDate = new Date(0);
-
-  const zipBuffer = createZipBuffer(zipFiles, zipDate);
-  await fs.mkdir(path.dirname(zipPath), { recursive: true });
-  await fs.writeFile(zipPath, zipBuffer);
-
-  streams.stdout.write(`Order package written to ${zipPath}\n`);
-  streams.stdout.write(`Files included: ${zipFiles.length}\n`);
-  streams.stdout.write(`ORDER.txt created with manufacturer requirements\n`);
-
-  // Clean up generated outputs
-  await fs.rm(generateOutputDir, { recursive: true, force: true });
-
-  return 0;
 }

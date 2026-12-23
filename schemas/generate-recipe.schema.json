@@ -41,6 +41,11 @@
           "type": "string",
           "minLength": 1,
           "description": "Output path, relative to the recipe output directory. Defaults to a per-kind path. Gerber and drill outputs are directories; all other outputs are files."
+        },
+        "options": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Extra kicad-cli arguments for this step, inserted before the input file."
         }
       }
     }

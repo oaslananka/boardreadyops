@@ -2,9 +2,7 @@
 
 `boardreadyops run [path]` runs the full pipeline. `boardreadyops check [path]` is the concise preflight form for local and CI use. `boardreadyops check <rule-id> [path]` runs one rule. `boardreadyops fix [path]` plans and applies safe automated fixes. `boardreadyops generate [path]` produces first-party KiCad manufacturing outputs. `boardreadyops sbom [path]` emits a CycloneDX hardware SBOM from the captured fabrication BOM. `boardreadyops explain <rule-id> [path]` prints rule-specific diagnostics when that rule exposes an explainer.
 
-`boardreadyops order --for <jlcpcb|pcbway|generic> [--out <file.zip>]` creates a fabrication order package ZIP for a chosen manufacturer, with Gerber, drill, BOM, placement files and an ORDER.txt summary.
-
- creates a fabrication order package ZIP for a chosen manufacturer, with Gerber, drill, BOM, placement files and an ORDER.txt summary. `doctor`, `schema`, `vendor`, and `init` support setup and automation.
+`boardreadyops order --for <jlcpcb|pcbway|generic> [--out <file.zip>]` creates a fabrication order package ZIP for a chosen manufacturer, with Gerber, drill, BOM, placement files and an ORDER.txt summary. The order command requires KiCad 9 or newer because it reads `pcb export stats` for board facts. `doctor`, `schema`, `vendor`, and `init` support setup and automation.
 
 Use `--project <path>` with `run` or `check` to restrict a workspace scan to one project directory or `.kicad_pro` file. Use `--concurrency <count>` to cap concurrent project execution when a workspace contains multiple boards.
 
