@@ -18,7 +18,15 @@ export interface PcbFootprint {
   reference: string;
   footprint: string;
   dnp: boolean;
+  /** True only for KiCad's own "do not populate" attribute; `dnp` also trusts the text "not populated". */
+  dnpAttribute: boolean;
   boardOnly: boolean;
+  /** Linked to a schematic symbol; false for a part that was placed only on the board. */
+  hasSymbol: boolean;
+  /** Present as the `exclude_from_pos_files` footprint attribute. */
+  excludeFromPosFiles: boolean;
+  /** Present as the `exclude_from_bom` footprint attribute. */
+  excludeFromBom: boolean;
   mountType?: "smd" | "through_hole" | "virtual" | "unknown" | undefined;
   layers: string[];
   at?:
@@ -43,6 +51,7 @@ export interface ParsedPcb {
   outlineBounds?: PcbOutlineBounds | undefined;
   revision?: string | undefined;
   drillSizes: string[];
+  layerNames: string[];
   copperLayers: string[];
   /** Actual plot-capable copper, including KiCad jumper-layer designation. */
   plotCopperLayers: string[];
@@ -67,6 +76,7 @@ export function describePcb(model: KiCadDocumentModel): ParsedPcb {
     footprints: footprints(model),
     revision: revision(model),
     drillSizes: drillSizes(model),
+    layerNames: layerNames(model),
     copperLayers: copperLayerNames,
     plotCopperLayers: pcbPlotLayers(model),
     copperAreas: copperAreas(model),
@@ -92,7 +102,11 @@ function footprints(model: KiCadDocumentModel): PcbFootprint[] {
       reference,
       footprint: listValue(footprint) ?? "",
       dnp: attributes.has("dnp") || /not\s+populated/i.test(sourceText(model, footprint)),
+      dnpAttribute: attributes.has("dnp"),
       boardOnly: attributes.has("board_only"),
+      hasSymbol: directChildLists(footprint, "path").length > 0,
+      excludeFromPosFiles: attributes.has("exclude_from_pos_files"),
+      excludeFromBom: attributes.has("exclude_from_bom"),
       mountType: footprintMountType(footprint, attributes),
       layers: findKiCadLists(footprint, "layer")
         .map((layer) => listValue(layer) ?? "")
@@ -150,6 +164,14 @@ function pcbPlotLayers(model: KiCadDocumentModel): string[] {
     .map((layer) => listValue(layer, 1) ?? "")
     .filter((layer) => /^(?:F|B|In\d+)\.Cu$/u.test(layer));
   return layers.length ? [...new Set(layers)] : copperLayers(model);
+}
+
+/** Every layer the board has, by KiCad's own names; without a layer table, the layers its items use. */
+function layerNames(model: KiCadDocumentModel): string[] {
+  const table = findKiCadLists(model, "layers").at(0);
+  const defined = (table ? directChildLists(table) : []).map((layer) => listValue(layer, 1) ?? "").filter(Boolean);
+  const used = () => findKiCadLists(model, "layer").map((layer) => listValue(layer) ?? "");
+  return [...new Set(defined.length > 0 ? defined : used())];
 }
 
 function copperLayers(model: KiCadDocumentModel): string[] {
