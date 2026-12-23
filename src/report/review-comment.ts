@@ -83,6 +83,9 @@ function decisionLine(result: RunResult): string {
   if (result.policy?.enforced) {
     parts.push(`policy ${result.policy.status}`);
   }
+  if (result.ruleProfile) {
+    parts.push(`rule profile ${result.ruleProfile.name} (${result.ruleProfile.id})`);
+  }
   const modeBadge = result.releaseMode ? `${releaseModeEmoji(result.releaseMode)} ${result.releaseMode} | ` : "";
   return `**Decision: ${failed ? "❌ FAIL" : "✅ PASS"}** — ${modeBadge}${parts.join("; ")}`;
 }

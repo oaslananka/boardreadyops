@@ -185,6 +185,8 @@ export const en = {
   "report.bomRisk.noRisk": "No BOM supply-chain risk detected.",
   "report.notChecked": "Not checked",
   "report.releaseMode.title": "Release Mode",
+  "report.ruleProfile.title": "Rule Profile",
+  "report.ruleProfile.label": "Rule profile: {name} ({id})",
   "report.releaseMode.prototype":
     "Controlled risk is allowed. Missing recommended outputs and expired waivers are advisory.",
   "report.releaseMode.pilot": "Stricter review applies. Missing recommended outputs are advisory but flagged.",

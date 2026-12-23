@@ -119,6 +119,7 @@ export function runnerReportFromResult(report: RunResult): NonNullable<RunnerExe
       low: report.summary.low,
       info: report.summary.info,
     },
+    ...(report.ruleProfile ? { ruleProfile: report.ruleProfile } : {}),
     ...(report.readiness
       ? {
           readiness: {

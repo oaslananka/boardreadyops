@@ -185,7 +185,10 @@ export async function releasePrepareCommand(
     return 3;
   }
 
-  const result = await runPipeline(pipelineInputFromCli(root, options, false));
+  const result = await runPipeline({
+    ...pipelineInputFromCli(root, options, false),
+    ruleProfileOverride: "standard",
+  });
   const validate: PrepareValidationStage = {
     status: result.summary.failed || (result.notChecked?.length ?? 0) > 0 ? "failed" : "passed",
     summary: result.summary,

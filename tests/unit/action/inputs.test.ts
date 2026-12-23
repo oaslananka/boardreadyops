@@ -1,5 +1,7 @@
+import fs from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { detectActionGate, readActionInputs } from "../../../src/action/inputs.js";
 
 describe("action gate detection", () => {
@@ -154,5 +156,20 @@ describe("action gate detection", () => {
       cloudUpload: "snapshots",
       cloudServer: "https://custom.boardreadyops.com",
     });
+  });
+
+  it("treats an absent default config file as zero-configuration and preserves explicit config paths", async () => {
+    const workspace = await fs.mkdtemp(path.join(os.tmpdir(), "boardreadyops-action-config-"));
+    onTestFinished(async () => {
+      await fs.rm(workspace, { recursive: true, force: true });
+    });
+    vi.stubEnv("INPUT_CONFIG", "boardreadyops.yml");
+    expect(readActionInputs(workspace).config).toBeUndefined();
+
+    await fs.writeFile(path.join(workspace, "boardreadyops.yml"), "version: 1\n", "utf8");
+    expect(readActionInputs(workspace).config).toBe(path.join(workspace, "boardreadyops.yml"));
+
+    vi.stubEnv("INPUT_CONFIG", "config/custom.yml");
+    expect(readActionInputs(workspace).config).toBe(path.join(workspace, "config/custom.yml"));
   });
 });

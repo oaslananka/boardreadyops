@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import path from "node:path";
 import * as core from "@actions/core";
 import type { PipelineOptions } from "../core/context.js";
@@ -37,7 +38,7 @@ export function readActionInputs(workspace = process.env.GITHUB_WORKSPACE ?? pro
     cwd: root,
     path: workspacePath(root, core.getInput("path") || "."),
     project: optionalPath(root, core.getInput("project")),
-    config: optionalPath(root, core.getInput("config") || "boardreadyops.yml"),
+    config: configInput(root, core.getInput("config") || "boardreadyops.yml"),
     mode: modeInput(core.getInput("mode") || "warn"),
     executionPolicy: boolInput("safe-mode", false) ? "safe" : "standard",
     releaseMode: releaseModeInput(core.getInput("release-mode")),
@@ -193,6 +194,18 @@ function workspacePath(workspace: string, value: string): string {
 function optionalPath(workspace: string, value: string): string | undefined {
   const trimmed = value.trim();
   return trimmed === "" ? undefined : workspacePath(workspace, trimmed);
+}
+
+function configInput(workspace: string, value: string): string | undefined {
+  const trimmed = value.trim();
+  if (trimmed === "") {
+    return undefined;
+  }
+  const resolved = workspacePath(workspace, trimmed);
+  if (trimmed === "boardreadyops.yml" && !existsSync(resolved)) {
+    return undefined;
+  }
+  return resolved;
 }
 
 function bomInput(workspace: string, value: string): string | undefined {

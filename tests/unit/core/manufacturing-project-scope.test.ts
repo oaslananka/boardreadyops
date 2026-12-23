@@ -170,6 +170,7 @@ describe("manufacturing evidence belongs to the selected KiCad project", () => {
       ...selected,
       "shared/authorized-bom.csv": "Reference,MPN\nR99,\n",
       "hardware/broken/bom.csv": "Reference,MPN\nR100,\n",
+      "boardreadyops.yml": "version: 1\nfail-on: never\n",
     });
     const result = await runPipeline({
       path: root,

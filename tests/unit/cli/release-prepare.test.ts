@@ -165,4 +165,26 @@ describe("release prepare command", () => {
     expect(code).toBe(3);
     expect(io.output().stderr).toContain("kicad-cli");
   });
+
+  it("keeps standard rule severities for release prepare without a configuration file", async () => {
+    const project = await copyFixtureProject();
+    const io = streams();
+    const code = await releasePrepareCommand(
+      project,
+      { skipGenerate: true, kicadCli: missingKicadCli, quiet: true },
+      io.streams,
+    );
+    const summaryPath = path.join(project, "build", "boardreadyops-release", "release-prepare.json");
+    const summary = JSON.parse(await fs.readFile(summaryPath, "utf8")) as {
+      stages: { validate: { status: string; summary: { high: number; maxSeverity: string; failed: boolean } } };
+      decision: { status: string };
+    };
+
+    expect(code).toBe(1);
+    expect(summary.stages.validate.status).toBe("failed");
+    expect(summary.stages.validate.summary.high).toBeGreaterThan(0);
+    expect(summary.stages.validate.summary.maxSeverity).toBe("high");
+    expect(summary.stages.validate.summary.failed).toBe(true);
+    expect(summary.decision.status).toBe("fail");
+  });
 });

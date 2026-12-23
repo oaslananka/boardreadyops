@@ -15,7 +15,7 @@ Checks PCB title-block revisions against the configured release tag pattern.
 
 ## When It Fires
 
-Fires when revision is empty or does not match the configured pattern.
+Fires when revision is empty or does not match the configured pattern. The first-run default profile reports it as an info next step.
 
 ## Configuration Example
 

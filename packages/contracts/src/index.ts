@@ -370,6 +370,13 @@ const releaseRunResultBaseSchema = z
       .refine((value) => Object.keys(value).length > 0, "tool versions cannot be empty")
       .optional(),
     reportLinks: z.array(releaseRunReportLinkSchema).max(20).default([]),
+    ruleProfile: z
+      .object({
+        id: z.enum(["standard", "first-run"]),
+        name: z.string().trim().min(1).max(128),
+      })
+      .strict()
+      .optional(),
     readiness: releaseRunReadinessSchema.optional(),
     waivers: releaseRunWaiversSchema.optional(),
     hardwareImpact: hardwareImpactV1Schema.optional(),

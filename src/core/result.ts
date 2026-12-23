@@ -8,6 +8,7 @@ import type { FirmwareSnapshot } from "./firmware.js";
 import type { NotCheckedRule } from "./not-checked.js";
 import type { LoadedPlugin } from "./plugin-loader.js";
 import type { PolicyEvaluation } from "./policy.js";
+import type { RuleProfileMetadata } from "./profiles.js";
 import type { ReadinessScore } from "./readiness.js";
 import type { FindingEvidenceSummary, RuleCategorySummary } from "./rule-registry.js";
 import type { WaiverStatus } from "./waivers.js";
@@ -68,6 +69,7 @@ export interface RunResult {
   status?: "passed" | "failed" | undefined;
   exitCode?: number | undefined;
   releaseMode?: ReleaseMode | undefined;
+  ruleProfile?: RuleProfileMetadata | undefined;
   summary: FindingSummary;
   categoryBreakdown?: RuleCategorySummary[] | undefined;
   /** What the findings rest on: measured versus inferred, and which inferences can block. */

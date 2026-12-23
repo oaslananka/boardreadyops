@@ -46,6 +46,7 @@ export function formatMarkdown(
       ? { ...result.evidence, hasBlockingOnInference: result.evidence.blockingOnInference.length > 0 }
       : undefined;
   const releaseModeView = result.releaseMode ? formatReleaseMode(result.releaseMode, locale) : undefined;
+  const ruleProfileView = result.ruleProfile ? { id: result.ruleProfile.id, name: result.ruleProfile.name } : undefined;
   const notChecked = result.notChecked ?? [];
   return Mustache.render(
     prCommentTemplate,
@@ -69,6 +70,8 @@ export function formatMarkdown(
       bomRisk: bomRiskView,
       hasReleaseMode: Boolean(releaseModeView),
       releaseModeView,
+      hasRuleProfile: Boolean(ruleProfileView),
+      ruleProfileView,
       hasNotChecked: notChecked.length > 0,
       notChecked,
       labels: markdownLabels(locale),
@@ -142,6 +145,7 @@ function markdownLabels(locale: Locale): Record<string, string> {
     ref: t("report.ref", {}, locale),
     releaseModeTitle: t("report.releaseMode.title", {}, locale),
     reportTitle: t("report.title", {}, locale),
+    ruleProfileTitle: t("report.ruleProfile.title", {}, locale),
     status: t("report.status", {}, locale),
     topFindings: t("report.topFindings", {}, locale),
     total: t("report.total", {}, locale),

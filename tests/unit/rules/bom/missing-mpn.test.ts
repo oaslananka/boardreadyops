@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { runPipeline } from "../../../../src/core/pipeline.js";
 import { expectRule, runFixture, writeFixture } from "../helpers.js";
 
+const strictConfig = "version: 1\nfail-on: never\n";
+
 describe("bom.missing-mpn", () => {
   it("flags populated BOM rows without manufacturer part numbers", async () => {
     const result = await runFixture("bom-missing-mpn");
@@ -15,6 +17,7 @@ describe("bom.missing-mpn", () => {
       "board.kicad_sch":
         '(kicad_sch (symbol (lib_id "power:GND") (in_bom no) (on_board no) (property "Reference" "#PWR01")) (symbol (lib_id "Mechanical:Fiducial") (in_bom no) (property "Reference" "FID1")) (symbol (lib_id "Device:R") (in_bom yes) (property "Reference" "R1")) (symbol (lib_id "Device:C") (property "Reference" "C1")) (symbol (lib_id "Device:U") (in_bom yes) (property "Reference" "U1") (property "MPN" "ABC123")) (symbol (lib_id "Device:R") (property "Reference" "R2") (property "DNP" "true")))',
       "board.kicad_pcb": '(kicad_pcb (title_block (rev "v1.0")))',
+      "boardreadyops.yml": strictConfig,
     });
     const result = await runPipeline({ path: dir, rules: ["bom.missing-mpn"], failOn: "never" });
     const findings = expectRule(result, "bom.missing-mpn", 2);
@@ -27,6 +30,7 @@ describe("bom.missing-mpn", () => {
       "board.kicad_sch":
         '(kicad_sch (symbol (lib_id "power:VCC") (property "Reference" "#PWR010")) (symbol (lib_id "power:PWR_FLAG") (in_bom yes) (property "Reference" "#FLG01")) (symbol (lib_id "Graphic:OSHW") (property "Reference" "#SYM01")) (symbol (lib_id "Device:R") (property "Reference" "R1")))',
       "board.kicad_pcb": '(kicad_pcb (title_block (rev "v1.0")))',
+      "boardreadyops.yml": strictConfig,
     });
     const result = await runPipeline({ path: dir, rules: ["bom.missing-mpn"], failOn: "never" });
     const findings = expectRule(result, "bom.missing-mpn", 1);
@@ -38,6 +42,7 @@ describe("bom.missing-mpn", () => {
       "board.kicad_pro": "{}",
       "board.kicad_sch": "(kicad_sch)",
       "board.kicad_pcb": '(kicad_pcb (title_block (rev "v1.0")))',
+      "boardreadyops.yml": strictConfig,
       "manual.csv": "Reference,MPN\n#PWR010,\nR1,\n",
     });
     const result = await runPipeline({
@@ -59,6 +64,7 @@ describe("bom.missing-mpn", () => {
       "board.kicad_pro": "{}",
       "board.kicad_sch": '(kicad_sch (symbol (in_bom no) (property "Reference" "#PWR01")))',
       "board.kicad_pcb": '(kicad_pcb (title_block (rev "v1.0")))',
+      "boardreadyops.yml": strictConfig,
       "manual.csv": "Reference,MPN\n#PWR01,\n",
     });
     const result = await runPipeline({
@@ -75,6 +81,7 @@ describe("bom.missing-mpn", () => {
       "board.kicad_pro": "{}",
       "board.kicad_sch": "(kicad_sch)",
       "board.kicad_pcb": '(kicad_pcb (title_block (rev "v1.0")))',
+      "boardreadyops.yml": strictConfig,
       "manual.csv": "Reference,MPN\nR1,\nR2,ABC\n",
     });
     const explicit = await runPipeline({
@@ -95,6 +102,7 @@ describe("bom.missing-mpn", () => {
         )
       )`,
       "board.kicad_pcb": '(kicad_pcb (title_block (rev "v1.0")))',
+      "boardreadyops.yml": strictConfig,
     });
     const fallback = await runPipeline({ path: schematicOnly, rules: ["bom.missing-mpn"], failOn: "never" });
     const findings = expectRule(fallback, "bom.missing-mpn", 1);

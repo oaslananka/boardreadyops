@@ -30,7 +30,7 @@ update channel. Select a newer reviewed full release tag or commit SHA to upgrad
 | --- | --- | --- |
 | `path` | `.` | Directory to scan. |
 | `project` | `` | Explicit .kicad_pro path. If omitted, all discovered projects are scanned. |
-| `config` | `boardreadyops.yml` | Path to boardreadyops.yml. |
+| `config` | `boardreadyops.yml` | Path to boardreadyops.yml. If the default file is absent, the first-run default profile is used. |
 | `mode` | `warn` | warn or enforce |
 | `release-mode` | `` | Manufacturing release context. One of prototype, pilot, production. Empty disables release mode behavior. |
 | `safe-mode` | `false` | Disable repository plugins, notifier dispatch, and trusted GitHub write operations for restricted execution. |

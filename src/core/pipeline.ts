@@ -30,6 +30,13 @@ import { createLogger, type Logger } from "./logger.js";
 import { applyNotCheckedOutcome, type NotCheckedRule } from "./not-checked.js";
 import { loadPlugins } from "./plugin-loader.js";
 import { evaluatePolicy } from "./policy.js";
+import {
+  applyRuleProfileConfig,
+  applyRuleProfileFindings,
+  type RuleProfileDefinition,
+  resolveRuleProfile,
+  ruleProfileMetadata,
+} from "./profiles.js";
 import { computeReadiness, type ReadinessScore } from "./readiness.js";
 import { type ProjectBom, projectBomComponent, type RunResult } from "./result.js";
 import { categorizeFindings, checkRuleCapabilities, listRules, summarizeFindingEvidence } from "./rule-registry.js";
@@ -46,6 +53,7 @@ interface PipelineContext {
   missingExplicitGate: string | undefined;
   loaded: LoadedConfig;
   notChecked: NotCheckedRule[];
+  ruleProfile: RuleProfileDefinition;
 }
 
 const MAX_RULE_ERROR_MESSAGE_LENGTH = 500;
@@ -187,7 +195,12 @@ async function initializePipelineContext(
   const cwd = input.cwd ?? process.cwd();
   const root = await canonicalRoot(path.resolve(cwd, normalizePathInput(input.path ?? ".")));
   const loaded = await loadConfig(root, input.config);
-  const loadedConfig = { ...defaultConfig(), ...loaded.config };
+  const ruleProfile = resolveRuleProfile({
+    configured: loaded.path !== undefined,
+    explicitReleaseMode: input.releaseMode !== undefined,
+    override: input.ruleProfileOverride,
+  });
+  const loadedConfig = applyRuleProfileConfig({ ...defaultConfig(), ...loaded.config }, ruleProfile);
 
   const gate = input.gate ? loadedConfig.gates?.[input.gate] : undefined;
   const missingExplicitGate =
@@ -219,6 +232,7 @@ async function initializePipelineContext(
     missingExplicitGate,
     loaded,
     notChecked: [],
+    ruleProfile,
   };
 }
 
@@ -388,9 +402,10 @@ function logFalsePositiveSignals(ctx: PipelineContext, signals: FalsePositiveSig
 }
 
 async function postProcessPhase(ctx: PipelineContext, findings: Finding[], projects: ProjectContext[]) {
+  const profileFindings = applyRuleProfileFindings(ctx.ruleProfile, findings);
   const gatedFindings = sortFindings([
-    ...findings,
-    ...gateRequirementFindings(findings, ctx.gate?.require ?? [], projects),
+    ...profileFindings,
+    ...gateRequirementFindings(profileFindings, ctx.gate?.require ?? [], projects),
   ]);
   const sorted = await controlledFindings(ctx.root, ctx.config, ctx.options, gatedFindings);
   const waiverResult = applyWaivers(sorted, ctx.config.waivers ?? []);
@@ -552,6 +567,7 @@ function assembleRunResult({
       version: boardReadyVersion,
     },
     ...(releaseMode ? { releaseMode } : {}),
+    ruleProfile: ruleProfileMetadata(ctx.ruleProfile),
     summary,
     categoryBreakdown: categorizeFindings(effectiveFindings),
     evidence: summarizeFindingEvidence(effectiveFindings, ctx.options.failOn),

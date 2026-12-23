@@ -4,6 +4,10 @@
 
 > **{{labels.releaseModeTitle}}:** {{releaseModeView.badge}} — {{releaseModeView.description}}
 {{/hasReleaseMode}}
+{{#hasRuleProfile}}
+
+> **{{labels.ruleProfileTitle}}:** {{ruleProfileView.name}} (`{{ruleProfileView.id}}`)
+{{/hasRuleProfile}}
 
 {{#hasNotChecked}}
 ## {{labels.notChecked}}
