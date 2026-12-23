@@ -468,6 +468,7 @@
               "pad": { "type": "string" },
               "net": { "type": "string" },
               "layer": { "type": "string" },
+              "layers": { "type": "array", "items": { "type": "string" } },
               "x": { "type": "number" },
               "y": { "type": "number" }
             }

@@ -3,7 +3,8 @@ import type { RuleContext } from "../core/context.js";
 import type { Finding, Severity } from "../core/findings.js";
 import { detectKicadCli, runKicadReport } from "../kicad/cli.js";
 import type { KicadDiagnostic } from "../kicad/parsers/drc-report.js";
-import { type KicadReportItem, parseKicadReportItems } from "../kicad/parsers/report-items.js";
+import { parseKicadReportItems } from "../kicad/parsers/report-items.js";
+import type { FindingAffectedItem } from "../util/affected-item.js";
 import { redactControlCharacters } from "../util/strings.js";
 import { kicadSeverityToFindingSeverity } from "./drc/severity-map.js";
 import { configuredSeverity, finding } from "./helpers.js";
@@ -60,33 +61,37 @@ function kicadFindingLocation(
   base: Finding["location"],
   diagnostic: KicadDiagnostic,
   command: "drc" | "erc",
-  items: KicadReportItem[],
+  items: FindingAffectedItem[],
 ): Finding["location"] {
   if (command === "erc") {
     const sheet = sheetName(diagnostic.raw.sheet);
-    return sheet === undefined ? base : { ...(base ?? {}), sheet };
+    return sheet === undefined ? base : { ...base, sheet };
   }
   const item = boardItem(items);
-  if (!item || item.x === undefined || item.y === undefined) {
+  if (item?.x === undefined || item?.y === undefined) {
     return base;
   }
+  const layer = item.layer ?? item.layers?.[0];
   return {
-    ...(base ?? {}),
+    ...base,
     boardCoordinates: {
       x: item.x,
       y: item.y,
-      ...(item.layer === undefined ? {} : { layer: item.layer }),
+      ...(layer !== undefined ? { layer } : {}),
       units: "mm",
     },
   };
 }
 
-function boardItem(items: KicadReportItem[]): KicadReportItem | undefined {
+function boardItem(items: FindingAffectedItem[]): FindingAffectedItem | undefined {
   const positioned = items.filter(hasPosition);
-  return positioned.find((item) => item.layer !== "Edge.Cuts") ?? positioned[0];
+  return (
+    positioned.find((item) => item.kind !== "zone" && item.layer !== "Edge.Cuts") ??
+    positioned.find((item) => item.kind !== "zone")
+  );
 }
 
-function hasPosition(item: KicadReportItem): boolean {
+function hasPosition(item: FindingAffectedItem): boolean {
   return item.x !== undefined && item.y !== undefined;
 }
 

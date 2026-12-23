@@ -10,7 +10,7 @@ Findings emitted for a KiCad project include `project`, the owning `.kicad_pro` 
 
 Each finding includes stable `ruleId`, `severity`, `message`, `resource`, and `fingerprint` fields. Optional fields include `location`, `affectedItems`, `details`, `references`, `fix`, `confidence`, and `suppressed`. Severity values are `critical`, `high`, `medium`, `low`, and `info`.
 
-For KiCad DRC, unconnected-item, and schematic-parity findings, `location.boardCoordinates` holds the first reported item position in millimetres, preferring an item that is not on `Edge.Cuts`, together with its layer when KiCad names one. ERC findings use `location.sheet` instead. `affectedItems` lists each reported item with only the fields KiCad actually provided: `uuid`, `kind`, `reference`, `pad`, `net`, `layer`, `x`, and `y` (millimetres).
+For KiCad DRC, unconnected-item, and schematic-parity findings, `location.boardCoordinates` holds the first reported item position in millimetres that is neither a zone nor on `Edge.Cuts`; only when no such item exists does it fall back to the first item that is not a zone. A zone never provides `boardCoordinates`, because its position is the first corner of its outline. `boardCoordinates.layer` is the single layer, or else the first of `layers`. ERC findings use `location.sheet` instead. `affectedItems` lists each reported item with only the fields KiCad actually provided: `uuid`, `kind`, `reference`, `pad`, `net`, `layer`, `layers`, `x`, and `y` (millimetres).
 
 Fabrication snapshots keep BOM source paths so pull request diffs can distinguish the same reference designator across configured projects.
 

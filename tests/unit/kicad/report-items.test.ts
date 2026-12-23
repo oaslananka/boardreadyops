@@ -13,87 +13,146 @@ function parse(description: string, extra: Record<string, unknown> = {}, units =
   )[0];
 }
 
+const table: Array<{ description: string; expected: Record<string, unknown> }> = [
+  {
+    description: "Track [Net-(J8-SWCLK)] on In4.Cu, length 3.83 mm",
+    expected: { uuid, kind: "track", net: "Net-(J8-SWCLK)", layer: "In4.Cu", x: 1.5, y: 2.5 },
+  },
+  {
+    description: "Track [/D[0]] on F.Cu, length 1 mm",
+    expected: { uuid, kind: "track", net: "/D[0]", layer: "F.Cu", x: 1.5, y: 2.5 },
+  },
+  {
+    description: "Via [GND] on F.Cu - B.Cu",
+    expected: { uuid, kind: "via", net: "GND", layers: ["F.Cu", "B.Cu"], x: 1.5, y: 2.5 },
+  },
+  {
+    description: "Blind via [GND] on F.Cu - B.Cu",
+    expected: { uuid, kind: "via", net: "GND", layers: ["F.Cu", "B.Cu"], x: 1.5, y: 2.5 },
+  },
+  {
+    description: "Buried via [GND] on F.Cu - B.Cu",
+    expected: { uuid, kind: "via", net: "GND", layers: ["F.Cu", "B.Cu"], x: 1.5, y: 2.5 },
+  },
+  {
+    description: "Micro via [GND] on F.Cu - B.Cu",
+    expected: { uuid, kind: "via", net: "GND", layers: ["F.Cu", "B.Cu"], x: 1.5, y: 2.5 },
+  },
+  {
+    description: "Zone [GND] on F.Cu, priority 0",
+    expected: { uuid, kind: "zone", net: "GND", layer: "F.Cu", x: 1.5, y: 2.5 },
+  },
+  {
+    description: "Zone [GND] on F.Cu, B.Cu and 3 more, priority 0",
+    expected: { uuid, kind: "zone", net: "GND", layers: ["F.Cu", "B.Cu"], x: 1.5, y: 2.5 },
+  },
+  {
+    description: "Zone [GND] on F.Cu and B.Cu, priority 1",
+    expected: { uuid, kind: "zone", net: "GND", layers: ["F.Cu", "B.Cu"], x: 1.5, y: 2.5 },
+  },
+  {
+    description: "Zone [GND] on bottom_copper and PWR",
+    expected: { uuid, kind: "zone", net: "GND", layers: ["bottom_copper", "PWR"], x: 1.5, y: 2.5 },
+  },
+  {
+    description: "Via [GND] on F.Cu",
+    expected: { uuid, kind: "via", net: "GND", layer: "F.Cu", x: 1.5, y: 2.5 },
+  },
+  {
+    description: "Zone [GND] on F.Cu and B.Cu",
+    expected: { uuid, kind: "zone", net: "GND", layers: ["F.Cu", "B.Cu"], x: 1.5, y: 2.5 },
+  },
+  {
+    description: "NPTH pad 1 [X] of U1",
+    expected: { uuid, kind: "pad", pad: "1", net: "X", reference: "U1", x: 1.5, y: 2.5 },
+  },
+  {
+    description: "Symbol J3",
+    expected: { uuid, kind: "symbol", reference: "J3", x: 1.5, y: 2.5 },
+  },
+  {
+    description: "Symbol TP7 Pin 1",
+    expected: { uuid, kind: "pin", reference: "TP7", pad: "1", x: 1.5, y: 2.5 },
+  },
+  {
+    description: "Pad 1 [VCC] of U3 on F.Cu",
+    expected: { uuid, kind: "pad", pad: "1", net: "VCC", reference: "U3", layer: "F.Cu", x: 1.5, y: 2.5 },
+  },
+  {
+    description: "PTH pad 1 [+BATT] of J2",
+    expected: { uuid, kind: "pad", pad: "1", net: "+BATT", reference: "J2", x: 1.5, y: 2.5 },
+  },
+  {
+    description: "NPTH pad of Module301",
+    expected: { uuid, kind: "pad", reference: "Module301", x: 1.5, y: 2.5 },
+  },
+  {
+    description: "PTH pad [<no net>] of BAT1",
+    expected: { uuid, kind: "pad", reference: "BAT1", x: 1.5, y: 2.5 },
+  },
+  {
+    description: "Footprint R1",
+    expected: { uuid, kind: "footprint", reference: "R1", x: 1.5, y: 2.5 },
+  },
+  {
+    description: "Footprint <no reference designator>",
+    expected: { uuid, kind: "footprint", x: 1.5, y: 2.5 },
+  },
+  {
+    description: "Reference field of R12",
+    expected: { uuid, reference: "R12", x: 1.5, y: 2.5 },
+  },
+  {
+    description: "Value field of POLY (VAL**)",
+    expected: { uuid, reference: "POLY", x: 1.5, y: 2.5 },
+  },
+  {
+    description: "Segment of J1 on F.Silkscreen",
+    expected: { uuid, kind: "segment", reference: "J1", layer: "F.Silkscreen", x: 1.5, y: 2.5 },
+  },
+  {
+    description: "Circle of J701 on F.Silkscreen",
+    expected: { uuid, reference: "J701", layer: "F.Silkscreen", x: 1.5, y: 2.5 },
+  },
+  {
+    description: "Polygon [<no net>] of POLY on F.Cu",
+    expected: { uuid, reference: "POLY", layer: "F.Cu", x: 1.5, y: 2.5 },
+  },
+  {
+    description: "Segment [<no net>] of F2 on B.Cu",
+    expected: { uuid, kind: "segment", reference: "F2", layer: "B.Cu", x: 1.5, y: 2.5 },
+  },
+  {
+    description: "Symbol J3 [USB_C_Receptacle_USB2.0_16P]",
+    expected: { uuid, kind: "symbol", reference: "J3", x: 1.5, y: 2.5 },
+  },
+  {
+    description: "Symbol TP7 Pin 1 [1, Passive, Line]",
+    expected: { uuid, kind: "pin", reference: "TP7", pad: "1", x: 1.5, y: 2.5 },
+  },
+  {
+    description: "Label 'VSYS'",
+    expected: { uuid, x: 1.5, y: 2.5 },
+  },
+  {
+    description: "Horizontal Wire, length 6.399 mm",
+    expected: { uuid, x: 1.5, y: 2.5 },
+  },
+  {
+    description: "Segment on Edge.Cuts",
+    expected: { uuid, kind: "segment", layer: "Edge.Cuts", x: 1.5, y: 2.5 },
+  },
+  {
+    description: "Mystery object",
+    expected: { uuid, x: 1.5, y: 2.5 },
+  },
+];
+
 describe("parseKicadReportItems", () => {
-  it("parses a track with its net, layer and position", () => {
-    expect(parse("Track [Net-(J8-SWCLK)] on In4.Cu, length 3.83 mm")).toEqual({
-      uuid,
-      kind: "track",
-      net: "Net-(J8-SWCLK)",
-      layer: "In4.Cu",
-      x: 1.5,
-      y: 2.5,
-    });
-  });
-
-  it("keeps both layers of a via", () => {
-    expect(parse("Via [GND] on F.Cu - B.Cu")).toEqual({
-      uuid,
-      kind: "via",
-      net: "GND",
-      layer: "F.Cu - B.Cu",
-      x: 1.5,
-      y: 2.5,
-    });
-  });
-
-  it("parses a pad with its number, net and reference", () => {
-    expect(parse("Pad 1 [VCC] of U3 on F.Cu")).toEqual({
-      uuid,
-      kind: "pad",
-      pad: "1",
-      net: "VCC",
-      reference: "U3",
-      layer: "F.Cu",
-      x: 1.5,
-      y: 2.5,
-    });
-  });
-
-  it("leaves the layer empty for a through-hole pad that reports none", () => {
-    expect(parse("PTH pad 1 [+BATT] of J2")).toEqual({
-      uuid,
-      kind: "pad",
-      pad: "1",
-      net: "+BATT",
-      reference: "J2",
-      x: 1.5,
-      y: 2.5,
-    });
-  });
-
-  it("parses a footprint reference", () => {
-    expect(parse("Footprint R1")).toEqual({
-      uuid,
-      kind: "footprint",
-      reference: "R1",
-      x: 1.5,
-      y: 2.5,
-    });
-  });
-
-  it("parses a zone with multiple layers", () => {
-    expect(parse("Zone [GND] on F.Cu and B.Cu")).toEqual({
-      uuid,
-      kind: "zone",
-      net: "GND",
-      layer: "F.Cu and B.Cu",
-      x: 1.5,
-      y: 2.5,
-    });
-  });
-
-  it("parses an outline segment on Edge.Cuts", () => {
-    expect(parse("Segment on Edge.Cuts")).toEqual({
-      uuid,
-      kind: "segment",
-      layer: "Edge.Cuts",
-      x: 1.5,
-      y: 2.5,
-    });
-  });
-
-  it("keeps unknown text empty instead of guessing a kind, net or reference", () => {
-    expect(parse("Mystery object")).toEqual({ uuid, x: 1.5, y: 2.5 });
+  it("parses every listed report item text", () => {
+    for (const testCase of table) {
+      expect(parse(testCase.description)).toEqual(testCase.expected);
+    }
   });
 
   it("converts inches to millimetres", () => {

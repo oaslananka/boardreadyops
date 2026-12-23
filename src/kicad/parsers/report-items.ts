@@ -1,32 +1,18 @@
+import type { FindingAffectedItem } from "../../util/affected-item.js";
 import { redactControlCharacters } from "../../util/strings.js";
 
 const MAX_ITEM_TEXT_LENGTH = 200;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
 
-export type KicadReportItemKind = "track" | "via" | "pad" | "footprint" | "zone" | "segment";
-
-/**
- * A KiCad report item reduced to fields that are explicitly present in the
- * report. Unknown text is left out instead of being interpreted.
- */
-export interface KicadReportItem {
-  uuid?: string | undefined;
-  kind?: KicadReportItemKind | undefined;
-  reference?: string | undefined;
-  pad?: string | undefined;
-  net?: string | undefined;
-  layer?: string | undefined;
-  /** Millimetres, converted from the report's coordinate units. */
-  x?: number | undefined;
-  /** Millimetres, converted from the report's coordinate units. */
-  y?: number | undefined;
-}
-
 type CoordinateUnits = "mm" | "in";
+type ItemKind = "track" | "via" | "pad" | "footprint" | "zone" | "segment" | "symbol" | "pin";
 
-const KIND_PREFIXES: ReadonlyArray<readonly [string, KicadReportItemKind]> = [
+const KIND_PREFIXES: ReadonlyArray<readonly [string, ItemKind]> = [
   ["Track ", "track"],
   ["Via ", "via"],
+  ["Blind via ", "via"],
+  ["Buried via ", "via"],
+  ["Micro via ", "via"],
   ["Pad ", "pad"],
   ["PTH pad ", "pad"],
   ["NPTH pad ", "pad"],
@@ -35,18 +21,33 @@ const KIND_PREFIXES: ReadonlyArray<readonly [string, KicadReportItemKind]> = [
   ["Segment ", "segment"],
 ];
 
-const NET_KINDS = new Set<KicadReportItemKind>(["track", "via", "pad", "zone"]);
+const NET_KINDS = new Set<ItemKind>(["track", "via", "pad", "zone"]);
+
+function hasNetKind(kind: ItemKind | undefined): boolean {
+  return kind !== undefined && NET_KINDS.has(kind);
+}
+
+interface SchematicInfo {
+  kind: "symbol" | "pin";
+  reference?: string | undefined;
+  pad?: string | undefined;
+}
+
+interface LayerFields {
+  layer?: string | undefined;
+  layers?: string[] | undefined;
+}
 
 export function parseKicadReportItems(
   raw: Record<string, unknown>,
   coordinateUnits?: string | undefined,
-): KicadReportItem[] {
+): FindingAffectedItem[] {
   const items = raw.items;
   if (!Array.isArray(items)) {
     return [];
   }
   const units = reportUnits(coordinateUnits ?? raw.coordinate_units);
-  const output: KicadReportItem[] = [];
+  const output: FindingAffectedItem[] = [];
   for (const entry of items) {
     if (!isRecord(entry)) {
       continue;
@@ -59,10 +60,14 @@ export function parseKicadReportItems(
   return output;
 }
 
-function parseItem(entry: Record<string, unknown>, units: CoordinateUnits | undefined): KicadReportItem | undefined {
+function parseItem(
+  entry: Record<string, unknown>,
+  units: CoordinateUnits | undefined,
+): FindingAffectedItem | undefined {
   const description = boundedText(entry.description);
-  const kind = itemKind(description);
-  const item: KicadReportItem = {};
+  const schematic = schematicInfo(description);
+  const kind = itemKind(description) ?? schematic?.kind;
+  const item: FindingAffectedItem = {};
   const uuid = itemUuid(entry.uuid);
   if (uuid) {
     item.uuid = uuid;
@@ -70,21 +75,34 @@ function parseItem(entry: Record<string, unknown>, units: CoordinateUnits | unde
   if (kind) {
     item.kind = kind;
   }
-  const net = kind && NET_KINDS.has(kind) ? itemNet(description) : undefined;
-  if (net) {
-    item.net = net;
+  if (hasNetKind(kind)) {
+    const net = netValue(description);
+    if (net) {
+      item.net = net;
+    }
   }
-  const pad = kind === "pad" ? padNumber(description) : undefined;
-  if (pad) {
-    item.pad = pad;
+  if (kind === "pad") {
+    const pad = padNumber(description);
+    if (pad) {
+      item.pad = pad;
+    }
   }
-  const reference = itemReference(description, kind);
+  if (kind === "pin") {
+    const pad = schematic?.pad;
+    if (pad) {
+      item.pad = pad;
+    }
+  }
+  const reference = schematic?.reference ?? itemReference(description, kind);
   if (reference) {
     item.reference = reference;
   }
-  const layer = itemLayer(description);
-  if (layer) {
-    item.layer = layer;
+  const layers = itemLayer(description);
+  if (layers.layer !== undefined) {
+    item.layer = layers.layer;
+  }
+  if (layers.layers !== undefined) {
+    item.layers = layers.layers;
   }
   const position = itemPosition(entry.pos, units);
   if (position.x !== undefined) {
@@ -96,7 +114,7 @@ function parseItem(entry: Record<string, unknown>, units: CoordinateUnits | unde
   return Object.keys(item).length > 0 ? item : undefined;
 }
 
-function itemKind(description: string | undefined): KicadReportItemKind | undefined {
+function itemKind(description: string | undefined): ItemKind | undefined {
   if (!description) {
     return undefined;
   }
@@ -108,72 +126,149 @@ function itemKind(description: string | undefined): KicadReportItemKind | undefi
   return undefined;
 }
 
-function itemNet(description: string | undefined): string | undefined {
+function schematicInfo(description: string | undefined): SchematicInfo | undefined {
+  if (!description?.startsWith("Symbol ")) {
+    return undefined;
+  }
+  const rest = description.slice("Symbol ".length).trim();
+  const pinMatch = /^(\S+)\s+Pin\s+(\S+)/.exec(rest);
+  if (pinMatch !== null) {
+    return {
+      kind: "pin",
+      reference: boundedText(pinMatch[1]),
+      pad: boundedText(pinMatch[2]),
+    };
+  }
+  const reference = boundedText(firstToken(rest));
+  if (reference === undefined) {
+    return undefined;
+  }
+  return { kind: "symbol", reference };
+}
+
+function netValue(description: string | undefined): string | undefined {
+  if (!description) {
+    return undefined;
+  }
   const bounds = netBounds(description);
+  if (bounds.net === undefined || isPlaceholder(bounds.net)) {
+    return undefined;
+  }
   return bounds.net;
 }
 
-function netBounds(description: string | undefined): { net?: string | undefined; end: number } {
+function netBounds(description: string | undefined): { net?: string | undefined } {
   if (!description) {
-    return { end: 0 };
+    return {};
   }
-  const open = description.indexOf("[");
+  let cut = description.length;
+  const ofIndex = description.lastIndexOf(" of ");
+  if (ofIndex >= 0 && ofIndex < cut) {
+    cut = ofIndex;
+  }
+  const onIndex = description.lastIndexOf(" on ");
+  if (onIndex >= 0 && onIndex < cut) {
+    cut = onIndex;
+  }
+  const prefix = description.slice(0, cut);
+  const open = prefix.indexOf("[");
   if (open < 0) {
-    return { end: 0 };
+    return {};
   }
-  const close = description.indexOf("]", open + 1);
-  if (close < 0) {
-    return { end: 0 };
+  const close = prefix.lastIndexOf("]");
+  if (close <= open) {
+    return {};
   }
-  return { net: boundedText(description.slice(open + 1, close)), end: close + 1 };
+  return { net: boundedText(prefix.slice(open + 1, close)) };
 }
 
 function padNumber(description: string | undefined): string | undefined {
   if (!description) {
     return undefined;
   }
-  const match = /^(?:PTH |NPTH )?pad ([^\s[\]]+)/iu.exec(description);
-  return boundedText(match?.[1]);
-}
-
-function itemReference(description: string | undefined, kind: KicadReportItemKind | undefined): string | undefined {
-  if (!description || !kind) {
+  const match = /^(?:(?:PTH|NPTH) )?pad ([^\s[]+)/iu.exec(description);
+  if (match === null || match[1] === "of") {
     return undefined;
   }
-  if (kind === "footprint") {
-    return tokenAfter(description, "Footprint ");
+  return boundedText(match[1]);
+}
+
+function itemReference(description: string | undefined, kind: ItemKind | undefined): string | undefined {
+  if (!description) {
+    return undefined;
   }
-  if (kind === "pad") {
-    const tail = description.slice(netBounds(description).end);
-    return tokenAfter(tail, " of ");
+  const marker = referenceMarker(description, kind);
+  if (marker === undefined) {
+    return undefined;
+  }
+  const index = description.indexOf(marker);
+  if (index < 0) {
+    return undefined;
+  }
+  const rest = description.slice(index + marker.length).trim();
+  if (isPlaceholder(rest)) {
+    return undefined;
+  }
+  const token = firstToken(rest);
+  if (token === undefined || isPlaceholder(token)) {
+    return undefined;
+  }
+  return boundedText(token);
+}
+
+function referenceMarker(description: string, kind: ItemKind | undefined): string | undefined {
+  if (description.includes(" of ")) {
+    return " of ";
+  }
+  if (kind === "footprint") {
+    return "Footprint ";
   }
   return undefined;
 }
 
-function tokenAfter(value: string | undefined, marker: string): string | undefined {
-  if (!value) {
-    return undefined;
+function itemLayer(description: string | undefined): LayerFields {
+  if (!description) {
+    return {};
   }
-  const index = value.indexOf(marker);
+  const index = description.lastIndexOf(" on ");
   if (index < 0) {
-    return undefined;
+    return {};
   }
-  const rest = value.slice(index + marker.length).trim();
-  return boundedText(rest.split(/\s+/, 1)[0]);
+  const suffix = description.slice(index + " on ".length);
+  let cut = suffix.length;
+  const lengthIndex = suffix.indexOf(", length ");
+  if (lengthIndex >= 0 && lengthIndex < cut) {
+    cut = lengthIndex;
+  }
+  const priorityIndex = suffix.indexOf(", priority ");
+  if (priorityIndex >= 0 && priorityIndex < cut) {
+    cut = priorityIndex;
+  }
+  const spec = boundedText(suffix.slice(0, cut));
+  if (spec === undefined) {
+    return {};
+  }
+  const names = layerNamesFromSpec(spec);
+  if (names.length === 0) {
+    return {};
+  }
+  if (names.length === 1) {
+    return { layer: names[0] };
+  }
+  return { layers: names };
 }
 
-function itemLayer(description: string | undefined): string | undefined {
-  if (!description) {
-    return undefined;
+function layerNamesFromSpec(spec: string): string[] {
+  const names: string[] = [];
+  for (const part of spec.split(",")) {
+    for (const token of part.split(/\s+-\s+|\s+and\s+/)) {
+      const name = token.trim();
+      if (name.length > 0 && !name.includes(" ") && !isPlaceholder(name)) {
+        names.push(name);
+      }
+    }
   }
-  const marker = " on ";
-  const index = description.lastIndexOf(marker);
-  if (index < 0) {
-    return undefined;
-  }
-  const suffix = description.slice(index + marker.length);
-  const lengthIndex = suffix.indexOf(", length ");
-  return boundedText(lengthIndex < 0 ? suffix : suffix.slice(0, lengthIndex));
+  return names;
 }
 
 function itemPosition(
@@ -219,6 +314,21 @@ function boundedText(value: unknown): string | undefined {
   }
   const text = redactControlCharacters(value).trim();
   return text.length > 0 ? text.slice(0, MAX_ITEM_TEXT_LENGTH) : undefined;
+}
+
+function isPlaceholder(value: string | undefined): boolean {
+  return value !== undefined && /^<.*>$/u.test(value);
+}
+
+function firstToken(value: string | undefined): string | undefined {
+  if (value === undefined) {
+    return undefined;
+  }
+  const trimmed = value.trim();
+  if (trimmed.length === 0) {
+    return undefined;
+  }
+  return trimmed.split(/\s+/)[0];
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

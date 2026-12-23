@@ -2293,6 +2293,12 @@ exports[`public schema shape snapshots > keeps the public contract shape of ever
                   "layer": {
                     "type": "string",
                   },
+                  "layers": {
+                    "items": {
+                      "type": "string",
+                    },
+                    "type": "array",
+                  },
                   "net": {
                     "type": "string",
                   },

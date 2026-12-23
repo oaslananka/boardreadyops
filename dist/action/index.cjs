@@ -95867,6 +95867,9 @@ var UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
 var KIND_PREFIXES = [
   ["Track ", "track"],
   ["Via ", "via"],
+  ["Blind via ", "via"],
+  ["Buried via ", "via"],
+  ["Micro via ", "via"],
   ["Pad ", "pad"],
   ["PTH pad ", "pad"],
   ["NPTH pad ", "pad"],
@@ -95875,6 +95878,9 @@ var KIND_PREFIXES = [
   ["Segment ", "segment"]
 ];
 var NET_KINDS = /* @__PURE__ */ new Set(["track", "via", "pad", "zone"]);
+function hasNetKind(kind) {
+  return kind !== void 0 && NET_KINDS.has(kind);
+}
 function parseKicadReportItems(raw, coordinateUnits) {
   const items = raw.items;
   if (!Array.isArray(items)) {
@@ -95895,7 +95901,8 @@ function parseKicadReportItems(raw, coordinateUnits) {
 }
 function parseItem(entry, units) {
   const description = boundedText(entry.description);
-  const kind = itemKind(description);
+  const schematic = schematicInfo(description);
+  const kind = itemKind(description) ?? schematic?.kind;
   const item = {};
   const uuid8 = itemUuid(entry.uuid);
   if (uuid8) {
@@ -95904,21 +95911,34 @@ function parseItem(entry, units) {
   if (kind) {
     item.kind = kind;
   }
-  const net2 = kind && NET_KINDS.has(kind) ? itemNet(description) : void 0;
-  if (net2) {
-    item.net = net2;
+  if (hasNetKind(kind)) {
+    const net2 = netValue(description);
+    if (net2) {
+      item.net = net2;
+    }
   }
-  const pad = kind === "pad" ? padNumber(description) : void 0;
-  if (pad) {
-    item.pad = pad;
+  if (kind === "pad") {
+    const pad = padNumber(description);
+    if (pad) {
+      item.pad = pad;
+    }
   }
-  const reference = itemReference(description, kind);
+  if (kind === "pin") {
+    const pad = schematic?.pad;
+    if (pad) {
+      item.pad = pad;
+    }
+  }
+  const reference = schematic?.reference ?? itemReference(description, kind);
   if (reference) {
     item.reference = reference;
   }
-  const layer = itemLayer(description);
-  if (layer) {
-    item.layer = layer;
+  const layers = itemLayer(description);
+  if (layers.layer !== void 0) {
+    item.layer = layers.layer;
+  }
+  if (layers.layers !== void 0) {
+    item.layers = layers.layers;
   }
   const position = itemPosition(entry.pos, units);
   if (position.x !== void 0) {
@@ -95940,67 +95960,142 @@ function itemKind(description) {
   }
   return void 0;
 }
-function itemNet(description) {
+function schematicInfo(description) {
+  if (!description?.startsWith("Symbol ")) {
+    return void 0;
+  }
+  const rest = description.slice("Symbol ".length).trim();
+  const pinMatch = /^(\S+)\s+Pin\s+(\S+)/.exec(rest);
+  if (pinMatch !== null) {
+    return {
+      kind: "pin",
+      reference: boundedText(pinMatch[1]),
+      pad: boundedText(pinMatch[2])
+    };
+  }
+  const reference = boundedText(firstToken(rest));
+  if (reference === void 0) {
+    return void 0;
+  }
+  return { kind: "symbol", reference };
+}
+function netValue(description) {
+  if (!description) {
+    return void 0;
+  }
   const bounds = netBounds(description);
+  if (bounds.net === void 0 || isPlaceholder(bounds.net)) {
+    return void 0;
+  }
   return bounds.net;
 }
 function netBounds(description) {
   if (!description) {
-    return { end: 0 };
+    return {};
   }
-  const open4 = description.indexOf("[");
+  let cut = description.length;
+  const ofIndex = description.lastIndexOf(" of ");
+  if (ofIndex >= 0 && ofIndex < cut) {
+    cut = ofIndex;
+  }
+  const onIndex = description.lastIndexOf(" on ");
+  if (onIndex >= 0 && onIndex < cut) {
+    cut = onIndex;
+  }
+  const prefix2 = description.slice(0, cut);
+  const open4 = prefix2.indexOf("[");
   if (open4 < 0) {
-    return { end: 0 };
+    return {};
   }
-  const close = description.indexOf("]", open4 + 1);
-  if (close < 0) {
-    return { end: 0 };
+  const close = prefix2.lastIndexOf("]");
+  if (close <= open4) {
+    return {};
   }
-  return { net: boundedText(description.slice(open4 + 1, close)), end: close + 1 };
+  return { net: boundedText(prefix2.slice(open4 + 1, close)) };
 }
 function padNumber(description) {
   if (!description) {
     return void 0;
   }
-  const match = /^(?:PTH |NPTH )?pad ([^\s[\]]+)/iu.exec(description);
-  return boundedText(match?.[1]);
+  const match = /^(?:(?:PTH|NPTH) )?pad ([^\s[]+)/iu.exec(description);
+  if (match === null || match[1] === "of") {
+    return void 0;
+  }
+  return boundedText(match[1]);
 }
 function itemReference(description, kind) {
-  if (!description || !kind) {
-    return void 0;
-  }
-  if (kind === "footprint") {
-    return tokenAfter(description, "Footprint ");
-  }
-  if (kind === "pad") {
-    const tail = description.slice(netBounds(description).end);
-    return tokenAfter(tail, " of ");
-  }
-  return void 0;
-}
-function tokenAfter(value, marker2) {
-  if (!value) {
-    return void 0;
-  }
-  const index = value.indexOf(marker2);
-  if (index < 0) {
-    return void 0;
-  }
-  const rest = value.slice(index + marker2.length).trim();
-  return boundedText(rest.split(/\s+/, 1)[0]);
-}
-function itemLayer(description) {
   if (!description) {
     return void 0;
   }
-  const marker2 = " on ";
-  const index = description.lastIndexOf(marker2);
+  const marker2 = referenceMarker(description, kind);
+  if (marker2 === void 0) {
+    return void 0;
+  }
+  const index = description.indexOf(marker2);
   if (index < 0) {
     return void 0;
   }
-  const suffix = description.slice(index + marker2.length);
+  const rest = description.slice(index + marker2.length).trim();
+  if (isPlaceholder(rest)) {
+    return void 0;
+  }
+  const token = firstToken(rest);
+  if (token === void 0 || isPlaceholder(token)) {
+    return void 0;
+  }
+  return boundedText(token);
+}
+function referenceMarker(description, kind) {
+  if (description.includes(" of ")) {
+    return " of ";
+  }
+  if (kind === "footprint") {
+    return "Footprint ";
+  }
+  return void 0;
+}
+function itemLayer(description) {
+  if (!description) {
+    return {};
+  }
+  const index = description.lastIndexOf(" on ");
+  if (index < 0) {
+    return {};
+  }
+  const suffix = description.slice(index + " on ".length);
+  let cut = suffix.length;
   const lengthIndex = suffix.indexOf(", length ");
-  return boundedText(lengthIndex < 0 ? suffix : suffix.slice(0, lengthIndex));
+  if (lengthIndex >= 0 && lengthIndex < cut) {
+    cut = lengthIndex;
+  }
+  const priorityIndex = suffix.indexOf(", priority ");
+  if (priorityIndex >= 0 && priorityIndex < cut) {
+    cut = priorityIndex;
+  }
+  const spec = boundedText(suffix.slice(0, cut));
+  if (spec === void 0) {
+    return {};
+  }
+  const names = layerNamesFromSpec(spec);
+  if (names.length === 0) {
+    return {};
+  }
+  if (names.length === 1) {
+    return { layer: names[0] };
+  }
+  return { layers: names };
+}
+function layerNamesFromSpec(spec) {
+  const names = [];
+  for (const part of spec.split(",")) {
+    for (const token of part.split(/\s+-\s+|\s+and\s+/)) {
+      const name = token.trim();
+      if (name.length > 0 && !name.includes(" ") && !isPlaceholder(name)) {
+        names.push(name);
+      }
+    }
+  }
+  return names;
 }
 function itemPosition(pos, units) {
   if (!isRecord2(pos) || !units) {
@@ -96037,6 +96132,19 @@ function boundedText(value) {
   }
   const text = redactControlCharacters(value).trim();
   return text.length > 0 ? text.slice(0, MAX_ITEM_TEXT_LENGTH) : void 0;
+}
+function isPlaceholder(value) {
+  return value !== void 0 && /^<.*>$/u.test(value);
+}
+function firstToken(value) {
+  if (value === void 0) {
+    return void 0;
+  }
+  const trimmed = value.trim();
+  if (trimmed.length === 0) {
+    return void 0;
+  }
+  return trimmed.split(/\s+/)[0];
 }
 function isRecord2(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -97043,25 +97151,26 @@ function enrichKicadFinding(base, diagnostic, command) {
 function kicadFindingLocation(base, diagnostic, command, items) {
   if (command === "erc") {
     const sheet = sheetName(diagnostic.raw.sheet);
-    return sheet === void 0 ? base : { ...base ?? {}, sheet };
+    return sheet === void 0 ? base : { ...base, sheet };
   }
   const item = boardItem(items);
-  if (!item || item.x === void 0 || item.y === void 0) {
+  if (item?.x === void 0 || item?.y === void 0) {
     return base;
   }
+  const layer = item.layer ?? item.layers?.[0];
   return {
-    ...base ?? {},
+    ...base,
     boardCoordinates: {
       x: item.x,
       y: item.y,
-      ...item.layer === void 0 ? {} : { layer: item.layer },
+      ...layer !== void 0 ? { layer } : {},
       units: "mm"
     }
   };
 }
 function boardItem(items) {
   const positioned = items.filter(hasPosition);
-  return positioned.find((item) => item.layer !== "Edge.Cuts") ?? positioned[0];
+  return positioned.find((item) => item.kind !== "zone" && item.layer !== "Edge.Cuts") ?? positioned.find((item) => item.kind !== "zone");
 }
 function hasPosition(item) {
   return item.x !== void 0 && item.y !== void 0;

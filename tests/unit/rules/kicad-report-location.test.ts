@@ -66,8 +66,69 @@ describe("KiCad finding locations", () => {
       uuid: viaUuid,
       kind: "via",
       net: "GND",
-      layer: "F.Cu - B.Cu",
+      layers: ["F.Cu", "B.Cu"],
     });
+  });
+
+  it("uses the first layer of a multi-layer item for board coordinates", async () => {
+    const result = await runDrc(
+      drcReport({
+        violations: [
+          {
+            type: "clearance",
+            severity: "error",
+            description: "Clearance violation",
+            items: [{ description: "Via [GND] on F.Cu - B.Cu", pos: { x: 3, y: 4 }, uuid: viaUuid }],
+          },
+        ],
+      }),
+    );
+    const [finding] = expectRule(result, "drc.clearance", 1);
+    expect(finding?.location?.boardCoordinates).toEqual({ x: 3, y: 4, layer: "F.Cu", units: "mm" });
+    expect(finding?.affectedItems?.[0]).toMatchObject({ uuid: viaUuid, kind: "via", layers: ["F.Cu", "B.Cu"] });
+  });
+
+  it("takes the track position even when the zone comes first", async () => {
+    const result = await runDrc(
+      drcReport({
+        violations: [
+          {
+            type: "clearance",
+            severity: "error",
+            description: "Clearance violation",
+            items: [
+              { description: "Zone [GND] on F.Cu, priority 0", pos: { x: 0, y: 0 }, uuid: edgeUuid },
+              { description: "Track [Net] on F.Cu, length 1 mm", pos: { x: 5, y: 6 }, uuid: trackUuid },
+            ],
+          },
+        ],
+      }),
+    );
+    const [finding] = expectRule(result, "drc.clearance", 1);
+    expect(finding?.location?.boardCoordinates).toEqual({ x: 5, y: 6, layer: "F.Cu", units: "mm" });
+    expect(finding?.affectedItems?.[0]).toMatchObject({ uuid: edgeUuid, kind: "zone", net: "GND", layer: "F.Cu" });
+    expect(finding?.affectedItems?.[1]).toMatchObject({ uuid: trackUuid, kind: "track", net: "Net" });
+  });
+
+  it("sets no board coordinates when only zones have positions", async () => {
+    const result = await runDrc(
+      drcReport({
+        violations: [
+          {
+            type: "clearance",
+            severity: "error",
+            description: "Clearance violation",
+            items: [
+              { description: "Zone [GND] on F.Cu", pos: { x: 0, y: 0 }, uuid: edgeUuid },
+              { description: "Zone [VCC] on F.Cu", pos: { x: 9, y: 9 }, uuid: viaUuid },
+            ],
+          },
+        ],
+      }),
+    );
+    const [finding] = expectRule(result, "drc.clearance", 1);
+    expect(finding?.location?.boardCoordinates).toBeUndefined();
+    expect(finding?.affectedItems).toHaveLength(2);
   });
 
   it("falls back to the first Edge.Cuts item when no other item has a position", async () => {

@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import type { FindingAffectedItem } from "../util/affected-item.js";
 import { compareCodePoints, stableStringify } from "../util/strings.js";
 
 const severityNames = ["critical", "high", "medium", "low", "info"] as const;
@@ -11,20 +12,6 @@ export interface FixSuggestion {
   steps?: string[] | undefined;
   references?: string[] | undefined;
   automated?: boolean | undefined;
-}
-
-/** One object named by a tool diagnostic, with only fields the tool actually reported. */
-export interface FindingAffectedItem {
-  uuid?: string | undefined;
-  kind?: string | undefined;
-  reference?: string | undefined;
-  pad?: string | undefined;
-  net?: string | undefined;
-  layer?: string | undefined;
-  /** Millimetres. */
-  x?: number | undefined;
-  /** Millimetres. */
-  y?: number | undefined;
 }
 
 export interface Finding {
