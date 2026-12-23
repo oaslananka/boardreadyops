@@ -48,12 +48,8 @@ describe("parseKicadDiagnostics (real KiCad 10 reports)", () => {
     expect(diagnostics).toHaveLength(2);
     expect(diagnostics.map((d) => d.ruleId)).toEqual(["label_dangling", "label_dangling"]);
 
-    const sheetPaths = diagnostics.map(
-      (d) => (d.raw as { sheet?: string; sheetPath?: string }).sheet ?? (d.raw as { sheetPath?: string }).sheetPath,
-    );
-    expect(sheetPaths).toEqual(["/", "/Child/"]);
-
-    // The sheet identity must be preserved in raw data.
+    // The sheet identity is kept in raw data under the `sheet` key only.
+    expect(diagnostics.map((d) => (d.raw as { sheet?: string }).sheet)).toEqual(["/", "/Child/"]);
     for (const diagnostic of diagnostics) {
       expect(diagnostic.raw).toHaveProperty("sheet");
     }
@@ -85,5 +81,84 @@ describe("parseKicadDiagnostics (real KiCad 10 reports)", () => {
       ["y", "err"],
       ["z", "warn"],
     ]);
+  });
+});
+
+describe("parseKicadDiagnostics report validation", () => {
+  it("rejects a DRC report document that has no violations list", () => {
+    const text = JSON.stringify({
+      $schema: "https://schemas.kicad.org/drc.v2.json",
+      kicad_version: "11.0.0",
+      results: [{ type: "clearance", description: "x" }],
+    });
+    expect(() => parseKicadDiagnostics(text, "drc")).toThrow(/missing required field "violations"/);
+    expect(() => parseKicadDiagnostics(text, "drc")).toThrow(/\$schema: https:\/\/schemas\.kicad\.org\/drc\.v2\.json/);
+  });
+
+  it("rejects a document that only declares kicad_version", () => {
+    expect(() => parseKicadDiagnostics(JSON.stringify({ kicad_version: "10.0.9" }), "drc")).toThrow(
+      /Unsupported KiCad DRC report format/,
+    );
+  });
+
+  it("keeps an entry without usable text as a diagnostic", () => {
+    const diagnostics = parseKicadDiagnostics(
+      JSON.stringify({
+        $schema: "https://schemas.kicad.org/drc.v1.json",
+        violations: [{ type: "clearance", severity: "error", items: [] }],
+      }),
+      "drc",
+    );
+    expect(diagnostics).toHaveLength(1);
+    expect(diagnostics[0]).toMatchObject({
+      ruleId: "clearance",
+      severity: "error",
+      message: "KiCad reported clearance without a description",
+    });
+  });
+
+  it("rejects an entry with a wrong field type", () => {
+    expect(() => parseKicadDiagnostics(JSON.stringify({ violations: [{ type: 5, description: "x" }] }), "drc")).toThrow(
+      /Invalid KiCad diagnostic field "type"/,
+    );
+  });
+
+  it("rejects a violations value that is not a list", () => {
+    expect(() => parseKicadDiagnostics(JSON.stringify({ violations: { a: 1 } }), "drc")).toThrow(
+      /field "violations" must be a list/,
+    );
+  });
+
+  it("rejects an entry that is not an object", () => {
+    expect(() => parseKicadDiagnostics(JSON.stringify({ violations: [5] }), "drc")).toThrow(/expected an object/);
+  });
+
+  it("rejects an ERC report given with kind drc and a DRC report given with kind erc", () => {
+    const ercReport = JSON.stringify({
+      $schema: "https://schemas.kicad.org/erc.v1.json",
+      sheets: [{ path: "/", violations: [] }],
+    });
+    expect(() => parseKicadDiagnostics(ercReport, "drc")).toThrow(/expected a erc report/);
+    expect(() => parseKicadDiagnostics(ercReport, "drc")).toThrow(
+      /\$schema: https:\/\/schemas\.kicad\.org\/erc\.v1\.json/,
+    );
+
+    const drcReport = JSON.stringify({ violations: [] });
+    expect(() => parseKicadDiagnostics(drcReport, "erc")).toThrow(/expected a drc report/);
+  });
+
+  it("rejects an entry without any usable field", () => {
+    expect(() => parseKicadDiagnostics(JSON.stringify({ violations: [{}] }), "drc")).toThrow(/no usable field/);
+  });
+
+  it("rejects an ERC report whose sheet has no violations list", () => {
+    const ercReport = JSON.stringify({
+      $schema: "https://schemas.kicad.org/erc.v1.json",
+      sheets: [{ path: "/" }],
+    });
+    expect(() => parseKicadDiagnostics(ercReport, "erc")).toThrow(/missing required field "violations"/);
+    expect(() => parseKicadDiagnostics(ercReport, "erc")).toThrow(
+      /\$schema: https:\/\/schemas\.kicad\.org\/erc\.v1\.json/,
+    );
   });
 });

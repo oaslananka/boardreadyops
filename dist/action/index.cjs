@@ -95467,25 +95467,51 @@ var KICAD_REPORT_FIELDS = [
   "schematic_parity",
   "sheets",
   "ignored_checks",
-  "coordinate_units",
-  "kicad_version"
+  "coordinate_units"
 ];
+var DRC_OPTIONAL_LIST_FIELDS = ["unconnected_items", "schematic_parity"];
+var DIAGNOSTIC_ENTRY_FIELDS = {
+  type: "string",
+  rule: "string",
+  ruleId: "string",
+  key: "string",
+  severity: "string",
+  message: "string",
+  description: "string",
+  file: "string",
+  path: "string",
+  line: "int",
+  column: "int"
+};
+var DIAGNOSTIC_ENTRY_FIELD_NAMES = Object.keys(DIAGNOSTIC_ENTRY_FIELDS);
 function parseKicadDiagnostics(reportText, fallbackRule) {
   if (!reportText.trim()) {
     return [];
   }
   const parsed = JSON.parse(reportText);
-  if (isKicadReport(parsed)) {
-    return parseKicadReport(parsed, fallbackRule);
+  if (isKicadReportDocument(parsed)) {
+    const kind = detectKicadReportKind(parsed);
+    if (kind === void 0) {
+      throw new Error(
+        `Unsupported KiCad ${fallbackRule.toUpperCase()} report format: cannot determine the report kind (${schemaHint(parsed)}).`
+      );
+    }
+    if (kind !== fallbackRule) {
+      throw new Error(
+        `Unsupported KiCad ${fallbackRule.toUpperCase()} report format: expected a ${kind} report, ${schemaHint(parsed)}`
+      );
+    }
+    return parseKicadReport(parsed, kind, fallbackRule);
   }
   if (isLooseDiagnosticReport(parsed)) {
     return parseLooseReport(parsed, fallbackRule);
   }
-  throw new Error(
-    `Unsupported KiCad ${fallbackRule.toUpperCase()} report format: expected a KiCad JSON report ($schema or known report fields) or a diagnostics/errors/warnings object.`
-  );
+  throw new Error(unsupportedReportMessage(fallbackRule));
 }
-function isKicadReport(value) {
+function unsupportedReportMessage(fallbackRule) {
+  return `Unsupported KiCad ${fallbackRule.toUpperCase()} report format: expected a KiCad JSON report ($schema or known KiCad report fields) or a diagnostics/errors/warnings object.`;
+}
+function isKicadReportDocument(value) {
   if (!isRecord(value)) {
     return false;
   }
@@ -95494,32 +95520,174 @@ function isKicadReport(value) {
   }
   return KICAD_REPORT_FIELDS.some((field) => field in value);
 }
+function detectKicadReportKind(value) {
+  if (typeof value.$schema === "string") {
+    if (value.$schema.includes("erc")) {
+      return "erc";
+    }
+    if (value.$schema.includes("drc")) {
+      return "drc";
+    }
+  }
+  if ("violations" in value || "unconnected_items" in value || "schematic_parity" in value) {
+    return "drc";
+  }
+  if ("sheets" in value) {
+    return "erc";
+  }
+  return void 0;
+}
+function parseKicadReport(report, kind, fallbackRule) {
+  const diagnostics = [];
+  const coordinateUnits = typeof report.coordinate_units === "string" ? report.coordinate_units : void 0;
+  const reportSchemaHint = schemaHint(report);
+  if (kind === "drc") {
+    collectDiagnosticList(requireListField(report, "violations"), diagnostics, fallbackRule, coordinateUnits);
+    for (const field of DRC_OPTIONAL_LIST_FIELDS) {
+      if (field in report) {
+        collectDiagnosticList(requireListField(report, field), diagnostics, fallbackRule, coordinateUnits);
+      }
+    }
+  } else {
+    for (const sheet of requireListField(report, "sheets")) {
+      if (!isRecord(sheet)) {
+        throw new Error(`Invalid KiCad ERC report: sheet entry must be an object, ${reportSchemaHint}`);
+      }
+      collectSheetDiagnostics(sheet, diagnostics, fallbackRule, coordinateUnits, reportSchemaHint);
+    }
+  }
+  return diagnostics;
+}
+function collectSheetDiagnostics(sheet, diagnostics, fallbackRule, coordinateUnits, reportSchemaHint) {
+  const violations = requireListField(sheet, "violations", reportSchemaHint);
+  const extraRaw = {};
+  if (typeof sheet.path === "string") {
+    extraRaw.sheet = sheet.path;
+  }
+  if (typeof sheet.uuid_path === "string") {
+    extraRaw.sheet_uuid_path = sheet.uuid_path;
+  }
+  collectDiagnosticList(violations, diagnostics, fallbackRule, coordinateUnits, extraRaw);
+}
+function requireListField(container, field, schemaHintText) {
+  const hint = schemaHintText ?? schemaHint(container);
+  if (!(field in container)) {
+    throw new Error(`Invalid KiCad report: missing required field "${field}", ${hint}.`);
+  }
+  if (!Array.isArray(container[field])) {
+    throw new Error(`Invalid KiCad report: field "${field}" must be a list, ${hint}.`);
+  }
+  return container[field];
+}
+function collectDiagnosticList(items, output3, fallbackRule, coordinateUnits, extraRaw = {}) {
+  for (const item of items) {
+    const diagnostic = normalizeKiCadDiagnosticEntry(item, fallbackRule);
+    if (coordinateUnits === "mm") {
+      diagnostic.raw.coordinate_units = "mm";
+    }
+    for (const [key, value] of Object.entries(extraRaw)) {
+      diagnostic.raw[key] = value;
+    }
+    output3.push(diagnostic);
+  }
+}
+function normalizeKiCadDiagnosticEntry(item, fallbackRule) {
+  if (!isRecord(item)) {
+    throw new Error(`Invalid KiCad diagnostic entry: expected an object, got ${describeUnknown(item)}.`);
+  }
+  for (const field of DIAGNOSTIC_ENTRY_FIELD_NAMES) {
+    if (!(field in item)) {
+      continue;
+    }
+    if (!matchesDiagnosticEntryField(item[field], DIAGNOSTIC_ENTRY_FIELDS[field])) {
+      throw new Error(
+        `Invalid KiCad diagnostic field "${field}": expected ${DIAGNOSTIC_ENTRY_FIELDS[field]}, got ${describeUnknown(item[field])}.`
+      );
+    }
+  }
+  const message = firstUsableText(item);
+  if (message === void 0) {
+    const type = typeof item.type === "string" ? item.type : void 0;
+    if (type === void 0) {
+      throw new Error(
+        `Invalid KiCad diagnostic entry: no usable field (expected a message, description, or type), got ${describeUnknown(item)}.`
+      );
+    }
+    const syntheticMessage = `KiCad reported ${type} without a description`;
+    return {
+      ruleId: type,
+      severity: optionalString(item.severity),
+      message: syntheticMessage,
+      file: optionalString(item.file) ?? optionalString(item.path),
+      line: optionalInt(item.line),
+      column: optionalInt(item.column),
+      raw: { ...item, message: syntheticMessage }
+    };
+  }
+  return {
+    ruleId: ruleIdFromEntry(item) ?? fallbackRule,
+    severity: optionalString(item.severity),
+    message,
+    file: optionalString(item.file) ?? optionalString(item.path),
+    line: optionalInt(item.line),
+    column: optionalInt(item.column),
+    raw: { ...item }
+  };
+}
+function ruleIdFromEntry(item) {
+  for (const field of ["ruleId", "rule", "type", "key"]) {
+    const value = item[field];
+    if (typeof value === "string" && value.length > 0) {
+      return value;
+    }
+  }
+  return void 0;
+}
+function firstUsableText(item) {
+  if (typeof item.message === "string" && item.message.length > 0) {
+    return item.message;
+  }
+  if (typeof item.description === "string" && item.description.length > 0) {
+    return item.description;
+  }
+  return void 0;
+}
+function matchesDiagnosticEntryField(value, expected) {
+  if (expected === "string") {
+    return typeof value === "string";
+  }
+  return typeof value === "number" && Number.isInteger(value) && value > 0;
+}
+function optionalString(value) {
+  return typeof value === "string" ? value : void 0;
+}
+function optionalInt(value) {
+  return typeof value === "number" && Number.isInteger(value) && value > 0 ? value : void 0;
+}
+function describeUnknown(value) {
+  if (value === null) {
+    return "null";
+  }
+  if (Array.isArray(value)) {
+    return "array";
+  }
+  return typeof value;
+}
+function schemaHint(value) {
+  const schema = value.$schema;
+  if (typeof schema === "string") {
+    return `$schema: ${schema}`;
+  }
+  return "no $schema declared";
+}
+function isRecord(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
 function isLooseDiagnosticReport(value) {
   if (!isRecord(value)) {
     return false;
   }
   return ["diagnostics", "errors", "warnings"].some((field) => Array.isArray(value[field]));
-}
-function parseKicadReport(report, fallbackRule) {
-  const diagnostics = [];
-  const coordinateUnits = typeof report.coordinate_units === "string" ? report.coordinate_units : void 0;
-  collectDiagnosticArray(report.violations, diagnostics, fallbackRule, coordinateUnits);
-  collectDiagnosticArray(report.unconnected_items, diagnostics, fallbackRule, coordinateUnits);
-  collectDiagnosticArray(report.schematic_parity, diagnostics, fallbackRule, coordinateUnits);
-  if (Array.isArray(report.sheets)) {
-    for (const sheet of report.sheets) {
-      if (!isRecord(sheet)) {
-        continue;
-      }
-      const sheetPath = typeof sheet.path === "string" ? sheet.path : void 0;
-      const sheetUuidPath = typeof sheet.uuid_path === "string" ? sheet.uuid_path : void 0;
-      collectDiagnosticArray(sheet.violations, diagnostics, fallbackRule, coordinateUnits, {
-        ...sheetPath !== void 0 ? { sheet: sheetPath } : {},
-        ...sheetUuidPath !== void 0 ? { sheet_uuid_path: sheetUuidPath } : {}
-      });
-    }
-  }
-  return diagnostics;
 }
 function parseLooseReport(report, fallbackRule) {
   const parsed = looseReportSchema.safeParse(report);
@@ -95529,7 +95697,7 @@ function parseLooseReport(report, fallbackRule) {
   const diagnostics = [];
   for (const key of ["diagnostics", "errors", "warnings"]) {
     for (const diagnostic of parsed.data[key] ?? []) {
-      const normalized = normalizeDiagnostic(diagnostic, fallbackRule);
+      const normalized = normalizeLooseDiagnostic(diagnostic, fallbackRule);
       if (normalized) {
         diagnostics.push(normalized);
       }
@@ -95537,32 +95705,7 @@ function parseLooseReport(report, fallbackRule) {
   }
   return diagnostics;
 }
-function collectDiagnosticArray(value, output3, fallbackRule, coordinateUnits, extraRaw = {}) {
-  if (!Array.isArray(value)) {
-    return;
-  }
-  for (const item of value) {
-    if (!isRecord(item)) {
-      continue;
-    }
-    const candidate = kicadDiagnosticSchema.safeParse(item);
-    if (!candidate.success) {
-      continue;
-    }
-    const normalized = normalizeDiagnostic(candidate.data, fallbackRule);
-    if (!normalized) {
-      continue;
-    }
-    if (coordinateUnits === "mm") {
-      normalized.raw.coordinate_units = "mm";
-    }
-    for (const [key, extraValue] of Object.entries(extraRaw)) {
-      normalized.raw[key] = extraValue;
-    }
-    output3.push(normalized);
-  }
-}
-function normalizeDiagnostic(row, fallbackRule) {
+function normalizeLooseDiagnostic(row, fallbackRule) {
   const message = row.message ?? row.description;
   if (!message) {
     return void 0;
@@ -95576,9 +95719,6 @@ function normalizeDiagnostic(row, fallbackRule) {
     column: row.column,
     raw: { ...row }
   };
-}
-function isRecord(value) {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 // src/kicad/paths.ts
@@ -95651,16 +95791,21 @@ async function runKicadReport(cliPath, kind, inputFile, options = {}) {
     await import_promises8.default.rm(tempDir, { recursive: true, force: true }).catch(() => void 0);
   }
   let parseError;
-  try {
-    const diagnostics = parseKicadDiagnostics(reportText, kind);
-    if (result.code === 0) {
-      return { status: diagnostics.length > 0 ? "failed" : "passed", diagnostics };
+  if (!reportText.trim() && result.code === 0) {
+    parseError = `${kind.toUpperCase()} report file is missing or empty`;
+  }
+  if (!parseError) {
+    try {
+      const diagnostics = parseKicadDiagnostics(reportText, kind);
+      if (result.code === 0) {
+        return { status: diagnostics.length > 0 ? "failed" : "passed", diagnostics };
+      }
+      if (diagnostics.length > 0) {
+        return { status: "failed", diagnostics };
+      }
+    } catch (cause) {
+      parseError = cause instanceof Error ? cause.message : String(cause);
     }
-    if (diagnostics.length > 0) {
-      return { status: "failed", diagnostics };
-    }
-  } catch (cause) {
-    parseError = cause instanceof Error ? cause.message : String(cause);
   }
   const outputText = redactControlCharacters(`${result.stdout}
 ${result.stderr}

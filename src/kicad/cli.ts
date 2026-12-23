@@ -85,17 +85,24 @@ export async function runKicadReport(
     await fs.rm(tempDir, { recursive: true, force: true }).catch(() => undefined);
   }
   let parseError: string | undefined;
-  try {
-    const diagnostics = parseKicadDiagnostics(reportText, kind);
-    if (result.code === 0) {
-      return { status: diagnostics.length > 0 ? "failed" : "passed", diagnostics };
+  if (!reportText.trim() && result.code === 0) {
+    // KiCad exited successfully but wrote no report: that is a failure, not
+    // a clean result.
+    parseError = `${kind.toUpperCase()} report file is missing or empty`;
+  }
+  if (!parseError) {
+    try {
+      const diagnostics = parseKicadDiagnostics(reportText, kind);
+      if (result.code === 0) {
+        return { status: diagnostics.length > 0 ? "failed" : "passed", diagnostics };
+      }
+      if (diagnostics.length > 0) {
+        return { status: "failed", diagnostics };
+      }
+    } catch (cause) {
+      parseError = cause instanceof Error ? cause.message : String(cause);
+      // Fall through to textual error.
     }
-    if (diagnostics.length > 0) {
-      return { status: "failed", diagnostics };
-    }
-  } catch (cause) {
-    parseError = cause instanceof Error ? cause.message : String(cause);
-    // Fall through to textual error.
   }
   const outputText = redactControlCharacters(`${result.stdout}\n${result.stderr}\n${reportText}`).trim();
   const error = result.timedOut

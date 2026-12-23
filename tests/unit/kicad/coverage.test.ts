@@ -185,6 +185,17 @@ describe("KiCad CLI adapters", () => {
     });
   });
 
+  it("fails a successful exit when no report file is written", async () => {
+    const root = await writeFixture({ "board.kicad_pcb": "(kicad_pcb)" });
+    const cli = await writeExecutable(root, "no-report-cli", [`process.exit(0);`]);
+
+    const result = await runKicadReport(cli, "drc", path.join(root, "board.kicad_pcb"));
+
+    expect(result.status).toBe("failed");
+    expect(result.diagnostics).toEqual([]);
+    expect(result.error).toContain("DRC report file is missing or empty");
+  });
+
   it("builds default candidate lists for supported host platforms", () => {
     Object.defineProperty(process, "platform", { value: "win32" });
     expect(defaultKicadCliCandidates()).toContain("C:\\Program Files\\KiCad\\10.1\\bin\\kicad-cli.exe");
