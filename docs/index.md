@@ -1,8 +1,16 @@
 # BoardReadyOps
 
-> **The trust layer between KiCad commits and manufacturing release.**
+BoardReadyOps tells you what is wrong with a KiCad board before you order it, where it is on the board, and how to fix it.
 
-BoardReadyOps is a local-first, policy-as-code hardware review gate for teams designing PCBs with KiCad and GitHub. It explains what changed in every pull request, why it matters for fabrication, and binds every manufacturing release to auditable, cryptographically verifiable evidence.
+![Board report of the open-source RoyalBlue54L Feather: the board between two rulers, with the list of problems beside it](assets/board-report.webp)
+
+In a folder with a KiCad project:
+
+```bash
+npx boardreadyops
+```
+
+It checks the project and opens the [board report](reports/html.md) in your browser. It needs no configuration file and changes nothing in the project. See [One command](cli.md#one-command). The picture is the report of [RoyalBlue54L Feather](https://github.com/LordsBoards/RoyalBlue54L-Feather-Hardware) by LordsBoards (CERN-OHL-P-2.0); you can [open it](https://boardreadyops.com/demo/royalblue54l-report.html). A report is not a manufacturing approval.
 
 ---
 
@@ -30,7 +38,7 @@ BoardReadyOps is a local-first, policy-as-code hardware review gate for teams de
 1. **Hardware Change Impact**: Deterministically analyzes what changed between the PR base SHA and head SHA across readiness, findings, BOM items, and manufacturing outputs.
 2. **Policy as Code & Governance**: Define release gates per environment (`prototype`, `pilot`, `production`) with enforceable severity thresholds and audit logs.
 3. **Time-Bounded Waivers**: Temporary risk acceptance with mandatory owners, rationale, and expiration dates. Expired waivers automatically block releases.
-4. **Signed Evidence Bundles**: Generate Ed25519-signed release manifests tying every Gerber, drill, BOM, and schematic revision to an immutable release decision.
+4. **Release Evidence Bundles**: Package findings and checksums for a release, and sign the manifest with an Ed25519 key when one is configured.
 5. **Manufacturer Profiles**: Preconfigured rules and handoff templates for JLCPCB, PCBWay, and OSH Park.
 
 ---
