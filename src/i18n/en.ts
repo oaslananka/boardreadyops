@@ -185,8 +185,8 @@ export const en = {
   "report.bomRisk.noRisk": "No BOM supply-chain risk detected.",
   "report.notChecked": "Not checked",
   "report.releaseMode.title": "Release Mode",
-  "report.ruleProfile.title": "Rule Profile",
-  "report.ruleProfile.label": "Rule profile: {name} ({id})",
+  "report.ruleProfile.firstRunNotice":
+    "No configuration file found. Missing part numbers and release files are listed as next steps and do not block. Add boardreadyops.yml (`boardreadyops init`) for the strict checks.",
   "report.releaseMode.prototype":
     "Controlled risk is allowed. Missing recommended outputs and expired waivers are advisory.",
   "report.releaseMode.pilot": "Stricter review applies. Missing recommended outputs are advisory but flagged.",

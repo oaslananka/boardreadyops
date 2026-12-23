@@ -2058,6 +2058,10 @@ exports[`public schema shape snapshots > keeps the public contract shape of ever
                         },
                         "type": "array",
                       },
+                      "total": {
+                        "minimum": 1,
+                        "type": "integer",
+                      },
                     },
                     "type": "object",
                   },

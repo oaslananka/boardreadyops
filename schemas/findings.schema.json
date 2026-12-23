@@ -757,6 +757,10 @@
           "items": {
             "type": "string"
           }
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 1
         }
       },
       "anyOf": [

@@ -17,7 +17,7 @@ Checks required fabrication outputs and whether they are fresh relative to PCB s
 
 ## When It Fires
 
-Fires when a configured or vendor-profile required output is missing or older than the PCB. The first-run default profile checks gerber, drill, position, and bom outputs and reports missing or stale ones as info next steps.
+Fires when a configured or vendor-profile required output is missing or older than the PCB. The first-run default profile checks gerber, drill, position, and bom outputs; missing outputs are reported as info next steps while stale outputs keep their configured severity.
 
 ## Configuration Example
 

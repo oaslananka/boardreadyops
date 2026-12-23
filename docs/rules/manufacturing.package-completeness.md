@@ -16,7 +16,7 @@ Validates that the release package includes all required manufacturing output ca
 
 ## When It Fires
 
-Fires for each missing output category with a structured completeness breakdown.
+Fires for each missing output category with a structured completeness breakdown. The first-run default profile reports missing-category findings as info next steps.
 
 ## Configuration Example
 

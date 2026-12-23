@@ -4,16 +4,16 @@ The primary configuration file is `boardreadyops.yml`. The loader also accepts `
 
 ## Rule profiles
 
-BoardReadyOps resolves one named rule profile for every run and reports it in JSON, Markdown, HTML, and pull-request review output.
+BoardReadyOps resolves one named rule profile for every run. JSON output includes `ruleProfile` metadata for both profiles. In Markdown, HTML, pull-request review, and terminal output, the `first-run` profile adds this notice: "No configuration file found. Missing part numbers and release files are listed as next steps and do not block. Add boardreadyops.yml (`boardreadyops init`) for the strict checks." The `standard` profile does not add a profile line or notice to those human-facing outputs.
 
 | Profile | When it is used | Behavior |
 | --- | --- | --- |
-| `first-run` (`First-run default`) | No configuration file is loaded and no explicit `--release-mode` is given | Treats first-run gaps as next steps instead of blockers |
-| `standard` (`Standard`) | A configuration file is loaded, an explicit `--release-mode` is given, or `release prepare` runs | Preserves the configured strict rule severities and per-row findings |
+| `first-run` (`First-run default`) | No configuration file is loaded and no explicit `--release-mode` is given | Treats missing part numbers and release gaps as next steps instead of blockers |
+| `standard` (`Standard`) | A configuration file is loaded, an explicit `--release-mode` is given, or `release prepare`, `release pack`, or `release diff` runs | Preserves the configured strict rule severities and per-row findings |
 
-The `first-run` default profile is intended for zero-configuration evaluation of a clean KiCad project. It checks the default fabrication outputs (`gerber`, `drill`, `position`, and `bom`) and downgrades missing output, fabrication notes, changelog, and PCB revision findings to severity `info` next steps. Missing MPNs are grouped into one severity `low` finding per project, with the sanitized reference list in `details.references`. All other findings, including KiCad DRC/ERC diagnostics, open board outlines, duplicate references, and footprint or BOM conflicts, keep their rule severity.
+The `first-run` default profile is intended for zero-configuration evaluation of a clean KiCad project. It checks the default fabrication outputs (`gerber`, `drill`, `position`, and `bom`). It downgrades only missing required manufacturing outputs to severity `info` next steps (stale outputs keep their configured severity), missing `manufacturing.package-completeness` categories to `info`, a missing `release.artifact-provenance` manifest (`details.status` equal to `missing`) to `info` (stale, modified, and failed verification findings keep their configured severity), and missing fabrication notes, changelog, and PCB revision findings to `info`. Missing MPNs are grouped into one severity `low` finding per project, with a stable per-project fingerprint, a naturally sorted sanitized reference list in `details.references` (capped at 200), and `details.total` holding the full unique count. All other findings, including KiCad DRC/ERC diagnostics, open board outlines, duplicate references, and footprint or BOM conflicts, keep their rule severity.
 
-Add a configuration file or pass `--release-mode pilot` or `--release-mode production` to use the `standard` profile. `boardreadyops release prepare` always uses the `standard` profile so release validation does not silently relax existing checks.
+Add a configuration file or pass `--release-mode pilot` or `--release-mode production` to use the `standard` profile. `boardreadyops release prepare`, `boardreadyops release pack`, and `boardreadyops release diff` always use the `standard` profile so release validation does not silently relax existing checks.
 
 ## Hosted setup presets
 

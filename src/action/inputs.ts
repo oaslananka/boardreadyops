@@ -1,9 +1,9 @@
-import { existsSync } from "node:fs";
 import path from "node:path";
 import * as core from "@actions/core";
 import type { PipelineOptions } from "../core/context.js";
 import type { FailOn } from "../core/findings.js";
 import { type LogFormat, type LogLevel, parseLogFormat, parseLogLevel } from "../core/logger.js";
+import { pathExists } from "../util/fs.js";
 import { isInside } from "../util/path.js";
 
 export interface ActionInputs extends Partial<PipelineOptions> {
@@ -38,7 +38,7 @@ export function readActionInputs(workspace = process.env.GITHUB_WORKSPACE ?? pro
     cwd: root,
     path: workspacePath(root, core.getInput("path") || "."),
     project: optionalPath(root, core.getInput("project")),
-    config: configInput(root, core.getInput("config") || "boardreadyops.yml"),
+    config: optionalPath(root, core.getInput("config") || "boardreadyops.yml"),
     mode: modeInput(core.getInput("mode") || "warn"),
     executionPolicy: boolInput("safe-mode", false) ? "safe" : "standard",
     releaseMode: releaseModeInput(core.getInput("release-mode")),
@@ -196,16 +196,20 @@ function optionalPath(workspace: string, value: string): string | undefined {
   return trimmed === "" ? undefined : workspacePath(workspace, trimmed);
 }
 
-function configInput(workspace: string, value: string): string | undefined {
-  const trimmed = value.trim();
-  if (trimmed === "") {
+/**
+ * The Action's default `boardreadyops.yml` is optional: when that exact workspace-root file is
+ * absent, omit it so the pipeline can select the first-run profile. Any other configured path,
+ * including a `boardreadyops.yml` in another folder, remains explicit and must exist.
+ */
+export async function resolveActionConfig(workspace: string, config: string | undefined): Promise<string | undefined> {
+  if (config === undefined) {
     return undefined;
   }
-  const resolved = workspacePath(workspace, trimmed);
-  if (trimmed === "boardreadyops.yml" && !existsSync(resolved)) {
-    return undefined;
+  const defaultConfig = path.resolve(workspace, "boardreadyops.yml");
+  if (config !== defaultConfig) {
+    return config;
   }
-  return resolved;
+  return (await pathExists(config)) ? config : undefined;
 }
 
 function bomInput(workspace: string, value: string): string | undefined {

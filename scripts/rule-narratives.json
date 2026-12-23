@@ -25,7 +25,7 @@
   },
   "bom.missing-mpn": {
     "fires": "Fires when a populated BOM row has no MPN and the reference is not ignored. The first-run default profile groups missing MPNs into one low-severity finding per project instead of one high-severity finding per row.",
-    "details": "{ reference } for standard per-row findings, or { references } for a first-run grouped finding"
+    "details": "{ reference } for standard per-row findings, or { references, total } for a first-run grouped finding"
   },
   "bom.risk-score": {
     "fires": "Fires for each non-DNP row with a non-zero risk score. Severity is mapped from the component risk level (critical/high/medium/low) and is configurable per level.",
@@ -132,11 +132,11 @@
     "details": "{ side, copperLayers, maskLayers }"
   },
   "manufacturing.outputs-present": {
-    "fires": "Fires when a configured or vendor-profile required output is missing or older than the PCB. The first-run default profile checks gerber, drill, position, and bom outputs and reports missing or stale ones as info next steps.",
+    "fires": "Fires when a configured or vendor-profile required output is missing or older than the PCB. The first-run default profile checks gerber, drill, position, and bom outputs; missing outputs are reported as info next steps while stale outputs keep their configured severity.",
     "details": "{ required, vendorProfile?, vendorAssumptions? }"
   },
   "manufacturing.package-completeness": {
-    "fires": "Fires for each missing output category with a structured completeness breakdown.",
+    "fires": "Fires for each missing output category with a structured completeness breakdown. The first-run default profile reports missing-category findings as info next steps.",
     "details": "{ missingCategory, requirementLevel, completenessScore, presentCategories, missingCategories }"
   },
   "manufacturing.panel-sanity": {
@@ -176,7 +176,7 @@
     "details": "{ entry }"
   },
   "release.artifact-provenance": {
-    "fires": "Fires when exported manufacturing artifacts in the repository lack a valid provenance manifest or when source files have been modified since the exports were generated.",
+    "fires": "Fires when exported manufacturing artifacts in the repository lack a valid provenance manifest or when source files have been modified since the exports were generated. The first-run default profile reports a missing provenance manifest as an info next step; stale, modified, and failed verification findings keep their configured severity.",
     "details": "{ status, reasons, sourceFingerprintMatch, artifactMismatches }"
   },
   "release.changelog-present": {

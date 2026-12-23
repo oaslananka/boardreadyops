@@ -240,8 +240,7 @@ var init_en = __esm({
       "report.bomRisk.noRisk": "No BOM supply-chain risk detected.",
       "report.notChecked": "Not checked",
       "report.releaseMode.title": "Release Mode",
-      "report.ruleProfile.title": "Rule Profile",
-      "report.ruleProfile.label": "Rule profile: {name} ({id})",
+      "report.ruleProfile.firstRunNotice": "No configuration file found. Missing part numbers and release files are listed as next steps and do not block. Add boardreadyops.yml (`boardreadyops init`) for the strict checks.",
       "report.releaseMode.prototype": "Controlled risk is allowed. Missing recommended outputs and expired waivers are advisory.",
       "report.releaseMode.pilot": "Stricter review applies. Missing recommended outputs are advisory but flagged.",
       "report.releaseMode.production": "Strict mode. Missing recommended outputs and expired waivers block the release.",
@@ -15959,7 +15958,7 @@ var init_finding_context = __esm({
 var pr_comment_default;
 var init_pr_comment = __esm({
   "src/report/templates/pr-comment.mustache"() {
-    pr_comment_default = "<!-- boardreadyops:sticky:v1 -->\n{{> summary}}\n{{#hasReleaseMode}}\n\n> **{{labels.releaseModeTitle}}:** {{releaseModeView.badge}} \u2014 {{releaseModeView.description}}\n{{/hasReleaseMode}}\n{{#hasRuleProfile}}\n\n> **{{labels.ruleProfileTitle}}:** {{ruleProfileView.name}} (`{{ruleProfileView.id}}`)\n{{/hasRuleProfile}}\n\n{{#hasNotChecked}}\n## {{labels.notChecked}}\n\n{{#notChecked}}\n- `{{ruleId}}` ({{project}}): {{message}}\n{{/notChecked}}\n\n{{/hasNotChecked}}\n{{#hasFindings}}\n## {{labels.topFindings}}\n\n{{#topFindings}}\n- **{{severity}}** `{{ruleId}}` in `{{report.location}}` (`{{report.stableId}}`): {{message}}\n{{/topFindings}}\n{{/hasFindings}}\n{{^hasFindings}}\n{{labels.noFindings}}\n{{/hasFindings}}\n{{#hasFixes}}\n\n## {{labels.fix}}\n\n{{#fixFindings}}\n- `{{ruleId}}` in `{{report.location}}` (`{{report.stableId}}`): {{fix.description}}\n{{#fix.steps}}\n  1. {{.}}\n{{/fix.steps}}\n{{/fixFindings}}\n{{/hasFixes}}\n\n{{#hasHardwareImpact}}\n\n## Hardware Change Impact\n\n- Base commit: `{{hardwareImpact.baseSha}}`\n- Candidate commit: `{{hardwareImpact.candidateSha}}`\n{{#hardwareImpact.baselineAvailable}}\n\n### Observed changes\n\n{{#hardwareImpact.conclusionChanged}}\n- Release conclusion: {{hardwareImpact.previousConclusion}} \u2192 {{hardwareImpact.currentConclusion}}\n{{/hardwareImpact.conclusionChanged}}\n- Readiness score: {{hardwareImpact.previousScore}} \u2192 {{hardwareImpact.currentScore}} ({{hardwareImpact.scoreDelta}})\n- Findings: {{hardwareImpact.findings.added}} added, {{hardwareImpact.findings.resolved}} resolved ({{hardwareImpact.findings.addedBlocking}} new blockers, {{hardwareImpact.findings.resolvedBlocking}} resolved blockers)\n{{#hardwareImpact.hasSeverityChanges}}\n- Severity changes: {{hardwareImpact.severityWorsened}} worsened, {{hardwareImpact.severityImproved}} improved\n{{/hardwareImpact.hasSeverityChanges}}\n- BOM: {{hardwareImpact.bom.added}} added, {{hardwareImpact.bom.removed}} removed, {{hardwareImpact.bom.changed}} changed\n- Manufacturing outputs: {{hardwareImpact.manufacturing.outputsAdded}} added, {{hardwareImpact.manufacturing.outputsRemoved}} removed, {{hardwareImpact.manufacturing.outputsChanged}} changed\n\n### Derived impact\n\n- Risk direction: {{hardwareImpact.riskDirection}}\n- Material change: {{hardwareImpact.materialChange}}\n- Affected domains: {{hardwareImpact.affectedDomains}}\n\n_This is a deterministic PR impact summary, not fabrication authorization._\n{{/hardwareImpact.baselineAvailable}}\n{{^hardwareImpact.baselineAvailable}}\n\n**Exact-base comparison unavailable.** A trustworthy material-change or risk delta cannot be inferred without an eligible baseline.\n{{/hardwareImpact.baselineAvailable}}\n{{/hasHardwareImpact}}\n{{#hasFabricationDiff}}\n## {{labels.fabricationChanges}}\n\n### {{labels.bom}}\n{{#fabrication.bom.hasRows}}\n| {{labels.ref}} | {{labels.previous}} | {{labels.current}} | {{labels.status}} |\n| --- | --- | --- | --- |\n{{#fabrication.bom.rows}}\n| {{reference}} | {{previous}} | {{current}} | {{status}} |\n{{/fabrication.bom.rows}}\n{{#fabrication.bom.truncated}}\n_{{labels.bomDiffTruncated}}_\n{{/fabrication.bom.truncated}}\n{{/fabrication.bom.hasRows}}\n{{^fabrication.bom.hasRows}}\n{{labels.noBomChanges}}\n{{/fabrication.bom.hasRows}}\n\n### {{labels.manufacturingOutputs}}\n{{#fabrication.outputs}}\n- {{kind}}: {{status}}{{#summary}} ({{summary}}){{/summary}}\n{{/fabrication.outputs}}\n\n{{#fabrication.findings.hasAdded}}\n### {{labels.newFindings}}\n{{#fabrication.findings.added}}\n- **{{severity}}** `{{ruleId}}` in `{{report.location}}` (`{{report.stableId}}`): {{message}}\n{{/fabrication.findings.added}}\n{{#fabrication.findings.addedTruncated}}\n_{{fabrication.findings.addedRemainingLabel}}_\n{{/fabrication.findings.addedTruncated}}\n{{/fabrication.findings.hasAdded}}\n{{/hasFabricationDiff}}\n\n{{#hasEvidence}}\n\n## {{labels.evidenceTitle}}\n\n{{evidence.exact}} {{labels.evidenceMeasured}}, {{evidence.heuristic}} {{labels.evidenceInferred}}.\n\n{{#evidence.hasBlockingOnInference}}\n{{labels.evidenceBlocking}}\n\n{{#evidence.blockingOnInference}}\n- `{{.}}`\n{{/evidence.blockingOnInference}}\n{{/evidence.hasBlockingOnInference}}\n{{/hasEvidence}}\n{{#hasBomRisk}}\n\n## {{labels.bomRiskTitle}}\n\nOverall risk score: **{{bomRisk.overallRiskScore}}/100** ({{bomRisk.overallRiskLevel}}) \u2014 {{bomRisk.totalComponents}} component(s) evaluated, {{bomRisk.atRiskCount}} {{labels.bomRiskComponents}}.\n\n| Component | Risk Score | Risk Level | Factors |\n| --- | ---: | --- | --- |\n{{#bomRisk.atRiskComponents}}\n| `{{reference}}` | {{riskScore}} | {{riskLevel}} | {{factorsSummary}} |\n{{/bomRisk.atRiskComponents}}\n{{/hasBomRisk}}\n{{#hasPlugins}}\n## {{labels.plugins}}\n\n{{#plugins}}\n- `{{name}}` {{version}} from `{{specifier}}` \u2014 permissions: {{permissionsSummary}}\n{{/plugins}}\n\n{{/hasPlugins}}{{#hasArtifacts}}\n## {{labels.artifacts}}\n\n{{#artifacts}}\n- [{{label}}]({{{url}}})\n{{/artifacts}}\n{{/hasArtifacts}}\n";
+    pr_comment_default = "<!-- boardreadyops:sticky:v1 -->\n{{> summary}}\n{{#hasReleaseMode}}\n\n> **{{labels.releaseModeTitle}}:** {{releaseModeView.badge}} \u2014 {{releaseModeView.description}}\n{{/hasReleaseMode}}\n{{#hasFirstRunNotice}}\n\n> {{{firstRunNotice}}}\n{{/hasFirstRunNotice}}\n\n{{#hasNotChecked}}\n## {{labels.notChecked}}\n\n{{#notChecked}}\n- `{{ruleId}}` ({{project}}): {{message}}\n{{/notChecked}}\n\n{{/hasNotChecked}}\n{{#hasFindings}}\n## {{labels.topFindings}}\n\n{{#topFindings}}\n- **{{severity}}** `{{ruleId}}` in `{{report.location}}` (`{{report.stableId}}`): {{message}}\n{{/topFindings}}\n{{/hasFindings}}\n{{^hasFindings}}\n{{labels.noFindings}}\n{{/hasFindings}}\n{{#hasFixes}}\n\n## {{labels.fix}}\n\n{{#fixFindings}}\n- `{{ruleId}}` in `{{report.location}}` (`{{report.stableId}}`): {{fix.description}}\n{{#fix.steps}}\n  1. {{.}}\n{{/fix.steps}}\n{{/fixFindings}}\n{{/hasFixes}}\n\n{{#hasHardwareImpact}}\n\n## Hardware Change Impact\n\n- Base commit: `{{hardwareImpact.baseSha}}`\n- Candidate commit: `{{hardwareImpact.candidateSha}}`\n{{#hardwareImpact.baselineAvailable}}\n\n### Observed changes\n\n{{#hardwareImpact.conclusionChanged}}\n- Release conclusion: {{hardwareImpact.previousConclusion}} \u2192 {{hardwareImpact.currentConclusion}}\n{{/hardwareImpact.conclusionChanged}}\n- Readiness score: {{hardwareImpact.previousScore}} \u2192 {{hardwareImpact.currentScore}} ({{hardwareImpact.scoreDelta}})\n- Findings: {{hardwareImpact.findings.added}} added, {{hardwareImpact.findings.resolved}} resolved ({{hardwareImpact.findings.addedBlocking}} new blockers, {{hardwareImpact.findings.resolvedBlocking}} resolved blockers)\n{{#hardwareImpact.hasSeverityChanges}}\n- Severity changes: {{hardwareImpact.severityWorsened}} worsened, {{hardwareImpact.severityImproved}} improved\n{{/hardwareImpact.hasSeverityChanges}}\n- BOM: {{hardwareImpact.bom.added}} added, {{hardwareImpact.bom.removed}} removed, {{hardwareImpact.bom.changed}} changed\n- Manufacturing outputs: {{hardwareImpact.manufacturing.outputsAdded}} added, {{hardwareImpact.manufacturing.outputsRemoved}} removed, {{hardwareImpact.manufacturing.outputsChanged}} changed\n\n### Derived impact\n\n- Risk direction: {{hardwareImpact.riskDirection}}\n- Material change: {{hardwareImpact.materialChange}}\n- Affected domains: {{hardwareImpact.affectedDomains}}\n\n_This is a deterministic PR impact summary, not fabrication authorization._\n{{/hardwareImpact.baselineAvailable}}\n{{^hardwareImpact.baselineAvailable}}\n\n**Exact-base comparison unavailable.** A trustworthy material-change or risk delta cannot be inferred without an eligible baseline.\n{{/hardwareImpact.baselineAvailable}}\n{{/hasHardwareImpact}}\n{{#hasFabricationDiff}}\n## {{labels.fabricationChanges}}\n\n### {{labels.bom}}\n{{#fabrication.bom.hasRows}}\n| {{labels.ref}} | {{labels.previous}} | {{labels.current}} | {{labels.status}} |\n| --- | --- | --- | --- |\n{{#fabrication.bom.rows}}\n| {{reference}} | {{previous}} | {{current}} | {{status}} |\n{{/fabrication.bom.rows}}\n{{#fabrication.bom.truncated}}\n_{{labels.bomDiffTruncated}}_\n{{/fabrication.bom.truncated}}\n{{/fabrication.bom.hasRows}}\n{{^fabrication.bom.hasRows}}\n{{labels.noBomChanges}}\n{{/fabrication.bom.hasRows}}\n\n### {{labels.manufacturingOutputs}}\n{{#fabrication.outputs}}\n- {{kind}}: {{status}}{{#summary}} ({{summary}}){{/summary}}\n{{/fabrication.outputs}}\n\n{{#fabrication.findings.hasAdded}}\n### {{labels.newFindings}}\n{{#fabrication.findings.added}}\n- **{{severity}}** `{{ruleId}}` in `{{report.location}}` (`{{report.stableId}}`): {{message}}\n{{/fabrication.findings.added}}\n{{#fabrication.findings.addedTruncated}}\n_{{fabrication.findings.addedRemainingLabel}}_\n{{/fabrication.findings.addedTruncated}}\n{{/fabrication.findings.hasAdded}}\n{{/hasFabricationDiff}}\n\n{{#hasEvidence}}\n\n## {{labels.evidenceTitle}}\n\n{{evidence.exact}} {{labels.evidenceMeasured}}, {{evidence.heuristic}} {{labels.evidenceInferred}}.\n\n{{#evidence.hasBlockingOnInference}}\n{{labels.evidenceBlocking}}\n\n{{#evidence.blockingOnInference}}\n- `{{.}}`\n{{/evidence.blockingOnInference}}\n{{/evidence.hasBlockingOnInference}}\n{{/hasEvidence}}\n{{#hasBomRisk}}\n\n## {{labels.bomRiskTitle}}\n\nOverall risk score: **{{bomRisk.overallRiskScore}}/100** ({{bomRisk.overallRiskLevel}}) \u2014 {{bomRisk.totalComponents}} component(s) evaluated, {{bomRisk.atRiskCount}} {{labels.bomRiskComponents}}.\n\n| Component | Risk Score | Risk Level | Factors |\n| --- | ---: | --- | --- |\n{{#bomRisk.atRiskComponents}}\n| `{{reference}}` | {{riskScore}} | {{riskLevel}} | {{factorsSummary}} |\n{{/bomRisk.atRiskComponents}}\n{{/hasBomRisk}}\n{{#hasPlugins}}\n## {{labels.plugins}}\n\n{{#plugins}}\n- `{{name}}` {{version}} from `{{specifier}}` \u2014 permissions: {{permissionsSummary}}\n{{/plugins}}\n\n{{/hasPlugins}}{{#hasArtifacts}}\n## {{labels.artifacts}}\n\n{{#artifacts}}\n- [{{label}}]({{{url}}})\n{{/artifacts}}\n{{/hasArtifacts}}\n";
   }
 });
 
@@ -15984,7 +15983,7 @@ function formatMarkdown(result, artifacts = [], fabrication, locale = "en") {
   const hardwareImpactView = result.hardwareImpact ? formatHardwareImpact(result.hardwareImpact) : void 0;
   const evidenceView = result.evidence && result.evidence.exact + result.evidence.heuristic + result.evidence.unclassified > 0 ? { ...result.evidence, hasBlockingOnInference: result.evidence.blockingOnInference.length > 0 } : void 0;
   const releaseModeView = result.releaseMode ? formatReleaseMode(result.releaseMode, locale) : void 0;
-  const ruleProfileView = result.ruleProfile ? { id: result.ruleProfile.id, name: result.ruleProfile.name } : void 0;
+  const firstRunNotice = result.ruleProfile?.id === "first-run" ? t("report.ruleProfile.firstRunNotice", {}, locale) : void 0;
   const notChecked = result.notChecked ?? [];
   return mustache_default.render(
     pr_comment_default,
@@ -16008,8 +16007,8 @@ function formatMarkdown(result, artifacts = [], fabrication, locale = "en") {
       bomRisk: bomRiskView,
       hasReleaseMode: Boolean(releaseModeView),
       releaseModeView,
-      hasRuleProfile: Boolean(ruleProfileView),
-      ruleProfileView,
+      hasFirstRunNotice: Boolean(firstRunNotice),
+      firstRunNotice,
       hasNotChecked: notChecked.length > 0,
       notChecked,
       labels: markdownLabels(locale)
@@ -16079,7 +16078,6 @@ function markdownLabels(locale) {
     ref: t("report.ref", {}, locale),
     releaseModeTitle: t("report.releaseMode.title", {}, locale),
     reportTitle: t("report.title", {}, locale),
-    ruleProfileTitle: t("report.ruleProfile.title", {}, locale),
     status: t("report.status", {}, locale),
     topFindings: t("report.topFindings", {}, locale),
     total: t("report.total", {}, locale)
@@ -73775,6 +73773,12 @@ function vendorOutputPatterns(kind) {
 }
 
 // src/rules/manufacturing/outputs-present.ts
+function isMissingOutputsPresentFinding(finding2) {
+  return finding2.message.endsWith(" is missing.");
+}
+function outputStatus(inspection) {
+  return inspection.found.length === 0 ? "missing" : "stale";
+}
 var outputsPresentRule = {
   ...rule(
     {
@@ -73806,7 +73810,7 @@ var outputsPresentRule = {
           finding(context, {
             ruleId: "manufacturing.outputs-present",
             severity: configuredSeverity(context, "manufacturing.outputs-present", "high"),
-            message: `Required manufacturing output ${inspection.required} is ${inspection.found.length === 0 ? "missing" : "stale"}.`,
+            message: `Required manufacturing output ${inspection.required} is ${outputStatus(inspection)}.`,
             path: ".",
             kind: "manifest",
             details: {
@@ -76534,12 +76538,9 @@ function formatPolicyText(evaluation) {
 
 // src/core/profiles.ts
 var FIRST_RUN_OUTPUTS = ["gerber", "drill", "position", "bom"];
-var PRESENCE_RULES = /* @__PURE__ */ new Set([
-  "manufacturing.outputs-present",
-  "manufacturing.fab-notes",
-  "release.changelog-present",
-  "release.revision-set"
-]);
+var PRESENCE_RULES = /* @__PURE__ */ new Set(["manufacturing.fab-notes", "release.changelog-present", "release.revision-set"]);
+var GROUPED_MPN_FINGERPRINT_MESSAGE = "Missing manufacturer part number";
+var REFERENCE_COLLATOR = new Intl.Collator("en", { numeric: true });
 var MAX_REFERENCE_LENGTH = 64;
 var MAX_DETAIL_REFERENCES = 200;
 var MAX_MESSAGE_REFERENCES = 8;
@@ -76628,23 +76629,44 @@ function addMissingMpnFinding(groups, finding2) {
   }
 }
 function downgradePresenceFinding(finding2) {
-  return PRESENCE_RULES.has(finding2.ruleId) ? { ...finding2, severity: "info" } : finding2;
+  if (finding2.ruleId === "manufacturing.outputs-present") {
+    return isMissingOutputsPresentFinding(finding2) ? toInfo(finding2) : finding2;
+  }
+  if (finding2.ruleId === "manufacturing.package-completeness") {
+    return typeof finding2.details?.missingCategory === "string" ? toInfo(finding2) : finding2;
+  }
+  if (finding2.ruleId === "release.artifact-provenance") {
+    return finding2.details?.status === "missing" ? toInfo(finding2) : finding2;
+  }
+  return PRESENCE_RULES.has(finding2.ruleId) ? toInfo(finding2) : finding2;
+}
+function toInfo(finding2) {
+  return { ...finding2, severity: "info" };
+}
+function compareReferences(left, right) {
+  return REFERENCE_COLLATOR.compare(left, right) || compareCodePoints(left, right);
 }
 function groupedMissingMpnFinding(project, group) {
-  const first = group[0];
-  if (!first) {
-    throw new TypeError("A grouped finding requires at least one source finding.");
-  }
-  const uniqueReferences = [...new Set(group.map(referenceFromFinding))].sort(compareCodePoints);
+  const [first] = group;
+  const uniqueReferences = [...new Set(group.map(referenceFromFinding))].sort(compareReferences);
   const references = uniqueReferences.slice(0, MAX_DETAIL_REFERENCES);
   const message = groupedMpnMessage(references, uniqueReferences.length);
+  const resource = project.length > 0 ? { path: project, kind: "project" } : first.resource;
+  const fingerprint = fingerprintFor({
+    ruleId: "bom.missing-mpn",
+    severity: "low",
+    message: GROUPED_MPN_FINGERPRINT_MESSAGE,
+    ...project.length > 0 ? { project } : {},
+    resource
+  });
   return createFinding({
     ruleId: "bom.missing-mpn",
     severity: "low",
     message,
     ...project.length > 0 ? { project } : {},
-    resource: project.length > 0 ? { path: project, kind: "project" } : first.resource,
-    details: { references },
+    resource,
+    details: { references, total: uniqueReferences.length },
+    fingerprint,
     ...first.references ? { references: first.references } : {},
     ...first.fix ? { fix: first.fix } : {},
     ...first.confidence ? { confidence: first.confidence } : {}
@@ -78253,9 +78275,7 @@ function renderDecisionSection(result, locale) {
     locale
   );
   const readinessLine = result.readiness ? `<p class="muted">${escapeHtml2(t("report.decision.readiness", { score: result.readiness.score }, locale))}</p>` : "";
-  const ruleProfileLine = result.ruleProfile ? `<p class="muted">${escapeHtml2(
-    t("report.ruleProfile.label", { name: result.ruleProfile.name, id: result.ruleProfile.id }, locale)
-  )}</p>` : "";
+  const firstRunNoticeLine = result.ruleProfile?.id === "first-run" ? `<p class="muted">${escapeHtml2(t("report.ruleProfile.firstRunNotice", {}, locale))}</p>` : "";
   let policyBadge = "";
   if (result.policy) {
     const policyKey = result.policy.status === "fail" ? "report.decision.policyFail" : "report.decision.policyPass";
@@ -78270,8 +78290,8 @@ function renderDecisionSection(result, locale) {
         ${policyBadge}
       </p>
       <p class="muted">${escapeHtml2(summaryLine)}</p>
-      ${readinessLine}${ruleProfileLine ? `
-      ${ruleProfileLine}` : ""}
+      ${readinessLine}${firstRunNoticeLine ? `
+      ${firstRunNoticeLine}` : ""}
     </section>`;
 }
 function waiverState(waiver) {
@@ -83097,13 +83117,13 @@ function outputDiff(kind, previous, current) {
   const removed = [...priorFiles.keys()].filter((file3) => !nextFiles.has(file3)).length;
   return {
     kind,
-    status: outputStatus(previous, current, changed, added, removed),
+    status: outputStatus2(previous, current, changed, added, removed),
     changed,
     added,
     removed
   };
 }
-function outputStatus(previous, current, changed, added, removed) {
+function outputStatus2(previous, current, changed, added, removed) {
   if (!previous) {
     return "added";
   }
@@ -83613,7 +83633,10 @@ async function releaseAuditClausesCommand(passportFile, options, streams) {
 async function releasePackCommand(pathInput, options, streams) {
   const root = await canonicalRoot(import_node_path75.default.resolve(normalizePathInput(pathInput ?? ".")));
   const git2 = await gitState2(root);
-  const result = await runPipeline(pipelineInputFromCli(root, options, false));
+  const result = await runPipeline({
+    ...pipelineInputFromCli(root, options, false),
+    ruleProfileOverride: "standard"
+  });
   const bundle = await writeReleaseEvidenceBundle(root, result, {
     outputDir: options.output ?? "build/boardreadyops-release",
     gitSha: git2.sha,
@@ -83970,7 +83993,10 @@ async function releaseDiffCommand(previousInput, pathInput, options, streams) {
 `);
     return 2;
   }
-  const result = await runPipeline(pipelineInputFromCli(root, options, false));
+  const result = await runPipeline({
+    ...pipelineInputFromCli(root, options, false),
+    ruleProfileOverride: "standard"
+  });
   const current = {
     fabrication: result.fabrication,
     findings: result.findings,
@@ -90262,6 +90288,10 @@ var findings_schema_default = {
           items: {
             type: "string"
           }
+        },
+        total: {
+          type: "integer",
+          minimum: 1
         }
       },
       anyOf: [

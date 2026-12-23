@@ -3,8 +3,8 @@ import type { BoardReadyOpsConfig } from "./config.js";
 import type { ReleaseMode } from "./config.types.js";
 import type { FailOn } from "./findings.js";
 import type { Logger } from "./logger.js";
-import type { RuleProfileId } from "./profiles.js";
 
+export type RuleProfileId = "standard" | "first-run";
 type RunMode = "warn" | "enforce";
 type ExecutionPolicy = "safe" | "standard";
 

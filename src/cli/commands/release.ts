@@ -149,7 +149,10 @@ export async function releasePackCommand(
 ): Promise<number> {
   const root = await canonicalRoot(path.resolve(normalizePathInput(pathInput ?? ".")));
   const git = await gitState(root);
-  const result = await runPipeline(pipelineInputFromCli(root, options, false));
+  const result = await runPipeline({
+    ...pipelineInputFromCli(root, options, false),
+    ruleProfileOverride: "standard",
+  });
   const bundle = await writeReleaseEvidenceBundle(root, result, {
     outputDir: options.output ?? "build/boardreadyops-release",
     gitSha: git.sha,
@@ -559,7 +562,10 @@ export async function releaseDiffCommand(
     return 2;
   }
 
-  const result = await runPipeline(pipelineInputFromCli(root, options, false));
+  const result = await runPipeline({
+    ...pipelineInputFromCli(root, options, false),
+    ruleProfileOverride: "standard",
+  });
   const current: ReleaseSnapshot = {
     fabrication: result.fabrication,
     findings: result.findings,

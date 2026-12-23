@@ -41,11 +41,10 @@ export function renderDecisionSection(result: RunResult, locale: Locale): string
   const readinessLine = result.readiness
     ? `<p class="muted">${escapeHtml(t("report.decision.readiness", { score: result.readiness.score }, locale))}</p>`
     : "";
-  const ruleProfileLine = result.ruleProfile
-    ? `<p class="muted">${escapeHtml(
-        t("report.ruleProfile.label", { name: result.ruleProfile.name, id: result.ruleProfile.id }, locale),
-      )}</p>`
-    : "";
+  const firstRunNoticeLine =
+    result.ruleProfile?.id === "first-run"
+      ? `<p class="muted">${escapeHtml(t("report.ruleProfile.firstRunNotice", {}, locale))}</p>`
+      : "";
   let policyBadge = "";
   if (result.policy) {
     const policyKey = result.policy.status === "fail" ? "report.decision.policyFail" : "report.decision.policyPass";
@@ -60,7 +59,7 @@ export function renderDecisionSection(result: RunResult, locale: Locale): string
         ${policyBadge}
       </p>
       <p class="muted">${escapeHtml(summaryLine)}</p>
-      ${readinessLine}${ruleProfileLine ? `\n      ${ruleProfileLine}` : ""}
+      ${readinessLine}${firstRunNoticeLine ? `\n      ${firstRunNoticeLine}` : ""}
     </section>`;
 }
 

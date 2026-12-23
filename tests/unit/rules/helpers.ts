@@ -104,6 +104,36 @@ process.exit(1);
   return script;
 }
 
+export async function cleanKicadCli(dir: string): Promise<string> {
+  const script = path.join(dir, process.platform === "win32" ? "clean-kicad-cli.cmd" : "clean-kicad-cli");
+  const js = path.join(dir, "clean-kicad.mjs");
+  await fs.writeFile(
+    js,
+    `import fs from "node:fs";
+const args = process.argv.slice(2);
+if (args[0] === "version" || args[0] === "--version") {
+  console.log("10.0.0");
+  process.exit(0);
+}
+const output = args[args.indexOf("--output") + 1];
+const isErc = args.includes("erc");
+const report = isErc
+  ? { $schema: "https://schemas.kicad.org/erc.v1.json", sheets: [{ path: "/", violations: [] }] }
+  : { $schema: "https://schemas.kicad.org/drc.v1.json", violations: [] };
+fs.writeFileSync(output, JSON.stringify(report));
+process.exit(0);
+`,
+    "utf8",
+  );
+  if (process.platform === "win32") {
+    await fs.writeFile(script, `@echo off\r\n"${process.execPath}" "${js}" %*\r\n`, "utf8");
+  } else {
+    await fs.writeFile(script, `#!/bin/sh\n"${process.execPath}" "${js}" "$@"\n`, "utf8");
+    await fs.chmod(script, 0o755);
+  }
+  return script;
+}
+
 export async function emptyFailingKicadCli(dir: string, kind: "drc" | "erc" = "drc"): Promise<string> {
   const script = path.join(dir, process.platform === "win32" ? "empty-kicad-cli.cmd" : "empty-kicad-cli");
   const js = path.join(dir, "empty-kicad.mjs");

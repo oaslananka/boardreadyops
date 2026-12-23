@@ -31,7 +31,7 @@ rules:
 ## JSON Finding Details Shape
 
 ```text
-{ reference } for standard per-row findings, or { references } for a first-run grouped finding
+{ reference } for standard per-row findings, or { references, total } for a first-run grouped finding
 ```
 
 ## Report Context

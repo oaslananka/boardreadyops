@@ -1,8 +1,10 @@
+import { isMissingOutputsPresentFinding } from "../rules/manufacturing/outputs-present.js";
 import { compareCodePoints } from "../util/strings.js";
 import type { BoardReadyOpsConfig, RuleConfig } from "./config.js";
-import { createFinding, type Finding } from "./findings.js";
+import type { RuleProfileId } from "./context.js";
+import { createFinding, type Finding, fingerprintFor } from "./findings.js";
 
-export type RuleProfileId = "standard" | "first-run";
+export type { RuleProfileId };
 
 export interface RuleProfileMetadata {
   id: RuleProfileId;
@@ -22,13 +24,10 @@ export interface RuleProfileResolutionInput {
 
 const FIRST_RUN_OUTPUTS = ["gerber", "drill", "position", "bom"];
 
-const PRESENCE_RULES = new Set([
-  "manufacturing.outputs-present",
-  "manufacturing.fab-notes",
-  "release.changelog-present",
-  "release.revision-set",
-]);
+const PRESENCE_RULES = new Set(["manufacturing.fab-notes", "release.changelog-present", "release.revision-set"]);
 
+const GROUPED_MPN_FINGERPRINT_MESSAGE = "Missing manufacturer part number";
+const REFERENCE_COLLATOR = new Intl.Collator("en", { numeric: true });
 const MAX_REFERENCE_LENGTH = 64;
 const MAX_DETAIL_REFERENCES = 200;
 const MAX_MESSAGE_REFERENCES = 8;
@@ -110,7 +109,7 @@ function isRuleConfig(value: unknown): value is RuleConfig {
 
 function transformFirstRunFindings(findings: Finding[]): Finding[] {
   const transformed: Finding[] = [];
-  const missingMpnByProject = new Map<string, Finding[]>();
+  const missingMpnByProject = new Map<string, [Finding, ...Finding[]]>();
   for (const finding of findings) {
     if (finding.ruleId === "bom.missing-mpn") {
       addMissingMpnFinding(missingMpnByProject, finding);
@@ -124,7 +123,7 @@ function transformFirstRunFindings(findings: Finding[]): Finding[] {
   return transformed;
 }
 
-function addMissingMpnFinding(groups: Map<string, Finding[]>, finding: Finding): void {
+function addMissingMpnFinding(groups: Map<string, [Finding, ...Finding[]]>, finding: Finding): void {
   const key = finding.project ?? "";
   const group = groups.get(key);
   if (group) {
@@ -135,24 +134,47 @@ function addMissingMpnFinding(groups: Map<string, Finding[]>, finding: Finding):
 }
 
 function downgradePresenceFinding(finding: Finding): Finding {
-  return PRESENCE_RULES.has(finding.ruleId) ? { ...finding, severity: "info" } : finding;
+  if (finding.ruleId === "manufacturing.outputs-present") {
+    return isMissingOutputsPresentFinding(finding) ? toInfo(finding) : finding;
+  }
+  if (finding.ruleId === "manufacturing.package-completeness") {
+    return typeof finding.details?.missingCategory === "string" ? toInfo(finding) : finding;
+  }
+  if (finding.ruleId === "release.artifact-provenance") {
+    return finding.details?.status === "missing" ? toInfo(finding) : finding;
+  }
+  return PRESENCE_RULES.has(finding.ruleId) ? toInfo(finding) : finding;
 }
 
-function groupedMissingMpnFinding(project: string, group: Finding[]): Finding {
-  const first = group[0];
-  if (!first) {
-    throw new TypeError("A grouped finding requires at least one source finding.");
-  }
-  const uniqueReferences = [...new Set(group.map(referenceFromFinding))].sort(compareCodePoints);
+function toInfo(finding: Finding): Finding {
+  return { ...finding, severity: "info" };
+}
+
+function compareReferences(left: string, right: string): number {
+  return REFERENCE_COLLATOR.compare(left, right) || compareCodePoints(left, right);
+}
+
+function groupedMissingMpnFinding(project: string, group: [Finding, ...Finding[]]): Finding {
+  const [first] = group;
+  const uniqueReferences = [...new Set(group.map(referenceFromFinding))].sort(compareReferences);
   const references = uniqueReferences.slice(0, MAX_DETAIL_REFERENCES);
   const message = groupedMpnMessage(references, uniqueReferences.length);
+  const resource: Finding["resource"] = project.length > 0 ? { path: project, kind: "project" } : first.resource;
+  const fingerprint = fingerprintFor({
+    ruleId: "bom.missing-mpn",
+    severity: "low",
+    message: GROUPED_MPN_FINGERPRINT_MESSAGE,
+    ...(project.length > 0 ? { project } : {}),
+    resource,
+  });
   return createFinding({
     ruleId: "bom.missing-mpn",
     severity: "low",
     message,
     ...(project.length > 0 ? { project } : {}),
-    resource: project.length > 0 ? { path: project, kind: "project" } : first.resource,
-    details: { references },
+    resource,
+    details: { references, total: uniqueReferences.length },
+    fingerprint,
     ...(first.references ? { references: first.references } : {}),
     ...(first.fix ? { fix: first.fix } : {}),
     ...(first.confidence ? { confidence: first.confidence } : {}),

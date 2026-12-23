@@ -16,7 +16,7 @@ Checks self-reported source-file fingerprints and exported Gerber/drill artifact
 
 ## When It Fires
 
-Fires when exported manufacturing artifacts in the repository lack a valid provenance manifest or when source files have been modified since the exports were generated.
+Fires when exported manufacturing artifacts in the repository lack a valid provenance manifest or when source files have been modified since the exports were generated. The first-run default profile reports a missing provenance manifest as an info next step; stale, modified, and failed verification findings keep their configured severity.
 
 ## Configuration Example
 

@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import findingsSchema from "../../../schemas/findings.schema.json" with { type: "json" };
 import { runCli } from "../../../src/cli/index.js";
 import type { BoardReadyOpsConfig } from "../../../src/core/config.js";
-import { createFinding, type Finding } from "../../../src/core/findings.js";
+import { createFinding, type Finding, fingerprintFor } from "../../../src/core/findings.js";
 import { runPipeline } from "../../../src/core/pipeline.js";
 import {
   applyRuleProfileConfig,
@@ -45,6 +45,36 @@ function memoryStreams(): { stdout: NodeJS.WritableStream; stderr: NodeJS.Writab
   return { stdout: sink, stderr: sink };
 }
 
+function capturingStreams(): {
+  streams: { stdout: NodeJS.WritableStream; stderr: NodeJS.WritableStream };
+  stdout: () => string;
+  stderr: () => string;
+} {
+  let stdout = "";
+  let stderr = "";
+  return {
+    streams: {
+      stdout: {
+        write(chunk: string): boolean {
+          stdout += chunk;
+          return true;
+        },
+      } as unknown as NodeJS.WritableStream,
+      stderr: {
+        write(chunk: string): boolean {
+          stderr += chunk;
+          return true;
+        },
+      } as unknown as NodeJS.WritableStream,
+    },
+    stdout: () => stdout,
+    stderr: () => stderr,
+  };
+}
+
+const FIRST_RUN_NOTICE =
+  "No configuration file found. Missing part numbers and release files are listed as next steps and do not block. Add boardreadyops.yml (`boardreadyops init`) for the strict checks.";
+
 describe("named rule profiles", () => {
   it("uses the first-run default to group missing MPNs per project when no config or release mode is given", async () => {
     const root = await writeFixture(missingMpnFiles());
@@ -68,7 +98,7 @@ describe("named rule profiles", () => {
     const alpha = findings.find((finding) => finding.project === "hardware/alpha/alpha.kicad_pro");
     expect(alpha).toMatchObject({
       resource: { path: "hardware/alpha/alpha.kicad_pro", kind: "project" },
-      details: { references: ["C2", "R1"] },
+      details: { references: ["C2", "R1"], total: 2 },
       confidence: "high",
     });
     expect(alpha?.details?.reference).toBeUndefined();
@@ -78,7 +108,7 @@ describe("named rule profiles", () => {
     expect(alpha?.fingerprint).toMatch(/^[a-f0-9]{64}$/);
     const beta = findings.find((finding) => finding.project === "hardware/beta/beta.kicad_pro");
     expect(beta).toMatchObject({
-      details: { references: ["R9"] },
+      details: { references: ["R9"], total: 1 },
       message: "1 component is missing an MPN: R9.",
     });
   });
@@ -311,13 +341,14 @@ describe("named rule profiles", () => {
     expect(finding?.confidence).toBeUndefined();
     const references = finding?.details?.references as string[] | undefined;
     expect(references).toHaveLength(200);
+    expect(finding?.details?.total).toBe(211);
     expect(references?.[0]).toBe("R001");
     expect(finding?.message).toBe(
       "211 components are missing an MPN: R001, R002, R003, R004, R005, R006, R007, R008, and 203 more.",
     );
   });
 
-  it("reports the active profile in JSON, Markdown, HTML, and review output and matches the findings schema", async () => {
+  it("reports the first-run notice in Markdown, HTML, review, and terminal output while keeping JSON profile metadata", async () => {
     const root = await writeFixture(basicProjectFiles());
     const result = await runPipeline({ path: root, rules: ["bom.missing-mpn"], failOn: "high" });
 
@@ -326,14 +357,145 @@ describe("named rule profiles", () => {
       findings: Array<{ details?: Record<string, unknown> }>;
     };
     expect(json.ruleProfile).toEqual({ id: "first-run", name: "First-run default" });
-    expect(json.findings[0]?.details).toEqual({ references: ["R1", "R2"] });
+    expect(json.findings[0]?.details).toEqual({ references: ["R1", "R2"], total: 2 });
 
     const validate = new Ajv2020({ allErrors: true }).compile(findingsSchema);
     expect(validate(json), JSON.stringify(validate.errors)).toBe(true);
 
-    expect(formatMarkdown(result)).toContain("**Rule Profile:** First-run default (`first-run`)");
-    expect(formatHtml(result)).toContain("Rule profile: First-run default (first-run)");
-    expect(formatReviewComment(result)).toContain("rule profile First-run default (first-run)");
+    expect(formatMarkdown(result)).toContain(FIRST_RUN_NOTICE);
+    expect(formatHtml(result)).toContain(FIRST_RUN_NOTICE);
+    expect(formatReviewComment(result)).toContain(FIRST_RUN_NOTICE);
+    expect(formatMarkdown(result)).not.toContain("**Rule Profile:**");
+    expect(formatHtml(result)).not.toContain("Rule profile:");
+    expect(formatReviewComment(result)).not.toContain("rule profile First-run default");
+
+    const io = capturingStreams();
+    const exitCode = await runCli(
+      ["run", root, "--rule", "bom.missing-mpn", "--fail-on", "never", "--quiet", "--no-annotations"],
+      io.streams,
+    );
+    expect(exitCode, io.stderr()).toBe(0);
+    expect(io.stdout()).toContain(FIRST_RUN_NOTICE);
+  });
+
+  it("keeps standard human-facing output unchanged while JSON still records the standard profile", async () => {
+    const root = await writeFixture({
+      ...basicProjectFiles(),
+      "boardreadyops.yml": "version: 1\nfail-on: high\n",
+    });
+    const result = await runPipeline({ path: root, rules: ["bom.missing-mpn"], failOn: "high" });
+
+    const json = JSON.parse(formatJson(result)) as { ruleProfile?: { id: string; name: string } };
+    expect(json.ruleProfile).toEqual({ id: "standard", name: "Standard" });
+    for (const output of [formatMarkdown(result), formatHtml(result), formatReviewComment(result)]) {
+      expect(output).not.toContain(FIRST_RUN_NOTICE);
+      expect(output).not.toContain("Rule Profile");
+      expect(output).not.toContain("Rule profile");
+      expect(output).not.toContain("rule profile");
+    }
+
+    const io = capturingStreams();
+    const exitCode = await runCli(
+      ["run", root, "--rule", "bom.missing-mpn", "--fail-on", "never", "--quiet", "--no-annotations"],
+      io.streams,
+    );
+    expect(exitCode, io.stderr()).toBe(0);
+    expect(io.stdout()).not.toContain(FIRST_RUN_NOTICE);
+    expect(io.stdout()).not.toContain("Rule Profile");
+  });
+
+  it("downgrades only missing presence findings and keeps stale provenance and outputs strict", () => {
+    const firstRun = resolveRuleProfile({ configured: false, explicitReleaseMode: false });
+    const make = (ruleId: string, message: string, details?: Record<string, unknown>): Finding =>
+      createFinding({
+        ruleId,
+        severity: "high",
+        message,
+        resource: { path: ".", kind: "manifest" },
+        ...(details === undefined ? {} : { details }),
+      });
+    const findings = [
+      make("manufacturing.outputs-present", "Required manufacturing output gerber is missing.", { required: "gerber" }),
+      make("manufacturing.outputs-present", "Required manufacturing output gerber is stale.", { required: "gerber" }),
+      make("manufacturing.package-completeness", "Release package is missing Drill files (drill).", {
+        missingCategory: "drill",
+      }),
+      make("manufacturing.package-completeness", "Release package is incomplete."),
+      make("release.artifact-provenance", "Missing provenance manifest.", { status: "missing" }),
+      make("release.artifact-provenance", "Stale provenance.", { status: "mismatch", sourceFingerprintMatch: false }),
+      make("release.artifact-provenance", "Unsupported provenance.", { status: "unsupported" }),
+      make("release.artifact-provenance", "Modified artifact.", {
+        status: "mismatch",
+        artifactMismatches: ["top.gtl"],
+      }),
+      make("release.artifact-provenance", "Failed verification.", { status: "mismatch", reasons: ["invalid"] }),
+    ];
+
+    const byMessage = new Map(
+      applyRuleProfileFindings(firstRun, findings).map((finding) => [finding.message, finding.severity] as const),
+    );
+
+    expect(byMessage.get("Required manufacturing output gerber is missing.")).toBe("info");
+    expect(byMessage.get("Required manufacturing output gerber is stale.")).toBe("high");
+    expect(byMessage.get("Release package is missing Drill files (drill).")).toBe("info");
+    expect(byMessage.get("Release package is incomplete.")).toBe("high");
+    expect(byMessage.get("Missing provenance manifest.")).toBe("info");
+    expect(byMessage.get("Stale provenance.")).toBe("high");
+    expect(byMessage.get("Unsupported provenance.")).toBe("high");
+    expect(byMessage.get("Modified artifact.")).toBe("high");
+    expect(byMessage.get("Failed verification.")).toBe("high");
+  });
+
+  it("sorts grouped MPN references naturally and keeps total unique count before the detail cap", () => {
+    const firstRun = resolveRuleProfile({ configured: false, explicitReleaseMode: false });
+    const source = (reference: string): Finding =>
+      createFinding({
+        ruleId: "bom.missing-mpn",
+        severity: "high",
+        message: "missing",
+        resource: { path: "bom.csv", kind: "bom" },
+        details: { reference },
+      });
+
+    const grouped = applyRuleProfileFindings(firstRun, [source("C10"), source("C2"), source("C1"), source("C2")]);
+    expect(grouped).toHaveLength(1);
+    expect(grouped[0]?.details).toEqual({ references: ["C1", "C2", "C10"], total: 3 });
+    expect(grouped[0]?.message).toBe("3 components are missing an MPN: C1, C2, C10.");
+  });
+
+  it("uses one stable fingerprint per grouped MPN project regardless of the reference count", () => {
+    const firstRun = resolveRuleProfile({ configured: false, explicitReleaseMode: false });
+    const source = (project: string, reference: string): Finding =>
+      createFinding({
+        ruleId: "bom.missing-mpn",
+        severity: "high",
+        message: "missing",
+        project,
+        resource: { path: project, kind: "project" },
+        details: { reference },
+      });
+    const projectA = "hardware/alpha/alpha.kicad_pro";
+    const projectB = "hardware/beta/beta.kicad_pro";
+
+    const twoReferences = applyRuleProfileFindings(firstRun, [source(projectA, "R1"), source(projectA, "R2")])[0];
+    const threeReferences = applyRuleProfileFindings(firstRun, [
+      source(projectA, "R1"),
+      source(projectA, "R2"),
+      source(projectA, "C1"),
+    ])[0];
+    const otherProject = applyRuleProfileFindings(firstRun, [source(projectB, "R1")])[0];
+
+    expect(twoReferences?.fingerprint).toBe(threeReferences?.fingerprint);
+    expect(twoReferences?.fingerprint).toBe(
+      fingerprintFor({
+        ruleId: "bom.missing-mpn",
+        severity: "low",
+        message: "Missing manufacturer part number",
+        project: projectA,
+        resource: { path: projectA, kind: "project" },
+      }),
+    );
+    expect(twoReferences?.fingerprint).not.toBe(otherProject?.fingerprint);
   });
 });
 

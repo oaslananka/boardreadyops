@@ -30,6 +30,7 @@ export function formatReviewComment(
     "## BoardReadyOps release review",
     "",
     decisionLine(result),
+    ...firstRunNoticeLines(result, locale),
     "",
     ...severityTable(result, locale),
     "",
@@ -62,6 +63,13 @@ export function formatReviewComment(
   return `${lines.join("\n")}\n`;
 }
 
+function firstRunNoticeLines(result: RunResult, locale: Locale): string[] {
+  if (result.ruleProfile?.id !== "first-run") {
+    return [];
+  }
+  return ["", t("report.ruleProfile.firstRunNotice", {}, locale)];
+}
+
 function reviewDecisionFailed(result: RunResult): boolean {
   return result.summary.failed || (result.policy?.enforced === true && result.policy.status === "fail");
 }
@@ -82,9 +90,6 @@ function decisionLine(result: RunResult): string {
   }
   if (result.policy?.enforced) {
     parts.push(`policy ${result.policy.status}`);
-  }
-  if (result.ruleProfile) {
-    parts.push(`rule profile ${result.ruleProfile.name} (${result.ruleProfile.id})`);
   }
   const modeBadge = result.releaseMode ? `${releaseModeEmoji(result.releaseMode)} ${result.releaseMode} | ` : "";
   return `**Decision: ${failed ? "❌ FAIL" : "✅ PASS"}** — ${modeBadge}${parts.join("; ")}`;
