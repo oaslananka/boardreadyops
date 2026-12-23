@@ -73606,18 +73606,6 @@ function dedupeHeaderNames(header) {
   });
 }
 
-// src/kicad/parsers/project-files.ts
-var import_promises3 = __toESM(require("node:fs/promises"), 1);
-
-// src/util/json.ts
-function parseJsonValue(text) {
-  try {
-    return JSON.parse(text);
-  } catch {
-    return void 0;
-  }
-}
-
 // src/kicad/sexpr.ts
 function parseSexprDocument(text) {
   const nodes = [];
@@ -73909,6 +73897,88 @@ function sourceText(model, node3) {
   return sexprSourceText(model.text, node3);
 }
 
+// src/kicad/footprint-placement.ts
+function exactlyOne(items) {
+  const [first, second] = items;
+  if (first === void 0) return { kind: "zero" };
+  return second === void 0 ? { kind: "one", value: first } : { kind: "many" };
+}
+function parseDecimal(raw) {
+  if (raw === void 0 || raw === "" || /[^0-9.eE+-]/u.test(raw)) return void 0;
+  const value = Number(raw);
+  return Number.isFinite(value) ? value : void 0;
+}
+function scalarValuesAfterHead(node3) {
+  const values = [];
+  for (const [index, child] of node3.children.slice(1).entries()) {
+    if (child.kind === "list") return void 0;
+    const value = listValue(node3, index + 1);
+    if (value === void 0) return void 0;
+    values.push(value);
+  }
+  return values;
+}
+function parseAtPlacement(node3) {
+  if (node3.children.length < 3 || node3.children.length > 4) return void 0;
+  const values = scalarValuesAfterHead(node3);
+  if (!values) return void 0;
+  const x = parseDecimal(values[0]);
+  const y = parseDecimal(values[1]);
+  if (x === void 0 || y === void 0) return void 0;
+  if (values.length === 2) return { x, y };
+  const rotation = parseDecimal(values[2]);
+  return rotation === void 0 ? void 0 : { x, y, rotation };
+}
+function parseScalarPair(node3) {
+  if (node3.children.length !== 3 || node3.children.some((child) => child.kind === "list")) return void 0;
+  const first = parseDecimal(listValue(node3, 1));
+  const second = parseDecimal(listValue(node3, 2));
+  return first === void 0 || second === void 0 ? void 0 : [first, second];
+}
+function parseRotation(node3) {
+  if (node3.children.length !== 2 || node3.children.some((child) => child.kind === "list")) return void 0;
+  return parseDecimal(listValue(node3, 1));
+}
+function isUnitScale(node3) {
+  return node3.children.length === 3 && [listValue(node3, 1), listValue(node3, 2)].every((value) => parseDecimal(value) === 1);
+}
+function parseTransformPlacement(node3) {
+  const translateNodes = directChildLists(node3, "translate");
+  const rotateNodes = directChildLists(node3, "rotate");
+  const scaleNodes = directChildLists(node3, "scale");
+  if (node3.children.length !== 1 + translateNodes.length + rotateNodes.length + scaleNodes.length) return void 0;
+  const translate2 = exactlyOne(translateNodes);
+  const rotate2 = exactlyOne(rotateNodes);
+  const scale = exactlyOne(scaleNodes);
+  if (translate2.kind !== "one" || scale.kind !== "one" || rotate2.kind === "many") return void 0;
+  const translatePair = parseScalarPair(translate2.value);
+  if (!translatePair || !isUnitScale(scale.value)) return void 0;
+  if (rotate2.kind === "zero") return { x: translatePair[0], y: translatePair[1] };
+  const rotation = parseRotation(rotate2.value);
+  return rotation === void 0 ? void 0 : { x: translatePair[0], y: translatePair[1], rotation };
+}
+function verifiedFootprintPlacement(footprint) {
+  const at = exactlyOne(directChildLists(footprint, "at"));
+  const transform3 = exactlyOne(directChildLists(footprint, "transform"));
+  if (at.kind === "many" || transform3.kind === "many") return void 0;
+  if (at.kind === "one" && transform3.kind === "one") return void 0;
+  if (at.kind === "one") return parseAtPlacement(at.value);
+  if (transform3.kind === "one") return parseTransformPlacement(transform3.value);
+  return void 0;
+}
+
+// src/kicad/parsers/project-files.ts
+var import_promises3 = __toESM(require("node:fs/promises"), 1);
+
+// src/util/json.ts
+function parseJsonValue(text) {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return void 0;
+  }
+}
+
 // src/kicad/variants.ts
 function parseVariants(projectFileContent) {
   const byteLength = Buffer.byteLength(projectFileContent, "utf8");
@@ -74069,17 +74139,7 @@ function footprintMountType(footprint, attributes) {
   return "unknown";
 }
 function footprintPosition(footprint) {
-  const at = directChildLists(footprint, "at")[0];
-  if (!at) {
-    return void 0;
-  }
-  const x = Number(listValue(at, 1));
-  const y = Number(listValue(at, 2));
-  if (!Number.isFinite(x) || !Number.isFinite(y)) {
-    return void 0;
-  }
-  const rotation = Number(listValue(at, 3));
-  return { x, y, ...Number.isFinite(rotation) ? { rotation } : {} };
+  return verifiedFootprintPlacement(footprint);
 }
 function revision(model) {
   const titleBlock = findKiCadLists(model, "title_block")[0];
@@ -95730,7 +95790,8 @@ function defaultKicadCliCandidates() {
     return [
       "kicad-cli",
       String.raw`C:\Program Files\KiCad\10.1\bin\kicad-cli.exe`,
-      String.raw`C:\Program Files\KiCad\10.0\bin\kicad-cli.exe`
+      String.raw`C:\Program Files\KiCad\10.0\bin\kicad-cli.exe`,
+      String.raw`C:\Program Files\KiCad\11.0\bin\kicad-cli.exe`
     ];
   }
   if (process.platform === "darwin") {
@@ -95746,6 +95807,19 @@ function parseKicadMajor(version5) {
 }
 
 // src/kicad/cli.ts
+var NEWER_FILE_PATTERN = /created with a more recent version/iu;
+var REQUIRED_KICAD_PATTERN = /upgrade KiCad to version ([0-9.]+) or later/iu;
+function newerFileError(stderr, inputFile, installedVersion) {
+  if (!NEWER_FILE_PATTERN.test(stderr)) return void 0;
+  const installed = installedVersion?.trim() || "an unknown version";
+  const file3 = import_node_path18.default.basename(inputFile);
+  const match = REQUIRED_KICAD_PATTERN.exec(stderr);
+  if (!match?.[1]) return { error: `${file3} requires a newer KiCad version than the installed ${installed}.` };
+  return {
+    error: `${file3} requires KiCad ${match[1]} or later; installed KiCad is ${installed}.`,
+    requiredVersion: match[1]
+  };
+}
 async function detectKicadCli(explicit, signal) {
   const candidates = explicit && explicit.trim() !== "" ? [explicit] : defaultKicadCliCandidates();
   for (const candidate of candidates) {
@@ -95807,6 +95881,15 @@ async function runKicadReport(cliPath, kind, inputFile, options = {}) {
   }
   if (result.timedOut) {
     return { status: "failed", diagnostics: [], error: `${kind.toUpperCase()} timed out` };
+  }
+  const newerFile = newerFileError(result.stderr, inputFile, options.version);
+  if (newerFile) {
+    return {
+      status: "failed",
+      diagnostics: [],
+      error: newerFile.error,
+      ...newerFile.requiredVersion ? { requiredVersion: newerFile.requiredVersion } : {}
+    };
   }
   if (parseError !== void 0) {
     const stderr = redactControlCharacters(result.stderr).slice(0, 2e3);
@@ -96871,13 +96954,21 @@ async function processDesignFileReport(context5, cliPath, cliVersion, options, a
     );
   }
   if (result.status === "failed" && result.diagnostics.length === 0 && result.error) {
+    const fix = result.requiredVersion ? {
+      description: "Use the KiCad version that saved this file.",
+      steps: [
+        `Install KiCad ${result.requiredVersion} or later.`,
+        "If several versions are installed, select it with --kicad-cli or the kicad-cli input of the Action."
+      ]
+    } : void 0;
     output3.push(
       finding(context5, {
         ruleId: options.groupRuleId,
         severity: configuredSeverity(context5, options.groupRuleId, "high"),
         message: result.error,
         path: absoluteFile,
-        kind: options.resourceKind
+        kind: options.resourceKind,
+        ...fix ? { fix } : {}
       })
     );
   }
