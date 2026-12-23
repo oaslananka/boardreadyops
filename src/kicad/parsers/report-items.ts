@@ -65,8 +65,7 @@ function parseItem(
   units: CoordinateUnits | undefined,
 ): FindingAffectedItem | undefined {
   const description = boundedText(entry.description);
-  const item = itemTextFields(entry, description);
-  addDefinedValues(item, itemPosition(entry.pos, units));
+  const item = definedValues({ ...itemTextFields(entry, description), ...itemPosition(entry.pos, units) });
   return Object.keys(item).length > 0 ? item : undefined;
 }
 
@@ -74,7 +73,7 @@ function itemTextFields(entry: Record<string, unknown>, description: string | un
   const schematic = schematicInfo(description);
   const kind = itemKind(description) ?? schematic?.kind;
   const layers = itemLayer(description);
-  return definedValues({
+  return {
     uuid: itemUuid(entry.uuid),
     kind,
     net: hasNetKind(kind) ? netValue(description) : undefined,
@@ -82,7 +81,7 @@ function itemTextFields(entry: Record<string, unknown>, description: string | un
     reference: schematic?.reference ?? itemReference(description, kind),
     layer: layers.layer,
     layers: layers.layers,
-  });
+  };
 }
 
 function itemPad(
@@ -100,17 +99,7 @@ function itemPad(
 }
 
 function definedValues(values: FindingAffectedItem): FindingAffectedItem {
-  const defined: FindingAffectedItem = {};
-  addDefinedValues(defined, values);
-  return defined;
-}
-
-function addDefinedValues(target: FindingAffectedItem, values: FindingAffectedItem): void {
-  for (const [key, value] of Object.entries(values)) {
-    if (value !== undefined) {
-      (target as Record<string, unknown>)[key] = value;
-    }
-  }
+  return Object.fromEntries(Object.entries(values).filter(([, value]) => value !== undefined));
 }
 
 function itemKind(description: string | undefined): ItemKind | undefined {
@@ -284,7 +273,7 @@ function splitLayerParts(value: string, separators: readonly string[]): string[]
 }
 
 function isMoreCount(value: string): boolean {
-  return /^[0-9]+ more$/u.test(value);
+  return /^\d+ more$/u.test(value);
 }
 
 function itemPosition(

@@ -95984,15 +95984,14 @@ function parseKicadReportItems(raw, coordinateUnits) {
 }
 function parseItem(entry, units) {
   const description = boundedText(entry.description);
-  const item = itemTextFields(entry, description);
-  addDefinedValues(item, itemPosition(entry.pos, units));
+  const item = definedValues({ ...itemTextFields(entry, description), ...itemPosition(entry.pos, units) });
   return Object.keys(item).length > 0 ? item : void 0;
 }
 function itemTextFields(entry, description) {
   const schematic = schematicInfo(description);
   const kind = itemKind(description) ?? schematic?.kind;
   const layers = itemLayer(description);
-  return definedValues({
+  return {
     uuid: itemUuid(entry.uuid),
     kind,
     net: hasNetKind(kind) ? netValue(description) : void 0,
@@ -96000,7 +95999,7 @@ function itemTextFields(entry, description) {
     reference: schematic?.reference ?? itemReference(description, kind),
     layer: layers.layer,
     layers: layers.layers
-  });
+  };
 }
 function itemPad(description, kind, schematic) {
   if (kind === "pad") {
@@ -96012,16 +96011,7 @@ function itemPad(description, kind, schematic) {
   return void 0;
 }
 function definedValues(values) {
-  const defined = {};
-  addDefinedValues(defined, values);
-  return defined;
-}
-function addDefinedValues(target, values) {
-  for (const [key, value] of Object.entries(values)) {
-    if (value !== void 0) {
-      target[key] = value;
-    }
-  }
+  return Object.fromEntries(Object.entries(values).filter(([, value]) => value !== void 0));
 }
 function itemKind(description) {
   if (!description) {
@@ -96182,7 +96172,7 @@ function splitLayerParts(value, separators) {
   return parts;
 }
 function isMoreCount(value) {
-  return /^[0-9]+ more$/u.test(value);
+  return /^\d+ more$/u.test(value);
 }
 function itemPosition(pos, units) {
   if (!isRecord2(pos) || !units) {
