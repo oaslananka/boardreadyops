@@ -514,7 +514,8 @@ export const kicadHelp: Record<string, KicadHelp> = {
   },
   lib_footprint_issues: {
     title: "Footprint not found in an active library",
-    consequence: "The footprint is embedded in the board, so library updates and comparisons are unavailable.",
+    consequence:
+      "The footprint is embedded in the board, so the design itself still works, but library updates and comparisons are unavailable.",
     steps: [
       "In PCB Editor, select Preferences → Manage Footprint Libraries… to enable the library.",
       "Use Tools → Update Footprints from Library… once the correct library is available.",
@@ -563,10 +564,11 @@ export const kicadHelp: Record<string, KicadHelp> = {
   },
   power_pin_not_driven: {
     title: "Input power pin has no power output",
-    consequence: "The power pin may be left unpowered if nothing drives that power net.",
+    consequence:
+      "This is usually harmless: it appears when power enters through a connector or passive part because KiCad cannot see a source there, but it can also mean a supply is really not connected.",
     steps: [
-      "In Schematic Editor, select Inspect → Electrical Rules Checker and click the violation.",
-      "Connect an Output Power pin or a PWR_FLAG symbol from the power library to the net.",
+      "In Schematic Editor, select Inspect → Electrical Rules Checker and click the violation, then check that the net really reaches a supply.",
+      "If the net does reach a supply, place a PWR_FLAG symbol from the power library on that net.",
     ],
   },
   no_connect_connected: {
@@ -839,7 +841,8 @@ export const kicadHelp: Record<string, KicadHelp> = {
   },
   lib_symbol_issues: {
     title: "Symbol is missing from an active library",
-    consequence: "The symbol is embedded in the schematic, so library updates and comparisons are unavailable.",
+    consequence:
+      "The symbol is embedded in the schematic, so the design itself still works, but library updates and comparisons are unavailable.",
     steps: [
       "In Schematic Editor, select Preferences → Manage Symbol Libraries… to enable the library.",
       "Use Tools → Update Symbols from Library… once the library is available.",
@@ -854,9 +857,13 @@ export const kicadHelp: Record<string, KicadHelp> = {
     ],
   },
   footprint_link_issues: {
-    title: "Footprint assignment is invalid or missing",
-    consequence: "The symbol has no usable footprint link, so Update PCB from Schematic cannot place it.",
-    steps: ["In Schematic Editor, choose Tools → Assign Footprints… and select a footprint from an enabled library."],
+    title: "Footprint library is not available",
+    consequence:
+      "KiCad on this computer cannot find the library or footprint the symbol names; a footprint that is already on the board stays usable, but it cannot be placed again or updated.",
+    steps: [
+      "In Schematic Editor, open Preferences → Manage Footprint Libraries… to add or enable the library that contains the footprint.",
+      "If the footprint is still unavailable, choose Tools → Assign Footprints… and select another footprint from an enabled library.",
+    ],
   },
   footprint_filter: {
     title: "Assigned footprint does not match symbol filters",
@@ -949,7 +956,7 @@ function extractValues(message: string): string[] {
 
 /** Explains a KiCad DRC/ERC finding in plain language, or returns nothing for unknown keys. */
 export function explainKicadFinding(ruleKey: string | undefined, message: string): FixSuggestion | undefined {
-  if (!ruleKey) {
+  if (!ruleKey || !Object.hasOwn(kicadHelp, ruleKey)) {
     return undefined;
   }
   const help = kicadHelp[ruleKey];

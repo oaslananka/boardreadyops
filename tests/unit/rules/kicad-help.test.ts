@@ -5,6 +5,23 @@ import { runPipeline } from "../../../src/core/pipeline.js";
 import { explainKicadFinding, kicadHelp } from "../../../src/rules/kicad-help.js";
 import { writeFixture } from "./helpers.js";
 
+async function writeExecutable(root: string, basename: string, bodyLines: string[]): Promise<string> {
+  const js = path.join(root, `${basename}.mjs`);
+  const script = path.join(root, process.platform === "win32" ? `${basename}.cmd` : basename);
+  await fs.writeFile(
+    js,
+    `import fs from "node:fs";\nconst args = process.argv.slice(2);\n${bodyLines.join("\n")}\n`,
+    "utf8",
+  );
+  if (process.platform === "win32") {
+    await fs.writeFile(script, `@echo off\r\n"${process.execPath}" "${js}" %*\r\n`, "utf8");
+  } else {
+    await fs.writeFile(script, `#!/bin/sh\n"${process.execPath}" "${js}" "$@"\n`, "utf8");
+    await fs.chmod(script, 0o755);
+  }
+  return script;
+}
+
 // Captured from KiCad 10.0.9: rule_severities of a newly created .kicad_pro,
 // ignored_checks and violation types of real DRC/ERC JSON reports, plus the
 // internal item types that the same reports can emit.
@@ -41,6 +58,12 @@ describe("kicad help", () => {
     expect(explainKicadFinding(undefined, "Board edge clearance violation")).toBeUndefined();
     expect(explainKicadFinding("not_a_kicad_check", "Some KiCad message")).toBeUndefined();
     expect(explainKicadFinding("drc", "Some KiCad message")).toBeUndefined();
+  });
+
+  it("returns nothing for inherited object property names", () => {
+    expect(explainKicadFinding("constructor", "Some KiCad message")).toBeUndefined();
+    expect(explainKicadFinding("toString", "Some KiCad message")).toBeUndefined();
+    expect(explainKicadFinding("__proto__", "Some KiCad message")).toBeUndefined();
   });
 
   it("explains copper_edge_clearance with required and actual values", () => {
@@ -94,20 +117,12 @@ describe("kicad help", () => {
       "demo.kicad_sch": "(kicad_sch (version 20260306))",
       "boardreadyops.yml": "version: 1\nfail-on: never\n",
     });
-    const cli = path.join(dir, "fake-kicad-cli");
-    const js = path.join(dir, "fake-kicad.mjs");
-    await fs.writeFile(
-      js,
-      `import fs from "node:fs";
-const args = process.argv.slice(2);
-if (args[0] === "version") { console.log("10.0.9"); process.exit(0); }
-const output = args[args.indexOf("--output") + 1];
-fs.writeFileSync(output, JSON.stringify({ violations: [{ type: "future_kicad_check", severity: "error", description: ${JSON.stringify(message)} }] }));
-process.exit(1);
-`,
-      "utf8",
-    );
-    await fs.writeFile(cli, `#!/bin/sh\n"${process.execPath}" "${js}" "$@"\n`, { mode: 0o755 });
+    const cli = await writeExecutable(dir, "fake-kicad-cli", [
+      `if (args[0] === "version") { console.log("10.0.9"); process.exit(0); }`,
+      `const output = args[args.indexOf("--output") + 1];`,
+      `fs.writeFileSync(output, JSON.stringify({ violations: [{ type: "future_kicad_check", severity: "error", description: ${JSON.stringify(message)} }] }));`,
+      `process.exit(1);`,
+    ]);
 
     const result = await runPipeline({ path: dir, kicadCli: cli, rules: ["drc.kicad"], failOn: "never" });
     const finding = result.findings.find((item) => item.ruleId === "drc.future_kicad_check");
@@ -125,20 +140,12 @@ process.exit(1);
       "demo.kicad_sch": "(kicad_sch (version 20260306))",
       "boardreadyops.yml": "version: 1\nfail-on: never\n",
     });
-    const cli = path.join(dir, "fake-kicad-cli");
-    const js = path.join(dir, "fake-kicad.mjs");
-    await fs.writeFile(
-      js,
-      `import fs from "node:fs";
-const args = process.argv.slice(2);
-if (args[0] === "version") { console.log("10.0.9"); process.exit(0); }
-const output = args[args.indexOf("--output") + 1];
-fs.writeFileSync(output, JSON.stringify({ violations: [{ type: "copper_edge_clearance", severity: "error", description: ${JSON.stringify(message)} }] }));
-process.exit(1);
-`,
-      "utf8",
-    );
-    await fs.writeFile(cli, `#!/bin/sh\n"${process.execPath}" "${js}" "$@"\n`, { mode: 0o755 });
+    const cli = await writeExecutable(dir, "fake-kicad-cli", [
+      `if (args[0] === "version") { console.log("10.0.9"); process.exit(0); }`,
+      `const output = args[args.indexOf("--output") + 1];`,
+      `fs.writeFileSync(output, JSON.stringify({ violations: [{ type: "copper_edge_clearance", severity: "error", description: ${JSON.stringify(message)} }] }));`,
+      `process.exit(1);`,
+    ]);
 
     const result = await runPipeline({ path: dir, kicadCli: cli, rules: ["drc.kicad"], failOn: "never" });
     const finding = result.findings.find((item) => item.ruleId === "drc.copper_edge_clearance");
