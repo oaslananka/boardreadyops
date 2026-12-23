@@ -248,6 +248,7 @@ describe("BOM attribution on the run result", () => {
     expect(result.fabrication.bom).toEqual([]);
     expect(result.fabrication.outputs.find((output) => output.kind === "bom")?.files).toEqual([]);
     expect(result.boms?.[0]?.components).toEqual([]);
+    expect(result.notChecked ?? []).toEqual([]);
   });
 
   it("records a named foreign symbol instance as not checked even at the expected sheet path", async () => {

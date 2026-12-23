@@ -6,6 +6,7 @@ import type { BomRow } from "../bom/types.js";
 import type { BoardReadyOpsConfig } from "../core/config.js";
 import type { PipelineOptions, ProjectContext } from "../core/context.js";
 import type { FabricationSnapshot } from "../core/diff/fabrication.js";
+import { HostileInputError } from "../util/errors.js";
 import { toPosixPath } from "../util/path.js";
 import { resolveProjectBomPaths } from "./bom/project-files.js";
 import { loadProjectSchematicRows } from "./bom/schematic-rows.js";
@@ -17,12 +18,12 @@ const manufacturingPatterns: Record<string, string[]> = {
   position: ["**/*.pos", "**/*position*.csv"],
 };
 
-export interface BomEvidenceCaptureError {
+interface BomEvidenceCaptureError {
   project: string;
   error: unknown;
 }
 
-export interface FabricationSnapshotCapture {
+interface FabricationSnapshotCapture {
   snapshot: FabricationSnapshot;
   bomEvidenceErrors: BomEvidenceCaptureError[];
 }
@@ -81,10 +82,10 @@ async function loadSchematicRows(
     try {
       for (const row of await loadProjectSchematicRows(root, project)) rows.push(row);
     } catch (error) {
-      // Non-BOM scans remain available, but an incomplete or hostile hierarchy cannot
-      // provide a trustworthy BOM snapshot. The pipeline records this as not checked
-      // when no BOM rule already reported the same project.
-      return { rows: [], errors: [{ project: toPosixPath(project.projectFile), error }] };
+      // An incomplete hierarchy gives no trustworthy BOM snapshot; the BOM rules report it when they are on.
+      // Hostile input is never hidden, also when no BOM rule runs.
+      const errors = error instanceof HostileInputError ? [{ project: toPosixPath(project.projectFile), error }] : [];
+      return { rows: [], errors };
     }
   }
   return { rows, errors: [] };

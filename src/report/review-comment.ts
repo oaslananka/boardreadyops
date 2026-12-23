@@ -153,13 +153,15 @@ function formatNotChecked(result: RunResult): string[] {
 
 function escapeCommentText(value: string): string {
   return value
-    .replace(/[\r\n]+/g, " ")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/\[/g, "\\[")
-    .replace(/\]/g, "\\]")
-    .replace(/@/g, "&#64;");
+    .replaceAll(/[\r\n]+/g, " ")
+    .replaceAll("&", "&amp;")
+    .replaceAll("\\", "&#92;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll("[", "&#91;")
+    .replaceAll("]", "&#93;")
+    .replaceAll("@", "&#64;")
+    .replaceAll("://", ":&#8203;//");
 }
 
 function escapeCommentCode(value: string): string {

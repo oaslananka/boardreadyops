@@ -500,17 +500,25 @@ describe("formatReviewComment", () => {
           project: "main.kicad_pro",
           message: "Broken [link](http://evil) @name <b>tag</b>\nsecond line",
         },
+        {
+          ruleId: "bom.missing-mpn",
+          project: "main.kicad_pro",
+          message: String.raw`\[x](http://y)`,
+        },
       ],
     });
 
     expect(body).not.toContain("@name");
     expect(body).not.toContain("<b>");
+    expect(body).not.toContain("http://evil");
+    expect(body).not.toContain("http://y");
     expect(body).not.toMatch(/\[link\]\(http:\/\/evil\)/);
-    expect(body).toContain("\\[link\\](");
+    expect(body).toContain("&#91;link&#93;(");
     expect(body).toContain("### Not checked");
     expect(body).toContain("&#64;name");
     expect(body).toContain("&lt;b&gt;");
     // The message stays on one line (line break collapsed) and link/mention/html are neutralized.
-    expect(body).toContain("Broken \\[link\\](http://evil) &#64;name &lt;b&gt;tag&lt;/b&gt; second line");
+    expect(body).toContain("Broken &#91;link&#93;(http:&#8203;//evil) &#64;name &lt;b&gt;tag&lt;/b&gt; second line");
+    expect(body).toContain("&#92;&#91;x&#93;(http:&#8203;//y)");
   });
 });
