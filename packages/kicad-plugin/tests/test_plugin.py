@@ -272,12 +272,12 @@ class PressesTheButton(InTemporaryFolder):
         with (
             mock.patch.multiple(
                 windows,
-                may_check_saved_version=lambda: may_check,
+                may_check_saved_version=mock.Mock(return_value=may_check),
                 run_with_window=calls.run,
                 show_problem=calls.problem,
                 open_report=calls.opened,
             ),
-            mock.patch.object(check_board, "output_folder", lambda: self.output),
+            mock.patch.object(check_board, "output_folder", return_value=self.output),
         ):
             calls.code = check_board.check(board)
         return calls
@@ -292,10 +292,12 @@ class PressesTheButton(InTemporaryFolder):
         self.assertEqual(board.kicad_cli, "")
 
     def test_without_a_board_or_a_file_it_says_what_to_do(self) -> None:
+        nothing_open = SimpleNamespace(get_board=mock.Mock(side_effect=OSError))
         with self.assertRaisesRegex(check_board.NoBoardError, "Open a board"):
-            check_board.open_board(SimpleNamespace(get_board=mock.Mock(side_effect=OSError)))
+            check_board.open_board(nothing_open)
+        not_saved = FakeKiCad(self.project, "new.kicad_pcb", board_text())
         with self.assertRaisesRegex(check_board.NoBoardError, "Save the board"):
-            check_board.open_board(FakeKiCad(self.project, "new.kicad_pcb", board_text()))
+            check_board.open_board(not_saved)
 
     def test_unsaved_changes_need_a_yes(self) -> None:
         board = check_board.OpenBoard(self.file, True, "")

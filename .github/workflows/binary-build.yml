@@ -86,8 +86,8 @@ jobs:
           RELEASE_TAG: ${{ inputs['release-tag'] || github.ref_name }}
         run: |
           set -euo pipefail
-          python3 packages/kicad-plugin/build.py dist/kicad-plugin
-          gh release upload "${RELEASE_TAG}" dist/kicad-plugin/* --clobber
+          python3 packages/kicad-plugin/build.py
+          gh release upload "${RELEASE_TAG}" packages/kicad-plugin/dist/* --clobber
 
   release-assets:
     name: binary / release-assets

@@ -154,8 +154,11 @@ class ProjectCheck:
         if process is None or process.poll() is not None:
             return
         if sys.platform == "win32":
-            taskkill = Path(os.environ.get("SYSTEMROOT", r"C:\Windows"), "System32", "taskkill.exe")
-            subprocess.run([str(taskkill), "/PID", str(process.pid), "/T", "/F"], check=False, **_quiet())
+            subprocess.run(
+                [str(_system_folder() / "taskkill.exe"), "/PID", str(process.pid), "/T", "/F"],
+                check=False,
+                **_quiet(),
+            )
         else:
             os.killpg(process.pid, signal.SIGTERM)
 
@@ -186,6 +189,15 @@ class ProjectCheck:
         return CheckResult(problem=f"The check ended with exit code {code}.\n\n{last}\n\nThe whole output: {log}")
 
 
+def _system_folder() -> Path:
+    """The folder of the Windows programs, from Windows itself and not from a variable that anybody can set."""
+    import ctypes
+
+    name = ctypes.create_unicode_buffer(260)
+    ctypes.windll.kernel32.GetSystemDirectoryW(name, len(name))
+    return Path(name.value)
+
+
 def _quiet() -> dict[str, int]:
     """No console window on Windows. KiCad starts plugins without one."""
     return {"creationflags": subprocess.CREATE_NO_WINDOW} if sys.platform == "win32" else {}
@@ -195,7 +207,7 @@ def _own_group() -> dict[str, object]:
     return _quiet() if sys.platform == "win32" else {"start_new_session": True}
 
 
-_FILE_HEAD = re.compile(r"\((?:version|generator|generator_version)\s+[^()]*\)")
+_FILE_HEAD = re.compile(r"\((?:version|generator|generator_version)\s[^()]*\)")
 _TOKEN = re.compile(r'"(?:\\.|[^"\\])*"|[()]|[^\s()"]+')
 _FORMAT = re.compile(r"\(version\s+(\d+)\)")
 

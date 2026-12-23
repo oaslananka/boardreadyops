@@ -1,6 +1,6 @@
 """Builds the ZIP file for the Plugin and Content Manager of KiCad, with its checksum.
 
-python packages/kicad-plugin/build.py [folder]
+python packages/kicad-plugin/build.py
 """
 
 from __future__ import annotations
@@ -8,7 +8,6 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-import sys
 import zipfile
 from pathlib import Path
 
@@ -58,4 +57,4 @@ def build(folder: Path) -> Path:
 
 
 if __name__ == "__main__":
-    print(build(Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "dist"))
+    print(build(ROOT / "dist"))
