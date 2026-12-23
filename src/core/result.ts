@@ -89,4 +89,6 @@ export interface RunResult {
   hardwareImpact?: HardwareImpactV1 | undefined;
   plugins?: LoadedPlugin[] | undefined;
   generatedAt: string;
+  /** Rules that could not run, recorded as "not checked" entries. */
+  notChecked?: Array<{ ruleId: string; project: string; message: string }> | undefined;
 }

@@ -43,6 +43,7 @@ interface PipelineContext {
   gate: GateConfig | undefined;
   missingExplicitGate: string | undefined;
   loaded: LoadedConfig;
+  _notCheckedRules?: unknown[];
 }
 
 export async function runPipeline(
@@ -263,7 +264,21 @@ async function validatePhase(
           latency_ms: Math.round(performance.now() - startedAt),
           error,
         });
-        throw error;
+        // Record the rule as "not checked" so other rules can still run
+        // Store on the context for later inclusion in RunResult
+        ctx._notCheckedRules = ctx._notCheckedRules || [];
+        ctx._notCheckedRules.push({
+          ruleId: rule.meta.id,
+          project: project.projectFile.split("/").slice(-3).join("/"),
+          message:
+            error instanceof Error
+              ? error.message
+                  .split("\n")
+                  .find((line) => !line.startsWith("/") || line.includes("boardreadyops"))
+                  ?.trim()
+              : String(error),
+        });
+        // Do NOT rethrow - continue with other rules
       }
     }
     return output;
@@ -440,6 +455,7 @@ function assembleRunResult({
 }: AssembleRunResultOptions): RunResult {
   const bomRisk = bomRiskSummaryFromFindings(effectiveFindings);
   const releaseMode = ctx.options.releaseMode;
+  const notChecked = ctx._notCheckedRules as Array<{ ruleId: string; project: string; message: string }> | undefined;
   return {
     schemaVersion: 1,
     tool: {
@@ -465,6 +481,7 @@ function assembleRunResult({
     ...(firmware.dependencies.length > 0 || firmware.warnings.length > 0 ? { firmware } : {}),
     plugins: pluginLoad.plugins,
     generatedAt: new Date().toISOString(),
+    ...(notChecked ? { notChecked } : {}),
   };
 }
 
