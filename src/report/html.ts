@@ -11,6 +11,7 @@ import {
   renderArtifactsSection,
   renderDecisionSection,
   renderFindingRow,
+  renderNotCheckedSection,
   renderProjectPanel,
   renderReadinessSection,
   renderReleaseDiffSection,
@@ -69,7 +70,12 @@ export function formatHtml(
     ${renderDecisionSection(result, locale)}
     ${fabrication ? renderReleaseDiffSection(fabrication, locale) : ""}
     ${result.readiness ? renderReadinessSection(result.readiness, locale) : ""}
-    ${result.waivers ? renderWaiversSection(result.waivers, locale) : ""}
+    ${result.waivers ? renderWaiversSection(result.waivers, locale) : ""}${
+      result.notChecked && result.notChecked.length > 0
+        ? `
+    ${renderNotCheckedSection(result.notChecked, locale)}`
+        : ""
+    }
     ${renderArtifactsSection(artifacts, locale)}
     <section aria-labelledby="summary-heading">
       <h2 id="summary-heading">${htmlEscape(labels.summaryBySeverity)}</h2>

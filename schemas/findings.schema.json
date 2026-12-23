@@ -88,9 +88,32 @@
     },
     "evidence": {
       "$ref": "#/$defs/evidenceSummary"
+    },
+    "notChecked": {
+      "type": "array",
+      "description": "Rules that could not run; these make the run a non-pass.",
+      "items": {
+        "$ref": "#/$defs/notCheckedRule"
+      }
     }
   },
   "$defs": {
+    "notCheckedRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ruleId", "project", "message"],
+      "properties": {
+        "ruleId": {
+          "type": "string"
+        },
+        "project": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        }
+      }
+    },
     "firmware": {
       "type": "object",
       "additionalProperties": false,

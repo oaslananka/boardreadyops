@@ -70,6 +70,8 @@ update channel. Select a newer reviewed full release tag or commit SHA to upgrad
 | `high` | Count of high findings. |
 | `medium` | Count of medium findings. |
 | `low` | Count of low findings. |
+| `failed` | Whether the run is non-pass, including rules that could not run. |
+| `not-checked` | Count of rules that could not run. |
 | `sarif-path` | SARIF output path if produced. |
 | `json-path` | JSON output path if produced. |
 | `markdown-path` | Markdown output path if produced. |

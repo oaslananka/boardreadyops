@@ -224,6 +224,33 @@ export function renderReleaseDiffSection(fabrication: FabricationDiff, locale: L
     </section>`;
 }
 
+export function renderNotCheckedSection(notChecked: NonNullable<RunResult["notChecked"]>, locale: Locale): string {
+  if (notChecked.length === 0) {
+    return "";
+  }
+  const rows = notChecked
+    .map(
+      (entry) => `<tr>
+            <td data-label="${attr(t("report.rule", {}, locale))}"><code>${escapeHtml(entry.ruleId)}</code></td>
+            <td data-label="${attr(t("report.project", {}, locale))}"><code>${escapeHtml(entry.project)}</code></td>
+            <td data-label="${attr(t("report.status", {}, locale))}">${escapeHtml(entry.message)}</td>
+          </tr>`,
+    )
+    .join("\n          ");
+  return `<section aria-labelledby="not-checked-heading">
+      <h2 id="not-checked-heading">${escapeHtml(t("report.notChecked", {}, locale))}</h2>
+      <table>
+        <caption>${escapeHtml(t("report.notChecked", {}, locale))}</caption>
+        <thead>
+          <tr><th scope="col">${escapeHtml(t("report.rule", {}, locale))}</th><th scope="col">${escapeHtml(t("report.project", {}, locale))}</th><th scope="col">${escapeHtml(t("report.status", {}, locale))}</th></tr>
+        </thead>
+        <tbody>
+          ${rows}
+        </tbody>
+      </table>
+    </section>`;
+}
+
 function renderBomDiff(bom: FabricationDiff["bom"], locale: Locale): string {
   if (bom.addedCount + bom.removedCount + bom.changedCount === 0) {
     return `<p class="muted">${escapeHtml(t("report.noBomChanges", {}, locale))}</p>`;

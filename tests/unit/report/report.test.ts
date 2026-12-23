@@ -17,6 +17,20 @@ describe("report formats", () => {
     expect(validate(payload), JSON.stringify(validate.errors)).toBe(true);
   });
 
+  it("validates JSON output carrying notChecked entries against the findings schema", () => {
+    const ajv = new Ajv2020({ allErrors: true });
+    const validate = ajv.compile(findingsSchema);
+    const result = sampleResult();
+    result.notChecked = [
+      { ruleId: "bom.missing-mpn", project: "assembly/main.kicad_pro", message: "Rule could not be checked." },
+    ];
+    const payload = JSON.parse(formatJson(result));
+    expect(payload.notChecked).toEqual([
+      { ruleId: "bom.missing-mpn", project: "assembly/main.kicad_pro", message: "Rule could not be checked." },
+    ]);
+    expect(validate(payload), JSON.stringify(validate.errors)).toBe(true);
+  });
+
   it("validates JSON output carrying KiCad board coordinates and affected items", () => {
     const ajv = new Ajv2020({ allErrors: true });
     const validate = ajv.compile(findingsSchema);

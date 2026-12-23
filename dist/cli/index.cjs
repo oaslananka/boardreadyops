@@ -238,6 +238,7 @@ var init_en = __esm({
       "report.bomRisk.overallScore": "Overall BOM risk score",
       "report.bomRisk.components": "at-risk components",
       "report.bomRisk.noRisk": "No BOM supply-chain risk detected.",
+      "report.notChecked": "Not checked",
       "report.releaseMode.title": "Release Mode",
       "report.releaseMode.prototype": "Controlled risk is allowed. Missing recommended outputs and expired waivers are advisory.",
       "report.releaseMode.pilot": "Stricter review applies. Missing recommended outputs are advisory but flagged.",
@@ -13457,6 +13458,43 @@ var init_path = __esm({
   }
 });
 
+// src/core/not-checked.ts
+function notCheckedList(input3) {
+  return [...input3.notChecked ?? []];
+}
+function hasNotChecked(result) {
+  return notCheckedList(result).length > 0;
+}
+function runResultIsNonPass(result) {
+  if (hasNotChecked(result)) return true;
+  if (result.summary?.failed === true) return true;
+  return result.status === "failed";
+}
+function notCheckedWarning(entry) {
+  return `Rule ${entry.ruleId} could not be checked for ${entry.project}: ${entry.message}`;
+}
+function notCheckedWarningList(notChecked) {
+  return notChecked.map(notCheckedWarning);
+}
+function applyNotCheckedOutcome(summary, readiness, notChecked) {
+  if (notChecked.length === 0) {
+    return { summary, readiness };
+  }
+  return {
+    summary: { ...summary, failed: true },
+    readiness: {
+      ...readiness,
+      status: "blocked",
+      warnings: [...readiness.warnings, ...notCheckedWarningList(notChecked)]
+    }
+  };
+}
+var init_not_checked = __esm({
+  "src/core/not-checked.ts"() {
+    "use strict";
+  }
+});
+
 // src/util/async.ts
 async function mapLimit(items, limit, worker) {
   const results = [];
@@ -15919,7 +15957,7 @@ var init_finding_context = __esm({
 var pr_comment_default;
 var init_pr_comment = __esm({
   "src/report/templates/pr-comment.mustache"() {
-    pr_comment_default = "<!-- boardreadyops:sticky:v1 -->\n{{> summary}}\n{{#hasReleaseMode}}\n\n> **{{labels.releaseModeTitle}}:** {{releaseModeView.badge}} \u2014 {{releaseModeView.description}}\n{{/hasReleaseMode}}\n\n{{#hasFindings}}\n## {{labels.topFindings}}\n\n{{#topFindings}}\n- **{{severity}}** `{{ruleId}}` in `{{report.location}}` (`{{report.stableId}}`): {{message}}\n{{/topFindings}}\n{{/hasFindings}}\n{{^hasFindings}}\n{{labels.noFindings}}\n{{/hasFindings}}\n{{#hasFixes}}\n\n## {{labels.fix}}\n\n{{#fixFindings}}\n- `{{ruleId}}` in `{{report.location}}` (`{{report.stableId}}`): {{fix.description}}\n{{#fix.steps}}\n  1. {{.}}\n{{/fix.steps}}\n{{/fixFindings}}\n{{/hasFixes}}\n\n{{#hasHardwareImpact}}\n\n## Hardware Change Impact\n\n- Base commit: `{{hardwareImpact.baseSha}}`\n- Candidate commit: `{{hardwareImpact.candidateSha}}`\n{{#hardwareImpact.baselineAvailable}}\n\n### Observed changes\n\n{{#hardwareImpact.conclusionChanged}}\n- Release conclusion: {{hardwareImpact.previousConclusion}} \u2192 {{hardwareImpact.currentConclusion}}\n{{/hardwareImpact.conclusionChanged}}\n- Readiness score: {{hardwareImpact.previousScore}} \u2192 {{hardwareImpact.currentScore}} ({{hardwareImpact.scoreDelta}})\n- Findings: {{hardwareImpact.findings.added}} added, {{hardwareImpact.findings.resolved}} resolved ({{hardwareImpact.findings.addedBlocking}} new blockers, {{hardwareImpact.findings.resolvedBlocking}} resolved blockers)\n{{#hardwareImpact.hasSeverityChanges}}\n- Severity changes: {{hardwareImpact.severityWorsened}} worsened, {{hardwareImpact.severityImproved}} improved\n{{/hardwareImpact.hasSeverityChanges}}\n- BOM: {{hardwareImpact.bom.added}} added, {{hardwareImpact.bom.removed}} removed, {{hardwareImpact.bom.changed}} changed\n- Manufacturing outputs: {{hardwareImpact.manufacturing.outputsAdded}} added, {{hardwareImpact.manufacturing.outputsRemoved}} removed, {{hardwareImpact.manufacturing.outputsChanged}} changed\n\n### Derived impact\n\n- Risk direction: {{hardwareImpact.riskDirection}}\n- Material change: {{hardwareImpact.materialChange}}\n- Affected domains: {{hardwareImpact.affectedDomains}}\n\n_This is a deterministic PR impact summary, not fabrication authorization._\n{{/hardwareImpact.baselineAvailable}}\n{{^hardwareImpact.baselineAvailable}}\n\n**Exact-base comparison unavailable.** A trustworthy material-change or risk delta cannot be inferred without an eligible baseline.\n{{/hardwareImpact.baselineAvailable}}\n{{/hasHardwareImpact}}\n{{#hasFabricationDiff}}\n## {{labels.fabricationChanges}}\n\n### {{labels.bom}}\n{{#fabrication.bom.hasRows}}\n| {{labels.ref}} | {{labels.previous}} | {{labels.current}} | {{labels.status}} |\n| --- | --- | --- | --- |\n{{#fabrication.bom.rows}}\n| {{reference}} | {{previous}} | {{current}} | {{status}} |\n{{/fabrication.bom.rows}}\n{{#fabrication.bom.truncated}}\n_{{labels.bomDiffTruncated}}_\n{{/fabrication.bom.truncated}}\n{{/fabrication.bom.hasRows}}\n{{^fabrication.bom.hasRows}}\n{{labels.noBomChanges}}\n{{/fabrication.bom.hasRows}}\n\n### {{labels.manufacturingOutputs}}\n{{#fabrication.outputs}}\n- {{kind}}: {{status}}{{#summary}} ({{summary}}){{/summary}}\n{{/fabrication.outputs}}\n\n{{#fabrication.findings.hasAdded}}\n### {{labels.newFindings}}\n{{#fabrication.findings.added}}\n- **{{severity}}** `{{ruleId}}` in `{{report.location}}` (`{{report.stableId}}`): {{message}}\n{{/fabrication.findings.added}}\n{{#fabrication.findings.addedTruncated}}\n_{{fabrication.findings.addedRemainingLabel}}_\n{{/fabrication.findings.addedTruncated}}\n{{/fabrication.findings.hasAdded}}\n{{/hasFabricationDiff}}\n\n{{#hasEvidence}}\n\n## {{labels.evidenceTitle}}\n\n{{evidence.exact}} {{labels.evidenceMeasured}}, {{evidence.heuristic}} {{labels.evidenceInferred}}.\n\n{{#evidence.hasBlockingOnInference}}\n{{labels.evidenceBlocking}}\n\n{{#evidence.blockingOnInference}}\n- `{{.}}`\n{{/evidence.blockingOnInference}}\n{{/evidence.hasBlockingOnInference}}\n{{/hasEvidence}}\n{{#hasBomRisk}}\n\n## {{labels.bomRiskTitle}}\n\nOverall risk score: **{{bomRisk.overallRiskScore}}/100** ({{bomRisk.overallRiskLevel}}) \u2014 {{bomRisk.totalComponents}} component(s) evaluated, {{bomRisk.atRiskCount}} {{labels.bomRiskComponents}}.\n\n| Component | Risk Score | Risk Level | Factors |\n| --- | ---: | --- | --- |\n{{#bomRisk.atRiskComponents}}\n| `{{reference}}` | {{riskScore}} | {{riskLevel}} | {{factorsSummary}} |\n{{/bomRisk.atRiskComponents}}\n{{/hasBomRisk}}\n{{#hasPlugins}}\n## {{labels.plugins}}\n\n{{#plugins}}\n- `{{name}}` {{version}} from `{{specifier}}` \u2014 permissions: {{permissionsSummary}}\n{{/plugins}}\n\n{{/hasPlugins}}{{#hasArtifacts}}\n## {{labels.artifacts}}\n\n{{#artifacts}}\n- [{{label}}]({{{url}}})\n{{/artifacts}}\n{{/hasArtifacts}}\n";
+    pr_comment_default = "<!-- boardreadyops:sticky:v1 -->\n{{> summary}}\n{{#hasReleaseMode}}\n\n> **{{labels.releaseModeTitle}}:** {{releaseModeView.badge}} \u2014 {{releaseModeView.description}}\n{{/hasReleaseMode}}\n\n{{#hasNotChecked}}\n## {{labels.notChecked}}\n\n{{#notChecked}}\n- `{{ruleId}}` ({{project}}): {{message}}\n{{/notChecked}}\n\n{{/hasNotChecked}}\n{{#hasFindings}}\n## {{labels.topFindings}}\n\n{{#topFindings}}\n- **{{severity}}** `{{ruleId}}` in `{{report.location}}` (`{{report.stableId}}`): {{message}}\n{{/topFindings}}\n{{/hasFindings}}\n{{^hasFindings}}\n{{labels.noFindings}}\n{{/hasFindings}}\n{{#hasFixes}}\n\n## {{labels.fix}}\n\n{{#fixFindings}}\n- `{{ruleId}}` in `{{report.location}}` (`{{report.stableId}}`): {{fix.description}}\n{{#fix.steps}}\n  1. {{.}}\n{{/fix.steps}}\n{{/fixFindings}}\n{{/hasFixes}}\n\n{{#hasHardwareImpact}}\n\n## Hardware Change Impact\n\n- Base commit: `{{hardwareImpact.baseSha}}`\n- Candidate commit: `{{hardwareImpact.candidateSha}}`\n{{#hardwareImpact.baselineAvailable}}\n\n### Observed changes\n\n{{#hardwareImpact.conclusionChanged}}\n- Release conclusion: {{hardwareImpact.previousConclusion}} \u2192 {{hardwareImpact.currentConclusion}}\n{{/hardwareImpact.conclusionChanged}}\n- Readiness score: {{hardwareImpact.previousScore}} \u2192 {{hardwareImpact.currentScore}} ({{hardwareImpact.scoreDelta}})\n- Findings: {{hardwareImpact.findings.added}} added, {{hardwareImpact.findings.resolved}} resolved ({{hardwareImpact.findings.addedBlocking}} new blockers, {{hardwareImpact.findings.resolvedBlocking}} resolved blockers)\n{{#hardwareImpact.hasSeverityChanges}}\n- Severity changes: {{hardwareImpact.severityWorsened}} worsened, {{hardwareImpact.severityImproved}} improved\n{{/hardwareImpact.hasSeverityChanges}}\n- BOM: {{hardwareImpact.bom.added}} added, {{hardwareImpact.bom.removed}} removed, {{hardwareImpact.bom.changed}} changed\n- Manufacturing outputs: {{hardwareImpact.manufacturing.outputsAdded}} added, {{hardwareImpact.manufacturing.outputsRemoved}} removed, {{hardwareImpact.manufacturing.outputsChanged}} changed\n\n### Derived impact\n\n- Risk direction: {{hardwareImpact.riskDirection}}\n- Material change: {{hardwareImpact.materialChange}}\n- Affected domains: {{hardwareImpact.affectedDomains}}\n\n_This is a deterministic PR impact summary, not fabrication authorization._\n{{/hardwareImpact.baselineAvailable}}\n{{^hardwareImpact.baselineAvailable}}\n\n**Exact-base comparison unavailable.** A trustworthy material-change or risk delta cannot be inferred without an eligible baseline.\n{{/hardwareImpact.baselineAvailable}}\n{{/hasHardwareImpact}}\n{{#hasFabricationDiff}}\n## {{labels.fabricationChanges}}\n\n### {{labels.bom}}\n{{#fabrication.bom.hasRows}}\n| {{labels.ref}} | {{labels.previous}} | {{labels.current}} | {{labels.status}} |\n| --- | --- | --- | --- |\n{{#fabrication.bom.rows}}\n| {{reference}} | {{previous}} | {{current}} | {{status}} |\n{{/fabrication.bom.rows}}\n{{#fabrication.bom.truncated}}\n_{{labels.bomDiffTruncated}}_\n{{/fabrication.bom.truncated}}\n{{/fabrication.bom.hasRows}}\n{{^fabrication.bom.hasRows}}\n{{labels.noBomChanges}}\n{{/fabrication.bom.hasRows}}\n\n### {{labels.manufacturingOutputs}}\n{{#fabrication.outputs}}\n- {{kind}}: {{status}}{{#summary}} ({{summary}}){{/summary}}\n{{/fabrication.outputs}}\n\n{{#fabrication.findings.hasAdded}}\n### {{labels.newFindings}}\n{{#fabrication.findings.added}}\n- **{{severity}}** `{{ruleId}}` in `{{report.location}}` (`{{report.stableId}}`): {{message}}\n{{/fabrication.findings.added}}\n{{#fabrication.findings.addedTruncated}}\n_{{fabrication.findings.addedRemainingLabel}}_\n{{/fabrication.findings.addedTruncated}}\n{{/fabrication.findings.hasAdded}}\n{{/hasFabricationDiff}}\n\n{{#hasEvidence}}\n\n## {{labels.evidenceTitle}}\n\n{{evidence.exact}} {{labels.evidenceMeasured}}, {{evidence.heuristic}} {{labels.evidenceInferred}}.\n\n{{#evidence.hasBlockingOnInference}}\n{{labels.evidenceBlocking}}\n\n{{#evidence.blockingOnInference}}\n- `{{.}}`\n{{/evidence.blockingOnInference}}\n{{/evidence.hasBlockingOnInference}}\n{{/hasEvidence}}\n{{#hasBomRisk}}\n\n## {{labels.bomRiskTitle}}\n\nOverall risk score: **{{bomRisk.overallRiskScore}}/100** ({{bomRisk.overallRiskLevel}}) \u2014 {{bomRisk.totalComponents}} component(s) evaluated, {{bomRisk.atRiskCount}} {{labels.bomRiskComponents}}.\n\n| Component | Risk Score | Risk Level | Factors |\n| --- | ---: | --- | --- |\n{{#bomRisk.atRiskComponents}}\n| `{{reference}}` | {{riskScore}} | {{riskLevel}} | {{factorsSummary}} |\n{{/bomRisk.atRiskComponents}}\n{{/hasBomRisk}}\n{{#hasPlugins}}\n## {{labels.plugins}}\n\n{{#plugins}}\n- `{{name}}` {{version}} from `{{specifier}}` \u2014 permissions: {{permissionsSummary}}\n{{/plugins}}\n\n{{/hasPlugins}}{{#hasArtifacts}}\n## {{labels.artifacts}}\n\n{{#artifacts}}\n- [{{label}}]({{{url}}})\n{{/artifacts}}\n{{/hasArtifacts}}\n";
   }
 });
 
@@ -15944,6 +15982,7 @@ function formatMarkdown(result, artifacts = [], fabrication, locale = "en") {
   const hardwareImpactView = result.hardwareImpact ? formatHardwareImpact(result.hardwareImpact) : void 0;
   const evidenceView = result.evidence && result.evidence.exact + result.evidence.heuristic + result.evidence.unclassified > 0 ? { ...result.evidence, hasBlockingOnInference: result.evidence.blockingOnInference.length > 0 } : void 0;
   const releaseModeView = result.releaseMode ? formatReleaseMode(result.releaseMode, locale) : void 0;
+  const notChecked = result.notChecked ?? [];
   return mustache_default.render(
     pr_comment_default,
     {
@@ -15966,6 +16005,8 @@ function formatMarkdown(result, artifacts = [], fabrication, locale = "en") {
       bomRisk: bomRiskView,
       hasReleaseMode: Boolean(releaseModeView),
       releaseModeView,
+      hasNotChecked: notChecked.length > 0,
+      notChecked,
       labels: markdownLabels(locale)
     },
     { summary: summary_default }
@@ -16028,6 +16069,7 @@ function markdownLabels(locale) {
     newFindings: t("report.newFindings", {}, locale),
     noBomChanges: t("report.noBomChanges", {}, locale),
     noFindings: t("report.noFindings", {}, locale),
+    notChecked: t("report.notChecked", {}, locale),
     previous: t("report.previous", {}, locale),
     ref: t("report.ref", {}, locale),
     releaseModeTitle: t("report.releaseMode.title", {}, locale),
@@ -37870,7 +37912,15 @@ var init_src = __esm({
       // payload and change its terminal-result digest, breaking replay detection.
       boms: external_exports2.array(releaseRunBoardBomSchema).max(50).optional(),
       // Optional with no default, for the same reason as `boms` above.
-      firmware: releaseRunFirmwareSchema.optional()
+      firmware: releaseRunFirmwareSchema.optional(),
+      // Optional with no default: rules that could not run make the run non-pass.
+      notChecked: external_exports2.array(
+        external_exports2.object({
+          ruleId: external_exports2.string().min(1).max(256),
+          project: external_exports2.string().min(1).max(1024),
+          message: external_exports2.string().min(1).max(4e3)
+        }).strict()
+      ).max(100).optional()
     }).strict();
     releaseRunResultSchema = releaseRunResultBaseSchema.superRefine((value, context) => {
       const expected = inferredConclusion(value);
@@ -38052,10 +38102,14 @@ function evidenceDecision(result, gaps) {
   if (result.summary.failed) {
     reasons.push(`validation reported ${result.summary.total} finding(s) (max severity ${result.summary.maxSeverity})`);
   }
+  const notChecked = notCheckedList(result);
+  if (notChecked.length > 0) {
+    reasons.push(...notCheckedWarningList(notChecked));
+  }
   if (gaps.length > 0) {
     reasons.push(`bundle has ${gaps.length} evidence gap(s) requiring review`);
   }
-  return { status: result.summary.failed ? "fail" : "pass", reasons };
+  return { status: runResultIsNonPass(result) ? "fail" : "pass", reasons };
 }
 function formatChecksumsTxt(artifacts) {
   const lines = artifacts.map((artifact) => `${artifact.sha256}  ${artifact.path}`);
@@ -38467,6 +38521,7 @@ var init_evidence = __esm({
     import_promises28 = __toESM(require("node:fs/promises"), 1);
     import_node_path73 = __toESM(require("node:path"), 1);
     init_src();
+    init_not_checked();
     init_version();
     init_json();
     init_markdown();
@@ -45380,10 +45435,16 @@ function validateLoaded(config3, file3) {
   return { config: candidate, path: file3, errors: [] };
 }
 
+// src/cli/commands/baseline.ts
+init_not_checked();
+
 // src/core/pipeline.ts
 var import_promises18 = __toESM(require("node:fs/promises"), 1);
 var import_node_path52 = __toESM(require("node:path"), 1);
 init_version();
+
+// src/notifiers/dispatch.ts
+init_not_checked();
 
 // src/notifiers/Notifier.ts
 function isNotifierEnabled(config3) {
@@ -45762,11 +45823,16 @@ async function dispatchNotifications(config3, payload, options = {}) {
 }
 function notificationPayloadFromResult(result, links = {}) {
   const severity = result.summary.maxSeverity === "none" ? "info" : result.summary.maxSeverity;
+  const notChecked = result.notChecked ?? [];
+  const nonPass = runResultIsNonPass(result);
+  const title = notificationTitle(result.summary.total, notChecked.length);
+  const summary = nonPass && notChecked.length > 0 ? `${summaryText(result.summary.total, severity)} ${notChecked.length} rule(s) could not be checked.` : summaryText(result.summary.total, severity);
   return {
-    title: result.summary.total === 0 ? "BoardReadyOps passed" : `BoardReadyOps found ${result.summary.total} ${findingWord(result.summary.total)}`,
-    summary: summaryText(result.summary.total, severity),
+    title,
+    summary,
     severity,
     findings: result.findings,
+    ...notChecked.length > 0 ? { notChecked } : {},
     links: {
       ...links.reportUrl ? { reportUrl: links.reportUrl } : {},
       ...links.runUrl ? { runUrl: links.runUrl } : {}
@@ -45796,6 +45862,15 @@ function summaryText(total, severity) {
 }
 function findingWord(total) {
   return total === 1 ? "finding" : "findings";
+}
+function notificationTitle(total, notCheckedCount) {
+  if (total === 0 && notCheckedCount > 0) {
+    return `BoardReadyOps could not check ${notCheckedCount} rule(s)`;
+  }
+  if (total === 0) {
+    return "BoardReadyOps passed";
+  }
+  return `BoardReadyOps found ${total} ${findingWord(total)}`;
 }
 function notifierFailureReason(error123) {
   const message = error123 instanceof Error ? error123.message : "notification failed";
@@ -46142,6 +46217,9 @@ function parseDelimitedRows(text, delimiter, options = {}) {
 // src/util/errors.ts
 var HostileInputError = class extends Error {
   name = "HostileInputError";
+};
+var UnsafeConfigPatternError = class extends Error {
+  name = "UnsafeConfigPatternError";
 };
 
 // src/bom/identity.ts
@@ -47121,7 +47199,7 @@ function assertSafeGlobPatterns(patterns) {
         continue;
       }
       if ((token === "+" || token === "*") && pattern[index + 1] === "(") {
-        throw new Error("Unsafe repeated extglob pattern rejected.");
+        throw new UnsafeConfigPatternError("Unsafe repeated extglob pattern rejected.");
       }
     }
   }
@@ -75690,7 +75768,6 @@ function registerBuiltInRules() {
 var import_node_crypto5 = __toESM(require("node:crypto"), 1);
 var import_node_fs3 = require("node:fs");
 var import_node_path47 = __toESM(require("node:path"), 1);
-init_async();
 init_path();
 var manufacturingPatterns = {
   gerber: ["**/*.gbr", "**/*.gbrjob"],
@@ -75699,7 +75776,8 @@ var manufacturingPatterns = {
 };
 async function captureFabricationSnapshot(root, projects, options, config3) {
   const loadedBoms = await loadBomRows(await resolveProjectBomPaths(root, projects, options, config3));
-  const bomRows = loadedBoms.paths.length > 0 ? loadedBoms.rows : await loadSchematicRows(root, projects);
+  const schematic = loadedBoms.paths.length > 0 ? { rows: [], errors: [] } : await loadSchematicRows(root, projects);
+  const bomRows = loadedBoms.paths.length > 0 ? loadedBoms.rows : schematic.rows;
   const snapshotBom = bomRows.map((row) => snapshotBomRow(root, row));
   const outputs = await Promise.all(
     [
@@ -75710,8 +75788,11 @@ async function captureFabricationSnapshot(root, projects, options, config3) {
     ].filter((entry) => Boolean(entry))
   );
   return {
-    bom: snapshotBom.toSorted(compareSnapshotBomRows),
-    outputs: outputs.toSorted((a, b) => a.kind.localeCompare(b.kind))
+    snapshot: {
+      bom: snapshotBom.toSorted(compareSnapshotBomRows),
+      outputs: outputs.toSorted((a, b) => a.kind.localeCompare(b.kind))
+    },
+    bomEvidenceErrors: schematic.errors
   };
 }
 async function loadBomRows(paths) {
@@ -75728,15 +75809,15 @@ async function loadBomRows(paths) {
 }
 async function loadSchematicRows(root, projects) {
   const rows2 = [];
-  try {
-    await mapLimit(projects, 1, async (project) => {
+  for (const project of projects) {
+    try {
       for (const row of await loadProjectSchematicRows(root, project)) rows2.push(row);
-    });
-  } catch (error123) {
-    if (error123 instanceof HostileInputError) throw error123;
-    return [];
+    } catch (error123) {
+      const errors = error123 instanceof HostileInputError ? [{ project: toPosixPath(project.projectFile), error: error123 }] : [];
+      return { rows: [], errors };
+    }
   }
-  return rows2;
+  return { rows: rows2, errors: [] };
 }
 function snapshotBomRow(root, row) {
   return {
@@ -76256,6 +76337,9 @@ function isNoEntry(error123) {
   return error123 instanceof Error && "code" in error123 && error123.code === "ENOENT";
 }
 
+// src/core/pipeline.ts
+init_not_checked();
+
 // src/core/plugin-loader.ts
 var import_promises17 = __toESM(require("node:fs/promises"), 1);
 var import_node_module = require("node:module");
@@ -76642,8 +76726,10 @@ function messageFromError(error123) {
 // src/core/policy.ts
 function evaluatePolicy(policy, input3) {
   const rules = (policy.rules ?? []).map((rule2) => evaluateRule(rule2, input3));
+  const notChecked = input3.notChecked ?? [];
+  const status = rules.some((rule2) => rule2.status === "fail") || notChecked.length > 0 ? "fail" : "pass";
   return {
-    status: rules.some((rule2) => rule2.status === "fail") ? "fail" : "pass",
+    status,
     enforced: policy.enforce ?? false,
     rules,
     ...input3.sourceBound ? { sourceBound: input3.sourceBound } : {}
@@ -76989,6 +77075,56 @@ function waiverMatches(finding2, waiver) {
 }
 
 // src/core/pipeline.ts
+var MAX_RULE_ERROR_MESSAGE_LENGTH = 500;
+function ruleErrorFirstLine(error123) {
+  const raw = error123 instanceof Error ? error123.message : String(error123);
+  return raw.split(/\r?\n/, 1)[0] ?? "";
+}
+function replaceRunRoot(message, root) {
+  if (root.length === 0 || root === "/" || /^[A-Za-z]:[\\/]?$/.test(root)) {
+    return message;
+  }
+  const roots = /* @__PURE__ */ new Set([root, root.split(import_node_path52.default.sep).join("/")]);
+  let result = message;
+  for (const candidate of roots) {
+    if (result.includes(candidate)) {
+      result = result.split(candidate).join(".");
+    }
+  }
+  return result;
+}
+var PATH_PREFIXES = ["file://", "\\\\", "/"];
+var PATH_OPENERS = "\"'`([{<=,;";
+function pathStart(token) {
+  for (let index = 0; index < token.length; index += 1) {
+    if (index > 0 && !PATH_OPENERS.includes(token.charAt(index - 1))) continue;
+    const rest = token.slice(index);
+    if (/^[A-Za-z]:[\\/]/.test(rest)) return index;
+    if (rest.length > 1 && PATH_PREFIXES.some((prefix) => rest.startsWith(prefix))) return index;
+  }
+  return -1;
+}
+function redactPathToken(token) {
+  const start = pathStart(token);
+  return start < 0 ? token : `${token.slice(0, start)}[path]`;
+}
+function replacePathTokens(message) {
+  return message.split(/\s+/).map(redactPathToken).join(" ");
+}
+function separateControlCharacters(message) {
+  return [...message].map((char) => {
+    const code = char.codePointAt(0) ?? 0;
+    const isControl = code <= 31 || code >= 127 && code <= 159 || code === 8232 || code === 8233;
+    return isControl ? " " : char;
+  }).join("");
+}
+function sanitizeRuleErrorMessage(error123, root) {
+  const firstLine = ruleErrorFirstLine(error123).slice(0, MAX_RULE_ERROR_MESSAGE_LENGTH);
+  let message = separateControlCharacters(firstLine).trim();
+  message = replaceRunRoot(message, root);
+  message = replacePathTokens(message).trim();
+  return message.length > 0 ? message : "Rule execution failed.";
+}
 async function runPipeline(input3 = {}, logger) {
   input3.signal?.throwIfAborted();
   registerPipelineRules();
@@ -77054,7 +77190,8 @@ async function initializePipelineContext(input3, logger) {
     logger: activeLogger,
     gate,
     missingExplicitGate,
-    loaded
+    loaded,
+    notChecked: []
   };
 }
 async function discoverPhase(ctx) {
@@ -77155,13 +77292,20 @@ async function validatePhase(ctx, loadedWithPluginErrors, projects) {
           latency_ms: Math.round(performance.now() - startedAt)
         });
       } catch (error123) {
+        if (ctx.options.signal?.aborted || error123 instanceof UnsafeConfigPatternError) {
+          throw error123;
+        }
         ctx.logger.error("pipeline.rule.error", {
           rule: rule2.meta.id,
           project: project.projectFile,
           latency_ms: Math.round(performance.now() - startedAt),
           error: error123
         });
-        throw error123;
+        ctx.notChecked.push({
+          ruleId: rule2.meta.id,
+          project: toPosixPath(project.projectFile),
+          message: sanitizeRuleErrorMessage(error123, ctx.root)
+        });
       }
     }
     return output3;
@@ -77196,9 +77340,22 @@ async function postProcessPhase(ctx, findings, projects) {
   const waiverResult = applyWaivers(sorted, ctx.config.waivers ?? []);
   logFalsePositiveSignals(ctx, waiverResult.falsePositiveSignals);
   const effectiveFindings = waiverResult.findings;
-  const fabrication = await captureFabricationSnapshot(ctx.root, projects, ctx.options, ctx.config);
+  const fabricationCapture = await captureFabricationSnapshot(ctx.root, projects, ctx.options, ctx.config);
+  const fabrication = fabricationCapture.snapshot;
+  for (const entry of fabricationCapture.bomEvidenceErrors) {
+    const hasBomNotChecked = ctx.notChecked.some(
+      (item2) => item2.project === entry.project && item2.ruleId.startsWith("bom.")
+    );
+    if (!hasBomNotChecked) {
+      ctx.notChecked.push({
+        ruleId: "bom.evidence",
+        project: entry.project,
+        message: sanitizeRuleErrorMessage(entry.error, ctx.root)
+      });
+    }
+  }
   const firmware = await captureFirmwareSnapshot(ctx.root);
-  const readiness = await computeRunReadiness(
+  const baseReadiness = await computeRunReadiness(
     ctx.root,
     ctx.config,
     ctx.options.failOn,
@@ -77206,14 +77363,16 @@ async function postProcessPhase(ctx, findings, projects) {
     ctx.options.releaseMode,
     waiverResult.expired.length
   );
-  const summary = summarizeFindings(effectiveFindings, ctx.options.failOn);
+  const baseSummary = summarizeFindings(effectiveFindings, ctx.options.failOn);
+  const { summary, readiness } = applyNotCheckedOutcome(baseSummary, baseReadiness, ctx.notChecked);
   const boms = await resolveProjectBoms(ctx, projects);
   const policy = ctx.config.policy ? evaluatePolicy(ctx.config.policy, {
     summary,
     readiness,
     ruleIds: [...new Set(effectiveFindings.map((finding2) => finding2.ruleId))],
     expiredWaivers: waiverResult.expired.length,
-    staleWaivers: waiverResult.active.filter((waiver) => waiver.stale).length
+    staleWaivers: waiverResult.active.filter((waiver) => waiver.stale).length,
+    notChecked: ctx.notChecked
   }) : void 0;
   return { effectiveFindings, fabrication, firmware, readiness, summary, waiverResult, policy, boms };
 }
@@ -77283,6 +77442,7 @@ function assembleRunResult({
 }) {
   const bomRisk = bomRiskSummaryFromFindings(effectiveFindings);
   const releaseMode = ctx.options.releaseMode;
+  const notChecked = ctx.notChecked.length > 0 ? ctx.notChecked : void 0;
   return {
     schemaVersion: 1,
     tool: {
@@ -77305,7 +77465,8 @@ function assembleRunResult({
     // tell "no firmware here" from "firmware with no dependencies".
     ...firmware.dependencies.length > 0 || firmware.warnings.length > 0 ? { firmware } : {},
     plugins: pluginLoad.plugins,
-    generatedAt: (/* @__PURE__ */ new Date()).toISOString()
+    generatedAt: (/* @__PURE__ */ new Date()).toISOString(),
+    ...notChecked ? { notChecked } : {}
   };
 }
 async function dispatchNotificationsPhase(ctx, result) {
@@ -77609,7 +77770,7 @@ var captureBaselineCommand = async (pathInput, options, streams) => {
       `${t("cli.baseline.captured", { count: baseline.findings.length, path: baselineDisplayPath(root, file3) })}
 `
     );
-    return 0;
+    return runResultIsNonPass(result) ? 1 : 0;
   });
 };
 var diffBaselineCommand = async (pathInput, options, streams) => {
@@ -77701,6 +77862,7 @@ function baselineDisplayPath(root, file3) {
 // src/cli/commands/run.ts
 var import_node_fs5 = __toESM(require("node:fs"), 1);
 var import_node_path55 = __toESM(require("node:path"), 1);
+init_not_checked();
 init_version();
 init_t();
 
@@ -78413,6 +78575,30 @@ function renderReleaseDiffSection(fabrication, locale) {
       ${renderNewFindingsDiff(fabrication.findings.added, locale)}
     </section>`;
 }
+function renderNotCheckedSection(notChecked, locale) {
+  if (notChecked.length === 0) {
+    return "";
+  }
+  const rows2 = notChecked.map(
+    (entry) => `<tr>
+            <td data-label="${attr(t("report.rule", {}, locale))}"><code>${escapeHtml2(entry.ruleId)}</code></td>
+            <td data-label="${attr(t("report.project", {}, locale))}"><code>${escapeHtml2(entry.project)}</code></td>
+            <td data-label="${attr(t("report.status", {}, locale))}">${escapeHtml2(entry.message)}</td>
+          </tr>`
+  ).join("\n          ");
+  return `<section aria-labelledby="not-checked-heading">
+      <h2 id="not-checked-heading">${escapeHtml2(t("report.notChecked", {}, locale))}</h2>
+      <table>
+        <caption>${escapeHtml2(t("report.notChecked", {}, locale))}</caption>
+        <thead>
+          <tr><th scope="col">${escapeHtml2(t("report.rule", {}, locale))}</th><th scope="col">${escapeHtml2(t("report.project", {}, locale))}</th><th scope="col">${escapeHtml2(t("report.status", {}, locale))}</th></tr>
+        </thead>
+        <tbody>
+          ${rows2}
+        </tbody>
+      </table>
+    </section>`;
+}
 function renderBomDiff(bom, locale) {
   if (bom.addedCount + bom.removedCount + bom.changedCount === 0) {
     return `<p class="muted">${escapeHtml2(t("report.noBomChanges", {}, locale))}</p>`;
@@ -78744,7 +78930,8 @@ function formatHtml(result, locale = "en", artifacts = [], fabrication) {
     ${renderDecisionSection(result, locale)}
     ${fabrication ? renderReleaseDiffSection(fabrication, locale) : ""}
     ${result.readiness ? renderReadinessSection(result.readiness, locale) : ""}
-    ${result.waivers ? renderWaiversSection(result.waivers, locale) : ""}
+    ${result.waivers ? renderWaiversSection(result.waivers, locale) : ""}${result.notChecked && result.notChecked.length > 0 ? `
+    ${renderNotCheckedSection(result.notChecked, locale)}` : ""}
     ${renderArtifactsSection(artifacts, locale)}
     <section aria-labelledby="summary-heading">
       <h2 id="summary-heading">${htmlEscape(labels.summaryBySeverity)}</h2>
@@ -78859,15 +79046,27 @@ init_json();
 // src/report/junit.ts
 init_finding_context();
 function formatJunit(result) {
-  const cases = result.findings.map((finding2) => {
+  const notChecked = result.notChecked ?? [];
+  const findingCases = result.findings.map((finding2) => {
     const context = reportFindingContext(finding2);
     const failure3 = finding2.severity === "info" ? "" : `<failure message="${xml(finding2.message)}">${failureBody(finding2, context)}</failure>`;
     return `<testcase classname="${xml(finding2.ruleId)}" name="${xml(context.location)}" file="${xml(
       finding2.resource.path
     )}" id="${xml(context.stableId)}">${failure3}</testcase>`;
   }).join("");
+  const notCheckedCases = notChecked.map(
+    (entry) => `<testcase classname="${xml(entry.ruleId)}" name="${xml(entry.project)}"><error message="${xml(
+      `Not checked: ${entry.message}`
+    )}">${xml(entry.message)}</error></testcase>`
+  ).join("");
   const timestamp = result.generatedAt ? ` timestamp="${xml(result.generatedAt)}"` : "";
-  return `<?xml version="1.0" encoding="UTF-8"?><testsuite name="boardreadyops" tests="${result.findings.length}" failures="${result.summary.total - result.summary.info}"${timestamp}>${cases}</testsuite>
+  const tests = result.findings.length + notChecked.length;
+  const failures = result.summary.total - result.summary.info;
+  const attributes = [`tests="${tests}"`, `failures="${failures}"`];
+  if (notChecked.length > 0) {
+    attributes.push(`errors="${notChecked.length}"`);
+  }
+  return `<?xml version="1.0" encoding="UTF-8"?><testsuite name="boardreadyops" ${attributes.join(" ")}${timestamp}>${findingCases}${notCheckedCases}</testsuite>
 `;
 }
 function xml(value) {
@@ -78898,6 +79097,7 @@ function formatSarif(result) {
     }
   }
   const ruleTagsByRuleId = buildRuleTagsIndex();
+  const notChecked = result.notChecked ?? [];
   const sarif = {
     version: "2.1.0",
     $schema: "https://json.schemastore.org/sarif-2.1.0.json",
@@ -78922,6 +79122,21 @@ function formatSarif(result) {
             }))
           }
         },
+        ...notChecked.length > 0 ? {
+          invocations: [
+            {
+              executionSuccessful: false,
+              toolExecutionNotifications: notChecked.map((entry) => ({
+                descriptor: { id: "rule.not-checked" },
+                level: "error",
+                message: {
+                  text: `Rule ${entry.ruleId} could not be checked for ${entry.project}: ${entry.message}`
+                },
+                associatedRule: { id: entry.ruleId }
+              }))
+            }
+          ]
+        } : {},
         results: result.findings.map((finding2) => {
           const context = reportFindingContext(finding2);
           return {
@@ -79145,6 +79360,12 @@ async function prepareRun(root, options, streams, locale, signal) {
   }
   return { loaded, exitCode: 3 };
 }
+function resolveResultExitCode(result, mode) {
+  if (hasNotChecked(result) && (mode ?? "warn") === "enforce") {
+    return 5;
+  }
+  return runResultIsNonPass(result) ? 1 : 0;
+}
 function preflightStatusMessage(exitCode, findingCount) {
   if (exitCode !== 0) return "\u274C \x1B[31mPreflight Failed!\x1B[0m";
   if (findingCount === 0) return "\u2728 \x1B[32mPreflight Passed!\x1B[0m";
@@ -79187,7 +79408,7 @@ async function runCommand(pathInput, options, streams, commandName = "run", runt
           },
           logger
         );
-        const resultExitCode = result.summary.failed ? 1 : 0;
+        const resultExitCode = resolveResultExitCode(result, options.mode);
         const cliResult = withCliStatus(result, resultExitCode);
         if (spinner) {
           spinner.stop(preflightStatusMessage(resultExitCode, result.findings.length));
@@ -82524,6 +82745,7 @@ async function releaseArchiveCommand(pathInput, options, streams) {
 
 // src/cli/commands/plan.ts
 var import_node_path70 = __toESM(require("node:path"), 1);
+init_not_checked();
 init_version();
 init_path();
 async function planCommand(pathInput, options, streams) {
@@ -82552,7 +82774,7 @@ async function planCommand(pathInput, options, streams) {
       })
     );
     const summary = summarizeFindings(findings, options.failOn ?? "high");
-    const exitCode2 = summary.failed ? 1 : 0;
+    const exitCode2 = runResultIsNonPass({ summary }) ? 1 : 0;
     streams.stdout.write(
       `${JSON.stringify(toAgentPlan(root, diagnosticResult2(findings, exitCode2), exitCode2), null, 2)}
 `
@@ -82577,7 +82799,7 @@ async function planCommand(pathInput, options, streams) {
     ),
     logger
   );
-  const exitCode = result.summary.failed ? 1 : 0;
+  const exitCode = runResultIsNonPass(result) ? 1 : 0;
   streams.stdout.write(`${JSON.stringify(toAgentPlan(root, result, exitCode), null, 2)}
 `);
   return exitCode;
@@ -82748,7 +82970,8 @@ async function policyCommand(pathInput, options, streams) {
       readiness: result.readiness,
       expiredWaivers: result.waivers?.expired.length ?? 0,
       staleWaivers: result.waivers?.active.filter((waiver) => waiver.stale).length ?? 0,
-      sourceBound
+      sourceBound,
+      notChecked: result.notChecked
     };
     policy = evaluatePolicy(loaded.config.policy, input3);
   }
@@ -82778,6 +83001,7 @@ var import_node_child_process3 = require("node:child_process");
 var import_promises30 = __toESM(require("node:fs/promises"), 1);
 var import_node_path75 = __toESM(require("node:path"), 1);
 var import_node_util3 = require("node:util");
+init_not_checked();
 init_t();
 
 // src/release/passport.ts
@@ -83298,6 +83522,7 @@ function renderHandoffReadme(profile, plan, generatedAt) {
 }
 
 // src/release/prepare.ts
+init_not_checked();
 init_version();
 function decideRelease(generate, validate4) {
   const reasons = [];
@@ -83305,6 +83530,10 @@ function decideRelease(generate, validate4) {
     reasons.push(
       `validation reported ${validate4.summary.total} finding(s) (max severity ${validate4.summary.maxSeverity})`
     );
+  }
+  const notChecked = notCheckedList(validate4);
+  if (notChecked.length > 0) {
+    reasons.push(...notCheckedWarningList(notChecked));
   }
   if (generate.status === "failed") {
     reasons.push(`generation failed for ${generate.failures ?? 0} output step(s)`);
@@ -83569,7 +83798,7 @@ async function releasePackCommand(pathInput, options, streams) {
 `);
   streams.stdout.write(`Artifacts: ${bundle.manifest.artifacts.length}; gaps: ${bundle.manifest.gaps.length}
 `);
-  return result.summary.failed ? 1 : 0;
+  return runResultIsNonPass(result) ? 1 : 0;
 }
 async function releasePrepareCommand(pathInput, options, streams) {
   const locale = resolveLocale();
@@ -83584,8 +83813,9 @@ async function releasePrepareCommand(pathInput, options, streams) {
   }
   const result = await runPipeline(pipelineInputFromCli(root, options, false));
   const validate4 = {
-    status: result.summary.failed ? "failed" : "passed",
-    summary: result.summary
+    status: result.summary.failed || (result.notChecked?.length ?? 0) > 0 ? "failed" : "passed",
+    summary: result.summary,
+    ...result.notChecked && result.notChecked.length > 0 ? { notChecked: result.notChecked } : {}
   };
   const summary = buildReleasePrepareSummary({ generate: generation.stage, validate: validate4 });
   await writeTextFile(import_node_path75.default.resolve(root, outputDir, "release-prepare.json"), `${JSON.stringify(summary, null, 2)}
@@ -88245,7 +88475,7 @@ function wireFingerprint(fingerprint) {
   return wireFindingFingerprintPattern.test(fingerprint) ? fingerprint : void 0;
 }
 function terminalResultFromExecution(job, execution, artifacts, artifactMode, customerStored = 0) {
-  const completed = execution.report !== void 0 && (execution.exitCode === 0 || execution.exitCode === 1);
+  const completed = execution.report !== void 0 && (execution.exitCode === 0 || execution.exitCode === 1 || execution.exitCode === 5);
   const decision = execution.report ? decisionFromExitCode(execution.exitCode) : "error";
   const findings = execution.report ? execution.report.findings.slice(0, 500).map((finding2) => {
     const severity = finding2.severity === "critical" ? "error" : finding2.severity;
@@ -88364,7 +88594,7 @@ function boundedSeconds(value, name, minimum, maximum) {
 }
 function decisionFromExitCode(exitCode) {
   if (exitCode === 0) return "pass";
-  if (exitCode === 1) return "fail";
+  if (exitCode === 1 || exitCode === 5) return "fail";
   return "error";
 }
 function sanitizedErrorMessage(error123) {
@@ -88566,6 +88796,7 @@ function runnerReportFromResult(report) {
     // terminal result digest or affect replay detection. See #800.
     ...report.boms?.length ? { boms: report.boms } : {},
     ...report.firmware?.dependencies.length ? { firmware: report.firmware } : {},
+    ...report.notChecked?.length ? { notChecked: report.notChecked } : {},
     findings: report.findings.map((finding2) => {
       const startLine = finding2.location?.region?.startLine ?? finding2.location?.line;
       const endLine = finding2.location?.region?.endLine ?? startLine;
@@ -89269,6 +89500,9 @@ var agent_plan_schema_default = {
         },
         boardCoordinates: {
           $ref: "#/$defs/boardCoordinates"
+        },
+        sheet: {
+          type: "string"
         }
       }
     },
@@ -89521,9 +89755,32 @@ var findings_schema_default = {
     },
     evidence: {
       $ref: "#/$defs/evidenceSummary"
+    },
+    notChecked: {
+      type: "array",
+      description: "Rules that could not run; these make the run a non-pass.",
+      items: {
+        $ref: "#/$defs/notCheckedRule"
+      }
     }
   },
   $defs: {
+    notCheckedRule: {
+      type: "object",
+      additionalProperties: false,
+      required: ["ruleId", "project", "message"],
+      properties: {
+        ruleId: {
+          type: "string"
+        },
+        project: {
+          type: "string"
+        },
+        message: {
+          type: "string"
+        }
+      }
+    },
     firmware: {
       type: "object",
       additionalProperties: false,

@@ -13,6 +13,7 @@
  * diff commands.
  */
 
+import { runResultIsNonPass } from "./not-checked.js";
 import type { RunResult } from "./result.js";
 
 /** Readiness score snapshot for a single run. */
@@ -124,7 +125,7 @@ export function buildReleaseTrends(runs: RunResult[]): ReleaseTrend {
     generatedAt: run.generatedAt,
     score: run.readiness?.score ?? null,
     status: run.readiness?.status ?? null,
-    passed: run.status === "passed",
+    passed: !runResultIsNonPass(run) && run.status === "passed",
   }));
 
   const recurringFindings = buildRecurringFindings(runs);

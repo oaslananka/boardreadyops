@@ -2,7 +2,9 @@ import path from "node:path";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { describe, expect, it } from "vitest";
 import agentPlanSchema from "../../../schemas/agent-plan.schema.json" with { type: "json" };
+import { planCommand } from "../../../src/cli/commands/plan.js";
 import { runCli } from "../../../src/cli/index.js";
+import { copyFixture, fakeKicadCli } from "../rules/helpers.js";
 
 const fixtureRoot = path.resolve("tests/fixtures/projects/bom-missing-mpn");
 const releaseReadyFixture = path.resolve("tests/fixtures/projects/release-ready");
@@ -53,6 +55,36 @@ describe("agent plan command", () => {
     expect(plan.nextActions[0].commandsToVerify[0]).toContain("boardreadyops check");
   });
 
+  it("validates plan output that carries an ERC finding location sheet", async () => {
+    const fixture = await copyFixture("safe-basic", true);
+    const report = {
+      $schema: "https://schemas.kicad.org/erc.v1.json",
+      coordinate_units: "mm",
+      sheets: [
+        {
+          path: "/Child/",
+          uuid_path: "/root/child",
+          violations: [
+            {
+              type: "label_dangling",
+              severity: "error",
+              description: "Label not connected",
+              items: [{ description: "Label 'DANGLING'" }],
+            },
+          ],
+        },
+      ],
+    };
+    const cli = await fakeKicadCli(fixture, report);
+    const streams = captureStreams();
+    const exitCode = await planCommand(fixture, { kicadCli: cli, rule: ["erc.kicad"], failOn: "never" }, streams);
+
+    expect(exitCode).toBe(0);
+    const plan = JSON.parse(streams.stdoutText()) as AgentPlanPayload;
+    expectValidAgentPlan(plan);
+    expect(plan.nextActions[0]?.location).toMatchObject({ sheet: "/Child/" });
+  });
+
   it("fails safely and points agents at invalid configuration fixes", async () => {
     const { exitCode, plan } = await runPlan(["plan", malformedConfigFixture]);
 
@@ -66,6 +98,10 @@ describe("agent plan command", () => {
     expect(plan.nextActions[0].fixStrategy.description).toContain("configuration");
   });
 });
+
+interface AgentPlanPayload {
+  nextActions: Array<{ location?: { sheet?: string } }>;
+}
 
 async function runPlan(args: string[]) {
   const streams = captureStreams();

@@ -2,6 +2,7 @@ import path from "node:path";
 import { loadConfig } from "../../core/config.js";
 import { createFinding, type Finding, summarizeFindings } from "../../core/findings.js";
 import { createLogger } from "../../core/logger.js";
+import { runResultIsNonPass } from "../../core/not-checked.js";
 import { canonicalRoot, runPipeline } from "../../core/pipeline.js";
 import type { RunResult } from "../../core/result.js";
 import { boardReadyVersion } from "../../generated/version.js";
@@ -81,7 +82,7 @@ export async function planCommand(
       }),
     );
     const summary = summarizeFindings(findings, options.failOn ?? "high");
-    const exitCode = summary.failed ? 1 : 0;
+    const exitCode = runResultIsNonPass({ summary }) ? 1 : 0;
     streams.stdout.write(
       `${JSON.stringify(toAgentPlan(root, diagnosticResult(findings, exitCode), exitCode), null, 2)}\n`,
     );
@@ -106,7 +107,7 @@ export async function planCommand(
     ),
     logger,
   );
-  const exitCode = result.summary.failed ? 1 : 0;
+  const exitCode = runResultIsNonPass(result) ? 1 : 0;
   streams.stdout.write(`${JSON.stringify(toAgentPlan(root, result, exitCode), null, 2)}\n`);
   return exitCode;
 }

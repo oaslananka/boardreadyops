@@ -140,6 +140,7 @@ export function runnerReportFromResult(report: RunResult): NonNullable<RunnerExe
     // terminal result digest or affect replay detection. See #800.
     ...(report.boms?.length ? { boms: report.boms } : {}),
     ...(report.firmware?.dependencies.length ? { firmware: report.firmware } : {}),
+    ...(report.notChecked?.length ? { notChecked: report.notChecked } : {}),
     findings: report.findings.map((finding) => {
       const startLine = finding.location?.region?.startLine ?? finding.location?.line;
       const endLine = finding.location?.region?.endLine ?? startLine;

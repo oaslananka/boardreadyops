@@ -13,6 +13,7 @@
  */
 
 import { type Finding, severityRankValue } from "../findings.js";
+import { runResultIsNonPass } from "../not-checked.js";
 import type { RunResult } from "../result.js";
 import { diffFabrication, type FabricationDiff, type FabricationDiffOptions } from "./fabrication.js";
 
@@ -120,7 +121,9 @@ function buildReadinessDelta(previous: RunResult, current: RunResult): Readiness
   const previousStatusRank = previousStatus !== null ? statusRank[previousStatus] : null;
   const currentStatusRank = currentStatus !== null ? statusRank[currentStatus] : null;
 
-  const conclusionChanged = previous.status !== current.status;
+  const previousNonPass = runResultIsNonPass(previous);
+  const currentNonPass = runResultIsNonPass(current);
+  const conclusionChanged = previousNonPass !== currentNonPass || previous.status !== current.status;
   const riskIncreased =
     (scoreDelta !== null && scoreDelta < 0) ||
     (previousStatusRank !== null && currentStatusRank !== null && currentStatusRank > previousStatusRank);

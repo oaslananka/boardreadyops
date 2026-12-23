@@ -202,7 +202,7 @@ describe("structured logger", () => {
     expect(() => logger.info("rotation.error", { payload: "x".repeat(120) })).toThrow();
   });
 
-  it("logs rule errors before rethrowing them", async () => {
+  it("logs rule errors and records them as not checked without aborting the run", async () => {
     const memory = memoryStream();
     const ruleId = "test.throwing-logger";
     const throwingRule: Rule = {
@@ -227,21 +227,22 @@ describe("structured logger", () => {
     };
     registerRule(throwingRule);
 
-    await expect(
-      runPipeline(
-        {
-          path: path.join(fixtureRoot, "safe-basic"),
-          failOn: "never",
-          rules: [ruleId],
-        },
-        createLogger({
-          level: "debug",
-          format: "json",
-          stream: memory.stream,
-          now: () => new Date("2026-05-23T00:00:00.000Z"),
-        }),
-      ),
-    ).rejects.toThrow("rule exploded");
+    const result = await runPipeline(
+      {
+        path: path.join(fixtureRoot, "safe-basic"),
+        failOn: "never",
+        rules: [ruleId],
+      },
+      createLogger({
+        level: "debug",
+        format: "json",
+        stream: memory.stream,
+        now: () => new Date("2026-05-23T00:00:00.000Z"),
+      }),
+    );
+
+    expect(result.notChecked).toEqual([expect.objectContaining({ ruleId, message: "rule exploded" })]);
+    expect(result.summary.failed).toBe(true);
 
     const entries = memory
       .text()
