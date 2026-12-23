@@ -4,6 +4,42 @@ All notable changes to BoardReadyOps are recorded here.
 
 ## Unreleased
 
+## [1.76.0](https://github.com/oaslananka/boardreadyops/compare/v1.75.0...v1.76.0) (2026-12-23)
+
+
+### Features
+
+* **action:** say in the pull request what changed on the board ([#1784](https://github.com/oaslananka/boardreadyops/issues/1784)) ([793f103](https://github.com/oaslananka/boardreadyops/commit/793f1039676ff1ea8a3734bb9bef0172f837b225))
+* **cli:** check a board and open the report with one command ([#1781](https://github.com/oaslananka/boardreadyops/issues/1781)) ([959b85a](https://github.com/oaslananka/boardreadyops/commit/959b85ad9bfb5f687ef58c95a68a90880e0b437e))
+* **cli:** follow a project with a live report ([#1782](https://github.com/oaslananka/boardreadyops/issues/1782)) ([d4dfcb6](https://github.com/oaslananka/boardreadyops/commit/d4dfcb64e7982f436130e673e5e39982cd431d88))
+* **cli:** write a checked fabrication order package with one command ([#1777](https://github.com/oaslananka/boardreadyops/issues/1777)) ([7d6ab0c](https://github.com/oaslananka/boardreadyops/commit/7d6ab0cf7e8c172acfe65bf3b888ec37da0c7c46))
+* **core:** add first-run rule profile for zero-config runs ([#1778](https://github.com/oaslananka/boardreadyops/issues/1778)) ([d55db8b](https://github.com/oaslananka/boardreadyops/commit/d55db8b8b82ee5fb9a4733678b83f152915e5011))
+* explain KiCad DRC and ERC findings with concrete fixes ([#1773](https://github.com/oaslananka/boardreadyops/issues/1773)) ([00180ad](https://github.com/oaslananka/boardreadyops/commit/00180adb07c76a58bc3e603d3f043134d72a2609))
+* **kicad:** check the open board with a button in KiCad ([#1785](https://github.com/oaslananka/boardreadyops/issues/1785)) ([eec160f](https://github.com/oaslananka/boardreadyops/commit/eec160f25f5900049ce11f629c6ebda3fac469ba))
+* **report:** show the findings on a drawing of the board ([#1779](https://github.com/oaslananka/boardreadyops/issues/1779)) ([d61383e](https://github.com/oaslananka/boardreadyops/commit/d61383eb659126abe26bd63011c66ae115f74d4b))
+* support KiCad 11 footprint placement and archive export ([#1776](https://github.com/oaslananka/boardreadyops/issues/1776)) ([922e548](https://github.com/oaslananka/boardreadyops/commit/922e5482fa53c5397fb76c474e41cbba51957feb))
+
+
+### Bug Fixes
+
+* address KiCad board image analyzer and test findings ([#1774](https://github.com/oaslananka/boardreadyops/issues/1774)) ([7476d8c](https://github.com/oaslananka/boardreadyops/commit/7476d8cb687b4515b0ebff201888e3ba3868cedf))
+* **ci:** align compatibility tests with reviewed Node baselines ([#1747](https://github.com/oaslananka/boardreadyops/issues/1747)) ([9273dc6](https://github.com/oaslananka/boardreadyops/commit/9273dc676be02b7228c21433a672001c40f958ef))
+* **cloud:** minimize KiCad library diagnostic metadata and preserve finding identity ([#1690](https://github.com/oaslananka/boardreadyops/issues/1690)) ([5227d70](https://github.com/oaslananka/boardreadyops/commit/5227d70f6c3ada91d6231a613706d5cebfbd4dc1))
+* **deps:** consolidate patched dependency floors ([#1708](https://github.com/oaslananka/boardreadyops/issues/1708)) ([fcc6658](https://github.com/oaslananka/boardreadyops/commit/fcc66580992b94b8ac0c74dcacd120c21e08c3ae))
+* keep results and report rules that could not run ([#1772](https://github.com/oaslananka/boardreadyops/issues/1772)) ([63d7ed7](https://github.com/oaslananka/boardreadyops/commit/63d7ed70ba0072cfb055652ca86d8dbf49c9cc35))
+* **kicad:** anchor KiCad findings to report item positions ([#1775](https://github.com/oaslananka/boardreadyops/issues/1775)) ([10be1eb](https://github.com/oaslananka/boardreadyops/commit/10be1eb6fa074e499c903bfd88dbdb98431a4538))
+* **kicad:** do not block the order on violations excluded in KiCad ([#1787](https://github.com/oaslananka/boardreadyops/issues/1787)) ([f210777](https://github.com/oaslananka/boardreadyops/commit/f21077701e8746c16579fb269d07d7c3342a83bd))
+* **kicad:** keep the folder of the user out of KiCad messages ([#1786](https://github.com/oaslananka/boardreadyops/issues/1786)) ([a87819e](https://github.com/oaslananka/boardreadyops/commit/a87819e9ed90ce05ee5501c06517ba81abf51e2f))
+* **kicad:** parse KiCad DRC and ERC reports by structure and kind ([#1771](https://github.com/oaslananka/boardreadyops/issues/1771)) ([ff20d7c](https://github.com/oaslananka/boardreadyops/commit/ff20d7c6892b8b925852bf6bc52b110be28a0960))
+* remove duplicate pull request lint workflow ([#1752](https://github.com/oaslananka/boardreadyops/issues/1752)) ([ae4e11b](https://github.com/oaslananka/boardreadyops/commit/ae4e11b6f5be4d6569a9bf2b71bae01f43456f25))
+* **report:** allow only the report's own style sheet ([#1789](https://github.com/oaslananka/boardreadyops/issues/1789)) ([6745a25](https://github.com/oaslananka/boardreadyops/commit/6745a25a091b4c445252e05a0fbf0a66140b3ea5))
+* update hono, es-toolkit, mysql2 to patched versions ([#1770](https://github.com/oaslananka/boardreadyops/issues/1770)) ([2494986](https://github.com/oaslananka/boardreadyops/commit/2494986002185e27560bcfc6f544ec8b437d57fb))
+
+
+### Performance
+
+* check a board up to five times faster ([#1780](https://github.com/oaslananka/boardreadyops/issues/1780)) ([80787d7](https://github.com/oaslananka/boardreadyops/commit/80787d7aac437a66581d88204449ec9444366bf9))
+
 ## [1.75.0](https://github.com/oaslananka/boardreadyops/compare/v1.74.4...v1.75.0) (2026-12-02)
 
 
