@@ -1,6 +1,5 @@
 import { createHash } from "node:crypto";
-import { constants } from "node:fs";
-import fs, { type FileHandle, open } from "node:fs/promises";
+import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
@@ -9,9 +8,16 @@ export type BoundedFileRead<T> =
   | { status: "missing" }
   | { status: "tooLarge"; bytes: number };
 
-export async function sha256File(file: string): Promise<{ sha256: string; bytes: number }> {
+async function withFileContent<T>(file: string, use: (content: Buffer) => T): Promise<T> {
   const content = await fs.readFile(file);
-  return { sha256: createHash("sha256").update(content).digest("hex"), bytes: content.byteLength };
+  return use(content);
+}
+
+export function sha256File(file: string): Promise<{ sha256: string; bytes: number }> {
+  return withFileContent(file, (content) => ({
+    sha256: createHash("sha256").update(content).digest("hex"),
+    bytes: content.byteLength,
+  }));
 }
 
 export async function pathExists(file: string): Promise<boolean> {
@@ -23,41 +29,35 @@ export async function pathExists(file: string): Promise<boolean> {
   }
 }
 
-function stripBom(text: string): string {
-  return text.codePointAt(0) === 0xfeff ? text.slice(1) : text;
-}
-
 export async function readTextFile(file: string): Promise<string> {
+  const text = await fs.readFile(file, "utf8");
   // Node's utf8 decoder does not strip a leading UTF-8 BOM (U+FEFF); it stays as the first
   // character. Common exporters (Excel, some KiCad BOM plugins) write one, which would
   // otherwise corrupt the first CSV header cell or make JSON.parse/YAML parsing fail.
-  return stripBom(await fs.readFile(file, "utf8"));
+  return text.codePointAt(0) === 0xfeff ? text.slice(1) : text;
 }
 
-async function readFileLimited(file: string, maxBytes: number): Promise<BoundedFileRead<Buffer>> {
-  let handle: FileHandle | undefined;
+function withinLimit<T>(value: T, bytes: number, maxBytes: number): BoundedFileRead<T> {
+  return bytes > maxBytes ? { status: "tooLarge", bytes } : { status: "ok", value, bytes };
+}
+
+/** Reads a text file; a missing or unreadable file is a result, not an error. */
+export async function readTextFileLimited(file: string, maxBytes: number): Promise<BoundedFileRead<string>> {
   try {
-    handle = await open(file, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
-    const stat = await handle.stat();
-    if (!stat.isFile()) return { status: "missing" };
-    if (stat.size > maxBytes) return { status: "tooLarge", bytes: stat.size };
-    const value = await handle.readFile();
-    return { status: "ok", value, bytes: stat.size };
+    const text = await readTextFile(file);
+    return withinLimit(text, Buffer.byteLength(text, "utf8"), maxBytes);
   } catch {
     return { status: "missing" };
-  } finally {
-    await handle?.close().catch(() => undefined);
   }
 }
 
-export async function readTextFileLimited(file: string, maxBytes: number): Promise<BoundedFileRead<string>> {
-  const read = await readFileLimited(file, maxBytes);
-  if (read.status !== "ok") return read;
-  return { status: "ok", value: stripBom(read.value.toString("utf8")), bytes: read.bytes };
-}
-
+/** Reads a binary file; a missing or unreadable file is a result, not an error. */
 export async function readBinaryFileLimited(file: string, maxBytes: number): Promise<BoundedFileRead<Buffer>> {
-  return readFileLimited(file, maxBytes);
+  try {
+    return await withFileContent(file, (content) => withinLimit(content, content.byteLength, maxBytes));
+  } catch {
+    return { status: "missing" };
+  }
 }
 
 export function createTempDirectory(prefix: string): Promise<string> {

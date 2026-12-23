@@ -19155,9 +19155,9 @@ var require_picocolors = __commonJS({
     var argv = p.argv || [];
     var env = p.env || {};
     var isColorSupported = !(!!env.NO_COLOR || argv.includes("--no-color")) && (!!env.FORCE_COLOR || argv.includes("--color") || p.platform === "win32" || (p.stdout || {}).isTTY && env.TERM !== "dumb" || !!env.CI);
-    var formatter = (open5, close, replace = open5) => (input3) => {
-      let string7 = "" + input3, index = string7.indexOf(close, open5.length);
-      return ~index ? open5 + replaceClose(string7, close, replace, index) + close : open5 + string7 + close;
+    var formatter = (open4, close, replace = open4) => (input3) => {
+      let string7 = "" + input3, index = string7.indexOf(close, open4.length);
+      return ~index ? open4 + replaceClose(string7, close, replace, index) + close : open4 + string7 + close;
     };
     var replaceClose = (string7, close, replace, index) => {
       let result = "", cursor = 0;
@@ -33245,16 +33245,16 @@ var require_parse2 = __commonJS({
         const analysis = analyzeRepeatedExtglob(body2, opts);
         if ((token.type === "plus" || token.type === "star") && analysis.risky) {
           const safeOutput = analysis.safeOutput ? (token.output ? "" : ONE_CHAR) + (opts.capture ? `(${analysis.safeOutput})` : analysis.safeOutput) : void 0;
-          const open5 = tokens[token.tokensIndex];
-          open5.type = "text";
-          open5.value = literal3;
-          open5.output = safeOutput || utils.escapeRegex(literal3);
+          const open4 = tokens[token.tokensIndex];
+          open4.type = "text";
+          open4.value = literal3;
+          open4.output = safeOutput || utils.escapeRegex(literal3);
           for (let i = token.tokensIndex + 1; i < tokens.length; i++) {
             tokens[i].value = "";
             tokens[i].output = "";
             delete tokens[i].suffix;
           }
-          state3.output = token.output + open5.output;
+          state3.output = token.output + open4.output;
           state3.backtrack = true;
           push2({ type: "paren", extglob: true, value, output: "" });
           decrement("parens");
@@ -33474,15 +33474,15 @@ var require_parse2 = __commonJS({
         }
         if (value === "{" && opts.nobrace !== true) {
           increment("braces");
-          const open5 = {
+          const open4 = {
             type: "brace",
             value,
             output: "(",
             outputIndex: state3.output.length,
             tokensIndex: state3.tokens.length
           };
-          braces.push(open5);
-          push2(open5);
+          braces.push(open4);
+          push2(open4);
           continue;
         }
         if (value === "}") {
@@ -40646,19 +40646,19 @@ var require_commonjs4 = __commonJS({
     }
     function maskUnmatchedOpens(masked, budget) {
       budget.remaining -= masked.length;
-      const open5 = [];
+      const open4 = [];
       for (let i = 0; i < masked.length; i++) {
         const c = masked.charCodeAt(i);
         if (c === 123) {
-          open5.push(i);
-        } else if (c === 125 && open5.length) {
-          open5.pop();
+          open4.push(i);
+        } else if (c === 125 && open4.length) {
+          open4.pop();
         }
       }
       let out = "";
       let last = 0;
-      for (let i = 0; i < open5.length; i++) {
-        const at = open5[i];
+      for (let i = 0; i < open4.length; i++) {
+        const at = open4[i];
         out += masked.slice(last, at) + "\0";
         last = at + 1;
       }
@@ -46019,7 +46019,7 @@ var require_graceful_fs = __commonJS({
       }
       function ReadStream$open() {
         var that = this;
-        open5(that.path, that.flags, that.mode, function(err, fd) {
+        open4(that.path, that.flags, that.mode, function(err, fd) {
           if (err) {
             if (that.autoClose)
               that.destroy();
@@ -46039,7 +46039,7 @@ var require_graceful_fs = __commonJS({
       }
       function WriteStream$open() {
         var that = this;
-        open5(that.path, that.flags, that.mode, function(err, fd) {
+        open4(that.path, that.flags, that.mode, function(err, fd) {
           if (err) {
             that.destroy();
             that.emit("error", err);
@@ -46056,8 +46056,8 @@ var require_graceful_fs = __commonJS({
         return new fs33.WriteStream(path60, options);
       }
       var fs$open = fs33.open;
-      fs33.open = open5;
-      function open5(path60, flags, mode, cb) {
+      fs33.open = open4;
+      function open4(path60, flags, mode, cb) {
         if (typeof mode === "function")
           cb = mode, mode = null;
         return go$open(path60, flags, mode, cb);
@@ -73217,11 +73217,9 @@ async function pathExists(file3) {
     return false;
   }
 }
-function stripBom(text) {
-  return text.codePointAt(0) === 65279 ? text.slice(1) : text;
-}
 async function readTextFile(file3) {
-  return stripBom(await import_promises.default.readFile(file3, "utf8"));
+  const text = await import_promises.default.readFile(file3, "utf8");
+  return text.codePointAt(0) === 65279 ? text.slice(1) : text;
 }
 async function writeTextFile(file3, text) {
   await import_promises.default.mkdir(import_node_path2.default.dirname(file3), { recursive: true });
@@ -81057,7 +81055,7 @@ function bucketFor(state3, inst) {
   return bucket;
 }
 var handoff;
-var open3 = [];
+var open2 = [];
 var memo = {
   alloc(_inst, payload, empty2) {
     const bucket = handoff;
@@ -81066,7 +81064,7 @@ var memo = {
     handoff = void 0;
     const entry = { value: empty2, issues: null };
     bucket.set(payload.value, entry);
-    open3.push(entry);
+    open2.push(entry);
     return empty2;
   },
   guard(inst) {
@@ -81137,10 +81135,10 @@ var memo = {
           return payload;
         }
         handoff = bucket;
-        const depth = open3.length;
+        const depth = open2.length;
         const result = base(payload, ctx);
         handoff = void 0;
-        const entry = open3.length > depth ? open3.pop() : void 0;
+        const entry = open2.length > depth ? open2.pop() : void 0;
         if (result instanceof Promise) {
           return result.then((r) => {
             if (entry)
@@ -111152,7 +111150,7 @@ function bucketFor2(state3, inst) {
   return bucket;
 }
 var handoff2;
-var open4 = [];
+var open3 = [];
 var memo2 = {
   alloc(_inst, payload, empty2) {
     const bucket = handoff2;
@@ -111161,7 +111159,7 @@ var memo2 = {
     handoff2 = void 0;
     const entry = { value: empty2, issues: null };
     bucket.set(payload.value, entry);
-    open4.push(entry);
+    open3.push(entry);
     return empty2;
   },
   guard(inst) {
@@ -111232,10 +111230,10 @@ var memo2 = {
           return payload;
         }
         handoff2 = bucket;
-        const depth = open4.length;
+        const depth = open3.length;
         const result = base(payload, ctx);
         handoff2 = void 0;
-        const entry = open4.length > depth ? open4.pop() : void 0;
+        const entry = open3.length > depth ? open3.pop() : void 0;
         if (result instanceof Promise) {
           return result.then((r) => {
             if (entry)
