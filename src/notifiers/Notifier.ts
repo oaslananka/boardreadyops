@@ -1,5 +1,6 @@
 import type { BaseNotifierConfig } from "../core/config.js";
 import { type Finding, type Severity, severityRankValue } from "../core/findings.js";
+import type { NotCheckedRule } from "../core/result.js";
 
 export type NotifierId = "slack" | "teams" | "telegram" | "discord" | "email";
 
@@ -8,6 +9,7 @@ export interface NotificationPayload {
   summary: string;
   severity: Severity;
   findings: Finding[];
+  notChecked?: NotCheckedRule[] | undefined;
   links: {
     reportUrl?: string | undefined;
     runUrl?: string | undefined;

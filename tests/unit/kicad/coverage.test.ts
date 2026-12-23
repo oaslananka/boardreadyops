@@ -71,7 +71,10 @@ describe("KiCad CLI adapters", () => {
       `const fs = await import("node:fs");`,
       `const out = args[args.indexOf("--output") + 1];`,
       `fs.writeFileSync(${JSON.stringify(argsFile)}, JSON.stringify(args));`,
-      `fs.writeFileSync(out, JSON.stringify({ diagnostics: [{ ruleId: "clearance", severity: "error", message: "bad\\u0000", file: args.at(-1), line: 5, column: 2 }] }));`,
+      `const payload = args.includes("drc")`,
+      `  ? { violations: [{ ruleId: "clearance", severity: "error", message: "bad\\u0000", file: args.at(-1), line: 5, column: 2 }] }`,
+      `  : { sheets: [{ path: "/", violations: [{ ruleId: "clearance", severity: "error", message: "bad\\u0000", file: args.at(-1), line: 5, column: 2 }] }] };`,
+      `fs.writeFileSync(out, JSON.stringify(payload));`,
       `process.exit(1);`,
     ]);
 
@@ -144,7 +147,7 @@ describe("KiCad CLI adapters", () => {
     await fs.rm(root, { recursive: true, force: true });
   });
 
-  it("returns sanitized textual errors when KiCad emits no JSON diagnostics", async () => {
+  it("returns the parse error plus stderr when KiCad emits no JSON diagnostics", async () => {
     const root = await writeFixture({ "board.kicad_pcb": "(kicad_pcb)" });
     const cli = await writeExecutable(root, "bad-report-cli", [
       `process.stdout.write("bad\\u0000 stdout");`,
@@ -156,8 +159,9 @@ describe("KiCad CLI adapters", () => {
 
     expect(result.status).toBe("failed");
     expect(result.diagnostics).toEqual([]);
-    expect(result.error).toContain("bad stdout");
+    expect(result.error).toContain("KiCad DRC report is empty");
     expect(result.error).toContain("bad stderr");
+    expect(result.error).not.toContain("bad stdout");
   });
 
   it("classifies successful KiCad exits with and without diagnostics", async () => {
@@ -165,7 +169,7 @@ describe("KiCad CLI adapters", () => {
     const passing = await writeExecutable(root, "passing-report-cli", [
       `const fs = await import("node:fs");`,
       `const out = args[args.indexOf("--output") + 1];`,
-      `fs.writeFileSync(out, "{}");`,
+      `fs.writeFileSync(out, JSON.stringify({ $schema: "https://schemas.kicad.org/drc.v1.json", violations: [], unconnected_items: [], schematic_parity: [], ignored_checks: [{ key: "missing_courtyard", description: "ignored" }] }));`,
       `process.exit(0);`,
     ]);
     const withDiagnostics = await writeExecutable(root, "diagnostic-report-cli", [
@@ -183,6 +187,63 @@ describe("KiCad CLI adapters", () => {
       status: "failed",
       diagnostics: [{ ruleId: "drc", message: "still bad" }],
     });
+  });
+
+  it("fails a successful exit when no report file is written", async () => {
+    const root = await writeFixture({ "board.kicad_pcb": "(kicad_pcb)" });
+    const cli = await writeExecutable(root, "no-report-cli", [`process.exit(0);`]);
+
+    const result = await runKicadReport(cli, "drc", path.join(root, "board.kicad_pcb"));
+
+    expect(result.status).toBe("failed");
+    expect(result.diagnostics).toEqual([]);
+    expect(result.error).toContain("KiCad DRC report is empty");
+  });
+
+  it("reports a timed-out run when the report cannot be read", async () => {
+    const root = await writeFixture({ "board.kicad_pcb": "(kicad_pcb)" });
+    const cli = await writeExecutable(root, "timeout-report-cli", [`setTimeout(() => process.exit(1), 3000);`]);
+
+    const result = await runKicadReport(cli, "drc", path.join(root, "board.kicad_pcb"), { timeoutMs: 200 });
+
+    expect(result.status).toBe("failed");
+    expect(result.diagnostics).toEqual([]);
+    expect(result.error).toBe("DRC timed out");
+  });
+
+  it("fails a non-zero exit when the parsed report has no findings", async () => {
+    const root = await writeFixture({ "board.kicad_pcb": "(kicad_pcb)" });
+    const cli = await writeExecutable(root, "failed-empty-report-cli", [
+      `const fs = await import("node:fs");`,
+      `const out = args[args.indexOf("--output") + 1];`,
+      `fs.writeFileSync(out, JSON.stringify({ $schema: "https://schemas.kicad.org/drc.v1.json", violations: [], unconnected_items: [], schematic_parity: [] }));`,
+      `process.stderr.write("kicad crashed\\n");`,
+      `process.exit(2);`,
+    ]);
+
+    const result = await runKicadReport(cli, "drc", path.join(root, "board.kicad_pcb"));
+
+    expect(result.status).toBe("failed");
+    expect(result.diagnostics).toEqual([]);
+    expect(result.error).toContain("kicad crashed");
+  });
+
+  it("keeps a 1 MB unknown report out of the runKicadReport error", async () => {
+    const root = await writeFixture({ "board.kicad_pcb": "(kicad_pcb)" });
+    const cli = await writeExecutable(root, "huge-report-cli", [
+      `const fs = await import("node:fs");`,
+      `const out = args[args.indexOf("--output") + 1];`,
+      `fs.writeFileSync(out, JSON.stringify({ data: "x".repeat(1000000) }));`,
+      `process.exit(0);`,
+    ]);
+
+    const result = await runKicadReport(cli, "drc", path.join(root, "board.kicad_pcb"));
+
+    expect(result.status).toBe("failed");
+    expect(result.diagnostics).toEqual([]);
+    expect(result.error).toBeDefined();
+    expect(result.error?.length).toBeLessThan(3000);
+    expect(result.error).not.toContain("xxxx");
   });
 
   it("builds default candidate lists for supported host platforms", () => {
@@ -288,27 +349,49 @@ describe("KiCad parsers", () => {
     expect(malformed.ast.errors.map((error) => error.message)).toContain("Unclosed list");
   });
 
-  it("normalizes KiCad report shapes and recursive fallback diagnostics", () => {
-    expect(parseKicadDiagnostics("", "drc")).toEqual([]);
+  it("normalizes KiCad report shapes and rejects unknown documents", () => {
+    expect(() => parseKicadDiagnostics("", "drc")).toThrow(/KiCad DRC report is empty/);
+
+    // KiCad-shaped report: read only known KiCad fields, never loose warnings/ignored_checks.
     expect(
       parseKicadDiagnostics(
         JSON.stringify({
           violations: [{ rule: "too_close", message: "clearance" }],
           warnings: [{ key: "warn", description: "warning", path: "board.kicad_pcb" }],
+          ignored_checks: [{ key: "missing_courtyard", description: "ignored" }],
         }),
         "drc",
       ).map((diagnostic) => diagnostic.ruleId),
-    ).toEqual(["too_close", "warn"]);
+    ).toEqual(["too_close"]);
 
-    expect(
-      parseKicadDiagnostics(JSON.stringify({ nested: { item: { message: "deep", type: "deep_rule" } } }), "erc")[0],
-    ).toMatchObject({ ruleId: "deep_rule", message: "deep" });
-    expect(parseKicadDiagnostics(JSON.stringify([{ message: "array item" }, null, "text"]), "drc")[0]).toMatchObject({
-      ruleId: "drc",
-      message: "array item",
+    // Explicit loose diagnostics/errors/warnings format is only accepted with the allowLoose option.
+    const looseReport = JSON.stringify({
+      diagnostics: [{ ruleId: "d", message: "diag" }],
+      errors: [{ ruleId: "e", message: "err" }],
+      warnings: [{ key: "w", description: "warn", path: "board.kicad_pcb" }],
     });
-    expect(parseKicadDiagnostics(JSON.stringify({ a: { b: { c: primitiveNest(20) } } }), "erc")).toEqual([]);
-    expect(parseKicadDiagnostics(JSON.stringify({ nested: { message: undefined } }), "erc")).toEqual([]);
+    expect(() => parseKicadDiagnostics(looseReport, "erc")).toThrow(/Unsupported/);
+    expect(
+      parseKicadDiagnostics(looseReport, "erc", { allowLoose: true }).map((diagnostic) => [
+        diagnostic.ruleId,
+        diagnostic.message,
+      ]),
+    ).toEqual([
+      ["d", "diag"],
+      ["e", "err"],
+      ["w", "warn"],
+    ]);
+
+    // Unknown JSON documents must fail loudly, not look like a clean report.
+    expect(() =>
+      parseKicadDiagnostics(JSON.stringify({ nested: { item: { message: "deep", type: "deep_rule" } } }), "erc"),
+    ).toThrow(/unsupported|not a.*kicad|report format/i);
+    expect(() => parseKicadDiagnostics(JSON.stringify([{ message: "array item" }, null, "text"]), "drc")).toThrow(
+      /unsupported|not a.*kicad|report format/i,
+    );
+    expect(() => parseKicadDiagnostics(JSON.stringify({ a: { b: { c: primitiveNest(20) } } }), "erc")).toThrow(
+      /unsupported|not a.*kicad|report format/i,
+    );
   });
 
   it("parses project metadata from JSON and S-expressions", async () => {
@@ -531,7 +614,7 @@ async function writeExecutable(root: string, basename: string, bodyLines: string
   if (process.platform === "win32") {
     await fs.writeFile(script, `@echo off\r\n"${process.execPath}" "${js}" %*\r\n`, "utf8");
   } else {
-    await fs.writeFile(script, `#!/bin/sh\n"${process.execPath}" "${js}" "$@"\n`, "utf8");
+    await fs.writeFile(script, `#!/bin/sh\nexec "${process.execPath}" "${js}" "$@"\n`, "utf8");
     await fs.chmod(script, 0o755);
   }
   return script;

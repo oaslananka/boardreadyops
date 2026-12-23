@@ -1,6 +1,7 @@
 import type { PolicyConfig, PolicyRuleConfig } from "./config.js";
 import { type FindingSummary, type Severity, severityRankValue } from "./findings.js";
 import type { ReadinessScore } from "./readiness.js";
+import type { NotCheckedRule } from "./result.js";
 
 /** User-facing provenance classification; cryptographic elevation is performed at the CLI boundary. */
 export interface SourceBoundPolicyEvidence {
@@ -32,12 +33,16 @@ export interface PolicyInput {
   expiredWaivers?: number | undefined;
   staleWaivers?: number | undefined;
   sourceBound?: SourceBoundPolicyEvidence | undefined;
+  /** Rules that could not run; a non-empty list fails the policy. */
+  notChecked?: readonly NotCheckedRule[] | undefined;
 }
 
 export function evaluatePolicy(policy: PolicyConfig, input: PolicyInput): PolicyEvaluation {
   const rules = (policy.rules ?? []).map((rule) => evaluateRule(rule, input));
+  const notChecked = input.notChecked ?? [];
+  const status = rules.some((rule) => rule.status === "fail") || notChecked.length > 0 ? "fail" : "pass";
   return {
-    status: rules.some((rule) => rule.status === "fail") ? "fail" : "pass",
+    status,
     enforced: policy.enforce ?? false,
     rules,
     ...(input.sourceBound ? { sourceBound: input.sourceBound } : {}),

@@ -7,6 +7,7 @@ import type {
 import type { Severity } from "../core/findings.js";
 import type { Logger } from "../core/logger.js";
 import type { RunResult } from "../core/result.js";
+import { runResultIsNonPass } from "../core/result.js";
 import { DiscordNotifier } from "./discord/DiscordNotifier.js";
 import { EmailNotifier } from "./email/EmailNotifier.js";
 import type { EmailSender } from "./email/smtp.js";
@@ -73,14 +74,24 @@ export function notificationPayloadFromResult(
   links: NotificationPayload["links"] = {},
 ): NotificationPayload {
   const severity = result.summary.maxSeverity === "none" ? "info" : result.summary.maxSeverity;
-  return {
-    title:
-      result.summary.total === 0
+  const notChecked = result.notChecked ?? [];
+  const nonPass = runResultIsNonPass(result);
+  const title =
+    result.summary.total === 0 && notChecked.length > 0
+      ? `BoardReadyOps could not check ${notChecked.length} rule(s)`
+      : result.summary.total === 0
         ? "BoardReadyOps passed"
-        : `BoardReadyOps found ${result.summary.total} ${findingWord(result.summary.total)}`,
-    summary: summaryText(result.summary.total, severity),
+        : `BoardReadyOps found ${result.summary.total} ${findingWord(result.summary.total)}`;
+  const summary =
+    nonPass && notChecked.length > 0
+      ? `${summaryText(result.summary.total, severity)} ${notChecked.length} rule(s) could not be checked.`
+      : summaryText(result.summary.total, severity);
+  return {
+    title,
+    summary,
     severity,
     findings: result.findings,
+    ...(notChecked.length > 0 ? { notChecked } : {}),
     links: {
       ...(links.reportUrl ? { reportUrl: links.reportUrl } : {}),
       ...(links.runUrl ? { runUrl: links.runUrl } : {}),

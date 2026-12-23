@@ -378,6 +378,19 @@ const releaseRunResultBaseSchema = z
     boms: z.array(releaseRunBoardBomSchema).max(50).optional(),
     // Optional with no default, for the same reason as `boms` above.
     firmware: releaseRunFirmwareSchema.optional(),
+    // Optional with no default: rules that could not run make the run non-pass.
+    notChecked: z
+      .array(
+        z
+          .object({
+            ruleId: z.string().min(1).max(256),
+            project: z.string().min(1).max(1024),
+            message: z.string().min(1).max(4000),
+          })
+          .strict(),
+      )
+      .max(100)
+      .optional(),
   })
   .strict();
 

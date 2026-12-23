@@ -1,5 +1,6 @@
 import * as core from "@actions/core";
 import type { RunResult } from "../core/result.js";
+import { runResultIsNonPass } from "../core/result.js";
 
 export function setActionOutputs(
   result: RunResult,
@@ -13,11 +14,14 @@ export function setActionOutputs(
     evidencePackId?: string;
   },
 ): void {
+  const failed = runResultIsNonPass(result);
   core.setOutput("findings", String(result.summary.total));
   core.setOutput("critical", String(result.summary.critical));
   core.setOutput("high", String(result.summary.high));
   core.setOutput("medium", String(result.summary.medium));
   core.setOutput("low", String(result.summary.low));
+  core.setOutput("failed", failed ? "true" : "false");
+  core.setOutput("not-checked", String(result.notChecked?.length ?? 0));
   core.setOutput("sarif-path", paths.sarif ?? "");
   core.setOutput("json-path", paths.json ?? "");
   core.setOutput("markdown-path", paths.markdown ?? "");

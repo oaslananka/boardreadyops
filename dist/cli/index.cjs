@@ -13458,6 +13458,59 @@ var init_path = __esm({
   }
 });
 
+// src/core/result.ts
+function projectBomComponent(row) {
+  return {
+    reference: row.reference,
+    ...row.value === void 0 ? {} : { value: row.value },
+    ...row.footprint === void 0 ? {} : { footprint: row.footprint },
+    ...row.manufacturer === void 0 ? {} : { manufacturer: row.manufacturer },
+    ...row.mpn === void 0 ? {} : { mpn: row.mpn },
+    ...row.lifecycle === void 0 ? {} : { lifecycle: row.lifecycle },
+    ...row.dnp === void 0 ? {} : { dnp: row.dnp },
+    ...row.quantity === void 0 ? {} : { quantity: row.quantity },
+    ...row.identityKey === void 0 ? {} : { identityKey: row.identityKey }
+  };
+}
+function notCheckedList(input3) {
+  return [...input3.notChecked ?? []];
+}
+function hasNotChecked(result) {
+  return notCheckedList(result).length > 0;
+}
+function runResultIsNonPass(result) {
+  if (hasNotChecked(result)) return true;
+  if (result.summary?.failed === true) return true;
+  return result.status === "failed";
+}
+function notCheckedWarning(entry) {
+  return `Rule ${entry.ruleId} could not be checked for ${entry.project}: ${entry.message}`;
+}
+function notCheckedWarningList(notChecked) {
+  return notChecked.map(notCheckedWarning);
+}
+function applyNotCheckedOutcome(summary, readiness, notChecked) {
+  if (notChecked.length === 0) {
+    return {
+      summary,
+      readiness
+    };
+  }
+  return {
+    summary: { ...summary, failed: true },
+    readiness: {
+      ...readiness,
+      status: "blocked",
+      warnings: [...readiness.warnings, ...notCheckedWarningList(notChecked)]
+    }
+  };
+}
+var init_result = __esm({
+  "src/core/result.ts"() {
+    "use strict";
+  }
+});
+
 // src/util/async.ts
 async function mapLimit(items, limit, worker) {
   const results = [];
@@ -18621,7 +18674,7 @@ function handleIntersectionResults2(result, left, right) {
   const unrecKeys = /* @__PURE__ */ new Map();
   let unrecIssue;
   const keyIssues = /* @__PURE__ */ new Map();
-  const collect3 = (iss, side) => {
+  const collect2 = (iss, side) => {
     let keys;
     if (iss.code === "unrecognized_keys" && !iss.path?.length) {
       unrecIssue ?? (unrecIssue = iss);
@@ -18642,11 +18695,11 @@ function handleIntersectionResults2(result, left, right) {
     return true;
   };
   for (const iss of left.issues) {
-    if (!collect3(iss, "l"))
+    if (!collect2(iss, "l"))
       result.issues.push(iss);
   }
   for (const iss of right.issues) {
-    if (!collect3(iss, "r"))
+    if (!collect2(iss, "r"))
       result.issues.push(iss);
   }
   const bothKeys = [...unrecKeys].filter(([, f]) => f.l && f.r).map(([k]) => k);
@@ -37875,7 +37928,15 @@ var init_src = __esm({
       // payload and change its terminal-result digest, breaking replay detection.
       boms: external_exports2.array(releaseRunBoardBomSchema).max(50).optional(),
       // Optional with no default, for the same reason as `boms` above.
-      firmware: releaseRunFirmwareSchema.optional()
+      firmware: releaseRunFirmwareSchema.optional(),
+      // Optional with no default: rules that could not run make the run non-pass.
+      notChecked: external_exports2.array(
+        external_exports2.object({
+          ruleId: external_exports2.string().min(1).max(256),
+          project: external_exports2.string().min(1).max(1024),
+          message: external_exports2.string().min(1).max(4e3)
+        }).strict()
+      ).max(100).optional()
     }).strict();
     releaseRunResultSchema = releaseRunResultBaseSchema.superRefine((value, context) => {
       const expected = inferredConclusion(value);
@@ -38057,10 +38118,14 @@ function evidenceDecision(result, gaps) {
   if (result.summary.failed) {
     reasons.push(`validation reported ${result.summary.total} finding(s) (max severity ${result.summary.maxSeverity})`);
   }
+  const notChecked = notCheckedList(result);
+  if (notChecked.length > 0) {
+    reasons.push(...notCheckedWarningList(notChecked));
+  }
   if (gaps.length > 0) {
     reasons.push(`bundle has ${gaps.length} evidence gap(s) requiring review`);
   }
-  return { status: result.summary.failed ? "fail" : "pass", reasons };
+  return { status: runResultIsNonPass(result) ? "fail" : "pass", reasons };
 }
 function formatChecksumsTxt(artifacts) {
   const lines = artifacts.map((artifact) => `${artifact.sha256}  ${artifact.path}`);
@@ -38472,6 +38537,7 @@ var init_evidence = __esm({
     import_promises28 = __toESM(require("node:fs/promises"), 1);
     import_node_path73 = __toESM(require("node:path"), 1);
     init_src();
+    init_result();
     init_version();
     init_json();
     init_markdown();
@@ -45390,6 +45456,9 @@ var import_promises18 = __toESM(require("node:fs/promises"), 1);
 var import_node_path52 = __toESM(require("node:path"), 1);
 init_version();
 
+// src/notifiers/dispatch.ts
+init_result();
+
 // src/notifiers/Notifier.ts
 function isNotifierEnabled(config3) {
   return config3?.enabled === true;
@@ -45767,11 +45836,16 @@ async function dispatchNotifications(config3, payload, options = {}) {
 }
 function notificationPayloadFromResult(result, links = {}) {
   const severity = result.summary.maxSeverity === "none" ? "info" : result.summary.maxSeverity;
+  const notChecked = result.notChecked ?? [];
+  const nonPass = runResultIsNonPass(result);
+  const title = result.summary.total === 0 && notChecked.length > 0 ? `BoardReadyOps could not check ${notChecked.length} rule(s)` : result.summary.total === 0 ? "BoardReadyOps passed" : `BoardReadyOps found ${result.summary.total} ${findingWord(result.summary.total)}`;
+  const summary = nonPass && notChecked.length > 0 ? `${summaryText(result.summary.total, severity)} ${notChecked.length} rule(s) could not be checked.` : summaryText(result.summary.total, severity);
   return {
-    title: result.summary.total === 0 ? "BoardReadyOps passed" : `BoardReadyOps found ${result.summary.total} ${findingWord(result.summary.total)}`,
-    summary: summaryText(result.summary.total, severity),
+    title,
+    summary,
     severity,
     findings: result.findings,
+    ...notChecked.length > 0 ? { notChecked } : {},
     links: {
       ...links.reportUrl ? { reportUrl: links.reportUrl } : {},
       ...links.runUrl ? { runUrl: links.runUrl } : {}
@@ -52450,7 +52524,7 @@ function handleIntersectionResults(result, left, right) {
   const unrecKeys = /* @__PURE__ */ new Map();
   let unrecIssue;
   const keyIssues = /* @__PURE__ */ new Map();
-  const collect3 = (iss, side) => {
+  const collect2 = (iss, side) => {
     let keys;
     if (iss.code === "unrecognized_keys" && !iss.path?.length) {
       unrecIssue ?? (unrecIssue = iss);
@@ -52471,11 +52545,11 @@ function handleIntersectionResults(result, left, right) {
     return true;
   };
   for (const iss of left.issues) {
-    if (!collect3(iss, "l"))
+    if (!collect2(iss, "l"))
       result.issues.push(iss);
   }
   for (const iss of right.issues) {
-    if (!collect3(iss, "r"))
+    if (!collect2(iss, "r"))
       result.issues.push(iss);
   }
   const bothKeys = [...unrecKeys].filter(([, f]) => f.l && f.r).map(([k]) => k);
@@ -68161,77 +68235,272 @@ var kicadDiagnosticSchema = external_exports.object({
   line: external_exports.number().int().positive().optional(),
   column: external_exports.number().int().positive().optional()
 }).passthrough();
-var kicadReportSchema = external_exports.object({
-  violations: external_exports.array(kicadDiagnosticSchema).optional(),
+var looseReportSchema = external_exports.object({
   diagnostics: external_exports.array(kicadDiagnosticSchema).optional(),
   errors: external_exports.array(kicadDiagnosticSchema).optional(),
   warnings: external_exports.array(kicadDiagnosticSchema).optional()
 }).passthrough();
-function parseKicadDiagnostics(reportText, fallbackRule) {
+var KICAD_SCHEMA_KIND_PATTERN = /(?:^|\/)(drc|erc)\.[^/]*$/i;
+function parseKicadDiagnostics(reportText, fallbackRule, options = {}) {
   if (!reportText.trim()) {
-    return [];
+    throw new Error(`KiCad ${fallbackRule.toUpperCase()} report is empty`);
   }
-  const parsed = JSON.parse(reportText);
+  let parsed;
+  try {
+    parsed = JSON.parse(reportText);
+  } catch {
+    throw new Error(`Invalid KiCad ${fallbackRule.toUpperCase()} report format: not valid JSON.`);
+  }
+  if (isKicadReportDocument(parsed)) {
+    const report = parsed;
+    const kind = detectKicadReportKind(report);
+    if (kind === void 0) {
+      throw new Error(
+        `Unsupported KiCad ${fallbackRule.toUpperCase()} report format: cannot determine the report kind (${schemaHint(report)}).`
+      );
+    }
+    if (kind !== fallbackRule) {
+      throw new Error(
+        `Expected a KiCad ${fallbackRule.toUpperCase()} report but got ${kindArticle(kind)} ${kind.toUpperCase()} report (${schemaHint(report)})`
+      );
+    }
+    return parseKicadReport(report, kind, fallbackRule);
+  }
+  if (options.allowLoose && isLooseDiagnosticReport(parsed)) {
+    return parseLooseReport(parsed, fallbackRule);
+  }
+  throw new Error(unsupportedReportMessage(fallbackRule));
+}
+function kindArticle(kind) {
+  return kind === "erc" ? "an" : "a";
+}
+function unsupportedReportMessage(fallbackRule) {
+  return `Unsupported KiCad ${fallbackRule.toUpperCase()} report format: expected a KiCad JSON report ($schema or known KiCad report fields).`;
+}
+function isKicadReportDocument(value) {
+  if (!isRecord(value)) {
+    return false;
+  }
+  if (typeof value.$schema === "string") {
+    return true;
+  }
+  return hasField(value, "violations") || hasField(value, "unconnected_items") || hasField(value, "schematic_parity") || hasField(value, "sheets") || hasField(value, "ignored_checks") || hasField(value, "coordinate_units");
+}
+function hasField(container, field) {
+  return Object.hasOwn(container, field);
+}
+function detectKicadReportKind(value) {
+  if (typeof value.$schema === "string") {
+    const match = KICAD_SCHEMA_KIND_PATTERN.exec(value.$schema);
+    const kind = match?.[1];
+    if (kind) {
+      return kind.toLowerCase();
+    }
+  }
+  if (hasField(value, "violations") || hasField(value, "unconnected_items") || hasField(value, "schematic_parity")) {
+    return "drc";
+  }
+  if (hasField(value, "sheets")) {
+    return "erc";
+  }
+  return void 0;
+}
+function parseKicadReport(report, kind, fallbackRule) {
   const diagnostics = [];
-  const report = kicadReportSchema.safeParse(parsed);
-  if (report.success) {
-    const coordinateUnits = parsed && typeof parsed === "object" && "coordinate_units" in parsed ? parsed.coordinate_units : void 0;
-    for (const key of ["violations", "diagnostics", "errors", "warnings"]) {
-      for (const diagnostic of report.data[key] ?? []) {
-        const normalized = normalizeDiagnostic(diagnostic, fallbackRule);
-        if (normalized) {
-          if (coordinateUnits === "mm") normalized.raw.coordinate_units = "mm";
-          diagnostics.push(normalized);
-        }
-      }
-    }
-    if (diagnostics.length > 0) {
-      return diagnostics;
-    }
+  const coordinateUnits = typeof report.coordinate_units === "string" ? report.coordinate_units : void 0;
+  if (kind === "drc") {
+    parseDrcReport(report, diagnostics, fallbackRule, coordinateUnits);
+  } else {
+    parseErcReport(report, diagnostics, fallbackRule, coordinateUnits);
   }
-  collect(parsed, diagnostics, fallbackRule);
   return diagnostics;
 }
-function collect(value, output3, fallbackRule, depth = 0) {
-  if (depth > 16 || output3.length > 1e3) {
-    return;
+function parseDrcReport(report, diagnostics, fallbackRule, coordinateUnits) {
+  if (!hasField(report, "violations")) {
+    throw new Error(`Invalid KiCad report: missing required field "violations", ${schemaHint(report)}.`);
   }
-  if (Array.isArray(value)) {
-    for (const item2 of value) {
-      collect(item2, output3, fallbackRule, depth + 1);
-    }
-    return;
+  collectDiagnosticList(
+    requireList(report.violations, "violations", schemaHint(report)),
+    diagnostics,
+    fallbackRule,
+    coordinateUnits
+  );
+  if (hasField(report, "unconnected_items")) {
+    collectDiagnosticList(
+      requireList(report.unconnected_items, "unconnected_items", schemaHint(report)),
+      diagnostics,
+      fallbackRule,
+      coordinateUnits
+    );
   }
-  if (!value || typeof value !== "object") {
-    return;
-  }
-  const row = value;
-  const candidate = kicadDiagnosticSchema.safeParse(row);
-  if (candidate.success) {
-    const normalized = normalizeDiagnostic(candidate.data, fallbackRule);
-    if (normalized) {
-      output3.push(normalized);
-      return;
-    }
-  }
-  for (const nested of Object.values(row)) {
-    collect(nested, output3, fallbackRule, depth + 1);
+  if (hasField(report, "schematic_parity")) {
+    collectDiagnosticList(
+      requireList(report.schematic_parity, "schematic_parity", schemaHint(report)),
+      diagnostics,
+      fallbackRule,
+      coordinateUnits
+    );
   }
 }
-function normalizeDiagnostic(row, fallbackRule) {
-  const message = row.message ?? row.description;
-  if (!message) {
-    return void 0;
+function parseErcReport(report, diagnostics, fallbackRule, coordinateUnits) {
+  if (!hasField(report, "sheets")) {
+    throw new Error(`Invalid KiCad report: missing required field "sheets", ${schemaHint(report)}.`);
+  }
+  for (const sheet of requireList(report.sheets, "sheets", schemaHint(report))) {
+    if (!isRecord(sheet)) {
+      throw new Error(`Invalid KiCad ERC report: sheet entry must be an object, ${schemaHint(report)}.`);
+    }
+    if (!hasField(sheet, "violations")) {
+      throw new Error(`Invalid KiCad report: missing required field "violations", ${schemaHint(report)}.`);
+    }
+    collectSheetDiagnostics(sheet, diagnostics, fallbackRule, coordinateUnits);
+  }
+}
+function collectSheetDiagnostics(sheet, diagnostics, fallbackRule, coordinateUnits) {
+  const violations = requireList(sheet.violations, "violations", schemaHint(sheet));
+  const sheetDiagnostics = [];
+  collectDiagnosticList(violations, sheetDiagnostics, fallbackRule, coordinateUnits);
+  for (const diagnostic of sheetDiagnostics) {
+    if (typeof sheet.path === "string") {
+      diagnostic.raw.sheet = sheet.path;
+    }
+    if (typeof sheet.uuid_path === "string") {
+      diagnostic.raw.sheet_uuid_path = sheet.uuid_path;
+    }
+    diagnostics.push(diagnostic);
+  }
+}
+function requireList(value, field, hint) {
+  if (!Array.isArray(value)) {
+    throw new TypeError(`Invalid KiCad report: field "${field}" must be a list, ${hint}.`);
+  }
+  return value;
+}
+function collectDiagnosticList(items, output3, fallbackRule, coordinateUnits) {
+  for (const item2 of items) {
+    const diagnostic = normalizeKiCadDiagnosticEntry(item2, fallbackRule);
+    if (coordinateUnits === "mm") {
+      diagnostic.raw.coordinate_units = "mm";
+    }
+    output3.push(diagnostic);
+  }
+}
+function normalizeKiCadDiagnosticEntry(item2, fallbackRule) {
+  if (!isRecord(item2)) {
+    throw new TypeError(`Invalid KiCad diagnostic entry: expected an object, got ${describeUnknown(item2)}.`);
+  }
+  const schemaResult = kicadDiagnosticSchema.safeParse(item2);
+  if (!schemaResult.success) {
+    throw new Error(`Invalid KiCad diagnostic entry: ${firstZodIssueMessage(schemaResult.error)}`);
+  }
+  const message = firstUsableText(item2);
+  if (message === void 0) {
+    if (typeof item2.type !== "string") {
+      throw new TypeError(
+        `Invalid KiCad diagnostic entry: no usable field (expected a message, description, or type), got ${describeUnknown(item2)}.`
+      );
+    }
+    const syntheticMessage = `KiCad reported ${item2.type} without a description`;
+    return {
+      ruleId: item2.type,
+      severity: optionalString(item2.severity),
+      message: syntheticMessage,
+      file: optionalString(item2.file) ?? optionalString(item2.path),
+      line: optionalInt(item2.line),
+      column: optionalInt(item2.column),
+      raw: { ...item2, message: syntheticMessage }
+    };
   }
   return {
-    ruleId: row.ruleId ?? row.rule ?? row.type ?? row.key ?? fallbackRule,
-    severity: row.severity,
+    ruleId: ruleIdFromEntry(item2) ?? fallbackRule,
+    severity: optionalString(item2.severity),
     message,
-    file: row.file ?? row.path,
-    line: row.line,
-    column: row.column,
-    raw: row
+    file: optionalString(item2.file) ?? optionalString(item2.path),
+    line: optionalInt(item2.line),
+    column: optionalInt(item2.column),
+    raw: { ...item2 }
   };
+}
+function ruleIdFromEntry(item2) {
+  if (typeof item2.ruleId === "string" && item2.ruleId.length > 0) {
+    return item2.ruleId;
+  }
+  if (typeof item2.rule === "string" && item2.rule.length > 0) {
+    return item2.rule;
+  }
+  if (typeof item2.type === "string" && item2.type.length > 0) {
+    return item2.type;
+  }
+  if (typeof item2.key === "string" && item2.key.length > 0) {
+    return item2.key;
+  }
+  return void 0;
+}
+function firstUsableText(item2) {
+  if (typeof item2.message === "string" && item2.message.length > 0) {
+    return item2.message;
+  }
+  if (typeof item2.description === "string" && item2.description.length > 0) {
+    return item2.description;
+  }
+  return void 0;
+}
+function firstZodIssueMessage(error123) {
+  return error123.issues.slice(0, 1).map((issue3) => `field "${issue3.path.map(String).join(".")}": ${issue3.message}`).join("");
+}
+function optionalString(value) {
+  return typeof value === "string" ? value : void 0;
+}
+function optionalInt(value) {
+  return typeof value === "number" && Number.isInteger(value) && value > 0 ? value : void 0;
+}
+function describeUnknown(value) {
+  if (value === null) {
+    return "null";
+  }
+  if (Array.isArray(value)) {
+    return "array";
+  }
+  return typeof value;
+}
+function schemaHint(value) {
+  const schema = value.$schema;
+  if (typeof schema === "string") {
+    return `$schema: ${lastSchemaPathPart(schema)}`;
+  }
+  return "no $schema declared";
+}
+function lastSchemaPathPart(schema) {
+  const withoutQueryOrFragment = schema.split(/[?#]/, 1)[0] ?? "";
+  const slash = withoutQueryOrFragment.lastIndexOf("/");
+  const lastPart = slash >= 0 ? withoutQueryOrFragment.slice(slash + 1) : withoutQueryOrFragment;
+  return redactControlCharacters(lastPart).replace(/[\r\n\t]/g, " ").slice(0, 80);
+}
+function isRecord(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+function isLooseDiagnosticReport(value) {
+  if (!isRecord(value)) {
+    return false;
+  }
+  return "diagnostics" in value || "errors" in value || "warnings" in value;
+}
+function parseLooseReport(report, fallbackRule) {
+  const parsed = looseReportSchema.safeParse(report);
+  if (!parsed.success) {
+    throw new Error(`Unsupported KiCad ${fallbackRule.toUpperCase()} report format: invalid diagnostics payload.`);
+  }
+  const diagnostics = [];
+  for (const diagnostic of parsed.data.diagnostics ?? []) {
+    diagnostics.push(normalizeKiCadDiagnosticEntry(diagnostic, fallbackRule));
+  }
+  for (const diagnostic of parsed.data.errors ?? []) {
+    diagnostics.push(normalizeKiCadDiagnosticEntry(diagnostic, fallbackRule));
+  }
+  for (const diagnostic of parsed.data.warnings ?? []) {
+    diagnostics.push(normalizeKiCadDiagnosticEntry(diagnostic, fallbackRule));
+  }
+  return diagnostics;
 }
 
 // src/kicad/paths.ts
@@ -68290,7 +68559,7 @@ async function runKicadReport(cliPath, kind, inputFile, options = {}) {
   const output3 = import_node_path19.default.join(tempDir, `${kind}.json`);
   const args = kicadReportArgs(kind, output3, inputFile, options);
   const result = await runProcess(cliPath, args, {
-    timeoutMs: 12e4,
+    timeoutMs: options.timeoutMs ?? 12e4,
     maxStdoutBytes: 256 * 1024,
     maxStderrBytes: 256 * 1024,
     ...options.signal ? { signal: options.signal } : {}
@@ -68303,6 +68572,7 @@ async function runKicadReport(cliPath, kind, inputFile, options = {}) {
   } finally {
     await import_promises9.default.rm(tempDir, { recursive: true, force: true }).catch(() => void 0);
   }
+  let parseError;
   try {
     const diagnostics = parseKicadDiagnostics(reportText, kind);
     if (result.code === 0) {
@@ -68311,15 +68581,23 @@ async function runKicadReport(cliPath, kind, inputFile, options = {}) {
     if (diagnostics.length > 0) {
       return { status: "failed", diagnostics };
     }
-  } catch {
+  } catch (cause) {
+    parseError = cause instanceof Error ? cause.message : String(cause);
+  }
+  if (result.timedOut) {
+    return { status: "failed", diagnostics: [], error: `${kind.toUpperCase()} timed out` };
+  }
+  if (parseError !== void 0) {
+    const stderr = redactControlCharacters(result.stderr).slice(0, 2e3);
+    const error123 = [parseError, stderr].filter(Boolean).join("\n");
+    return { status: "failed", diagnostics: [], error: error123 };
   }
   const outputText = redactControlCharacters(`${result.stdout}
-${result.stderr}
-${reportText}`).trim();
+${result.stderr}`).trim();
   return {
-    status: result.code === 0 ? "passed" : "failed",
+    status: "failed",
     diagnostics: [],
-    error: result.timedOut ? `${kind.toUpperCase()} timed out` : outputText
+    error: outputText || `${kind.toUpperCase()} report could not be parsed.`
   };
 }
 function kicadReportArgs(kind, output3, inputFile, options = {}) {
@@ -76000,8 +76278,10 @@ function messageFromError(error123) {
 // src/core/policy.ts
 function evaluatePolicy(policy, input3) {
   const rules = (policy.rules ?? []).map((rule2) => evaluateRule(rule2, input3));
+  const notChecked = input3.notChecked ?? [];
+  const status = rules.some((rule2) => rule2.status === "fail") || notChecked.length > 0 ? "fail" : "pass";
   return {
-    status: rules.some((rule2) => rule2.status === "fail") ? "fail" : "pass",
+    status,
     enforced: policy.enforce ?? false,
     rules,
     ...input3.sourceBound ? { sourceBound: input3.sourceBound } : {}
@@ -76205,20 +76485,8 @@ function computeReadiness(input3) {
   };
 }
 
-// src/core/result.ts
-function projectBomComponent(row) {
-  return {
-    reference: row.reference,
-    ...row.value === void 0 ? {} : { value: row.value },
-    ...row.footprint === void 0 ? {} : { footprint: row.footprint },
-    ...row.manufacturer === void 0 ? {} : { manufacturer: row.manufacturer },
-    ...row.mpn === void 0 ? {} : { mpn: row.mpn },
-    ...row.lifecycle === void 0 ? {} : { lifecycle: row.lifecycle },
-    ...row.dnp === void 0 ? {} : { dnp: row.dnp },
-    ...row.quantity === void 0 ? {} : { quantity: row.quantity },
-    ...row.identityKey === void 0 ? {} : { identityKey: row.identityKey }
-  };
-}
+// src/core/pipeline.ts
+init_result();
 
 // src/core/suppressions.ts
 init_path();
@@ -76383,9 +76651,16 @@ function redactPathToken(token) {
 function replacePathTokens(message) {
   return message.split(/\s+/).map(redactPathToken).join(" ");
 }
+function separateControlCharacters(message) {
+  return [...message].map((char) => {
+    const code = char.codePointAt(0) ?? 0;
+    const isControl = code <= 31 || code >= 127 && code <= 159 || code === 8232 || code === 8233;
+    return isControl ? " " : char;
+  }).join("");
+}
 function sanitizeRuleErrorMessage(error123, root) {
   const firstLine = ruleErrorFirstLine(error123).slice(0, MAX_RULE_ERROR_MESSAGE_LENGTH);
-  let message = redactControlCharacters(firstLine).trim();
+  let message = separateControlCharacters(firstLine).trim();
   message = replaceRunRoot(message, root);
   message = replacePathTokens(message).trim();
   return message.length > 0 ? message : "Rule execution failed.";
@@ -76596,20 +76871,6 @@ function logFalsePositiveSignals(ctx, signals) {
     });
   }
 }
-function applyNotCheckedOutcome(summary, readiness, notChecked) {
-  if (notChecked.length === 0) return { summary, readiness };
-  const warnings = notChecked.map(
-    (entry) => `Rule ${entry.ruleId} could not be checked for ${entry.project}: ${entry.message}`
-  );
-  return {
-    summary: { ...summary, failed: true },
-    readiness: {
-      ...readiness,
-      status: "blocked",
-      warnings: [...readiness.warnings, ...warnings]
-    }
-  };
-}
 async function postProcessPhase(ctx, findings, projects) {
   const gatedFindings = sortFindings([
     ...findings,
@@ -76650,7 +76911,8 @@ async function postProcessPhase(ctx, findings, projects) {
     readiness,
     ruleIds: [...new Set(effectiveFindings.map((finding2) => finding2.ruleId))],
     expiredWaivers: waiverResult.expired.length,
-    staleWaivers: waiverResult.active.filter((waiver) => waiver.stale).length
+    staleWaivers: waiverResult.active.filter((waiver) => waiver.stale).length,
+    notChecked: ctx.notChecked
   }) : void 0;
   return { effectiveFindings, fabrication, firmware, readiness, summary, waiverResult, policy, boms };
 }
@@ -77038,6 +77300,7 @@ function projectShapeFindings(projects) {
 }
 
 // src/cli/commands/baseline.ts
+init_result();
 init_t();
 var captureBaselineCommand = async (pathInput, options, streams) => {
   return withBaselineRoot(pathInput, options.config, streams, async (root, file3) => {
@@ -77048,7 +77311,7 @@ var captureBaselineCommand = async (pathInput, options, streams) => {
       `${t("cli.baseline.captured", { count: baseline.findings.length, path: baselineDisplayPath(root, file3) })}
 `
     );
-    return 0;
+    return runResultIsNonPass(result) ? 1 : 0;
   });
 };
 var diffBaselineCommand = async (pathInput, options, streams) => {
@@ -77140,6 +77403,7 @@ function baselineDisplayPath(root, file3) {
 // src/cli/commands/run.ts
 var import_node_fs5 = __toESM(require("node:fs"), 1);
 var import_node_path55 = __toESM(require("node:path"), 1);
+init_result();
 init_version();
 init_t();
 
@@ -78636,14 +78900,11 @@ async function prepareRun(root, options, streams, locale, signal) {
   }
   return { loaded, exitCode: 3 };
 }
-function hasNotCheckedRules(result) {
-  return (result.notChecked?.length ?? 0) > 0;
-}
 function resolveResultExitCode(result, mode) {
-  if (hasNotCheckedRules(result) && (mode ?? "warn") === "enforce") {
+  if (hasNotChecked(result) && (mode ?? "warn") === "enforce") {
     return 5;
   }
-  return result.summary.failed ? 1 : 0;
+  return runResultIsNonPass(result) ? 1 : 0;
 }
 function preflightStatusMessage(exitCode, findingCount) {
   if (exitCode !== 0) return "\u274C \x1B[31mPreflight Failed!\x1B[0m";
@@ -78815,9 +79076,9 @@ function isFileRelevant(filename) {
   return normalized.endsWith(".kicad_pro") || normalized.endsWith(".kicad_sch") || normalized.endsWith(".kicad_pcb") || normalized.endsWith("boardreadyops.yml") || normalized.endsWith("boardreadyops.yaml") || normalized.endsWith(".csv") || normalized.endsWith(".json");
 }
 function addCommonOptions(command) {
-  return command.option("--config <path>", "boardreadyops.yml location").option("--watch", "watch files for changes and re-run checks").option("--project <path>", "specific .kicad_pro").option("--mode <mode>", "warn or enforce", "warn").option("--release-mode <mode>", "prototype|pilot|production release context").option("--require-kicad", "exit non-zero if kicad-cli missing").option("--kicad-cli <path>", "explicit kicad-cli path").option("--bom <path>", "BOM source path or auto").option("--pinmap <path>", "pinmap file path").option("--variant <name>", "KiCad variant name").option("--concurrency <count>", "max projects to check in parallel", positiveInteger2).option("--gate <name>", "gate from boardreadyops.yml").option("--sarif [path]", "write SARIF report").option("--json [path]", "write JSON report").option("--markdown [path]", "write Markdown report").option("--fail-on <level>", "critical|high|medium|low|never", "high").option("--rule <id>", "restrict to rule", collect2, []).option("--skip <id>", "skip rule", collect2, []).option("--no-annotations", "disable GitHub annotations").option("--quiet", "suppress informational output").option("--verbose", "verbose output").option("--color <mode>", "auto|always|never", "auto").option("--format <format>", "output format: text or json", outputFormatInput).option("--log-format <format>", "text or json", logFormatInput).option("--log-level <level>", "debug|info|warn|error|critical|silent", logLevelInput).option("--log-file <path>", "write structured logs to a file").option("--log-file-max-bytes <bytes>", "rotate log file after this many bytes", positiveInteger2).option("--log-file-retention <count>", "number of rotated log files to keep", nonNegativeInteger);
+  return command.option("--config <path>", "boardreadyops.yml location").option("--watch", "watch files for changes and re-run checks").option("--project <path>", "specific .kicad_pro").option("--mode <mode>", "warn or enforce", "warn").option("--release-mode <mode>", "prototype|pilot|production release context").option("--require-kicad", "exit non-zero if kicad-cli missing").option("--kicad-cli <path>", "explicit kicad-cli path").option("--bom <path>", "BOM source path or auto").option("--pinmap <path>", "pinmap file path").option("--variant <name>", "KiCad variant name").option("--concurrency <count>", "max projects to check in parallel", positiveInteger2).option("--gate <name>", "gate from boardreadyops.yml").option("--sarif [path]", "write SARIF report").option("--json [path]", "write JSON report").option("--markdown [path]", "write Markdown report").option("--fail-on <level>", "critical|high|medium|low|never", "high").option("--rule <id>", "restrict to rule", collect, []).option("--skip <id>", "skip rule", collect, []).option("--no-annotations", "disable GitHub annotations").option("--quiet", "suppress informational output").option("--verbose", "verbose output").option("--color <mode>", "auto|always|never", "auto").option("--format <format>", "output format: text or json", outputFormatInput).option("--log-format <format>", "text or json", logFormatInput).option("--log-level <level>", "debug|info|warn|error|critical|silent", logLevelInput).option("--log-file <path>", "write structured logs to a file").option("--log-file-max-bytes <bytes>", "rotate log file after this many bytes", positiveInteger2).option("--log-file-retention <count>", "number of rotated log files to keep", nonNegativeInteger);
 }
-function collect2(value, previous) {
+function collect(value, previous) {
   return [...previous, value];
 }
 function positiveInteger2(value) {
@@ -79676,13 +79937,13 @@ function validExpectation(e) {
   // A signed push/tag/PR run cannot fulfill the target-repository contract.
   /^refs\/heads\/[^\r\n]+$/u.test(e.sourceRef) && /^\.github\/workflows\/[a-zA-Z0-9_.-]+\.ya?ml$/u.test(e.workflowPath) && e.event === "workflow_dispatch" && /^[1-9]\d*$/u.test(e.runId) && Number.isSafeInteger(e.runAttempt) && e.runAttempt > 0;
 }
-function isRecord(value) {
+function isRecord2(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 function recordAt(value, ...keys) {
   let current = value;
-  for (const key of keys) current = isRecord(current) ? current[key] : void 0;
-  return isRecord(current) ? current : void 0;
+  for (const key of keys) current = isRecord2(current) ? current[key] : void 0;
+  return isRecord2(current) ? current : void 0;
 }
 function matchesVerifiedResult(value, e, inventory) {
   const verification = recordAt(value, "verificationResult");
@@ -79697,7 +79958,7 @@ function matchesVerifiedResult(value, e, inventory) {
     return false;
   const remaining = new Map(inventory.names);
   for (const subject of subjects) {
-    if (!isRecord(subject) || typeof subject.name !== "string") return false;
+    if (!isRecord2(subject) || typeof subject.name !== "string") return false;
     const digest3 = recordAt(subject, "digest")?.sha256;
     if (remaining.get(subject.name) !== digest3) return false;
     remaining.delete(subject.name);
@@ -80524,7 +80785,7 @@ async function planDrcSuggestions(root, selectedRules, drcReport, plan) {
     return;
   }
   const reportPath = resolveInsideRoot(root, drcReport);
-  const diagnostics = parseKicadDiagnostics(await readTextFile(reportPath), "drc");
+  const diagnostics = parseKicadDiagnostics(await readTextFile(reportPath), "drc", { allowLoose: true });
   for (const diagnostic of diagnostics) {
     const suggestion = suggestionFromDiagnostic(diagnostic.raw, diagnostic.message);
     if (!suggestion) {
@@ -82015,6 +82276,7 @@ async function releaseArchiveCommand(pathInput, options, streams) {
 
 // src/cli/commands/plan.ts
 var import_node_path70 = __toESM(require("node:path"), 1);
+init_result();
 init_version();
 init_path();
 async function planCommand(pathInput, options, streams) {
@@ -82043,7 +82305,7 @@ async function planCommand(pathInput, options, streams) {
       })
     );
     const summary = summarizeFindings(findings, options.failOn ?? "high");
-    const exitCode2 = summary.failed ? 1 : 0;
+    const exitCode2 = runResultIsNonPass({ summary }) ? 1 : 0;
     streams.stdout.write(
       `${JSON.stringify(toAgentPlan(root, diagnosticResult2(findings, exitCode2), exitCode2), null, 2)}
 `
@@ -82068,7 +82330,7 @@ async function planCommand(pathInput, options, streams) {
     ),
     logger
   );
-  const exitCode = result.summary.failed ? 1 : 0;
+  const exitCode = runResultIsNonPass(result) ? 1 : 0;
   streams.stdout.write(`${JSON.stringify(toAgentPlan(root, result, exitCode), null, 2)}
 `);
   return exitCode;
@@ -82239,7 +82501,8 @@ async function policyCommand(pathInput, options, streams) {
       readiness: result.readiness,
       expiredWaivers: result.waivers?.expired.length ?? 0,
       staleWaivers: result.waivers?.active.filter((waiver) => waiver.stale).length ?? 0,
-      sourceBound
+      sourceBound,
+      notChecked: result.notChecked
     };
     policy = evaluatePolicy(loaded.config.policy, input3);
   }
@@ -82269,6 +82532,7 @@ var import_node_child_process3 = require("node:child_process");
 var import_promises30 = __toESM(require("node:fs/promises"), 1);
 var import_node_path75 = __toESM(require("node:path"), 1);
 var import_node_util3 = require("node:util");
+init_result();
 init_t();
 
 // src/release/passport.ts
@@ -82789,6 +83053,7 @@ function renderHandoffReadme(profile, plan, generatedAt) {
 }
 
 // src/release/prepare.ts
+init_result();
 init_version();
 function decideRelease(generate, validate4) {
   const reasons = [];
@@ -82796,6 +83061,10 @@ function decideRelease(generate, validate4) {
     reasons.push(
       `validation reported ${validate4.summary.total} finding(s) (max severity ${validate4.summary.maxSeverity})`
     );
+  }
+  const notChecked = notCheckedList(validate4);
+  if (notChecked.length > 0) {
+    reasons.push(...notCheckedWarningList(notChecked));
   }
   if (generate.status === "failed") {
     reasons.push(`generation failed for ${generate.failures ?? 0} output step(s)`);
@@ -83060,7 +83329,7 @@ async function releasePackCommand(pathInput, options, streams) {
 `);
   streams.stdout.write(`Artifacts: ${bundle.manifest.artifacts.length}; gaps: ${bundle.manifest.gaps.length}
 `);
-  return result.summary.failed ? 1 : 0;
+  return runResultIsNonPass(result) ? 1 : 0;
 }
 async function releasePrepareCommand(pathInput, options, streams) {
   const locale = resolveLocale();
@@ -83075,8 +83344,9 @@ async function releasePrepareCommand(pathInput, options, streams) {
   }
   const result = await runPipeline(pipelineInputFromCli(root, options, false));
   const validate4 = {
-    status: result.summary.failed ? "failed" : "passed",
-    summary: result.summary
+    status: result.summary.failed || (result.notChecked?.length ?? 0) > 0 ? "failed" : "passed",
+    summary: result.summary,
+    ...result.notChecked && result.notChecked.length > 0 ? { notChecked: result.notChecked } : {}
   };
   const summary = buildReleasePrepareSummary({ generate: generation.stage, validate: validate4 });
   await writeTextFile(import_node_path75.default.resolve(root, outputDir, "release-prepare.json"), `${JSON.stringify(summary, null, 2)}
@@ -86249,7 +86519,7 @@ async function runPsql(input3) {
     let stderr = "";
     let bytes = 0;
     let exceeded = false;
-    const collect3 = (current, chunk) => {
+    const collect2 = (current, chunk) => {
       bytes += Buffer.byteLength(chunk, "utf8");
       if (bytes > maximumPsqlOutputBytes) {
         exceeded = true;
@@ -86261,10 +86531,10 @@ async function runPsql(input3) {
     child.stdout.setEncoding("utf8");
     child.stderr.setEncoding("utf8");
     child.stdout.on("data", (chunk) => {
-      stdout = collect3(stdout, chunk);
+      stdout = collect2(stdout, chunk);
     });
     child.stderr.on("data", (chunk) => {
-      stderr = collect3(stderr, chunk);
+      stderr = collect2(stderr, chunk);
     });
     child.once("error", (error123) => reject(new Error(`failed to start psql: ${error123.message}`)));
     child.once("close", (code, signal) => {
@@ -86901,7 +87171,7 @@ async function executeRunnerCommand(command, args, options) {
     let outputBytes = 0;
     let outputExceeded = false;
     let abortError;
-    const collect3 = (current, chunk) => {
+    const collect2 = (current, chunk) => {
       outputBytes += Buffer.byteLength(chunk, "utf8");
       if (outputBytes > maximumCommandOutputBytes) {
         outputExceeded = true;
@@ -86913,10 +87183,10 @@ async function executeRunnerCommand(command, args, options) {
     child.stdout.setEncoding("utf8");
     child.stderr.setEncoding("utf8");
     child.stdout.on("data", (chunk) => {
-      stdout = collect3(stdout, chunk);
+      stdout = collect2(stdout, chunk);
     });
     child.stderr.on("data", (chunk) => {
-      stderr = collect3(stderr, chunk);
+      stderr = collect2(stderr, chunk);
     });
     child.once("error", (error123) => {
       if (options.signal?.aborted) {
@@ -87754,7 +88024,7 @@ function wireFingerprint(fingerprint) {
   return wireFindingFingerprintPattern.test(fingerprint) ? fingerprint : void 0;
 }
 function terminalResultFromExecution(job, execution, artifacts, artifactMode, customerStored = 0) {
-  const completed = execution.report !== void 0 && (execution.exitCode === 0 || execution.exitCode === 1);
+  const completed = execution.report !== void 0 && (execution.exitCode === 0 || execution.exitCode === 1 || execution.exitCode === 5);
   const decision = execution.report ? decisionFromExitCode(execution.exitCode) : "error";
   const findings = execution.report ? execution.report.findings.slice(0, 500).map((finding2) => {
     const severity = finding2.severity === "critical" ? "error" : finding2.severity;
@@ -87873,7 +88143,7 @@ function boundedSeconds(value, name, minimum, maximum) {
 }
 function decisionFromExitCode(exitCode) {
   if (exitCode === 0) return "pass";
-  if (exitCode === 1) return "fail";
+  if (exitCode === 1 || exitCode === 5) return "fail";
   return "error";
 }
 function sanitizedErrorMessage(error123) {
@@ -88069,6 +88339,7 @@ function runnerReportFromResult(report) {
     // terminal result digest or affect replay detection. See #800.
     ...report.boms?.length ? { boms: report.boms } : {},
     ...report.firmware?.dependencies.length ? { firmware: report.firmware } : {},
+    ...report.notChecked?.length ? { notChecked: report.notChecked } : {},
     findings: report.findings.map((finding2) => {
       const startLine = finding2.location?.region?.startLine ?? finding2.location?.line;
       const endLine = finding2.location?.region?.endLine ?? startLine;

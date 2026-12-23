@@ -133,6 +133,7 @@ function checkConclusion(result: {
   readiness?: { status: string; warnings: readonly string[] } | undefined;
   waivers?: { active: readonly unknown[]; expired: readonly unknown[] } | undefined;
   findings?: readonly { severity: string }[] | undefined;
+  notChecked?: readonly unknown[] | undefined;
 }): CheckConclusion {
   if (result.status === "timed_out") {
     return "timed_out";
@@ -142,7 +143,8 @@ function checkConclusion(result: {
     result.status === "failed" ||
     result.decision === "fail" ||
     result.decision === "error" ||
-    result.readiness?.status === "blocked"
+    result.readiness?.status === "blocked" ||
+    (result.notChecked?.length ?? 0) > 0
   ) {
     return "failure";
   }

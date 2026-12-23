@@ -4,6 +4,7 @@ import path from "node:path";
 import { promisify } from "node:util";
 import { discoverProjects } from "../../core/discovery.js";
 import { canonicalRoot, runPipeline } from "../../core/pipeline.js";
+import { runResultIsNonPass } from "../../core/result.js";
 import { resolveLocale, t } from "../../i18n/t.js";
 import { detectKicadCli } from "../../kicad/cli.js";
 import { runJobset } from "../../kicad/jobset.js";
@@ -164,7 +165,7 @@ export async function releasePackCommand(
   streams.stdout.write(`Checksums: ${normalizeRelative(root, bundle.checksumsPath)}\n`);
   streams.stdout.write(`Decision: ${bundle.manifest.decision.status.toUpperCase()}\n`);
   streams.stdout.write(`Artifacts: ${bundle.manifest.artifacts.length}; gaps: ${bundle.manifest.gaps.length}\n`);
-  return result.summary.failed ? 1 : 0;
+  return runResultIsNonPass(result) ? 1 : 0;
 }
 
 export async function releasePrepareCommand(
@@ -186,8 +187,9 @@ export async function releasePrepareCommand(
 
   const result = await runPipeline(pipelineInputFromCli(root, options, false));
   const validate: PrepareValidationStage = {
-    status: result.summary.failed ? "failed" : "passed",
+    status: result.summary.failed || (result.notChecked?.length ?? 0) > 0 ? "failed" : "passed",
     summary: result.summary,
+    ...(result.notChecked && result.notChecked.length > 0 ? { notChecked: result.notChecked } : {}),
   };
 
   const summary = buildReleasePrepareSummary({ generate: generation.stage, validate });

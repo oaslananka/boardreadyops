@@ -9,7 +9,6 @@ import { captureFirmwareSnapshot } from "../rules/firmware-snapshot.js";
 import { UnsafeConfigPatternError } from "../util/errors.js";
 import { globFiles } from "../util/glob.js";
 import { normalizePathInput, toPosixPath } from "../util/path.js";
-import { redactControlCharacters } from "../util/strings.js";
 import { VENDOR_OUTPUT_KINDS, VENDOR_OUTPUT_PATTERNS } from "../vendor/outputs.js";
 import { resolveVendorProfile } from "../vendor/profiles.js";
 import { applyBaseline, readBaseline, resolveBaselinePath } from "./baseline.js";
@@ -31,7 +30,13 @@ import { createLogger, type Logger } from "./logger.js";
 import { loadPlugins } from "./plugin-loader.js";
 import { evaluatePolicy } from "./policy.js";
 import { computeReadiness, type ReadinessScore } from "./readiness.js";
-import { type NotCheckedRule, type ProjectBom, projectBomComponent, type RunResult } from "./result.js";
+import {
+  applyNotCheckedOutcome,
+  type NotCheckedRule,
+  type ProjectBom,
+  projectBomComponent,
+  type RunResult,
+} from "./result.js";
 import { categorizeFindings, checkRuleCapabilities, listRules, summarizeFindingEvidence } from "./rule-registry.js";
 import { applySuppressions } from "./suppressions.js";
 import { applyWaivers, type FalsePositiveSignal } from "./waivers.js";
@@ -103,9 +108,24 @@ function replacePathTokens(message: string): string {
   return message.split(/\s+/).map(redactPathToken).join(" ");
 }
 
-function sanitizeRuleErrorMessage(error: unknown, root: string): string {
+/**
+ * Replaces control characters and Unicode line separators with spaces before path-token
+ * splitting. Deleting them would glue a preceding word to a path ("bad\u0085/home/x" becoming
+ * "bad/home/x") and hide the path from absolute-path redaction.
+ */
+function separateControlCharacters(message: string): string {
+  return [...message]
+    .map((char) => {
+      const code = char.codePointAt(0) ?? 0;
+      const isControl = code <= 0x1f || (code >= 0x7f && code <= 0x9f) || code === 0x2028 || code === 0x2029;
+      return isControl ? " " : char;
+    })
+    .join("");
+}
+
+export function sanitizeRuleErrorMessage(error: unknown, root: string): string {
   const firstLine = ruleErrorFirstLine(error).slice(0, MAX_RULE_ERROR_MESSAGE_LENGTH);
-  let message = redactControlCharacters(firstLine).trim();
+  let message = separateControlCharacters(firstLine).trim();
   message = replaceRunRoot(message, root);
   message = replacePathTokens(message).trim();
   return message.length > 0 ? message : "Rule execution failed.";
@@ -353,7 +373,7 @@ async function validatePhase(
 /**
  * Emits one structured log event per finding waived with a "false positive"-worded reason,
  * enriched with the waiving rule's category/evidenceType (src/core/rule-registry.ts) so
- * false-positive rate becomes queryable per rule category/evidence-type from the logs.
+ * false-positive rate becomes queryable per rule category/evidenceType from the logs.
  */
 function logFalsePositiveSignals(ctx: PipelineContext, signals: FalsePositiveSignal[]): void {
   if (signals.length === 0) {
@@ -370,25 +390,6 @@ function logFalsePositiveSignals(ctx: PipelineContext, signals: FalsePositiveSig
       reason: signal.reason,
     });
   }
-}
-
-function applyNotCheckedOutcome(
-  summary: ReturnType<typeof summarizeFindings>,
-  readiness: ReadinessScore,
-  notChecked: NotCheckedRule[],
-): { summary: ReturnType<typeof summarizeFindings>; readiness: ReadinessScore } {
-  if (notChecked.length === 0) return { summary, readiness };
-  const warnings = notChecked.map(
-    (entry) => `Rule ${entry.ruleId} could not be checked for ${entry.project}: ${entry.message}`,
-  );
-  return {
-    summary: { ...summary, failed: true },
-    readiness: {
-      ...readiness,
-      status: "blocked",
-      warnings: [...readiness.warnings, ...warnings],
-    },
-  };
 }
 
 async function postProcessPhase(ctx: PipelineContext, findings: Finding[], projects: ProjectContext[]) {
@@ -434,6 +435,7 @@ async function postProcessPhase(ctx: PipelineContext, findings: Finding[], proje
         ruleIds: [...new Set(effectiveFindings.map((finding) => finding.ruleId))],
         expiredWaivers: waiverResult.expired.length,
         staleWaivers: waiverResult.active.filter((waiver) => waiver.stale).length,
+        notChecked: ctx.notChecked,
       })
     : undefined;
 

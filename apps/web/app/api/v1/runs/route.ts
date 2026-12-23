@@ -52,6 +52,16 @@ export const ingestRunRequestSchema = z
     pullRequestNumber: z.number().int().positive().optional(),
     triggerKind: triggerKindSchema.default("manual"),
     decision: z.enum(["pass", "fail", "error"]).optional(),
+    notChecked: z
+      .array(
+        z.object({
+          ruleId: z.string().min(1).max(256),
+          project: z.string().min(1).max(1024),
+          message: z.string().min(1).max(4000),
+        }),
+      )
+      .max(100)
+      .optional(),
     title: z.string().max(256).optional(),
     findings: z.array(findingSchema).default([]),
     artifacts: z
@@ -404,8 +414,9 @@ export async function POST(request: Request): Promise<Response> {
       // Review uploads use the same blocking severities as the Review UI: high and error.
       // Never record a passing run for a source revision with unresolved blockers.
       const hasBlockers = payload.findings.some((f) => f.severity === "error" || f.severity === "high");
-      let decision = payload.decision ?? "pass";
+      let decision = payload.notChecked?.length ? "fail" : (payload.decision ?? "pass");
       if (hasBlockers && decision === "pass") decision = "fail";
+      if ((payload.notChecked?.length ?? 0) > 0) decision = "fail";
 
       await insertRunEntities(transaction, runId, repositoryId, idempotencyKey, payload, now, decision);
       const reviewUrl = await syncReviewForRun(transaction, repositoryId, runId, payload, auth.actorId);

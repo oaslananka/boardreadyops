@@ -101,6 +101,7 @@ export async function policyCommand(
       expiredWaivers: result.waivers?.expired.length ?? 0,
       staleWaivers: result.waivers?.active.filter((waiver) => waiver.stale).length ?? 0,
       sourceBound,
+      notChecked: result.notChecked,
     };
     policy = evaluatePolicy(loaded.config.policy, input);
   }

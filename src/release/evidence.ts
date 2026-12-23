@@ -12,7 +12,7 @@ import {
   type LedgerDecisionRecord,
   type LedgerVerificationResult,
 } from "@boardreadyops/contracts";
-import type { RunResult } from "../core/result.js";
+import { notCheckedList, notCheckedWarningList, type RunResult, runResultIsNonPass } from "../core/result.js";
 import { boardReadyVersion } from "../generated/version.js";
 import { formatJson } from "../report/json.js";
 import { formatMarkdown } from "../report/markdown.js";
@@ -159,10 +159,14 @@ function evidenceDecision(result: RunResult, gaps: ReleaseEvidenceGap[]): Releas
   if (result.summary.failed) {
     reasons.push(`validation reported ${result.summary.total} finding(s) (max severity ${result.summary.maxSeverity})`);
   }
+  const notChecked = notCheckedList(result);
+  if (notChecked.length > 0) {
+    reasons.push(...notCheckedWarningList(notChecked));
+  }
   if (gaps.length > 0) {
     reasons.push(`bundle has ${gaps.length} evidence gap(s) requiring review`);
   }
-  return { status: result.summary.failed ? "fail" : "pass", reasons };
+  return { status: runResultIsNonPass(result) ? "fail" : "pass", reasons };
 }
 
 function formatChecksumsTxt(artifacts: ReleaseEvidenceArtifact[]): string {

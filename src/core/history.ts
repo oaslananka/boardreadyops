@@ -13,7 +13,7 @@
  * diff commands.
  */
 
-import type { RunResult } from "./result.js";
+import { type RunResult, runResultIsNonPass } from "./result.js";
 
 /** Readiness score snapshot for a single run. */
 interface ReadinessDataPoint {
@@ -124,7 +124,7 @@ export function buildReleaseTrends(runs: RunResult[]): ReleaseTrend {
     generatedAt: run.generatedAt,
     score: run.readiness?.score ?? null,
     status: run.readiness?.status ?? null,
-    passed: run.status === "passed",
+    passed: !runResultIsNonPass(run) && run.status === "passed",
   }));
 
   const recurringFindings = buildRecurringFindings(runs);

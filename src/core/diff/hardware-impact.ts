@@ -1,4 +1,5 @@
 import type { RunResult } from "../result.js";
+import { runResultIsNonPass } from "../result.js";
 import type { HardwareImpactBaselineReason, HardwareImpactV1 } from "./hardware-impact.types.js";
 import { diffRuns, type RunDiff } from "./run.js";
 
@@ -77,8 +78,13 @@ function unavailableImpact(
 }
 
 function factsFromDiff(diff: RunDiff, previous: RunResult, current: RunResult): HardwareImpactFacts {
-  const previousConclusion = previous.status ?? null;
-  const currentConclusion = current.status ?? null;
+  const conclusionOf = (r: RunResult): "passed" | "failed" | null => {
+    if (runResultIsNonPass(r)) return "failed";
+    if (r.status === "passed") return "passed";
+    return r.status === "failed" ? "failed" : null;
+  };
+  const previousConclusion = conclusionOf(previous);
+  const currentConclusion = conclusionOf(current);
   return {
     readiness: {
       previousScore: diff.readiness.previousScore,

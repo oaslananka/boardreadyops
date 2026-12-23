@@ -2,9 +2,9 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { runPipeline } from "../../../src/core/pipeline.js";
+import { releasePrepareCommand } from "../../../src/cli/commands/release.js";
+import { runPipeline, sanitizeRuleErrorMessage } from "../../../src/core/pipeline.js";
 import { clearRulesForTests, type Rule, registerRule } from "../../../src/core/rule-registry.js";
-import { buildReleasePrepareSummary, releasePrepareExitCode } from "../../../src/release/prepare.js";
 import { formatHtml } from "../../../src/report/html.js";
 import { formatJson } from "../../../src/report/json.js";
 import { formatJunit } from "../../../src/report/junit.js";
@@ -100,17 +100,6 @@ describe("pipeline not-checked rules", () => {
       expect(result.summary.failed).toBe(true);
       expect(result.readiness?.status).toBe("blocked");
       expect(result.readiness?.warnings.join("\n")).toContain("custom.bad-rule");
-
-      // Release prepare uses the summary/result decision and must fail.
-      const release = buildReleasePrepareSummary({
-        generate: { status: "skipped", reason: "test" },
-        validate: { status: result.summary.failed ? "failed" : "passed", summary: result.summary },
-      });
-      expect(release.decision.status).toBe("fail");
-      expect(releasePrepareExitCode(release)).toBe(1);
-
-      // Action/check conclusion is driven by summary.failed.
-      expect(result.summary.failed).toBe(true);
 
       // Reports show Not checked and do not leak paths/stacks.
       const markdown = formatMarkdown(result);
@@ -211,6 +200,49 @@ describe("pipeline not-checked rules", () => {
     }
   });
 
+  it.each([
+    ["C1 NEL", "bad\u0085/home/alice/secret"],
+    ["C1 APC", "bad\u009f/home/alice/secret"],
+    ["C0 BEL", "bad\u0007/home/alice/secret"],
+    ["line separator", "bad\u2028/home/alice/secret"],
+    ["paragraph separator", "bad\u2029C:\\Users\\alice\\secret"],
+    ["C1 before file URL", "bad\u0085file:///home/alice/secret"],
+  ])("redacts paths glued to control characters (%s)", async (_label, raw) => {
+    clearRulesForTests();
+    const rule: Rule = {
+      meta: {
+        id: "custom.control-path-rule",
+        title: "Control path rule",
+        description: "Throws a message with a control character glued to a path",
+        rationale: "Proves control characters cannot hide absolute paths",
+        defaultSeverity: "low",
+        appliesTo: ["pcb"],
+        configKeys: [],
+        kicadVersions: ["9", "10"],
+        tags: ["test"],
+        category: "unclassified",
+        evidenceType: "unclassified",
+        fixability: "unclassified",
+        vendorDependence: "unclassified",
+      },
+      run: async () => {
+        throw new Error(raw);
+      },
+    };
+    registerRule(rule);
+    try {
+      const result = await runPipeline({ path: fixtureDir, rules: ["custom.control-path-rule"], failOn: "never" });
+      expect(result.notChecked).toHaveLength(1);
+      const message = result.notChecked?.[0]?.message ?? "";
+      expect(message).toContain("[path]");
+      expect(message).not.toContain("alice");
+      // biome-ignore lint/suspicious/noControlCharactersInRegex: intentional control-char assertion
+      expect(/[\x00-\x1f\x7f-\x9f\u2028\u2029]/u.test(message)).toBe(false);
+    } finally {
+      clearRulesForTests();
+    }
+  });
+
   it("redacts an absolute run root that contains a space", async () => {
     const temp = await fs.mkdtemp(path.join(os.tmpdir(), "boardreadyops sanitize "));
     await fs.writeFile(path.join(temp, "demo.kicad_pro"), "");
@@ -251,5 +283,79 @@ describe("pipeline not-checked rules", () => {
       await fs.rm(temp, { recursive: true, force: true });
       clearRulesForTests();
     }
+  });
+
+  describe("sanitizeRuleErrorMessage", () => {
+    it.each([
+      ["boom\u0085/home/alice/secret\u0007 end", "boom [path] end"],
+      ["boom C:\\Users\\alice\\secret end", "boom [path] end"],
+      ["boom file:///home/alice/secret end", "boom [path] end"],
+    ])("separates control characters before redacting path tokens (%s)", (raw, expected) => {
+      expect(sanitizeRuleErrorMessage(new Error(raw), "/")).toBe(expected);
+    });
+
+    it("falls back to a fixed message when nothing remains", () => {
+      expect(sanitizeRuleErrorMessage(new Error("\u0007"), "/")).toBe("Rule execution failed.");
+    });
+  });
+
+  describe("releasePrepareCommand with a throwing rule", () => {
+    it("exits 1 with decision fail and records the not-checked rule on the validate stage", async () => {
+      clearRulesForTests();
+      const badRule: Rule = {
+        meta: {
+          id: "custom.prepare-bad",
+          title: "Prepare Bad Rule",
+          description: "Throws",
+          rationale: "test",
+          defaultSeverity: "low",
+          appliesTo: ["pcb"],
+          configKeys: [],
+          kicadVersions: ["9", "10"],
+          tags: ["test"],
+          category: "unclassified",
+          evidenceType: "unclassified",
+          fixability: "unclassified",
+          vendorDependence: "unclassified",
+        },
+        run: async () => {
+          throw new Error("boom");
+        },
+      };
+      registerRule(badRule);
+      try {
+        const streams = {
+          stdout: {
+            write(_chunk: string) {
+              return true;
+            },
+          } as unknown as NodeJS.WritableStream,
+          stderr: {
+            write(_chunk: string) {
+              return true;
+            },
+          } as unknown as NodeJS.WritableStream,
+        };
+        const code = await releasePrepareCommand(
+          fixtureDir,
+          { skipGenerate: true, rule: ["custom.prepare-bad"], quiet: true },
+          streams,
+        );
+        expect(code).toBe(1);
+        const summaryPath = path.join(fixtureDir, "build", "boardreadyops-release", "release-prepare.json");
+        const summary = JSON.parse(await fs.readFile(summaryPath, "utf8")) as {
+          decision: { status: string };
+          stages: {
+            validate: { status: string; notChecked?: Array<{ ruleId: string }> };
+          };
+        };
+        expect(summary.decision.status).toBe("fail");
+        expect(summary.stages.validate.status).toBe("failed");
+        expect(summary.stages.validate.notChecked).toHaveLength(1);
+        expect(summary.stages.validate.notChecked?.[0]?.ruleId).toBe("custom.prepare-bad");
+      } finally {
+        clearRulesForTests();
+      }
+    });
   });
 });

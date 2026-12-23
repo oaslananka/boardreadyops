@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "tool": {
+    "name": "boardreadyops",
+    "version": "1.75.0"
+  },
+  "generatedAt": "2026-12-23T07:03:17.562Z",
+  "stages": {
+    "generate": {
+      "status": "skipped",
+      "reason": "generation skipped via --skip-generate"
+    },
+    "validate": {
+      "status": "failed",
+      "summary": {
+        "total": 0,
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "info": 0,
+        "maxSeverity": "none",
+        "failed": true
+      },
+      "notChecked": [
+        {
+          "ruleId": "custom.prepare-bad",
+          "project": "safe-basic.kicad_pro",
+          "message": "boom"
+        }
+      ]
+    }
+  },
+  "decision": {
+    "status": "fail",
+    "reasons": [
+      "validation reported 0 finding(s) (max severity none)",
+      "Rule custom.prepare-bad could not be checked for safe-basic.kicad_pro: boom"
+    ]
+  }
+}
