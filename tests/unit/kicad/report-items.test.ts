@@ -13,7 +13,7 @@ function parse(description: string, extra: Record<string, unknown> = {}, units =
   )[0];
 }
 
-const table: Array<{ description: string; expected: Record<string, unknown> }> = [
+const table: Array<{ description: string; units?: string; expected: Record<string, unknown> }> = [
   {
     description: "Track [Net-(J8-SWCLK)] on In4.Cu, length 3.83 mm",
     expected: { uuid, kind: "track", net: "Net-(J8-SWCLK)", layer: "In4.Cu", x: 1.5, y: 2.5 },
@@ -182,12 +182,22 @@ const table: Array<{ description: string; expected: Record<string, unknown> }> =
       y: 2.5,
     },
   },
+  {
+    description: "Track [GND] on F.Cu",
+    units: "in",
+    expected: { uuid, kind: "track", net: "GND", layer: "F.Cu", x: 1.5 * 25.4, y: 2.5 * 25.4 },
+  },
+  {
+    description: "Track [GND] on F.Cu",
+    units: "mils",
+    expected: { uuid, kind: "track", net: "GND", layer: "F.Cu", x: 1.5 * 0.0254, y: 2.5 * 0.0254 },
+  },
 ];
 
 describe("parseKicadReportItems", () => {
   it("parses every listed report item text", () => {
     for (const testCase of table) {
-      expect(parse(testCase.description)).toEqual(testCase.expected);
+      expect(parse(testCase.description, undefined, testCase.units)).toEqual(testCase.expected);
     }
   });
 
@@ -195,6 +205,12 @@ describe("parseKicadReportItems", () => {
     const item = parse("Pad 2 [GND] of R1 on B.Cu", {}, "in");
     expect(item?.x).toBeCloseTo(38.1, 6);
     expect(item?.y).toBeCloseTo(63.5, 6);
+  });
+
+  it("converts mils to millimetres", () => {
+    const item = parse("Pad 2 [GND] of R1 on B.Cu", {}, "mils");
+    expect(item?.x).toBeCloseTo(1.5 * 0.0254, 6);
+    expect(item?.y).toBeCloseTo(2.5 * 0.0254, 6);
   });
 
   it("does not invent a position for unknown units or a wrong position type", () => {

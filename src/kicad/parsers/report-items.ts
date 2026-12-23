@@ -4,7 +4,7 @@ import { redactControlCharacters } from "../../util/strings.js";
 const MAX_ITEM_TEXT_LENGTH = 200;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
 
-type CoordinateUnits = "mm" | "in";
+type CoordinateUnits = "mm" | "in" | "mils";
 type ItemKind = "track" | "via" | "pad" | "footprint" | "zone" | "segment" | "symbol" | "pin";
 
 const KIND_PREFIXES: ReadonlyArray<readonly [string, ItemKind]> = [
@@ -295,11 +295,17 @@ function millimetres(value: unknown, units: CoordinateUnits): number | undefined
   if (typeof value !== "number" || !Number.isFinite(value)) {
     return undefined;
   }
-  return units === "in" ? value * 25.4 : value;
+  if (units === "in") {
+    return value * 25.4;
+  }
+  if (units === "mils") {
+    return value * 0.0254;
+  }
+  return value;
 }
 
 function reportUnits(value: unknown): CoordinateUnits | undefined {
-  if (value === "mm" || value === "in") {
+  if (value === "mm" || value === "in" || value === "mils") {
     return value;
   }
   // KiCad's report default is millimetres when coordinate_units is absent.

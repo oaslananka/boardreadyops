@@ -196,6 +196,25 @@ describe("KiCad finding locations", () => {
     expect(finding?.affectedItems?.[0]?.x).toBeCloseTo(25.4, 6);
   });
 
+  it("converts report mils to millimetres", async () => {
+    const result = await runDrc({
+      coordinate_units: "mils",
+      violations: [
+        {
+          type: "clearance",
+          severity: "error",
+          description: "Clearance",
+          items: [{ description: "Track [A] on F.Cu", pos: { x: 1, y: 2 }, uuid: trackUuid }],
+        },
+      ],
+    });
+    const [finding] = expectRule(result, "drc.clearance", 1);
+    expect(finding?.location?.boardCoordinates?.x).toBeCloseTo(0.0254, 6);
+    expect(finding?.location?.boardCoordinates?.y).toBeCloseTo(0.0508, 6);
+    expect(finding?.location?.boardCoordinates?.units).toBe("mm");
+    expect(finding?.affectedItems?.[0]?.x).toBeCloseTo(0.0254, 6);
+  });
+
   it("anchors unconnected and parity findings too", async () => {
     const result = await runDrc(
       drcReport({

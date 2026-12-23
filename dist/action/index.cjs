@@ -96243,10 +96243,16 @@ function millimetres(value, units) {
   if (typeof value !== "number" || !Number.isFinite(value)) {
     return void 0;
   }
-  return units === "in" ? value * 25.4 : value;
+  if (units === "in") {
+    return value * 25.4;
+  }
+  if (units === "mils") {
+    return value * 0.0254;
+  }
+  return value;
 }
 function reportUnits(value) {
-  if (value === "mm" || value === "in") {
+  if (value === "mm" || value === "in" || value === "mils") {
     return value;
   }
   return value === void 0 ? "mm" : void 0;
