@@ -74554,9 +74554,9 @@ function sheetReferences(model, bomHierarchy) {
       ...bomHierarchy ? { uuid: validUuid(listChildValue(sheet, "uuid")) } : {},
       pins: directChildLists(sheet, "pin").map((pin) => listValue(pin) ?? "").filter(Boolean)
     };
-    const sheetName = (bomHierarchy ? propertyValue(sheet, "Sheetname") : void 0) ?? propertyValue(sheet, "Sheet name");
-    if (sheetName) {
-      reference.sheetName = sheetName;
+    const sheetName2 = (bomHierarchy ? propertyValue(sheet, "Sheetname") : void 0) ?? propertyValue(sheet, "Sheet name");
+    if (sheetName2) {
+      reference.sheetName = sheetName2;
     }
     return [reference];
   });
@@ -95600,6 +95600,9 @@ function requireList(value, field, hint) {
 function collectDiagnosticList(items, output3, fallbackRule, coordinateUnits) {
   for (const item of items) {
     const diagnostic = normalizeKiCadDiagnosticEntry(item, fallbackRule);
+    if (coordinateUnits !== void 0) {
+      diagnostic.coordinateUnits = coordinateUnits;
+    }
     if (coordinateUnits === "mm") {
       diagnostic.raw.coordinate_units = "mm";
     }
@@ -95856,6 +95859,187 @@ function kicadCliReportCapabilities(version5) {
     severityExclusions: major === void 0 || major >= 9,
     exitCodeViolations: major === void 0 || major >= 9
   };
+}
+
+// src/kicad/parsers/report-items.ts
+var MAX_ITEM_TEXT_LENGTH = 200;
+var UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
+var KIND_PREFIXES = [
+  ["Track ", "track"],
+  ["Via ", "via"],
+  ["Pad ", "pad"],
+  ["PTH pad ", "pad"],
+  ["NPTH pad ", "pad"],
+  ["Footprint ", "footprint"],
+  ["Zone ", "zone"],
+  ["Segment ", "segment"]
+];
+var NET_KINDS = /* @__PURE__ */ new Set(["track", "via", "pad", "zone"]);
+function parseKicadReportItems(raw, coordinateUnits) {
+  const items = raw.items;
+  if (!Array.isArray(items)) {
+    return [];
+  }
+  const units = reportUnits(coordinateUnits ?? raw.coordinate_units);
+  const output3 = [];
+  for (const entry of items) {
+    if (!isRecord2(entry)) {
+      continue;
+    }
+    const item = parseItem(entry, units);
+    if (item) {
+      output3.push(item);
+    }
+  }
+  return output3;
+}
+function parseItem(entry, units) {
+  const description = boundedText(entry.description);
+  const kind = itemKind(description);
+  const item = {};
+  const uuid8 = itemUuid(entry.uuid);
+  if (uuid8) {
+    item.uuid = uuid8;
+  }
+  if (kind) {
+    item.kind = kind;
+  }
+  const net2 = kind && NET_KINDS.has(kind) ? itemNet(description) : void 0;
+  if (net2) {
+    item.net = net2;
+  }
+  const pad = kind === "pad" ? padNumber(description) : void 0;
+  if (pad) {
+    item.pad = pad;
+  }
+  const reference = itemReference(description, kind);
+  if (reference) {
+    item.reference = reference;
+  }
+  const layer = itemLayer(description);
+  if (layer) {
+    item.layer = layer;
+  }
+  const position = itemPosition(entry.pos, units);
+  if (position.x !== void 0) {
+    item.x = position.x;
+  }
+  if (position.y !== void 0) {
+    item.y = position.y;
+  }
+  return Object.keys(item).length > 0 ? item : void 0;
+}
+function itemKind(description) {
+  if (!description) {
+    return void 0;
+  }
+  for (const [prefix2, kind] of KIND_PREFIXES) {
+    if (description.startsWith(prefix2)) {
+      return kind;
+    }
+  }
+  return void 0;
+}
+function itemNet(description) {
+  const bounds = netBounds(description);
+  return bounds.net;
+}
+function netBounds(description) {
+  if (!description) {
+    return { end: 0 };
+  }
+  const open4 = description.indexOf("[");
+  if (open4 < 0) {
+    return { end: 0 };
+  }
+  const close = description.indexOf("]", open4 + 1);
+  if (close < 0) {
+    return { end: 0 };
+  }
+  return { net: boundedText(description.slice(open4 + 1, close)), end: close + 1 };
+}
+function padNumber(description) {
+  if (!description) {
+    return void 0;
+  }
+  const match = /^(?:PTH |NPTH )?pad ([^\s[\]]+)/iu.exec(description);
+  return boundedText(match?.[1]);
+}
+function itemReference(description, kind) {
+  if (!description || !kind) {
+    return void 0;
+  }
+  if (kind === "footprint") {
+    return tokenAfter(description, "Footprint ");
+  }
+  if (kind === "pad") {
+    const tail = description.slice(netBounds(description).end);
+    return tokenAfter(tail, " of ");
+  }
+  return void 0;
+}
+function tokenAfter(value, marker2) {
+  if (!value) {
+    return void 0;
+  }
+  const index = value.indexOf(marker2);
+  if (index < 0) {
+    return void 0;
+  }
+  const rest = value.slice(index + marker2.length).trim();
+  return boundedText(rest.split(/\s+/, 1)[0]);
+}
+function itemLayer(description) {
+  if (!description) {
+    return void 0;
+  }
+  const marker2 = " on ";
+  const index = description.lastIndexOf(marker2);
+  if (index < 0) {
+    return void 0;
+  }
+  const suffix = description.slice(index + marker2.length);
+  const lengthIndex = suffix.indexOf(", length ");
+  return boundedText(lengthIndex < 0 ? suffix : suffix.slice(0, lengthIndex));
+}
+function itemPosition(pos, units) {
+  if (!isRecord2(pos) || !units) {
+    return {};
+  }
+  const x = millimetres(pos.x, units);
+  const y = millimetres(pos.y, units);
+  return {
+    ...x === void 0 ? {} : { x },
+    ...y === void 0 ? {} : { y }
+  };
+}
+function millimetres(value, units) {
+  if (typeof value !== "number" || !Number.isFinite(value)) {
+    return void 0;
+  }
+  return units === "in" ? value * 25.4 : value;
+}
+function reportUnits(value) {
+  if (value === "mm" || value === "in") {
+    return value;
+  }
+  return value === void 0 ? "mm" : void 0;
+}
+function itemUuid(value) {
+  if (typeof value !== "string" || !UUID_PATTERN.test(value)) {
+    return void 0;
+  }
+  return value;
+}
+function boundedText(value) {
+  if (typeof value !== "string") {
+    return void 0;
+  }
+  const text = redactControlCharacters(value).trim();
+  return text.length > 0 ? text.slice(0, MAX_ITEM_TEXT_LENGTH) : void 0;
+}
+function isRecord2(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 // src/rules/drc/severity-map.ts
@@ -96824,6 +97008,7 @@ function explainKicadFinding(ruleKey, message) {
 }
 
 // src/rules/kicad-report.ts
+var MAX_SHEET_NAME_LENGTH = 256;
 async function runKicadReportRule(context5, options) {
   const cli = await detectKicadCli(context5.options.kicadCli, context5.options.signal);
   if (!cli.found || !cli.path) {
@@ -96846,6 +97031,48 @@ async function runKicadReportRule(context5, options) {
   }
   return output3;
 }
+function enrichKicadFinding(base, diagnostic, command) {
+  const items = parseKicadReportItems(diagnostic.raw, diagnostic.coordinateUnits);
+  const location2 = kicadFindingLocation(base.location, diagnostic, command, items);
+  return {
+    ...base,
+    ...location2 === void 0 ? {} : { location: location2 },
+    ...items.length === 0 ? {} : { affectedItems: items }
+  };
+}
+function kicadFindingLocation(base, diagnostic, command, items) {
+  if (command === "erc") {
+    const sheet = sheetName(diagnostic.raw.sheet);
+    return sheet === void 0 ? base : { ...base ?? {}, sheet };
+  }
+  const item = boardItem(items);
+  if (!item || item.x === void 0 || item.y === void 0) {
+    return base;
+  }
+  return {
+    ...base ?? {},
+    boardCoordinates: {
+      x: item.x,
+      y: item.y,
+      ...item.layer === void 0 ? {} : { layer: item.layer },
+      units: "mm"
+    }
+  };
+}
+function boardItem(items) {
+  const positioned = items.filter(hasPosition);
+  return positioned.find((item) => item.layer !== "Edge.Cuts") ?? positioned[0];
+}
+function hasPosition(item) {
+  return item.x !== void 0 && item.y !== void 0;
+}
+function sheetName(value) {
+  if (typeof value !== "string") {
+    return void 0;
+  }
+  const name = redactControlCharacters(value).trim().slice(0, MAX_SHEET_NAME_LENGTH);
+  return name.length > 0 ? name : void 0;
+}
 async function processDesignFileReport(context5, cliPath, cliVersion, options, absoluteFile) {
   const output3 = [];
   const result = await runKicadReport(cliPath, options.command, absoluteFile, {
@@ -96856,19 +97083,18 @@ async function processDesignFileReport(context5, cliPath, cliVersion, options, a
   for (const diagnostic of result.diagnostics) {
     const severity = options.severity(context5, diagnostic.ruleId, kicadSeverityToFindingSeverity(diagnostic.severity));
     const help = explainKicadFinding(diagnostic.ruleId, diagnostic.message);
-    output3.push(
-      finding(context5, {
-        ruleId: `${options.command}.${diagnostic.ruleId ?? "violation"}`,
-        severity,
-        message: diagnostic.message,
-        path: diagnostic.file ?? absoluteFile,
-        kind: options.resourceKind,
-        line: diagnostic.line,
-        column: diagnostic.column,
-        details: diagnostic.raw,
-        fix: help ?? { description: diagnostic.message }
-      })
-    );
+    const base = finding(context5, {
+      ruleId: `${options.command}.${diagnostic.ruleId ?? "violation"}`,
+      severity,
+      message: diagnostic.message,
+      path: diagnostic.file ?? absoluteFile,
+      kind: options.resourceKind,
+      line: diagnostic.line,
+      column: diagnostic.column,
+      details: diagnostic.raw,
+      fix: help ?? { description: diagnostic.message }
+    });
+    output3.push(enrichKicadFinding(base, diagnostic, options.command));
   }
   if (result.status === "failed" && result.diagnostics.length === 0 && result.error) {
     output3.push(
@@ -105605,6 +105831,7 @@ function formatSarif(result) {
               project: finding2.project,
               resourceKind: finding2.resource.kind,
               ...finding2.details ? { details: finding2.details } : {},
+              ...finding2.affectedItems ? { affectedItems: finding2.affectedItems } : {},
               ...finding2.fix ? { fix: finding2.fix } : {},
               ...finding2.confidence ? { confidence: finding2.confidence } : {}
             }
@@ -126137,7 +126364,7 @@ var snapshotManifestSchema = external_exports2.object({
 function escapeXml(value) {
   return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&apos;");
 }
-function createSchematicSvg(sheetName, components, nets) {
+function createSchematicSvg(sheetName2, components, nets) {
   const width = 1200;
   const height = 800;
   const anchors = [];
@@ -126161,7 +126388,7 @@ function createSchematicSvg(sheetName, components, nets) {
       y: (y + compHeight / 2) / height,
       width: compWidth / width,
       height: compHeight / height,
-      sheet: sheetName,
+      sheet: sheetName2,
       metadata: {
         value: comp26.value ?? "",
         footprint: comp26.footprint ?? ""
@@ -126194,7 +126421,7 @@ function createSchematicSvg(sheetName, components, nets) {
         </pattern>
       </defs>
       <rect width="${width}" height="${height}" fill="url(#grid)" />
-      <text x="${paddingX}" y="40" fill="#f8fafc" font-family="sans-serif" font-size="20" font-weight="bold">Sheet: ${escapeXml(sheetName)}</text>
+      <text x="${paddingX}" y="40" fill="#f8fafc" font-family="sans-serif" font-size="20" font-weight="bold">Sheet: ${escapeXml(sheetName2)}</text>
       ${elementsSvg}
     </svg>
   `.trim();
@@ -127903,20 +128130,20 @@ async function exportNativeKicadSnapshots(cliPath, sourceFile, kind, layers = []
 async function renderSchematicFile(file3, findings) {
   try {
     const parsed = await parseSchematic(file3);
-    const sheetName = file3.split(/[/\\]/).pop()?.replace(/\.kicad_sch$/i, "") ?? "Main";
+    const sheetName2 = file3.split(/[/\\]/).pop()?.replace(/\.kicad_sch$/i, "") ?? "Main";
     const { svg, anchors } = createSchematicSvg(
-      sheetName,
+      sheetName2,
       parsed.components.map((c) => ({ reference: c.reference, value: c.value, footprint: c.footprint })),
       Array.from(parsed.netLabels)
     );
     const linkedAnchors = findings ? linkFindingAnchors(anchors, findings) : anchors;
     const sha256 = (0, import_node_crypto8.createHash)("sha256").update(svg).digest("hex");
     return {
-      id: `snap_sch_${sheetName}`,
-      name: `schematic_${sheetName}.svg`,
+      id: `snap_sch_${sheetName2}`,
+      name: `schematic_${sheetName2}.svg`,
       kind: "schematic",
       format: "svg",
-      sheetOrLayer: sheetName,
+      sheetOrLayer: sheetName2,
       width: 1200,
       height: 800,
       content: svg,
@@ -168097,27 +168324,27 @@ async function findComparisonRunResultArtifact(root) {
   return sawUnsupported ? { status: "unsupported" } : { status: "invalid" };
 }
 function classifyComparisonPayload(payload) {
-  if (!isRecord2(payload)) return { status: "invalid" };
+  if (!isRecord3(payload)) return { status: "invalid" };
   const tool = payload.tool;
-  if (!isRecord2(tool) || tool.name !== "boardreadyops") return { status: "invalid" };
+  if (!isRecord3(tool) || tool.name !== "boardreadyops") return { status: "invalid" };
   return isComparisonRunResult(payload) ? { status: "supported", result: payload } : { status: "unsupported" };
 }
 function isComparisonRunResult(payload) {
-  return payload.schemaVersion === 1 && isTool(payload.tool) && typeof payload.generatedAt === "string" && payload.generatedAt.length > 0 && isRecord2(payload.summary) && Array.isArray(payload.projects) && Array.isArray(payload.findings) && payload.findings.every(isComparisonFinding) && isFabricationSnapshot(payload.fabrication) && optionalStatus(payload.status) && optionalReleaseMode(payload.releaseMode) && optionalReadiness(payload.readiness);
+  return payload.schemaVersion === 1 && isTool(payload.tool) && typeof payload.generatedAt === "string" && payload.generatedAt.length > 0 && isRecord3(payload.summary) && Array.isArray(payload.projects) && Array.isArray(payload.findings) && payload.findings.every(isComparisonFinding) && isFabricationSnapshot(payload.fabrication) && optionalStatus(payload.status) && optionalReleaseMode(payload.releaseMode) && optionalReadiness(payload.readiness);
 }
 function isTool(value) {
-  return isRecord2(value) && value.name === "boardreadyops" && typeof value.version === "string" && value.version.length > 0;
+  return isRecord3(value) && value.name === "boardreadyops" && typeof value.version === "string" && value.version.length > 0;
 }
 function isComparisonFinding(value) {
-  if (!isRecord2(value) || !isRecord2(value.resource)) return false;
+  if (!isRecord3(value) || !isRecord3(value.resource)) return false;
   return typeof value.fingerprint === "string" && value.fingerprint.length > 0 && typeof value.ruleId === "string" && value.ruleId.length > 0 && isFindingSeverity(value.severity) && typeof value.message === "string" && typeof value.resource.path === "string" && value.resource.path.length > 0 && isResourceKind(value.resource.kind);
 }
 function isFabricationSnapshot(value) {
-  if (!isRecord2(value) || !Array.isArray(value.bom) || !Array.isArray(value.outputs)) return false;
+  if (!isRecord3(value) || !Array.isArray(value.bom) || !Array.isArray(value.outputs)) return false;
   return value.bom.every(isBomEntry) && value.outputs.every(isFabricationOutput);
 }
 function isBomEntry(value) {
-  if (!isRecord2(value) || typeof value.reference !== "string" || value.reference.length === 0) return false;
+  if (!isRecord3(value) || typeof value.reference !== "string" || value.reference.length === 0) return false;
   const optionalStrings = ["sourcePath", "value", "footprint", "manufacturer", "mpn", "lifecycle", "compliance"];
   if (optionalStrings.some((key) => value[key] !== void 0 && typeof value[key] !== "string")) return false;
   if (value.suppliers !== void 0 && (!Array.isArray(value.suppliers) || !value.suppliers.every((item) => typeof item === "string"))) {
@@ -168127,13 +168354,13 @@ function isBomEntry(value) {
   return value.quantity === void 0 || typeof value.quantity === "number" && Number.isFinite(value.quantity);
 }
 function isFabricationOutput(value) {
-  return isRecord2(value) && typeof value.kind === "string" && value.kind.length > 0 && Array.isArray(value.files) && value.files.every(
-    (file3) => isRecord2(file3) && typeof file3.path === "string" && file3.path.length > 0 && typeof file3.digest === "string"
+  return isRecord3(value) && typeof value.kind === "string" && value.kind.length > 0 && Array.isArray(value.files) && value.files.every(
+    (file3) => isRecord3(file3) && typeof file3.path === "string" && file3.path.length > 0 && typeof file3.digest === "string"
   );
 }
 function optionalReadiness(value) {
   if (value === void 0) return true;
-  if (!isRecord2(value)) return false;
+  if (!isRecord3(value)) return false;
   return typeof value.score === "number" && Number.isFinite(value.score) && value.score >= 0 && value.score <= 100 && (value.status === "ready" || value.status === "at-risk" || value.status === "blocked");
 }
 function optionalStatus(value) {
@@ -168148,7 +168375,7 @@ function isFindingSeverity(value) {
 function isResourceKind(value) {
   return value === "project" || value === "schematic" || value === "pcb" || value === "bom" || value === "pinmap" || value === "firmware" || value === "manifest";
 }
-function isRecord2(value) {
+function isRecord3(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 async function artifactFiles(root) {

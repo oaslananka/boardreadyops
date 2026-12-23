@@ -56,6 +56,7 @@ export function formatSarif(result: RunResult): string {
               project: finding.project,
               resourceKind: finding.resource.kind,
               ...(finding.details ? { details: finding.details } : {}),
+              ...(finding.affectedItems ? { affectedItems: finding.affectedItems } : {}),
               ...(finding.fix ? { fix: finding.fix } : {}),
               ...(finding.confidence ? { confidence: finding.confidence } : {}),
             },

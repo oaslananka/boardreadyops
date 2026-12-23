@@ -17,6 +17,29 @@ describe("report formats", () => {
     expect(validate(payload), JSON.stringify(validate.errors)).toBe(true);
   });
 
+  it("validates JSON output carrying KiCad board coordinates and affected items", () => {
+    const ajv = new Ajv2020({ allErrors: true });
+    const validate = ajv.compile(findingsSchema);
+    const result = sampleResult([
+      createFinding({
+        ruleId: "drc.clearance",
+        severity: "high",
+        message: "Clearance violation",
+        resource: { path: "hardware/main.kicad_pcb", kind: "pcb" },
+        location: {
+          boardCoordinates: { x: 12.5, y: 7.25, layer: "F.Cu", units: "mm" },
+          sheet: "/",
+        },
+        affectedItems: [
+          { uuid: "11111111-1111-1111-1111-111111111111", kind: "track", net: "GND", layer: "F.Cu", x: 12.5, y: 7.25 },
+        ],
+      }),
+    ]);
+    const payload = JSON.parse(formatJson(result));
+    expect(validate(payload), JSON.stringify(validate.errors)).toBe(true);
+    expect(payload.findings[0].affectedItems).toHaveLength(1);
+  });
+
   it("validates JSON output carrying a firmware section against the findings schema", () => {
     // findings.schema.json is additionalProperties: false, so a new RunResult field it does not
     // declare is rejected. #768 shipped `evidence` without updating it and went red on main --
@@ -144,6 +167,15 @@ describe("report formats", () => {
                 units: "mm",
               },
             },
+            affectedItems: [
+              {
+                uuid: "11111111-1111-1111-1111-111111111111",
+                kind: "segment",
+                layer: "Edge.Cuts",
+                x: 14.2,
+                y: 8.7,
+              },
+            ],
             fix: {
               description: "Close the outline segment.",
               steps: ["Open Edge.Cuts.", "Connect the adjacent outline endpoints."],
@@ -178,6 +210,7 @@ describe("report formats", () => {
       project: "hardware/main.kicad_pro",
       resourceKind: "pcb",
       confidence: "definite",
+      affectedItems: [{ kind: "segment", layer: "Edge.Cuts", x: 14.2, y: 8.7 }],
     });
     expect(payload.runs[0].tool.driver.rules[0].help.text).toContain("Close the outline segment.");
   });

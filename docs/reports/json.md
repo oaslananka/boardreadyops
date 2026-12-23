@@ -8,7 +8,9 @@ The report contains `schemaVersion`, `tool`, `status`, `exitCode`, `summary`, `p
 
 Findings emitted for a KiCad project include `project`, the owning `.kicad_pro` path relative to the workspace root. Consumers can group findings by that field without inferring ownership from a PCB, schematic, BOM, or manifest resource path.
 
-Each finding includes stable `ruleId`, `severity`, `message`, `resource`, and `fingerprint` fields. Optional fields include `location`, `details`, `references`, `fix`, `confidence`, and `suppressed`. Severity values are `critical`, `high`, `medium`, `low`, and `info`.
+Each finding includes stable `ruleId`, `severity`, `message`, `resource`, and `fingerprint` fields. Optional fields include `location`, `affectedItems`, `details`, `references`, `fix`, `confidence`, and `suppressed`. Severity values are `critical`, `high`, `medium`, `low`, and `info`.
+
+For KiCad DRC, unconnected-item, and schematic-parity findings, `location.boardCoordinates` holds the first reported item position in millimetres, preferring an item that is not on `Edge.Cuts`, together with its layer when KiCad names one. ERC findings use `location.sheet` instead. `affectedItems` lists each reported item with only the fields KiCad actually provided: `uuid`, `kind`, `reference`, `pad`, `net`, `layer`, `x`, and `y` (millimetres).
 
 Fabrication snapshots keep BOM source paths so pull request diffs can distinguish the same reference designator across configured projects.
 

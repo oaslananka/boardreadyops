@@ -2283,6 +2283,39 @@ exports[`public schema shape snapshots > keeps the public contract shape of ever
             },
           ],
           "properties": {
+            "affectedItems": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                  },
+                  "layer": {
+                    "type": "string",
+                  },
+                  "net": {
+                    "type": "string",
+                  },
+                  "pad": {
+                    "type": "string",
+                  },
+                  "reference": {
+                    "type": "string",
+                  },
+                  "uuid": {
+                    "type": "string",
+                  },
+                  "x": {
+                    "type": "number",
+                  },
+                  "y": {
+                    "type": "number",
+                  },
+                },
+                "type": "object",
+              },
+              "type": "array",
+            },
             "confidence": {
               "enum": [
                 "definite",

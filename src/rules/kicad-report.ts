@@ -2,9 +2,14 @@ import path from "node:path";
 import type { RuleContext } from "../core/context.js";
 import type { Finding, Severity } from "../core/findings.js";
 import { detectKicadCli, runKicadReport } from "../kicad/cli.js";
+import type { KicadDiagnostic } from "../kicad/parsers/drc-report.js";
+import { type KicadReportItem, parseKicadReportItems } from "../kicad/parsers/report-items.js";
+import { redactControlCharacters } from "../util/strings.js";
 import { kicadSeverityToFindingSeverity } from "./drc/severity-map.js";
 import { configuredSeverity, finding } from "./helpers.js";
 import { explainKicadFinding } from "./kicad-help.js";
+
+const MAX_SHEET_NAME_LENGTH = 256;
 
 export interface KicadReportRuleOptions {
   command: "drc" | "erc";
@@ -39,6 +44,60 @@ export async function runKicadReportRule(context: RuleContext, options: KicadRep
   return output;
 }
 
+// The location and item fields are report metadata added after the finding was
+// fingerprinted, so findings that existed before this change keep their identity.
+function enrichKicadFinding(base: Finding, diagnostic: KicadDiagnostic, command: "drc" | "erc"): Finding {
+  const items = parseKicadReportItems(diagnostic.raw, diagnostic.coordinateUnits);
+  const location = kicadFindingLocation(base.location, diagnostic, command, items);
+  return {
+    ...base,
+    ...(location === undefined ? {} : { location }),
+    ...(items.length === 0 ? {} : { affectedItems: items }),
+  };
+}
+
+function kicadFindingLocation(
+  base: Finding["location"],
+  diagnostic: KicadDiagnostic,
+  command: "drc" | "erc",
+  items: KicadReportItem[],
+): Finding["location"] {
+  if (command === "erc") {
+    const sheet = sheetName(diagnostic.raw.sheet);
+    return sheet === undefined ? base : { ...(base ?? {}), sheet };
+  }
+  const item = boardItem(items);
+  if (!item || item.x === undefined || item.y === undefined) {
+    return base;
+  }
+  return {
+    ...(base ?? {}),
+    boardCoordinates: {
+      x: item.x,
+      y: item.y,
+      ...(item.layer === undefined ? {} : { layer: item.layer }),
+      units: "mm",
+    },
+  };
+}
+
+function boardItem(items: KicadReportItem[]): KicadReportItem | undefined {
+  const positioned = items.filter(hasPosition);
+  return positioned.find((item) => item.layer !== "Edge.Cuts") ?? positioned[0];
+}
+
+function hasPosition(item: KicadReportItem): boolean {
+  return item.x !== undefined && item.y !== undefined;
+}
+
+function sheetName(value: unknown): string | undefined {
+  if (typeof value !== "string") {
+    return undefined;
+  }
+  const name = redactControlCharacters(value).trim().slice(0, MAX_SHEET_NAME_LENGTH);
+  return name.length > 0 ? name : undefined;
+}
+
 async function processDesignFileReport(
   context: RuleContext,
   cliPath: string,
@@ -55,19 +114,18 @@ async function processDesignFileReport(
   for (const diagnostic of result.diagnostics) {
     const severity = options.severity(context, diagnostic.ruleId, kicadSeverityToFindingSeverity(diagnostic.severity));
     const help = explainKicadFinding(diagnostic.ruleId, diagnostic.message);
-    output.push(
-      finding(context, {
-        ruleId: `${options.command}.${diagnostic.ruleId ?? "violation"}`,
-        severity,
-        message: diagnostic.message,
-        path: diagnostic.file ?? absoluteFile,
-        kind: options.resourceKind,
-        line: diagnostic.line,
-        column: diagnostic.column,
-        details: diagnostic.raw,
-        fix: help ?? { description: diagnostic.message },
-      }),
-    );
+    const base = finding(context, {
+      ruleId: `${options.command}.${diagnostic.ruleId ?? "violation"}`,
+      severity,
+      message: diagnostic.message,
+      path: diagnostic.file ?? absoluteFile,
+      kind: options.resourceKind,
+      line: diagnostic.line,
+      column: diagnostic.column,
+      details: diagnostic.raw,
+      fix: help ?? { description: diagnostic.message },
+    });
+    output.push(enrichKicadFinding(base, diagnostic, options.command));
   }
   if (result.status === "failed" && result.diagnostics.length === 0 && result.error) {
     output.push(

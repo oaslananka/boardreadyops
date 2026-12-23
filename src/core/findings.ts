@@ -13,6 +13,20 @@ export interface FixSuggestion {
   automated?: boolean | undefined;
 }
 
+/** One object named by a tool diagnostic, with only fields the tool actually reported. */
+export interface FindingAffectedItem {
+  uuid?: string | undefined;
+  kind?: string | undefined;
+  reference?: string | undefined;
+  pad?: string | undefined;
+  net?: string | undefined;
+  layer?: string | undefined;
+  /** Millimetres. */
+  x?: number | undefined;
+  /** Millimetres. */
+  y?: number | undefined;
+}
+
 export interface Finding {
   ruleId: string;
   severity: Severity;
@@ -37,7 +51,10 @@ export interface Finding {
       layer?: string | undefined;
       units: "mm" | "in";
     };
+    /** Schematic sheet path for findings that come from a sheet rather than a board. */
+    sheet?: string | undefined;
   };
+  affectedItems?: FindingAffectedItem[] | undefined;
   details?: Record<string, unknown> | undefined;
   references?: string[] | undefined;
   fix?: FixSuggestion | undefined;
