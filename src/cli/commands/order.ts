@@ -140,12 +140,13 @@ async function readBoardFacts(cliPath: string, boardFile: string): Promise<Order
 /** kicad-cli leaves an editor state file (.kicad_prl) next to the design; remove those that were not there before. */
 async function withoutLeftovers<T>(files: readonly string[], run: () => Promise<T>): Promise<T> {
   const states = [...new Set(files.map((file) => file.replace(/\.[^.]+$/u, ".kicad_prl")))];
-  const existed = await Promise.all(states.map(pathExists));
-  try {
-    return await run();
-  } finally {
-    await Promise.all(states.filter((_, index) => !existed[index]).map(removeFile));
+  const absent: string[] = [];
+  for (const state of states) {
+    if (!(await pathExists(state))) absent.push(state);
   }
+  return run().finally(async () => {
+    await Promise.all(absent.map(removeFile));
+  });
 }
 
 async function checkAndPack(

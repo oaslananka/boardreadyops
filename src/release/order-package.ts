@@ -130,10 +130,16 @@ function compareWithBoard(facts: OrderBoardFacts, { gerbers, job, drills, parts,
   ];
 }
 
+function lines(entries: readonly string[]): string {
+  return entries.map((entry) => `${entry}\n`).join("");
+}
+
 /** "160.0200 mm" becomes "160.02 mm". */
 function shortLength(value: string | undefined): string {
-  const [, number, unit] = /^([\d.]+)\s*(\S*)$/u.exec(value ?? "") ?? [];
-  return number === undefined ? "not stated in the board file" : `${Number(number)} ${unit}`.trim();
+  const [number = "", unit = ""] = (value ?? "").split(" ");
+  return number === "" || Number.isNaN(Number(number))
+    ? "not stated in the board file"
+    : `${Number(number)} ${unit}`.trim();
 }
 
 function partNumberLine(profile: OrderProfile, parts: readonly OrderBomPart[]): string[] {
@@ -225,11 +231,11 @@ async function exportAndPack(context: OrderPackageContext, workDir: string): Pro
   }
   const files = packageFiles(context, exports);
   if (context.dryRun) {
-    stdout.write(`${files.map((file) => `Would include: ${file.name}`).join("\n")}\nWould write: ${context.target}\n`);
+    stdout.write(lines([...files.map((file) => `Would include: ${file.name}`), `Would write: ${context.target}`]));
     return 0;
   }
   await writePackage(context.target, buildOrderZip(files));
-  stdout.write(`${files.map((file) => `Included: ${file.name}`).join("\n")}\nOrder package: ${context.target}\n`);
+  stdout.write(lines([...files.map((file) => `Included: ${file.name}`), `Order package: ${context.target}`]));
   return 0;
 }
 

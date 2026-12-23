@@ -215,14 +215,16 @@ export function registerAllCommands(
       .description("create a vendor-specific manufacturer handoff package and zip archive"),
   );
 
-  addCommonOptions(program.command("order").argument("[path]", "directory to scan"))
+  const order = program
+    .command("order")
+    .argument("[path]", "directory to scan")
     .description("check the board and write a fabrication order package (ZIP) for a manufacturer")
     .option("--for <manufacturer>", "jlcpcb, pcbway or generic")
     .option("--out <path>", "ZIP file to write")
-    .option("--dry-run", "list the files without writing the package")
-    .action(async (pathInput: string | undefined, options: OrderOptions) => {
-      process.exitCode = await orderCommand(pathInput, options, streams);
-    });
+    .option("--dry-run", "list the files without writing the package");
+  addCommonOptions(order).action(async (pathInput: string | undefined, options: OrderOptions) => {
+    process.exitCode = await orderCommand(pathInput, options, streams);
+  });
 
   addCommonOptions(program.command("policy").argument("[path]", "directory to scan"))
     .description("evaluate release policy, including opt-in signed source-to-export trust")

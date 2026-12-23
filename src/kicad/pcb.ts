@@ -164,7 +164,7 @@ function pcbPlotLayers(model: KiCadDocumentModel): string[] {
 
 /** Every layer the board has, by KiCad's own names; without a layer table, the layers its items use. */
 function layerNames(model: KiCadDocumentModel): string[] {
-  const table = findKiCadLists(model, "layers")[0];
+  const table = findKiCadLists(model, "layers").at(0);
   const defined = (table ? directChildLists(table) : []).map((layer) => listValue(layer, 1) ?? "").filter(Boolean);
   const used = () => findKiCadLists(model, "layer").map((layer) => listValue(layer) ?? "");
   return [...new Set(defined.length > 0 ? defined : used())];

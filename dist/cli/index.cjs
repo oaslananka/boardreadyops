@@ -3166,9 +3166,9 @@ var require_compile = __commonJS({
       if (_sch)
         return _sch;
       const rootId = (0, resolve_1.getFullPath)(this.opts.uriResolver, sch.root.baseId);
-      const { es5, lines } = this.opts.code;
+      const { es5, lines: lines2 } = this.opts.code;
       const { ownProperties } = this.opts;
-      const gen = new codegen_1.CodeGen(this.scope, { es5, lines, ownProperties });
+      const gen = new codegen_1.CodeGen(this.scope, { es5, lines: lines2, ownProperties });
       let _ValidationError;
       if (sch.$async) {
         _ValidationError = gen.scopeValue("Error", {
@@ -4675,8 +4675,8 @@ var require_core = __commonJS({
         this._loading = {};
         this._cache = /* @__PURE__ */ new Map();
         opts = this.opts = { ...opts, ...requiredOptions(opts) };
-        const { es5, lines } = this.opts.code;
-        this.scope = new codegen_2.ValueScope({ scope: {}, prefixes: EXT_SCOPE_NAMES, es5, lines });
+        const { es5, lines: lines2 } = this.opts.code;
+        this.scope = new codegen_2.ValueScope({ scope: {}, prefixes: EXT_SCOPE_NAMES, es5, lines: lines2 });
         this.logger = getLogger(opts.logger);
         const formatOpt = opts.validateFormats;
         opts.validateFormats = false;
@@ -9170,12 +9170,12 @@ var require_lib2 = __commonJS({
       const shouldHighlight = opts.forceColor || isColorSupported() && opts.highlightCode;
       const startLineBaseZero = (opts.startLine || 1) - 1;
       const defs = getDefs(shouldHighlight);
-      const lines = rawLines.split(NEWLINE);
+      const lines2 = rawLines.split(NEWLINE);
       const {
         start,
         end,
         markerLines
-      } = getMarkerLines(loc, lines, opts, startLineBaseZero);
+      } = getMarkerLines(loc, lines2, opts, startLineBaseZero);
       const hasColumns = loc.start && typeof loc.start.column === "number";
       const numberMaxWidth = String(end + startLineBaseZero).length;
       const highlightedLines = shouldHighlight ? highlight(rawLines) : rawLines;
@@ -9269,9 +9269,9 @@ var require_parse_json = __commonJS({
           jsonError.fileName = filename;
         }
         if (indexMatch && indexMatch.length > 0) {
-          const lines = new LinesAndColumns(string7);
+          const lines2 = new LinesAndColumns(string7);
           const index = Number(indexMatch[1]);
-          const location = lines.locationForIndex(index);
+          const location = lines2.locationForIndex(index);
           const codeFrame = codeFrameColumns(
             string7,
             { start: { line: location.line + 1, column: location.column + 1 } },
@@ -17306,14 +17306,14 @@ function toDotPath2(_path) {
   return segs.join("");
 }
 function prettifyError2(error123) {
-  const lines = [];
+  const lines2 = [];
   const issues = [...error123.issues].sort((a, b) => (a.path ?? []).length - (b.path ?? []).length);
   for (const issue3 of issues) {
-    lines.push(`\u2716 ${issue3.message}`);
+    lines2.push(`\u2716 ${issue3.message}`);
     if (issue3.path?.length)
-      lines.push(`  \u2192 at ${toDotPath2(issue3.path)}`);
+      lines2.push(`  \u2192 at ${toDotPath2(issue3.path)}`);
   }
-  return lines.join("\n");
+  return lines2.join("\n");
 }
 var _messageDesc2, _issuesDesc2, _installedToString2, initializer3, $ZodError2, $ZodRealError2;
 var init_errors = __esm({
@@ -18215,9 +18215,9 @@ var init_doc = __esm({
           return;
         }
         const content = arg;
-        const lines = content.split("\n").filter((x) => x);
-        const minIndent = Math.min(...lines.map((x) => x.length - x.trimStart().length));
-        const dedented = lines.map((x) => x.slice(minIndent)).map((x) => " ".repeat(this.indent * 2) + x);
+        const lines2 = content.split("\n").filter((x) => x);
+        const minIndent = Math.min(...lines2.map((x) => x.length - x.trimStart().length));
+        const dedented = lines2.map((x) => x.slice(minIndent)).map((x) => " ".repeat(this.indent * 2) + x);
         for (const line of dedented) {
           this.content.push(line);
         }
@@ -38120,8 +38120,8 @@ function evidenceDecision(result, gaps) {
   return { status: runResultIsNonPass(result) ? "fail" : "pass", reasons };
 }
 function formatChecksumsTxt(artifacts) {
-  const lines = artifacts.map((artifact) => `${artifact.sha256}  ${artifact.path}`);
-  return `${lines.join("\n")}
+  const lines2 = artifacts.map((artifact) => `${artifact.sha256}  ${artifact.path}`);
+  return `${lines2.join("\n")}
 `;
 }
 async function verifyManifestCoverage(bundleDir) {
@@ -38192,7 +38192,7 @@ function formatReleaseCertificateText(manifest, signature) {
   const artifactCount = manifest.artifacts?.length ?? 0;
   const algorithm = manifest.verification?.algorithm ?? "sha256";
   const signatureText = signatureStatusText(signature);
-  const lines = [
+  const lines2 = [
     "",
     "Release Certificate",
     `  Tool:          boardreadyops v${toolVersion}`,
@@ -38202,7 +38202,7 @@ function formatReleaseCertificateText(manifest, signature) {
     `  Artifacts:     ${artifactCount} (${algorithm})`,
     `  Signature:     ${signatureText}`
   ];
-  return `${lines.join("\n")}
+  return `${lines2.join("\n")}
 `;
 }
 function isManifestArtifact(value) {
@@ -43235,12 +43235,12 @@ function getDoubleQuotedValue(input3, start, end) {
 function getBlockValue(input3, start, end, indent, chomping, folded) {
   const textIndent = indent < 0 ? 0 : indent;
   const region = input3.slice(start, end).replace(/\r\n?/g, "\n");
-  const lines = region === "" ? [] : (region.endsWith("\n") ? region.slice(0, -1) : region).split("\n");
+  const lines2 = region === "" ? [] : (region.endsWith("\n") ? region.slice(0, -1) : region).split("\n");
   let result = "";
   let didReadContent = false;
   let emptyLines = 0;
   let atMoreIndented = false;
-  for (const line of lines) {
+  for (const line of lines2) {
     let column = 0;
     while (column < textIndent && line.charCodeAt(column) === 32) column++;
     if (indent < 0 || column >= line.length) {
@@ -45491,20 +45491,20 @@ function topFindings(findings, limit = 5) {
   return findings.slice(0, limit);
 }
 function renderNotificationText(payload) {
-  const lines = [payload.title, payload.summary];
+  const lines2 = [payload.title, payload.summary];
   if (payload.links.runUrl) {
-    lines.push(`Run: ${payload.links.runUrl}`);
+    lines2.push(`Run: ${payload.links.runUrl}`);
   }
   if (payload.links.reportUrl) {
-    lines.push(`Report: ${payload.links.reportUrl}`);
+    lines2.push(`Report: ${payload.links.reportUrl}`);
   }
   if (payload.findings.length > 0) {
-    lines.push("Top findings:");
+    lines2.push("Top findings:");
     for (const finding2 of topFindings(payload.findings)) {
-      lines.push(`- [${finding2.severity}] ${finding2.ruleId}: ${finding2.message}`);
+      lines2.push(`- [${finding2.severity}] ${finding2.ruleId}: ${finding2.message}`);
     }
   }
-  return lines.join("\n");
+  return lines2.join("\n");
 }
 
 // src/notifiers/http.ts
@@ -45692,12 +45692,12 @@ var SmtpClient = class {
   }
 };
 function completeResponse(buffer) {
-  const lines = buffer.split(/\r?\n/);
-  if (lines.length < 2) {
+  const lines2 = buffer.split(/\r?\n/);
+  if (lines2.length < 2) {
     return void 0;
   }
   let consumed = "";
-  for (const line of lines) {
+  for (const line of lines2) {
     if (line === "") {
       return consumed || void 0;
     }
@@ -46982,7 +46982,7 @@ function pcbPlotLayers(model) {
   return layers.length ? [...new Set(layers)] : copperLayers(model);
 }
 function layerNames(model) {
-  const table = findKiCadLists(model, "layers")[0];
+  const table = findKiCadLists(model, "layers").at(0);
   const defined = (table ? directChildLists(table) : []).map((layer) => listValue(layer, 1) ?? "").filter(Boolean);
   const used = () => findKiCadLists(model, "layer").map((layer) => listValue(layer) ?? "");
   return [...new Set(defined.length > 0 ? defined : used())];
@@ -47029,10 +47029,10 @@ function rectangularOutlineBounds(model) {
   const maxY = Math.max(rect.start.y, rect.end.y);
   return maxX > minX && maxY > minY ? { minX, minY, maxX, maxY } : void 0;
 }
-function straightRoundedRectangleSides(lines) {
+function straightRoundedRectangleSides(lines2) {
   const horizontal = [];
   const vertical = [];
-  for (const block of lines) {
+  for (const block of lines2) {
     const segment2 = startEndFromList(block);
     if (!segment2) return void 0;
     if (Math.abs(segment2.start.y - segment2.end.y) < 1e-4 && Math.abs(segment2.start.x - segment2.end.x) > 1e-3) {
@@ -47071,11 +47071,11 @@ function registerVerifiedQuarterCorner(arc, hEnds, vEnds, bounds, used, corners)
   return true;
 }
 function roundedRectangleOutlineBounds(model) {
-  const lines = edgePrimitiveLists(model, "gr_line");
+  const lines2 = edgePrimitiveLists(model, "gr_line");
   const arcs = edgePrimitiveLists(model, "gr_arc");
-  if (lines.length !== 4 || arcs.length !== 4 || ["gr_rect", "gr_circle", "gr_poly", "gr_curve"].some((name) => edgePrimitiveLists(model, name).length > 0))
+  if (lines2.length !== 4 || arcs.length !== 4 || ["gr_rect", "gr_circle", "gr_poly", "gr_curve"].some((name) => edgePrimitiveLists(model, name).length > 0))
     return void 0;
-  const sides2 = straightRoundedRectangleSides(lines);
+  const sides2 = straightRoundedRectangleSides(lines2);
   if (!sides2) return void 0;
   const hEnds = sides2.horizontal.flatMap((segment2) => [segment2.start, segment2.end]);
   const vEnds = sides2.vertical.flatMap((segment2) => [segment2.start, segment2.end]);
@@ -50345,14 +50345,14 @@ function toDotPath(_path) {
   return segs.join("");
 }
 function prettifyError(error123) {
-  const lines = [];
+  const lines2 = [];
   const issues = [...error123.issues].sort((a, b) => (a.path ?? []).length - (b.path ?? []).length);
   for (const issue3 of issues) {
-    lines.push(`\u2716 ${issue3.message}`);
+    lines2.push(`\u2716 ${issue3.message}`);
     if (issue3.path?.length)
-      lines.push(`  \u2192 at ${toDotPath(issue3.path)}`);
+      lines2.push(`  \u2192 at ${toDotPath(issue3.path)}`);
   }
-  return lines.join("\n");
+  return lines2.join("\n");
 }
 
 // node_modules/zod/v4/core/parse.js
@@ -51187,9 +51187,9 @@ var Doc = class {
       return;
     }
     const content = arg;
-    const lines = content.split("\n").filter((x) => x);
-    const minIndent = Math.min(...lines.map((x) => x.length - x.trimStart().length));
-    const dedented = lines.map((x) => x.slice(minIndent)).map((x) => " ".repeat(this.indent * 2) + x);
+    const lines2 = content.split("\n").filter((x) => x);
+    const minIndent = Math.min(...lines2.map((x) => x.length - x.trimStart().length));
+    const dedented = lines2.map((x) => x.slice(minIndent)).map((x) => " ".repeat(this.indent * 2) + x);
     for (const line of dedented) {
       this.content.push(line);
     }
@@ -71259,7 +71259,7 @@ function parseExcellon(content, path91) {
     zeroSuppression: void 0,
     filePlated: void 0
   };
-  const lines = content.split(/\r?\n/u);
+  const lines2 = content.split(/\r?\n/u);
   const toolsByCode = /* @__PURE__ */ new Map();
   const holes = [];
   let inHeader = false;
@@ -71290,7 +71290,7 @@ function parseExcellon(content, path91) {
     }
     return format;
   }
-  for (const line of lines) {
+  for (const line of lines2) {
     const trimmed = line.trim();
     if (!trimmed) continue;
     if (trimmed === "M48") {
@@ -76891,20 +76891,20 @@ function checkForbidRules(forbidden, ruleIds) {
   };
 }
 function formatPolicyText(evaluation) {
-  const lines = [];
-  lines.push(`Policy: ${evaluation.status.toUpperCase()}${evaluation.enforced ? " (enforced)" : " (advisory)"}`);
+  const lines2 = [];
+  lines2.push(`Policy: ${evaluation.status.toUpperCase()}${evaluation.enforced ? " (enforced)" : " (advisory)"}`);
   if (evaluation.sourceBound) {
     const label = {
       "source-bound-verified": "SOURCE-BOUND VERIFIED",
       "byte-consistent-only": "BYTE-CONSISTENT ONLY",
       unverified: "UNVERIFIED"
     }[evaluation.sourceBound.status];
-    lines.push(`Source export trust: ${label} (GA and release authorization remain separate)`);
+    lines2.push(`Source export trust: ${label} (GA and release authorization remain separate)`);
   }
   for (const rule2 of evaluation.rules) {
-    lines.push(`  ${rule2.status === "pass" ? "PASS" : "FAIL"} ${rule2.id}: ${rule2.message}`);
+    lines2.push(`  ${rule2.status === "pass" ? "PASS" : "FAIL"} ${rule2.id}: ${rule2.message}`);
   }
-  return `${lines.join("\n")}
+  return `${lines2.join("\n")}
 `;
 }
 
@@ -80449,15 +80449,15 @@ async function explainCommand(ruleId6, pathInput, streams) {
   return 0;
 }
 function formatExplanation(explanation) {
-  const lines = [explanation.ruleId, "", explanation.summary];
+  const lines2 = [explanation.ruleId, "", explanation.summary];
   for (const section of explanation.sections) {
-    lines.push(
+    lines2.push(
       "",
       section.title,
       ...section.lines.length > 0 ? section.lines.map((line) => `- ${line}`) : ["- none"]
     );
   }
-  return `${lines.join("\n")}
+  return `${lines2.join("\n")}
 `;
 }
 
@@ -80837,22 +80837,22 @@ function formatUnifiedDiff(change) {
   const beforePath = change.before === void 0 ? "/dev/null" : change.path;
   const beforeLines = splitDiffLines(change.before ?? "");
   const afterLines = splitDiffLines(change.after);
-  const lines = [
+  const lines2 = [
     `--- ${beforePath}`,
     `+++ ${change.path}`,
     `@@ -${formatDiffRange(beforeLines.length, change.before === void 0)} +${formatDiffRange(afterLines.length, false)} @@`
   ];
   for (const operation of diffLines(beforeLines, afterLines)) {
-    lines.push(`${operation.prefix}${operation.line}`);
+    lines2.push(`${operation.prefix}${operation.line}`);
   }
-  return lines.join("\n");
+  return lines2.join("\n");
 }
 function splitDiffLines(text) {
-  const lines = text.split(/\r?\n/);
-  if (lines.at(-1) === "") {
-    lines.pop();
+  const lines2 = text.split(/\r?\n/);
+  if (lines2.at(-1) === "") {
+    lines2.pop();
   }
-  return lines;
+  return lines2;
 }
 function diffLines(beforeLines, afterLines) {
   const maxDistance2 = beforeLines.length + afterLines.length;
@@ -81104,35 +81104,35 @@ async function commitFixPlan(root, plan) {
   }
 }
 function formatFixPlan(plan) {
-  const lines = [];
+  const lines2 = [];
   if (plan.changes.length > 0) {
-    lines.push(`Planned fixes (${appliedRuleCount(plan)}):`);
+    lines2.push(`Planned fixes (${appliedRuleCount(plan)}):`);
     for (const change of plan.changes) {
-      lines.push(`- ${change.ruleIds.join(", ")}: ${change.summary}`);
+      lines2.push(`- ${change.ruleIds.join(", ")}: ${change.summary}`);
     }
   } else {
-    lines.push("No automatic fixes are available.");
+    lines2.push("No automatic fixes are available.");
   }
   if (plan.skipped.length > 0) {
-    lines.push("", "Skipped findings:");
+    lines2.push("", "Skipped findings:");
     for (const skipped of plan.skipped) {
-      lines.push(`- ${skipped.ruleId} ${skipped.path}: ${skipped.message}`);
+      lines2.push(`- ${skipped.ruleId} ${skipped.path}: ${skipped.message}`);
     }
   }
   if (plan.drcSuggestions.length > 0) {
-    lines.push("", "DRC suggested fixes:");
+    lines2.push("", "DRC suggested fixes:");
     for (const suggestion of plan.drcSuggestions) {
       const location = formatLocation(suggestion.path, suggestion.line, suggestion.column);
-      lines.push(`- ${suggestion.ruleId} ${location}: ${suggestion.suggestion}`);
+      lines2.push(`- ${suggestion.ruleId} ${location}: ${suggestion.suggestion}`);
     }
   }
   if (plan.changes.length > 0) {
-    lines.push("", "Diff:");
+    lines2.push("", "Diff:");
     for (const change of plan.changes) {
-      lines.push(formatUnifiedDiff(change));
+      lines2.push(formatUnifiedDiff(change));
     }
   }
-  return `${lines.join("\n")}
+  return `${lines2.join("\n")}
 `;
 }
 function appliedRuleCount(plan) {
@@ -83163,11 +83163,11 @@ function csvCell(value) {
   return /["\r\n,]/u.test(value) ? `"${value.replaceAll('"', '""')}"` : value;
 }
 function writeTable(columns, rows2) {
-  const lines = [
+  const lines2 = [
     columns.map(([heading]) => heading),
     ...rows2.map((row) => columns.map(([, source]) => row[source] ?? ""))
   ];
-  return lines.map((cells) => `${cells.map(csvCell).join(",")}
+  return lines2.map((cells) => `${cells.map(csvCell).join(",")}
 `).join("");
 }
 function writeVendorBom(profile, parts) {
@@ -83279,9 +83279,13 @@ function compareWithBoard(facts, { gerbers, job, drills, parts, placement }) {
     )
   ];
 }
+function lines(entries) {
+  return entries.map((entry) => `${entry}
+`).join("");
+}
 function shortLength(value) {
-  const [, number7, unit] = /^([\d.]+)\s*(\S*)$/u.exec(value ?? "") ?? [];
-  return number7 === void 0 ? "not stated in the board file" : `${Number(number7)} ${unit}`.trim();
+  const [number7 = "", unit = ""] = (value ?? "").split(" ");
+  return number7 === "" || Number.isNaN(Number(number7)) ? "not stated in the board file" : `${Number(number7)} ${unit}`.trim();
 }
 function partNumberLine(profile, parts) {
   if (profile.partNumberFields.length === 0) {
@@ -83300,7 +83304,7 @@ function orderText(context, exports2) {
   const { facts, profile } = context;
   const purposes = new Map(exports2.job.map((entry) => [entry.path, gerberPurpose(entry.fileFunction)]));
   const onSide = (side) => exports2.placement.filter((row) => row.Side === side).length;
-  const lines = [
+  const lines2 = [
     `Board: ${import_node_path70.default.basename(context.boardFile)}`,
     `Revision: ${facts.revision ?? "not stated in the board file"}`,
     `Size: ${shortLength(facts.width)} x ${shortLength(facts.height)}`,
@@ -83321,7 +83325,7 @@ function orderText(context, exports2) {
     "- Check the placement preview there; the rotation of a part can differ.",
     ...headingLine(profile).map((line) => `- ${line}`)
   ];
-  return `${lines.join("\n")}
+  return `${lines2.join("\n")}
 `;
 }
 function packageFiles(context, exports2) {
@@ -83369,15 +83373,11 @@ async function exportAndPack(context, workDir) {
   }
   const files = packageFiles(context, exports2);
   if (context.dryRun) {
-    stdout.write(`${files.map((file3) => `Would include: ${file3.name}`).join("\n")}
-Would write: ${context.target}
-`);
+    stdout.write(lines([...files.map((file3) => `Would include: ${file3.name}`), `Would write: ${context.target}`]));
     return 0;
   }
   await writePackage(context.target, buildOrderZip(files));
-  stdout.write(`${files.map((file3) => `Included: ${file3.name}`).join("\n")}
-Order package: ${context.target}
-`);
+  stdout.write(lines([...files.map((file3) => `Included: ${file3.name}`), `Order package: ${context.target}`]));
   return 0;
 }
 async function runOrderPackage(context) {
@@ -83466,17 +83466,16 @@ function countHoles(stats, plated) {
 }
 async function readBoardStats(cliPath, boardFile) {
   const workDir = await createTempDirectory("boardreadyops-order-stats-");
-  try {
-    const statsFile = import_node_path71.default.join(workDir, "stats.json");
-    const args = ["pcb", "export", "stats", "--format", "json", "--units", "mm", "--output", statsFile, boardFile];
-    const result = await runProcess(cliPath, args, { timeoutMs: 18e4 });
-    if (result.code !== 0) {
-      throw new Error(`kicad-cli pcb export stats failed: ${`${result.stdout} ${result.stderr}`.trim()}`);
-    }
-    return JSON.parse(await readTextFile(statsFile));
-  } finally {
-    await removePath(workDir);
+  return exportBoardStats(cliPath, boardFile, import_node_path71.default.join(workDir, "stats.json")).finally(() => removePath(workDir));
+}
+async function exportBoardStats(cliPath, boardFile, statsFile) {
+  const args = ["pcb", "export", "stats", "--format", "json", "--units", "mm", "--output", statsFile, boardFile];
+  const result = await runProcess(cliPath, args, { timeoutMs: 18e4 });
+  if (result.code !== 0) {
+    const output3 = `${result.stdout} ${result.stderr}`.trim();
+    throw new Error(`kicad-cli pcb export stats failed: ${output3}`);
   }
+  return JSON.parse(await readTextFile(statsFile));
 }
 async function collectOrderBoardFacts(cliPath, boardFile) {
   const board = await parsePcb(boardFile);
@@ -83567,8 +83566,8 @@ function assertReadyToOrder(result, failOn) {
   const blocking = result.findings.filter((finding2) => shouldFail([finding2], failOn));
   const unchecked = (result.notChecked ?? []).map((entry) => `Could not be checked: ${entry.ruleId}: ${entry.message}`);
   const shown = result.summary.failed && blocking.length === 0 ? result.findings : blocking;
-  const lines = [...describeFindings(shown), ...unchecked, "No order package was written."];
-  throw new OrderStop(lines.join("\n"), 1);
+  const lines2 = [...describeFindings(shown), ...unchecked, "No order package was written."];
+  throw new OrderStop(lines2.join("\n"), 1);
 }
 async function readBoardFacts(cliPath, boardFile) {
   try {
@@ -83579,12 +83578,13 @@ async function readBoardFacts(cliPath, boardFile) {
 }
 async function withoutLeftovers(files, run) {
   const states = [...new Set(files.map((file3) => file3.replace(/\.[^.]+$/u, ".kicad_prl")))];
-  const existed = await Promise.all(states.map(pathExists));
-  try {
-    return await run();
-  } finally {
-    await Promise.all(states.filter((_, index) => !existed[index]).map(removeFile));
+  const absent = [];
+  for (const state of states) {
+    if (!await pathExists(state)) absent.push(state);
   }
+  return run().finally(async () => {
+    await Promise.all(absent.map(removeFile));
+  });
 }
 async function checkAndPack(request, cliPath, options, streams) {
   const { root, ...files } = request;
@@ -84004,7 +84004,7 @@ function exportPassportAuditClausesMarkdown(passport, mappings2) {
   const report = JSON.parse(exportPassportAuditClausesJson(passport, mappings2));
   const escapeCell = (value) => value.replace(/\s+/gu, " ").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replace(/([\\`*_{}[\]()#+.!|~-])/gu, String.raw`\$1`);
   const fields = (values) => values.length > 0 ? values.map(escapeCell).join(", ") : "\u2014";
-  const lines = [
+  const lines2 = [
     "# Release Passport clause records (self-reported)",
     "",
     "> These are recorded-field presence checks, not independently verified evidence, compliance, certification, or audit success.",
@@ -84020,7 +84020,7 @@ function exportPassportAuditClausesMarkdown(passport, mappings2) {
     "| --- | --- | --- | --- | --- |"
   ];
   for (const clause of report.clauses) {
-    lines.push(
+    lines2.push(
       "| " + [
         escapeCell(clause.standard),
         escapeCell(clause.clause),
@@ -84030,8 +84030,8 @@ function exportPassportAuditClausesMarkdown(passport, mappings2) {
       ].join(" | ") + " |"
     );
   }
-  lines.push("", "Record coverage describes passport fields only; it does not evaluate any normative clause.", "");
-  return lines.join("\n");
+  lines2.push("", "Record coverage describes passport fields only; it does not evaluate any normative clause.", "");
+  return lines2.join("\n");
 }
 
 // src/core/diff/fabrication.ts
@@ -84193,20 +84193,20 @@ function diffReadiness(previous, current) {
   };
 }
 function formatReleaseDiffText(diff) {
-  const lines = [
+  const lines2 = [
     "Release diff",
     `  readiness: ${formatScore(diff.readiness.previousScore)} -> ${formatScore(diff.readiness.currentScore)} (${formatDelta(diff.readiness.scoreDelta)})`
   ];
   if (diff.readiness.statusChanged) {
-    lines.push(`  status: ${diff.readiness.previousStatus ?? "n/a"} -> ${diff.readiness.currentStatus ?? "n/a"}`);
+    lines2.push(`  status: ${diff.readiness.previousStatus ?? "n/a"} -> ${diff.readiness.currentStatus ?? "n/a"}`);
   }
   if (diff.readiness.newlyMissingRequired.length > 0) {
-    lines.push(`  newly missing required: ${diff.readiness.newlyMissingRequired.join(", ")}`);
+    lines2.push(`  newly missing required: ${diff.readiness.newlyMissingRequired.join(", ")}`);
   }
   if (diff.readiness.resolvedRequired.length > 0) {
-    lines.push(`  resolved required: ${diff.readiness.resolvedRequired.join(", ")}`);
+    lines2.push(`  resolved required: ${diff.readiness.resolvedRequired.join(", ")}`);
   }
-  lines.push(
+  lines2.push(
     `  bom rows changed: ${diff.summary.bomChanged}`,
     `  outputs changed: ${diff.summary.outputsChanged}`,
     `  findings: +${diff.summary.findingsAdded} / -${diff.summary.findingsRemoved} / ~${diff.summary.findingsWorsened} worse / ~${diff.summary.findingsImproved} better`,
@@ -84217,7 +84217,7 @@ function formatReleaseDiffText(diff) {
     ...findingSeverityChangeLines("worsened findings", diff.fabrication.findings.worsened),
     ...findingSeverityChangeLines("improved findings", diff.fabrication.findings.improved)
   );
-  return `${lines.join("\n")}
+  return `${lines2.join("\n")}
 `;
 }
 var MAX_DETAIL_LINES = 20;
@@ -84225,13 +84225,13 @@ function bomRowChangeLines(bom) {
   const changedRows = bom.rows.filter((row) => row.status !== "unchanged");
   if (changedRows.length === 0) return [];
   const shown = changedRows.slice(0, MAX_DETAIL_LINES);
-  const lines = ["  bom row changes:", ...shown.map((row) => `    - ${bomRowSummary(row)}`)];
+  const lines2 = ["  bom row changes:", ...shown.map((row) => `    - ${bomRowSummary(row)}`)];
   const totalChanged = bom.addedCount + bom.removedCount + bom.changedCount;
   const remaining = totalChanged - shown.length;
   if (remaining > 0) {
-    lines.push(`    - (+${remaining} more)`);
+    lines2.push(`    - (+${remaining} more)`);
   }
-  return lines;
+  return lines2;
 }
 function outputChangeLines(outputs) {
   const changedOutputs = outputs.filter((output3) => output3.status !== "unchanged");
@@ -84264,9 +84264,9 @@ function bomRowSummary(row) {
   if (row.status === "removed") return `${row.reference}: removed (was ${row.previous})`;
   return `${row.reference}: ${row.previous} -> ${row.current}`;
 }
-function withOverflowNote(lines, max) {
-  if (lines.length <= max) return [...lines];
-  return [...lines.slice(0, max), `(+${lines.length - max} more)`];
+function withOverflowNote(lines2, max) {
+  if (lines2.length <= max) return [...lines2];
+  return [...lines2.slice(0, max), `(+${lines2.length - max} more)`];
 }
 function formatScore(score) {
   return score === void 0 ? "n/a" : `${score}`;
@@ -84354,7 +84354,7 @@ function handoffStatus(missingOutputs) {
   return missingOutputs.length === 0 ? "ready" : `incomplete (missing ${missingOutputs.join(", ")})`;
 }
 function renderHandoffReadme(profile, plan, generatedAt) {
-  const lines = [
+  const lines2 = [
     `# ${profile.name} manufacturer handoff package`,
     "",
     `Generated by BoardReadyOps ${boardReadyVersion} on ${generatedAt}.`,
@@ -84367,15 +84367,15 @@ function renderHandoffReadme(profile, plan, generatedAt) {
     ""
   ];
   if (plan.files.length === 0) {
-    lines.push("No manufacturing outputs were discovered for this package.");
+    lines2.push("No manufacturing outputs were discovered for this package.");
   } else {
-    lines.push("| Output | File |", "| --- | --- |");
+    lines2.push("| Output | File |", "| --- | --- |");
     for (const file3 of plan.files) {
-      lines.push(`| ${file3.output} | \`${file3.target}\` |`);
+      lines2.push(`| ${file3.output} | \`${file3.target}\` |`);
     }
   }
   if (plan.missingOutputs.length > 0) {
-    lines.push(
+    lines2.push(
       "",
       "## Missing required outputs",
       "",
@@ -84385,12 +84385,12 @@ function renderHandoffReadme(profile, plan, generatedAt) {
     );
   }
   if (profile.assumptions.length > 0) {
-    lines.push("", "## Assumptions", "", ...profile.assumptions.map((assumption) => `- ${assumption}`));
+    lines2.push("", "## Assumptions", "", ...profile.assumptions.map((assumption) => `- ${assumption}`));
   }
   if (profile.caveats.length > 0) {
-    lines.push("", "## Caveats", "", ...profile.caveats.map((caveat) => `- ${caveat}`));
+    lines2.push("", "## Caveats", "", ...profile.caveats.map((caveat) => `- ${caveat}`));
   }
-  return `${lines.join("\n")}
+  return `${lines2.join("\n")}
 `;
 }
 
@@ -92089,7 +92089,8 @@ function registerAllCommands(program2, streams) {
   registerHandoffCommand(
     handoff3.command("create").argument("[path]", "directory to scan for manufacturing outputs").description("create a vendor-specific manufacturer handoff package and zip archive")
   );
-  addCommonOptions(program2.command("order").argument("[path]", "directory to scan")).description("check the board and write a fabrication order package (ZIP) for a manufacturer").option("--for <manufacturer>", "jlcpcb, pcbway or generic").option("--out <path>", "ZIP file to write").option("--dry-run", "list the files without writing the package").action(async (pathInput, options) => {
+  const order = program2.command("order").argument("[path]", "directory to scan").description("check the board and write a fabrication order package (ZIP) for a manufacturer").option("--for <manufacturer>", "jlcpcb, pcbway or generic").option("--out <path>", "ZIP file to write").option("--dry-run", "list the files without writing the package");
+  addCommonOptions(order).action(async (pathInput, options) => {
     process.exitCode = await orderCommand(pathInput, options, streams);
   });
   addCommonOptions(program2.command("policy").argument("[path]", "directory to scan")).description("evaluate release policy, including opt-in signed source-to-export trust").option("--simulate", "evaluate and report the policy without affecting the exit code").option("--manifest <path>", "manufacturing export manifest relative to checked-out root").option("--repository <owner/name>", "independently authorized target repository").option("--repository-id <id>", "numeric immutable target repository ID").option("--reviewed-source-sha <sha>", "independently approved exact source commit").option("--source-ref <ref>", "expected GitHub source ref").option("--workflow <path>", "trusted .github/workflows/...yml signer path").option("--event <event>", "authorized GitHub event").option("--run-id <id>", "authorized GitHub Actions run ID").option("--run-attempt <number>", "exact attempt to reject replay").option("--bundle <path>", "offline Sigstore bundle from the authorized provider").action(async (pathInput, options) => {

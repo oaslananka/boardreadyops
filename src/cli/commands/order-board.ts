@@ -17,17 +17,17 @@ function countHoles(stats: OrderStatsJson, plated: boolean): number {
 
 async function readBoardStats(cliPath: string, boardFile: string): Promise<OrderStatsJson> {
   const workDir = await createTempDirectory("boardreadyops-order-stats-");
-  try {
-    const statsFile = path.join(workDir, "stats.json");
-    const args = ["pcb", "export", "stats", "--format", "json", "--units", "mm", "--output", statsFile, boardFile];
-    const result = await runProcess(cliPath, args, { timeoutMs: 180_000 });
-    if (result.code !== 0) {
-      throw new Error(`kicad-cli pcb export stats failed: ${`${result.stdout} ${result.stderr}`.trim()}`);
-    }
-    return JSON.parse(await readTextFile(statsFile)) as OrderStatsJson;
-  } finally {
-    await removePath(workDir);
+  return exportBoardStats(cliPath, boardFile, path.join(workDir, "stats.json")).finally(() => removePath(workDir));
+}
+
+async function exportBoardStats(cliPath: string, boardFile: string, statsFile: string): Promise<OrderStatsJson> {
+  const args = ["pcb", "export", "stats", "--format", "json", "--units", "mm", "--output", statsFile, boardFile];
+  const result = await runProcess(cliPath, args, { timeoutMs: 180_000 });
+  if (result.code !== 0) {
+    const output = `${result.stdout} ${result.stderr}`.trim();
+    throw new Error(`kicad-cli pcb export stats failed: ${output}`);
   }
+  return JSON.parse(await readTextFile(statsFile)) as OrderStatsJson;
 }
 
 /** Reads what the order package must contain from the board file and from KiCad's board statistics. */
