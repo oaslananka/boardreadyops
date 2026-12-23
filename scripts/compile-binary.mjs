@@ -4,7 +4,7 @@ import { reportPageEsbuildPlugin } from "./report-page-assets.mjs";
 
 const [entrypoint, target, outfile] = process.argv.slice(2);
 
-const result = await Bun.build({
+const result = await globalThis.Bun.build({
   entrypoints: [entrypoint],
   compile: { target, outfile },
   plugins: [reportPageEsbuildPlugin()],
@@ -12,7 +12,7 @@ const result = await Bun.build({
 
 if (!result.success) {
   for (const log of result.logs) {
-    console.error(log);
+    process.stderr.write(`${log}\n`);
   }
   process.exit(1);
 }

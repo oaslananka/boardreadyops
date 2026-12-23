@@ -11,6 +11,8 @@ export function main(argv?: string[], root?: string): Promise<void>;
 
 export function selectBinaryTargets(argv: string[]): readonly BinaryTarget[];
 
+export function compileCommand(target: BinaryTarget): string[];
+
 export function binaryTargetForId(id: string): BinaryTarget | undefined;
 
 export function binaryTargetIds(targets: readonly BinaryTarget[]): string[];

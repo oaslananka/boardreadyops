@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import type { PluginBuild } from "esbuild";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -51,11 +52,10 @@ describe("binary build scripts", () => {
     ]);
     expect(readProjectFile("scripts/compile-binary.mjs")).toContain("plugins: [reportPageEsbuildPlugin()]");
 
-    const loaders: (() => Promise<{ contents: string; loader: string }>)[] = [];
-    reportPageEsbuildPlugin().setup({
-      onResolve: () => undefined,
-      onLoad: (_filter: unknown, loader: () => Promise<{ contents: string; loader: string }>) => loaders.push(loader),
-    });
+    type Load = () => Promise<{ contents: string; loader: string }>;
+    const loaders: Load[] = [];
+    const builder = { onResolve: () => undefined, onLoad: (_filter: unknown, load: Load) => void loaders.push(load) };
+    reportPageEsbuildPlugin().setup(builder as unknown as PluginBuild);
     const page = await loaders[0]?.();
 
     expect(page?.loader).toBe("js");
