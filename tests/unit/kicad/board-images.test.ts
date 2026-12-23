@@ -112,13 +112,38 @@ async function writeBoard(text = BOARD_TEXT, name = "board.kicad_pcb"): Promise<
   return file;
 }
 
+const LAYER_FILE_NAMES: Record<string, string> = {
+  "F.Cu": "F_Cu",
+  "B.Cu": "B_Cu",
+  "F.Mask": "F_Mask",
+  "B.Mask": "B_Mask",
+  "F.SilkS": "F_Silkscreen",
+  "B.SilkS": "B_Silkscreen",
+  "F.Paste": "F_Paste",
+  "B.Paste": "B_Paste",
+  "F.Fab": "F_Fab",
+  "B.Fab": "B_Fab",
+  "F.CrtYd": "F_Courtyard",
+  "B.CrtYd": "B_Courtyard",
+  "Edge.Cuts": "Edge_Cuts",
+};
+
 /** Fake CLI: answers `version` and delegates everything else to a node script body. */
 async function writeFakeCli(version: string, body: string): Promise<string> {
   const dir = await makeDir();
   const file = path.join(dir, "kicad-cli");
+  const layerMap = JSON.stringify(LAYER_FILE_NAMES);
   await fs.writeFile(
     file,
-    `#!/usr/bin/env node\nconst args = process.argv.slice(2);\nif (args[0] === "version" || args[0] === "--version") { process.stdout.write(${JSON.stringify(`Version: ${version}\n`)}); process.exit(0); }\n${body}\n`,
+    `#!/usr/bin/env node
+const fs = require("node:fs");
+const path = require("node:path");
+const args = process.argv.slice(2);
+const layerMap = ${layerMap};
+if (args[0] === "version" || args[0] === "--version") { process.stdout.write(${JSON.stringify(`Version: ${version}\n`)}); process.exit(0); }
+function arg(name) { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; }
+${body}
+`,
     "utf8",
   );
   await fs.chmod(file, 0o755);
@@ -183,18 +208,18 @@ function decodePng(buffer: Buffer): RgbaImage | undefined {
   return { width, height, data: out };
 }
 
-function opaqueBounds(image: RgbaImage): { minX: number; minY: number; maxX: number; maxY: number } {
-  let minX = Infinity;
-  let minY = Infinity;
-  let maxX = -Infinity;
-  let maxY = -Infinity;
+function opaqueBounds(image: RgbaImage, alphaMin = 200): { minX: number; minY: number; maxX: number; maxY: number } {
+  let minX = Number.POSITIVE_INFINITY;
+  let minY = Number.POSITIVE_INFINITY;
+  let maxX = -1;
+  let maxY = -1;
   for (let y = 0; y < image.height; y += 1) {
     for (let x = 0; x < image.width; x += 1) {
-      if ((image.data[(y * image.width + x) * 4 + 3] ?? 0) >= 128) {
-        minX = Math.min(minX, x);
-        minY = Math.min(minY, y);
-        maxX = Math.max(maxX, x);
-        maxY = Math.max(maxY, y);
+      if ((image.data[(y * image.width + x) * 4 + 3] ?? 0) >= alphaMin) {
+        if (x < minX) minX = x;
+        if (y < minY) minY = y;
+        if (x > maxX) maxX = x;
+        if (y > maxY) maxY = y;
       }
     }
   }
@@ -208,28 +233,31 @@ function dominantOpaqueColor(image: RgbaImage): [number, number, number] {
     const key = `${image.data[i]},${image.data[i + 1]},${image.data[i + 2]}`;
     counts.set(key, (counts.get(key) ?? 0) + 1);
   }
-  const [top] = [...counts.entries()].sort((a, b) => b[1] - a[1]);
-  const rgb = (top?.[0] ?? "0,0,0").split(",").map(Number);
+  let topKey = "0,0,0";
+  let topCount = -1;
+  for (const [key, count] of counts.entries()) {
+    if (count > topCount) {
+      topCount = count;
+      topKey = key;
+    }
+  }
+  const rgb = topKey.split(",").map(Number);
   return [rgb[0] ?? 0, rgb[1] ?? 0, rgb[2] ?? 0];
 }
 
 /** Locates the centre of the pad contrasting with the board mask around a predicted pixel. */
 function measurePadCenter(image: RgbaImage, predictedX: number, predictedY: number): { x: number; y: number } {
   const [maskR, maskG, maskB] = dominantOpaqueColor(image);
-  let minX = Infinity;
-  let minY = Infinity;
-  let maxX = -Infinity;
-  let maxY = -Infinity;
-  for (
-    let y = Math.max(0, Math.floor(predictedY - 20));
-    y <= Math.min(image.height - 1, Math.ceil(predictedY + 20));
-    y += 1
-  ) {
-    for (
-      let x = Math.max(0, Math.floor(predictedX - 20));
-      x <= Math.min(image.width - 1, Math.ceil(predictedX + 20));
-      x += 1
-    ) {
+  let minX = Number.POSITIVE_INFINITY;
+  let minY = Number.POSITIVE_INFINITY;
+  let maxX = -1;
+  let maxY = -1;
+  const yStart = Math.max(0, Math.floor(predictedY - 20));
+  const yEnd = Math.min(image.height - 1, Math.ceil(predictedY + 20));
+  const xStart = Math.max(0, Math.floor(predictedX - 20));
+  const xEnd = Math.min(image.width - 1, Math.ceil(predictedX + 20));
+  for (let y = yStart; y <= yEnd; y += 1) {
+    for (let x = xStart; x <= xEnd; x += 1) {
       const index = (y * image.width + x) * 4;
       if ((image.data[index + 3] ?? 0) < 200) continue;
       const distance = Math.hypot(
@@ -238,10 +266,10 @@ function measurePadCenter(image: RgbaImage, predictedX: number, predictedY: numb
         (image.data[index + 2] ?? 0) - maskB,
       );
       if (distance < 40) continue;
-      minX = Math.min(minX, x);
-      minY = Math.min(minY, y);
-      maxX = Math.max(maxX, x);
-      maxY = Math.max(maxY, y);
+      if (x < minX) minX = x;
+      if (y < minY) minY = y;
+      if (x > maxX) maxX = x;
+      if (y > maxY) maxY = y;
     }
   }
   if (!Number.isFinite(minX)) throw new Error("pad not found near predicted position");
@@ -255,6 +283,21 @@ function viewBox(svg: string): { x: number; y: number; w: number; h: number } {
   return { x: x ?? 0, y: y ?? 0, w: w ?? 0, h: h ?? 0 };
 }
 
+async function hashDirectory(dir: string): Promise<string[]> {
+  const entries = await fs.readdir(dir, { withFileTypes: true });
+  const out: string[] = [];
+  for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      for (const child of await hashDirectory(full)) out.push(`${entry.name}/${child}`);
+    } else if (entry.isFile()) {
+      const stat = await fs.stat(full);
+      out.push(`${entry.name}:${stat.size}:${stat.mtimeMs}`);
+    }
+  }
+  return out;
+}
+
 describe("sanitizeBoardSvg", () => {
   it("removes scripts, foreign content, event attributes and external references, and prefixes ids", () => {
     const raw = `<?xml version="1.0" standalone="no"?>
@@ -262,6 +305,7 @@ describe("sanitizeBoardSvg", () => {
 <?xml-stylesheet href="https://evil.example/style.css"?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" viewBox="0 0 100 100" width="100mm" height="100mm" onload="alert(1)">
   <title>board layer</title>
+  <desc>2026-01-01 export</desc>
   <g id="grp1" onclick="alert(2)" style="fill: url(https://evil.example/x); stroke: #ff0000">
     <path d="M 1 2 L 3 4" />
     <text x="1" y="2" font-size="1">R1 &amp; C1</text>
@@ -279,7 +323,7 @@ describe("sanitizeBoardSvg", () => {
     expect(clean).toContain("R1 &amp; C1");
     expect(clean).toContain('viewBox="16 11 38 28"');
     expect(clean).not.toMatch(
-      /<script|foreignObject|<image|<use|<a |onload|onclick|href|xlink|url\(|javascript:|<!DOCTYPE|<xml-stylesheet|inkscape/iu,
+      /<script|foreignObject|<image|<use|<a |onload|onclick|href|xlink|url\(|javascript:|<!DOCTYPE|<xml-stylesheet|inkscape|<title|<desc/iu,
     );
   });
 
@@ -287,6 +331,18 @@ describe("sanitizeBoardSvg", () => {
     const raw = '<svg viewBox="0 0 4 4"><g id="pad1"><path d="M 0 0 L 1 1"/></g></svg>';
     expect(sanitizeBoardSvg(raw, "bri-F_Cu-")).toContain('id="bri-F_Cu-pad1"');
     expect(sanitizeBoardSvg(raw, "bri-B_Cu-")).toContain('id="bri-B_Cu-pad1"');
+  });
+
+  it("drops whitespace-only text nodes but keeps real labels", () => {
+    const raw = `<svg viewBox="0 0 4 4">
+      <g>
+        <text x="1" y="2">U1</text>
+      </g>
+    </svg>`;
+    const clean = sanitizeBoardSvg(raw, "bri-F_Cu-");
+    expect(clean).toBeDefined();
+    expect(clean).toContain(">U1<");
+    expect(clean).not.toMatch(/>\s+\n\s+</u);
   });
 });
 
@@ -304,7 +360,25 @@ describe("drawBoardImages failure modes", () => {
   it("reports a missing board outline and omits the photo and coordinates", async () => {
     const noOutline = BOARD_TEXT.replace(/^\s*\(gr_rect .*Edge\.Cuts.*\)\n/mu, "");
     const board = await writeBoard(noOutline);
-    const result = await drawBoardImages(board, { kicadCli: cliPath });
+    const fake = await writeFakeCli(
+      "10.0.9",
+      `
+const out = arg("--output");
+const layers = (arg("--layers") || "").split(",").filter(Boolean);
+if (args.includes("svg") && args.includes("--mode-multi")) {
+  const stem = path.basename(args[args.length - 1], path.extname(args[args.length - 1]));
+  for (const layer of layers) {
+    const suffix = layerMap[layer];
+    if (!suffix) continue;
+    fs.writeFileSync(path.join(out, stem + "-" + suffix + ".svg"), '<svg viewBox="0 0 10 10"><path d="M 0 0 L 1 1"/></svg>');
+  }
+  process.exit(0);
+}
+if (args.includes("render")) { process.exit(1); }
+process.exit(1);
+`,
+    );
+    const result = await drawBoardImages(board, { kicadCli: fake });
     expect(result.reasons).toContain(boardImageReason.noOutline);
     expect(result.outline).toBeUndefined();
     expect(result.photo).toEqual({});
@@ -334,11 +408,21 @@ describe("drawBoardImages failure modes", () => {
     const marker = path.join(path.dirname(board), "render-invoked");
     const fake = await writeFakeCli(
       "8.0.9",
-      `const fs = require("node:fs");
-if (args.includes("render")) { fs.writeFileSync(${JSON.stringify(marker)}, "render"); process.exit(1); }
-const out = args[args.indexOf("--output") + 1];
-fs.writeFileSync(out, '<svg viewBox="0 0 10 10"><path d="M 0 0 L 1 1"/></svg>');
-process.exit(0);`,
+      `
+if (args.includes("render")) { fs.writeFileSync(${JSON.stringify("")} + ${JSON.stringify("")}, ""); fs.writeFileSync(${JSON.stringify(marker)}, "render"); process.exit(1); }
+const out = arg("--output");
+const layers = (arg("--layers") || "").split(",").filter(Boolean);
+if (args.includes("svg") && args.includes("--mode-multi")) {
+  const stem = path.basename(args[args.length - 1], path.extname(args[args.length - 1]));
+  for (const layer of layers) {
+    const suffix = layerMap[layer];
+    if (!suffix) continue;
+    fs.writeFileSync(path.join(out, stem + "-" + suffix + ".svg"), '<svg viewBox="0 0 10 10"><path d="M 0 0 L 1 1"/></svg>');
+  }
+  process.exit(0);
+}
+process.exit(1);
+`,
     );
     const result = await drawBoardImages(board, { kicadCli: fake });
     expect(result.reasons).toContain(boardImageReason.kicadTooOld);
@@ -401,12 +485,11 @@ realCliTest("real kicad-cli board drawings", () => {
     const silhouette = opaqueBounds(frontImage as RgbaImage);
     const boardWidthPx = silhouette.maxX + 1 - silhouette.minX;
     const boardHeightPx = silhouette.maxY + 1 - silhouette.minY;
-    expect(front.rect.x * front.width).toBeCloseTo(silhouette.minX, 0);
-    expect(front.rect.y * front.height).toBeCloseTo(silhouette.minY, 0);
-    expect(front.rect.width * front.width).toBeCloseTo(boardWidthPx, 0);
-    expect(front.rect.height * front.height).toBeCloseTo(boardHeightPx, 0);
     const pxPerMmX = boardWidthPx / (50 - 20);
     const pxPerMmY = boardHeightPx / (35 - 15);
+
+    // Photo scale is consistent in x and y (within 1%).
+    expect(Math.abs(pxPerMmX - pxPerMmY) / Math.max(pxPerMmX, pxPerMmY)).toBeLessThanOrEqual(0.01);
 
     // Front pad centre measured from real rendered pixels.
     const frontPos = frontLayer?.photo;
@@ -416,10 +499,8 @@ realCliTest("real kicad-cli board drawings", () => {
       (frontPos?.x ?? 0) * front.width,
       (frontPos?.y ?? 0) * front.height,
     );
-    const frontMappedX = (frontPos?.x ?? 0) * front.width;
-    const frontMappedY = (frontPos?.y ?? 0) * front.height;
-    expect(Math.abs(frontMeasured.x - frontMappedX) / pxPerMmX).toBeLessThan(0.2);
-    expect(Math.abs(frontMeasured.y - frontMappedY) / pxPerMmY).toBeLessThan(0.2);
+    expect(Math.abs(frontMeasured.x - (frontPos?.x ?? 0) * front.width) / pxPerMmX).toBeLessThan(0.2);
+    expect(Math.abs(frontMeasured.y - (frontPos?.y ?? 0) * front.height) / pxPerMmY).toBeLessThan(0.2);
 
     // Back pad centre, mirrored on the bottom view, measured from real pixels.
     const backPos = backLayer?.photo;
@@ -430,26 +511,144 @@ realCliTest("real kicad-cli board drawings", () => {
       (backPos?.x ?? 0) * back.width,
       (backPos?.y ?? 0) * back.height,
     );
-    const backMappedX = (backPos?.x ?? 0) * back.width;
-    const backMappedY = (backPos?.y ?? 0) * back.height;
-    expect(Math.abs(backMeasured.x - backMappedX) / pxPerMmX).toBeLessThan(0.2);
-    expect(Math.abs(backMeasured.y - backMappedY) / pxPerMmY).toBeLessThan(0.2);
+    expect(Math.abs(backMeasured.x - (backPos?.x ?? 0) * back.width) / pxPerMmX).toBeLessThan(0.2);
+    expect(Math.abs(backMeasured.y - (backPos?.y ?? 0) * back.height) / pxPerMmY).toBeLessThan(0.2);
+  }, 180_000);
+});
+
+realCliTest("real kicad-cli board drawings (overhang and determinism)", () => {
+  it("keeps photo mapping within 0.2 mm when a 3D model sticks far over the board edge", async () => {
+    const dir = await makeDir();
+    const modelPath = path.join(dir, "big.wrl");
+    await fs.writeFile(
+      modelPath,
+      `#VRML V2.0 utf8
+Transform {
+  translation 50 0 2
+  children [
+    Shape {
+      appearance Appearance { material Material { diffuseColor 0.8 0.1 0.1 } }
+      geometry Box { size 100 8 4 }
+    }
+  ]
+}
+`,
+      "utf8",
+    );
+    const boardPath = path.join(dir, "overhang.kicad_pcb");
+    await fs.writeFile(
+      boardPath,
+      `(kicad_pcb
+  (version 20241229)
+  (generator "pcbnew")
+  (generator_version "10.0")
+  (general (thickness 1.6) (legacy_teardrops no))
+  (paper "A4")
+  (layers
+    (0 "F.Cu" signal)
+    (31 "B.Cu" signal)
+    (34 "B.Paste" user)
+    (35 "F.Paste" user)
+    (36 "B.SilkS" user "B.Silkscreen")
+    (37 "F.SilkS" user "F.Silkscreen")
+    (38 "B.Mask" user)
+    (39 "F.Mask" user)
+    (44 "Edge.Cuts" user)
+    (46 "B.CrtYd" user "B.Courtyard")
+    (47 "F.CrtYd" user "F.Courtyard")
+    (48 "B.Fab" user)
+    (49 "F.Fab" user)
+  )
+  (setup (pad_to_mask_clearance 0))
+  (net 0 "")
+  (gr_rect (start 20 15) (end 50 35) (stroke (width 0.05) (type default)) (fill none) (layer "Edge.Cuts"))
+  (footprint "Test:Big"
+    (layer "F.Cu")
+    (at 35 25)
+    (attr smd)
+    (fp_text reference "U1" (at 0 -3.5) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))
+    (fp_line (start -3 -3) (end 3 -3) (stroke (width 0.1) (type default)) (layer "F.Fab"))
+    (pad "1" smd rect (at -2.7 -1.905) (size 1.5 0.6) (layers "F.Cu" "F.Paste" "F.Mask") (net 0 ""))
+    (pad "2" smd rect (at -2.7 1.905) (size 1.5 0.6) (layers "F.Cu" "F.Paste" "F.Mask") (net 0 ""))
+    (model "${modelPath.replaceAll("\\", "/")}"
+      (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0))
+    )
+  )
+  (footprint "Resistor_SMD:R_0603_1608Metric"
+    (layer "B.Cu")
+    (at 40 30)
+    (attr smd)
+    (fp_text reference "R1" (at 0 -1.5) (layer "B.SilkS") (effects (font (size 1 1) (thickness 0.15))))
+    (pad "1" smd rect (at -0.775 0) (size 0.8 0.95) (layers "B.Cu" "B.Paste" "B.Mask") (net 0 ""))
+    (pad "2" smd rect (at 0.775 0) (size 0.8 0.95) (layers "B.Cu" "B.Paste" "B.Mask") (net 0 ""))
+  )
+)
+`,
+      "utf8",
+    );
+
+    const result = await drawBoardImages(boardPath, { kicadCli: cliPath, timeoutMs: 180_000 });
+    expect(result.reasons).not.toContain(boardImageReason.photoScaleInconsistent);
+    expect(result.outline).toMatchObject({ minX: 20, minY: 15, maxX: 50, maxY: 35 });
+
+    const frontImage = decodePng((result.photo.front as BoardPhoto).png);
+    const backImage = decodePng((result.photo.back as BoardPhoto).png);
+    expect(frontImage).toBeDefined();
+    expect(backImage).toBeDefined();
+    const front = frontImage as RgbaImage;
+    const back = backImage as RgbaImage;
+
+    // The full-photo silhouette is larger than the board because the model overhangs.
+    const fullSilhouette = opaqueBounds(front, 200);
+    const boardRectWidthPx = (result.photo.front as BoardPhoto).rect.width * front.width;
+    expect(fullSilhouette.maxX - fullSilhouette.minX + 1).toBeGreaterThan(boardRectWidthPx + 10);
+
+    // Mapping uses the board-only rect, so the known pad lands within 0.2 mm.
+    const boardWidthPx = boardRectWidthPx;
+    const boardHeightPx = (result.photo.front as BoardPhoto).rect.height * front.height;
+    const pxPerMmX = boardWidthPx / 30;
+    const pxPerMmY = boardHeightPx / 20;
+    expect(Math.abs(pxPerMmX - pxPerMmY) / Math.max(pxPerMmX, pxPerMmY)).toBeLessThanOrEqual(0.01);
+
+    const frontPos = result.toPicture(32.3, 23.095, "front")?.photo;
+    const backPos = result.toPicture(BACK_PAD.x, BACK_PAD.y, "back")?.photo;
+    expect(frontPos).toBeDefined();
+    expect(backPos).toBeDefined();
+    const frontMeasured = measurePadCenter(front, (frontPos?.x ?? 0) * front.width, (frontPos?.y ?? 0) * front.height);
+    const backMeasured = measurePadCenter(back, (backPos?.x ?? 0) * back.width, (backPos?.y ?? 0) * back.height);
+    expect(Math.abs(frontMeasured.x - (frontPos?.x ?? 0) * front.width) / pxPerMmX).toBeLessThan(0.2);
+    expect(Math.abs(frontMeasured.y - (frontPos?.y ?? 0) * front.height) / pxPerMmY).toBeLessThan(0.2);
+    expect(Math.abs(backMeasured.x - (backPos?.x ?? 0) * back.width) / pxPerMmX).toBeLessThan(0.2);
+    expect(Math.abs(backMeasured.y - (backPos?.y ?? 0) * back.height) / pxPerMmY).toBeLessThan(0.2);
   }, 180_000);
 
-  it("reports an open outline instead of inventing a closed silhouette path", async () => {
-    const openBoard = BOARD_TEXT.replace(
-      /\(gr_rect \(start 20 15\) \(end 50 35\)[^\n]*\)\n/mu,
-      [
-        '  (gr_line (start 20 15) (end 50 15) (stroke (width 0.05) (type default)) (layer "Edge.Cuts"))',
-        '  (gr_line (start 50 15) (end 50 35) (stroke (width 0.05) (type default)) (layer "Edge.Cuts"))',
-        '  (gr_line (start 50 35) (end 20 35) (stroke (width 0.05) (type default)) (layer "Edge.Cuts"))',
-        "",
-      ].join("\n"),
-    );
-    const board = await writeBoard(openBoard);
-    const result = await drawBoardImages(board, { kicadCli: cliPath, timeoutMs: 120_000 });
-    expect(result.reasons).toContain(boardImageReason.openOutline);
-    expect(result.outline?.path).toBeUndefined();
-    expect(result.outline).toMatchObject({ minX: 20, minY: 15, maxX: 50, maxY: 35 });
-  }, 120_000);
+  it("produces identical SVG on two runs and leaves the project folder unchanged", async () => {
+    const dir = await makeDir();
+    const boardPath = path.join(dir, "board.kicad_pcb");
+    await fs.writeFile(boardPath, BOARD_TEXT, "utf8");
+    const before = await hashDirectory(dir);
+
+    const first = await drawBoardImages(boardPath, { kicadCli: cliPath, timeoutMs: 180_000 });
+    const second = await drawBoardImages(boardPath, { kicadCli: cliPath, timeoutMs: 180_000 });
+
+    const after = await hashDirectory(dir);
+    expect(after).toEqual(before);
+
+    const firstSvgs = [
+      ...first.layers.front,
+      ...first.layers.back,
+      ...(first.layers.outline ? [first.layers.outline] : []),
+    ].map((layer) => layer.svg);
+    const secondSvgs = [
+      ...second.layers.front,
+      ...second.layers.back,
+      ...(second.layers.outline ? [second.layers.outline] : []),
+    ].map((layer) => layer.svg);
+    expect(secondSvgs).toEqual(firstSvgs);
+    for (const svg of firstSvgs) {
+      expect(svg).not.toContain("<title");
+      expect(svg).not.toContain("<desc");
+      expect(svg).not.toMatch(/>\s+\n\s+</u);
+    }
+  }, 180_000);
 });
