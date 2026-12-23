@@ -59,6 +59,11 @@ describe("verified source-only PCB footprint changes", () => {
     expect(result).toMatchObject({ status: "complete", changes: [] });
   });
 
+  it("treats an omitted rotation and an explicit zero rotation as the same placement", () => {
+    const result = diffVerifiedPcbFootprints(pcb(fp(a, "R1", "1 2")), pcb(fp(a, "R1", "1 2 0")));
+    expect(result).toMatchObject({ status: "complete", changes: [] });
+  });
+
   it("compares source coordinates from a checked-in native KiCad board fixture", () => {
     const base = readFileSync(
       new URL("../../fixtures/kicad/mount-types/surface-mount.kicad_pcb", import.meta.url),

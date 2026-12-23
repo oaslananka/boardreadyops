@@ -9,7 +9,7 @@ BoardReadyOps is the **trust layer between KiCad commits and manufacturing relea
 ## 1. Prerequisites
 
 - **Node.js**: `^24.0.0` (Node 24 LTS required). Verify with `node --version`.
-- **KiCad (Optional for DRC/ERC preflight)**: KiCad 9 or KiCad 10 with `kicad-cli` available on PATH. Core design, BOM, pinmap, and release evidence checks run without KiCad installed.
+- **KiCad (Optional for DRC/ERC preflight)**: KiCad 9, 10.0.x, or 11.x with `kicad-cli` available on PATH. KiCad 9 is the minimum supported line (upstream EOL) and KiCad 10 is recommended. KiCad 11.0.0-rc1 was locally verified on Linux with `review footprint-diff` and `release archive` but is not yet recommended or CI-tested; see the [support matrix](support-matrix.md). Core design, BOM, pinmap, and release evidence checks run without KiCad installed.
 
 ---
 
