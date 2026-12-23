@@ -1,73 +1,30 @@
-export interface OrderFootprintView {
+/** What the board file says about one part. */
+export interface OrderFootprint {
   reference: string;
-  dnp: boolean;
+  /** KiCad's own "do not populate" attribute. */
+  dnpAttribute: boolean;
   boardOnly: boolean;
   excludeFromPosFiles: boolean;
   excludeFromBom: boolean;
-  layers: string[];
+  /** Linked to a schematic symbol. */
+  hasSymbol: boolean;
 }
 
-export interface OrderDrillHoleGroup {
-  count: number;
-  plated: boolean;
-  startLayer?: string | undefined;
-  stopLayer?: string | undefined;
-}
-
-export interface OrderComponentCounts {
-  tht: number;
-  smd: number;
-  unspecified: number;
-}
-
+/** What the package is compared with, read from the board file and from KiCad's board statistics. */
 export interface OrderBoardFacts {
-  layerNames: string[];
-  copperLayers: string[];
   requiredGerberLayers: string[];
   revision?: string | undefined;
+  /** Board size and thickness as KiCad states them, for example "16.5000 mm". */
   width?: string | undefined;
   height?: string | undefined;
   thickness?: string | undefined;
-  componentCounts: OrderComponentCounts;
-  drillHoles: OrderDrillHoleGroup[];
-  footprints: OrderFootprintView[];
+  holes: { plated: number; nonPlated: number };
+  footprints: OrderFootprint[];
 }
 
-function isCopperLayer(name: string): boolean {
-  return name.endsWith(".Cu");
-}
+const FABRICATION_LAYER = /^(?:(?:F|B|In\d+)\.Cu|[FB]\.(?:Mask|SilkS|Silkscreen|Paste)|Edge\.Cuts)$/u;
 
-function isMaskLayer(name: string): boolean {
-  return name.includes(".Mask");
-}
-
-function isSilkscreenLayer(name: string): boolean {
-  return name.endsWith(".SilkS") || name.endsWith(".Silkscreen");
-}
-
-function isPasteLayer(name: string): boolean {
-  return name.endsWith(".Paste");
-}
-
-function isEdgeCutsLayer(name: string): boolean {
-  return name === "Edge.Cuts";
-}
-
-/**
- * Layer names that must have a Gerber file: copper layers, mask layers,
- * silkscreen layers, paste layers, and the board edge layer.
- */
+/** Layers a manufacturer needs a Gerber file for: copper, mask, silkscreen, paste and the board edge. */
 export function requiredOrderGerberLayers(layerNames: readonly string[]): string[] {
-  return [
-    ...new Set(
-      layerNames.filter(
-        (name) =>
-          isCopperLayer(name) ||
-          isMaskLayer(name) ||
-          isSilkscreenLayer(name) ||
-          isPasteLayer(name) ||
-          isEdgeCutsLayer(name),
-      ),
-    ),
-  ];
+  return [...new Set(layerNames.filter((name) => FABRICATION_LAYER.test(name)))];
 }

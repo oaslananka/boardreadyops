@@ -18,7 +18,11 @@ export interface PcbFootprint {
   reference: string;
   footprint: string;
   dnp: boolean;
+  /** True only for KiCad's own "do not populate" attribute; `dnp` also trusts the text "not populated". */
+  dnpAttribute: boolean;
   boardOnly: boolean;
+  /** Linked to a schematic symbol; false for a part that was placed only on the board. */
+  hasSymbol: boolean;
   /** Present as the `exclude_from_pos_files` footprint attribute. */
   excludeFromPosFiles: boolean;
   /** Present as the `exclude_from_bom` footprint attribute. */
@@ -94,7 +98,9 @@ function footprints(model: KiCadDocumentModel): PcbFootprint[] {
       reference,
       footprint: listValue(footprint) ?? "",
       dnp: attributes.has("dnp") || /not\s+populated/i.test(sourceText(model, footprint)),
+      dnpAttribute: attributes.has("dnp"),
       boardOnly: attributes.has("board_only"),
+      hasSymbol: directChildLists(footprint, "path").length > 0,
       excludeFromPosFiles: attributes.has("exclude_from_pos_files"),
       excludeFromBom: attributes.has("exclude_from_bom"),
       mountType: footprintMountType(footprint, attributes),
@@ -156,24 +162,12 @@ function pcbPlotLayers(model: KiCadDocumentModel): string[] {
   return layers.length ? [...new Set(layers)] : copperLayers(model);
 }
 
+/** Every layer the board has, by KiCad's own names; without a layer table, the layers its items use. */
 function layerNames(model: KiCadDocumentModel): string[] {
-  const names: string[] = [];
-  const layerBlock = findKiCadLists(model, "layers")[0];
-  if (layerBlock) {
-    for (const layer of directChildLists(layerBlock)) {
-      const name = listValue(layer, 1);
-      if (name && !names.includes(name)) {
-        names.push(name);
-      }
-    }
-  }
-  for (const layer of findKiCadLists(model, "layer")) {
-    const name = listValue(layer) ?? listValue(layer, 1);
-    if (name && !names.includes(name)) {
-      names.push(name);
-    }
-  }
-  return names;
+  const table = findKiCadLists(model, "layers")[0];
+  const defined = (table ? directChildLists(table) : []).map((layer) => listValue(layer, 1) ?? "").filter(Boolean);
+  const used = () => findKiCadLists(model, "layer").map((layer) => listValue(layer) ?? "");
+  return [...new Set(defined.length > 0 ? defined : used())];
 }
 
 function copperLayers(model: KiCadDocumentModel): string[] {

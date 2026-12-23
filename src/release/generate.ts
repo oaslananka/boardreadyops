@@ -84,10 +84,13 @@ export interface GenerateAvailability {
   schematic: boolean;
 }
 
+/** Extra kicad-cli arguments per step, set by the program and never by a recipe file. */
+export type GenerateStepOptions = Partial<Record<GenerateOutputKind, string[]>>;
+
 export function buildGeneratePlan(
   recipe: GenerateRecipe,
   available: GenerateAvailability,
-  stepOptions?: Record<GenerateOutputKind, string[]>,
+  stepOptions?: GenerateStepOptions,
 ): GeneratePlan {
   const byKind = new Map<GenerateOutputKind, GenerateRecipeStep>();
   for (const step of recipe.steps) {
@@ -219,12 +222,7 @@ export interface GenerateOptions {
    * the caller must independently authenticate the reviewed source SHA.
    */
   reviewedSourceSha?: string | undefined;
-  /**
-   * Per-step extra kicad-cli arguments applied internally by the code that
-   * runs the steps. A recipe file from a repository must not pass free
-   * kicad-cli arguments, so these are kept separate from the recipe.
-   */
-  stepOptions?: Record<GenerateOutputKind, string[]> | undefined;
+  stepOptions?: GenerateStepOptions | undefined;
 }
 
 interface GenerateStepOutcome {

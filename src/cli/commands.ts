@@ -15,7 +15,7 @@ import { type FixCliOptions, fixCommand } from "./commands/fix.js";
 import { type GenerateCliOptions, generateCommand } from "./commands/generate.js";
 import { type InitCommandOptions, initCommand } from "./commands/init.js";
 import { type ReleaseArchiveOptions, releaseArchiveCommand } from "./commands/manufacturing-archive.js";
-import { orderCommand } from "./commands/order.js";
+import { type OrderOptions, orderCommand } from "./commands/order.js";
 import { type PlanCliOptions, planCommand } from "./commands/plan.js";
 import { type PolicyCommandOptions, policyCommand } from "./commands/policy.js";
 import {
@@ -33,12 +33,6 @@ import {
   releaseSignCommand,
   releaseVerifyCommand,
 } from "./commands/release.js";
-
-export interface OrderCliOptions extends CommonCliOptions {
-  for?: "jlcpcb" | "pcbway" | "generic";
-  out?: string;
-  dryRun?: boolean;
-}
 
 import {
   type ReviewPublishOptions,
@@ -221,17 +215,14 @@ export function registerAllCommands(
       .description("create a vendor-specific manufacturer handoff package and zip archive"),
   );
 
-  const order = program
-    .command("order")
-    .description("create a fabrication order package for a chosen manufacturer")
-    .argument("[path]", "directory to scan (defaults to current)");
-  order.option("--for <profile>", "vendor profile: jlcpcb, pcbway, or generic");
-  order.option("--out <path>", "output ZIP file path");
-  order.option("--dry-run", "list what would be created without writing files");
-  addCommonOptions(order);
-  order.action(async (pathInput: string | undefined, options: OrderCliOptions) => {
-    process.exitCode = await orderCommand(pathInput, options, streams);
-  });
+  addCommonOptions(program.command("order").argument("[path]", "directory to scan"))
+    .description("check the board and write a fabrication order package (ZIP) for a manufacturer")
+    .option("--for <manufacturer>", "jlcpcb, pcbway or generic")
+    .option("--out <path>", "ZIP file to write")
+    .option("--dry-run", "list the files without writing the package")
+    .action(async (pathInput: string | undefined, options: OrderOptions) => {
+      process.exitCode = await orderCommand(pathInput, options, streams);
+    });
 
   addCommonOptions(program.command("policy").argument("[path]", "directory to scan"))
     .description("evaluate release policy, including opt-in signed source-to-export trust")

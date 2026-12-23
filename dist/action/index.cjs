@@ -74166,7 +74166,9 @@ function footprints(model) {
       reference,
       footprint: listValue(footprint) ?? "",
       dnp: attributes.has("dnp") || /not\s+populated/i.test(sourceText(model, footprint)),
+      dnpAttribute: attributes.has("dnp"),
       boardOnly: attributes.has("board_only"),
+      hasSymbol: directChildLists(footprint, "path").length > 0,
       excludeFromPosFiles: attributes.has("exclude_from_pos_files"),
       excludeFromBom: attributes.has("exclude_from_bom"),
       mountType: footprintMountType(footprint, attributes),
@@ -74212,23 +74214,10 @@ function pcbPlotLayers(model) {
   return layers.length ? [...new Set(layers)] : copperLayers(model);
 }
 function layerNames(model) {
-  const names = [];
-  const layerBlock = findKiCadLists(model, "layers")[0];
-  if (layerBlock) {
-    for (const layer of directChildLists(layerBlock)) {
-      const name = listValue(layer, 1);
-      if (name && !names.includes(name)) {
-        names.push(name);
-      }
-    }
-  }
-  for (const layer of findKiCadLists(model, "layer")) {
-    const name = listValue(layer) ?? listValue(layer, 1);
-    if (name && !names.includes(name)) {
-      names.push(name);
-    }
-  }
-  return names;
+  const table = findKiCadLists(model, "layers")[0];
+  const defined = (table ? directChildLists(table) : []).map((layer) => listValue(layer, 1) ?? "").filter(Boolean);
+  const used = () => findKiCadLists(model, "layer").map((layer) => listValue(layer) ?? "");
+  return [...new Set(defined.length > 0 ? defined : used())];
 }
 function copperLayers(model) {
   const layerBlock = findKiCadLists(model, "layers")[0];
