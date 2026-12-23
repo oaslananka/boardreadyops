@@ -71,7 +71,10 @@ describe("KiCad CLI adapters", () => {
       `const fs = await import("node:fs");`,
       `const out = args[args.indexOf("--output") + 1];`,
       `fs.writeFileSync(${JSON.stringify(argsFile)}, JSON.stringify(args));`,
-      `fs.writeFileSync(out, JSON.stringify({ diagnostics: [{ ruleId: "clearance", severity: "error", message: "bad\\u0000", file: args.at(-1), line: 5, column: 2 }] }));`,
+      `const payload = args.includes("drc")`,
+      `  ? { violations: [{ ruleId: "clearance", severity: "error", message: "bad\\u0000", file: args.at(-1), line: 5, column: 2 }] }`,
+      `  : { sheets: [{ path: "/", violations: [{ ruleId: "clearance", severity: "error", message: "bad\\u0000", file: args.at(-1), line: 5, column: 2 }] }] };`,
+      `fs.writeFileSync(out, JSON.stringify(payload));`,
       `process.exit(1);`,
     ]);
 
@@ -144,7 +147,7 @@ describe("KiCad CLI adapters", () => {
     await fs.rm(root, { recursive: true, force: true });
   });
 
-  it("returns sanitized textual errors when KiCad emits no JSON diagnostics", async () => {
+  it("returns the parse error plus stderr when KiCad emits no JSON diagnostics", async () => {
     const root = await writeFixture({ "board.kicad_pcb": "(kicad_pcb)" });
     const cli = await writeExecutable(root, "bad-report-cli", [
       `process.stdout.write("bad\\u0000 stdout");`,
@@ -156,8 +159,9 @@ describe("KiCad CLI adapters", () => {
 
     expect(result.status).toBe("failed");
     expect(result.diagnostics).toEqual([]);
-    expect(result.error).toContain("bad stdout");
+    expect(result.error).toContain("KiCad DRC report is empty");
     expect(result.error).toContain("bad stderr");
+    expect(result.error).not.toContain("bad stdout");
   });
 
   it("classifies successful KiCad exits with and without diagnostics", async () => {
@@ -193,7 +197,25 @@ describe("KiCad CLI adapters", () => {
 
     expect(result.status).toBe("failed");
     expect(result.diagnostics).toEqual([]);
-    expect(result.error).toContain("DRC report file is missing or empty");
+    expect(result.error).toContain("KiCad DRC report is empty");
+  });
+
+  it("keeps a 1 MB unknown report out of the runKicadReport error", async () => {
+    const root = await writeFixture({ "board.kicad_pcb": "(kicad_pcb)" });
+    const cli = await writeExecutable(root, "huge-report-cli", [
+      `const fs = await import("node:fs");`,
+      `const out = args[args.indexOf("--output") + 1];`,
+      `fs.writeFileSync(out, JSON.stringify({ data: "x".repeat(1000000) }));`,
+      `process.exit(0);`,
+    ]);
+
+    const result = await runKicadReport(cli, "drc", path.join(root, "board.kicad_pcb"));
+
+    expect(result.status).toBe("failed");
+    expect(result.diagnostics).toEqual([]);
+    expect(result.error).toBeDefined();
+    expect(result.error?.length).toBeLessThan(3000);
+    expect(result.error).not.toContain("xxxx");
   });
 
   it("builds default candidate lists for supported host platforms", () => {
@@ -300,7 +322,7 @@ describe("KiCad parsers", () => {
   });
 
   it("normalizes KiCad report shapes and rejects unknown documents", () => {
-    expect(parseKicadDiagnostics("", "drc")).toEqual([]);
+    expect(() => parseKicadDiagnostics("", "drc")).toThrow(/KiCad DRC report is empty/);
 
     // KiCad-shaped report: read only known KiCad fields, never loose warnings/ignored_checks.
     expect(
@@ -314,16 +336,18 @@ describe("KiCad parsers", () => {
       ).map((diagnostic) => diagnostic.ruleId),
     ).toEqual(["too_close"]);
 
-    // Explicit loose diagnostics/errors/warnings format is still supported.
+    // Explicit loose diagnostics/errors/warnings format is only accepted with the allowLoose option.
+    const looseReport = JSON.stringify({
+      diagnostics: [{ ruleId: "d", message: "diag" }],
+      errors: [{ ruleId: "e", message: "err" }],
+      warnings: [{ key: "w", description: "warn", path: "board.kicad_pcb" }],
+    });
+    expect(() => parseKicadDiagnostics(looseReport, "erc")).toThrow(/Unsupported/);
     expect(
-      parseKicadDiagnostics(
-        JSON.stringify({
-          diagnostics: [{ ruleId: "d", message: "diag" }],
-          errors: [{ ruleId: "e", message: "err" }],
-          warnings: [{ key: "w", description: "warn", path: "board.kicad_pcb" }],
-        }),
-        "erc",
-      ).map((diagnostic) => [diagnostic.ruleId, diagnostic.message]),
+      parseKicadDiagnostics(looseReport, "erc", { allowLoose: true }).map((diagnostic) => [
+        diagnostic.ruleId,
+        diagnostic.message,
+      ]),
     ).toEqual([
       ["d", "diag"],
       ["e", "err"],

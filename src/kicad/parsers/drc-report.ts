@@ -34,67 +34,57 @@ export interface KicadDiagnostic {
   raw: Record<string, unknown>;
 }
 
+export interface ParseKicadDiagnosticsOptions {
+  allowLoose?: boolean;
+}
+
 type KicadReportKind = "drc" | "erc";
 
-const KICAD_REPORT_FIELDS = [
-  "violations",
-  "unconnected_items",
-  "schematic_parity",
-  "sheets",
-  "ignored_checks",
-  "coordinate_units",
-] as const;
+const KICAD_SCHEMA_KIND_PATTERN = /(?:^|\/)(drc|erc)\.[^/]*$/i;
 
-const DRC_OPTIONAL_LIST_FIELDS = ["unconnected_items", "schematic_parity"] as const;
-
-const DIAGNOSTIC_ENTRY_FIELDS = {
-  type: "string",
-  rule: "string",
-  ruleId: "string",
-  key: "string",
-  severity: "string",
-  message: "string",
-  description: "string",
-  file: "string",
-  path: "string",
-  line: "int",
-  column: "int",
-} as const;
-
-const DIAGNOSTIC_ENTRY_FIELD_NAMES = Object.keys(DIAGNOSTIC_ENTRY_FIELDS) as Array<
-  keyof typeof DIAGNOSTIC_ENTRY_FIELDS
->;
-
-export function parseKicadDiagnostics(reportText: string, fallbackRule: string): KicadDiagnostic[] {
+export function parseKicadDiagnostics(
+  reportText: string,
+  fallbackRule: string,
+  options: ParseKicadDiagnosticsOptions = {},
+): KicadDiagnostic[] {
   if (!reportText.trim()) {
-    return [];
+    throw new Error(`KiCad ${fallbackRule.toUpperCase()} report is empty`);
   }
-  const parsed = JSON.parse(reportText) as unknown;
-
-  // Real KiCad reports are recognized first; a stray loose container field
-  // (for example `warnings`) is not a KiCad report field and is ignored.
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(reportText);
+  } catch (cause) {
+    throw new Error(
+      `Invalid KiCad ${fallbackRule.toUpperCase()} report format: not valid JSON (${cause instanceof Error ? cause.message : String(cause)}).`,
+    );
+  }
   if (isKicadReportDocument(parsed)) {
-    const kind = detectKicadReportKind(parsed);
+    const report: Record<string, unknown> = parsed;
+    const kind = detectKicadReportKind(report);
     if (kind === undefined) {
       throw new Error(
-        `Unsupported KiCad ${fallbackRule.toUpperCase()} report format: cannot determine the report kind (${schemaHint(parsed)}).`,
+        `Unsupported KiCad ${fallbackRule.toUpperCase()} report format: cannot determine the report kind (${schemaHint(report)}).`,
       );
     }
     if (kind !== fallbackRule) {
       throw new Error(
-        `Unsupported KiCad ${fallbackRule.toUpperCase()} report format: expected a ${kind} report, ${schemaHint(parsed)}`,
+        `Expected a KiCad ${fallbackRule.toUpperCase()} report but got ${kindArticle(kind)} ${kind.toUpperCase()} report (${schemaHint(report)})`,
       );
     }
-    return parseKicadReport(parsed, kind, fallbackRule);
+    return parseKicadReport(report, kind, fallbackRule);
   }
-  if (isLooseDiagnosticReport(parsed)) {
+  if (options.allowLoose && isLooseDiagnosticReport(parsed)) {
     return parseLooseReport(parsed, fallbackRule);
   }
   throw new Error(unsupportedReportMessage(fallbackRule));
 }
 
+function kindArticle(kind: KicadReportKind): string {
+  return kind === "erc" ? "an" : "a";
+}
+
 function unsupportedReportMessage(fallbackRule: string): string {
-  return `Unsupported KiCad ${fallbackRule.toUpperCase()} report format: expected a KiCad JSON report ($schema or known KiCad report fields) or a diagnostics/errors/warnings object.`;
+  return `Unsupported KiCad ${fallbackRule.toUpperCase()} report format: expected a KiCad JSON report ($schema or known KiCad report fields).`;
 }
 
 function isKicadReportDocument(value: unknown): value is Record<string, unknown> {
@@ -104,24 +94,34 @@ function isKicadReportDocument(value: unknown): value is Record<string, unknown>
   if (typeof value.$schema === "string") {
     return true;
   }
-  return KICAD_REPORT_FIELDS.some((field) => field in value);
+  return (
+    hasField(value, "violations") ||
+    hasField(value, "unconnected_items") ||
+    hasField(value, "schematic_parity") ||
+    hasField(value, "sheets") ||
+    hasField(value, "ignored_checks") ||
+    hasField(value, "coordinate_units")
+  );
+}
+
+function hasField(container: Record<string, unknown>, field: string): boolean {
+  return Object.hasOwn(container, field);
 }
 
 function detectKicadReportKind(value: Record<string, unknown>): KicadReportKind | undefined {
   if (typeof value.$schema === "string") {
-    if (value.$schema.includes("erc")) {
-      return "erc";
-    }
-    if (value.$schema.includes("drc")) {
-      return "drc";
+    const match = KICAD_SCHEMA_KIND_PATTERN.exec(value.$schema);
+    const kind = match?.[1];
+    if (kind) {
+      return kind.toLowerCase() as KicadReportKind;
     }
   }
   // Known KiCad report fields: a DRC report carries violations (and may
   // carry unconnected_items/schematic_parity); an ERC report carries sheets.
-  if ("violations" in value || "unconnected_items" in value || "schematic_parity" in value) {
+  if (hasField(value, "violations") || hasField(value, "unconnected_items") || hasField(value, "schematic_parity")) {
     return "drc";
   }
-  if ("sheets" in value) {
+  if (hasField(value, "sheets")) {
     return "erc";
   }
   return undefined;
@@ -134,30 +134,66 @@ function parseKicadReport(
 ): KicadDiagnostic[] {
   const diagnostics: KicadDiagnostic[] = [];
   const coordinateUnits = typeof report.coordinate_units === "string" ? report.coordinate_units : undefined;
-  const reportSchemaHint = schemaHint(report);
-
   if (kind === "drc") {
-    // A DRC report must have the violations list; unconnected_items and
-    // schematic_parity are optional but, when present, must be lists.
-    collectDiagnosticList(requireListField(report, "violations"), diagnostics, fallbackRule, coordinateUnits);
-    for (const field of DRC_OPTIONAL_LIST_FIELDS) {
-      if (field in report) {
-        collectDiagnosticList(requireListField(report, field), diagnostics, fallbackRule, coordinateUnits);
-      }
-    }
+    parseDrcReport(report, diagnostics, fallbackRule, coordinateUnits);
   } else {
-    // An ERC report must have the sheets list; every sheet must have the
-    // violations list.
-    for (const sheet of requireListField(report, "sheets")) {
-      if (!isRecord(sheet)) {
-        throw new Error(`Invalid KiCad ERC report: sheet entry must be an object, ${reportSchemaHint}`);
-      }
-      collectSheetDiagnostics(sheet, diagnostics, fallbackRule, coordinateUnits, reportSchemaHint);
-    }
+    parseErcReport(report, diagnostics, fallbackRule, coordinateUnits);
   }
-
   // ignored_checks is deliberately never read.
   return diagnostics;
+}
+
+function parseDrcReport(
+  report: Record<string, unknown>,
+  diagnostics: KicadDiagnostic[],
+  fallbackRule: string,
+  coordinateUnits: string | undefined,
+): void {
+  if (!hasField(report, "violations")) {
+    throw new Error(`Invalid KiCad report: missing required field "violations", ${schemaHint(report)}.`);
+  }
+  collectDiagnosticList(
+    requireList(report.violations, "violations", schemaHint(report)),
+    diagnostics,
+    fallbackRule,
+    coordinateUnits,
+  );
+  if (hasField(report, "unconnected_items")) {
+    collectDiagnosticList(
+      requireList(report.unconnected_items, "unconnected_items", schemaHint(report)),
+      diagnostics,
+      fallbackRule,
+      coordinateUnits,
+    );
+  }
+  if (hasField(report, "schematic_parity")) {
+    collectDiagnosticList(
+      requireList(report.schematic_parity, "schematic_parity", schemaHint(report)),
+      diagnostics,
+      fallbackRule,
+      coordinateUnits,
+    );
+  }
+}
+
+function parseErcReport(
+  report: Record<string, unknown>,
+  diagnostics: KicadDiagnostic[],
+  fallbackRule: string,
+  coordinateUnits: string | undefined,
+): void {
+  if (!hasField(report, "sheets")) {
+    throw new Error(`Invalid KiCad report: missing required field "sheets", ${schemaHint(report)}.`);
+  }
+  for (const sheet of requireList(report.sheets, "sheets", schemaHint(report))) {
+    if (!isRecord(sheet)) {
+      throw new Error(`Invalid KiCad ERC report: sheet entry must be an object, ${schemaHint(report)}.`);
+    }
+    if (!hasField(sheet, "violations")) {
+      throw new Error(`Invalid KiCad report: missing required field "violations", ${schemaHint(report)}.`);
+    }
+    collectSheetDiagnostics(sheet, diagnostics, fallbackRule, coordinateUnits);
+  }
 }
 
 function collectSheetDiagnostics(
@@ -165,29 +201,26 @@ function collectSheetDiagnostics(
   diagnostics: KicadDiagnostic[],
   fallbackRule: string,
   coordinateUnits: string | undefined,
-  reportSchemaHint: string,
 ): void {
-  // Every sheet must have the violations list.
-  const violations = requireListField(sheet, "violations", reportSchemaHint);
-  const extraRaw: Record<string, unknown> = {};
-  if (typeof sheet.path === "string") {
-    extraRaw.sheet = sheet.path;
+  const violations = requireList(sheet.violations, "violations", schemaHint(sheet));
+  const sheetDiagnostics: KicadDiagnostic[] = [];
+  collectDiagnosticList(violations, sheetDiagnostics, fallbackRule, coordinateUnits);
+  for (const diagnostic of sheetDiagnostics) {
+    if (typeof sheet.path === "string") {
+      diagnostic.raw.sheet = sheet.path;
+    }
+    if (typeof sheet.uuid_path === "string") {
+      diagnostic.raw.sheet_uuid_path = sheet.uuid_path;
+    }
+    diagnostics.push(diagnostic);
   }
-  if (typeof sheet.uuid_path === "string") {
-    extraRaw.sheet_uuid_path = sheet.uuid_path;
-  }
-  collectDiagnosticList(violations, diagnostics, fallbackRule, coordinateUnits, extraRaw);
 }
 
-function requireListField(container: Record<string, unknown>, field: string, schemaHintText?: string): unknown[] {
-  const hint = schemaHintText ?? schemaHint(container);
-  if (!(field in container)) {
-    throw new Error(`Invalid KiCad report: missing required field "${field}", ${hint}.`);
-  }
-  if (!Array.isArray(container[field])) {
+function requireList(value: unknown, field: string, hint: string): unknown[] {
+  if (!Array.isArray(value)) {
     throw new Error(`Invalid KiCad report: field "${field}" must be a list, ${hint}.`);
   }
-  return container[field] as unknown[];
+  return value;
 }
 
 function collectDiagnosticList(
@@ -195,15 +228,11 @@ function collectDiagnosticList(
   output: KicadDiagnostic[],
   fallbackRule: string,
   coordinateUnits: string | undefined,
-  extraRaw: Record<string, unknown> = {},
 ): void {
   for (const item of items) {
     const diagnostic = normalizeKiCadDiagnosticEntry(item, fallbackRule);
     if (coordinateUnits === "mm") {
       diagnostic.raw.coordinate_units = "mm";
-    }
-    for (const [key, value] of Object.entries(extraRaw)) {
-      diagnostic.raw[key] = value;
     }
     output.push(diagnostic);
   }
@@ -213,27 +242,20 @@ function normalizeKiCadDiagnosticEntry(item: unknown, fallbackRule: string): Kic
   if (!isRecord(item)) {
     throw new Error(`Invalid KiCad diagnostic entry: expected an object, got ${describeUnknown(item)}.`);
   }
-  for (const field of DIAGNOSTIC_ENTRY_FIELD_NAMES) {
-    if (!(field in item)) {
-      continue;
-    }
-    if (!matchesDiagnosticEntryField(item[field], DIAGNOSTIC_ENTRY_FIELDS[field])) {
-      throw new Error(
-        `Invalid KiCad diagnostic field "${field}": expected ${DIAGNOSTIC_ENTRY_FIELDS[field]}, got ${describeUnknown(item[field])}.`,
-      );
-    }
+  const schemaResult = kicadDiagnosticSchema.safeParse(item);
+  if (!schemaResult.success) {
+    throw new Error(`Invalid KiCad diagnostic entry: ${firstZodIssueMessage(schemaResult.error)}`);
   }
   const message = firstUsableText(item);
   if (message === undefined) {
-    const type = typeof item.type === "string" ? item.type : undefined;
-    if (type === undefined) {
+    if (typeof item.type !== "string") {
       throw new Error(
         `Invalid KiCad diagnostic entry: no usable field (expected a message, description, or type), got ${describeUnknown(item)}.`,
       );
     }
-    const syntheticMessage = `KiCad reported ${type} without a description`;
+    const syntheticMessage = `KiCad reported ${item.type} without a description`;
     return {
-      ruleId: type,
+      ruleId: item.type,
       severity: optionalString(item.severity),
       message: syntheticMessage,
       file: optionalString(item.file) ?? optionalString(item.path),
@@ -254,11 +276,17 @@ function normalizeKiCadDiagnosticEntry(item: unknown, fallbackRule: string): Kic
 }
 
 function ruleIdFromEntry(item: Record<string, unknown>): string | undefined {
-  for (const field of ["ruleId", "rule", "type", "key"] as const) {
-    const value = item[field];
-    if (typeof value === "string" && value.length > 0) {
-      return value;
-    }
+  if (typeof item.ruleId === "string" && item.ruleId.length > 0) {
+    return item.ruleId;
+  }
+  if (typeof item.rule === "string" && item.rule.length > 0) {
+    return item.rule;
+  }
+  if (typeof item.type === "string" && item.type.length > 0) {
+    return item.type;
+  }
+  if (typeof item.key === "string" && item.key.length > 0) {
+    return item.key;
   }
   return undefined;
 }
@@ -273,11 +301,16 @@ function firstUsableText(item: Record<string, unknown>): string | undefined {
   return undefined;
 }
 
-function matchesDiagnosticEntryField(value: unknown, expected: string): boolean {
-  if (expected === "string") {
-    return typeof value === "string";
+function firstZodIssueMessage(error: z.ZodError): string {
+  const issue = error.issues[0];
+  if (!issue) {
+    return "invalid diagnostic entry";
   }
-  return typeof value === "number" && Number.isInteger(value) && value > 0;
+  const path = issue.path.map((segment) => (typeof segment === "string" ? segment : String(segment))).join(".");
+  if (path === "") {
+    return issue.message;
+  }
+  return `field "${path}": ${issue.message}`;
 }
 
 function optionalString(value: unknown): string | undefined {
@@ -316,8 +349,7 @@ function isLooseDiagnosticReport(value: unknown): value is Record<string, unknow
   if (!isRecord(value)) {
     return false;
   }
-  // Explicit loose format: only diagnostics/errors/warnings containers.
-  return ["diagnostics", "errors", "warnings"].some((field) => Array.isArray(value[field]));
+  return "diagnostics" in value || "errors" in value || "warnings" in value;
 }
 
 function parseLooseReport(report: Record<string, unknown>, fallbackRule: string): KicadDiagnostic[] {
@@ -326,32 +358,14 @@ function parseLooseReport(report: Record<string, unknown>, fallbackRule: string)
     throw new Error(`Unsupported KiCad ${fallbackRule.toUpperCase()} report format: invalid diagnostics payload.`);
   }
   const diagnostics: KicadDiagnostic[] = [];
-  for (const key of ["diagnostics", "errors", "warnings"] as const) {
-    for (const diagnostic of parsed.data[key] ?? []) {
-      const normalized = normalizeLooseDiagnostic(diagnostic, fallbackRule);
-      if (normalized) {
-        diagnostics.push(normalized);
-      }
-    }
+  for (const diagnostic of parsed.data.diagnostics ?? []) {
+    diagnostics.push(normalizeKiCadDiagnosticEntry(diagnostic, fallbackRule));
+  }
+  for (const diagnostic of parsed.data.errors ?? []) {
+    diagnostics.push(normalizeKiCadDiagnosticEntry(diagnostic, fallbackRule));
+  }
+  for (const diagnostic of parsed.data.warnings ?? []) {
+    diagnostics.push(normalizeKiCadDiagnosticEntry(diagnostic, fallbackRule));
   }
   return diagnostics;
-}
-
-function normalizeLooseDiagnostic(
-  row: z.infer<typeof kicadDiagnosticSchema>,
-  fallbackRule: string,
-): KicadDiagnostic | undefined {
-  const message = row.message ?? row.description;
-  if (!message) {
-    return undefined;
-  }
-  return {
-    ruleId: row.ruleId ?? row.rule ?? row.type ?? row.key ?? fallbackRule,
-    severity: row.severity,
-    message,
-    file: row.file ?? row.path,
-    line: row.line,
-    column: row.column,
-    raw: { ...row },
-  };
 }

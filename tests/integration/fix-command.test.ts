@@ -442,6 +442,48 @@ fail-on: never
     expect(staged.stdout).toContain("unrelated.txt");
   });
 
+  it("shows the empty report error for --drc-report", async () => {
+    const root = await writeFixableWorkspace();
+    const drcReport = path.join(root, "empty.json");
+    await fs.writeFile(drcReport, "", "utf8");
+    const streams = captureStreams();
+
+    const code = await runCli(["fix", root, "--dry-run", "--drc-report", "empty.json"], streams);
+
+    expect(code).toBe(2);
+    expect(streams.stderrText()).toContain("KiCad DRC report is empty");
+  });
+
+  it("prints suggestions from a loose diagnostics report passed with --drc-report", async () => {
+    const root = await writeFixableWorkspace();
+    const drcReport = path.join(root, "drc-loose.json");
+    await fs.writeFile(
+      drcReport,
+      JSON.stringify({
+        errors: [
+          {
+            rule: "clearance",
+            severity: "error",
+            message: "increase clearance between track and pad to 0.25 mm",
+            file: "fix.kicad_pcb",
+            line: 3,
+            column: 5,
+            suggestedFix: "Increase the board setup clearance to 0.25 mm.",
+          },
+        ],
+      }),
+      "utf8",
+    );
+    const streams = captureStreams();
+
+    expect(await runCli(["fix", root, "--dry-run", "--drc-report", "drc-loose.json"], streams)).toBe(0);
+
+    expect(streams.stdoutText()).toContain("DRC suggested fixes");
+    expect(streams.stdoutText()).toContain("drc.clearance");
+    expect(streams.stdoutText()).toContain("fix.kicad_pcb:3");
+    expect(streams.stdoutText()).toContain("Increase the board setup clearance to 0.25 mm.");
+  });
+
   it("prints KiCad DRC report suggestions without mutating the board file", async () => {
     const root = await writeFixableWorkspace();
     const drcReport = path.join(root, "drc.json");

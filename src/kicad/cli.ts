@@ -85,33 +85,32 @@ export async function runKicadReport(
     await fs.rm(tempDir, { recursive: true, force: true }).catch(() => undefined);
   }
   let parseError: string | undefined;
-  if (!reportText.trim() && result.code === 0) {
-    // KiCad exited successfully but wrote no report: that is a failure, not
-    // a clean result.
-    parseError = `${kind.toUpperCase()} report file is missing or empty`;
-  }
-  if (!parseError) {
-    try {
-      const diagnostics = parseKicadDiagnostics(reportText, kind);
-      if (result.code === 0) {
-        return { status: diagnostics.length > 0 ? "failed" : "passed", diagnostics };
-      }
-      if (diagnostics.length > 0) {
-        return { status: "failed", diagnostics };
-      }
-    } catch (cause) {
-      parseError = cause instanceof Error ? cause.message : String(cause);
-      // Fall through to textual error.
+  try {
+    const diagnostics = parseKicadDiagnostics(reportText, kind);
+    if (result.code === 0) {
+      return { status: diagnostics.length > 0 ? "failed" : "passed", diagnostics };
     }
+    if (diagnostics.length > 0) {
+      return { status: "failed", diagnostics };
+    }
+  } catch (cause) {
+    parseError = cause instanceof Error ? cause.message : String(cause);
   }
-  const outputText = redactControlCharacters(`${result.stdout}\n${result.stderr}\n${reportText}`).trim();
-  const error = result.timedOut
-    ? `${kind.toUpperCase()} timed out`
-    : [parseError, outputText].filter(Boolean).join("\n") || `${kind.toUpperCase()} report could not be parsed.`;
+  if (result.timedOut) {
+    return { status: "failed", diagnostics: [], error: `${kind.toUpperCase()} timed out` };
+  }
+  if (parseError !== undefined) {
+    // The report could not be understood: the finding message is the parse
+    // error plus (a truncated) stderr. The report text is never included.
+    const stderr = redactControlCharacters(result.stderr).slice(0, 2000);
+    const error = [parseError, stderr].filter(Boolean).join("\n");
+    return { status: "failed", diagnostics: [], error };
+  }
+  const outputText = redactControlCharacters(`${result.stdout}\n${result.stderr}`).trim();
   return {
     status: "failed",
     diagnostics: [],
-    error,
+    error: outputText || `${kind.toUpperCase()} report could not be parsed.`,
   };
 }
 

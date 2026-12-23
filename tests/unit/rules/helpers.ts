@@ -89,7 +89,7 @@ const output = args[args.indexOf("--output") + 1];
 const isDrc = args.includes("drc");
 const payload = isDrc
   ? { violations: [{ rule: "track_too_close", severity: "error", message: "clearance", file: args.at(-1), line: 12, column: 3 }] }
-  : { diagnostics: [{ rule: "unconnected_pin", severity: "warning", message: "pin", file: args.at(-1), line: 7, column: 1 }] };
+  : { sheets: [{ path: "/", violations: [{ rule: "unconnected_pin", severity: "warning", message: "pin", file: args.at(-1), line: 7, column: 1 }] }] };
 fs.writeFileSync(output, JSON.stringify(payload));
 process.exit(1);
 `,
@@ -104,9 +104,14 @@ process.exit(1);
   return script;
 }
 
-export async function emptyFailingKicadCli(dir: string): Promise<string> {
+export async function emptyFailingKicadCli(dir: string, kind: "drc" | "erc" = "drc"): Promise<string> {
   const script = path.join(dir, process.platform === "win32" ? "empty-kicad-cli.cmd" : "empty-kicad-cli");
   const js = path.join(dir, "empty-kicad.mjs");
+  const report = JSON.stringify(
+    kind === "erc"
+      ? { $schema: "https://schemas.kicad.org/erc.v1.json", sheets: [{ path: "/", violations: [] }] }
+      : { $schema: "https://schemas.kicad.org/drc.v1.json", violations: [] },
+  );
   await fs.writeFile(
     js,
     `import fs from "node:fs";
@@ -116,7 +121,7 @@ if (args[0] === "version" || args[0] === "--version") {
   process.exit(0);
 }
 const output = args[args.indexOf("--output") + 1];
-fs.writeFileSync(output, "{}");
+fs.writeFileSync(output, ${report});
 process.exit(1);
 `,
     "utf8",

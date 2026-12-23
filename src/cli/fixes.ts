@@ -714,7 +714,7 @@ async function planDrcSuggestions(
     return;
   }
   const reportPath = resolveInsideRoot(root, drcReport);
-  const diagnostics = parseKicadDiagnostics(await readTextFile(reportPath), "drc");
+  const diagnostics = parseKicadDiagnostics(await readTextFile(reportPath), "drc", { allowLoose: true });
   for (const diagnostic of diagnostics) {
     const suggestion = suggestionFromDiagnostic(diagnostic.raw, diagnostic.message);
     if (!suggestion) {

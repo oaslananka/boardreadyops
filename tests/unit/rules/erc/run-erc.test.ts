@@ -25,7 +25,7 @@ describe("erc.kicad", () => {
     const overridden = await runPipeline({ path: fixture, kicadCli: cli, rules: ["erc.kicad"], failOn: "never" });
     expect(overridden.findings.find((finding) => finding.ruleId === "erc.unconnected_pin")?.severity).toBe("low");
 
-    const emptyCli = await emptyFailingKicadCli(fixture);
+    const emptyCli = await emptyFailingKicadCli(fixture, "erc");
     const failed = await runPipeline({ path: fixture, kicadCli: emptyCli, rules: ["erc.kicad"], failOn: "never" });
     expectRule(failed, "erc.kicad", 1);
   });
