@@ -68166,10 +68166,8 @@ function parseKicadDiagnostics(reportText, fallbackRule, options = {}) {
   let parsed;
   try {
     parsed = JSON.parse(reportText);
-  } catch (cause) {
-    throw new Error(
-      `Invalid KiCad ${fallbackRule.toUpperCase()} report format: not valid JSON (${cause instanceof Error ? cause.message : String(cause)}).`
-    );
+  } catch {
+    throw new Error(`Invalid KiCad ${fallbackRule.toUpperCase()} report format: not valid JSON.`);
   }
   if (isKicadReportDocument(parsed)) {
     const report = parsed;
@@ -68292,7 +68290,7 @@ function collectSheetDiagnostics(sheet, diagnostics, fallbackRule, coordinateUni
 }
 function requireList(value, field, hint) {
   if (!Array.isArray(value)) {
-    throw new Error(`Invalid KiCad report: field "${field}" must be a list, ${hint}.`);
+    throw new TypeError(`Invalid KiCad report: field "${field}" must be a list, ${hint}.`);
   }
   return value;
 }
@@ -68307,7 +68305,7 @@ function collectDiagnosticList(items, output3, fallbackRule, coordinateUnits) {
 }
 function normalizeKiCadDiagnosticEntry(item2, fallbackRule) {
   if (!isRecord(item2)) {
-    throw new Error(`Invalid KiCad diagnostic entry: expected an object, got ${describeUnknown(item2)}.`);
+    throw new TypeError(`Invalid KiCad diagnostic entry: expected an object, got ${describeUnknown(item2)}.`);
   }
   const schemaResult = kicadDiagnosticSchema.safeParse(item2);
   if (!schemaResult.success) {
@@ -68394,9 +68392,15 @@ function describeUnknown(value) {
 function schemaHint(value) {
   const schema = value.$schema;
   if (typeof schema === "string") {
-    return `$schema: ${schema}`;
+    return `$schema: ${lastSchemaPathPart(schema)}`;
   }
   return "no $schema declared";
+}
+function lastSchemaPathPart(schema) {
+  const withoutQueryOrFragment = schema.split(/[?#]/, 1)[0] ?? "";
+  const slash = withoutQueryOrFragment.lastIndexOf("/");
+  const lastPart = slash >= 0 ? withoutQueryOrFragment.slice(slash + 1) : withoutQueryOrFragment;
+  return redactControlCharacters(lastPart).replace(/[\r\n\t]/g, " ").slice(0, 80);
 }
 function isRecord(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);

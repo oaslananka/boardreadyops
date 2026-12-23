@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { redactControlCharacters } from "../../util/strings.js";
 
 const kicadDiagnosticSchema = z
   .object({
@@ -53,10 +54,8 @@ export function parseKicadDiagnostics(
   let parsed: unknown;
   try {
     parsed = JSON.parse(reportText);
-  } catch (cause) {
-    throw new Error(
-      `Invalid KiCad ${fallbackRule.toUpperCase()} report format: not valid JSON (${cause instanceof Error ? cause.message : String(cause)}).`,
-    );
+  } catch {
+    throw new Error(`Invalid KiCad ${fallbackRule.toUpperCase()} report format: not valid JSON.`);
   }
   if (isKicadReportDocument(parsed)) {
     const report: Record<string, unknown> = parsed;
@@ -218,7 +217,7 @@ function collectSheetDiagnostics(
 
 function requireList(value: unknown, field: string, hint: string): unknown[] {
   if (!Array.isArray(value)) {
-    throw new Error(`Invalid KiCad report: field "${field}" must be a list, ${hint}.`);
+    throw new TypeError(`Invalid KiCad report: field "${field}" must be a list, ${hint}.`);
   }
   return value;
 }
@@ -240,7 +239,7 @@ function collectDiagnosticList(
 
 function normalizeKiCadDiagnosticEntry(item: unknown, fallbackRule: string): KicadDiagnostic {
   if (!isRecord(item)) {
-    throw new Error(`Invalid KiCad diagnostic entry: expected an object, got ${describeUnknown(item)}.`);
+    throw new TypeError(`Invalid KiCad diagnostic entry: expected an object, got ${describeUnknown(item)}.`);
   }
   const schemaResult = kicadDiagnosticSchema.safeParse(item);
   if (!schemaResult.success) {
@@ -334,9 +333,18 @@ function describeUnknown(value: unknown): string {
 function schemaHint(value: Record<string, unknown>): string {
   const schema = value.$schema;
   if (typeof schema === "string") {
-    return `$schema: ${schema}`;
+    return `$schema: ${lastSchemaPathPart(schema)}`;
   }
   return "no $schema declared";
+}
+
+function lastSchemaPathPart(schema: string): string {
+  const withoutQueryOrFragment = schema.split(/[?#]/, 1)[0] ?? "";
+  const slash = withoutQueryOrFragment.lastIndexOf("/");
+  const lastPart = slash >= 0 ? withoutQueryOrFragment.slice(slash + 1) : withoutQueryOrFragment;
+  return redactControlCharacters(lastPart)
+    .replace(/[\r\n\t]/g, " ")
+    .slice(0, 80);
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

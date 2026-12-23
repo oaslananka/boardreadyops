@@ -111,7 +111,7 @@ describe("parseKicadDiagnostics report validation", () => {
       results: [{ type: "clearance", description: "x" }],
     });
     expect(() => parseKicadDiagnostics(text, "drc")).toThrow(/missing required field "violations"/);
-    expect(() => parseKicadDiagnostics(text, "drc")).toThrow(/\$schema: https:\/\/schemas\.kicad\.org\/drc\.v2\.json/);
+    expect(() => parseKicadDiagnostics(text, "drc")).toThrow(/\$schema: drc\.v2\.json/);
   });
 
   it("rejects a document that only declares kicad_version", () => {
@@ -165,9 +165,7 @@ describe("parseKicadDiagnostics report validation", () => {
       sheets: [{ path: "/", violations: [] }],
     });
     expect(() => parseKicadDiagnostics(ercReport, "drc")).toThrow(/Expected a KiCad DRC report but got an ERC report/);
-    expect(() => parseKicadDiagnostics(ercReport, "drc")).toThrow(
-      /\$schema: https:\/\/schemas\.kicad\.org\/erc\.v1\.json/,
-    );
+    expect(() => parseKicadDiagnostics(ercReport, "drc")).toThrow(/\$schema: erc\.v1\.json/);
 
     const drcReport = JSON.stringify({ violations: [] });
     expect(() => parseKicadDiagnostics(drcReport, "erc")).toThrow(/Expected a KiCad ERC report but got a DRC report/);
@@ -179,9 +177,7 @@ describe("parseKicadDiagnostics report validation", () => {
       sheets: [{ path: "/" }],
     });
     expect(() => parseKicadDiagnostics(ercReport, "erc")).toThrow(/missing required field "violations"/);
-    expect(() => parseKicadDiagnostics(ercReport, "erc")).toThrow(
-      /\$schema: https:\/\/schemas\.kicad\.org\/erc\.v1\.json/,
-    );
+    expect(() => parseKicadDiagnostics(ercReport, "erc")).toThrow(/\$schema: erc\.v1\.json/);
   });
 
   it("takes the kind from the last path part of the $schema URL", () => {
@@ -204,6 +200,44 @@ describe("parseKicadDiagnostics report validation", () => {
   it("rejects an empty report instead of returning a clean result", () => {
     expect(() => parseKicadDiagnostics("", "drc")).toThrow(/KiCad DRC report is empty/);
     expect(() => parseKicadDiagnostics("   ", "erc")).toThrow(/KiCad ERC report is empty/);
+  });
+
+  it("keeps a 1 MB $schema short in the error message", () => {
+    const schema = `https://schemas.kicad.org/${"a".repeat(1024 * 1024)}.json`;
+    let message = "";
+    try {
+      parseKicadDiagnostics(JSON.stringify({ $schema: schema }), "drc");
+    } catch (error) {
+      message = error instanceof Error ? error.message : String(error);
+    }
+    expect(message).toContain("cannot determine the report kind");
+    expect(message.length).toBeGreaterThan(0);
+    expect(message.length).toBeLessThan(300);
+  });
+
+  it("removes escape sequences and line breaks from the $schema hint", () => {
+    const schema = "https://schemas.kicad.org/\u001b[31mdrc\n::error::x.json";
+    let message = "";
+    try {
+      parseKicadDiagnostics(JSON.stringify({ $schema: schema }), "drc");
+    } catch (error) {
+      message = error instanceof Error ? error.message : String(error);
+    }
+    expect(message).not.toContain("\u001b[31m");
+    expect(message).not.toContain("\n::error::x");
+    expect(message).not.toContain("\u001b");
+    expect(message).not.toContain("\n");
+  });
+
+  it("does not echo the report text for invalid JSON", () => {
+    let message = "";
+    try {
+      parseKicadDiagnostics('{"a": SECRET_NAM', "drc");
+    } catch (error) {
+      message = error instanceof Error ? error.message : String(error);
+    }
+    expect(message).toContain("not valid JSON");
+    expect(message).not.toContain("SECRET_NAM");
   });
 
   it("reports the manager hostile cases as errors or as synthetic diagnostics", () => {
