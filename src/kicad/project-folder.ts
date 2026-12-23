@@ -14,7 +14,8 @@ export function withoutProjectFolder(diagnostic: KicadDiagnostic, inputFile: str
   const folder = path.dirname(path.resolve(inputFile));
   if (folder === path.dirname(folder)) return diagnostic;
   const spellings = new Set([folder, folder.replaceAll("\\", "/")]);
-  const rename = (text: string): string => [...spellings].reduce(renameFolder, text);
+  const rename = (text: string): string =>
+    [...spellings].reduce((done, spelling) => renameFolder(done, spelling), text);
   return { ...diagnostic, message: rename(diagnostic.message), raw: renameIn(diagnostic.raw, rename) };
 }
 

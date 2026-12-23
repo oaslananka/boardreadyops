@@ -66,6 +66,29 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
+  kicad-plugin:
+    name: binary / kicad-plugin
+    if: startsWith(github.ref, 'refs/tags/v') || inputs['release-tag'] != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    needs: release-assets
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          ref: ${{ inputs['release-tag'] || github.ref }}
+          persist-credentials: false
+      - name: Build and upload the KiCad plugin
+        if: hashFiles('packages/kicad-plugin/build.py') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs['release-tag'] || github.ref_name }}
+        run: |
+          set -euo pipefail
+          python3 packages/kicad-plugin/build.py
+          gh release upload "${RELEASE_TAG}" packages/kicad-plugin/dist/* --clobber
+
   release-assets:
     name: binary / release-assets
     runs-on: ubuntu-24.04

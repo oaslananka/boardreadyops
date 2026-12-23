@@ -26,6 +26,8 @@ export interface CommonCliOptions {
   project?: string;
   mode?: "warn" | "enforce";
   executionPolicy?: "safe" | "standard";
+  /** The project is not trusted: none of its code runs, and it cannot choose where files are written. */
+  safeMode?: boolean;
   releaseMode?: "prototype" | "pilot" | "production";
   requireKicad?: boolean;
   kicadCli?: string;
@@ -83,7 +85,7 @@ export function pipelineInputFromCli(
     project: options.project,
     config: options.config,
     mode: options.mode ?? "warn",
-    executionPolicy: options.executionPolicy ?? "standard",
+    executionPolicy: options.executionPolicy ?? (options.safeMode ? "safe" : "standard"),
     releaseMode: options.releaseMode,
     requireKicad: options.requireKicad ?? false,
     kicadCli: options.kicadCli,
@@ -148,6 +150,12 @@ function resolveResultExitCode(result: RunResult, mode: CommonCliOptions["mode"]
   return runResultIsNonPass(result) ? 1 : 0;
 }
 
+/** The configuration without the files that the project wants to have written. */
+function withoutReports(loaded: LoadedConfig): LoadedConfig {
+  const { report: _report, ...config } = loaded.config;
+  return { ...loaded, config };
+}
+
 type Streams = { stdout: NodeJS.WritableStream; stderr: NodeJS.WritableStream };
 
 /** A person reads the output, and no report takes its place. */
@@ -208,7 +216,7 @@ export async function runCommand(
     // The preparation and the first run share what they find out; in watch mode every later run starts anew.
     let nextScope = createRunScope(onStep);
     const preparation = await nextScope.run(() => prepareRun(root, options, streams, locale, runtime.signal));
-    const { loaded } = preparation;
+    const loaded = options.safeMode ? withoutReports(preparation.loaded) : preparation.loaded;
     if (preparation.exitCode !== undefined) {
       return finish(preparation.exitCode);
     }
@@ -311,7 +319,8 @@ export async function runCommand(
 export function addRunOptions(command: Command): Command {
   return addCommonOptions(command)
     .option("--html [path]", "write the HTML report with the drawing of the board")
-    .option("--no-open", "do not open the HTML report in the browser");
+    .option("--no-open", "do not open the HTML report in the browser")
+    .option("--safe-mode", "for a project from somebody else: run no plugins and write only the reports named here");
 }
 
 export function addCommonOptions(command: Command): Command {
