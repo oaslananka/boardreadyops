@@ -41,14 +41,11 @@ function withinLimit<T>(value: T, bytes: number, maxBytes: number): BoundedFileR
   return bytes > maxBytes ? { status: "tooLarge", bytes } : { status: "ok", value, bytes };
 }
 
-/** Reads a text file; a missing or unreadable file is a result, not an error. */
+/** Reads a UTF-8 text file with the limit on its size on disk. */
 export async function readTextFileLimited(file: string, maxBytes: number): Promise<BoundedFileRead<string>> {
-  try {
-    const text = await readTextFile(file);
-    return withinLimit(text, Buffer.byteLength(text, "utf8"), maxBytes);
-  } catch {
-    return { status: "missing" };
-  }
+  const read = await readBinaryFileLimited(file, maxBytes);
+  // TextDecoder drops a leading byte order mark, as readTextFile does.
+  return read.status === "ok" ? { ...read, value: new TextDecoder().decode(read.value) } : read;
 }
 
 /** Reads a binary file; a missing or unreadable file is a result, not an error. */

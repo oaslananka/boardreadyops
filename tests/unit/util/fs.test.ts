@@ -60,9 +60,11 @@ describe("size-limited readers", () => {
     expect(await read(path.dirname(file), 100)).toEqual({ status: "missing" });
   });
 
-  it("strips the byte order mark before measuring text", async () => {
+  it("measures text on disk and strips the byte order mark", async () => {
     const file = await withTempFile(Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), Buffer.from("ab")]));
-    expect(await readTextFileLimited(file, 2)).toEqual({ status: "ok", value: "ab", bytes: 2 });
+    expect(await readTextFileLimited(file, 5)).toEqual({ status: "ok", value: "ab", bytes: 5 });
+    const invalid = await withTempFile(Buffer.from([0xff, 0xff]));
+    expect(await readTextFileLimited(invalid, 2)).toEqual({ status: "ok", value: "\ufffd\ufffd", bytes: 2 });
   });
 });
 
