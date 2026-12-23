@@ -32,6 +32,8 @@ export interface KicadDiagnostic {
   file?: string | undefined;
   line?: number | undefined;
   column?: number | undefined;
+  /** Report-level coordinate units, kept outside raw so existing fingerprints do not change. */
+  coordinateUnits?: string | undefined;
   raw: Record<string, unknown>;
 }
 
@@ -230,6 +232,9 @@ function collectDiagnosticList(
 ): void {
   for (const item of items) {
     const diagnostic = normalizeKiCadDiagnosticEntry(item, fallbackRule);
+    if (coordinateUnits !== undefined) {
+      diagnostic.coordinateUnits = coordinateUnits;
+    }
     if (coordinateUnits === "mm") {
       diagnostic.raw.coordinate_units = "mm";
     }

@@ -478,6 +478,25 @@
         "location": {
           "type": "object"
         },
+        "affectedItems": {
+          "type": "array",
+          "description": "Objects named by a tool diagnostic, with only fields the tool actually reported.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "uuid": { "type": "string" },
+              "kind": { "type": "string" },
+              "reference": { "type": "string" },
+              "pad": { "type": "string" },
+              "net": { "type": "string" },
+              "layer": { "type": "string" },
+              "layers": { "type": "array", "items": { "type": "string" } },
+              "x": { "type": "number" },
+              "y": { "type": "number" }
+            }
+          }
+        },
         "details": {
           "type": "object"
         },
