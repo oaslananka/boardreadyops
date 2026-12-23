@@ -922,16 +922,15 @@ export const kicadHelp: Record<string, KicadHelp> = {
   },
 };
 
+const helpByKey = new Map(Object.entries(kicadHelp));
+
 function extractValues(message: string): string[] {
   const parts: string[] = [];
-  const distance =
-    /([\d]+(?:[.,][\d]+)?)\s*(mm|mils?|in|deg|°)\s*;\s*actual\s+([\d]+(?:[.,][\d]+)?)\s*(mm|mils?|in|deg|°)/i.exec(
-      message,
-    );
+  const distance = /([\d.,]*\d)\s*(mm|mils?|in|deg|°)\s*;\s*actual\s+([\d.,]*\d)\s*(mm|mils?|in|deg|°)/i.exec(message);
   if (distance) {
     parts.push(`required ${distance[1]} ${distance[2]}, actual ${distance[3]} ${distance[4]}`);
   } else {
-    const required = /\brequired\s+([\d]+(?:[.,][\d]+)?)\s*(mm|mils?|in)\b/i.exec(message);
+    const required = /\brequired\s+([\d.,]*\d)\s*(mm|mils?|in)\b/i.exec(message);
     if (required) {
       parts.push(`required ${required[1]} ${required[2]}`);
     }
@@ -956,11 +955,8 @@ function extractValues(message: string): string[] {
 
 /** Explains a KiCad DRC/ERC finding in plain language, or returns nothing for unknown keys. */
 export function explainKicadFinding(ruleKey: string | undefined, message: string): FixSuggestion | undefined {
-  if (!ruleKey || !Object.hasOwn(kicadHelp, ruleKey)) {
-    return undefined;
-  }
-  const help = kicadHelp[ruleKey];
-  if (!help) {
+  const help = ruleKey === undefined ? undefined : helpByKey.get(ruleKey);
+  if (help === undefined) {
     return undefined;
   }
   const values = extractValues(message);

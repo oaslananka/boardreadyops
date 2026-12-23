@@ -96563,15 +96563,14 @@ var kicadHelp = {
     ]
   }
 };
+var helpByKey = new Map(Object.entries(kicadHelp));
 function extractValues(message) {
   const parts = [];
-  const distance2 = /([\d]+(?:[.,][\d]+)?)\s*(mm|mils?|in|deg|°)\s*;\s*actual\s+([\d]+(?:[.,][\d]+)?)\s*(mm|mils?|in|deg|°)/i.exec(
-    message
-  );
+  const distance2 = /([\d.,]*\d)\s*(mm|mils?|in|deg|°)\s*;\s*actual\s+([\d.,]*\d)\s*(mm|mils?|in|deg|°)/i.exec(message);
   if (distance2) {
     parts.push(`required ${distance2[1]} ${distance2[2]}, actual ${distance2[3]} ${distance2[4]}`);
   } else {
-    const required3 = /\brequired\s+([\d]+(?:[.,][\d]+)?)\s*(mm|mils?|in)\b/i.exec(message);
+    const required3 = /\brequired\s+([\d.,]*\d)\s*(mm|mils?|in)\b/i.exec(message);
     if (required3) {
       parts.push(`required ${required3[1]} ${required3[2]}`);
     }
@@ -96594,11 +96593,8 @@ function extractValues(message) {
   return parts;
 }
 function explainKicadFinding(ruleKey, message) {
-  if (!ruleKey || !Object.hasOwn(kicadHelp, ruleKey)) {
-    return void 0;
-  }
-  const help = kicadHelp[ruleKey];
-  if (!help) {
+  const help = ruleKey === void 0 ? void 0 : helpByKey.get(ruleKey);
+  if (help === void 0) {
     return void 0;
   }
   const values = extractValues(message);
