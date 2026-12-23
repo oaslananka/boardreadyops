@@ -6,6 +6,7 @@ import type {
 } from "../core/config.js";
 import type { Severity } from "../core/findings.js";
 import type { Logger } from "../core/logger.js";
+import { runResultIsNonPass } from "../core/not-checked.js";
 import type { RunResult } from "../core/result.js";
 import { DiscordNotifier } from "./discord/DiscordNotifier.js";
 import { EmailNotifier } from "./email/EmailNotifier.js";
@@ -73,14 +74,19 @@ export function notificationPayloadFromResult(
   links: NotificationPayload["links"] = {},
 ): NotificationPayload {
   const severity = result.summary.maxSeverity === "none" ? "info" : result.summary.maxSeverity;
+  const notChecked = result.notChecked ?? [];
+  const nonPass = runResultIsNonPass(result);
+  const title = notificationTitle(result.summary.total, notChecked.length);
+  const summary =
+    nonPass && notChecked.length > 0
+      ? `${summaryText(result.summary.total, severity)} ${notChecked.length} rule(s) could not be checked.`
+      : summaryText(result.summary.total, severity);
   return {
-    title:
-      result.summary.total === 0
-        ? "BoardReadyOps passed"
-        : `BoardReadyOps found ${result.summary.total} ${findingWord(result.summary.total)}`,
-    summary: summaryText(result.summary.total, severity),
+    title,
+    summary,
     severity,
     findings: result.findings,
+    ...(notChecked.length > 0 ? { notChecked } : {}),
     links: {
       ...(links.reportUrl ? { reportUrl: links.reportUrl } : {}),
       ...(links.runUrl ? { runUrl: links.runUrl } : {}),
@@ -117,6 +123,16 @@ function summaryText(total: number, severity: Severity): string {
 
 function findingWord(total: number): string {
   return total === 1 ? "finding" : "findings";
+}
+
+function notificationTitle(total: number, notCheckedCount: number): string {
+  if (total === 0 && notCheckedCount > 0) {
+    return `BoardReadyOps could not check ${notCheckedCount} rule(s)`;
+  }
+  if (total === 0) {
+    return "BoardReadyOps passed";
+  }
+  return `BoardReadyOps found ${total} ${findingWord(total)}`;
 }
 
 function notifierFailureReason(error: unknown): string {

@@ -155,6 +155,10 @@ outputs:
     description: Count of medium findings.
   low:
     description: Count of low findings.
+  failed:
+    description: Whether the run is non-pass, including rules that could not run.
+  not-checked:
+    description: Count of rules that could not run.
   sarif-path:
     description: SARIF output path if produced.
   json-path:

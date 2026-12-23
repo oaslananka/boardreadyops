@@ -449,4 +449,76 @@ describe("formatReviewComment", () => {
     };
     expect(formatReviewComment(noAtRisk)).not.toContain("### BOM Supply-Chain Risk");
   });
+
+  it("renders not-checked rules grouped by project and message and counts them in the decision", () => {
+    const entries = [
+      "bom.missing-mpn",
+      "bom.lifecycle",
+      "bom.availability",
+      "bom.allowed",
+      "bom.single-source",
+      "bom.sourcing-completeness",
+      "bom.aml-compliance",
+      "bom.cost",
+      "bom.dnp-consistency",
+    ].map((ruleId) => ({
+      ruleId,
+      project: "main.kicad_pro",
+      message: "BOM schematic hierarchy is missing, unsafe or ambiguous.",
+    }));
+    const body = formatReviewComment({
+      ...result([]),
+      summary: { ...summary([]), failed: true },
+      notChecked: entries,
+    });
+
+    expect(body).toContain("Decision: ❌ FAIL");
+    expect(body).toContain("9 check(s) could not run");
+    expect(body).toContain("### Not checked");
+    expect(body).toContain("BOM schematic hierarchy is missing, unsafe or ambiguous.");
+    expect(body).toContain("`bom.missing-mpn`");
+    expect(body).toContain("`bom.dnp-consistency`");
+    // One grouped line for the same project+message.
+    expect(body.match(/BOM schematic hierarchy is missing, unsafe or ambiguous\./g)).toHaveLength(1);
+  });
+
+  it("renders an old result without notChecked exactly as before", () => {
+    const base = result([]);
+    const body = formatReviewComment(base);
+    expect(body).not.toContain("Not checked");
+    expect(body).not.toContain("could not run");
+    expect(body).toContain("Decision: ✅ PASS");
+  });
+
+  it("escapes not-checked messages so markdown, mentions, html and line breaks do not inject", () => {
+    const body = formatReviewComment({
+      ...result([]),
+      summary: { ...summary([]), failed: true },
+      notChecked: [
+        {
+          ruleId: "bom.evidence",
+          project: "main.kicad_pro",
+          message: "Broken [link](http://evil) @name <b>tag</b>\nsecond line",
+        },
+        {
+          ruleId: "bom.missing-mpn",
+          project: "main.kicad_pro",
+          message: String.raw`\[x](http://y)`,
+        },
+      ],
+    });
+
+    expect(body).not.toContain("@name");
+    expect(body).not.toContain("<b>");
+    expect(body).not.toContain("http://evil");
+    expect(body).not.toContain("http://y");
+    expect(body).not.toMatch(/\[link\]\(http:\/\/evil\)/);
+    expect(body).toContain("&#91;link&#93;(");
+    expect(body).toContain("### Not checked");
+    expect(body).toContain("&#64;name");
+    expect(body).toContain("&lt;b&gt;");
+    // The message stays on one line (line break collapsed) and link/mention/html are neutralized.
+    expect(body).toContain("Broken &#91;link&#93;(http:&#8203;//evil) &#64;name &lt;b&gt;tag&lt;/b&gt; second line");
+    expect(body).toContain("&#92;&#91;x&#93;(http:&#8203;//y)");
+  });
 });

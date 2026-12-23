@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import * as core from "@actions/core";
 import { createLogger, type Logger } from "../core/logger.js";
+import { runResultIsNonPass } from "../core/not-checked.js";
 import { runPipeline } from "../core/pipeline.js";
 import type { RunResult } from "../core/result.js";
 import { emitAnnotations } from "../report/annotations.js";
@@ -96,7 +97,7 @@ export async function runAction(): Promise<void> {
     failed: result.summary.failed,
     latency_ms: Math.round(performance.now() - startedAt),
   });
-  if (result.summary.failed) {
+  if (runResultIsNonPass(result)) {
     throw new Error(
       `BoardReadyOps found ${result.summary.total} finding(s) at or above the configured fail-on threshold.`,
     );

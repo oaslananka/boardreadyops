@@ -11,6 +11,7 @@ export function formatSarif(result: RunResult): string {
     }
   }
   const ruleTagsByRuleId = buildRuleTagsIndex();
+  const notChecked = result.notChecked ?? [];
   const sarif = {
     version: "2.1.0",
     $schema: "https://json.schemastore.org/sarif-2.1.0.json",
@@ -37,6 +38,23 @@ export function formatSarif(result: RunResult): string {
             })),
           },
         },
+        ...(notChecked.length > 0
+          ? {
+              invocations: [
+                {
+                  executionSuccessful: false,
+                  toolExecutionNotifications: notChecked.map((entry) => ({
+                    descriptor: { id: "rule.not-checked" },
+                    level: "error",
+                    message: {
+                      text: `Rule ${entry.ruleId} could not be checked for ${entry.project}: ${entry.message}`,
+                    },
+                    associatedRule: { id: entry.ruleId },
+                  })),
+                },
+              ],
+            }
+          : {}),
         results: result.findings.map((finding) => {
           const context = reportFindingContext(finding);
           return {
