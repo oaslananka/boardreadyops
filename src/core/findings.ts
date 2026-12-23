@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import type { FindingAffectedItem } from "../util/affected-item.js";
 import { compareCodePoints, stableStringify } from "../util/strings.js";
 
 const severityNames = ["critical", "high", "medium", "low", "info"] as const;
@@ -37,7 +38,10 @@ export interface Finding {
       layer?: string | undefined;
       units: "mm" | "in";
     };
+    /** Schematic sheet path for findings that come from a sheet rather than a board. */
+    sheet?: string | undefined;
   };
+  affectedItems?: FindingAffectedItem[] | undefined;
   details?: Record<string, unknown> | undefined;
   references?: string[] | undefined;
   fix?: FixSuggestion | undefined;

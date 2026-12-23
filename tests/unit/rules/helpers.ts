@@ -74,9 +74,16 @@ export async function writeFixture(files: Record<string, string>): Promise<strin
   return temp;
 }
 
-export async function fakeKicadCli(dir: string): Promise<string> {
+export async function fakeKicadCli(dir: string, payloadOverride?: unknown): Promise<string> {
   const script = path.join(dir, process.platform === "win32" ? "kicad-cli.cmd" : "kicad-cli");
   const js = path.join(dir, "fake-kicad.mjs");
+  const payloadExpression =
+    payloadOverride === undefined
+      ? `const isDrc = args.includes("drc");
+const payload = isDrc
+  ? { violations: [{ rule: "track_too_close", severity: "error", message: "clearance", file: args.at(-1), line: 12, column: 3 }] }
+  : { sheets: [{ path: "/", violations: [{ rule: "unconnected_pin", severity: "warning", message: "pin", file: args.at(-1), line: 7, column: 1 }] }] };`
+      : `const payload = ${JSON.stringify(payloadOverride)};`;
   await fs.writeFile(
     js,
     `import fs from "node:fs";
@@ -86,10 +93,7 @@ if (args[0] === "version" || args[0] === "--version") {
   process.exit(0);
 }
 const output = args[args.indexOf("--output") + 1];
-const isDrc = args.includes("drc");
-const payload = isDrc
-  ? { violations: [{ rule: "track_too_close", severity: "error", message: "clearance", file: args.at(-1), line: 12, column: 3 }] }
-  : { sheets: [{ path: "/", violations: [{ rule: "unconnected_pin", severity: "warning", message: "pin", file: args.at(-1), line: 7, column: 1 }] }] };
+${payloadExpression}
 fs.writeFileSync(output, JSON.stringify(payload));
 process.exit(1);
 `,
