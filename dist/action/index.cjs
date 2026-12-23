@@ -96564,17 +96564,29 @@ var kicadHelp = {
   }
 };
 var helpByKey = new Map(Object.entries(kicadHelp));
+var measureUnits = /* @__PURE__ */ new Set(["mm", "mil", "mils", "in", "deg", "\xB0"]);
+function measureAt(words, index) {
+  if (index < 0) return void 0;
+  const amount = words.at(index) ?? "";
+  const unit = (words.at(index + 1) ?? "").replace(",", "");
+  return /^\d[\d.,]*$/.test(amount) && measureUnits.has(unit.toLowerCase()) ? `${amount} ${unit}` : void 0;
+}
+function extractDistance(text) {
+  const words = text.split(/[\s();]+/);
+  const actualAt = words.indexOf("actual");
+  const limit = measureAt(words, actualAt - 2);
+  const actual = actualAt < 0 ? void 0 : measureAt(words, actualAt + 1);
+  if (limit && actual) return `required ${limit}, actual ${actual}`;
+  const requiredAt = words.findIndex((word) => word.toLowerCase() === "required");
+  const required3 = requiredAt < 0 ? void 0 : measureAt(words, requiredAt + 1);
+  return required3 ? `required ${required3}` : void 0;
+}
 function extractValues(message) {
   const text = message.slice(0, 1e3);
   const parts = [];
-  const distance2 = /(\d+(?:[.,]\d+)?)\s*(mm|mils?|in|deg|°)\s*;\s*actual\s+(\d+(?:[.,]\d+)?)\s*(mm|mils?|in|deg|°)/i.exec(text);
+  const distance2 = extractDistance(text);
   if (distance2) {
-    parts.push(`required ${distance2[1]} ${distance2[2]}, actual ${distance2[3]} ${distance2[4]}`);
-  } else {
-    const required3 = /\brequired\s+(\d+(?:[.,]\d+)?)\s*(mm|mils?|in)\b/i.exec(text);
-    if (required3) {
-      parts.push(`required ${required3[1]} ${required3[2]}`);
-    }
+    parts.push(distance2);
   }
   const twoNets = /\bnets?\s+'?([a-z0-9_.:/+-]+)'?\s+and\s+'?([a-z0-9_.:/+-]+)'?/i.exec(text);
   if (twoNets) {

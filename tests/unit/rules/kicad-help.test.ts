@@ -76,6 +76,14 @@ describe("kicad help", () => {
     expect(help?.steps?.[0]).toContain("Inspect → Design Rules Checker");
   });
 
+  it("fills in required and actual values for a board edge clearance message", () => {
+    const help = explainKicadFinding(
+      "copper_edge_clearance",
+      "Board edge clearance violation (required 0.5000 mm, actual 0.0000 mm)",
+    );
+    expect(help?.description).toContain("required 0.5000 mm, actual 0.0000 mm");
+  });
+
   it("keeps copper_edge_clearance readable without values", () => {
     const help = explainKicadFinding("copper_edge_clearance", "Board edge clearance violation");
     expect(help?.description).toBe(

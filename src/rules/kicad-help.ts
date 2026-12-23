@@ -924,18 +924,32 @@ export const kicadHelp: Record<string, KicadHelp> = {
 
 const helpByKey = new Map(Object.entries(kicadHelp));
 
+const measureUnits = new Set(["mm", "mil", "mils", "in", "deg", "°"]);
+
+function measureAt(words: readonly string[], index: number): string | undefined {
+  if (index < 0) return undefined;
+  const amount = words.at(index) ?? "";
+  const unit = (words.at(index + 1) ?? "").replace(",", "");
+  return /^\d[\d.,]*$/.test(amount) && measureUnits.has(unit.toLowerCase()) ? `${amount} ${unit}` : undefined;
+}
+
+function extractDistance(text: string): string | undefined {
+  const words = text.split(/[\s();]+/);
+  const actualAt = words.indexOf("actual");
+  const limit = measureAt(words, actualAt - 2);
+  const actual = actualAt < 0 ? undefined : measureAt(words, actualAt + 1);
+  if (limit && actual) return `required ${limit}, actual ${actual}`;
+  const requiredAt = words.findIndex((word) => word.toLowerCase() === "required");
+  const required = requiredAt < 0 ? undefined : measureAt(words, requiredAt + 1);
+  return required ? `required ${required}` : undefined;
+}
+
 function extractValues(message: string): string[] {
   const text = message.slice(0, 1000);
   const parts: string[] = [];
-  const distance =
-    /(\d+(?:[.,]\d+)?)\s*(mm|mils?|in|deg|°)\s*;\s*actual\s+(\d+(?:[.,]\d+)?)\s*(mm|mils?|in|deg|°)/i.exec(text);
+  const distance = extractDistance(text);
   if (distance) {
-    parts.push(`required ${distance[1]} ${distance[2]}, actual ${distance[3]} ${distance[4]}`);
-  } else {
-    const required = /\brequired\s+(\d+(?:[.,]\d+)?)\s*(mm|mils?|in)\b/i.exec(text);
-    if (required) {
-      parts.push(`required ${required[1]} ${required[2]}`);
-    }
+    parts.push(distance);
   }
   const twoNets = /\bnets?\s+'?([a-z0-9_.:/+-]+)'?\s+and\s+'?([a-z0-9_.:/+-]+)'?/i.exec(text);
   if (twoNets) {
