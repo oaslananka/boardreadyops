@@ -1,125 +1,59 @@
 # BoardReadyOps Roadmap
 
-BoardReadyOps is **Hardware Release Authority**: the trust layer between hardware engineering and physical production.
+BoardReadyOps tells a hardware engineer what is wrong with a KiCad board before it is ordered, where it is on the board, and how to fix it. It runs on your own computer or in your own CI.
 
-This file is intentionally a concise public summary. It is **not** a third roadmap authority.
+This page is a short copy of the roadmap. It is **not** a third roadmap authority: [#758](https://github.com/oaslananka/boardreadyops/issues/758) is the canonical product roadmap, and when the two disagree the issue wins. Shipped versions are listed in [Releases](https://github.com/oaslananka/boardreadyops/releases). The hosted dashboard is not being extended for now.
 
-## Roadmap authorities
+## Done in the source, released after 1.75.0
 
-- [#758 — Product strategy and sequencing](https://github.com/oaslananka/boardreadyops/issues/758) is the canonical product roadmap.
-- [#191 — Platform and delivery dependencies](https://github.com/oaslananka/boardreadyops/issues/191) is the canonical repository, cloud, GitHub App, execution, security, and delivery roadmap.
-- [BoardReadyOps — Public Roadmap](https://github.com/users/oaslananka/projects/21) shows current execution.
-- Historical milestones and shipped versions belong in [Releases](https://github.com/oaslananka/boardreadyops/releases), not in a competing roadmap narrative.
+### Results that can be trusted
 
-When this summary and either authority disagree, the issue authority wins.
+- KiCad reports are read completely, without false findings ([#1753](https://github.com/oaslananka/boardreadyops/issues/1753))
+- Findings know their place on the board ([#1754](https://github.com/oaslananka/boardreadyops/issues/1754))
+- One failing check does not hide the others ([#1755](https://github.com/oaslananka/boardreadyops/issues/1755))
+- A first run needs no configuration ([#1756](https://github.com/oaslananka/boardreadyops/issues/1756))
+- Plain explanations and concrete fixes ([#1757](https://github.com/oaslananka/boardreadyops/issues/1757))
+- Vulnerable dependencies ([#1768](https://github.com/oaslananka/boardreadyops/issues/1768))
 
-## Product lifecycle
+### See the board
 
-The product is organized around one release-to-production lifecycle:
+- Board drawings and pictures ([#1758](https://github.com/oaslananka/boardreadyops/issues/1758))
+- [Board report](reports/html.md) ([#1759](https://github.com/oaslananka/boardreadyops/issues/1759))
+- [One command](cli.md#one-command) ([#1760](https://github.com/oaslananka/boardreadyops/issues/1760))
+- Time to the first result ([#1765](https://github.com/oaslananka/boardreadyops/issues/1765))
 
-```text
-Design Source
-→ Change Impact
-→ Native ERC / DRC
-→ Policy
-→ Fabrication Artifact Verification
-→ Release Passport
-→ Approval / Waiver
-→ Manufacturer Handoff
-→ As-Built Record
-→ Production Outcome
-→ Continuous Supply / Security Watch
-→ Audit / Field Traceability
-```
+### Part of the daily work
 
-The north-star measure is **verified production releases under active BoardReadyOps policy**.
+- Pull request comment with the changed board ([#1761](https://github.com/oaslananka/boardreadyops/issues/1761))
+- [Live report while editing](cli.md#watch-a-project) ([#1762](https://github.com/oaslananka/boardreadyops/issues/1762))
+- Fabrication order package ([#1763](https://github.com/oaslananka/boardreadyops/issues/1763))
 
-## Current product sequence
+### Where engineers already are
 
-These are **product sequence** groupings, not engineering execution phases. The numeric **Phase 0–8** model remains canonical only in [master-execution-status.md](development/master-execution-status.md); implementation work keeps its numeric phase/workstream assignment there.
+- KiCad 11 ([#1764](https://github.com/oaslananka/boardreadyops/issues/1764)); see the [support matrix](support-matrix.md) for what is tested
+- Checks from kicad-mcp-pro ([#1766](https://github.com/oaslananka/boardreadyops/issues/1766))
+- [Button inside KiCad](how-to/kicad-plugin.md) ([#1769](https://github.com/oaslananka/boardreadyops/issues/1769))
 
-### Product sequence 1 — Release trust
+## Now
 
-Goal: provide reliable evidence for an explicit, human-controlled manufacturing release decision; automated checks alone do not authorize fabrication.
+- README, website and documentation ([#1767](https://github.com/oaslananka/boardreadyops/issues/1767))
 
-- [#753](https://github.com/oaslananka/boardreadyops/issues/753) — fabrication artifact parsing, mask/paste and measured board-edge clearance implementation is complete; live customer source-to-export acceptance is tracked separately.
-- [#770](https://github.com/oaslananka/boardreadyops/issues/770) — paste/stencil, mask and board-edge manufacturing closure. **Complete.**
-- [#771](https://github.com/oaslananka/boardreadyops/issues/771) — source-to-export attestation implementation tracking **closed**; independent customer-run and signed-handoff acceptance remains open under [#1197](https://github.com/oaslananka/boardreadyops/issues/1197), [#154](https://github.com/oaslananka/boardreadyops/issues/154), and [#1161](https://github.com/oaslananka/boardreadyops/issues/1161).
+## Later
 
-Exit condition: exact parsed evidence may block, heuristic evidence warns by default, and retained release evidence can be tied to the approved source revision.
+- [#757](https://github.com/oaslananka/boardreadyops/issues/757) — clause-oriented evidence projection
+- [#42](https://github.com/oaslananka/boardreadyops/issues/42) and [#44](https://github.com/oaslananka/boardreadyops/issues/44) stay open for the running hosted service
 
-### Product sequence 2 — Continuous product assurance
+## What has not been verified
 
-Goal: identify production impact even when no Git commit changes.
+- **Complete.** [#770](https://github.com/oaslananka/boardreadyops/issues/770), paste/stencil, mask and board-edge manufacturing checks.
+- Source-to-export attestation tracking ([#771](https://github.com/oaslananka/boardreadyops/issues/771)) is closed. Independent customer-run and signed-handoff acceptance has not been done ([#1197](https://github.com/oaslananka/boardreadyops/issues/1197) was closed as not planned), so matching exported files are not proof that they came from the reviewed source.
 
-- [#449](https://github.com/oaslananka/boardreadyops/issues/449) — continuous supplier monitoring and affected-product/release impact. **Complete.**
-- [#755](https://github.com/oaslananka/boardreadyops/issues/755) — shipped-board security/CVE impact. **Complete.**
+## Rules
 
-Exit condition: BoardReadyOps can re-evaluate tracked releases from external supply/security changes with explicit evidence quality and affected-release mapping.
-
-### Product sequence 3 — Manufacturing truth
-
-Goal: connect what was approved to what was actually manufactured.
-
-- [#448](https://github.com/oaslananka/boardreadyops/issues/448) — verifiable Hardware Release Passport v1. **Complete.**
-- [#450](https://github.com/oaslananka/boardreadyops/issues/450) — release-linked production outcome ingestion pilot. **Complete.**
-- [#756](https://github.com/oaslananka/boardreadyops/issues/756) — approved-versus-as-built reconciliation implementation **complete**; independent real-production acceptance remains a separate task.
-- [#447](https://github.com/oaslananka/boardreadyops/issues/447) — PR-native hardware change-impact implementation tracking **closed**; real customer-facing Review completion remains open under [#1161](https://github.com/oaslananka/boardreadyops/issues/1161).
-
-Exit condition: an approved release can be linked to manufacturer handoff, batch/as-built data, substitutions, and production outcomes without requiring a deep MES integration.
-
-### Product sequence 4 — Evidence, compliance, and enterprise trust
-
-Goal: project the release record into the governance and evidence views customers already need.
-
-- [#757](https://github.com/oaslananka/boardreadyops/issues/757) — clause-oriented audit evidence projection.
-- [#45](https://github.com/oaslananka/boardreadyops/issues/45) — organization policy inheritance and repository overrides.
-- [#41](https://github.com/oaslananka/boardreadyops/issues/41) — customer-hosted execution hardening.
-- [#451](https://github.com/oaslananka/boardreadyops/issues/451) — release-to-production Evidence Graph foundation **complete**.
-
-These remain downstream of release trust and manufacturing truth unless a live production security or correctness blocker requires an earlier bounded change.
-
-## Current delivery dependencies
-
-Product sequencing above is constrained by the platform roadmap in [#191](https://github.com/oaslananka/boardreadyops/issues/191).
-
-### GitHub Cloud GA
-
-- [#149](https://github.com/oaslananka/boardreadyops/issues/149) — operationalize target-repository GitHub Actions execution.
-- [#42](https://github.com/oaslananka/boardreadyops/issues/42) — private-repository and fork safe-execution policy.
-- [#154](https://github.com/oaslananka/boardreadyops/issues/154) — validate isolation across two installations.
-
-These remain blocked until the required real-environment acceptance evidence is available.
-
-### Dashboard, evidence, and lifecycle controls
-
-- [#25](https://github.com/oaslananka/boardreadyops/issues/25) — hosted run dashboard; implementation is substantially complete but final acceptance depends on the GitHub GA isolation boundary.
-- [#44](https://github.com/oaslananka/boardreadyops/issues/44) — metadata/artifact retention, deletion, privacy, and lifecycle controls.
-
-### Enterprise execution and governance
-
-Enterprise execution and governance items are summarized once in **Product sequence 4** above; their delivery dependencies and sequencing remain canonical in [#191](https://github.com/oaslananka/boardreadyops/issues/191).
-
-## Architecture discipline
-
-The roadmap does not imply a default move to a shared BoardReadyOps worker fleet, Kubernetes, an external broker, a workflow engine, a language rewrite, or cell-based tenant isolation.
-
-Those changes require measured operational or contractual triggers. The current architecture keeps the control plane responsible for orchestration and state while customer-source execution remains in reviewed target-repository workflows or outbound customer-hosted agents.
-
-## Priority discipline
-
-- **P0** — release blocker, trust/correctness failure, source/artifact integrity risk, false-PASS risk, critical shared foundation, or production security/compliance blocker.
-- **P1** — high-value product/commercial differentiation or major production capability.
-- **P2** — important expansion after core foundations.
-- **P3** — maintenance, polish, or intentionally deferred work.
-
-The next proof is not “more features.” It is a trustworthy release authority used on real hardware releases, followed by continuous impact, as-built traceability, production outcomes, and evidence/compliance workflows.
-
-Current external acceptance remains tracked in [#1161](https://github.com/oaslananka/boardreadyops/issues/1161) (end-to-end user journey), [#154](https://github.com/oaslananka/boardreadyops/issues/154) (cross-installation execution isolation), and [#1197](https://github.com/oaslananka/boardreadyops/issues/1197) (customer-run signed artifact verification). Closed source-tracking issues do not constitute independent fabrication approval.
+- A wrong result is fixed before a new feature.
+- The tool never says that a board is certified or that a manufacturer has accepted it.
+- Design files stay with the user.
 
 ## Contributing
 
-- Discuss scope on the relevant roadmap or implementation issue.
-- Use an RFC for significant architecture or product decisions.
-- Do not create a parallel roadmap document; update [#758](https://github.com/oaslananka/boardreadyops/issues/758), [#191](https://github.com/oaslananka/boardreadyops/issues/191), or this concise summary as appropriate.
-- Follow the [Contributing guide](../CONTRIBUTING.md) for implementation workflow.
+Discuss scope on [#758](https://github.com/oaslananka/boardreadyops/issues/758) or on the implementation issue, and follow the [Contributing guide](../CONTRIBUTING.md). Do not create a parallel roadmap document.

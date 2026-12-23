@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { BrandMarkIcon } from "../components/brand-mark.js";
+import { CopyButton } from "../components/copy-button.js";
 import { installUrl, LandingHeroActions, LandingNavActions } from "../components/landing-actions.js";
 import { PublicStructuredData } from "../components/public-structured-data.js";
 import { SignInFeedbackFromUrl } from "../components/sign-in-feedback.js";
@@ -11,7 +12,7 @@ import { applicationHref } from "../lib/marketing-surface.js";
 
 export const metadata: Metadata = {
   title: { absolute: "BoardReadyOps — Know what stands between your board and production." },
-  description: "Checks whether a hardware board is ready to fabricate, on every pull request.",
+  description: "Finds what is wrong with a KiCad board before you order it, where it is, and how to fix it.",
   alternates: {
     canonical: "/",
     types: {
@@ -19,6 +20,9 @@ export const metadata: Metadata = {
     },
   },
 };
+
+const quickStartCommand = "npx boardreadyops";
+const reportDemoHref = "/demo/royalblue54l-report.html";
 
 const proofItems = [
   "Layout and schematic rule checks",
@@ -333,96 +337,99 @@ export default function HomePage() {
         <Suspense fallback={null}>
           <SignInFeedbackFromUrl />
         </Suspense>
-        <section className="border-b border-border py-20" aria-labelledby="landing-heading">
-          <div className="mx-auto grid max-w-6xl grid-cols-1 gap-12 px-6 lg:grid-cols-[3fr_2fr] lg:items-center">
-            <div>
-              <p className="text-sm font-medium text-primary">Hardware release intelligence for every CAD workflow</p>
-              <h1 id="landing-heading" className="mt-3 text-4xl font-bold leading-tight text-foreground sm:text-5xl">
+        <section className="border-b border-border py-12 sm:py-16" aria-labelledby="landing-heading">
+          <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-6 lg:grid-cols-[2fr_3fr] lg:items-center">
+            <div className="min-w-0">
+              <h1 id="landing-heading" className="text-4xl font-bold leading-tight text-foreground sm:text-5xl">
                 Know what stands between your board and production.
               </h1>
               <p className="mt-4 text-lg text-muted-foreground">
+                BoardReadyOps tells you what is wrong with a KiCad board before you order it, where it is on the board,
+                and how to fix it.
+              </p>
+              <div className="mt-6 flex flex-wrap items-center gap-3 rounded-md border border-border bg-card p-3">
+                <code className="min-w-0 flex-1 px-1 text-base text-foreground">{quickStartCommand}</code>
+                <CopyButton label="Copy" value={quickStartCommand} accessibleLabel="Copy the command" />
+              </div>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Run it in a folder with a KiCad project. It changes nothing there, and your design files stay on your
+                computer.
+              </p>
+              <a
+                className={`${buttonVariants({ variant: "secondary", size: "lg" })} mt-5`}
+                href="https://docs.boardreadyops.com/action/"
+              >
+                Add to GitHub Actions
+              </a>
+            </div>
+
+            <figure className="min-w-0 overflow-hidden rounded-xl border border-border bg-card shadow-lg">
+              <a
+                href={reportDemoHref}
+                className="block focus-visible:outline-2 focus-visible:outline-ring"
+                aria-label="Open the board report of the RoyalBlue54L Feather"
+              >
+                <picture>
+                  <source media="(max-width: 640px)" srcSet="/demo/royalblue54l-report-phone.webp" />
+                  {/* biome-ignore lint/performance/noImgElement: A screenshot of the report with known intrinsic dimensions. */}
+                  <img
+                    src="/demo/royalblue54l-report.webp"
+                    width={1400}
+                    height={860}
+                    alt="The board report: the board between two rulers, with the list of problems beside it"
+                    decoding="async"
+                    fetchPriority="high"
+                    className="h-auto w-full"
+                  />
+                </picture>
+              </a>
+              <figcaption className="border-t border-border px-5 py-3 text-sm text-muted-foreground">
+                <a href={reportDemoHref} className="font-semibold text-primary underline underline-offset-4">
+                  Open this report
+                </a>
+                . The board is{" "}
+                <a
+                  href="https://github.com/LordsBoards/RoyalBlue54L-Feather-Hardware"
+                  className="text-primary underline"
+                >
+                  RoyalBlue54L Feather
+                </a>{" "}
+                by LordsBoards (CERN-OHL-P-2.0). The report is not a manufacturing approval.
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section className="border-b border-border py-16" aria-labelledby="github-app-heading">
+          <div className="mx-auto max-w-6xl px-6">
+            <div className="flex max-w-2xl flex-col gap-2">
+              <h2 id="github-app-heading" className="text-2xl font-bold text-foreground sm:text-3xl">
+                On pull requests, with the GitHub App.
+              </h2>
+              <p className="text-sm text-muted-foreground">
                 Connect a GitHub repository, check the exact design revision, and open visual findings. Your source and
                 branch protections stay in GitHub. Already using BoardReadyOps? Sign in to revisit your connected
                 repositories and review their existing results without reinstalling the GitHub App.
               </p>
-              <div className="mt-6 flex flex-wrap items-center gap-3">
-                <Suspense
-                  fallback={
-                    <a className={`${buttonVariants({ variant: "default", size: "lg" })} gap-2`} href={installUrl}>
-                      <span>Install on GitHub</span>
-                      <span aria-hidden="true">↗</span>
-                    </a>
-                  }
-                >
-                  <LandingHeroActions />
-                </Suspense>
-              </div>
-              <ul
-                className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground"
-                aria-label="What BoardReadyOps does"
-              >
-                <li>Local CLI or GitHub Actions</li>
-                <li>Clear blockers before you order</li>
-                <li>Your repository stays in charge</li>
-              </ul>
             </div>
-
-            <aside
-              className="overflow-hidden rounded-xl border border-border bg-card shadow-lg"
-              aria-label="What a run looks like"
-            >
-              <div className="flex flex-wrap items-center gap-2 border-b border-border px-5 py-4 text-xs text-muted-foreground">
-                <span className="size-2 rounded-full bg-primary" aria-hidden="true" />
-                Sample PCB · RoyalBlue54L Feather
-                <span className="ml-auto rounded-md border border-border px-2 py-1">Illustrative sample</span>
-              </div>
-              <figure>
-                <a
-                  href="/demo/royalblue54l-pcb.webp"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="View the full KiCad example board"
-                  className="block overflow-hidden bg-muted/30 focus-visible:outline-2 focus-visible:outline-ring"
-                >
-                  {/* biome-ignore lint/performance/noImgElement: Source-faithful local KiCad plot with known intrinsic dimensions. */}
-                  <img
-                    src="/demo/royalblue54l-pcb.webp"
-                    width={1400}
-                    height={820}
-                    alt="Actual KiCad board render of the open-source RoyalBlue54L Feather PCB, with ICs, pads, traces and USB connector"
-                    decoding="async"
-                    className="aspect-[1400/820] w-full object-contain"
-                  />
-                </a>
-                <figcaption className="border-t border-border px-5 py-3 text-xs text-muted-foreground">
-                  Open-source{" "}
-                  <a
-                    href="https://github.com/LordsBoards/RoyalBlue54L-Feather-Hardware"
-                    className="text-primary underline"
-                  >
-                    RoyalBlue54L Feather
-                  </a>{" "}
-                  KiCad render. A design example, not an actual BoardReadyOps verdict or manufacturing clearance.
-                </figcaption>
-              </figure>
-              <div className="space-y-3 px-5 py-4">
-                <h2 className="text-base font-semibold text-foreground">Your board. One next step.</h2>
-                <ol
-                  className="grid grid-cols-3 gap-2 text-center text-xs"
-                  aria-label="Three steps to a hardware review"
-                >
-                  <li className="rounded-lg bg-muted/50 px-2 py-3 font-medium">1 · Connect</li>
-                  <li className="rounded-lg bg-muted/50 px-2 py-3 font-medium">2 · Check</li>
-                  <li className="rounded-lg bg-muted/50 px-2 py-3 font-medium">3 · Review</li>
-                </ol>
-                <a
-                  href="#live-demos"
-                  className="inline-flex min-h-10 items-center text-sm font-semibold text-primary underline underline-offset-4"
-                >
-                  See a real, verifiable run
-                </a>
-              </div>
-            </aside>
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <Suspense
+                fallback={
+                  <a className={`${buttonVariants({ variant: "default", size: "lg" })} gap-2`} href={installUrl}>
+                    <span>Install on GitHub</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                }
+              >
+                <LandingHeroActions />
+              </Suspense>
+              <a
+                href="#live-demos"
+                className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-4"
+              >
+                See a real, verifiable run
+              </a>
+            </div>
           </div>
         </section>
 

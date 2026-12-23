@@ -67,9 +67,11 @@ describe("HomePage", () => {
     expect(text).toContain("Know what stands between your board and production.");
   });
 
-  it("leads with a genuine labeled KiCad PCB view, not a wall of mock release-verdict text", () => {
+  it("leads with a picture of a real board report that the visitor can open", () => {
     const html = renderToStaticMarkup(HomePage());
-    expect(html).toContain('src="/demo/royalblue54l-pcb.webp"');
+    expect(html).toContain('src="/demo/royalblue54l-report.webp"');
+    expect(html).toContain('srcSet="/demo/royalblue54l-report-phone.webp"');
+    expect(html).toContain('href="/demo/royalblue54l-report.html"');
     expect(html).toContain('width="1400"');
     expect(html).toContain("RoyalBlue54L Feather");
     expect(html).toContain('aria-label="Engineering glossary"');
@@ -77,10 +79,17 @@ describe("HomePage", () => {
     expect(html).toContain("Review");
   });
 
-  it("visibly labels the hero evidence stack as an illustrative sample review", () => {
-    const text = collectText(HomePage());
-    expect(text).toContain("Sample PCB · RoyalBlue54L Feather");
-    expect(text).toContain("Illustrative sample");
+  it("names the board of the picture, its author and its licence", () => {
+    const text = collectText(HomePage()).replace(/\s+/gu, " ");
+    expect(text).toContain("RoyalBlue54L Feather");
+    expect(text).toContain("by LordsBoards (CERN-OHL-P-2.0)");
+  });
+
+  it("shows the command before the GitHub App", () => {
+    const html = renderToStaticMarkup(HomePage());
+    expect(html).toContain("npx boardreadyops");
+    expect(html).toContain('aria-label="Copy the command"');
+    expect(html.indexOf("npx boardreadyops")).toBeLessThan(html.indexOf("Install on GitHub", html.indexOf("<main")));
   });
 
   it("reconciles manufacturing generation and validation in the release FAQ", () => {

@@ -7,14 +7,13 @@ describe("public roadmap authority contract", () => {
   const roadmapPath = resolve(repoRoot, "docs/ROADMAP.md");
   const masterStatusPath = resolve(repoRoot, "docs/development/master-execution-status.md");
 
-  it("keeps the public roadmap concise and points to the two canonical authorities", () => {
+  it("keeps the public roadmap a short copy of the one canonical roadmap issue", () => {
     const roadmap = readFileSync(roadmapPath, "utf8");
 
     expect(roadmap).toContain("canonical product roadmap");
     expect(roadmap).toContain("issues/758");
-    expect(roadmap).toContain("canonical repository, cloud, GitHub App, execution, security, and delivery roadmap");
-    expect(roadmap).toContain("issues/191");
     expect(roadmap).toContain("not** a third roadmap authority");
+    expect(roadmap).not.toContain("issues/191");
     expect(roadmap).not.toContain("Epic #261");
     expect(roadmap).not.toContain("Epic #277");
   });
@@ -24,7 +23,7 @@ describe("public roadmap authority contract", () => {
     expect(roadmap).toContain("**Complete.**");
     expect(roadmap).toContain("issues/770");
     expect(roadmap).toContain("issues/771");
-    expect(roadmap).toContain("independent customer-run and signed-handoff acceptance remains open");
+    expect(roadmap).toContain("Independent customer-run and signed-handoff acceptance has not been done");
     expect(roadmap).not.toContain("currently blocked on the active board-edge geometry work");
     expect(roadmap).not.toContain("design decision required");
   });
