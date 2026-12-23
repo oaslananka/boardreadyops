@@ -56,6 +56,12 @@ function parseRotation(node: SexprListNode): number | undefined {
   return parseDecimal(listValue(node, 1));
 }
 
+function isUnitScale(node: SexprListNode): boolean {
+  return (
+    node.children.length === 3 && [listValue(node, 1), listValue(node, 2)].every((value) => parseDecimal(value) === 1)
+  );
+}
+
 function parseTransformPlacement(node: SexprListNode): FootprintPlacement | undefined {
   const translateNodes = directChildLists(node, "translate");
   const rotateNodes = directChildLists(node, "rotate");
@@ -66,8 +72,7 @@ function parseTransformPlacement(node: SexprListNode): FootprintPlacement | unde
   const scale = exactlyOne(scaleNodes);
   if (translate.kind !== "one" || scale.kind !== "one" || rotate.kind === "many") return undefined;
   const translatePair = parseScalarPair(translate.value);
-  const scalePair = parseScalarPair(scale.value);
-  if (!translatePair || !scalePair || scalePair[0] !== 1 || scalePair[1] !== 1) return undefined;
+  if (!translatePair || !isUnitScale(scale.value)) return undefined;
   if (rotate.kind === "zero") return { x: translatePair[0], y: translatePair[1] };
   const rotation = parseRotation(rotate.value);
   return rotation === undefined ? undefined : { x: translatePair[0], y: translatePair[1], rotation };

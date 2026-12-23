@@ -46613,6 +46613,9 @@ function parseRotation(node3) {
   if (node3.children.length !== 2 || node3.children.some((child) => child.kind === "list")) return void 0;
   return parseDecimal(listValue(node3, 1));
 }
+function isUnitScale(node3) {
+  return node3.children.length === 3 && [listValue(node3, 1), listValue(node3, 2)].every((value) => parseDecimal(value) === 1);
+}
 function parseTransformPlacement(node3) {
   const translateNodes = directChildLists(node3, "translate");
   const rotateNodes = directChildLists(node3, "rotate");
@@ -46623,8 +46626,7 @@ function parseTransformPlacement(node3) {
   const scale = exactlyOne(scaleNodes);
   if (translate2.kind !== "one" || scale.kind !== "one" || rotate2.kind === "many") return void 0;
   const translatePair = parseScalarPair(translate2.value);
-  const scalePair = parseScalarPair(scale.value);
-  if (!translatePair || !scalePair || scalePair[0] !== 1 || scalePair[1] !== 1) return void 0;
+  if (!translatePair || !isUnitScale(scale.value)) return void 0;
   if (rotate2.kind === "zero") return { x: translatePair[0], y: translatePair[1] };
   const rotation = parseRotation(rotate2.value);
   return rotation === void 0 ? void 0 : { x: translatePair[0], y: translatePair[1], rotation };
