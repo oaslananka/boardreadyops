@@ -102,7 +102,7 @@ export async function assessHistoricalUserUnlinkedSnapshot(
         const lineage = await assessHistoricalUserUnresolvedSourceLineage(shared);
         if (
           lineage?.releaseDecision !== "NO_GO" ||
-          lineage.reviewedClasses !== 64 ||
+          Number(lineage.reviewedClasses) !== 64 ||
           lineage.entries.length !== 64 ||
           lineage.noPathCount !== 30 ||
           lineage.pathToInstallationCount !== 34
@@ -142,7 +142,7 @@ export async function assessHistoricalUserUnlinkedSnapshot(
           workspace.reviewedUnlinkedClasses !== 7 ||
           privateRecords.releaseDecision !== "NO_GO" ||
           privateRecords.reviewedUnlinkedPrivateClasses !== 9 ||
-          privateRecords.classifiedPlatformOnlyClasses.length !== 4 ||
+          Object.keys(privateRecords.classifiedPlatformOnlyClasses).length !== 4 ||
           privateRecords.classifiedPlatformOnlyClasses.some((name, index) => name !== platformTables[index])
         )
           return null;

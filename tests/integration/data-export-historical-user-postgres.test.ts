@@ -873,7 +873,7 @@ describeDatabase("immutable GitHub original-account evidence after user App unin
     // Alternate routes to an installation, including independent or parallel
     // FK chains, remain ambiguous rather than being assigned one owner.
     expect(new Set(review?.linkedRowCounts.map((item) => item.table)).size).toBe(review?.linkedRowCounts.length);
-    expect(review?.noInstallationPath).toHaveLength(29);
+    expect(review?.noInstallationPath).toHaveLength(30);
     expect(review?.noInstallationPath).toContain("data_exports");
     expect(review?.linkedRowCounts.find((item) => item.table === "installations")?.boundedLinkedRows).toBeGreaterThan(
       0,

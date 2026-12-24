@@ -181,7 +181,7 @@ function Table({
           {rows.map((row) => (
             <tr key={row.key} className="border-b border-border/60 align-top">
               {row.cells.map((cell, index) => (
-                <td key={head[index]} className="px-2 py-2">
+                <td key={head.at(index)} className="px-2 py-2">
                   {cell}
                 </td>
               ))}

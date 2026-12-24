@@ -50,6 +50,11 @@ export type PlatformTotals = {
 
 type Row = Record<string, unknown>;
 
+/** A text column as the driver returns it; anything else reads as empty. */
+function text(value: unknown): string {
+  return typeof value === "string" ? value : "";
+}
+
 export class PlatformAdminStore {
   constructor(private readonly db: SqlQueryExecutor) {}
 
@@ -99,18 +104,18 @@ export class PlatformAdminStore {
   }
 
   async userTotals(): Promise<PlatformUserTotals> {
-    const [row] = await this.rows(
+    const row = await this.first(
       `select
          (select count(*) from platform_users) as users,
          (select count(*) from platform_users where last_seen_at > now() - interval '30 days') as users_active,
          (select count(*) from platform_users where blocked_at is not null) as blocked`,
       [],
     );
-    return { users: count(row?.users), usersActive30Days: count(row?.users_active), blockedUsers: count(row?.blocked) };
+    return { users: count(row.users), usersActive30Days: count(row.users_active), blockedUsers: count(row.blocked) };
   }
 
   async totals(): Promise<PlatformTotals> {
-    const [row] = await this.rows(
+    const row = await this.first(
       `select
          (select count(*) from installations where suspended_at is null) as accounts,
          (select count(*) from repositories where disabled_at is null) as repositories,
@@ -119,10 +124,10 @@ export class PlatformAdminStore {
       [],
     );
     return {
-      accounts: count(row?.accounts),
-      repositories: count(row?.repositories),
-      runs: count(row?.runs),
-      runs30Days: count(row?.runs_recent),
+      accounts: count(row.accounts),
+      repositories: count(row.repositories),
+      runs: count(row.runs),
+      runs30Days: count(row.runs_recent),
     };
   }
 
@@ -143,7 +148,7 @@ export class PlatformAdminStore {
       firstSeenAt: time(row.first_seen_at),
       lastSeenAt: time(row.last_seen_at),
       ...(row.blocked_at ? { blockedAt: time(row.blocked_at) } : {}),
-      ...(row.blocked_reason ? { blockedReason: String(row.blocked_reason) } : {}),
+      ...(row.blocked_reason ? { blockedReason: text(row.blocked_reason) } : {}),
     }));
   }
 
@@ -188,8 +193,12 @@ export class PlatformAdminStore {
       repository: `${String(row.owner)}/${String(row.name)}`,
       status: String(row.status),
       startedAt: time(row.started_at),
-      ...(row.decision ? { decision: String(row.decision) } : {}),
+      ...(row.decision ? { decision: text(row.decision) } : {}),
     }));
+  }
+
+  private async first(sql: string, params: unknown[]): Promise<Row> {
+    return (await this.rows(sql, params)).at(0) ?? {};
   }
 
   private async rows(sql: string, params: unknown[]): Promise<Row[]> {

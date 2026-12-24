@@ -33,7 +33,7 @@ describeDb("disposable PG17: historical original USER full-source schema drift g
           platform_operations: 13,
         },
         unrecognizedTableCount: 0,
-        schemaSha256: "45d6db6d25b6e61a0950333a5f9d81b17e2895c21736688b08cc00d49b3dfe63",
+        schemaSha256: "4f9395092c8837b541ef086e47dd453b2d59960857421bb97cf00c64c817e0e9",
       });
     } finally {
       await db.close();
@@ -140,8 +140,8 @@ describeDb("disposable PG17: historical original USER full-source schema drift g
             releaseDecision: "NO_GO",
             completeCustomerExport: false,
             customerDeliveryAllowed: false,
-            tableCount: 93,
-            columnCount: 1035,
+            tableCount: 94,
+            columnCount: 1043,
             unrecognizedTableCount: 1,
           });
           throw rollback;
