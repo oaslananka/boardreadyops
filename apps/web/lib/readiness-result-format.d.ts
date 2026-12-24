@@ -45,6 +45,7 @@ export type RunTrustModeTemplateInput = "safe" | "standard";
 export type SafeModeReasonTemplateInput = "draft-pull-request" | "fork-pull-request" | "private-repository";
 
 export type ReadinessResultTemplateInput = {
+  workflowUpdate?: { ran: string; current: string; url: string } | undefined;
   status: string;
   decision: string | null;
   findings?: readonly FindingTemplateInput[];

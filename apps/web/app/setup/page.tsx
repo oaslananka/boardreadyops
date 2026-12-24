@@ -1,4 +1,5 @@
 import {
+  currentWorkflowVersion,
   isSelectableRepositorySetupPresetId,
   repositorySetupPreset,
   repositorySetupPresets,
@@ -206,6 +207,12 @@ export default async function SetupPage({ searchParams }: Readonly<SetupPageProp
           presets={repositorySetupPresets}
           initialPresetId={selected.id}
           {...(initialRepositoryId === undefined ? {} : { initialRepositoryId })}
+          {...(first(parameters.update) === "workflow"
+            ? {
+                updateWorkflowVersion: currentWorkflowVersion,
+                signInReturnTo: `/setup?${new URLSearchParams({ repository: requestedRepositoryName ?? "", update: "workflow" }).toString()}`,
+              }
+            : {})}
           presetVersion={repositorySetupPresetVersion}
           workflowPath={repositorySetupWorkflowPath}
           workflowContractVersion={repositorySetupWorkflowContractVersion}

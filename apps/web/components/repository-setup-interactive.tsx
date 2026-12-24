@@ -40,6 +40,10 @@ export type RepositorySetupInteractiveProps = {
   initialPresetId: string;
   /** Server-validated repository deep link; empty means the requested repository is unavailable. */
   initialRepositoryId?: string;
+  /** Set when the visitor came to move an installed workflow to this version. */
+  updateWorkflowVersion?: string;
+  /** Where signing in should come back to, so a deep link is not lost. */
+  signInReturnTo?: string;
   presetVersion: number;
   workflowPath: string;
   workflowContractVersion: number;
@@ -114,6 +118,7 @@ async function requestSetupPr(
   repositoryId: string,
   presetId: string,
   updateExistingSetup = false,
+  workflowOnly = false,
 ): Promise<SetupPrResult> {
   const response = await requestRepositoryAction(
     repositoryId,
@@ -122,6 +127,7 @@ async function requestSetupPr(
       preset: presetId,
       requestId: `ui-setup-${Date.now()}`,
       ...(updateExistingSetup ? { updateExistingSetup: true } : {}),
+      ...(workflowOnly ? { workflowOnly: true } : {}),
     },
     "The setup pull request could not be opened.",
   );
@@ -202,7 +208,9 @@ function RepositoryFirstPicker({
   repositoryId,
   onSelectRepository,
   disabled,
+  signInReturnTo,
 }: Readonly<{
+  signInReturnTo?: string;
   signedIn: boolean;
   hasInstallation: boolean;
   accessUnavailable: boolean;
@@ -219,7 +227,11 @@ function RepositoryFirstPicker({
           Sign in to choose an authorized repository. No files change just by signing in.
         </p>
         <a
-          href="/api/auth/github/login"
+          href={
+            signInReturnTo
+              ? `/api/auth/github/login?return_to=${encodeURIComponent(signInReturnTo)}`
+              : "/api/auth/github/login"
+          }
           className="mt-3 inline-flex min-h-11 items-center rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground"
         >
           Sign in with GitHub
@@ -317,6 +329,8 @@ export function RepositorySetupInteractive({
   presets,
   initialPresetId,
   initialRepositoryId,
+  updateWorkflowVersion,
+  signInReturnTo,
   presetVersion,
   workflowPath,
   workflowContractVersion,
@@ -362,11 +376,11 @@ export function RepositorySetupInteractive({
   }, []);
 
   const handleCreateSetupPr = useCallback(
-    async (updateExistingSetup = false) => {
+    async (updateExistingSetup = false, workflowOnly = false) => {
       if (!repositoryId) return;
       setIsCreatingPr(true);
       setPrResult(null);
-      const result = await requestSetupPr(repositoryId, activePreset.id, updateExistingSetup);
+      const result = await requestSetupPr(repositoryId, activePreset.id, updateExistingSetup, workflowOnly);
       setPrResult(result);
       const setupRevision = result.setupRevision;
       if (result.ok && setupRevision !== undefined && Number.isSafeInteger(setupRevision) && setupRevision > 0) {
@@ -422,7 +436,33 @@ export function RepositorySetupInteractive({
         repositoryId={repositoryId}
         onSelectRepository={handleSelectRepository}
         disabled={isCreatingPr || isValidating}
+        {...(signInReturnTo ? { signInReturnTo } : {})}
       />
+
+      {updateWorkflowVersion && displayedRepository ? (
+        <section
+          aria-label="Update the check"
+          className="flex flex-col items-start gap-3 rounded-xl border border-border bg-card p-5"
+        >
+          <h2 className="text-lg font-semibold text-foreground">Update the check to {updateWorkflowVersion}</h2>
+          <p className="text-sm text-muted-foreground">
+            Opens a pull request in {displayedRepository.fullName} that changes only the workflow file. Your settings
+            stay as they are, and nothing changes until you merge it.
+          </p>
+          <button
+            type="button"
+            disabled={isCreatingPr || displayedRepository.setupBlockedReason !== undefined}
+            onClick={() => void handleCreateSetupPr(true, true)}
+            className="inline-flex min-h-11 items-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:pointer-events-none disabled:opacity-50"
+          >
+            {isCreatingPr ? "Opening pull request…" : "Open the update pull request"}
+          </button>
+          {displayedRepository.setupBlockedReason ? (
+            <p className="text-sm text-foreground">{displayedRepository.setupBlockedReason}</p>
+          ) : null}
+          {prResult ? <SetupPrResultOutput result={prResult} /> : null}
+        </section>
+      ) : null}
 
       {displayedRepository ? (
         <>

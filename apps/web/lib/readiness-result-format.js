@@ -469,6 +469,17 @@ function appendNextSteps(lines, input) {
   for (const step of nextSteps(input)) lines.push(`- ${step}`);
 }
 
+function appendWorkflowUpdate(lines, update) {
+  if (!update) return;
+  lines.push(
+    "",
+    "### Update available",
+    "",
+    `This repository's workflow runs BoardReadyOps ${update.ran}; ${update.current} is current.`,
+    `[Open an update pull request](${markdownLinkUrl(update.url)}).`,
+  );
+}
+
 function appendDashboard(lines, detailsUrl) {
   if (!detailsUrl) return;
   lines.push("", `[Open hosted run dashboard](${markdownLinkUrl(detailsUrl)})`);
@@ -495,6 +506,7 @@ function checkSummary(input) {
   appendReports(lines, input.reportLinks ?? [], 5);
   appendHardwareImpact(lines, input.hardwareImpact);
   appendNextSteps(lines, input);
+  appendWorkflowUpdate(lines, input.workflowUpdate);
   if (input.detailsUrl) lines.push("", `Open the hosted run dashboard: ${input.detailsUrl}`);
   return lines.join("\n");
 }
@@ -518,6 +530,7 @@ export function buildReadinessPrComment(input) {
   appendReports(lines, input.reportLinks ?? []);
   appendHardwareImpact(lines, input.hardwareImpact);
   appendNextSteps(lines, input);
+  appendWorkflowUpdate(lines, input.workflowUpdate);
   appendDashboard(lines, input.detailsUrl);
   lines.push("", "<!-- boardreadyops:release-readiness -->");
   return `${lines.join("\n")}\n`;
@@ -598,6 +611,7 @@ export function buildProgressiveReadinessComment(input) {
   );
 
   appendNextSteps(lines, input);
+  appendWorkflowUpdate(lines, input.workflowUpdate);
   appendDashboard(lines, input.detailsUrl);
   lines.push("", "<!-- boardreadyops:release-readiness -->");
   return `${lines.join("\n")}\n`;
