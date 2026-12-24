@@ -13,7 +13,7 @@ export type Machine = Readonly<{
 export type MachineAccess = Readonly<{ token: string; teamId: string; projectId: string }>;
 
 const API = "https://api.vercel.com";
-const DEFAULT_IMAGE = "board-runner:1.78.1";
+const DEFAULT_IMAGE = "board-runner:1.78.2";
 const LIFETIME_MS = 240_000;
 /** How long an answer may take beyond what the machine was asked to do. */
 const ANSWER_MS = 45_000;
