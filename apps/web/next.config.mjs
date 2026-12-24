@@ -12,6 +12,19 @@ const browserSecurityHeaders = [
   { key: "X-Frame-Options", value: "DENY" },
 ];
 
+// The board report of a run comes from the customer's workflow. It may be framed by this site only,
+// and the sandbox keeps its scripts away from this origin, its cookies and the network.
+const boardReportHeaders = [
+  {
+    key: "Content-Security-Policy",
+    value:
+      "sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox; default-src 'none'; " +
+      "script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; " +
+      "base-uri 'none'; form-action 'none'; frame-ancestors 'self'",
+  },
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+];
+
 const nextConfig = {
   output: "standalone",
   outputFileTracingRoot: repositoryRoot,
@@ -21,6 +34,8 @@ const nextConfig = {
     const noindex = { key: "X-Robots-Tag", value: "noindex, nofollow" };
     return [
       { source: "/:path*", headers: browserSecurityHeaders },
+      // Later entries win for the same header.
+      { source: "/api/v1/runs/:runId/board-report", headers: boardReportHeaders },
       ...[
         "/setup",
         "/dashboard",

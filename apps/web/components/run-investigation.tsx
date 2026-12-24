@@ -11,6 +11,8 @@ import type { RunDashboardFilters, RunDetail } from "../lib/run-dashboard.js";
 import { formatArtifactBytes, formatRunDate, formatRunDuration } from "../lib/run-dashboard.js";
 import { buildRunEvidenceGraph } from "../lib/run-evidence-graph.js";
 import { runVerdict } from "../lib/run-verdict.js";
+import { cn } from "../lib/utils.js";
+import { BoardReportFrame } from "./board-report-frame.js";
 import { CopyButton } from "./copy-button.js";
 import { FindingWaiverButton } from "./finding-waiver-button.js";
 import { ManufacturingArchivePreview } from "./manufacturing-archive-preview.js";
@@ -963,7 +965,43 @@ function SourceRuntimePanel({ run }: Readonly<{ run: RunDetail }>) {
   );
 }
 
-export function SummaryView({ run }: Readonly<{ run: RunDetail }>) {
+/** The board itself: the same picture and problem list the Action produces. */
+function BoardReportPanel({ url, orderPackageUrl }: Readonly<{ url: string; orderPackageUrl?: string | undefined }>) {
+  return (
+    <Panel
+      title="Your board"
+      description="Click a problem to see where it is and how to fix it."
+      actions={
+        <>
+          {orderPackageUrl ? (
+            <a className={buttonVariants({ size: "sm" })} href={orderPackageUrl}>
+              Download order package
+            </a>
+          ) : null}
+          <a
+            className={cn(buttonVariants({ size: "sm", variant: "outline" }), "hidden md:inline-flex")}
+            href={url}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Open full screen
+          </a>
+        </>
+      }
+    >
+      <BoardReportFrame url={url} />
+      {/* A phone has no room for the report inside the page; it works well on its own. */}
+      <a className={cn(buttonVariants(), "w-full md:hidden")} href={url} target="_blank" rel="noreferrer">
+        Open the board report
+      </a>
+    </Panel>
+  );
+}
+
+export function SummaryView({
+  run,
+  boardReportUrl,
+}: Readonly<{ run: RunDetail; boardReportUrl?: string | undefined }>) {
   const signedManufacturingArchive = run.artifacts.find(
     (artifact) =>
       artifact.kind === "archive" &&
@@ -974,6 +1012,9 @@ export function SummaryView({ run }: Readonly<{ run: RunDetail }>) {
   );
   return (
     <>
+      {boardReportUrl ? (
+        <BoardReportPanel url={boardReportUrl} orderPackageUrl={signedManufacturingArchive?.downloadUrl} />
+      ) : null}
       <RunReviewPath run={run} />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Panel
