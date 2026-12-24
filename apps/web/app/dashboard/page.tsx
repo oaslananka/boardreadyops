@@ -1,5 +1,6 @@
-import { ArrowUpRight, GitBranch, Plus } from "lucide-react";
+import { ArrowUpRight, Plus } from "lucide-react";
 import Link from "next/link";
+import { BoardThumbnail } from "../../components/board-thumbnail.js";
 import { firstRunSetupSteps } from "../../components/first-run-steps.js";
 import { GuidedChecklist } from "../../components/guided-checklist.js";
 import { RealDesignEvidencePanel } from "../../components/real-design-evidence-panel.js";
@@ -508,6 +509,9 @@ function RepositorySections({ groups }: Readonly<{ groups: RepositoryGroup[] }>)
   );
 }
 
+/** Each card with a picture costs a report download, so the rest stay one click away. */
+const shownBoards = 6;
+
 /** A primary action first; advanced run tables and telemetry stay on demand.
  * A GitHub repository can contain several KiCad board projects. Neither is a
  * CAD workspace, and creating a workspace is not a prerequisite to a run.
@@ -546,7 +550,7 @@ function ConnectedBoardNextAction({
         </Link>
       </div>
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-        {priority.slice(0, 3).map((repo) => {
+        {priority.slice(0, shownBoards).map((repo) => {
           const needsReview = repo.openFindings > 0 && Boolean(repo.latestRunId);
           const needsSetup = !repo.latestRunId;
           const reviewRepository = canonicalRepositoryName(`${repo.owner}/${repo.name}`);
@@ -555,7 +559,7 @@ function ConnectedBoardNextAction({
           let href = `/runs/${repo.latestRunId}`;
           if (needsReview) {
             action = "Review findings";
-            stateLabel = `${repo.openFindings} recorded findings`;
+            stateLabel = `${repo.openFindings} ${repo.openFindings === 1 ? "thing" : "things"} to look at`;
             href += "/findings";
           } else if (needsSetup && firstRun.gatedRepositoryIds.has(repo.id)) {
             action = "Review this board's next step";
@@ -575,10 +579,7 @@ function ConnectedBoardNextAction({
               className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-card p-5 shadow-e1"
             >
               <div>
-                <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  <GitBranch className="size-4" aria-hidden="true" />
-                  GitHub repository
-                </p>
+                <BoardThumbnail runId={repo.latestRunId} label={`${repo.owner}/${repo.name}`} />
                 <h3 className="mt-3 break-words text-lg font-semibold text-foreground">
                   {repo.owner}/{repo.name}
                 </h3>
@@ -620,7 +621,7 @@ function ConnectedBoardNextAction({
           );
         })}
       </div>
-      {repos.length > 3 ? (
+      {repos.length > shownBoards ? (
         <Link
           href="/setup"
           className="inline-flex min-h-10 items-center text-sm font-medium text-primary hover:underline"

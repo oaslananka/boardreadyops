@@ -20,13 +20,16 @@ describe("ProductNavigation task-sequence grouping", () => {
     expect(markup).not.toContain(">Engineering<");
     expect(markup).not.toContain(">Manage<");
 
-    const projectsIndex = markup.indexOf("GitHub repositories");
-    const workspaceIndex = markup.indexOf("CAD workspaces (optional)");
-    const getBoardInIndex = markup.indexOf("1. Connect");
-    const workFindingsIndex = markup.indexOf("2. Review");
-    expect(getBoardInIndex).toBeLessThan(projectsIndex);
-    expect(projectsIndex).toBeLessThan(workspaceIndex);
-    expect(workspaceIndex).toBeLessThan(workFindingsIndex);
+    const order = [
+      "1. Connect",
+      "GitHub repositories",
+      "2. Review",
+      "3. Deliver",
+      "Advanced tools",
+      "CAD workspaces",
+    ].map((text) => markup.indexOf(text));
+    expect(order).not.toContain(-1);
+    expect(order).toEqual([...order].sort((left, right) => left - right));
   });
 
   it("still renders Dashboard as its own top-level link", () => {
@@ -52,19 +55,21 @@ describe("ProductNavigation preserved behavior: mobile drawer and focus manageme
     delete (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT;
   });
 
-  it("keeps advanced governance discoverable without exposing all links by default", async () => {
+  it("keeps the advanced tools discoverable without exposing all links by default", async () => {
     await act(async () => {
       root.render(createElement(ProductNavigation, {}));
     });
-    const disclosure = container.querySelector<HTMLButtonElement>('button[aria-controls="nav-govern-items"]');
+    const disclosure = container.querySelector<HTMLButtonElement>('button[aria-controls="nav-advanced-items"]');
     expect(disclosure?.getAttribute("aria-expanded")).toBe("false");
-    expect(container.querySelector("#nav-govern-items")?.getAttribute("hidden")).not.toBeNull();
+    expect(container.querySelector("#nav-advanced-items")?.getAttribute("hidden")).not.toBeNull();
     await act(async () => disclosure?.click());
     expect(disclosure?.getAttribute("aria-expanded")).toBe("true");
-    expect(container.querySelector("#nav-govern-items")?.getAttribute("hidden")).toBeNull();
-    expect(container.querySelector('#nav-govern-items a[href="/rules"]')).not.toBeNull();
+    expect(container.querySelector("#nav-advanced-items")?.getAttribute("hidden")).toBeNull();
+    for (const href of ["/rules", "/work", "/deliveries", "/projects"]) {
+      expect(container.querySelector(`#nav-advanced-items a[href="${href}"]`)).not.toBeNull();
+    }
     await act(async () => disclosure?.click());
-    expect(container.querySelector("#nav-govern-items")?.getAttribute("hidden")).not.toBeNull();
+    expect(container.querySelector("#nav-advanced-items")?.getAttribute("hidden")).not.toBeNull();
   });
 
   it("exposes honest aria controls for the mobile drawer trigger", async () => {
