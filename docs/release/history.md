@@ -8,6 +8,15 @@ All notable changes to BoardReadyOps are recorded here.
 
 ## Unreleased
 
+## [1.78.1](https://github.com/oaslananka/boardreadyops/compare/v1.78.0...v1.78.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* check boards that have no .kicad_pro file ([#1811](https://github.com/oaslananka/boardreadyops/issues/1811)) ([5d764f9](https://github.com/oaslananka/boardreadyops/commit/5d764f9efcd243b045ca380787e3c809a53a3c5b))
+* **web:** name KiCad rules and give their fix steps in assistant answers ([#1808](https://github.com/oaslananka/boardreadyops/issues/1808)) ([fc8e4a0](https://github.com/oaslananka/boardreadyops/commit/fc8e4a00736f48b6604c99ff27b055d78216a3ba))
+* **web:** say when an installed workflow is old and offer the update ([#1812](https://github.com/oaslananka/boardreadyops/issues/1812)) ([5ad89da](https://github.com/oaslananka/boardreadyops/commit/5ad89da9981efb8433092ee7b49c2ea2ed265862))
+
 ## [1.78.0](https://github.com/oaslananka/boardreadyops/compare/v1.77.0...v1.78.0) (2026-12-24)
 
 
