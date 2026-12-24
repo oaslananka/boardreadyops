@@ -19,6 +19,11 @@ BoardReadyOps provides hardware release-readiness verification and CI automation
 
 When using the hosted BoardReadyOps Cloud service, we process the following categories of data:
 
+### Checking a board in the browser
+- When you upload a project at `boardreadyops.com/try`, or ask for a connected repository to be checked there, only the KiCad files are used. For a repository, the default branch is read once with a token limited to reading that repository.
+- The files are checked on a temporary machine with no network access, which is removed when the check ends. The files, the report and the order package are sent back to your browser and are not stored.
+- Your network address or account identifier is held in memory for a few minutes to limit how many checks one caller starts.
+
 ### A. GitHub Account and Installation Metadata
 - GitHub installation identifier, account login, account type (User or Organization).
 - Repository metadata: repository ID, repository name, full name, owner, visibility (public/private), and default branch.
@@ -80,7 +85,8 @@ The hosted BoardReadyOps service integrates with the following third parties:
 
 1. **GitHub (GitHub, Inc.)**: OAuth authentication, GitHub App webhooks, GitHub Marketplace billing, and Check Runs / GitHub Actions status reporting.
 2. **Cloudflare**: DNS and edge reverse proxy security protection.
-3. **PostgreSQL / Hosting Infrastructure**: Secure self-hosted / dedicated cloud infrastructure for persistent state and blob storage.
+3. **Vercel**: web hosting, and the temporary machines that check a board uploaded in the browser.
+4. **PostgreSQL / Hosting Infrastructure**: Secure self-hosted / dedicated cloud infrastructure for persistent state and blob storage.
 
 ---
 

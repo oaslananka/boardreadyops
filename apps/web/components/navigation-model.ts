@@ -18,7 +18,10 @@ export type NavigationGroup = Readonly<{ label: string; items: readonly Navigati
 export const navigationGroups: readonly NavigationGroup[] = [
   {
     label: "1. Connect",
-    items: [{ label: "GitHub repositories", href: "/setup", icon: "setup" }],
+    items: [
+      { label: "Check a board", href: "/try", icon: "reviews" },
+      { label: "GitHub repositories", href: "/setup", icon: "setup" },
+    ],
   },
   {
     label: "2. Review",
