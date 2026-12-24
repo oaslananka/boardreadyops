@@ -242,7 +242,7 @@ const commonQuestions = [
   {
     question: "Do my design files leave my computer?",
     answer:
-      "No. The command and the KiCad button read the project where it is, write the report next to you, and leave your design files on your computer. The report is one HTML file that opens without a server, so you decide who gets it.",
+      "Not with the command or the KiCad button: they read the project where it is and write the report next to you. The check in the browser is different. It sends only the KiCad files, checks them on a machine of their own with no network, removes that machine afterwards and stores nothing.",
   },
   {
     question: "Do I have to set anything up first?",
@@ -386,22 +386,18 @@ export default function HomePage() {
               BoardReadyOps tells you what is wrong with a KiCad board before you order it, where it is on the board,
               and how to fix it.
             </p>
-            <div className="mt-6">{commandBox}</div>
-            <p className="mt-3 text-sm text-muted-foreground">
-              Run it in a folder with a KiCad project. Needs Node.js 24. It changes nothing there, and your design files
-              stay on your computer.
-            </p>
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
-              <a className={buttonVariants({ variant: "default", size: "lg" })} href={reportDemoHref}>
-                Try the live report
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <a className={buttonVariants({ variant: "default", size: "lg" })} href={applicationHref("/try")}>
+                Check your board in the browser
               </a>
-              <a
-                className={buttonVariants({ variant: "secondary", size: "lg" })}
-                href="https://docs.boardreadyops.com/action/"
-              >
-                Add to GitHub Actions
+              <a className={buttonVariants({ variant: "secondary", size: "lg" })} href={reportDemoHref}>
+                See an example report
               </a>
             </div>
+            <p className="mt-6 text-sm text-muted-foreground">
+              Or keep the files on your computer: run this in a folder with a KiCad project. Needs Node.js 24.
+            </p>
+            <div className="mt-2">{commandBox}</div>
 
             <figure className="mt-8 overflow-hidden rounded-xl border border-border bg-card text-left shadow-2xl">
               <a
@@ -632,7 +628,7 @@ Order package: order.zip`}
             </h2>
             <p className="text-sm text-muted-foreground">
               The command and the KiCad button read your project where it is, and your design files stay on your
-              computer. The details of each part of the product are below.
+              computer. The check in the browser keeps nothing. The details of each part of the product are below.
             </p>
 
             <details className={disclosureClass}>
