@@ -282,7 +282,9 @@ const cardClass = "flex min-w-0 flex-col rounded-xl border border-border bg-card
 const linkClass = "text-primary underline underline-offset-4";
 const actionLinkClass = `inline-flex min-h-11 items-center text-sm font-semibold ${linkClass}`;
 const terminalClass =
-  "mt-4 overflow-x-auto rounded-lg border border-border bg-background p-4 text-xs leading-relaxed text-foreground";
+  "min-w-0 whitespace-pre-wrap rounded-lg border border-border bg-background p-4 text-sm leading-relaxed text-foreground";
+const stepClass =
+  "grid min-w-0 grid-cols-1 items-center gap-6 rounded-xl border border-border bg-card p-6 lg:grid-cols-[1fr_2fr]";
 const disclosureClass = "rounded-xl border border-border bg-card p-4";
 const summaryClass = "min-h-10 cursor-pointer text-base font-semibold text-foreground";
 
@@ -413,7 +415,7 @@ export default function HomePage() {
                     src="/demo/royalblue54l-report.webp"
                     width={1400}
                     height={860}
-                    alt="The board report with one problem chosen: its place on the board between two rulers, what it means and how to fix it"
+                    alt="The board report: the whole board with a marker at every problem and the list of problems beside it"
                     decoding="async"
                     fetchPriority="high"
                     className="h-auto w-full"
@@ -490,10 +492,12 @@ export default function HomePage() {
             <h2 id="workflow-heading" className={headingClass}>
               Check, look, order.
             </h2>
-            <ol className="mt-8 grid grid-cols-1 gap-4 lg:grid-cols-3">
-              <li className={cardClass}>
-                <h3 className="text-lg font-bold text-foreground">1. Check</h3>
-                <p className="mt-2 text-sm text-muted-foreground">The answer comes first.</p>
+            <ol className="mt-8 flex flex-col gap-4">
+              <li className={stepClass}>
+                <div>
+                  <h3 className="text-lg font-bold text-foreground">1. Check</h3>
+                  <p className="mt-2 text-sm text-muted-foreground">The answer comes first.</p>
+                </div>
                 <pre className={terminalClass}>
                   {`$ npx boardreadyops
 
@@ -506,27 +510,31 @@ Fix before ordering
   ◆ Input power pin has no power output, 5 places`}
                 </pre>
               </li>
-              <li className={cardClass}>
-                <h3 className="text-lg font-bold text-foreground">2. See it on the board</h3>
-                <p className="mt-2 text-sm text-muted-foreground">Every problem has a place, a reason and a fix.</p>
-                <a href={reportDemoHref} className="mt-4 block overflow-hidden rounded-lg border border-border">
+              <li className={stepClass}>
+                <div>
+                  <h3 className="text-lg font-bold text-foreground">2. See it on the board</h3>
+                  <p className="mt-2 text-sm text-muted-foreground">Every problem has a place, a reason and a fix.</p>
+                </div>
+                <a href={reportDemoHref} className="block overflow-hidden rounded-lg border border-border">
                   {/* biome-ignore lint/performance/noImgElement: A screenshot of the report with known intrinsic dimensions. */}
                   <img
-                    src="/demo/royalblue54l-report-overview.webp"
+                    src="/demo/royalblue54l-report-problem.webp"
                     width={1400}
                     height={860}
-                    alt="The whole board with a marker at every problem and the list beside it"
+                    alt="One problem chosen in the report: its place on the board, what it means and how to fix it"
                     loading="lazy"
                     decoding="async"
                     className="h-auto w-full"
                   />
                 </a>
               </li>
-              <li className={cardClass}>
-                <h3 className="text-lg font-bold text-foreground">3. Order</h3>
-                <p className="mt-2 text-sm text-muted-foreground">
-                  When nothing blocks, one command packs the files for the manufacturer.
-                </p>
+              <li className={stepClass}>
+                <div>
+                  <h3 className="text-lg font-bold text-foreground">3. Order</h3>
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    When nothing blocks, one command packs the files for the manufacturer.
+                  </p>
+                </div>
                 <pre className={terminalClass}>
                   {`$ npx boardreadyops order --for jlcpcb
 
