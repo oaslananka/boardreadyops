@@ -29,7 +29,8 @@ describe("PlatformAdminStore", () => {
   it("turns database text and dates into numbers and ISO times", async () => {
     const at = new Date("2026-12-24T10:00:00Z");
     const fake = store(
-      [{ users: "3", users_active: "2", blocked: "1", accounts: "4", repositories: "9", runs: "12", runs_recent: "5" }],
+      [{ users: "3", users_active: "2", blocked: "1" }],
+      [{ accounts: "4", repositories: "9", runs: "12", runs_recent: "5" }],
       [
         {
           github_user_id: "7",
@@ -54,7 +55,8 @@ describe("PlatformAdminStore", () => {
       ],
       [{ id: "r1", owner: "org", name: "board", status: "completed", decision: null, started_at: at }],
     );
-    expect(await fake.store.totals()).toMatchObject({ users: 3, usersActive30Days: 2, runs30Days: 5 });
+    expect(await fake.store.userTotals()).toEqual({ users: 3, usersActive30Days: 2, blockedUsers: 1 });
+    expect(await fake.store.totals()).toEqual({ accounts: 4, repositories: 9, runs: 12, runs30Days: 5 });
     expect(await fake.store.users()).toMatchObject([{ githubUserId: 7, blockedReason: "spam" }]);
     expect(await fake.store.accounts()).toMatchObject([{ login: "org", runs: 0, suspended: false }]);
     expect(await fake.store.recentRuns()).toEqual([

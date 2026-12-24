@@ -35,10 +35,13 @@ export type PlatformRun = {
   startedAt: string;
 };
 
-export type PlatformTotals = {
+export type PlatformUserTotals = {
   users: number;
   usersActive30Days: number;
   blockedUsers: number;
+};
+
+export type PlatformTotals = {
   accounts: number;
   repositories: number;
   runs: number;
@@ -95,12 +98,20 @@ export class PlatformAdminStore {
     return rows.length > 0;
   }
 
-  async totals(): Promise<PlatformTotals> {
+  async userTotals(): Promise<PlatformUserTotals> {
     const [row] = await this.rows(
       `select
          (select count(*) from platform_users) as users,
          (select count(*) from platform_users where last_seen_at > now() - interval '30 days') as users_active,
-         (select count(*) from platform_users where blocked_at is not null) as blocked,
+         (select count(*) from platform_users where blocked_at is not null) as blocked`,
+      [],
+    );
+    return { users: count(row?.users), usersActive30Days: count(row?.users_active), blockedUsers: count(row?.blocked) };
+  }
+
+  async totals(): Promise<PlatformTotals> {
+    const [row] = await this.rows(
+      `select
          (select count(*) from installations where suspended_at is null) as accounts,
          (select count(*) from repositories where disabled_at is null) as repositories,
          (select count(*) from release_runs) as runs,
@@ -108,9 +119,6 @@ export class PlatformAdminStore {
       [],
     );
     return {
-      users: count(row?.users),
-      usersActive30Days: count(row?.users_active),
-      blockedUsers: count(row?.blocked),
       accounts: count(row?.accounts),
       repositories: count(row?.repositories),
       runs: count(row?.runs),

@@ -17,20 +17,22 @@ export default async function AdminPage() {
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) notFound();
 
-  const { totals, users, accounts, runs } = await withPlatformStore(connectionString, async (store) => ({
+  const { totals, people, accounts, runs } = await withPlatformStore(connectionString, async (store) => ({
     totals: await store.totals(),
-    users: await store.users(),
+    // The sign-in records have their own migration; the rest of the page does not wait for it.
+    people: await Promise.all([store.userTotals(), store.users()]).catch(untilMigrated),
     accounts: await store.accounts(),
     runs: await store.recentRuns(),
   }));
+  const [userTotals, users = []] = people ?? [];
   const operators = platformAdminIds();
 
-  const summary: readonly [string, number, string?][] = [
-    ["Signed-in users", totals.users, `${totals.usersActive30Days} in the last 30 days`],
+  const summary: readonly [string, number | string, string?][] = [
+    ["Signed-in users", userTotals?.users ?? "–", userTotals && `${userTotals.usersActive30Days} in the last 30 days`],
     ["Accounts with the app", totals.accounts],
     ["Repositories", totals.repositories],
     ["Checks run", totals.runs, `${totals.runs30Days} in the last 30 days`],
-    ["Blocked users", totals.blockedUsers],
+    ["Blocked users", userTotals?.blockedUsers ?? "–"],
   ];
 
   return (
@@ -58,7 +60,11 @@ export default async function AdminPage() {
           <Table
             label="Users"
             head={["User", "Last sign-in", "First sign-in", "Sign-ins", "Installations", "Access"]}
-            empty="Nobody has signed in since this page was added."
+            empty={
+              people
+                ? "Nobody has signed in since this page was added."
+                : "Sign-in records start once database migration 0132_platform_users is applied."
+            }
             rows={users.map((user) => ({
               key: String(user.githubUserId),
               cells: [
@@ -132,6 +138,11 @@ export default async function AdminPage() {
       </main>
     </AppShell>
   );
+}
+
+function untilMigrated(error: unknown): undefined {
+  if ((error as { code?: unknown }).code === "42P01") return undefined;
+  throw error;
 }
 
 function day(value: string): string {
