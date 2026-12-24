@@ -568,14 +568,13 @@ function ConnectedBoardNextAction({
             action = "Review findings";
             stateLabel = `${repo.openFindings} ${repo.openFindings === 1 ? "thing" : "things"} to look at`;
             href += "/findings";
-          } else if (needsSetup && firstRun.gatedRepositoryIds.has(repo.id)) {
-            action = "Review this board's next step";
-            stateLabel = "Hosted checks awaiting rollout · no recorded review";
-            href = `/setup?repositoryId=${encodeURIComponent(repo.id)}`;
           } else if (needsSetup) {
-            action = "Set up first hosted check";
-            stateLabel = "Eligible for hosted checks · no review yet";
-            href = `/setup?repositoryId=${encodeURIComponent(repo.id)}`;
+            // The browser check needs no setup and no rollout, so it is what a new board offers first.
+            action = "Check it now";
+            stateLabel = firstRun.gatedRepositoryIds.has(repo.id)
+              ? "Not checked yet · Hosted checks awaiting rollout"
+              : "Not checked yet · Eligible for hosted checks";
+            href = `/try?repository=${encodeURIComponent(repo.id)}`;
           } else if (repo.latestRunStatus !== "completed") {
             action = "Check run status";
             stateLabel = "Check in progress or incomplete";
@@ -598,13 +597,13 @@ function ConnectedBoardNextAction({
               >
                 {action} <ArrowUpRight className="size-4" aria-hidden="true" />
               </Link>
-              {needsSetup && firstRun.gatedRepositoryIds.has(repo.id) ? (
-                <a
-                  href={localQuickstartUrl}
+              {needsSetup ? (
+                <Link
+                  href={`/setup?repositoryId=${encodeURIComponent(repo.id)}`}
                   className="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline"
                 >
-                  Open local check guide
-                </a>
+                  Check every pull request
+                </Link>
               ) : null}
               {repo.latestRunId ? (
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-border pt-3">
