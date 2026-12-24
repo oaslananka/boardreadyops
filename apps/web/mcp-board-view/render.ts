@@ -37,6 +37,10 @@ function noteOf(summary: Summary): string {
   return notes.join(" ");
 }
 
+function textOf(value: unknown): string {
+  return typeof value === "string" ? value : "";
+}
+
 export function boardView(answer: Answer): BoardView {
   const said = answer.content?.find((part) => part.type === "text")?.["text"];
   const text = typeof said === "string" ? said : undefined;
@@ -46,12 +50,12 @@ export function boardView(answer: Answer): BoardView {
   const summary = answer.structuredContent as Summary;
   const image = answer.content?.find((part) => part.type === "image" && part["mimeType"] === "image/png")?.["data"];
   // Only an https address is offered as a link, whatever the answer says.
-  const link = String(summary.seeItOnTheBoard ?? "");
+  const link = textOf(summary.seeItOnTheBoard);
   return {
     headline: HEADLINES[String(summary.verdict)] ?? "Board check",
     ...(typeof image === "string" ? { picture: `data:image/png;base64,${image}` } : {}),
     problems: (summary.rules ?? []).map((rule) => ({
-      title: String(rule.title ?? ""),
+      title: textOf(rule.title),
       count: Number(rule.count ?? 0),
       blocks: rule.severity === "critical" || rule.severity === "high",
     })),

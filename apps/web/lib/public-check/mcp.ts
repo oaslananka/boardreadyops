@@ -127,7 +127,7 @@ function createPublicMcpServer(context: PublicMcpContext): McpServer {
       inputSchema: z.object({ ruleId: z.string().max(100).describe("For example kicad.drc.clearance.") }),
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
-    async (input) => explainRuleTool(input),
+    (input) => explainRuleTool(input),
   );
   server.registerPrompt(
     "check_before_ordering",
@@ -154,7 +154,7 @@ function createPublicMcpServer(context: PublicMcpContext): McpServer {
 }
 
 /** Serves the public MCP address: the 2026-07-28 protocol, and earlier clients without sessions. */
-export async function servePublicMcp(request: Request, context: PublicMcpContext): Promise<Response> {
+export function servePublicMcp(request: Request, context: PublicMcpContext): Promise<Response> {
   const handler = createMcpHandler(() => createPublicMcpServer(context), {
     legacy: "stateless",
     maxRequestBodySize: 16 * 1024,

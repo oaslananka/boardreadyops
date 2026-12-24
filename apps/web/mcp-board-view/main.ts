@@ -44,13 +44,10 @@ open.addEventListener("click", () => {
   if (link) void app.openLink({ url: link });
 });
 
-async function connectBoardView(): Promise<void> {
-  try {
-    await app.connect();
-    const theme = app.getHostContext()?.theme;
-    if (theme) applyDocumentTheme(theme);
-  } catch {
-    headline.textContent = "The board view could not connect.";
-  }
+try {
+  await app.connect();
+  const theme = app.getHostContext()?.theme;
+  if (theme) applyDocumentTheme(theme);
+} catch {
+  headline.textContent = "The board view could not connect.";
 }
-void connectBoardView();
