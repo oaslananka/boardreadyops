@@ -7,6 +7,7 @@ import { runResultIsNonPass } from "../core/not-checked.js";
 import { runPipeline } from "../core/pipeline.js";
 import type { RunResult } from "../core/result.js";
 import { emitAnnotations } from "../report/annotations.js";
+import type { BoardPageData } from "../report/board/types.js";
 import { formatHbom } from "../report/hbom.js";
 import { formatJson } from "../report/json.js";
 import { formatMarkdown } from "../report/markdown.js";
@@ -77,9 +78,7 @@ export async function runAction(): Promise<void> {
   const trustedWritesAllowed = inputs.executionPolicy !== "safe";
   const uploads = trustedWritesAllowed && inputs.uploadArtifacts;
   const reportUrl = uploads && report.file ? await uploadBoardReport(report.file, workspace) : undefined;
-  const orderPackage = runResultIsNonPass(result) ? undefined : await writeOrderPackage(inputs, workspace);
-  // The order package is one ZIP file, so it is uploaded as it is, like the board report.
-  const orderUrl = uploads && orderPackage ? await uploadBoardReport(orderPackage, workspace) : undefined;
+  const { orderPackage, orderUrl } = await orderFor(result, inputs, workspace, uploads);
   setActionOutputs(result, {
     ...written,
     ...cloudOutputs,
@@ -105,10 +104,7 @@ export async function runAction(): Promise<void> {
       base,
       reportUrl,
       orderUrl,
-      pictureUrl:
-        inputs.commentPicture && inputs.commentFormat === "review"
-          ? await publishCommentPicture(report.data)
-          : undefined,
+      pictureUrl: await pictureFor(inputs, report.data),
     });
   }
   logger.info("action.finish", {
@@ -127,6 +123,23 @@ runAction().catch((error) => {
   // NOSONAR -- CJS bundle forbids top-level await.
   core.setFailed(error instanceof Error ? error.message : "BoardReadyOps failed.");
 });
+
+/** The order package of a run that passes. It is one ZIP, uploaded as it is like the board report. */
+async function orderFor(
+  result: RunResult,
+  inputs: ActionInputs,
+  workspace: string,
+  upload: boolean,
+): Promise<{ orderPackage: string | undefined; orderUrl: string | undefined }> {
+  const orderPackage = runResultIsNonPass(result) ? undefined : await writeOrderPackage(inputs, workspace, result);
+  const orderUrl = upload && orderPackage ? await uploadBoardReport(orderPackage, workspace) : undefined;
+  return { orderPackage, orderUrl };
+}
+
+/** A picture only goes into the review comment, and only when it was asked for. */
+async function pictureFor(inputs: ActionInputs, data: BoardPageData): Promise<string | undefined> {
+  return inputs.commentPicture && inputs.commentFormat === "review" ? publishCommentPicture(data) : undefined;
+}
 
 async function writeReports(
   result: RunResult,

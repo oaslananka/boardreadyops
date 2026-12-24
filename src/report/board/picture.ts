@@ -1,4 +1,4 @@
-import { decodePng, encodePng, type RgbaImage } from "../../kicad/png-bounds.js";
+import { decodePng, encodePng, type RgbaImage } from "../../util/png.js";
 import type { BoardPageData, BoardPagePlace } from "./types.js";
 
 /**

@@ -1,9 +1,9 @@
 import path from "node:path";
-import { parsePcb } from "../../kicad/pcb.js";
-import { type OrderBoardFacts, requiredOrderGerberLayers } from "../../release/order-package-board.js";
-import { withCleanup } from "../../util/cleanup.js";
-import { createTempDirectory, readTextFile, removePath } from "../../util/fs.js";
-import { runProcess } from "../../util/process.js";
+import { parsePcb } from "../kicad/pcb.js";
+import { type OrderBoardFacts, requiredOrderGerberLayers } from "../release/order-package-board.js";
+import { withCleanup } from "../util/cleanup.js";
+import { createTempDirectory, readTextFile, removePath } from "../util/fs.js";
+import { runProcess } from "../util/process.js";
 
 interface OrderStatsJson {
   board?: { width?: string | null; height?: string | null; board_thickness?: string | null };

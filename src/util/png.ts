@@ -1,5 +1,5 @@
 import { crc32, deflateSync, inflateSync } from "node:zlib";
-import { readBinaryFileLimited } from "../util/fs.js";
+import { readBinaryFileLimited } from "./fs.js";
 
 export interface RgbaImage {
   width: number;

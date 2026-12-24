@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { decodePng, encodePng } from "../../../src/kicad/png-bounds.js";
 import { commentPicture } from "../../../src/report/board/picture.js";
 import type { BoardPageData } from "../../../src/report/board/types.js";
+import { decodePng, encodePng } from "../../../src/util/png.js";
 
 /** A plain green board of 40 × 20 mm, photographed with 10 pixels for each millimetre. */
 function photo(): { src: string; rect: [number, number, number, number] } {

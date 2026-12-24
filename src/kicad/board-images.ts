@@ -1,13 +1,13 @@
 import path from "node:path";
 import { settleAll } from "../util/async.js";
 import { createTempDirectory, readTextFileLimited, removePath, writeTextFile } from "../util/fs.js";
+import { opaqueBounds, type PngAsset, readPng, readPngAsset } from "../util/png.js";
 import type { ProcessResult } from "../util/process.js";
 import { boardOutlineBounds } from "./board-outline.js";
 import { type Crop, sanitizeBoardSvg } from "./board-svg.js";
 import { detectKicadCli } from "./cli.js";
 import { runOnDesign } from "./design-process.js";
 import type { PcbOutlineBounds } from "./pcb.js";
-import { opaqueBounds, type PngAsset, readPng, readPngAsset } from "./png-bounds.js";
 import {
   directChildLists,
   findKiCadLists,

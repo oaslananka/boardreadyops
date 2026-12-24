@@ -3,7 +3,7 @@ import * as core from "@actions/core";
 import type { PipelineOptions } from "../core/context.js";
 import type { FailOn } from "../core/findings.js";
 import { type LogFormat, type LogLevel, parseLogFormat, parseLogLevel } from "../core/logger.js";
-import { ORDER_PROFILE_IDS, orderProfile } from "../release/order-package-profiles.js";
+import { ORDER_PROFILE_IDS, orderProfile } from "../order/write-package.js";
 import { pathExists } from "../util/fs.js";
 import { isInside } from "../util/path.js";
 

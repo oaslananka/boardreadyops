@@ -145,24 +145,26 @@ their informed consent. A published SVG is not a DRC/ERC or manufacturing pass.
 
 ### A picture of the board in the comment
 
-`comment-picture: true` shows the board in the comment with a ring around each problem: red to fix, amber to look at, two rings for a problem that is new in this change. A comment can only show a picture that has an address, so the Action commits it to the `boardreadyops-pictures` branch of your repository. Nothing leaves GitHub, and in a private repository only people who can read it see the picture. The job needs `contents: write`:
+`comment-picture: true` shows the board in the comment with a ring around each problem: red to fix, amber to look at, two rings for a problem that is new in this change. A comment can only show a picture that has an address, so the Action commits it to the `boardreadyops-pictures` branch of your repository. Nothing leaves GitHub, and in a private repository only people who can read it see the picture. It needs version 1.78.0 or later, and the job needs `contents: write`:
 
 ```yaml
 permissions:
   contents: write
   pull-requests: write
-steps:
-  - uses: actions/checkout@v7
-  - uses: oaslananka/boardreadyops@v1
-    with:
-      comment-picture: true
+```
+
+Then set the input on the BoardReadyOps step:
+
+```yaml
+with:
+  comment-picture: true
 ```
 
 Delete the branch at any time to remove the pictures; old comments then lose theirs. It is not written for pull requests from forks, in `safe-mode`, or when the board has no closed outline.
 
 ### An order package when the board passes
 
-`order-for: jlcpcb` (or `pcbway`, `generic`) writes the same ZIP as `boardreadyops order` when the run passes, uploads it and links it from the comment. It needs KiCad 10 or newer and a single project (choose one with `project`). The package is checked against the board before it is written; read [the order package](cli.md) for what that does and does not prove.
+`order-for: jlcpcb` (or `pcbway`, `generic`) writes the same ZIP as `boardreadyops order` when the run passes, uploads it and links it from the comment. It needs version 1.78.0 or later, KiCad 10 or newer and a single project (choose one with `project`). The package is checked against the board before it is written; read [the order package](cli.md) for what that does and does not prove.
 
 ## Notifiers
 
