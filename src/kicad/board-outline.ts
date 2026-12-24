@@ -1,5 +1,4 @@
 import { type FootprintPlacement, verifiedFootprintPlacement } from "./footprint-placement.js";
-import type { PcbOutlineBounds } from "./pcb.js";
 import {
   directChildLists,
   findKiCadLists,
@@ -7,6 +6,13 @@ import {
   listChildValue,
   listValue,
 } from "./project-model.js";
+
+export interface PcbOutlineBounds {
+  minX: number;
+  minY: number;
+  maxX: number;
+  maxY: number;
+}
 
 interface Point {
   x: number;

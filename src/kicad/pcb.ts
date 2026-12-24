@@ -1,5 +1,6 @@
 import { oncePerRun } from "../util/run-scope.js";
-import { boardOutlinePath } from "./board-outline.js";
+import { boardOutlinePath, type PcbOutlineBounds } from "./board-outline.js";
+
 import { verifiedFootprintPlacement } from "./footprint-placement.js";
 import { readDesignFile } from "./parsers/project-files.js";
 import type { KiCadDocumentModel } from "./project-model.js";
@@ -15,6 +16,8 @@ import {
   sourceText,
 } from "./project-model.js";
 import type { SexprListNode } from "./sexpr.js";
+
+export type { PcbOutlineBounds };
 
 export interface PcbFootprint {
   reference: string;
@@ -38,13 +41,6 @@ export interface PcbFootprint {
         rotation?: number | undefined;
       }
     | undefined;
-}
-
-export interface PcbOutlineBounds {
-  minX: number;
-  minY: number;
-  maxX: number;
-  maxY: number;
 }
 
 export interface ParsedPcb {
