@@ -99,7 +99,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-      - uses: oaslananka/boardreadyops@6ceccacf906676c221f80b75080667b918189795 # v1.75.0
+      - uses: oaslananka/boardreadyops@83105e4f01a22c415b5d5003f51265de255c89de # v1.76.1
         with:
           comment-format: review
 ```

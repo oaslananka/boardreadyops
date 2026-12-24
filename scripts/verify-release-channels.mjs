@@ -50,7 +50,9 @@ export function evaluatePublicReleaseSnapshot(snapshot) {
   const assets = new Map((snapshot.release?.assets ?? []).map((asset) => [asset.name, asset]));
   const compareAssetNames = (left, right) => left.localeCompare(right, "en");
   const assetNames = [...assets.keys()].sort(compareAssetNames);
-  const expectedAssetNames = [...EXPECTED_RELEASE_ASSETS].sort(compareAssetNames);
+  // The KiCad plugin package carries the version in its name.
+  const plugin = `boardreadyops-kicad-plugin-${snapshot.version}.zip`;
+  const expectedAssetNames = [...EXPECTED_RELEASE_ASSETS, plugin, `${plugin}.sha256`].sort(compareAssetNames);
   fail(
     "GitHub release exposes the expected binary, checksum, and SBOM assets",
     JSON.stringify(assetNames) === JSON.stringify(expectedAssetNames),
