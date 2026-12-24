@@ -7,6 +7,7 @@ import { runResultIsNonPass } from "../core/not-checked.js";
 import { runPipeline } from "../core/pipeline.js";
 import type { RunResult } from "../core/result.js";
 import { emitAnnotations } from "../report/annotations.js";
+import type { BoardPageData } from "../report/board/types.js";
 import { formatHbom } from "../report/hbom.js";
 import { formatJson } from "../report/json.js";
 import { formatMarkdown } from "../report/markdown.js";
@@ -15,8 +16,10 @@ import { writeTextFile } from "../util/fs.js";
 import { writeBoardReport } from "./board-report.js";
 import { publishActionRunToCloud } from "./cloud-publish.js";
 import { boardReportLinks, upsertPullRequestComment } from "./comment.js";
+import { publishCommentPicture } from "./comment-picture.js";
 import { type BaseComparison, compareWithBase } from "./hardware-impact.js";
 import { type ActionInputs, readActionInputs, resolveActionConfig } from "./inputs.js";
+import { writeOrderPackage } from "./order-package.js";
 import { setActionOutputs } from "./outputs.js";
 import { uploadArtifacts, uploadBoardReport, uploadSarif, workflowRunUrl } from "./upload.js";
 
@@ -75,11 +78,14 @@ export async function runAction(): Promise<void> {
   const trustedWritesAllowed = inputs.executionPolicy !== "safe";
   const uploads = trustedWritesAllowed && inputs.uploadArtifacts;
   const reportUrl = uploads && report.file ? await uploadBoardReport(report.file, workspace) : undefined;
+  const { orderPackage, orderUrl } = await orderFor(result, inputs, workspace, uploads);
   setActionOutputs(result, {
     ...written,
     ...cloudOutputs,
     boardReport: report.file,
     reportUrl,
+    orderPackage,
+    orderUrl,
   });
   await core.summary.addRaw(formatMarkdown(result, boardReportLinks(reportUrl))).write();
   if (uploads) {
@@ -97,6 +103,8 @@ export async function runAction(): Promise<void> {
       data: report.data,
       base,
       reportUrl,
+      orderUrl,
+      pictureUrl: await pictureFor(inputs, report.data),
     });
   }
   logger.info("action.finish", {
@@ -115,6 +123,23 @@ runAction().catch((error) => {
   // NOSONAR -- CJS bundle forbids top-level await.
   core.setFailed(error instanceof Error ? error.message : "BoardReadyOps failed.");
 });
+
+/** The order package of a run that passes. It is one ZIP, uploaded as it is like the board report. */
+async function orderFor(
+  result: RunResult,
+  inputs: ActionInputs,
+  workspace: string,
+  upload: boolean,
+): Promise<{ orderPackage: string | undefined; orderUrl: string | undefined }> {
+  const orderPackage = runResultIsNonPass(result) ? undefined : await writeOrderPackage(inputs, workspace, result);
+  const orderUrl = upload && orderPackage ? await uploadBoardReport(orderPackage, workspace) : undefined;
+  return { orderPackage, orderUrl };
+}
+
+/** A picture only goes into the review comment, and only when it was asked for. */
+async function pictureFor(inputs: ActionInputs, data: BoardPageData): Promise<string | undefined> {
+  return inputs.commentPicture && inputs.commentFormat === "review" ? publishCommentPicture(data) : undefined;
+}
 
 async function writeReports(
   result: RunResult,
