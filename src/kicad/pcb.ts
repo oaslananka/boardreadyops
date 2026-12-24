@@ -1,4 +1,5 @@
 import { oncePerRun } from "../util/run-scope.js";
+import { boardOutlinePath } from "./board-outline.js";
 import { verifiedFootprintPlacement } from "./footprint-placement.js";
 import { readDesignFile } from "./parsers/project-files.js";
 import type { KiCadDocumentModel } from "./project-model.js";
@@ -370,7 +371,9 @@ function isOutlineClosed(model: KiCadDocumentModel): boolean {
       counts.set(key, (counts.get(key) ?? 0) + 1);
     }
   }
-  return counts.size > 0 && [...counts.values()].every((count) => count === 2);
+  if (counts.size > 0 && [...counts.values()].every((count) => count === 2)) return true;
+  // Curves, and edges that footprints bring with them, close outlines the lines alone leave open.
+  return boardOutlinePath(model) !== "";
 }
 
 function stackupLayerCount(model: KiCadDocumentModel): number | undefined {

@@ -1,3 +1,4 @@
+import { type FootprintPlacement, verifiedFootprintPlacement } from "./footprint-placement.js";
 import type { PcbOutlineBounds } from "./pcb.js";
 import {
   directChildLists,
@@ -20,7 +21,8 @@ type EdgePrimitive =
   | { kind: "poly"; points: Point[] }
   | { kind: "curve"; p0: Point; p1: Point; p2: Point; p3: Point };
 
-const EDGE_HEADS = ["gr_line", "gr_rect", "gr_circle", "gr_arc", "gr_poly", "gr_curve"] as const;
+const SHAPES = ["line", "rect", "circle", "arc", "poly", "curve"] as const;
+type Shape = (typeof SHAPES)[number];
 
 /** Bounding box of Edge.Cuts geometry in board millimetres. */
 export function boardOutlineBounds(model: KiCadDocumentModel): PcbOutlineBounds | undefined {
@@ -117,27 +119,64 @@ function mm(value: number): string {
   return String(Number(value.toFixed(3)));
 }
 
+/** The board edge: its own shapes, and the edge shapes that footprints bring with them. */
 function edgePrimitives(model: KiCadDocumentModel): EdgePrimitive[] {
   const primitives: EdgePrimitive[] = [];
-  for (const head of EDGE_HEADS) {
-    for (const list of findKiCadLists(model, head)) {
+  for (const shape of SHAPES) {
+    for (const list of findKiCadLists(model, `gr_${shape}`)) {
       if (listChildValue(list, "layer") !== "Edge.Cuts") continue;
-      const primitive = parsePrimitive(head, list);
+      const primitive = parsePrimitive(shape, list);
       if (primitive) primitives.push(primitive);
     }
   }
+  for (const footprint of findKiCadLists(model, "footprint")) primitives.push(...footprintEdges(footprint));
   return primitives;
 }
 
-function parsePrimitive(
-  head: (typeof EDGE_HEADS)[number],
-  list: Parameters<typeof directChildLists>[0],
-): EdgePrimitive | undefined {
-  if (head === "gr_line") return linePrimitive(list);
-  if (head === "gr_rect") return rectPrimitive(list);
-  if (head === "gr_circle") return circlePrimitive(list);
-  if (head === "gr_arc") return arcPrimitive(list);
-  if (head === "gr_poly") return polyPrimitive(list);
+/** A footprint's edge shapes are told from the footprint; here they are told from the board. */
+function footprintEdges(footprint: Parameters<typeof directChildLists>[0]): EdgePrimitive[] {
+  const local: EdgePrimitive[] = [];
+  for (const shape of SHAPES) {
+    for (const list of directChildLists(footprint, `fp_${shape}`)) {
+      if (listChildValue(list, "layer") !== "Edge.Cuts") continue;
+      const primitive = parsePrimitive(shape, list);
+      if (primitive) local.push(primitive);
+    }
+  }
+  if (local.length === 0) return [];
+  // Without a placement that can be read, the shapes are left out rather than guessed at.
+  const placement = verifiedFootprintPlacement(footprint);
+  return placement ? local.map((primitive) => placed(primitive, placement)) : [];
+}
+
+/** The shape where the footprint stands. KiCad turns counterclockwise on a board whose y axis points down. */
+function placed(primitive: EdgePrimitive, { x, y, rotation = 0 }: FootprintPlacement): EdgePrimitive {
+  const angle = (rotation * Math.PI) / 180;
+  const move = (point: Point): Point => ({
+    x: x + point.x * Math.cos(angle) + point.y * Math.sin(angle),
+    y: y + point.y * Math.cos(angle) - point.x * Math.sin(angle),
+  });
+  if (primitive.kind === "line") return { kind: "line", start: move(primitive.start), end: move(primitive.end) };
+  if (primitive.kind === "arc") {
+    return { kind: "arc", start: move(primitive.start), mid: move(primitive.mid), end: move(primitive.end) };
+  }
+  if (primitive.kind === "circle") return { ...primitive, center: move(primitive.center) };
+  if (primitive.kind === "curve") {
+    const { p0, p1, p2, p3 } = primitive;
+    return { kind: "curve", p0: move(p0), p1: move(p1), p2: move(p2), p3: move(p3) };
+  }
+  if (primitive.kind === "poly") return { kind: "poly", points: primitive.points.map(move) };
+  // A turned rectangle is no longer one with level sides.
+  const { start, end } = primitive;
+  return { kind: "poly", points: [start, { x: end.x, y: start.y }, end, { x: start.x, y: end.y }].map(move) };
+}
+
+function parsePrimitive(shape: Shape, list: Parameters<typeof directChildLists>[0]): EdgePrimitive | undefined {
+  if (shape === "line") return linePrimitive(list);
+  if (shape === "rect") return rectPrimitive(list);
+  if (shape === "circle") return circlePrimitive(list);
+  if (shape === "arc") return arcPrimitive(list);
+  if (shape === "poly") return polyPrimitive(list);
   return curvePrimitive(list);
 }
 

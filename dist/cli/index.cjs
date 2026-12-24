@@ -46729,6 +46729,319 @@ function verifiedFootprintPlacement(footprint) {
   return void 0;
 }
 
+// src/kicad/board-outline.ts
+var SHAPES = ["line", "rect", "circle", "arc", "poly", "curve"];
+function boardOutlineBounds(model) {
+  const primitives = edgePrimitives(model);
+  return primitives.length > 0 ? outlineBounds(primitives) : void 0;
+}
+var JOIN_TOLERANCE_MM = 0.01;
+function boardOutlinePath(model) {
+  const open7 = [];
+  let closed = "";
+  for (const primitive of edgePrimitives(model)) {
+    if (primitive.kind === "line" || primitive.kind === "arc" || primitive.kind === "curve") open7.push(primitive);
+    else closed += closedShape(primitive);
+  }
+  const chains = joinPrimitives(open7);
+  return chains === void 0 ? "" : chains + closed;
+}
+function closedShape(shape) {
+  if (shape.kind === "rect") {
+    return `M${at(shape.start)}H${mm(shape.end.x)}V${mm(shape.end.y)}H${mm(shape.start.x)}Z`;
+  }
+  if (shape.kind === "circle") {
+    const r = mm(shape.radius);
+    const width = mm(2 * shape.radius);
+    const left = at({ x: shape.center.x - shape.radius, y: shape.center.y });
+    return `M${left}a${r} ${r} 0 1 0 ${width} 0a${r} ${r} 0 1 0 -${width} 0Z`;
+  }
+  return `M${shape.points.map(at).join("L")}Z`;
+}
+function ends(primitive) {
+  return primitive.kind === "curve" ? [primitive.p0, primitive.p3] : [primitive.start, primitive.end];
+}
+function reversed(primitive) {
+  if (primitive.kind === "curve") {
+    return { kind: "curve", p0: primitive.p3, p1: primitive.p2, p2: primitive.p1, p3: primitive.p0 };
+  }
+  return { ...primitive, start: primitive.end, end: primitive.start };
+}
+function joinPrimitives(primitives) {
+  const rest = [...primitives];
+  let path101 = "";
+  for (let first = rest.shift(); first; first = rest.shift()) {
+    const [start, firstEnd] = ends(first);
+    let end = firstEnd;
+    path101 += `M${at(start)}${segment(first)}`;
+    while (!near(end, start)) {
+      const next = takeNext(rest, end);
+      if (!next) return void 0;
+      path101 += segment(next);
+      end = ends(next)[1];
+    }
+    path101 += "Z";
+  }
+  return path101;
+}
+function takeNext(rest, from) {
+  const index = rest.findIndex((primitive) => ends(primitive).some((end) => near(end, from)));
+  const found = index < 0 ? void 0 : rest.splice(index, 1).at(0);
+  if (found === void 0) return void 0;
+  return near(ends(found)[0], from) ? found : reversed(found);
+}
+function segment(primitive) {
+  if (primitive.kind === "curve") return `C${at(primitive.p1)} ${at(primitive.p2)} ${at(primitive.p3)}`;
+  const info = primitive.kind === "arc" ? arcInfo(primitive) : void 0;
+  if (!info) return `L${at(primitive.end)}`;
+  const radius = mm(info.radius);
+  return `A${radius} ${radius} 0 ${info.span > Math.PI ? 1 : 0} ${info.sweep} ${at(primitive.end)}`;
+}
+function near(a, b) {
+  return Math.hypot(a.x - b.x, a.y - b.y) < JOIN_TOLERANCE_MM;
+}
+function at(point) {
+  return `${mm(point.x)} ${mm(point.y)}`;
+}
+function mm(value) {
+  return String(Number(value.toFixed(3)));
+}
+function edgePrimitives(model) {
+  const primitives = [];
+  for (const shape of SHAPES) {
+    for (const list of findKiCadLists(model, `gr_${shape}`)) {
+      if (listChildValue(list, "layer") !== "Edge.Cuts") continue;
+      const primitive = parsePrimitive(shape, list);
+      if (primitive) primitives.push(primitive);
+    }
+  }
+  for (const footprint of findKiCadLists(model, "footprint")) primitives.push(...footprintEdges(footprint));
+  return primitives;
+}
+function footprintEdges(footprint) {
+  const local = [];
+  for (const shape of SHAPES) {
+    for (const list of directChildLists(footprint, `fp_${shape}`)) {
+      if (listChildValue(list, "layer") !== "Edge.Cuts") continue;
+      const primitive = parsePrimitive(shape, list);
+      if (primitive) local.push(primitive);
+    }
+  }
+  if (local.length === 0) return [];
+  const placement = verifiedFootprintPlacement(footprint);
+  return placement ? local.map((primitive) => placed(primitive, placement)) : [];
+}
+function placed(primitive, { x, y, rotation = 0 }) {
+  const angle = rotation * Math.PI / 180;
+  const move = (point) => ({
+    x: x + point.x * Math.cos(angle) + point.y * Math.sin(angle),
+    y: y + point.y * Math.cos(angle) - point.x * Math.sin(angle)
+  });
+  if (primitive.kind === "line") return { kind: "line", start: move(primitive.start), end: move(primitive.end) };
+  if (primitive.kind === "arc") {
+    return { kind: "arc", start: move(primitive.start), mid: move(primitive.mid), end: move(primitive.end) };
+  }
+  if (primitive.kind === "circle") return { ...primitive, center: move(primitive.center) };
+  if (primitive.kind === "curve") {
+    const { p0, p1, p2, p3 } = primitive;
+    return { kind: "curve", p0: move(p0), p1: move(p1), p2: move(p2), p3: move(p3) };
+  }
+  if (primitive.kind === "poly") return { kind: "poly", points: primitive.points.map(move) };
+  const { start, end } = primitive;
+  return { kind: "poly", points: [start, { x: end.x, y: start.y }, end, { x: start.x, y: end.y }].map(move) };
+}
+function parsePrimitive(shape, list) {
+  if (shape === "line") return linePrimitive(list);
+  if (shape === "rect") return rectPrimitive(list);
+  if (shape === "circle") return circlePrimitive(list);
+  if (shape === "arc") return arcPrimitive(list);
+  if (shape === "poly") return polyPrimitive(list);
+  return curvePrimitive(list);
+}
+function linePrimitive(list) {
+  const start = childPoint(list, "start");
+  const end = childPoint(list, "end");
+  return start && end ? { kind: "line", start, end } : void 0;
+}
+function rectPrimitive(list) {
+  const start = childPoint(list, "start");
+  const end = childPoint(list, "end");
+  return start && end ? { kind: "rect", start, end } : void 0;
+}
+function circlePrimitive(list) {
+  const center = childPoint(list, "center");
+  const end = childPoint(list, "end");
+  if (!center || !end) return void 0;
+  const radius = Math.hypot(end.x - center.x, end.y - center.y);
+  return radius > 0 ? { kind: "circle", center, radius } : void 0;
+}
+function arcPrimitive(list) {
+  const start = childPoint(list, "start");
+  const mid = childPoint(list, "mid");
+  const end = childPoint(list, "end");
+  return start && mid && end ? { kind: "arc", start, mid, end } : void 0;
+}
+function polyPrimitive(list) {
+  for (const points of polygonPointSets(list)) {
+    if (points.length >= 3) return { kind: "poly", points };
+  }
+  return void 0;
+}
+function curvePrimitive(list) {
+  const points = polygonPointSets(list).at(0);
+  if (points?.length !== 4) return void 0;
+  const p0 = points.at(0);
+  const p1 = points.at(1);
+  const p2 = points.at(2);
+  const p3 = points.at(3);
+  if (!p0 || !p1 || !p2 || !p3) return void 0;
+  return { kind: "curve", p0, p1, p2, p3 };
+}
+function childPoint(list, head) {
+  const child = directChildLists(list, head).at(0);
+  if (!child) return void 0;
+  const x = Number(listValue(child, 1));
+  const y = Number(listValue(child, 2));
+  return Number.isFinite(x) && Number.isFinite(y) ? { x, y } : void 0;
+}
+function polygonPointSets(list) {
+  return directChildLists(list, "pts").map(
+    (set3) => directChildLists(set3, "xy").map((xy) => pointFromValues(listValue(xy, 1), listValue(xy, 2))).filter((point) => point !== void 0)
+  );
+}
+function pointFromValues(rawX, rawY) {
+  const x = Number(rawX);
+  const y = Number(rawY);
+  return Number.isFinite(x) && Number.isFinite(y) ? { x, y } : void 0;
+}
+function outlineBounds(primitives) {
+  let minX = Number.POSITIVE_INFINITY;
+  let minY = Number.POSITIVE_INFINITY;
+  let maxX = Number.NEGATIVE_INFINITY;
+  let maxY = Number.NEGATIVE_INFINITY;
+  const add = (point) => {
+    if (point.x < minX) minX = point.x;
+    if (point.y < minY) minY = point.y;
+    if (point.x > maxX) maxX = point.x;
+    if (point.y > maxY) maxY = point.y;
+  };
+  for (const primitive of primitives) {
+    addPrimitiveBounds(primitive, add);
+  }
+  if (!Number.isFinite(minX) || maxX <= minX || maxY <= minY) return void 0;
+  return { minX, minY, maxX, maxY };
+}
+function addPrimitiveBounds(primitive, add) {
+  if (primitive.kind === "line" || primitive.kind === "rect") {
+    add(primitive.start);
+    add(primitive.end);
+    return;
+  }
+  if (primitive.kind === "circle") {
+    add({ x: primitive.center.x - primitive.radius, y: primitive.center.y - primitive.radius });
+    add({ x: primitive.center.x + primitive.radius, y: primitive.center.y + primitive.radius });
+    return;
+  }
+  if (primitive.kind === "arc") {
+    addArcBounds(primitive, add);
+    return;
+  }
+  if (primitive.kind === "poly") {
+    for (const point of primitive.points) add(point);
+    return;
+  }
+  for (const point of cubicBounds(primitive.p0, primitive.p1, primitive.p2, primitive.p3)) add(point);
+}
+function addArcBounds(arc, add) {
+  const info = arcInfo(arc);
+  if (!info) {
+    add(arc.start);
+    add(arc.mid);
+    add(arc.end);
+    return;
+  }
+  add(arc.start);
+  add(arc.end);
+  const base = Math.atan2(arc.start.y - info.center.y, arc.start.x - info.center.x);
+  const candidates = cardinalPoints(info.center, info.radius);
+  for (const candidate of candidates) {
+    const angle = Math.atan2(candidate.y - info.center.y, candidate.x - info.center.x);
+    const delta = info.sweep === 1 ? positiveModulo(angle - base) : positiveModulo(base - angle);
+    if (delta <= info.span + 1e-9) add(candidate);
+  }
+}
+function cardinalPoints(center, radius) {
+  return [
+    { x: center.x + radius, y: center.y },
+    { x: center.x - radius, y: center.y },
+    { x: center.x, y: center.y + radius },
+    { x: center.x, y: center.y - radius }
+  ];
+}
+function arcInfo(arc) {
+  const circle = circumcircle(arc.start, arc.mid, arc.end);
+  if (!circle || circle.radius <= 0) return void 0;
+  const base = Math.atan2(arc.start.y - circle.center.y, arc.start.x - circle.center.x);
+  const through = Math.atan2(arc.mid.y - circle.center.y, arc.mid.x - circle.center.x);
+  const target = Math.atan2(arc.end.y - circle.center.y, arc.end.x - circle.center.x);
+  const direction = normalizeAngle(through - base);
+  if (direction === 0) return void 0;
+  const sweep = direction > 0 ? 1 : 0;
+  const span = sweep === 1 ? positiveModulo(target - base) : positiveModulo(base - target);
+  if (span <= 0) return void 0;
+  return { center: circle.center, radius: circle.radius, sweep, span };
+}
+function circumcircle(a, b, c) {
+  const denominator = 2 * (a.x * (b.y - c.y) + b.x * (c.y - a.y) + c.x * (a.y - b.y));
+  if (Math.abs(denominator) < 1e-9) return void 0;
+  const a2 = a.x * a.x + a.y * a.y;
+  const b2 = b.x * b.x + b.y * b.y;
+  const c2 = c.x * c.x + c.y * c.y;
+  const center = {
+    x: (a2 * (b.y - c.y) + b2 * (c.y - a.y) + c2 * (a.y - b.y)) / denominator,
+    y: (a2 * (c.x - b.x) + b2 * (a.x - c.x) + c2 * (b.x - a.x)) / denominator
+  };
+  return { center, radius: Math.hypot(a.x - center.x, a.y - center.y) };
+}
+function normalizeAngle(angle) {
+  const wrapped = positiveModulo(angle + Math.PI) - Math.PI;
+  return Object.is(wrapped, -Math.PI) ? Math.PI : wrapped;
+}
+function positiveModulo(angle) {
+  const full = Math.PI * 2;
+  return (angle % full + full) % full;
+}
+function cubicBounds(p0, p1, p2, p3) {
+  const result = [p0, p3];
+  for (const t2 of cubicExtrema(p0.x, p1.x, p2.x, p3.x)) {
+    result.push({ x: cubicAt(p0.x, p1.x, p2.x, p3.x, t2), y: p0.y });
+  }
+  for (const t2 of cubicExtrema(p0.y, p1.y, p2.y, p3.y)) {
+    result.push({ x: p0.x, y: cubicAt(p0.y, p1.y, p2.y, p3.y, t2) });
+  }
+  return result;
+}
+function cubicExtrema(p0, p1, p2, p3) {
+  const a = -p0 + 3 * p1 - 3 * p2 + p3;
+  const b = 2 * (p0 - 2 * p1 + p2);
+  const c = p1 - p0;
+  const roots = [];
+  if (Math.abs(a) < 1e-12) {
+    if (Math.abs(b) > 1e-12) roots.push(-c / b);
+  } else {
+    const discriminant = b * b - 4 * a * c;
+    if (discriminant >= 0) {
+      const sqrt = Math.sqrt(discriminant);
+      roots.push((-b + sqrt) / (2 * a), (-b - sqrt) / (2 * a));
+    }
+  }
+  return roots.filter((t2) => t2 > 0 && t2 < 1);
+}
+function cubicAt(p0, p1, p2, p3, t2) {
+  const inv = 1 - t2;
+  return inv * inv * inv * p0 + 3 * inv * inv * t2 * p1 + 3 * inv * t2 * t2 * p2 + t2 * t2 * t2 * p3;
+}
+
 // src/kicad/parsers/project-files.ts
 var import_promises4 = __toESM(require("node:fs/promises"), 1);
 
@@ -47098,7 +47411,8 @@ function isOutlineClosed(model) {
       counts.set(key, (counts.get(key) ?? 0) + 1);
     }
   }
-  return counts.size > 0 && [...counts.values()].every((count) => count === 2);
+  if (counts.size > 0 && [...counts.values()].every((count) => count === 2)) return true;
+  return boardOutlinePath(model) !== "";
 }
 function stackupLayerCount(model) {
   const stackup = findKiCadLists(model, "stackup")[0];
@@ -73712,13 +74026,13 @@ function distanceFromCoreToOutline(points, outlineSegments) {
 function distanceFromCoreToSegment(points, target) {
   if (points.length === 1) return pointToSegmentDistanceMm(points[0], target);
   if (points.length === 2)
-    return segmentToSegmentDistanceMm(segment(points[0], points[1]), target);
+    return segmentToSegmentDistanceMm(segment2(points[0], points[1]), target);
   if (pointInPolygon(target.from, points) || pointInPolygon(target.to, points)) return 0;
   let minimum = Number.POSITIVE_INFINITY;
   for (let index = 0; index < points.length; index += 1) {
     const from = points[index];
     const to = points[(index + 1) % points.length];
-    minimum = Math.min(minimum, segmentToSegmentDistanceMm(segment(from, to), target));
+    minimum = Math.min(minimum, segmentToSegmentDistanceMm(segment2(from, to), target));
     if (minimum === 0) return 0;
   }
   return minimum;
@@ -73800,7 +74114,7 @@ function pointInPolygon(point, polygon) {
   for (let index = 0; index < polygon.length; index += 1) {
     const from = polygon[index];
     const to = polygon[(index + 1) % polygon.length];
-    const edge = segment(from, to);
+    const edge = segment2(from, to);
     if (pointOnSegment(point, edge)) return true;
     const crossesY = from.y > point.y !== to.y > point.y;
     if (!crossesY) continue;
@@ -73844,7 +74158,7 @@ function cross(origin, first, second) {
 function translate(point, offset) {
   return { x: point.x + offset.x, y: point.y + offset.y };
 }
-function segment(from, to) {
+function segment2(from, to) {
   return {
     kind: "segment",
     from,
@@ -78541,286 +78855,6 @@ function opaqueBounds(image, alphaMin = 200) {
     }
   }
   return rect.maxX < 0 ? void 0 : rect;
-}
-
-// src/kicad/board-outline.ts
-var EDGE_HEADS = ["gr_line", "gr_rect", "gr_circle", "gr_arc", "gr_poly", "gr_curve"];
-function boardOutlineBounds(model) {
-  const primitives = edgePrimitives(model);
-  return primitives.length > 0 ? outlineBounds(primitives) : void 0;
-}
-var JOIN_TOLERANCE_MM = 0.01;
-function boardOutlinePath(model) {
-  const open7 = [];
-  let closed = "";
-  for (const primitive of edgePrimitives(model)) {
-    if (primitive.kind === "line" || primitive.kind === "arc" || primitive.kind === "curve") open7.push(primitive);
-    else closed += closedShape(primitive);
-  }
-  const chains = joinPrimitives(open7);
-  return chains === void 0 ? "" : chains + closed;
-}
-function closedShape(shape) {
-  if (shape.kind === "rect") {
-    return `M${at(shape.start)}H${mm(shape.end.x)}V${mm(shape.end.y)}H${mm(shape.start.x)}Z`;
-  }
-  if (shape.kind === "circle") {
-    const r = mm(shape.radius);
-    const width = mm(2 * shape.radius);
-    const left = at({ x: shape.center.x - shape.radius, y: shape.center.y });
-    return `M${left}a${r} ${r} 0 1 0 ${width} 0a${r} ${r} 0 1 0 -${width} 0Z`;
-  }
-  return `M${shape.points.map(at).join("L")}Z`;
-}
-function ends(primitive) {
-  return primitive.kind === "curve" ? [primitive.p0, primitive.p3] : [primitive.start, primitive.end];
-}
-function reversed(primitive) {
-  if (primitive.kind === "curve") {
-    return { kind: "curve", p0: primitive.p3, p1: primitive.p2, p2: primitive.p1, p3: primitive.p0 };
-  }
-  return { ...primitive, start: primitive.end, end: primitive.start };
-}
-function joinPrimitives(primitives) {
-  const rest = [...primitives];
-  let path101 = "";
-  for (let first = rest.shift(); first; first = rest.shift()) {
-    const [start, firstEnd] = ends(first);
-    let end = firstEnd;
-    path101 += `M${at(start)}${segment2(first)}`;
-    while (!near(end, start)) {
-      const next = takeNext(rest, end);
-      if (!next) return void 0;
-      path101 += segment2(next);
-      end = ends(next)[1];
-    }
-    path101 += "Z";
-  }
-  return path101;
-}
-function takeNext(rest, from) {
-  const index = rest.findIndex((primitive) => ends(primitive).some((end) => near(end, from)));
-  const found = index < 0 ? void 0 : rest.splice(index, 1).at(0);
-  if (found === void 0) return void 0;
-  return near(ends(found)[0], from) ? found : reversed(found);
-}
-function segment2(primitive) {
-  if (primitive.kind === "curve") return `C${at(primitive.p1)} ${at(primitive.p2)} ${at(primitive.p3)}`;
-  const info = primitive.kind === "arc" ? arcInfo(primitive) : void 0;
-  if (!info) return `L${at(primitive.end)}`;
-  const radius = mm(info.radius);
-  return `A${radius} ${radius} 0 ${info.span > Math.PI ? 1 : 0} ${info.sweep} ${at(primitive.end)}`;
-}
-function near(a, b) {
-  return Math.hypot(a.x - b.x, a.y - b.y) < JOIN_TOLERANCE_MM;
-}
-function at(point) {
-  return `${mm(point.x)} ${mm(point.y)}`;
-}
-function mm(value) {
-  return String(Number(value.toFixed(3)));
-}
-function edgePrimitives(model) {
-  const primitives = [];
-  for (const head of EDGE_HEADS) {
-    for (const list of findKiCadLists(model, head)) {
-      if (listChildValue(list, "layer") !== "Edge.Cuts") continue;
-      const primitive = parsePrimitive(head, list);
-      if (primitive) primitives.push(primitive);
-    }
-  }
-  return primitives;
-}
-function parsePrimitive(head, list) {
-  if (head === "gr_line") return linePrimitive(list);
-  if (head === "gr_rect") return rectPrimitive(list);
-  if (head === "gr_circle") return circlePrimitive(list);
-  if (head === "gr_arc") return arcPrimitive(list);
-  if (head === "gr_poly") return polyPrimitive(list);
-  return curvePrimitive(list);
-}
-function linePrimitive(list) {
-  const start = childPoint(list, "start");
-  const end = childPoint(list, "end");
-  return start && end ? { kind: "line", start, end } : void 0;
-}
-function rectPrimitive(list) {
-  const start = childPoint(list, "start");
-  const end = childPoint(list, "end");
-  return start && end ? { kind: "rect", start, end } : void 0;
-}
-function circlePrimitive(list) {
-  const center = childPoint(list, "center");
-  const end = childPoint(list, "end");
-  if (!center || !end) return void 0;
-  const radius = Math.hypot(end.x - center.x, end.y - center.y);
-  return radius > 0 ? { kind: "circle", center, radius } : void 0;
-}
-function arcPrimitive(list) {
-  const start = childPoint(list, "start");
-  const mid = childPoint(list, "mid");
-  const end = childPoint(list, "end");
-  return start && mid && end ? { kind: "arc", start, mid, end } : void 0;
-}
-function polyPrimitive(list) {
-  for (const points of polygonPointSets(list)) {
-    if (points.length >= 3) return { kind: "poly", points };
-  }
-  return void 0;
-}
-function curvePrimitive(list) {
-  const points = polygonPointSets(list).at(0);
-  if (points?.length !== 4) return void 0;
-  const p0 = points.at(0);
-  const p1 = points.at(1);
-  const p2 = points.at(2);
-  const p3 = points.at(3);
-  if (!p0 || !p1 || !p2 || !p3) return void 0;
-  return { kind: "curve", p0, p1, p2, p3 };
-}
-function childPoint(list, head) {
-  const child = directChildLists(list, head).at(0);
-  if (!child) return void 0;
-  const x = Number(listValue(child, 1));
-  const y = Number(listValue(child, 2));
-  return Number.isFinite(x) && Number.isFinite(y) ? { x, y } : void 0;
-}
-function polygonPointSets(list) {
-  return directChildLists(list, "pts").map(
-    (set3) => directChildLists(set3, "xy").map((xy) => pointFromValues(listValue(xy, 1), listValue(xy, 2))).filter((point) => point !== void 0)
-  );
-}
-function pointFromValues(rawX, rawY) {
-  const x = Number(rawX);
-  const y = Number(rawY);
-  return Number.isFinite(x) && Number.isFinite(y) ? { x, y } : void 0;
-}
-function outlineBounds(primitives) {
-  let minX = Number.POSITIVE_INFINITY;
-  let minY = Number.POSITIVE_INFINITY;
-  let maxX = Number.NEGATIVE_INFINITY;
-  let maxY = Number.NEGATIVE_INFINITY;
-  const add = (point) => {
-    if (point.x < minX) minX = point.x;
-    if (point.y < minY) minY = point.y;
-    if (point.x > maxX) maxX = point.x;
-    if (point.y > maxY) maxY = point.y;
-  };
-  for (const primitive of primitives) {
-    addPrimitiveBounds(primitive, add);
-  }
-  if (!Number.isFinite(minX) || maxX <= minX || maxY <= minY) return void 0;
-  return { minX, minY, maxX, maxY };
-}
-function addPrimitiveBounds(primitive, add) {
-  if (primitive.kind === "line" || primitive.kind === "rect") {
-    add(primitive.start);
-    add(primitive.end);
-    return;
-  }
-  if (primitive.kind === "circle") {
-    add({ x: primitive.center.x - primitive.radius, y: primitive.center.y - primitive.radius });
-    add({ x: primitive.center.x + primitive.radius, y: primitive.center.y + primitive.radius });
-    return;
-  }
-  if (primitive.kind === "arc") {
-    addArcBounds(primitive, add);
-    return;
-  }
-  if (primitive.kind === "poly") {
-    for (const point of primitive.points) add(point);
-    return;
-  }
-  for (const point of cubicBounds(primitive.p0, primitive.p1, primitive.p2, primitive.p3)) add(point);
-}
-function addArcBounds(arc, add) {
-  const info = arcInfo(arc);
-  if (!info) {
-    add(arc.start);
-    add(arc.mid);
-    add(arc.end);
-    return;
-  }
-  add(arc.start);
-  add(arc.end);
-  const base = Math.atan2(arc.start.y - info.center.y, arc.start.x - info.center.x);
-  const candidates = cardinalPoints(info.center, info.radius);
-  for (const candidate of candidates) {
-    const angle = Math.atan2(candidate.y - info.center.y, candidate.x - info.center.x);
-    const delta = info.sweep === 1 ? positiveModulo(angle - base) : positiveModulo(base - angle);
-    if (delta <= info.span + 1e-9) add(candidate);
-  }
-}
-function cardinalPoints(center, radius) {
-  return [
-    { x: center.x + radius, y: center.y },
-    { x: center.x - radius, y: center.y },
-    { x: center.x, y: center.y + radius },
-    { x: center.x, y: center.y - radius }
-  ];
-}
-function arcInfo(arc) {
-  const circle = circumcircle(arc.start, arc.mid, arc.end);
-  if (!circle || circle.radius <= 0) return void 0;
-  const base = Math.atan2(arc.start.y - circle.center.y, arc.start.x - circle.center.x);
-  const through = Math.atan2(arc.mid.y - circle.center.y, arc.mid.x - circle.center.x);
-  const target = Math.atan2(arc.end.y - circle.center.y, arc.end.x - circle.center.x);
-  const direction = normalizeAngle(through - base);
-  if (direction === 0) return void 0;
-  const sweep = direction > 0 ? 1 : 0;
-  const span = sweep === 1 ? positiveModulo(target - base) : positiveModulo(base - target);
-  if (span <= 0) return void 0;
-  return { center: circle.center, radius: circle.radius, sweep, span };
-}
-function circumcircle(a, b, c) {
-  const denominator = 2 * (a.x * (b.y - c.y) + b.x * (c.y - a.y) + c.x * (a.y - b.y));
-  if (Math.abs(denominator) < 1e-9) return void 0;
-  const a2 = a.x * a.x + a.y * a.y;
-  const b2 = b.x * b.x + b.y * b.y;
-  const c2 = c.x * c.x + c.y * c.y;
-  const center = {
-    x: (a2 * (b.y - c.y) + b2 * (c.y - a.y) + c2 * (a.y - b.y)) / denominator,
-    y: (a2 * (c.x - b.x) + b2 * (a.x - c.x) + c2 * (b.x - a.x)) / denominator
-  };
-  return { center, radius: Math.hypot(a.x - center.x, a.y - center.y) };
-}
-function normalizeAngle(angle) {
-  const wrapped = positiveModulo(angle + Math.PI) - Math.PI;
-  return Object.is(wrapped, -Math.PI) ? Math.PI : wrapped;
-}
-function positiveModulo(angle) {
-  const full = Math.PI * 2;
-  return (angle % full + full) % full;
-}
-function cubicBounds(p0, p1, p2, p3) {
-  const result = [p0, p3];
-  for (const t2 of cubicExtrema(p0.x, p1.x, p2.x, p3.x)) {
-    result.push({ x: cubicAt(p0.x, p1.x, p2.x, p3.x, t2), y: p0.y });
-  }
-  for (const t2 of cubicExtrema(p0.y, p1.y, p2.y, p3.y)) {
-    result.push({ x: p0.x, y: cubicAt(p0.y, p1.y, p2.y, p3.y, t2) });
-  }
-  return result;
-}
-function cubicExtrema(p0, p1, p2, p3) {
-  const a = -p0 + 3 * p1 - 3 * p2 + p3;
-  const b = 2 * (p0 - 2 * p1 + p2);
-  const c = p1 - p0;
-  const roots = [];
-  if (Math.abs(a) < 1e-12) {
-    if (Math.abs(b) > 1e-12) roots.push(-c / b);
-  } else {
-    const discriminant = b * b - 4 * a * c;
-    if (discriminant >= 0) {
-      const sqrt = Math.sqrt(discriminant);
-      roots.push((-b + sqrt) / (2 * a), (-b - sqrt) / (2 * a));
-    }
-  }
-  return roots.filter((t2) => t2 > 0 && t2 < 1);
-}
-function cubicAt(p0, p1, p2, p3, t2) {
-  const inv = 1 - t2;
-  return inv * inv * inv * p0 + 3 * inv * inv * t2 * p1 + 3 * inv * t2 * t2 * p2 + t2 * t2 * t2 * p3;
 }
 
 // src/kicad/board-svg.ts
@@ -84878,12 +84912,12 @@ function compareReferences2(footprints2, listed, { list, excluded, required: req
   ];
 }
 function checkPlacementReferences(facts, listed) {
-  const placed = (footprint) => !footprint.dnpAttribute && !footprint.excludeFromPosFiles;
+  const placed2 = (footprint) => !footprint.dnpAttribute && !footprint.excludeFromPosFiles;
   return compareReferences2(facts.footprints, listed, {
     list: "the placement file",
     excluded: "the board marks it as not placed",
-    required: placed,
-    allowed: placed
+    required: placed2,
+    allowed: placed2
   });
 }
 function checkBomReferences(facts, listed) {
