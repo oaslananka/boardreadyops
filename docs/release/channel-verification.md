@@ -37,6 +37,16 @@ For a live public-channel audit **after publication**, run:
 BOARDREADY_VERIFY_PUBLIC_CHANNELS=1 corepack pnpm run verify:release-channels
 ```
 
+## Verified Public Snapshot — v1.78.2 (2026-12-24)
+
+| Field | Verified value |
+| --- | --- |
+| Release tag and recommended root/container Action commit | `e0da107d7f9b5d3123004658f98e8b16fe568262` |
+| npm version and latest dist-tag | `1.78.2` |
+| npm tarball integrity | `sha512-bXFAiqwv1Bwxf9Wbz2ag/R9xEcf5Aal6UnTGfqxCX89l33SngTJlE1mQge/329MNmdaIgiHPum5sQQ3ZI5hAJg==` |
+| GitHub Release | [v1.78.2](https://github.com/oaslananka/boardreadyops/releases/tag/v1.78.2), stable, with binaries and the KiCad plugin package |
+| Live channel verifier | All checks passed on the synchronized checkout |
+
 ## Verified Public Snapshot — v1.78.1 (2026-12-24)
 
 | Field | Verified value |
