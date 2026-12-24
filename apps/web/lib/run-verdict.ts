@@ -35,6 +35,9 @@ export type VerdictRun = {
   commitSha: string;
   investigationState: string;
   findings: readonly VerdictFinding[];
+  /** Present when `findings` is only one page of the run's findings. */
+  findingsPage?: { total: number };
+  metrics?: Readonly<Record<string, number>>;
 };
 
 const blockingSeverities = new Set(["critical", "error", "high"]);
@@ -106,13 +109,20 @@ function handlePartialDataRun(run: VerdictRun): RunVerdict {
   };
 }
 
+/** The loaded page undercounts a long list; the run's own totals cover all of it. */
+function blockingTotal(run: VerdictRun, loaded: number): number {
+  if ((run.findingsPage?.total ?? 0) <= run.findings.length) return loaded;
+  const counted = (run.metrics?.findings_critical ?? 0) + (run.metrics?.findings_high ?? 0);
+  return Math.max(loaded, counted);
+}
+
 function handleFailedRun(
   run: VerdictRun,
   active: readonly VerdictFinding[],
   blocking: readonly VerdictFinding[],
 ): RunVerdict {
   const first = asReason(blocking[0]?.message ?? active[0]?.message ?? "");
-  const others = Math.max(0, blocking.length - 1);
+  const others = Math.max(0, blockingTotal(run, blocking.length) - 1);
   const rest = others > 0 ? ` Plus ${others} other blocking ${plural(others, "issue", "issues")}.` : "";
   return {
     tone: "danger",
