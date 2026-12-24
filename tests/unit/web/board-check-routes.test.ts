@@ -2,7 +2,14 @@ import { Buffer } from "node:buffer";
 import { gzipSync } from "node:zlib";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ check: vi.fn(), access: vi.fn(), find: vi.fn(), download: vi.fn(), zip: vi.fn() }));
+const mocks = vi.hoisted(() => ({
+  check: vi.fn(),
+  access: vi.fn(),
+  find: vi.fn(),
+  download: vi.fn(),
+  zip: vi.fn(),
+  publicCheck: vi.fn(),
+}));
 
 vi.mock("../../../apps/web/lib/board-check/check.js", async (load) => ({
   ...(await load<typeof import("../../../apps/web/lib/board-check/check.js")>()),
@@ -17,15 +24,28 @@ vi.mock("../../../apps/web/lib/board-check/repository.js", () => ({
   downloadRepositoryZip: mocks.download,
   RepositoryTooLargeError: class extends Error {},
 }));
+vi.mock("../../../apps/web/lib/public-check/check.js", () => ({
+  checkPublicRepository: mocks.publicCheck,
+  PublicCheckError: class extends Error {
+    constructor(
+      message: string,
+      readonly status: number,
+    ) {
+      super(message);
+    }
+  },
+}));
 vi.mock("../../../apps/web/lib/board-check/zip-reader.js", () => ({
   readProjectZip: mocks.zip,
   ZipError: class extends Error {},
 }));
 
+import { POST as publicPost } from "../../../apps/web/app/api/try/github/route.js";
 import { POST as tryPost } from "../../../apps/web/app/api/try/route.js";
 import { POST as repositoryPost } from "../../../apps/web/app/api/v1/repositories/[repositoryId]/check/route.js";
 import { resetCheckLimitForTests } from "../../../apps/web/lib/board-check/limit.js";
 import { packProject } from "../../../apps/web/lib/board-check/project-files.js";
+import { PublicCheckError } from "../../../apps/web/lib/public-check/check.js";
 
 const headers = { origin: "https://site.test", host: "site.test" };
 const board = gzipSync(packProject([{ path: "a.kicad_pcb", bytes: new Uint8Array([1]) }]));
@@ -94,5 +114,38 @@ describe("repository check route", () => {
     expect((await repository()).status).toBe(422);
     mocks.download.mockRejectedValueOnce(new Error("no"));
     expect((await repository()).status).toBe(502);
+  });
+});
+
+describe("public repository route", () => {
+  const ask = (query: string, extra: Record<string, string> = headers) =>
+    publicPost(new Request(`https://site.test/api/try/github${query}`, { method: "POST", headers: extra }));
+
+  it("checks a public repository for the chosen manufacturer", async () => {
+    mocks.publicCheck.mockResolvedValue({ report: Buffer.from("<p>r</p>") });
+    expect((await ask("?repo=o/b&for=pcbway")).status).toBe(200);
+    expect(mocks.publicCheck.mock.calls[0]?.slice(0, 2)).toEqual([
+      { owner: "o", name: "b", fullName: "o/b" },
+      "pcbway",
+    ]);
+  });
+
+  it("refuses another site, a bad name, a missing machine and too many checks", async () => {
+    expect((await ask("?repo=o/b", { origin: "https://evil.test", host: "site.test" })).status).toBe(403);
+    expect((await ask("?repo=nonsense")).status).toBe(400);
+    mocks.access.mockReturnValueOnce(undefined);
+    expect((await ask("?repo=o/b")).status).toBe(503);
+    mocks.publicCheck.mockResolvedValue({ report: Buffer.from("r") });
+    for (let index = 0; index < 6; index += 1) await ask("?repo=o/b");
+    expect((await ask("?repo=o/b")).status).toBe(429);
+  });
+
+  it("passes on why a repository cannot be checked", async () => {
+    mocks.publicCheck.mockRejectedValueOnce(new PublicCheckError("There is no public repository o/b.", 404));
+    const missing = await ask("?repo=o/b");
+    expect(missing.status).toBe(404);
+    await expect(missing.json()).resolves.toEqual({ error: "There is no public repository o/b." });
+    mocks.publicCheck.mockRejectedValueOnce(new Error("boom"));
+    expect((await ask("?repo=o/b")).status).toBe(502);
   });
 });

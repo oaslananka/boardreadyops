@@ -57,6 +57,7 @@ function rewriteDefaultCommand(argv: string[]): string[] {
     "export-checksums",
     "verify-export-attestation",
     "init",
+    "mcp",
     "baseline",
     "runner",
     "review",

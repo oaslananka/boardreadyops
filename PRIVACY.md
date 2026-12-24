@@ -22,6 +22,7 @@ When using the hosted BoardReadyOps Cloud service, we process the following cate
 ### Checking a board in the browser
 - When you upload a project at `boardreadyops.com/try`, or ask for a connected repository to be checked there, only the KiCad files are used. For a repository, the default branch is read once with a token limited to reading that repository.
 - The files are checked on a temporary machine with no network access, which is removed when the check ends. The files, the report and the order package are sent back to your browser and are not stored.
+- An AI assistant can ask for the same check of a public repository at `boardreadyops.com/mcp/check`. It is read without any credential; only the findings and a picture of the board are sent back to the assistant.
 - Your network address or account identifier is held in memory for a few minutes to limit how many checks one caller starts.
 
 ### A. GitHub Account and Installation Metadata

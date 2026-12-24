@@ -55,7 +55,8 @@ export async function findViewableRepository(
 
 const MAX_DOWNLOAD_BYTES = 150_000_000;
 
-async function boundedBytes(response: Response): Promise<Uint8Array> {
+/** A download that stops as soon as it is larger than any project this page accepts. */
+export async function boundedBytes(response: Response): Promise<Uint8Array> {
   const reader = response.body?.getReader();
   if (!reader) return new Uint8Array();
   const chunks: Uint8Array[] = [];

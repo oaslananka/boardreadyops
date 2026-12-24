@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AppShell, Panel } from "../../components/ui.js";
 import { ViewerNav } from "../../components/viewer-nav.js";
+import { PUBLIC_SITE_ORIGIN } from "../../lib/public-discovery.js";
 import { configuredRemoteMcpOAuth } from "../../lib/remote-mcp-oauth-config.js";
 
 export const metadata = {
@@ -9,6 +10,8 @@ export const metadata = {
 };
 
 export const dynamic = "force-dynamic";
+
+const publicMcpAddress = `${PUBLIC_SITE_ORIGIN}/mcp/check`;
 
 export default function ConnectAiPage() {
   const isReady =
@@ -22,69 +25,52 @@ export default function ConnectAiPage() {
       <main className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-6 py-8" id="main-content">
         <header className="space-y-3">
           <p className="text-xs uppercase tracking-wide text-muted-foreground">AI integrations</p>
-          <h1 className="text-3xl font-semibold text-foreground">
-            Your verified hardware reviews, in your AI assistant
-          </h1>
+          <h1 className="text-3xl font-semibold text-foreground">Your hardware checks, in your AI assistant</h1>
           <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            The proposed ChatGPT and Claude connector reads only eligible BoardReadyOps review evidence. Your GitHub
-            permissions are checked on every Review read. The hosted connector is not released yet.
+            Any assistant can check a public board today. The signed-in connector for your private review evidence is
+            not released yet.
           </p>
         </header>
 
-        <Panel title="Connection status">
+        <Panel title="Check a public board from your assistant">
+          <p className="text-sm text-muted-foreground">
+            No account and no key. Add this address as a remote MCP server or custom connector, choose no
+            authentication, and ask: “Check oaslananka-iot/mdd32-bot before I order it.”
+          </p>
+          <p className="mt-3 break-all text-sm">
+            <code className="rounded bg-muted px-1.5 py-0.5 text-xs">{publicMcpAddress}</code>
+          </p>
+          <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+            <li>Claude and ChatGPT: add a custom connector in the connector settings.</li>
+            <li>Grok: add a custom connector at grok.com/connectors.</li>
+            <li>
+              Claude Code:{" "}
+              <code className="text-xs">claude mcp add --transport http boardreadyops {publicMcpAddress}</code>
+            </li>
+            <li>
+              Gemini CLI:{" "}
+              <code className="text-xs">gemini mcp add --transport http boardreadyops {publicMcpAddress}</code>
+            </li>
+          </ul>
+          <p className="mt-3 text-sm text-muted-foreground">
+            It reads public GitHub repositories only and keeps nothing. For files that must stay on your computer, use
+            the command line or the local MCP server.
+          </p>
+        </Panel>
+
+        <Panel title="Private repositories">
           <p className="text-sm font-medium text-foreground">
             {isReady
               ? "Protected connector is configured — awaiting live acceptance"
-              : "Cloud connector not yet available"}
+              : "The signed-in connector is not released yet"}
           </p>
           <p className="mt-2 text-sm text-muted-foreground">
             {isReady
               ? "Security configuration is present, but real ChatGPT/Claude OAuth acceptance, per-user repository permissions and operator rollout approval still need validation."
-              : "The local MCP server works today for coding agents. The hosted ChatGPT/Claude connection stays disabled until OAuth, repository grants and cross-client testing have passed security acceptance."}
+              : "It will read your review status and evidence after you sign in. It stays off until sign-in, repository permissions and cross-client testing have passed security acceptance. Until then, use the command line or the local MCP server for private boards."}
           </p>
-        </Panel>
-
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <Panel title="ChatGPT">
-            <p className="text-sm text-muted-foreground">
-              Once released, add BoardReadyOps as a custom MCP app/connector in ChatGPT and approve the requested
-              read-only repository access.
-            </p>
-            {isReady ? (
-              <p className="mt-3 break-all text-sm">
-                <code className="rounded bg-muted px-1.5 py-0.5 text-xs">https://boardreadyops.com/mcp</code>
-              </p>
-            ) : (
-              <p className="mt-3 text-xs text-muted-foreground">Connection address will activate after acceptance.</p>
-            )}
-          </Panel>
-          <Panel title="Claude">
-            <p className="text-sm text-muted-foreground">
-              Once released, connect the same URL using Claude&apos;s custom remote MCP connector. There is no separate
-              Claude account or second data store.
-            </p>
-            {isReady ? (
-              <p className="mt-3 break-all text-sm">
-                <code className="rounded bg-muted px-1.5 py-0.5 text-xs">https://boardreadyops.com/mcp</code>
-              </p>
-            ) : (
-              <p className="mt-3 text-xs text-muted-foreground">Connection address will activate after acceptance.</p>
-            )}
-          </Panel>
-        </div>
-
-        <Panel title="What your AI can access">
-          <ul className="list-disc space-y-2 pl-5 text-sm text-muted-foreground">
-            <li>Authorized Review status, decision and source-bound commit/evidence digest (first release)</li>
-            <li>Sandboxed MCP Apps Review panel, readable only through a valid OAuth grant</li>
-            <li>
-              Recent-review listings, finding fingerprints and footprint counts are still under integration testing
-            </li>
-            <li>No raw CAD files, unrestricted review messages, or manufacturing approvals</li>
-          </ul>
-          <p className="mt-4 text-sm text-muted-foreground">
-            An AI assistant cannot approve fabrication, bypass review gates, change your PCB or publish private source
-            files through these tools.
+          <p className="mt-3 text-sm text-muted-foreground">
+            No assistant can approve fabrication, change your PCB or publish your source files through these tools.
           </p>
         </Panel>
         <p className="text-sm text-muted-foreground">

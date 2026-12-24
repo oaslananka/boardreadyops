@@ -463,6 +463,28 @@ Remove-Item Env:\BOARDREADY_LOCALE
 
 The locale setting affects status lines, configuration and environment error prefixes, doctor text output, and Markdown report labels produced by the CLI. The HTML report is in English. JSON, SARIF, JUnit, rule IDs, and finding messages remain locale-independent for automation and stable references.
 
+## AI assistants (MCP)
+
+From version 1.78.0, `boardreadyops mcp` serves the read-only checks to an assistant on your computer over the
+Model Context Protocol (stdio). Your design files stay where they are. In Claude Code:
+
+```sh
+claude mcp add boardreadyops -- npx -y boardreadyops mcp
+```
+
+In a client that reads a JSON configuration (Claude Desktop, Cursor and others):
+
+```json
+{
+  "mcpServers": {
+    "boardreadyops": { "command": "npx", "args": ["-y", "boardreadyops", "mcp"] }
+  }
+}
+```
+
+For a web assistant, which cannot start a program on your computer, `https://boardreadyops.com/mcp/check` checks
+a public GitHub repository without sign-in. Both are described in [the MCP integration](integrations/boardreadyops-mcp.md).
+
 ## Doctor
 
 `boardreadyops doctor` diagnoses the current environment and repository before a full pipeline run. Its checks cover the Node and npm runtime, KiCad CLI availability, configured adapter credentials, repository discovery and manufacturing outputs, suppression state, and the conventional `.github/workflows/boardreadyops.yml` or `.github/workflows/boardreadyops.yaml` workflow. Runtime support follows the [support matrix](support-matrix.md).

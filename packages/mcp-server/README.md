@@ -43,6 +43,9 @@ CLI's own JSON output.
 
 ## Usage
 
+**The easiest way:** from version 1.78.0 the published CLI serves these same tools: `npx -y boardreadyops mcp`
+(see [the CLI reference](https://docs.boardreadyops.com/cli/#ai-assistants-mcp)).
+
 **Current source-checkout setup:** The `@boardreadyops/mcp-server` package has **not**
 been confirmed published to npm. Do not use `npx -y @boardreadyops/mcp-server` until a
 verified release exists. For local use, clone the project, run `corepack pnpm install

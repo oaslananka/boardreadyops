@@ -15,6 +15,8 @@ export type MachineAccess = Readonly<{ token: string; teamId: string; projectId:
 const API = "https://api.vercel.com";
 const DEFAULT_IMAGE = "board-runner:1.77.0";
 const LIFETIME_MS = 240_000;
+/** How long an answer may take beyond what the machine was asked to do. */
+const ANSWER_MS = 45_000;
 
 function claim(token: string, name: string): string | undefined {
   try {
@@ -51,11 +53,18 @@ export async function createMachine(
   options: { image?: string; request?: Request } = {},
 ): Promise<Machine> {
   const send = options.request ?? fetch;
-  async function call(path: string, body: string | Uint8Array<ArrayBuffer>, headers: Record<string, string> = {}) {
+  async function call(
+    path: string,
+    body: string | Uint8Array<ArrayBuffer>,
+    headers: Record<string, string> = {},
+    waitMs = ANSWER_MS,
+  ) {
     return send(`${API}${path}?teamId=${encodeURIComponent(access.teamId)}`, {
       method: "POST",
       headers: { authorization: `Bearer ${access.token}`, "content-type": "application/json", ...headers },
       body,
+      // A connection that goes quiet must not hold the request open until the platform ends it.
+      signal: AbortSignal.timeout(waitMs),
     });
   }
   async function ok(response: Response, what: string): Promise<Response> {
@@ -91,10 +100,8 @@ export async function createMachine(
       );
     },
     async run(command, args, folder, timeoutMs) {
-      const response = await ok(
-        await call(`${base}/cmd`, JSON.stringify({ command, args, cwd: folder, wait: true, timeout: timeoutMs })),
-        "Running a command",
-      );
+      const order = JSON.stringify({ command, args, cwd: folder, wait: true, timeout: timeoutMs });
+      const response = await ok(await call(`${base}/cmd`, order, {}, timeoutMs + ANSWER_MS), "Running a command");
       // One JSON value to a line: the command as it starts, then again with its exit code.
       for (const line of (await response.text()).split("\n").reverse()) {
         if (!line.trim()) continue;

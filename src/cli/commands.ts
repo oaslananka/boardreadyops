@@ -15,6 +15,7 @@ import { type FixCliOptions, fixCommand } from "./commands/fix.js";
 import { type GenerateCliOptions, generateCommand } from "./commands/generate.js";
 import { type InitCommandOptions, initCommand } from "./commands/init.js";
 import { type ReleaseArchiveOptions, releaseArchiveCommand } from "./commands/manufacturing-archive.js";
+import { mcpCommand } from "./commands/mcp.js";
 import { type OrderOptions, orderCommand } from "./commands/order.js";
 import { type PlanCliOptions, planCommand } from "./commands/plan.js";
 import { type PolicyCommandOptions, policyCommand } from "./commands/policy.js";
@@ -101,6 +102,13 @@ export function registerAllCommands(
     .option("--drc-report <path>", "KiCad DRC JSON report with suggested fixes")
     .action(async (pathInput: string | undefined, options: FixCliOptions) => {
       process.exitCode = await fixCommand(pathInput, options, streams);
+    });
+
+  program
+    .command("mcp")
+    .description("serve the read-only checks to an AI assistant on this computer (MCP over stdio)")
+    .action(async () => {
+      process.exitCode = await mcpCommand();
     });
 
   program

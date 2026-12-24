@@ -23,6 +23,7 @@ import {
   type ProjectFile,
   packProject,
   unpackProject,
+  withoutTopFolder,
 } from "../../../apps/web/lib/board-check/project-files.js";
 import { tarGzip } from "../../../apps/web/lib/board-check/tar.js";
 import { readProjectZip } from "../../../apps/web/lib/board-check/zip-reader.js";
@@ -117,8 +118,14 @@ describe("files of an uploaded project", () => {
       { name: "p/notes.txt", data: "private" },
     ]);
     const files = await readProjectZip(archive);
-    expect(files.map((entry) => entry.path)).toEqual(["p/a.kicad_pcb", "p/b.kicad_sch"]);
+    expect(files.map((entry) => entry.path)).toEqual(["a.kicad_pcb", "b.kicad_sch"]);
     expect(text(files[0]?.bytes ?? new Uint8Array())).toBe("board ".repeat(50));
+  });
+
+  it("keeps folders when the files are not all under one", () => {
+    const kept = [file("boardreadyops.yml", ""), file("hw/a.kicad_pcb", "")];
+    expect(withoutTopFolder(kept).map((entry) => entry.path)).toEqual(["boardreadyops.yml", "hw/a.kicad_pcb"]);
+    expect(withoutTopFolder([])).toEqual([]);
   });
 
   it("says why a ZIP cannot be used", async () => {
