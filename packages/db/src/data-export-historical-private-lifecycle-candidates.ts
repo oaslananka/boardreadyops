@@ -17,6 +17,7 @@ export type HistoricalUserPrivateLifecycleCandidates = {
     "cloud_schema_migrations",
     "component_lifecycle_observations",
     "control_plane_jobs",
+    "platform_users",
   ];
   completeCustomerExport: false;
   customerDeliveryAllowed: false;
@@ -161,6 +162,7 @@ export async function assessHistoricalUserPrivateLifecycleCandidates(
             "cloud_schema_migrations",
             "component_lifecycle_observations",
             "control_plane_jobs",
+            "platform_users",
           ],
           completeCustomerExport: false,
           customerDeliveryAllowed: false,

@@ -62,11 +62,12 @@ const unlinked = [
   "cloud_schema_migrations",
   "component_lifecycle_observations",
   "control_plane_jobs",
+  "platform_users",
 ];
 const makeLineage = () => ({
   releaseDecision: "NO_GO",
-  reviewedClasses: 63,
-  noPathCount: 29,
+  reviewedClasses: 64,
+  noPathCount: 30,
   pathToInstallationCount: 34,
   entries: [
     ...unlinked.map((table) => ({ table, installationPath: null })),
@@ -101,6 +102,7 @@ const proof = [
       "cloud_schema_migrations",
       "component_lifecycle_observations",
       "control_plane_jobs",
+      "platform_users",
     ],
   },
 ];
@@ -116,7 +118,7 @@ beforeEach(() => {
   vi.resetAllMocks();
   catalog.mockImplementation(async (db) =>
     db.withTransaction(
-      async () => ({ status: "known_schema_scope_unapproved", tableCount: 92, schemaSha256: "a".repeat(64) }) as never,
+      async () => ({ status: "known_schema_scope_unapproved", tableCount: 93, schemaSha256: "a".repeat(64) }) as never,
       { consistentRead: true, statementTimeoutMs: 5000 },
     ),
   );
@@ -149,7 +151,7 @@ describe("same-snapshot 29 unlinked original-user source classes remain private 
       originalUserOwnershipVerified: false,
       thirdPartyDisclosureRightsVerified: false,
       reviewedCandidateClasses: 26,
-      excludedPlatformClasses: 3,
+      excludedPlatformClasses: 4,
       countOnlySnapshotSha256: expect.stringMatching(/^[a-f0-9]{64}$/u),
     });
     expect(JSON.stringify(result)).not.toContain(original.exportId);
@@ -188,7 +190,7 @@ describe("same-snapshot 29 unlinked original-user source classes remain private 
     const f = fixture();
     catalog.mockResolvedValueOnce({ status: "schema_drift" } as never);
     expect(await assessHistoricalUserUnlinkedSnapshot(f.db, original)).toBeNull();
-    lineage.mockResolvedValueOnce({ ...makeLineage(), noPathCount: 28 } as never);
+    lineage.mockResolvedValueOnce({ ...makeLineage(), noPathCount: 29 } as never);
     expect(await assessHistoricalUserUnlinkedSnapshot(f.db, original)).toBeNull();
     lineage.mockResolvedValueOnce({
       ...makeLineage(),
@@ -211,7 +213,7 @@ describe("same-snapshot 29 unlinked original-user source classes remain private 
     expect(await assessHistoricalUserUnlinkedSnapshot(f.db, original)).toBeNull();
     catalog.mockImplementationOnce(async (db) =>
       db.withTransaction(
-        async () => ({ status: "known_schema_scope_unapproved", tableCount: 92, schemaSha256: null }) as never,
+        async () => ({ status: "known_schema_scope_unapproved", tableCount: 93, schemaSha256: null }) as never,
         { consistentRead: true, statementTimeoutMs: 5000 },
       ),
     );

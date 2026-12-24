@@ -183,6 +183,7 @@ describe("BoardReadyOps Cloud migrations", () => {
       "0129_legacy_callback_dead_letter_recovery.sql",
       "0130_completed_safe_mode_check_run_reconciliation.sql",
       "0131_customer_webhook_queue_priority.sql",
+      "0132_platform_users.sql",
     ]);
   });
 

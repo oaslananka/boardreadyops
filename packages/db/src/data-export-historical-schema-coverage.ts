@@ -59,6 +59,7 @@ const knownTables = [
   "manufacturing_share_authorizations",
   "notification_channels",
   "notification_deliveries",
+  "platform_users",
   "product_events",
   "production_batch_defects",
   "production_batches",
@@ -147,7 +148,7 @@ const deliberatelyWithheldSensitive = new Set<string>([
 ]);
 
 /**
- * EXPLICIT REVIEW QUEUE FOR ALL 63 UNRESOLVED SOURCE CLASSES.
+ * EXPLICIT REVIEW QUEUE FOR ALL 64 UNRESOLVED SOURCE CLASSES.
  *
  * These are NOT whitelists for disclosure. Every track stays blocked until
  * the original numeric USER ownership, licensed/customer rights, retention,
@@ -226,14 +227,15 @@ export const historicalUserUnresolvedSourceReviewTracks = {
     "deliveries",
     "notification_channels",
     "notification_deliveries",
+    "platform_users",
     "repository_setup_probes",
     "repository_setup_revisions",
     "runner_execution_policies",
   ],
 } as const;
 
-const expectedColumns = 1033;
-const expectedSchemaSha256 = "45d6db6d25b6e61a0950333a5f9d81b17e2895c21736688b08cc00d49b3dfe63";
+const expectedColumns = 1041;
+const expectedSchemaSha256 = "4f9395092c8837b541ef086e47dd453b2d59960857421bb97cf00c64c817e0e9";
 const maxCatalogColumns = 1200;
 
 // The source-scope digest relies on these exact AFTER triggers to detect

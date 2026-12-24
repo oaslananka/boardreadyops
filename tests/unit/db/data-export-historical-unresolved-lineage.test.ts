@@ -35,7 +35,7 @@ const edge = (source: string, target: string, required = true, validated = true)
   validated,
 });
 
-describe("original-user historical 63-class FK lineage remains source-only and fail closed", () => {
+describe("original-user historical 64-class FK lineage remains source-only and fail closed", () => {
   it("prefers an all-non-nullable validated path when an earlier optional path also exists", async () => {
     const { db, sql } = catalog(
       edge("boards", "installations", false),

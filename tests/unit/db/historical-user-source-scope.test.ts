@@ -39,7 +39,7 @@ beforeEach(() => {
           releaseDecision: "NO_GO",
           completeCustomerExport: false,
           customerDeliveryAllowed: false,
-          tableCount: 92,
+          tableCount: 93,
           schemaSha256: "a".repeat(64),
         }) as never,
       { consistentRead: true, statementTimeoutMs: 5000 },
@@ -74,7 +74,7 @@ describe("single repeatable-read original USER catalog+hardware source-only obse
       customerDeliveryAllowed: false,
       sourceRightsVerified: false,
       thirdPartyDisclosureRightsVerified: false,
-      tableCount: 92,
+      tableCount: 93,
       sourceClassCount: 19,
       scopeFingerprintSha256: expect.stringMatching(/^[0-9a-f]{64}$/u),
     });
@@ -233,7 +233,7 @@ describe("single repeatable-read original USER catalog+hardware source-only obse
         async () =>
           ({
             status: "known_schema_scope_unapproved",
-            tableCount: 92,
+            tableCount: 93,
             schemaSha256: "a".repeat(64),
           }) as never,
         { consistentRead: true, statementTimeoutMs: 5000 },

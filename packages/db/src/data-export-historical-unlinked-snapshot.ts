@@ -20,14 +20,19 @@ export type HistoricalUnlinkedSnapshot = {
   originalUserOwnershipVerified: false;
   thirdPartyDisclosureRightsVerified: false;
   reviewedCandidateClasses: 26;
-  excludedPlatformClasses: 3;
+  excludedPlatformClasses: 4;
   countOnlySnapshotSha256: string;
 };
 
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/u;
 const sha256 = /^[0-9a-f]{64}$/u;
 const domain = "boardreadyops:historical-user:unlinked-counts:v1\0";
-const platformTables = ["cloud_schema_migrations", "component_lifecycle_observations", "control_plane_jobs"];
+const platformTables = [
+  "cloud_schema_migrations",
+  "component_lifecycle_observations",
+  "control_plane_jobs",
+  "platform_users",
+];
 const candidateTables = [
   "data_exports",
   "retention_policies",
@@ -68,8 +73,8 @@ export async function assessHistoricalUserUnlinkedSnapshot(
     !Number.isSafeInteger(input?.verifiedGitHubUserId) ||
     input.verifiedGitHubUserId <= 0 ||
     candidateTables.length !== 26 ||
-    platformTables.length !== 3 ||
-    noFkSet.size !== 29
+    platformTables.length !== 4 ||
+    noFkSet.size !== 30
   )
     return null;
   const identity = { exportId: input.exportId, verifiedGitHubUserId: input.verifiedGitHubUserId };
@@ -89,7 +94,7 @@ export async function assessHistoricalUserUnlinkedSnapshot(
         const schema = await assessHistoricalUserSchemaCoverage(shared);
         if (
           schema.status !== "known_schema_scope_unapproved" ||
-          schema.tableCount !== 92 ||
+          schema.tableCount !== 93 ||
           typeof schema.schemaSha256 !== "string" ||
           !sha256.test(schema.schemaSha256)
         )
@@ -97,16 +102,16 @@ export async function assessHistoricalUserUnlinkedSnapshot(
         const lineage = await assessHistoricalUserUnresolvedSourceLineage(shared);
         if (
           lineage?.releaseDecision !== "NO_GO" ||
-          lineage.reviewedClasses !== 63 ||
-          lineage.entries.length !== 63 ||
-          lineage.noPathCount !== 29 ||
+          Number(lineage.reviewedClasses) !== 64 ||
+          lineage.entries.length !== 64 ||
+          lineage.noPathCount !== 30 ||
           lineage.pathToInstallationCount !== 34
         )
           return null;
         const actualUnlinked = lineage.entries
           .filter((entry) => entry.installationPath === null)
           .map((entry) => entry.table);
-        if (new Set(actualUnlinked).size !== 29 || actualUnlinked.some((table) => !noFkSet.has(table))) return null;
+        if (new Set(actualUnlinked).size !== 30 || actualUnlinked.some((table) => !noFkSet.has(table))) return null;
 
         // Each existing assessor repeats the exact original numeric USER, pending
         // uninstall, suspended-installation, hold and erasure checks on this tx.
@@ -137,7 +142,7 @@ export async function assessHistoricalUserUnlinkedSnapshot(
           workspace.reviewedUnlinkedClasses !== 7 ||
           privateRecords.releaseDecision !== "NO_GO" ||
           privateRecords.reviewedUnlinkedPrivateClasses !== 9 ||
-          privateRecords.classifiedPlatformOnlyClasses.length !== 3 ||
+          Object.keys(privateRecords.classifiedPlatformOnlyClasses).length !== 4 ||
           privateRecords.classifiedPlatformOnlyClasses.some((name, index) => name !== platformTables[index])
         )
           return null;
@@ -166,7 +171,7 @@ export async function assessHistoricalUserUnlinkedSnapshot(
             originalUserOwnershipVerified: false,
             thirdPartyDisclosureRightsVerified: false,
             reviewedCandidateClasses: 26,
-            excludedPlatformClasses: 3,
+            excludedPlatformClasses: 4,
             countOnlySnapshotSha256: createHash("sha256").update(domain).update(message).digest("hex"),
           };
         } finally {
