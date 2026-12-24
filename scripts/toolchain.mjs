@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { spawn } from "node:child_process";
-import { constants as fsConstants } from "node:fs";
+import { existsSync, constants as fsConstants } from "node:fs";
 import { access, chmod, lstat, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -751,14 +751,21 @@ async function readOptional(file) {
   }
 }
 
-function corepackNodeInvocation(args, nodeExecutable = process.execPath) {
-  const corepackScript = path.join(path.dirname(nodeExecutable), "node_modules", "corepack", "dist", "corepack.js");
+/**
+ * Node ships Corepack beside itself up to version 24. Later versions do not, and there it is
+ * installed with npm into a folder that PATH lists.
+ */
+function corepackNodeInvocation(args, nodeExecutable = process.execPath, env = process.env) {
+  const inFolder = (folder) => path.join(folder, "node_modules", "corepack", "dist", "corepack.js");
+  const bundled = inFolder(path.dirname(nodeExecutable));
+  const onPath = () => (env.PATH ?? env.Path ?? "").split(path.delimiter).filter(Boolean).map(inFolder);
+  const corepackScript = existsSync(bundled) ? bundled : (onPath().find((file) => existsSync(file)) ?? bundled);
   return { command: nodeExecutable, args: [corepackScript, ...args] };
 }
 
-export function buildCorepackInstallCommand(platform = process.platform, _env = process.env) {
+export function buildCorepackInstallCommand(platform = process.platform, env = process.env, nodeExecutable) {
   if (platform === "win32") {
-    return corepackNodeInvocation(["install"]);
+    return corepackNodeInvocation(["install"], nodeExecutable, env);
   }
   return { command: "corepack", args: ["install"] };
 }
