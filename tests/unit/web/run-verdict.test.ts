@@ -19,6 +19,19 @@ function finding(severity: string, message: string, waivedAt?: string) {
 }
 
 describe("run verdict", () => {
+  it("counts every blocking finding of a long list, not only the page that was loaded", () => {
+    const page = Array.from({ length: 25 }, () => ({ severity: "high", message: "Too close", waivedAt: undefined }));
+    const verdict = runVerdict(
+      run({
+        decision: "fail",
+        findings: page,
+        findingsPage: { total: 500 },
+        metrics: { findings_high: 3041, findings_critical: 0 },
+      }),
+    );
+    expect(verdict.detail).toContain("Plus 3040 other blocking issues.");
+  });
+
   it("says a clean run is ready, naming the commit", () => {
     const verdict = runVerdict(run());
 
