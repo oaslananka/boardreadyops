@@ -21,7 +21,7 @@ export type HistoricalUserSourceScopeObservation = {
   customerDeliveryAllowed: false;
   sourceRightsVerified: false;
   thirdPartyDisclosureRightsVerified: false;
-  tableCount: 92;
+  tableCount: 93;
   sourceClassCount: 19;
   scopeFingerprintSha256: string;
 };
@@ -63,7 +63,7 @@ export async function assessHistoricalUserSourceScope(
         const schema = await assessHistoricalUserSchemaCoverage(sharedSnapshot);
         if (
           schema.status !== "known_schema_scope_unapproved" ||
-          schema.tableCount !== 92 ||
+          schema.tableCount !== 93 ||
           !schema.schemaSha256 ||
           !sha256.test(schema.schemaSha256)
         )
@@ -137,7 +137,7 @@ export async function assessHistoricalUserSourceScope(
             customerDeliveryAllowed: false,
             sourceRightsVerified: false,
             thirdPartyDisclosureRightsVerified: false,
-            tableCount: 92,
+            tableCount: 93,
             sourceClassCount: 19,
             scopeFingerprintSha256,
           };

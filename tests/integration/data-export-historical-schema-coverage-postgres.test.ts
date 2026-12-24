@@ -8,7 +8,7 @@ const connectionString = getPostgresTestConnectionString();
 const describeDb = connectionString ? describe : describe.skip;
 
 describeDb("disposable PG17: historical original USER full-source schema drift guard", () => {
-  it("pins all 92 public tables and 1,033 columns from migrations 0001-0126, but never asserts delivery-ready", async () => {
+  it("pins all 93 public tables and 1,041 columns from migrations 0001-0132, but never asserts delivery-ready", async () => {
     if (!connectionString) throw new Error("Disposable PostgreSQL is required");
     const db = createPgQueryExecutor({ connectionString });
     try {
@@ -17,20 +17,20 @@ describeDb("disposable PG17: historical original USER full-source schema drift g
         releaseDecision: "NO_GO",
         completeCustomerExport: false,
         customerDeliveryAllowed: false,
-        tableCount: 92,
-        columnCount: 1033,
+        tableCount: 93,
+        columnCount: 1041,
         mutationEpochTriggerCount: 13,
         mutationEpochFunctionCount: 6,
         mutationEpochSha256: "559ec18ed5083fc41bb4aebdf94e840fd59baf44705227b9975fa6a6d570a9a5",
         partialPrivateMetadataTableCount: 13,
         withheldSensitiveTableCount: 16,
-        otherTablesRequiringScopeReview: 63,
+        otherTablesRequiringScopeReview: 64,
         unresolvedReviewTrackCounts: {
           privacy_lifecycle: 17,
           billing_and_marketplace: 5,
           hardware_and_release: 19,
           collaboration_and_workspace: 10,
-          platform_operations: 12,
+          platform_operations: 13,
         },
         unrecognizedTableCount: 0,
         schemaSha256: "45d6db6d25b6e61a0950333a5f9d81b17e2895c21736688b08cc00d49b3dfe63",

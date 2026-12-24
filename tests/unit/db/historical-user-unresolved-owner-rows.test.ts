@@ -74,13 +74,13 @@ function fixture(overrides?: { edges?: unknown[]; counts?: unknown; responseId?:
   return { db: { withTransaction } as never, identity, query, withTransaction };
 }
 
-describe("63-class original-numeric-user bounded FK row candidates remain source-only", () => {
+describe("64-class original-numeric-user bounded FK row candidates remain source-only", () => {
   it("counts only existing original suspended USER FK-linked rows in one repeatable-read snapshot", async () => {
     const f = fixture();
     const observation = await assessHistoricalUserUnresolvedOwnerRows(f.db, f.identity);
     expect(observation).toMatchObject({
       status: "bounded-source-row-fk-candidates-unapproved",
-      reviewedClasses: 63,
+      reviewedClasses: 64,
       releaseDecision: "NO_GO",
       completeCustomerExport: false,
       customerDeliveryAllowed: false,
@@ -100,7 +100,7 @@ describe("63-class original-numeric-user bounded FK row candidates remain source
     );
     expect(observation?.linkedRowCounts.every((entry) => entry.rowMultisetSha256 === rowDigest)).toBe(true);
     expect(observation?.noInstallationPath).toContain("data_exports");
-    expect((observation?.linkedRowCounts.length ?? 0) + (observation?.noInstallationPath.length ?? 0)).toBe(63);
+    expect((observation?.linkedRowCounts.length ?? 0) + (observation?.noInstallationPath.length ?? 0)).toBe(64);
     expect(f.query).toHaveBeenCalledTimes(4);
     expect(f.withTransaction).toHaveBeenCalledOnce();
   });

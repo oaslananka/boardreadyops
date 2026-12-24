@@ -867,7 +867,7 @@ describeDatabase("immutable GitHub original-account evidence after user App unin
       customerDeliveryAllowed: false,
       originalUserOwnershipVerified: false,
       thirdPartyDisclosureRightsVerified: false,
-      reviewedClasses: 63,
+      reviewedClasses: 64,
     });
     expect((review?.linkedRowCounts.length ?? 0) + (review?.ambiguousFkPathClasses.length ?? 0)).toBe(34);
     // Alternate routes to an installation, including independent or parallel

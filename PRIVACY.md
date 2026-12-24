@@ -1,6 +1,6 @@
 # BoardReadyOps Privacy Policy
 
-Last updated: August 28, 2026
+Last updated: December 24, 2026
 
 This Privacy Policy describes how BoardReadyOps ("we", "us", or "our") collects, uses, retains, and protects information when you use the BoardReadyOps open-source CLI, GitHub Action, and the hosted BoardReadyOps Cloud service at `boardreadyops.com`.
 
@@ -23,6 +23,7 @@ When using the hosted BoardReadyOps Cloud service, we process the following cate
 - GitHub installation identifier, account login, account type (User or Organization).
 - Repository metadata: repository ID, repository name, full name, owner, visibility (public/private), and default branch.
 - OAuth user identifiers when authenticating to the dashboard. The transient GitHub user OAuth access token used during sign-in is not persisted by BoardReadyOps after the viewer and installation list are resolved.
+- Sign-in record: GitHub user identifier and login, the installations visible to that sign-in, the first and latest sign-in time and the number of sign-ins. The operator of the service uses it to see who uses the service and to block abuse. If an account is blocked, the time and the operator's reason are stored with it.
 
 ### B. Release Run and Finding Metadata
 - Commit SHA, git ref, pull request number, workflow trigger kind.
@@ -65,6 +66,7 @@ In accordance with our implemented data lifecycle controls:
 | **Webhook Intake Metadata** | Delivery ID, event type, digest, state | Terminal metadata is retained for 30 days by default before automated pruning. Raw payload is discarded after intake validation. |
 | **Control Plane History** | Completed outbox effects, reconciliation items | Retained for 90 days by default before bounded automated cleanup. |
 | **Ephemeral Capabilities & Nonces** | Single-use tokens, upload capabilities | Retained for 30 days by default after consumption or expiry. |
+| **Sign-in Records** | GitHub user id, login, installation ids, sign-in times and count, block state | Retained while the service operates; removed on request, except a block that is still needed. |
 | **Release Runs & Findings** | Run records, findings, readiness score | Retained until associated repository or installation is removed or modified by lifecycle operations. |
 | **Managed Report Artifacts** | Report files and digests | When replaced by newer accepted results, old artifact metadata is removed transactionally and local storage objects are deleted asynchronously. |
 | **Audit Logs** | Security and administrative audit entries | Retained append-only for operational proof and compliance tracking. |

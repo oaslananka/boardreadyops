@@ -59,6 +59,7 @@ const knownTables = [
   "manufacturing_share_authorizations",
   "notification_channels",
   "notification_deliveries",
+  "platform_users",
   "product_events",
   "production_batch_defects",
   "production_batches",
@@ -147,7 +148,7 @@ const deliberatelyWithheldSensitive = new Set<string>([
 ]);
 
 /**
- * EXPLICIT REVIEW QUEUE FOR ALL 63 UNRESOLVED SOURCE CLASSES.
+ * EXPLICIT REVIEW QUEUE FOR ALL 64 UNRESOLVED SOURCE CLASSES.
  *
  * These are NOT whitelists for disclosure. Every track stays blocked until
  * the original numeric USER ownership, licensed/customer rights, retention,
@@ -226,6 +227,7 @@ export const historicalUserUnresolvedSourceReviewTracks = {
     "deliveries",
     "notification_channels",
     "notification_deliveries",
+    "platform_users",
     "repository_setup_probes",
     "repository_setup_revisions",
     "runner_execution_policies",

@@ -94,6 +94,7 @@ suite("disposable PostgreSQL: nine PRIVATE historical USER trace classes, platfo
         "cloud_schema_migrations",
         "component_lifecycle_observations",
         "control_plane_jobs",
+        "platform_users",
       ],
       completeCustomerExport: false,
       customerDeliveryAllowed: false,
