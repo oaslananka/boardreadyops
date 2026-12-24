@@ -9,5 +9,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 1,
     },
+    {
+      url: `${PUBLIC_SITE_ORIGIN}/try`,
+      lastModified: new Date(`${PUBLIC_CONTENT_LAST_UPDATED}T00:00:00.000Z`),
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
   ];
 }

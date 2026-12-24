@@ -452,6 +452,13 @@ const repositoryColumns: readonly DataColumn<RepositoryRow>[] = [
         <span className="text-meta text-muted-foreground">
           no runs yet ·{" "}
           <Link
+            href={`/try?repository=${encodeURIComponent(repository.id)}`}
+            className="font-medium text-primary hover:underline"
+          >
+            check now
+          </Link>{" "}
+          ·{" "}
+          <Link
             href={`/setup?repositoryId=${encodeURIComponent(repository.id)}`}
             className="text-primary hover:underline"
           >
