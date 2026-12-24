@@ -1,5 +1,5 @@
-import { inflateSync } from "node:zlib";
-import { readBinaryFileLimited } from "../util/fs.js";
+import { crc32, deflateSync, inflateSync } from "node:zlib";
+import { readBinaryFileLimited } from "./fs.js";
 
 export interface RgbaImage {
   width: number;
@@ -44,11 +44,55 @@ interface PngContent extends PngAsset {
   raw: Buffer;
 }
 
+/** The pixels of a picture that is already in memory. */
+export function decodePng(png: Buffer): RgbaImage | undefined {
+  const content = pngContent(png);
+  return content ? unfilterPng(content.raw, content.width, content.height) : undefined;
+}
+
+/** Writes the pixels as a PNG file. Each row stores the difference to the pixel on its left, which packs well. */
+export function encodePng({ width, height, data }: RgbaImage): Buffer {
+  const stride = width * PIXEL_BYTES;
+  const raw = Buffer.alloc((stride + 1) * height);
+  const source = viewOf(data);
+  const target = viewOf(raw);
+  for (let y = 0; y < height; y += 1) {
+    const to = y * (stride + 1);
+    target.setUint8(to, 1);
+    for (let x = 0; x < stride; x += 1) {
+      const left = x >= PIXEL_BYTES ? source.getUint8(y * stride + x - PIXEL_BYTES) : 0;
+      target.setUint8(to + 1 + x, source.getUint8(y * stride + x) - left);
+    }
+  }
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(width, 0);
+  header.writeUInt32BE(height, 4);
+  // Eight bits, red green blue alpha, no interlace.
+  header.set([8, 6, 0, 0, 0], 8);
+  return Buffer.concat([
+    PNG_SIGNATURE,
+    chunk("IHDR", header),
+    chunk("IDAT", deflateSync(raw)),
+    chunk("IEND", Buffer.alloc(0)),
+  ]);
+}
+
+function chunk(type: string, data: Buffer): Buffer {
+  const body = Buffer.concat([Buffer.from(type, "latin1"), data]);
+  const length = Buffer.alloc(4);
+  length.writeUInt32BE(data.length);
+  const check = Buffer.alloc(4);
+  check.writeUInt32BE(crc32(body));
+  return Buffer.concat([length, body, check]);
+}
+
 /** Opens the non-interlaced 8-bit RGBA PNG that kicad-cli emits. */
 async function readPngContent(file: string): Promise<PngContent | undefined> {
   const read = await readBinaryFileLimited(file, MAX_PNG_BYTES);
-  if (read.status !== "ok") return undefined;
-  const png = read.value;
+  return read.status === "ok" ? pngContent(read.value) : undefined;
+}
+
+function pngContent(png: Buffer): PngContent | undefined {
   if (!png.subarray(0, PNG_SIGNATURE.length).equals(PNG_SIGNATURE)) return undefined;
   const header = readPngHeader(png);
   if (!header) return undefined;

@@ -11,10 +11,12 @@ const violations = [];
 const allowedLayers = new Map([
   // Native SVG publication is a deliberate Action capability, using the same
   // KiCad parser/exporter as the CLI; no general dependency exception.
-  ["action", new Set(["action", "board", "core", "kicad", "report", "util"])],
+  ["action", new Set(["action", "board", "core", "kicad", "order", "report", "util"])],
   // Draws a board with KiCad and puts it into the report, for the CLI and the Action.
   ["board", new Set(["board", "core", "kicad", "report", "util"])],
   ["bom", new Set(["bom", "util"])],
+  // Packs the files a manufacturer needs from a board that passes, for the CLI and the Action.
+  ["order", new Set(["core", "generated", "i18n", "kicad", "order", "release", "util"])],
   [
     "cli",
     new Set([
@@ -25,6 +27,7 @@ const allowedLayers = new Map([
       "i18n",
       "kicad",
       "multicad",
+      "order",
       "release",
       "report",
       "runner",

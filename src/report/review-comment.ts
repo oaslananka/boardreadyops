@@ -1,3 +1,4 @@
+import type { FabricationBomDiff } from "../core/diff/fabrication.js";
 import type { HardwareImpactBaselineReason } from "../core/diff/hardware-impact.js";
 import type { RunResult } from "../core/result.js";
 import { type Locale, t } from "../i18n/t.js";
@@ -19,6 +20,12 @@ export interface ReviewComment {
   base?: ReviewBase | undefined;
   /** The uploaded board report. */
   reportUrl?: string | undefined;
+  /** The picture of the board with a ring around each problem. */
+  pictureUrl?: string | undefined;
+  /** The uploaded order package. */
+  orderUrl?: string | undefined;
+  /** Parts that differ from the base. */
+  parts?: FabricationBomDiff | undefined;
   runUrl?: string | undefined;
   locale?: Locale | undefined;
 }
@@ -38,14 +45,16 @@ export function formatReviewComment(comment: ReviewComment): string {
     .sort((left, right) => Number(hasNew(right)) - Number(hasNew(left)));
   const paragraphs = [
     `${stickyMarker}\n### ${headline(comment)}`,
+    picture(comment),
     result.ruleProfile?.id === "first-run" ? t("report.ruleProfile.firstRunNotice", {}, comment.locale ?? "en") : "",
-    [comparisonLine(comment), ...notCompared(data), alsoChanged(result)].filter(Boolean).join("\n"),
+    [comparisonLine(comment), ...notCompared(data), alsoChanged(result, comment.parts)].filter(Boolean).join("\n"),
     blocking
       .slice(0, SHOWN_PROBLEMS)
       .map((group, index) => problem(group, index + 1, data))
       .join("\n"),
     foldedProblems(data, blocking.slice(SHOWN_PROBLEMS)),
     foldedFixes(data),
+    foldedParts(comment.parts),
     notChecked(result),
     links(comment),
     `<sub>${sourceLine(data)}</sub>`,
@@ -82,13 +91,42 @@ function notCompared(data: BoardPageData): string[] {
   return rows.filter(([name]) => name === "Not compared").map(([name, text]) => `${name}: ${plain(text)}.`);
 }
 
-function alsoChanged({ hardwareImpact: impact }: RunResult): string {
+function picture({ pictureUrl, reportUrl, data }: ReviewComment): string {
+  if (!pictureUrl) return "";
+  const rings = data.groups.some((group) => group.level !== "note" && openPlaces(group).length > 0)
+    ? "Red rings are to fix, amber rings to look at. Two rings mean new in this change."
+    : "";
+  const image = `![The board with its problems ringed](${pictureUrl})`;
+  return [reportUrl ? `[${image}](${reportUrl})` : image, rings ? `<sub>${rings}</sub>` : ""]
+    .filter(Boolean)
+    .join("\n");
+}
+
+const PART_LINES = 15;
+
+function foldedParts(parts: FabricationBomDiff | undefined): string {
+  const changed = parts?.rows.filter((row) => row.status !== "unchanged") ?? [];
+  const total = parts ? parts.addedCount + parts.removedCount + parts.changedCount : 0;
+  if (changed.length === 0 || total === 0) return "";
+  const lines = changed.slice(0, PART_LINES).map((row) => {
+    const name = plain(row.reference);
+    if (row.status === "added") return `${name} added: ${plain(row.current)}`;
+    if (row.status === "removed") return `${name} removed: ${plain(row.previous)}`;
+    return `${name}: ${plain(row.previous)} → ${plain(row.current)}`;
+  });
+  const more = total - lines.length;
+  if (more > 0) lines.push(`${more} more`);
+  return `<details><summary>${plural(total, "part")} changed</summary>\n\n${bullets(lines)}\n\n</details>`;
+}
+
+function alsoChanged({ hardwareImpact: impact }: RunResult, parts: FabricationBomDiff | undefined): string {
   if (impact?.baseline.status !== "available") return "";
   const { bom, manufacturing } = impact.facts;
   const rows = bom.added + bom.removed + bom.changed;
   const outputs = manufacturing.outputsAdded + manufacturing.outputsRemoved + manufacturing.outputsChanged;
   const changed = [
-    rows > 0 ? `${plural(rows, "row")} of the parts list` : "",
+    // The parts have their own list when both results carry them.
+    rows > 0 && !parts ? `${plural(rows, "row")} of the parts list` : "",
     outputs > 0 ? plural(outputs, "manufacturing output") : "",
   ].filter(Boolean);
   return changed.length > 0 ? `Also changed: ${changed.join(", ")}.` : "";
@@ -162,7 +200,12 @@ function firstOf(items: readonly string[], limit: number): readonly string[] {
   return more > 0 ? [...items.slice(0, limit), `${more} more in the board report`] : items;
 }
 
-function links({ reportUrl, runUrl }: ReviewComment): string {
+function links(comment: ReviewComment): string {
+  const order = comment.orderUrl ? link("Download the order package", comment.orderUrl) : "";
+  return [order, reportLinks(comment)].filter(Boolean).join(" · ");
+}
+
+function reportLinks({ reportUrl, runUrl }: ReviewComment): string {
   const report = reportUrl && link("Open the board report", reportUrl);
   if (!runUrl) return report ?? "";
   return report

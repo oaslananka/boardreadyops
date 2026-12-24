@@ -64,6 +64,7 @@ The structure check enforces these constraints:
 - `src/notifiers` owns best-effort notification delivery. It may consume core finding/config types and utilities, but notifier failures must not block pipeline results.
 - `src/rules` may use core types plus the BOM, KiCad, pinmap, and utility layers needed to evaluate hardware checks.
 - `src/board` draws a board with KiCad and puts it into the HTML report. The CLI and the Action share it.
+- `src/order` packs the files a manufacturer needs from a board that passes. The CLI and the Action share it.
 - `src/report` consumes core results and formats output. It does not import rule implementations.
 - `src/bom`, `src/kicad`, and `src/pinmap` stay parser-focused. Their cross-layer imports are limited to the parser dependencies encoded by the structure verifier.
 - `src/util` and `src/generated` are leaf dependencies. `src/types` is reserved for ambient declarations and is not a shared import target unless the verifier is updated with an explicit dependency edge.

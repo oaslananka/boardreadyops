@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { deflateSync } from "node:zlib";
 import { afterEach, describe, expect, it } from "vitest";
-import { opaqueBounds, readPng, readPngAsset } from "../../../src/kicad/png-bounds.js";
+import { opaqueBounds, readPng, readPngAsset } from "../../../src/util/png.js";
 import { encodePng, fillRect, makeRgba } from "./png-fixture.js";
 
 const roots: string[] = [];
