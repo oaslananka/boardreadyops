@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 import { spawn } from "node:child_process";
-import { existsSync, constants as fsConstants } from "node:fs";
+import { constants as fsConstants } from "node:fs";
 import { access, chmod, lstat, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
 import process from "node:process";
@@ -753,17 +754,30 @@ async function readOptional(file) {
 
 /**
  * Node ships Corepack beside itself up to version 24. Later versions do not, and there it is
- * installed with npm into a folder that PATH lists.
+ * installed with npm into a folder that PATH lists. Node's own module lookup finds it in both
+ * places; when it finds none, the place beside Node is named, so that the failure says where.
  */
 function corepackNodeInvocation(args, nodeExecutable = process.execPath, env = process.env) {
-  const inFolder = (folder) => path.join(folder, "node_modules", "corepack", "dist", "corepack.js");
-  const bundled = inFolder(path.dirname(nodeExecutable));
-  const onPath = () => (env.PATH ?? env.Path ?? "").split(path.delimiter).filter(Boolean).map(inFolder);
-  const corepackScript = existsSync(bundled) ? bundled : (onPath().find((file) => existsSync(file)) ?? bundled);
-  return { command: nodeExecutable, args: [corepackScript, ...args] };
+  const beside = path.dirname(nodeExecutable);
+  const folders = [beside, ...(env.PATH ?? env.Path ?? "").split(path.delimiter).filter(Boolean)];
+  return { command: nodeExecutable, args: [corepackScript(folders, beside), ...args] };
 }
 
-export function buildCorepackInstallCommand(platform = process.platform, env = process.env, nodeExecutable) {
+function corepackScript(folders, beside) {
+  const inFolder = (folder) => path.join(folder, "dist", "corepack.js");
+  try {
+    const require = createRequire(import.meta.url);
+    return inFolder(path.dirname(require.resolve("corepack/package.json", { paths: folders })));
+  } catch {
+    return inFolder(path.join(beside, "node_modules", "corepack"));
+  }
+}
+
+export function buildCorepackInstallCommand(
+  platform = process.platform,
+  env = process.env,
+  nodeExecutable = process.execPath,
+) {
   if (platform === "win32") {
     return corepackNodeInvocation(["install"], nodeExecutable, env);
   }

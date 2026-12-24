@@ -325,6 +325,7 @@ exit 0
       const script = path.join(folder, "node_modules", "corepack", "dist", "corepack.js");
       await mkdir(path.dirname(script), { recursive: true });
       await writeFile(script, "");
+      await writeFile(path.join(folder, "node_modules", "corepack", "package.json"), '{"name":"corepack"}');
       const node = path.join(folder, "bare", "node.exe");
       const env = { Path: [path.join(folder, "empty"), folder].join(path.delimiter) };
       expect(buildCorepackInstallCommand("win32", env, node).args).toEqual([script, "install"]);
