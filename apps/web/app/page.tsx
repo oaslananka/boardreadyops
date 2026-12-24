@@ -374,24 +374,24 @@ export default function HomePage() {
           <SignInFeedbackFromUrl />
         </Suspense>
 
-        <section className={sectionClass} aria-labelledby="landing-heading">
+        <section className="border-b border-border pb-16 pt-8 sm:pb-20 sm:pt-10" aria-labelledby="landing-heading">
           <div className="mx-auto max-w-6xl px-6 text-center">
             <h1
               id="landing-heading"
-              className="mx-auto max-w-3xl text-balance text-4xl font-bold leading-tight text-foreground sm:text-6xl"
+              className="mx-auto max-w-3xl text-balance text-4xl font-bold leading-tight text-foreground sm:text-5xl"
             >
               Know what stands between your board and production.
             </h1>
-            <p className="mx-auto mt-5 max-w-2xl text-lg text-muted-foreground">
+            <p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">
               BoardReadyOps tells you what is wrong with a KiCad board before you order it, where it is on the board,
               and how to fix it.
             </p>
-            <div className="mt-8">{commandBox}</div>
+            <div className="mt-6">{commandBox}</div>
             <p className="mt-3 text-sm text-muted-foreground">
               Run it in a folder with a KiCad project. Needs Node.js 24. It changes nothing there, and your design files
               stay on your computer.
             </p>
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
               <a className={buttonVariants({ variant: "default", size: "lg" })} href={reportDemoHref}>
                 Try the live report
               </a>
@@ -403,7 +403,7 @@ export default function HomePage() {
               </a>
             </div>
 
-            <figure className="mt-12 overflow-hidden rounded-xl border border-border bg-card text-left shadow-2xl">
+            <figure className="mt-8 overflow-hidden rounded-xl border border-border bg-card text-left shadow-2xl">
               <a
                 href={reportDemoHref}
                 className="block focus-visible:outline-2 focus-visible:outline-ring"
@@ -414,7 +414,7 @@ export default function HomePage() {
                   <img
                     src="/demo/royalblue54l-report.webp"
                     width={1400}
-                    height={860}
+                    height={680}
                     alt="The board report: the whole board with a marker at every problem and the list of problems beside it"
                     decoding="async"
                     fetchPriority="high"
@@ -520,7 +520,7 @@ Fix before ordering
                   <img
                     src="/demo/royalblue54l-report-problem.webp"
                     width={1400}
-                    height={860}
+                    height={680}
                     alt="One problem chosen in the report: its place on the board, what it means and how to fix it"
                     loading="lazy"
                     decoding="async"
