@@ -11,9 +11,11 @@ export function manufacturerFrom(value: string | null): Manufacturer {
 /** Why there is no order package: the exit code of `boardreadyops order`. */
 export type BoardCheck = Readonly<{ report: Buffer; order?: Buffer; orderCode?: number }>;
 
-const FOLDER = "/tmp/project";
-const REPORT = "/tmp/report.html";
-const ORDER = "/tmp/order.zip";
+// The home of the machine's only user; the image runs everything as that user.
+const HOME = "/home/kicad";
+const FOLDER = `${HOME}/project`;
+const REPORT = `${HOME}/report.html`;
+const ORDER = `${HOME}/order.zip`;
 const COMMAND_MS = 100_000;
 
 /** Checks a project on a machine of its own and takes the machine away afterwards, whatever happens. */
@@ -24,7 +26,7 @@ export async function checkBoard(
 ): Promise<BoardCheck> {
   const machine = await start();
   try {
-    await machine.run("mkdir", ["-p", FOLDER], "/tmp", COMMAND_MS);
+    await machine.run("mkdir", ["-p", FOLDER], HOME, COMMAND_MS);
     await machine.write(FOLDER, files);
     // Safe mode: the project is somebody's upload, so no plugin of it runs.
     const flags = ["--safe-mode", "--no-open", "--fail-on", "never", "--quiet", "--html", REPORT];

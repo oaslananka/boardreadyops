@@ -76,12 +76,12 @@ export function TryBoard({ repository }: Readonly<{ repository?: TryBoardReposit
 
   if (state.step === "working") {
     return (
-      <div className="rounded-xl border border-border bg-card p-10 text-center" role="status">
-        <p className="text-lg font-semibold text-foreground">Checking your board…</p>
-        <p className="mt-2 text-sm text-muted-foreground">
+      <output className="block rounded-xl border border-border bg-card p-10 text-center">
+        <span className="block text-lg font-semibold text-foreground">Checking your board…</span>
+        <span className="mt-2 block text-sm text-muted-foreground">
           KiCad is drawing it and running the checks. This takes up to a minute. <Elapsed />
-        </p>
-      </div>
+        </span>
+      </output>
     );
   }
 
@@ -181,7 +181,7 @@ export function TryBoard({ repository }: Readonly<{ repository?: TryBoardReposit
           <p className="text-lg font-semibold text-foreground">Drop a ZIP or your project folder here</p>
           <div className="mt-4 flex flex-wrap justify-center gap-3">
             <label className="cursor-pointer rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring">
-              Choose a ZIP file
+              <span>Choose a ZIP file</span>
               <input
                 type="file"
                 accept=".zip,.kicad_pcb,.kicad_sch,.kicad_pro"
@@ -195,7 +195,7 @@ export function TryBoard({ repository }: Readonly<{ repository?: TryBoardReposit
               />
             </label>
             <label className="cursor-pointer rounded-md border border-border px-4 py-2 text-sm font-medium text-foreground focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring">
-              Choose a folder
+              <span>Choose a folder</span>
               <input
                 type="file"
                 multiple

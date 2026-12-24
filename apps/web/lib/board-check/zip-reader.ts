@@ -35,6 +35,13 @@ async function inflate(bytes: Uint8Array, size: number): Promise<Uint8Array> {
   return out;
 }
 
+/** The bytes of one entry, stored as they are or deflated. */
+async function unpacked(method: number, data: Uint8Array, size: number): Promise<Uint8Array> {
+  if (method === 0) return data;
+  if (method === 8) return inflate(data, size);
+  throw new ZipError("The ZIP file uses a compression that cannot be read here.");
+}
+
 /** The KiCad files of a ZIP archive. Everything else in it is left alone and never unpacked. */
 export async function readProjectZip(archive: Uint8Array): Promise<ProjectFile[]> {
   const view = new DataView(archive.buffer, archive.byteOffset, archive.byteLength);
@@ -66,9 +73,7 @@ export async function readProjectZip(archive: Uint8Array): Promise<ProjectFile[]
     }
     const start = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true);
     const data = archive.subarray(start, start + packedSize);
-    if (method === 0) files.push({ path, bytes: data });
-    else if (method === 8) files.push({ path, bytes: await inflate(data, size) });
-    else throw new ZipError("The ZIP file uses a compression that cannot be read here.");
+    files.push({ path, bytes: await unpacked(method, data, size) });
   }
   return files;
 }

@@ -217,7 +217,7 @@ describe("a web check", () => {
   }
 
   it("checks in safe mode, orders, and removes the machine", async () => {
-    const machine = fakeMachine({ "/tmp/report.html": "<html>", "/tmp/order.zip": "PK" });
+    const machine = fakeMachine({ "/home/kicad/report.html": "<html>", "/home/kicad/order.zip": "PK" });
     const check = await checkBoard([file("a.kicad_pcb", "x")], "pcbway", async () => machine);
     expect(check.report.toString()).toBe("<html>");
     expect(check.order?.toString()).toBe("PK");
@@ -227,7 +227,7 @@ describe("a web check", () => {
   });
 
   it("passes on why there is no order package", async () => {
-    const machine = fakeMachine({ "/tmp/report.html": "<html>" });
+    const machine = fakeMachine({ "/home/kicad/report.html": "<html>" });
     machine.run = async (_command, args) => (args[0] === "order" ? 2 : 0);
     const check = await checkBoard([], "jlcpcb", async () => machine);
     expect(check.orderCode).toBe(2);
