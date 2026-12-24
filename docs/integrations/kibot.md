@@ -28,7 +28,7 @@ jobs:
         run: kibot -c kibot.yaml -b hardware/main.kicad_pcb -d build/fab
 
       - name: Validate release readiness
-        uses: oaslananka/boardreadyops@3f86363afe552c90c791beef0318a5d9999f2362 # v1.78.0
+        uses: oaslananka/boardreadyops@9c045164b3b7552b0e79d57556e570c73be2d1fd # v1.78.1
         with:
           config: boardreadyops.yml
           mode: enforce
