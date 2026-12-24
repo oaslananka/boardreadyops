@@ -8,6 +8,14 @@ All notable changes to BoardReadyOps are recorded here.
 
 ## Unreleased
 
+## [1.77.0](https://github.com/oaslananka/boardreadyops/compare/v1.76.1...v1.77.0) (2026-12-24)
+
+
+### Features
+
+* **report:** show what matters first and link back to the tool ([#1794](https://github.com/oaslananka/boardreadyops/issues/1794)) ([207d37f](https://github.com/oaslananka/boardreadyops/commit/207d37f7fe6220d0a27a93238863186f8726c79e))
+* **web:** lead the home page with the board report and three ways to start ([#1795](https://github.com/oaslananka/boardreadyops/issues/1795)) ([0db98cd](https://github.com/oaslananka/boardreadyops/commit/0db98cd82672a2fc6b92f8668b41729b024d1885))
+
 ## [1.76.1](https://github.com/oaslananka/boardreadyops/compare/v1.76.0...v1.76.1) (2026-12-23)
 
 
