@@ -91,11 +91,12 @@ describe("container action release surfaces", () => {
     const workflowNodeMajor = Number(requireMatch(workflow, /^\s+NODE_VERSION: "(\d+)\./m));
     const engineRange = packageJson.engines?.node ?? "";
 
-    expect(engineRange).toBe("^24.0.0");
+    expect(engineRange).toBe("^24.0.0 || ^26.0.0");
     expect(workflowNodeMajor).toBe(dockerNodeMajor);
     expect(engineAllowsMajor(engineRange, dockerNodeMajor)).toBe(true);
     expect(engineAllowsMajor(engineRange, 24)).toBe(true);
-    expect(engineAllowsMajor(engineRange, 26)).toBe(false);
+    expect(engineAllowsMajor(engineRange, 26)).toBe(true);
+    expect(engineAllowsMajor(engineRange, 25)).toBe(false);
   });
 
   it("smoke tests container images across the compatibility matrix", async () => {

@@ -33,17 +33,18 @@ node:
   minimum: "24"
   minimumVersion: "24.0.0"
   recommended: "24"
-  supported: ["24"]
+  supported: ["24", "26"]
   current: []
-  ltsPending: ["26"]
+  ltsPending: []
   upstreamLatest:
     "24": "24.24.0"
     "26": "26.15.1"
   tested:
     "24": "24.22.1"
+    "26": "26.15.1"
   policy:
     "24": "Maintenance LTS and recommended runtime. Used by default CI jobs, binary builds, GitHub Action runtime, and KiCad 10.0 integration jobs."
-    "26": "Upstream LTS since October 2026; not supported until dependency/toolchain and cross-platform CI validation. Keep Node 24 as the only supported major."
+    "26": "Supported. Unit tests run on Linux, macOS and Windows in CI; binaries, the GitHub Action and the container keep using Node 24."
 cyclonedx:
   specVersion: "1.7"
   schemaUrl: "https://cyclonedx.org/schema/bom-1.7.schema.json"

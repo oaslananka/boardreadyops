@@ -19,7 +19,7 @@ In a folder with a KiCad project:
 npx boardreadyops
 ```
 
-It checks the project, shows the result on one screen and opens the report in your browser. It needs no configuration file, changes nothing in the project and keeps your design files on your computer. See [One command](docs/cli.md#one-command). You need Node.js 24; for DRC, ERC and the drawing of the board you also need [KiCad](docs/support-matrix.md).
+It checks the project, shows the result on one screen and opens the report in your browser. It needs no configuration file, changes nothing in the project and keeps your design files on your computer. See [One command](docs/cli.md#one-command). You need Node.js 24 or 26; for DRC, ERC and the drawing of the board you also need [KiCad](docs/support-matrix.md).
 
 You can [try the report of the board above](https://boardreadyops.com/demo/royalblue54l-report.html) without installing anything. The board is [RoyalBlue54L Feather](https://github.com/LordsBoards/RoyalBlue54L-Feather-Hardware) by LordsBoards, CERN-OHL-P-2.0 ([details](docs/credits/royalblue54l-preview.md)).
 
@@ -125,10 +125,9 @@ for historical verified snapshots and outstanding follow-ups.
 
 ## Runtime Support
 
-BoardReadyOps supports **Node.js 24 LTS only**. Earlier Node major versions
-are no longer supported or CI-tested. Node.js 26 has entered upstream LTS,
-but remains **unvalidated and unsupported** in engines.node and CI until the
-dependency and cross-platform validation is completed.
+BoardReadyOps supports **Node.js 24 LTS** (recommended) and **Node.js 26**.
+Both run the unit tests in CI. Earlier Node major versions are no longer
+supported. The binaries, the GitHub Action and the container use Node 24.
 
 KiCad CLI compatibility is CI-tested on KiCad 10.0, with 10.0.8 as the latest
 verified patch (native CLI netlist and PCB DRC smoke on 2026-11-03). KiCad 11.x

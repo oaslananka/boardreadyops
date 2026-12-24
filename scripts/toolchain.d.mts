@@ -123,6 +123,7 @@ export function buildBootstrapPlan(
 export function buildCorepackInstallCommand(
   platform?: NodeJS.Platform,
   env?: NodeJS.ProcessEnv,
+  nodeExecutable?: string,
 ): { command: string; args: string[] };
 export function evaluateToolchain(config: ToolchainManifest, probe: ToolchainProbe): ToolchainResult;
 export function loadToolchainManifest(repositoryRoot?: string): Promise<ToolchainManifest>;
