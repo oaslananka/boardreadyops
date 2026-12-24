@@ -37,7 +37,7 @@ interface FabricationBomDiffRow {
   status: "added" | "removed" | "changed" | "unchanged";
 }
 
-interface FabricationBomDiff {
+export interface FabricationBomDiff {
   rows: FabricationBomDiffRow[];
   truncated: boolean;
   addedCount: number;

@@ -15,8 +15,10 @@ import { writeTextFile } from "../util/fs.js";
 import { writeBoardReport } from "./board-report.js";
 import { publishActionRunToCloud } from "./cloud-publish.js";
 import { boardReportLinks, upsertPullRequestComment } from "./comment.js";
+import { publishCommentPicture } from "./comment-picture.js";
 import { type BaseComparison, compareWithBase } from "./hardware-impact.js";
 import { type ActionInputs, readActionInputs, resolveActionConfig } from "./inputs.js";
+import { writeOrderPackage } from "./order-package.js";
 import { setActionOutputs } from "./outputs.js";
 import { uploadArtifacts, uploadBoardReport, uploadSarif, workflowRunUrl } from "./upload.js";
 
@@ -75,11 +77,16 @@ export async function runAction(): Promise<void> {
   const trustedWritesAllowed = inputs.executionPolicy !== "safe";
   const uploads = trustedWritesAllowed && inputs.uploadArtifacts;
   const reportUrl = uploads && report.file ? await uploadBoardReport(report.file, workspace) : undefined;
+  const orderPackage = runResultIsNonPass(result) ? undefined : await writeOrderPackage(inputs, workspace);
+  // The order package is one ZIP file, so it is uploaded as it is, like the board report.
+  const orderUrl = uploads && orderPackage ? await uploadBoardReport(orderPackage, workspace) : undefined;
   setActionOutputs(result, {
     ...written,
     ...cloudOutputs,
     boardReport: report.file,
     reportUrl,
+    orderPackage,
+    orderUrl,
   });
   await core.summary.addRaw(formatMarkdown(result, boardReportLinks(reportUrl))).write();
   if (uploads) {
@@ -97,6 +104,11 @@ export async function runAction(): Promise<void> {
       data: report.data,
       base,
       reportUrl,
+      orderUrl,
+      pictureUrl:
+        inputs.commentPicture && inputs.commentFormat === "review"
+          ? await publishCommentPicture(report.data)
+          : undefined,
     });
   }
   logger.info("action.finish", {

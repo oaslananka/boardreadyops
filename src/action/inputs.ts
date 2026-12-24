@@ -3,6 +3,7 @@ import * as core from "@actions/core";
 import type { PipelineOptions } from "../core/context.js";
 import type { FailOn } from "../core/findings.js";
 import { type LogFormat, type LogLevel, parseLogFormat, parseLogLevel } from "../core/logger.js";
+import { ORDER_PROFILE_IDS, orderProfile } from "../release/order-package-profiles.js";
 import { pathExists } from "../util/fs.js";
 import { isInside } from "../util/path.js";
 
@@ -21,6 +22,10 @@ export interface ActionInputs extends Partial<PipelineOptions> {
   uploadArtifacts: boolean;
   commentPr: boolean;
   commentFormat: "report" | "review";
+  /** Show a picture of the board in the comment. It is kept in a branch of the repository. */
+  commentPicture?: boolean | undefined;
+  /** Manufacturer to write an order package for when the board passes. */
+  orderFor?: string | undefined;
   artifactName: string;
   logLevel: LogLevel;
   logFormat: LogFormat;
@@ -70,6 +75,8 @@ export function readActionInputs(workspace = process.env.GITHUB_WORKSPACE ?? pro
     githubToken: core.getInput("github-token").trim(),
     commentPr: boolInput("comment-pr", true),
     commentFormat: commentFormatInput(core.getInput("comment-format") || "review"),
+    commentPicture: boolInput("comment-picture", false),
+    orderFor: orderForInput(core.getInput("order-for")),
     artifactName: artifactName(core.getInput("artifact-name") || "boardreadyops"),
     logLevel: logLevelInput(core.getInput("log-level") || process.env.BOARDREADY_LOG_LEVEL || "info"),
     logFormat: logFormatInput(core.getInput("log-format") || process.env.BOARDREADY_LOG_FORMAT || "text"),
@@ -147,6 +154,13 @@ function commentFormatInput(value: string): "report" | "review" {
     return value;
   }
   throw new Error("Input comment-format must be report or review.");
+}
+
+function orderForInput(value: string): string | undefined {
+  const id = value.trim().toLowerCase();
+  if (!id) return undefined;
+  if (!orderProfile(id)) throw new Error(`Input order-for must be ${ORDER_PROFILE_IDS.join(", ")}.`);
+  return id;
 }
 
 function failOnInput(value: string): FailOn {

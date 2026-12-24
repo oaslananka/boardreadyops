@@ -217,3 +217,44 @@ describe("pull request comment", () => {
     );
   });
 });
+
+describe("pull request comment with a picture, parts and an order package", () => {
+  const PICTURE = "https://github.com/o/r/blob/abc/pull-1.png?raw=true";
+
+  it("puts the picture under the answer and links it to the report", () => {
+    const body = comment(run([finding("one")]), undefined, { pictureUrl: PICTURE, reportUrl: "https://x/report" });
+    expect(lines(body).slice(2, 4)).toEqual([
+      `[![The board with its problems ringed](${PICTURE})](https://x/report)`,
+      "<sub>Red rings are to fix, amber rings to look at. Two rings mean new in this change.</sub>",
+    ]);
+  });
+
+  it("lists the parts that changed, as plain text", () => {
+    const body = comment(run([]), undefined, {
+      parts: {
+        truncated: false,
+        addedCount: 1,
+        removedCount: 1,
+        changedCount: 1,
+        rows: [
+          { reference: "R5", previous: "10k | 0402", current: "4k7 | 0402", status: "changed" },
+          { reference: "C9", previous: "", current: "100n @team", status: "added" },
+          { reference: "D1", previous: "LED", current: "", status: "removed" },
+          { reference: "U1", previous: "MCU", current: "MCU", status: "unchanged" },
+        ],
+      },
+    });
+    expect(body).toContain("<summary>3 parts changed</summary>");
+    expect(body).toContain("- R5: 10k &#124; 0402 → 4k7 &#124; 0402");
+    expect(body).toContain("- C9 added: 100n @&#8203;team");
+    expect(body).toContain("- D1 removed: LED");
+    expect(body).not.toContain("U1");
+  });
+
+  it("links the order package", () => {
+    const body = comment(run([]), undefined, { orderUrl: "https://x/order.zip", runUrl: "https://x/run" });
+    expect(body).toContain(
+      "[Download the order package](https://x/order.zip) · [See all results of this run](https://x/run)",
+    );
+  });
+});

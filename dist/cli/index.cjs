@@ -79114,8 +79114,9 @@ async function readPngAsset(file3) {
 }
 async function readPngContent(file3) {
   const read = await readBinaryFileLimited(file3, MAX_PNG_BYTES);
-  if (read.status !== "ok") return void 0;
-  const png = read.value;
+  return read.status === "ok" ? pngContent(read.value) : void 0;
+}
+function pngContent(png) {
   if (!png.subarray(0, PNG_SIGNATURE.length).equals(PNG_SIGNATURE)) return void 0;
   const header = readPngHeader(png);
   if (!header) return void 0;
@@ -84507,7 +84508,7 @@ var import_node_path77 = __toESM(require("node:path"), 1);
 
 // src/util/zip.ts
 var import_node_zlib2 = require("node:zlib");
-function crc32(data) {
+function crc322(data) {
   const table = crc32Table();
   let crc = 4294967295;
   for (const byte of data) {
@@ -84542,7 +84543,7 @@ function createZipBuffer(entries, date9 = /* @__PURE__ */ new Date()) {
   let offset = 0;
   for (const entry of entries) {
     const nameBytes = Buffer.from(entry.name, "utf8");
-    const checksum = crc32(entry.data);
+    const checksum = crc322(entry.data);
     const deflated = entry.store === true ? null : (0, import_node_zlib2.deflateRawSync)(entry.data, { level: 6 });
     const useDeflate = deflated !== null && deflated.length < entry.data.length;
     const compressedData = useDeflate && deflated ? deflated : entry.data;

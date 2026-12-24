@@ -11,6 +11,8 @@ export function setActionOutputs(
     hbom?: string;
     boardReport?: string | undefined;
     reportUrl?: string | undefined;
+    orderPackage?: string | undefined;
+    orderUrl?: string | undefined;
     reviewUrl?: string;
     cloudRunId?: string;
     evidencePackId?: string;
@@ -30,6 +32,8 @@ export function setActionOutputs(
   core.setOutput("hbom-path", paths.hbom ?? "");
   core.setOutput("html-path", paths.boardReport ?? "");
   core.setOutput("report-url", paths.reportUrl ?? "");
+  core.setOutput("order-package-path", paths.orderPackage ?? "");
+  core.setOutput("order-package-url", paths.orderUrl ?? "");
   core.setOutput("review-url", paths.reviewUrl ?? "");
   core.setOutput("cloud-run-id", paths.cloudRunId ?? "");
   core.setOutput("evidence-pack-id", paths.evidencePackId ?? "");

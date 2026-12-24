@@ -50,6 +50,8 @@ update channel. Select a newer reviewed full release tag or commit SHA to upgrad
 | `github-token` | `${{ github.token }}` | Token used to comment on pull requests, upload SARIF, and read the earlier run that the fabrication diff compares against. Defaults to the workflow's own token; override only to post as a different identity. |
 | `comment-pr` | `true` | Post a sticky Markdown comment on pull requests. |
 | `comment-format` | `review` | Pull request comment style. One of review (whether the board can be ordered, what changed, what to fix first) or report (full Markdown report). |
+| `comment-picture` | `false` | Show a picture of the board in the review comment, with a ring around each problem. The picture is committed to the boardreadyops-pictures branch of this repository, so the job needs contents: write. Off by default. |
+| `order-for` | `` | Write an order package (ZIP) for jlcpcb, pcbway or generic when the board passes, upload it and link it from the comment. Needs KiCad 10 or newer. Empty disables. |
 | `artifact-name` | `boardreadyops` | Workflow artifact name. |
 | `fail-on` | `high` | Severity threshold above which the action exits non-zero. One of critical, high, medium, low, never. |
 | `annotations` | `true` | Emit ::error/::warning workflow annotations. |
@@ -79,6 +81,8 @@ update channel. Select a newer reviewed full release tag or commit SHA to upgrad
 | `hbom-path` | CycloneDX hardware SBOM output path if produced. |
 | `html-path` | Path of the board report if produced. |
 | `report-url` | Address of the uploaded board report. Empty when it was not uploaded. |
+| `order-package-path` | Path of the order package if one was written. |
+| `order-package-url` | Address of the uploaded order package. Empty when it was not uploaded. |
 | `review-url` | URL of the created or updated cloud hardware review. |
 | `cloud-run-id` | Ingested cloud release run identifier. |
 | `evidence-pack-id` | Deterministic SHA-256 evidence digest for this review revision. |
@@ -138,6 +142,27 @@ The GitHub App's separate OIDC readiness-result callback only reports findings.
 It does **not** grant artwork publishing privileges or substitute for the
 token-backed Review API. Do not enable this input for customer designs without
 their informed consent. A published SVG is not a DRC/ERC or manufacturing pass.
+
+### A picture of the board in the comment
+
+`comment-picture: true` shows the board in the comment with a ring around each problem: red to fix, amber to look at, two rings for a problem that is new in this change. A comment can only show a picture that has an address, so the Action commits it to the `boardreadyops-pictures` branch of your repository. Nothing leaves GitHub, and in a private repository only people who can read it see the picture. The job needs `contents: write`:
+
+```yaml
+permissions:
+  contents: write
+  pull-requests: write
+steps:
+  - uses: actions/checkout@v7
+  - uses: oaslananka/boardreadyops@v1
+    with:
+      comment-picture: true
+```
+
+Delete the branch at any time to remove the pictures; old comments then lose theirs. It is not written for pull requests from forks, in `safe-mode`, or when the board has no closed outline.
+
+### An order package when the board passes
+
+`order-for: jlcpcb` (or `pcbway`, `generic`) writes the same ZIP as `boardreadyops order` when the run passes, uploads it and links it from the comment. It needs KiCad 10 or newer and a single project (choose one with `project`). The package is checked against the board before it is written; read [the order package](cli.md) for what that does and does not prove.
 
 ## Notifiers
 
