@@ -310,7 +310,13 @@ export function ProductNavigation() {
             <ProductIcon name="menu" />
             {!compact && <span>Collapse</span>}
           </button>
-          <AdminLink pathname={pathname} compact={compact} onNavigate={() => setMobileOpen(false)} />
+          <AdminLink
+            pathname={pathname}
+            compact={compact}
+            onNavigate={() => {
+              setMobileOpen(false);
+            }}
+          />
         </div>
       </aside>
     </>
