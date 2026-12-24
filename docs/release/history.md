@@ -8,6 +8,15 @@ All notable changes to BoardReadyOps are recorded here.
 
 ## Unreleased
 
+## [1.78.2](https://github.com/oaslananka/boardreadyops/compare/v1.78.1...v1.78.2) (2026-12-24)
+
+
+### Bug Fixes
+
+* **report:** stop the sideways scroll and give a narrow preview room ([#1816](https://github.com/oaslananka/boardreadyops/issues/1816)) ([4f19f9f](https://github.com/oaslananka/boardreadyops/commit/4f19f9fcdf427f25c7f767efcd68e345e89265cb))
+* **web:** count every blocking finding in the run verdict ([#1815](https://github.com/oaslananka/boardreadyops/issues/1815)) ([1177fb5](https://github.com/oaslananka/boardreadyops/commit/1177fb525e51e4043b98fdf07d19a5c1bcff49c1))
+* **web:** do not encode an encoded address a second time in check summaries ([#1814](https://github.com/oaslananka/boardreadyops/issues/1814)) ([018ecbf](https://github.com/oaslananka/boardreadyops/commit/018ecbf16b22a6c0b2447001af66cbd9ec20b741))
+
 ## [1.78.1](https://github.com/oaslananka/boardreadyops/compare/v1.78.0...v1.78.1) (2026-12-24)
 
 
