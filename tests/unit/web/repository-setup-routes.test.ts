@@ -8,6 +8,7 @@ import {
   type RepositorySetupRouteDependencies,
 } from "../../../apps/web/lib/repository-setup-routes.js";
 import { SetupFileConflictError } from "../../../packages/cloud-core/src/github-mutation-service.js";
+import { currentWorkflowVersion } from "../../../packages/cloud-core/src/repository-setup.js";
 import type { RepositorySetupStore } from "../../../packages/db/src/repository-setup-store.js";
 
 const token = "operator-token-".padEnd(48, "x");
@@ -103,6 +104,41 @@ function request(method: string, body?: unknown, authorization = `Bearer ${token
 }
 
 describe("repository setup operator routes", () => {
+  it("moves an installed workflow to the current version without touching the settings", async () => {
+    const setupStore = store({ getContext: vi.fn(async () => ({ ...context, current: undefined })) });
+    const deps = dependencies(setupStore);
+    const execute = vi.fn(async () => ({
+      outcome: "created" as const,
+      branchName: "boardreadyops/workflow",
+      commitSha: "commit-sha",
+      pullRequestNumber: 18,
+      pullRequestUrl: "https://github.test/octo/board/pull/18",
+    }));
+    deps.mutationService = vi.fn(() => ({ execute }));
+
+    const response = await handleRepositorySetupCreatePrForActor(
+      {
+        actorId: "github-user:1",
+        installationId,
+        repositoryId,
+        updateExistingSetup: true,
+        workflowOnly: true,
+        requestId: "workflow-update",
+      },
+      deps,
+    );
+
+    expect(response.status, await response.clone().text()).toBe(201);
+    expect(execute).toHaveBeenCalledWith(
+      expect.objectContaining({
+        intent: "setup-update",
+        branchName: `boardreadyops/workflow-v${currentWorkflowVersion}`,
+        files: [expect.objectContaining({ path: ".github/workflows/readiness-runner.yml" })],
+      }),
+    );
+    expect(setupStore.applyRevision).not.toHaveBeenCalled();
+  });
+
   it("returns presets, least-privilege instructions, history and GitHub readiness", async () => {
     const response = await handleRepositorySetupGet(request("GET"), installationId, repositoryId, dependencies());
     expect(response.status).toBe(200);

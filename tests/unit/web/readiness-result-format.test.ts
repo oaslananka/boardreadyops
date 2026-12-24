@@ -9,6 +9,19 @@ import {
 import type { ReleaseRunResult } from "../../../packages/contracts/src/index.js";
 
 describe("readiness result formatting", () => {
+  it("says where to update a workflow that runs an older version", () => {
+    const input = {
+      status: "completed",
+      decision: "pass",
+      workflowUpdate: { ran: "1.24.1", current: "1.78.0", url: "https://cloud.test/setup?update=workflow" },
+    };
+    for (const text of [buildReadinessCheckOutput(input).summary, buildReadinessPrComment(input)]) {
+      expect(text).toContain("runs BoardReadyOps 1.24.1; 1.78.0 is current");
+      expect(text).toContain("https://cloud.test/setup?update=workflow");
+    }
+    expect(buildReadinessPrComment({ status: "completed", decision: "pass" })).not.toContain("Update available");
+  });
+
   const findings = [
     {
       ruleId: "low.rule",

@@ -56,6 +56,7 @@ export type RepositoryActionRequest = {
   preset?: string;
   /** Explicitly allow a reviewed update only after a persisted setup revision. */
   updateExistingSetup?: boolean;
+  workflowOnly?: boolean;
   /** Caller-supplied idempotency key. One is generated when absent. */
   requestId?: string;
 };
@@ -134,6 +135,12 @@ export function parseRepositoryActionRequest(
       return { error: "updateExistingSetup must be a boolean on setup actions" };
     }
     request.updateExistingSetup = body.updateExistingSetup;
+  }
+  if (body.workflowOnly !== undefined) {
+    if (action !== "setup" || typeof body.workflowOnly !== "boolean") {
+      return { error: "workflowOnly must be a boolean on setup actions" };
+    }
+    request.workflowOnly = body.workflowOnly;
   }
 
   if (action === "rerun" || action === "release-preview") {
@@ -342,6 +349,7 @@ export async function handleRepositoryAction(
         repositoryId: scope.repositoryId,
         ...(parsed.preset ? { preset: parsed.preset } : {}),
         ...(parsed.updateExistingSetup ? { updateExistingSetup: true } : {}),
+        ...(parsed.workflowOnly ? { workflowOnly: true } : {}),
         requestId,
       });
     }

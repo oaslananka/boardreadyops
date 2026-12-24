@@ -7,6 +7,7 @@ import {
 } from "@boardreadyops/cloud-core/github-mutation-service";
 import {
   generateSetupPrPlan,
+  generateWorkflowUpdatePrPlan,
   isSelectableRepositorySetupPresetId,
   repositorySetupPresets,
   repositorySetupPresetVersion,
@@ -432,8 +433,13 @@ async function createSetupPr(
   if (body.updateExistingSetup !== undefined && typeof body.updateExistingSetup !== "boolean") {
     return controlPlaneJsonError("updateExistingSetup must be a boolean", 400);
   }
+  if (body.workflowOnly !== undefined && typeof body.workflowOnly !== "boolean") {
+    return controlPlaneJsonError("workflowOnly must be a boolean", 400);
+  }
+  const workflowOnly = body.workflowOnly === true;
   if (
     body.updateExistingSetup === true &&
+    !workflowOnly &&
     (!context.current || !Number.isSafeInteger(context.current.revision) || context.current.revision <= 0)
   ) {
     return controlPlaneJsonError("an existing setup revision is required for an explicit setup update", 409);
@@ -453,11 +459,11 @@ async function createSetupPr(
 
   const cloudOrigin =
     dependencies.environment.BOARDREADYOPS_PUBLIC_URL?.trim() || dependencies.environment.NEXT_PUBLIC_APP_URL?.trim();
-  const plan = generateSetupPrPlan({
-    presetId,
-    updateExistingSetup: body.updateExistingSetup === true,
-    ...(cloudOrigin ? { cloudOrigin } : {}),
-  });
+  const origin = cloudOrigin ? { cloudOrigin } : {};
+  const setupPlan = workflowOnly
+    ? undefined
+    : generateSetupPrPlan({ presetId, updateExistingSetup: body.updateExistingSetup === true, ...origin });
+  const plan = setupPlan ?? generateWorkflowUpdatePrPlan(origin);
 
   const mutationService = dependencies.mutationService?.(context.githubInstallationId);
   if (!mutationService) {
@@ -471,7 +477,7 @@ async function createSetupPr(
       owner: context.owner,
       repo: context.name,
       defaultBranch: context.defaultBranch,
-      intent: body.updateExistingSetup === true ? "setup-update" : "setup",
+      intent: body.updateExistingSetup === true || workflowOnly ? "setup-update" : "setup",
       branchName: plan.branchName,
       commitMessage: plan.commitMessage,
       prTitle: plan.prTitle,
@@ -481,22 +487,25 @@ async function createSetupPr(
       requestId,
     });
 
-    const setupRevision = await store.applyRevision({
-      installationId: context.installationId,
-      repositoryId: context.repositoryId,
-      preset: plan.preset.id,
-      presetVersion: repositorySetupPresetVersion,
-      source: "operator",
-      actorId,
-      requestId: `setup-pr:${createHash("sha256").update(requestId).digest("hex")}`,
-      workflowStatus: "unknown",
-      configStatus: "unknown",
-      diagnostics: [`Setup PR #${result.pullRequestNumber} (${result.outcome}): ${result.pullRequestUrl}`],
-    });
+    // A version update leaves the settings as they are, so the verified setup stays verified.
+    const setupRevision = setupPlan
+      ? await store.applyRevision({
+          installationId: context.installationId,
+          repositoryId: context.repositoryId,
+          preset: setupPlan.preset.id,
+          presetVersion: repositorySetupPresetVersion,
+          source: "operator",
+          actorId,
+          requestId: `setup-pr:${createHash("sha256").update(requestId).digest("hex")}`,
+          workflowStatus: "unknown",
+          configStatus: "unknown",
+          diagnostics: [`Setup PR #${result.pullRequestNumber} (${result.outcome}): ${result.pullRequestUrl}`],
+        })
+      : undefined;
 
     // Report only a *new* PR with an accepted setup revision. Replays and failed writes
     // are not activations; this elapsed time is setup-PR latency, NOT end-to-end TTFUF.
-    if (result.outcome === "created" && setupRevision.outcome === "applied") {
+    if (result.outcome === "created" && setupRevision?.outcome === "applied") {
       try {
         (dependencies.emitTelemetry ?? emitTelemetryEvent)({
           event: "setup_pr_opened",
@@ -517,12 +526,12 @@ async function createSetupPr(
         pullRequestUrl: result.pullRequestUrl,
         branchName: result.branchName,
         commitSha: result.commitSha,
-        ...(setupRevision.revision === undefined ? {} : { setupRevision: setupRevision.revision }),
+        ...(setupRevision?.revision === undefined ? {} : { setupRevision: setupRevision.revision }),
       },
       result.outcome === "created" ? 201 : 200,
     );
   } catch (error) {
-    if (error instanceof Error && error.name === "SetupFileConflictError") {
+    if (error instanceof Error && (error.name === "SetupFileConflictError" || error.name === "NothingToChangeError")) {
       return controlPlaneJsonError(error.message, 409);
     }
     const message = error instanceof Error ? error.message : String(error);
@@ -544,6 +553,7 @@ export async function handleRepositorySetupCreatePrForActor(
     repositoryId: string;
     preset?: string;
     updateExistingSetup?: boolean;
+    workflowOnly?: boolean;
     requestId: string;
   }>,
   dependencies: RepositorySetupRouteDependencies = createRepositorySetupRouteDependencies(),
@@ -557,6 +567,7 @@ export async function handleRepositorySetupCreatePrForActor(
   const body: Record<string, unknown> = { requestId: input.requestId };
   if (input.preset !== undefined) body.preset = input.preset;
   if (input.updateExistingSetup === true) body.updateExistingSetup = true;
+  if (input.workflowOnly === true) body.workflowOnly = true;
   try {
     return await createSetupPr(body, input.actorId, input.installationId, input.repositoryId, store, dependencies);
   } catch {

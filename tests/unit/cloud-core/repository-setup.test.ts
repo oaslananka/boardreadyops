@@ -1,6 +1,9 @@
 import * as yaml from "js-yaml";
 import { describe, expect, it } from "vitest";
 import {
+  currentWorkflowVersion,
+  generateWorkflowUpdatePrPlan,
+  isOutdatedWorkflowVersion,
   isRepositorySetupPresetId,
   isSelectableRepositorySetupPresetId,
   repositorySetupPreset,
@@ -154,5 +157,21 @@ describe("repository setup presets", () => {
     expect(repositorySetupPreset("production")?.releaseMode).toBe("production");
     expect(isRepositorySetupPresetId("unknown")).toBe(false);
     expect(repositorySetupPreset("unknown")).toBeUndefined();
+  });
+});
+
+describe("outdated workflow versions", () => {
+  it("compares the parts as numbers and ignores what it cannot read", () => {
+    expect(isOutdatedWorkflowVersion("1.24.1", "1.78.0")).toBe(true);
+    expect(isOutdatedWorkflowVersion("1.9.0", "1.10.0")).toBe(true);
+    expect(isOutdatedWorkflowVersion("1.78.0", "1.78.0")).toBe(false);
+    expect(isOutdatedWorkflowVersion("2.0.0", "1.78.0")).toBe(false);
+    expect(isOutdatedWorkflowVersion(undefined, "1.78.0")).toBe(false);
+    expect(isOutdatedWorkflowVersion("dev", "1.78.0")).toBe(false);
+  });
+
+  it("takes the current version from the workflow template", () => {
+    expect(generateWorkflowUpdatePrPlan().files[0]?.content).toContain(`# v${currentWorkflowVersion}`);
+    expect(currentWorkflowVersion).not.toBe("0.0.0");
   });
 });

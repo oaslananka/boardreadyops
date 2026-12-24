@@ -306,6 +306,14 @@ export class SetupFileConflictError extends Error {
   }
 }
 
+/** The repository already holds every proposed file, so there is nothing to open a pull request for. */
+export class NothingToChangeError extends Error {
+  constructor() {
+    super("this repository already has these files, so there is nothing to change");
+    this.name = "NothingToChangeError";
+  }
+}
+
 /**
  * Reuse the exact canonical variable-origin runner already installed in this repository
  * when the setup generator proposes only the same trusted workflow with a fixed HTTPS
@@ -426,6 +434,7 @@ export function createGitHubMutationService(dependencies: GitHubMutationServiceD
         throw new Error("failed to create Git tree for mutation");
       }
       const newTreeSha = newTreeRes.data.sha;
+      if (!existingPr && newTreeSha === baseTreeSha) throw new NothingToChangeError();
 
       if (branchExists && existingTreeSha === newTreeSha && existingPr) {
         const metadataMatches = existingPr.title === input.prTitle && (existingPr.body ?? "") === input.prBody;

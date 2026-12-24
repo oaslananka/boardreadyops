@@ -1,6 +1,7 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { planLimits, planTierOf } from "@boardreadyops/cloud-core/entitlements";
 import { findingsToCheckRunAnnotations } from "@boardreadyops/cloud-core/lifecycle-executor";
+import { currentWorkflowVersion, isOutdatedWorkflowVersion } from "@boardreadyops/cloud-core/repository-setup";
 import { emitTelemetryEvent, type TelemetryEvent } from "@boardreadyops/cloud-core/telemetry";
 import { cloudFindingEvidenceMetadata, type ReleaseRunResult, releaseRunResultSchema } from "@boardreadyops/contracts";
 import { createSqlBoardBomStore } from "@boardreadyops/db/board-bom-store";
@@ -1370,6 +1371,14 @@ async function createResultPullRequestComment(input: {
   }
 }
 
+function workflowUpdateNotice(ran: string | undefined, detailsUrl: string | undefined, fullName: string | undefined) {
+  if (!ran || !detailsUrl || !fullName || !isOutdatedWorkflowVersion(ran)) return undefined;
+  const url = new URL("/setup", detailsUrl);
+  url.searchParams.set("repository", fullName);
+  url.searchParams.set("update", "workflow");
+  return { ran, current: currentWorkflowVersion, url: url.toString() };
+}
+
 async function publishTerminalResult(
   executor: ResultQueryExecutor,
   dependencies: ResultRouteDependencies,
@@ -1388,8 +1397,14 @@ async function publishTerminalResult(
   const repositoryOwner = stringCell(row, "owner");
   const repositoryName = stringCell(row, "name");
   const trustSnapshot = publicationTrustSnapshot(row);
+  const detailsUrl = dependencies.detailsUrl(input.runId);
+  const workflowUpdate = workflowUpdateNotice(
+    input.result.toolVersions?.boardReadyOps,
+    detailsUrl,
+    repositoryOwner && repositoryName ? `${repositoryOwner}/${repositoryName}` : undefined,
+  );
   const publicationInput = trustSnapshot
-    ? { ...input.result, ...trustSnapshot, detailsUrl: dependencies.detailsUrl(input.runId) }
+    ? { ...input.result, ...trustSnapshot, detailsUrl, workflowUpdate }
     : undefined;
   const checkOutput = publicationInput ? buildReadinessCheckOutput(publicationInput) : undefined;
   const blockingPublicationErrors: string[] = [];

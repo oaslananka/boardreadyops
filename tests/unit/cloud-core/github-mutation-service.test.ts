@@ -52,6 +52,26 @@ describe("GitHub Mutation Service", () => {
       requestId: "req_abc",
     };
 
+    it("opens no pull request when the repository already has the files", async () => {
+      const request = vi.fn(async (path: string) => {
+        if (path.includes("/git/ref/heads/main")) {
+          return { status: 200, ok: true, data: { object: { sha: "base-sha" } } };
+        }
+        if (path.includes("/git/commits/base-sha")) {
+          return { status: 200, ok: true, data: { tree: { sha: "base-tree" } } };
+        }
+        if (path.includes("/git/trees")) return { status: 201, ok: true, data: { sha: "base-tree" } };
+        if (path.includes("/pulls?")) return { status: 200, ok: true, data: [] };
+        return { status: 404, ok: false, data: {} };
+      });
+      const service = createGitHubMutationService({ client: { request } as unknown as GitHubMutationApiClient });
+
+      await expect(service.execute({ ...validMutationInput, intent: "setup-update" })).rejects.toThrow(
+        /nothing to change/u,
+      );
+      expect(request.mock.calls.some(([path]) => path.endsWith("/git/refs"))).toBe(false);
+    });
+
     it("rejects mutations containing disallowed files", async () => {
       const mockClient: GitHubMutationApiClient = {
         request: vi.fn(),
