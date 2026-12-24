@@ -14,9 +14,9 @@ import {
   layerFileSuffix,
 } from "../../../src/kicad/board-images.js";
 import { detectKicadCli } from "../../../src/kicad/cli.js";
-import { opaqueBounds, type RgbaImage, readPng } from "../../../src/kicad/png-bounds.js";
+import { opaqueBounds, type RgbaImage, readPng } from "../../../src/util/png.js";
+import { encodePng, fillRect, makeRgba } from "../util/png-fixture.js";
 import { writeExecutable } from "./fake-cli.js";
-import { encodePng, fillRect, makeRgba } from "./png-fixture.js";
 
 function required<T>(value: T | undefined | null): T {
   if (value === undefined || value === null) throw new Error("required value missing");

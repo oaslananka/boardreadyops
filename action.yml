@@ -105,6 +105,19 @@ inputs:
       or report (full Markdown report).
     required: false
     default: review
+  comment-picture:
+    description: >-
+      Show a picture of the board in the review comment, with a ring around each problem. The picture
+      is committed to the boardreadyops-pictures branch of this repository, so the job needs
+      contents: write. Off by default.
+    required: false
+    default: "false"
+  order-for:
+    description: >-
+      Write an order package (ZIP) for jlcpcb, pcbway or generic when the board passes, upload it and
+      link it from the comment. Needs KiCad 10 or newer. Empty disables.
+    required: false
+    default: ""
   artifact-name:
     description: Workflow artifact name.
     required: false
@@ -179,6 +192,10 @@ outputs:
     description: Path of the board report if produced.
   report-url:
     description: Address of the uploaded board report. Empty when it was not uploaded.
+  order-package-path:
+    description: Path of the order package if one was written.
+  order-package-url:
+    description: Address of the uploaded order package. Empty when it was not uploaded.
   review-url:
     description: URL of the created or updated cloud hardware review.
   cloud-run-id:

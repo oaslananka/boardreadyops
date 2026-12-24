@@ -1,7 +1,7 @@
 import { setTimeout as pause } from "node:timers/promises";
 import * as core from "@actions/core";
 import * as github from "@actions/github";
-import { diffFabrication } from "../core/diff/fabrication.js";
+import { diffFabrication, type FabricationBomDiff } from "../core/diff/fabrication.js";
 import type { RunResult } from "../core/result.js";
 import type { BoardPageData } from "../report/board/types.js";
 import { formatMarkdown, type MarkdownArtifact, stickyMarker } from "../report/markdown.js";
@@ -14,8 +14,10 @@ interface PullRequestComment {
   artifactName: string;
   format: "report" | "review";
   data: BoardPageData;
-  base?: ReviewBase | undefined;
+  base?: (ReviewBase & { result?: RunResult | undefined }) | undefined;
   reportUrl?: string | undefined;
+  orderUrl?: string | undefined;
+  pictureUrl?: string | undefined;
 }
 
 type PullRequestPayload = NonNullable<typeof github.context.payload.pull_request>;
@@ -42,7 +44,7 @@ export async function upsertPullRequestComment(result: RunResult, comment: PullR
   }
   const body =
     comment.format === "review"
-      ? formatReviewComment({ ...comment, result, runUrl: workflowRunUrl() })
+      ? formatReviewComment({ ...comment, result, runUrl: workflowRunUrl(), parts: changedParts(result, comment.base) })
       : await fullReport(result, comment, { token, owner, repo, pull });
   try {
     await withRetries(() => writeComment(token, { owner, repo, issue_number: pull.number }, body));
@@ -50,6 +52,12 @@ export async function upsertPullRequestComment(result: RunResult, comment: PullR
     const hint = errorStatus(error) === 403 ? " Give the job the permission pull-requests: write." : "";
     core.warning(`The pull request comment could not be written: ${errorMessage(error)}.${hint}`);
   }
+}
+
+/** Which parts differ from the branch that this pull request changes. */
+function changedParts(result: RunResult, base: PullRequestComment["base"]): FabricationBomDiff | undefined {
+  const before = base?.result?.fabrication;
+  return before ? diffFabrication(before, result.fabrication, [], []).bom : undefined;
 }
 
 async function writeComment(
