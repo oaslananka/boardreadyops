@@ -75,6 +75,9 @@ test.describe("Board report from disk @smoke", () => {
           if (tab === "Problems") await page.locator(".group > button").first().click();
           const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
           expect(overflow, `${colorScheme} ${tab}`).toBeLessThanOrEqual(0);
+          // The list scrolls on its own, so the page width alone does not show a sideways scroll in it.
+          const inList = await page.locator(".body").evaluate((list) => list.scrollWidth - list.clientWidth);
+          expect(inList, `${colorScheme} ${tab} list`).toBeLessThanOrEqual(0);
           expect(await runAxe(page), `${colorScheme} ${tab}`).toEqual([]);
         }
       }

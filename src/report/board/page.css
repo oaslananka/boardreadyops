@@ -871,8 +871,6 @@ dialog dt {
     padding-left: 16px;
     padding-right: 16px;
   }
-  .group > button,
-  .level button,
   .changes {
     margin-inline: 16px;
   }
