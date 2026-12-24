@@ -55,24 +55,6 @@ const liveDemos = [
   },
 ] as const;
 
-const workflowSteps = [
-  {
-    number: "01",
-    title: "Connect the repository",
-    body: "Install the GitHub App. Your source, branch protection and workflow history stay where they are.",
-  },
-  {
-    number: "02",
-    title: "Check the exact commit",
-    body: "KiCad, BOM and manufacturing checks run against the commit in the pull request, not a moving branch.",
-  },
-  {
-    number: "03",
-    title: "Decide before you order",
-    body: "Start with the verdict, then open the findings, files and execution history behind it.",
-  },
-] as const;
-
 const glossaryTerms = [
   {
     term: "DRC",
@@ -231,36 +213,90 @@ const releaseEvidenceChecklist = [
 
 const capabilities = [
   {
-    eyebrow: "Design",
     title: "Layout and schematic",
-    body: "Every rule violation stays attached to the commit that introduced it.",
+    body: "KiCad's own design and electrical rules, each explained in plain words.",
   },
   {
-    eyebrow: "Supply chain",
     title: "Bill of materials",
-    body: "Missing part numbers, parts going end of life, and gaps between variants — before handoff.",
+    body: "Missing part numbers, parts going end of life, and gaps between variants.",
   },
   {
-    eyebrow: "Manufacturing",
     title: "Manufacturing readiness",
     body: "Gerbers, drill files, markings and assembly outputs, checked for completeness.",
   },
   {
-    eyebrow: "Traceability",
-    title: "Nothing unaccounted for",
-    body: "Inspect findings, checksums, and run evidence. Source-to-output proof is distinct from an output hash.",
+    title: "Pin maps",
+    body: "Pin assignments and net names compared with the map you provide.",
   },
   {
-    eyebrow: "Speed",
-    title: "Fast on a long history",
-    body: "Search, filter and sort without waiting for your whole history to load.",
+    title: "Nothing hidden",
+    body: "Every check that could not run is named, so a quiet result is not mistaken for a pass.",
   },
   {
-    eyebrow: "Publication",
-    title: "It all lives in GitHub",
-    body: "Check Runs, pull requests and workflow logs stay in GitHub. No second place to look.",
+    title: "What it does not do",
+    body: "It does not approve manufacturing, simulate the circuit or verify impedance.",
   },
 ] as const;
+
+const commonQuestions = [
+  {
+    question: "Do my design files leave my computer?",
+    answer:
+      "No. The command and the KiCad button read the project where it is, write the report next to you, and leave your design files on your computer. The report is one HTML file that opens without a server, so you decide who gets it.",
+  },
+  {
+    question: "Do I have to set anything up first?",
+    answer:
+      "No. Without a boardreadyops.yml file, missing part numbers and release files are listed as next steps and do not block an order. Run boardreadyops init when you want the strict checks and your own rules.",
+  },
+  {
+    question: "Which KiCad versions work?",
+    answer:
+      "KiCad 9 and 10, with KiCad 10 recommended. KiCad 11 is verified on Linux for part of the features and is not recommended yet. Without KiCad installed, the checks that need it are named as not run instead of passing quietly.",
+  },
+  {
+    question: "What if a reported problem is what I intended?",
+    answer:
+      "You decide. Hide it with a reason or record a waiver with an owner and an end date. The finding stays in the record, so the next person can see what was accepted and why.",
+  },
+  {
+    question: "Does it replace KiCad's DRC and ERC?",
+    answer:
+      "No. It runs KiCad's own checks, explains each result in plain words and puts it on the board, then adds the bill of materials, pin map and manufacturing file checks in the same pass.",
+  },
+  {
+    question: "Can a team use it without GitHub?",
+    answer:
+      "Yes. The command runs in any terminal and can write HTML, JSON, SARIF, Markdown and JUnit reports, so the result fits next to the other output of your build or goes to a colleague as one file.",
+  },
+  {
+    question: "Is the source open?",
+    answer:
+      "Yes. BoardReadyOps is licensed under AGPL-3.0 and developed in the open on GitHub, where you can read every check, report a false alarm or ask for a check that is missing.",
+  },
+] as const;
+
+const sectionClass = "border-b border-border py-16 sm:py-20";
+const headingClass = "text-2xl font-bold text-foreground sm:text-3xl";
+const cardClass = "flex min-w-0 flex-col rounded-xl border border-border bg-card p-6";
+const linkClass = "text-primary underline underline-offset-4";
+const actionLinkClass = `inline-flex min-h-11 items-center text-sm font-semibold ${linkClass}`;
+const terminalClass =
+  "min-w-0 whitespace-pre-wrap rounded-lg border border-border bg-background p-4 text-sm leading-relaxed text-foreground";
+const stepClass =
+  "grid min-w-0 grid-cols-1 items-center gap-6 rounded-xl border border-border bg-card p-6 lg:grid-cols-[1fr_2fr]";
+const disclosureClass = "rounded-xl border border-border bg-card p-4";
+const summaryClass = "min-h-10 cursor-pointer text-base font-semibold text-foreground";
+
+const commandBox = (
+  <div className="mx-auto flex w-full max-w-md items-center gap-3 rounded-lg border border-border bg-card p-3 text-left">
+    <span className="pl-1 text-muted-foreground" aria-hidden="true">
+      $
+    </span>
+    <code className="min-w-0 flex-1 text-base text-foreground">{quickStartCommand}</code>
+    <CopyButton label="Copy" value={quickStartCommand} accessibleLabel="Copy the command" />
+  </div>
+);
 
 export default function HomePage() {
   return (
@@ -286,11 +322,11 @@ export default function HomePage() {
           aria-label="Global navigation"
           className="hidden items-center gap-6 text-sm lg:flex [&>a]:flex [&>a]:min-h-11 [&>a]:min-w-11 [&>a]:items-center [&>a]:justify-center lg:[&>a]:min-h-0 lg:[&>a]:min-w-0"
         >
-          <a href="#product" className="text-muted-foreground hover:text-foreground">
-            Product
-          </a>
           <a href="#how-it-works" className="text-muted-foreground hover:text-foreground">
             How it works
+          </a>
+          <a href="#product" className="text-muted-foreground hover:text-foreground">
+            What it checks
           </a>
           <a href="#glossary" className="text-muted-foreground hover:text-foreground">
             Glossary
@@ -337,33 +373,37 @@ export default function HomePage() {
         <Suspense fallback={null}>
           <SignInFeedbackFromUrl />
         </Suspense>
-        <section className="border-b border-border py-12 sm:py-16" aria-labelledby="landing-heading">
-          <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-6 lg:grid-cols-[2fr_3fr] lg:items-center">
-            <div className="min-w-0">
-              <h1 id="landing-heading" className="text-4xl font-bold leading-tight text-foreground sm:text-5xl">
-                Know what stands between your board and production.
-              </h1>
-              <p className="mt-4 text-lg text-muted-foreground">
-                BoardReadyOps tells you what is wrong with a KiCad board before you order it, where it is on the board,
-                and how to fix it.
-              </p>
-              <div className="mt-6 flex flex-wrap items-center gap-3 rounded-md border border-border bg-card p-3">
-                <code className="min-w-0 flex-1 px-1 text-base text-foreground">{quickStartCommand}</code>
-                <CopyButton label="Copy" value={quickStartCommand} accessibleLabel="Copy the command" />
-              </div>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Run it in a folder with a KiCad project. It changes nothing there, and your design files stay on your
-                computer.
-              </p>
+
+        <section className={sectionClass} aria-labelledby="landing-heading">
+          <div className="mx-auto max-w-6xl px-6 text-center">
+            <h1
+              id="landing-heading"
+              className="mx-auto max-w-3xl text-balance text-4xl font-bold leading-tight text-foreground sm:text-6xl"
+            >
+              Know what stands between your board and production.
+            </h1>
+            <p className="mx-auto mt-5 max-w-2xl text-lg text-muted-foreground">
+              BoardReadyOps tells you what is wrong with a KiCad board before you order it, where it is on the board,
+              and how to fix it.
+            </p>
+            <div className="mt-8">{commandBox}</div>
+            <p className="mt-3 text-sm text-muted-foreground">
+              Run it in a folder with a KiCad project. Needs Node.js 24. It changes nothing there, and your design files
+              stay on your computer.
+            </p>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <a className={buttonVariants({ variant: "default", size: "lg" })} href={reportDemoHref}>
+                Try the live report
+              </a>
               <a
-                className={`${buttonVariants({ variant: "secondary", size: "lg" })} mt-5`}
+                className={buttonVariants({ variant: "secondary", size: "lg" })}
                 href="https://docs.boardreadyops.com/action/"
               >
                 Add to GitHub Actions
               </a>
             </div>
 
-            <figure className="min-w-0 overflow-hidden rounded-xl border border-border bg-card shadow-lg">
+            <figure className="mt-12 overflow-hidden rounded-xl border border-border bg-card text-left shadow-2xl">
               <a
                 href={reportDemoHref}
                 className="block focus-visible:outline-2 focus-visible:outline-ring"
@@ -371,12 +411,11 @@ export default function HomePage() {
               >
                 <picture>
                   <source media="(max-width: 640px)" srcSet="/demo/royalblue54l-report-phone.webp" />
-                  {/* biome-ignore lint/performance/noImgElement: A screenshot of the report with known intrinsic dimensions. */}
                   <img
                     src="/demo/royalblue54l-report.webp"
                     width={1400}
                     height={860}
-                    alt="The board report: the board between two rulers, with the list of problems beside it"
+                    alt="The board report: the whole board with a marker at every problem and the list of problems beside it"
                     decoding="async"
                     fetchPriority="high"
                     className="h-auto w-full"
@@ -384,499 +423,492 @@ export default function HomePage() {
                 </picture>
               </a>
               <figcaption className="border-t border-border px-5 py-3 text-sm text-muted-foreground">
-                <a href={reportDemoHref} className="font-semibold text-primary underline underline-offset-4">
+                <a href={reportDemoHref} className={`font-semibold ${linkClass}`}>
                   Open this report
                 </a>
-                . Choose a problem in it to see its place on the board. The board is{" "}
-                <a
-                  href="https://github.com/LordsBoards/RoyalBlue54L-Feather-Hardware"
-                  className="text-primary underline"
-                >
+                . The board is{" "}
+                <a href="https://github.com/LordsBoards/RoyalBlue54L-Feather-Hardware" className={linkClass}>
                   RoyalBlue54L Feather
                 </a>{" "}
-                by LordsBoards (CERN-OHL-P-2.0). The report is not a manufacturing approval. The tool does not simulate
-                the circuit or verify impedance.
+                by LordsBoards (CERN-OHL-P-2.0). The report is not a manufacturing approval.
               </figcaption>
             </figure>
-            <p className="min-w-0 max-w-3xl text-base text-muted-foreground lg:col-span-2">
-              It checks the KiCad DRC and ERC results, the bill of materials, pin maps and manufacturing files, and it
-              names every check that could not run. Some findings can be deliberate choices of the designer: you decide.
-              When nothing blocks an order, one more command packs the Gerber, drill, BOM and placement files into one
-              ZIP.
-            </p>
           </div>
         </section>
 
-        <section className="border-b border-border py-16" aria-labelledby="github-app-heading">
+        <section className={sectionClass} id="start" aria-labelledby="start-heading">
           <div className="mx-auto max-w-6xl px-6">
-            <div className="flex max-w-2xl flex-col gap-2">
-              <h2 id="github-app-heading" className="text-2xl font-bold text-foreground sm:text-3xl">
-                On pull requests, with the GitHub App.
+            <h2 id="start-heading" className={headingClass}>
+              Start where you already work.
+            </h2>
+            <ul className="mt-8 grid grid-cols-1 gap-4 lg:grid-cols-3">
+              <li className={cardClass}>
+                <h3 className="text-lg font-bold text-foreground">Terminal</h3>
+                <p className="mt-2 flex-1 text-sm text-muted-foreground">
+                  One command in the project folder. No account and no configuration file.
+                </p>
+                <code className="mt-4 rounded-md bg-muted px-3 py-2 text-sm text-foreground">{quickStartCommand}</code>
+                <a className={actionLinkClass} href="https://docs.boardreadyops.com/quickstart/">
+                  Read the quickstart
+                </a>
+              </li>
+              <li className={cardClass}>
+                <h3 className="text-lg font-bold text-foreground">Inside KiCad</h3>
+                <p className="mt-2 flex-1 text-sm text-muted-foreground">
+                  A Check board button in the PCB editor. Download the plugin ZIP and add it with Install from File.
+                  KiCad 9 or later.
+                </p>
+                <a
+                  className={`${buttonVariants({ variant: "secondary" })} mt-4 w-fit`}
+                  href="https://github.com/oaslananka/boardreadyops/releases/latest"
+                >
+                  Download the plugin
+                </a>
+                <a className={actionLinkClass} href="https://docs.boardreadyops.com/how-to/kicad-plugin/">
+                  How to install it
+                </a>
+              </li>
+              <li className={cardClass}>
+                <h3 className="text-lg font-bold text-foreground">On every pull request</h3>
+                <p className="mt-2 flex-1 text-sm text-muted-foreground">
+                  The GitHub Action comments on the pull request with what is new, what is fixed, and the board report.
+                </p>
+                <a
+                  className={`${buttonVariants({ variant: "secondary" })} mt-4 w-fit`}
+                  href="https://docs.boardreadyops.com/action/"
+                >
+                  Copy the workflow
+                </a>
+                <a className={actionLinkClass} href="#github-app">
+                  About the GitHub App
+                </a>
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <section className={sectionClass} id="how-it-works" aria-labelledby="workflow-heading">
+          <div className="mx-auto max-w-6xl px-6">
+            <h2 id="workflow-heading" className={headingClass}>
+              Check, look, order.
+            </h2>
+            <ol className="mt-8 flex flex-col gap-4">
+              <li className={stepClass}>
+                <div>
+                  <h3 className="text-lg font-bold text-foreground">1. Check</h3>
+                  <p className="mt-2 text-sm text-muted-foreground">The answer comes first.</p>
+                </div>
+                <pre className={terminalClass}>
+                  {`$ npx boardreadyops
+
+3 problems to fix before you order
+39 checks ran.
+
+Fix before ordering
+  ◆ Footprint courtyards overlap, 11 places
+  ◆ Copper too close to a drilled hole, 5 places
+  ◆ Input power pin has no power output, 5 places`}
+                </pre>
+              </li>
+              <li className={stepClass}>
+                <div>
+                  <h3 className="text-lg font-bold text-foreground">2. See it on the board</h3>
+                  <p className="mt-2 text-sm text-muted-foreground">Every problem has a place, a reason and a fix.</p>
+                </div>
+                <a href={reportDemoHref} className="block overflow-hidden rounded-lg border border-border">
+                  {/* biome-ignore lint/performance/noImgElement: A screenshot of the report with known intrinsic dimensions. */}
+                  <img
+                    src="/demo/royalblue54l-report-problem.webp"
+                    width={1400}
+                    height={860}
+                    alt="One problem chosen in the report: its place on the board, what it means and how to fix it"
+                    loading="lazy"
+                    decoding="async"
+                    className="h-auto w-full"
+                  />
+                </a>
+              </li>
+              <li className={stepClass}>
+                <div>
+                  <h3 className="text-lg font-bold text-foreground">3. Order</h3>
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    When nothing blocks, one command packs the files for the manufacturer.
+                  </p>
+                </div>
+                <pre className={terminalClass}>
+                  {`$ npx boardreadyops order --for jlcpcb
+
+Included: ORDER.txt
+Included: demo-Edge_Cuts.gm1
+Included: demo-F_Cu.gtl
+Included: demo-NPTH.drl
+Included: demo-PTH.drl
+Included: bom.csv
+Included: positions.csv
+Order package: order.zip`}
+                </pre>
+              </li>
+            </ol>
+          </div>
+        </section>
+
+        <section className={sectionClass} id="product" aria-labelledby="capabilities-heading">
+          <div className="mx-auto max-w-6xl px-6">
+            <h2 id="capabilities-heading" className={headingClass}>
+              What it checks before you pay for boards.
+            </h2>
+            <ul className="mt-8 grid grid-cols-1 gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-3 text-sm text-muted-foreground [&_h3]:text-base [&_h3]:font-bold [&_h3]:text-foreground [&_p]:mt-1 [&>li]:border-t [&>li]:border-border [&>li]:pt-4">
+              {capabilities.map((capability) => (
+                <li key={capability.title} className="border-t border-border pt-4">
+                  <h3>{capability.title}</h3>
+                  <p>{capability.body}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section className={sectionClass} aria-labelledby="questions-heading">
+          <div className="mx-auto flex max-w-4xl flex-col gap-3 px-6">
+            <h2 id="questions-heading" className={headingClass}>
+              Common questions.
+            </h2>
+            {commonQuestions.map((entry) => (
+              <details key={entry.question} className={disclosureClass}>
+                <summary className={summaryClass}>{entry.question}</summary>
+                <p className="mt-3 text-sm text-muted-foreground">{entry.answer}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        <section className={sectionClass} id="github-app" aria-labelledby="github-app-heading">
+          <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-6 lg:grid-cols-2 lg:items-start">
+            <div className="min-w-0">
+              <h2 id="github-app-heading" className={headingClass}>
+                For teams, with the GitHub App.
               </h2>
-              <p className="text-sm text-muted-foreground">
-                Connect a GitHub repository, check the exact design revision, and open visual findings. Your source and
-                branch protections stay in GitHub. Already using BoardReadyOps? Sign in to revisit your connected
-                repositories and review their existing results without reinstalling the GitHub App. The command and the
-                GitHub Action work without the app and without an account.
+              <p className="mt-3 text-sm text-muted-foreground">
+                Connect a GitHub repository and review each design revision in one place. Already using BoardReadyOps?
+                Sign in to revisit your connected repositories without reinstalling the GitHub App.
               </p>
+              <p className="mt-3 rounded-md border border-border bg-muted p-3 text-sm text-foreground">
+                Hosted checks are being rolled out gradually, so a repository you connect may not get a hosted result
+                yet. The command, the KiCad button and the GitHub Action do not depend on it.
+              </p>
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                <Suspense
+                  fallback={
+                    <a className={`${buttonVariants({ variant: "secondary", size: "lg" })} gap-2`} href={installUrl}>
+                      <span>Install on GitHub</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                  }
+                >
+                  <LandingHeroActions />
+                </Suspense>
+              </div>
             </div>
-            <div className="mt-6 flex flex-wrap items-center gap-3">
-              <Suspense
-                fallback={
-                  <a className={`${buttonVariants({ variant: "default", size: "lg" })} gap-2`} href={installUrl}>
-                    <span>Install on GitHub</span>
-                    <span aria-hidden="true">↗</span>
-                  </a>
-                }
-              >
-                <LandingHeroActions />
-              </Suspense>
-              <a
-                href="#live-demos"
-                className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-4"
-              >
+            <div className="min-w-0">
+              <p className="text-sm font-medium text-primary">Pull request evidence</p>
+              <ul className="mt-3 flex flex-col gap-3">
+                {proofItems.map((item) => (
+                  <li key={item} className="border-t border-border pt-3 text-sm text-foreground">
+                    {item}
+                  </li>
+                ))}
+              </ul>
+              <a href="#live-demos" className={actionLinkClass}>
                 See a real, verifiable run
               </a>
             </div>
           </div>
         </section>
 
-        <section className="border-b border-border py-16" aria-labelledby="proof-heading">
-          <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
-            <div className="flex flex-col gap-2">
-              <p className="text-sm font-medium text-primary">Pull request evidence</p>
-              <h2 id="proof-heading" className="text-2xl font-bold text-foreground sm:text-3xl">
-                Every pull request, reviewed like a design review.
-              </h2>
-              <p className="text-sm text-muted-foreground">
-                DRC, ERC, BOM and manufacturing checks arrive as one answer instead of several logs, and every part of
-                it links back to the GitHub run it came from.
-              </p>
-            </div>
-            <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              {proofItems.map((item, index) => (
-                <li key={item} className="flex items-start gap-3">
-                  <span className="text-2xl font-bold text-muted-foreground">{String(index + 1).padStart(2, "0")}</span>
-                  <strong className="pt-1 text-sm text-foreground">{item}</strong>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        <section className="border-b border-border py-16" id="live-demos" aria-labelledby="live-demos-heading">
-          <div className="mx-auto max-w-6xl px-6">
-            <div className="flex max-w-2xl flex-col gap-2">
-              <p className="text-sm font-medium text-primary">Live GitHub pull request demos</p>
-              <h2 id="live-demos-heading" className="text-2xl font-bold text-foreground sm:text-3xl">
-                See a real passing check and a real blocked release.
-              </h2>
-              <p className="text-sm text-muted-foreground">
-                Two public pull requests show the actual BoardReadyOps GitHub App verdicts, Actions execution and
-                downloadable reports on synthetic KiCad and BOM data. These are reproducible demonstrations, not
-                customer manufacturing evidence or a fabrication approval.
-              </p>
-            </div>
-            <ul className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2">
-              {liveDemos.map((demo) => (
-                <li key={demo.href} className="flex flex-col rounded-md border border-border bg-card p-5">
-                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                    <span
-                      className={`size-2 rounded-full ${demo.verdict === "pass" ? "bg-success" : "bg-danger"}`}
-                      aria-hidden="true"
-                    />
-                    <span>{demo.baseline}</span>
-                    <span className="ml-auto rounded-full bg-muted px-2 py-0.5 text-foreground">
-                      GitHub App: {demo.verdict === "pass" ? "PASS" : "BLOCK"}
-                    </span>
-                  </div>
-                  <strong className="mt-3 text-base text-foreground">{demo.title}</strong>
-                  <p className="mt-2 flex-1 text-sm text-muted-foreground">{demo.body}</p>
-                  <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-                    <a
-                      href={demo.href}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-primary underline underline-offset-2"
-                    >
-                      Open {demo.verdict === "pass" ? "PASS" : "BLOCK"} pull request
-                    </a>
-                    <a
-                      href={demo.checkHref}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-primary underline underline-offset-2"
-                    >
-                      App verdict
-                    </a>
-                    <a
-                      href={demo.actionsHref}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-primary underline underline-offset-2"
-                    >
-                      Actions and reports
-                    </a>
-                    <a
-                      href={demo.sourceHref}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-primary underline underline-offset-2"
-                    >
-                      Source fixture
-                    </a>
-                  </div>
-                </li>
-              ))}
-            </ul>
-            <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-2">
-              <article className="rounded-md border border-border bg-card p-5" aria-labelledby="warn-demo-heading">
-                <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                  <span className="size-2 rounded-full bg-warning" aria-hidden="true" />
-                  <span>WARN · reproducible source report</span>
-                  <span className="rounded-full bg-muted px-2 py-0.5 text-foreground">Non-blocking</span>
-                </div>
-                <h3 id="warn-demo-heading" className="mt-3 text-base font-bold text-foreground">
-                  A prototype with one manufacturing advisory
-                </h3>
-                <p className="mt-2 text-sm text-muted-foreground">
-                  The synthetic prototype-ready run reports one medium fabrication-notes finding, with zero
-                  high-severity blockers. Its recorded readiness is at-risk, but the configured high-severity release
-                  threshold does not block this example.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm">
-                  <a
-                    href="https://github.com/oaslananka/boardreadyops/blob/main/examples/scenarios/prototype-ready/report.json"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-primary underline underline-offset-2"
-                  >
-                    Inspect WARN report
-                  </a>
-                  <a
-                    href="https://github.com/oaslananka/boardreadyops/tree/main/examples/scenarios/prototype-ready"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-primary underline underline-offset-2"
-                  >
-                    Reproduce source
-                  </a>
-                </div>
-                <p className="mt-3 text-xs text-muted-foreground">
-                  This is a checked-in CLI scenario report, not a hosted GitHub App WARN Check Run.
-                </p>
-              </article>
-              <article className="rounded-md border border-border bg-card p-5" aria-labelledby="change-demo-heading">
-                <div className="text-xs text-muted-foreground">Before → after · policy and component evidence</div>
-                <h3 id="change-demo-heading" className="mt-3 text-base font-bold text-foreground">
-                  See what actually changes the release decision
-                </h3>
-                <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
-                  <li>PCB: close the open Edge.Cuts outline and resolve duplicate R1 references.</li>
-                  <li>BOM: supply the missing MPN and replace the non-compliant part.</li>
-                  <li>
-                    Policy: the separate failing-pr scenario blocks NRND lifecycle and missing MPN at the high
-                    threshold.
-                  </li>
-                  <li>Evidence: compare the broken and fixed source fixtures with the recorded findings.</li>
-                </ul>
-                <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm">
-                  <a
-                    href="https://github.com/oaslananka/boardreadyops/blob/main/examples/golden-demo/expected-findings.json"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-primary underline underline-offset-2"
-                  >
-                    Before/after findings
-                  </a>
-                  <a
-                    href="https://github.com/oaslananka/boardreadyops/blob/main/examples/scenarios/failing-pr/report.json"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-primary underline underline-offset-2"
-                  >
-                    Lifecycle and policy report
-                  </a>
-                </div>
-                <p className="mt-3 text-xs text-muted-foreground">
-                  These are separate synthetic examples; they are not one recorded customer revision history.
-                </p>
-              </article>
-            </div>
-            <p className="mt-4 text-xs text-muted-foreground">
-              Synthetic hardware is included in the repository. Run{" "}
-              <code className="rounded-sm bg-muted px-1.5 py-0.5">boardreadyops run examples/golden-demo/broken</code>{" "}
-              or <code className="rounded-sm bg-muted px-1.5 py-0.5">boardreadyops run examples/golden-demo/fixed</code>{" "}
-              — no KiCad installation needed.
+        <section className={sectionClass} aria-labelledby="trust-heading">
+          <div className="mx-auto flex max-w-4xl flex-col gap-4 px-6">
+            <h2 id="trust-heading" className={headingClass}>
+              Your repository stays the source of truth.
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              The command and the KiCad button read your project where it is, and your design files stay on your
+              computer. The details of each part of the product are below.
             </p>
-          </div>
-        </section>
 
-        <section className="border-b border-border py-16" id="how-it-works" aria-labelledby="workflow-heading">
-          <div className="mx-auto max-w-6xl px-6">
-            <div className="flex max-w-2xl flex-col gap-2">
-              <p className="text-sm font-medium text-primary">Release workflow</p>
-              <h2 id="workflow-heading" className="text-2xl font-bold text-foreground sm:text-3xl">
-                From design change to release decision.
-              </h2>
-              <p className="text-sm text-muted-foreground">
-                Keep the engineering path short: connect, evaluate, investigate.
+            <details className={disclosureClass}>
+              <summary className={summaryClass}>What the hosted app keeps</summary>
+              <p className="mt-3 text-sm text-muted-foreground">
+                BoardReadyOps keeps your source and repository-owned workflow logs in GitHub. The hosted control plane
+                can retain normalized findings, run metadata, audit events and optional managed artifacts under its
+                data-lifecycle policy; it does not require taking custody of your source files.
               </p>
-            </div>
-            <ol className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-3">
-              {workflowSteps.map((step) => (
-                <li key={step.number} className="flex flex-col gap-2">
-                  <span className="text-3xl font-bold text-muted-foreground">{step.number}</span>
-                  <div>
-                    <h3 className="text-base font-bold text-foreground">{step.title}</h3>
-                    <p className="mt-1 text-sm text-muted-foreground">{step.body}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-
-        <section className="border-b border-border py-16" id="product" aria-labelledby="control-room-heading">
-          <div className="mx-auto max-w-6xl px-6">
-            <div className="flex max-w-2xl flex-col gap-2">
-              <p className="text-sm font-medium text-primary">What you see</p>
-              <h2 id="control-room-heading" className="text-2xl font-bold text-foreground sm:text-3xl">
-                The answer first. The reasons underneath.
-              </h2>
-              <p className="text-sm text-muted-foreground">
-                Open a run and the verdict is the first thing on the page. Everything below it is there to explain that
-                verdict, or to let you argue with it.
-              </p>
-            </div>
-
-            <div className="mt-8 rounded-md border border-border bg-card p-6">
-              <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+              <dl className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div>
-                  <span className="block text-xs uppercase text-muted-foreground">Investigation</span>
-                  <strong className="text-sm text-foreground">repository / release revision</strong>
+                  <dt className="text-xs uppercase text-muted-foreground">Source of truth</dt>
+                  <dd className="mt-1 text-sm text-foreground">
+                    Repository commit and protected GitHub workflow evidence
+                  </dd>
                 </div>
-                <ul className="flex gap-2">
-                  <li className="rounded-full bg-muted px-2 py-0.5 text-xs text-foreground">Decision first</li>
-                  <li className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">Loads fast</li>
-                </ul>
-              </header>
-              <div className="grid grid-cols-1 gap-4 pt-4 lg:grid-cols-3">
-                <article className="rounded-md border border-primary/40 bg-muted p-4">
-                  <span className="text-xs uppercase text-muted-foreground">Decision first</span>
-                  <h3 className="mt-1 text-base font-bold text-foreground">
-                    Shortest next action before low-level evidence.
-                  </h3>
+                <div>
+                  <dt className="text-xs uppercase text-muted-foreground">Investigation</dt>
+                  <dd className="mt-1 text-sm text-foreground">
+                    Findings and file details only — never your board design itself
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs uppercase text-muted-foreground">Decision trail</dt>
+                  <dd className="mt-1 text-sm text-foreground">
+                    Check Run, publication state, attempts, checksums, and audit boundary
+                  </dd>
+                </div>
+              </dl>
+            </details>
+
+            <details className={disclosureClass}>
+              <summary className={summaryClass}>What a hosted run shows</summary>
+              <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <article>
+                  <h3 className="text-sm font-bold text-foreground">Decision first</h3>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    See the stable readiness result, blocking state, and direct path to the evidence that can change the
-                    release decision.
+                    The readiness result, the blocking state, and the direct path to the evidence behind it.
                   </p>
-                  <div className="mt-3 flex flex-col gap-2" aria-hidden="true">
-                    <span className="w-fit rounded-sm bg-muted px-2 py-1 text-xs text-foreground">
-                      Review blocking findings
-                    </span>
-                    <span className="w-fit rounded-sm bg-muted px-2 py-1 text-xs text-foreground">
-                      Verify release evidence
-                    </span>
-                  </div>
                 </article>
-                <article className="rounded-md border border-border p-4">
-                  <span className="text-xs uppercase text-muted-foreground">Finding things</span>
-                  <h3 className="mt-1 text-base font-bold text-foreground">
-                    Search what matters, not everything you have ever run.
-                  </h3>
+                <article>
+                  <h3 className="text-sm font-bold text-foreground">Finding things</h3>
                   <p className="mt-1 text-sm text-muted-foreground">
                     Filter findings and files without pulling your whole history down the wire.
                   </p>
                 </article>
-                <article className="rounded-md border border-border p-4">
-                  <span className="text-xs uppercase text-muted-foreground">Back to the source</span>
-                  <h3 className="mt-1 text-base font-bold text-foreground">
-                    Every answer links back to where it came from.
-                  </h3>
+                <article>
+                  <h3 className="text-sm font-bold text-foreground">Back to the source</h3>
                   <p className="mt-1 text-sm text-muted-foreground">
                     One click to the commit, the Check Run, the workflow run, the pull request, or the file itself.
                   </p>
                 </article>
               </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="border-b border-border py-16" aria-labelledby="capabilities-heading">
-          <div className="mx-auto max-w-6xl px-6">
-            <div className="flex max-w-2xl flex-col gap-2">
-              <p className="text-sm font-medium text-primary">Engineering coverage</p>
-              <h2 id="capabilities-heading" className="text-2xl font-bold text-foreground sm:text-3xl">
-                Every check stays tied to the commit it ran on.
-              </h2>
-              <p className="text-sm text-muted-foreground">
-                Layout, supply chain and manufacturing all reported the same way, so nothing needs translating.
-              </p>
-            </div>
-            <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {capabilities.map((capability) => (
-                <article key={capability.title} className="rounded-md border border-border bg-card p-4">
-                  <span className="text-xs uppercase text-muted-foreground">{capability.eyebrow}</span>
-                  <h3 className="mt-1 text-base font-bold text-foreground">{capability.title}</h3>
-                  <p className="mt-1 text-sm text-muted-foreground">{capability.body}</p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="border-b border-border py-16" aria-labelledby="trust-heading">
-          <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-6 lg:grid-cols-[3fr_2fr] lg:items-start">
-            <div className="flex flex-col gap-2">
-              <p className="text-sm font-medium text-primary">Trust boundary</p>
-              <h2 id="trust-heading" className="text-2xl font-bold text-foreground sm:text-3xl">
-                Your repository stays the source of truth.
-              </h2>
-              <p className="text-sm text-muted-foreground">
-                BoardReadyOps keeps your source and repository-owned workflow logs in GitHub. The hosted control plane
-                can retain normalized findings, run metadata, audit events and optional managed artifacts under its
-                data-lifecycle policy; it does not require taking custody of your source files.
-              </p>
-            </div>
-            <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <div>
-                <dt className="text-xs uppercase text-muted-foreground">Source of truth</dt>
-                <dd className="mt-1 text-sm text-foreground">
-                  Repository commit and protected GitHub workflow evidence
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs uppercase text-muted-foreground">Investigation</dt>
-                <dd className="mt-1 text-sm text-foreground">
-                  Findings and file details only — never your board design itself
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs uppercase text-muted-foreground">Decision trail</dt>
-                <dd className="mt-1 text-sm text-foreground">
-                  Check Run, publication state, attempts, checksums, and audit boundary
-                </dd>
-              </div>
-            </dl>
-          </div>
-        </section>
-
-        <section className="border-b border-border py-16" aria-labelledby="release-guide-heading">
-          <div className="mx-auto max-w-6xl px-6">
-            <div className="flex max-w-2xl flex-col gap-2">
-              <p className="text-sm font-medium text-primary">How to read a release decision</p>
-              <h2 id="release-guide-heading" className="text-2xl font-bold text-foreground sm:text-3xl">
-                Evidence is useful when another engineer can reproduce the reasoning.
-              </h2>
-              <p className="text-sm text-muted-foreground">
-                BoardReadyOps is built around a small set of release principles that make hardware evidence easier to
-                review now and easier to audit later.
-              </p>
-            </div>
-            <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2">
-              {releaseGuides.map((guide) => (
-                <article key={guide.title}>
-                  <h3 className="text-base font-bold text-foreground">{guide.title}</h3>
-                  <p className="mt-1 text-sm text-muted-foreground">{guide.body}</p>
-                </article>
-              ))}
-            </div>
-            <section
-              className="mt-10 rounded-md border border-border bg-card p-6"
-              aria-labelledby="evidence-checklist-heading"
-            >
-              <h3 id="evidence-checklist-heading" className="text-base font-bold text-foreground">
-                A reviewable release-evidence checklist
-              </h3>
-              <p className="mt-1 text-sm text-muted-foreground">
-                A green verdict should be explainable without access to the original engineer's workstation. These are
-                the evidence categories a reviewer should expect to trace.
-              </p>
-              <ol className="mt-4 flex list-decimal flex-col gap-2 pl-5 text-sm">
-                {releaseEvidenceChecklist.map((entry) => (
-                  <li key={entry.title}>
-                    <strong className="text-foreground">{entry.title}</strong>{" "}
-                    <span className="text-muted-foreground">{entry.body}</span>
-                  </li>
-                ))}
-              </ol>
-            </section>
-
-            <div className="mt-10">
-              <h3 className="text-base font-bold text-foreground">Release-readiness questions</h3>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Practical boundaries that keep the verdict understandable instead of turning it into a black box.
-              </p>
-            </div>
-            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-              {releaseFaq.map((entry) => (
-                <article key={entry.question}>
-                  <h3 className="text-sm font-bold text-foreground">{entry.question}</h3>
-                  <p className="mt-1 text-sm text-muted-foreground">{entry.answer}</p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="border-b border-border py-16" id="glossary" aria-labelledby="glossary-heading">
-          <div className="mx-auto max-w-6xl px-6">
-            <div className="flex max-w-2xl flex-col gap-2">
-              <p className="text-sm font-medium text-primary">Glossary</p>
-              <h2 id="glossary-heading" className="text-2xl font-bold text-foreground sm:text-3xl">
-                The hardware-release terms behind the verdict.
-              </h2>
-              <p className="text-sm text-muted-foreground">
-                These definitions describe the evidence BoardReadyOps reports. For implementation details, continue to
-                the canonical documentation; for the public machine-readable service contract, see OpenAPI.
-              </p>
-            </div>
-            <details aria-label="Engineering glossary" className="mt-6 rounded-xl border border-border bg-card p-4">
-              <summary className="min-h-10 cursor-pointer text-sm font-semibold text-foreground">
-                Explore technical terms
-              </summary>
-              <dl className="mt-5 grid grid-cols-1 gap-6 border-t border-border pt-5 sm:grid-cols-2">
-                {glossaryTerms.map((entry) => (
-                  <div key={entry.term}>
-                    <dt className="text-sm font-bold text-foreground">{entry.term}</dt>
-                    <dd className="mt-1 text-sm text-muted-foreground">{entry.definition}</dd>
-                  </div>
-                ))}
-              </dl>
             </details>
-            <nav
-              className="mt-8 flex flex-wrap gap-4 text-sm [&_a]:flex [&_a]:min-h-11 [&_a]:items-center md:[&_a]:min-h-0"
-              aria-label="Technical discovery references"
-            >
-              <a href="https://docs.boardreadyops.com" className="text-primary hover:underline">
-                Read the documentation
-              </a>
-              <a href={applicationHref("/openapi.json")} className="text-primary hover:underline">
-                OpenAPI
-              </a>
-              <a href="/llms.txt" className="text-primary hover:underline">
-                LLM discovery
-              </a>
-              <a href="/sitemap.md" className="text-primary hover:underline">
-                Markdown sitemap
-              </a>
-            </nav>
+
+            <div id="live-demos">
+              <details className={disclosureClass}>
+                <summary className={summaryClass}>Real pull requests you can open</summary>
+                <p className="mt-3 text-sm text-muted-foreground">
+                  Two public pull requests show the actual BoardReadyOps GitHub App verdicts, Actions execution and
+                  downloadable reports on synthetic KiCad and BOM data. These are reproducible demonstrations, not
+                  customer manufacturing evidence or a fabrication approval.
+                </p>
+                <ul className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2">
+                  {liveDemos.map((demo) => (
+                    <li key={demo.href} className="flex flex-col rounded-md border border-border bg-card p-5">
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                        <span
+                          className={`size-2 rounded-full ${demo.verdict === "pass" ? "bg-success" : "bg-danger"}`}
+                          aria-hidden="true"
+                        />
+                        <span>{demo.baseline}</span>
+                        <span className="ml-auto rounded-full bg-muted px-2 py-0.5 text-foreground">
+                          GitHub App: {demo.verdict === "pass" ? "PASS" : "BLOCK"}
+                        </span>
+                      </div>
+                      <strong className="mt-3 text-base text-foreground">{demo.title}</strong>
+                      <p className="mt-2 flex-1 text-sm text-muted-foreground">{demo.body}</p>
+                      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+                        <a
+                          href={demo.href}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-primary underline underline-offset-2"
+                        >
+                          Open {demo.verdict === "pass" ? "PASS" : "BLOCK"} pull request
+                        </a>
+                        <a
+                          href={demo.checkHref}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-primary underline underline-offset-2"
+                        >
+                          App verdict
+                        </a>
+                        <a
+                          href={demo.actionsHref}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-primary underline underline-offset-2"
+                        >
+                          Actions and reports
+                        </a>
+                        <a
+                          href={demo.sourceHref}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-primary underline underline-offset-2"
+                        >
+                          Source fixture
+                        </a>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-5 grid grid-cols-1 gap-4 ">
+                  <article className="rounded-md border border-border bg-card p-5" aria-labelledby="warn-demo-heading">
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                      <span className="size-2 rounded-full bg-warning" aria-hidden="true" />
+                      <span>WARN · reproducible source report</span>
+                      <span className="rounded-full bg-muted px-2 py-0.5 text-foreground">Non-blocking</span>
+                    </div>
+                    <h3 id="warn-demo-heading" className="mt-3 text-base font-bold text-foreground">
+                      A prototype with one manufacturing advisory
+                    </h3>
+                    <p className="mt-2 text-sm text-muted-foreground">
+                      The synthetic prototype-ready run reports one medium fabrication-notes finding, with zero
+                      high-severity blockers. Its recorded readiness is at-risk, but the configured high-severity
+                      release threshold does not block this example.
+                    </p>
+                    <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+                      <a
+                        href="https://github.com/oaslananka/boardreadyops/blob/main/examples/scenarios/prototype-ready/report.json"
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-primary underline underline-offset-2"
+                      >
+                        Inspect WARN report
+                      </a>
+                      <a
+                        href="https://github.com/oaslananka/boardreadyops/tree/main/examples/scenarios/prototype-ready"
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-primary underline underline-offset-2"
+                      >
+                        Reproduce source
+                      </a>
+                    </div>
+                    <p className="mt-3 text-xs text-muted-foreground">
+                      This is a checked-in CLI scenario report, not a hosted GitHub App WARN Check Run.
+                    </p>
+                  </article>
+                  <article
+                    className="rounded-md border border-border bg-card p-5"
+                    aria-labelledby="change-demo-heading"
+                  >
+                    <div className="text-xs text-muted-foreground">Before → after · policy and component evidence</div>
+                    <h3 id="change-demo-heading" className="mt-3 text-base font-bold text-foreground">
+                      See what actually changes the release decision
+                    </h3>
+                    <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+                      <li>PCB: close the open Edge.Cuts outline and resolve duplicate R1 references.</li>
+                      <li>BOM: supply the missing MPN and replace the non-compliant part.</li>
+                      <li>
+                        Policy: the separate failing-pr scenario blocks NRND lifecycle and missing MPN at the high
+                        threshold.
+                      </li>
+                      <li>Evidence: compare the broken and fixed source fixtures with the recorded findings.</li>
+                    </ul>
+                    <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+                      <a
+                        href="https://github.com/oaslananka/boardreadyops/blob/main/examples/golden-demo/expected-findings.json"
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-primary underline underline-offset-2"
+                      >
+                        Before/after findings
+                      </a>
+                      <a
+                        href="https://github.com/oaslananka/boardreadyops/blob/main/examples/scenarios/failing-pr/report.json"
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-primary underline underline-offset-2"
+                      >
+                        Lifecycle and policy report
+                      </a>
+                    </div>
+                    <p className="mt-3 text-xs text-muted-foreground">
+                      These are separate synthetic examples; they are not one recorded customer revision history.
+                    </p>
+                  </article>
+                </div>
+                <p className="mt-4 text-xs text-muted-foreground">
+                  Synthetic hardware is included in the repository. Run{" "}
+                  <code className="rounded-sm bg-muted px-1.5 py-0.5">
+                    boardreadyops run examples/golden-demo/broken
+                  </code>{" "}
+                  or{" "}
+                  <code className="rounded-sm bg-muted px-1.5 py-0.5">
+                    boardreadyops run examples/golden-demo/fixed
+                  </code>{" "}
+                  — no KiCad installation needed.
+                </p>
+              </details>
+            </div>
+
+            <details className={disclosureClass}>
+              <summary className={summaryClass}>How to read a release decision</summary>
+              <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 [&_h3]:font-bold [&_h3]:text-foreground [&_p]:mt-1 text-sm text-muted-foreground">
+                {releaseGuides.map((guide) => (
+                  <article key={guide.title}>
+                    <h3>{guide.title}</h3>
+                    <p>{guide.body}</p>
+                  </article>
+                ))}
+              </div>
+              <section
+                className="mt-10 rounded-md border border-border bg-card p-6"
+                aria-labelledby="evidence-checklist-heading"
+              >
+                <h3 id="evidence-checklist-heading" className="text-base font-bold text-foreground">
+                  A reviewable release-evidence checklist
+                </h3>
+                <p>
+                  A green verdict should be explainable without access to the original engineer's workstation. These are
+                  the evidence categories a reviewer should expect to trace.
+                </p>
+                <ol className="mt-4 flex list-decimal flex-col gap-2 pl-5 text-sm text-muted-foreground [&_strong]:text-foreground">
+                  {releaseEvidenceChecklist.map((entry) => (
+                    <li key={entry.title}>
+                      <strong>{entry.title}</strong> <span>{entry.body}</span>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+
+              <div className="mt-10">
+                <h3>Release-readiness questions</h3>
+                <p>Practical boundaries that keep the verdict understandable instead of turning it into a black box.</p>
+              </div>
+              <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 [&_h3]:font-bold [&_h3]:text-foreground [&_p]:mt-1 text-sm text-muted-foreground">
+                {releaseFaq.map((entry) => (
+                  <article key={entry.question}>
+                    <h3>{entry.question}</h3>
+                    <p>{entry.answer}</p>
+                  </article>
+                ))}
+              </div>
+            </details>
+
+            <div id="glossary">
+              <details aria-label="Engineering glossary" className={disclosureClass}>
+                <summary className={summaryClass}>Glossary of the terms behind the verdict</summary>
+                <dl className="mt-5 grid grid-cols-1 gap-6 border-t border-border pt-5 sm:grid-cols-2 [&_dt]:font-bold [&_dt]:text-foreground [&_dd]:mt-1 [&_dd]:text-muted-foreground text-sm">
+                  {glossaryTerms.map((entry) => (
+                    <div key={entry.term}>
+                      <dt>{entry.term}</dt>
+                      <dd>{entry.definition}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </details>
+            </div>
           </div>
         </section>
 
-        <section className="border-b border-border bg-muted py-16" aria-labelledby="landing-cta-heading">
-          <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="text-sm font-medium text-primary">Next release</p>
-              <h2 id="landing-cta-heading" className="text-2xl font-bold text-foreground sm:text-3xl">
-                Check your next board before you order it.
-              </h2>
-            </div>
-            <div className="flex flex-wrap items-center gap-3">
+        <section className="bg-muted py-16 sm:py-20" aria-labelledby="landing-cta-heading">
+          <div className="mx-auto flex max-w-3xl flex-col items-center gap-6 px-6 text-center">
+            <h2 id="landing-cta-heading" className={headingClass}>
+              Check your next board before you order it.
+            </h2>
+            {commandBox}
+            <div className="flex flex-wrap items-center justify-center gap-3">
               <Suspense
                 fallback={
-                  <a className={`${buttonVariants({ variant: "default", size: "lg" })} gap-2`} href={installUrl}>
+                  <a className={`${buttonVariants({ variant: "secondary", size: "lg" })} gap-2`} href={installUrl}>
                     <span>Install on GitHub</span>
                     <span aria-hidden="true">↗</span>
                   </a>
@@ -889,8 +921,8 @@ export default function HomePage() {
         </section>
       </main>
 
-      <footer className="py-10">
-        <div className="mx-auto flex max-w-6xl flex-col items-center gap-3 px-6 text-center sm:flex-row sm:justify-between sm:text-left">
+      <footer className="border-t border-border py-10">
+        <div className="mx-auto flex max-w-6xl flex-col items-center gap-4 px-6 text-center">
           <span className="flex items-center gap-2 text-sm font-bold text-foreground">
             <BrandMarkIcon size={20} />
             BoardReadyOps
@@ -899,9 +931,23 @@ export default function HomePage() {
             Release readiness checks for hardware teams. Verify the exact source revision and evidence actually recorded
             before fabrication.
           </p>
-          <a href="https://docs.boardreadyops.com" className="text-sm text-primary hover:underline">
-            Documentation
-          </a>
+          <nav aria-label="Footer" className="flex flex-wrap justify-center gap-x-5 text-sm">
+            <a className={actionLinkClass} href="https://docs.boardreadyops.com">
+              Documentation
+            </a>
+            <a className={actionLinkClass} href="https://github.com/oaslananka/boardreadyops">
+              Source code
+            </a>
+            <a className={actionLinkClass} href={applicationHref("/openapi.json")}>
+              OpenAPI
+            </a>
+            <a className={actionLinkClass} href="/llms.txt">
+              LLM discovery
+            </a>
+            <a className={actionLinkClass} href="/sitemap.md">
+              Markdown sitemap
+            </a>
+          </nav>
         </div>
       </footer>
     </div>

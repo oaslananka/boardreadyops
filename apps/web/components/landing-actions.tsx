@@ -28,8 +28,8 @@ export async function LandingNavActions() {
     return (
       <>
         <ViewerControls login={undefined} signInHref={applicationHref("/api/auth/github/login")} />
-        <a className={navCtaClass} href={installUrl}>
-          Install on GitHub
+        <a className={navCtaClass} href="#start">
+          Get started
         </a>
       </>
     );
@@ -40,8 +40,8 @@ export async function LandingNavActions() {
     return (
       <>
         <ViewerControls login={undefined} />
-        <a className={navCtaClass} href={installUrl}>
-          Install on GitHub
+        <a className={navCtaClass} href="#start">
+          Get started
         </a>
       </>
     );
