@@ -93,17 +93,13 @@ const selectablePresetIds = new Set<string>(selectableRepositorySetupPresetIds);
 export const currentWorkflowVersion =
   /oaslananka\/boardreadyops@[0-9a-f]{40} # v(\d+\.\d+\.\d+)/u.exec(defaultReadinessWorkflowTemplate)?.[1] ?? "0.0.0";
 
-function versionParts(version: string): number[] | undefined {
-  return /^(\d+)\.(\d+)\.(\d+)/u.exec(version)?.slice(1).map(Number);
-}
+const releaseNumber = /^\d+\.\d+\.\d+/u;
 
 /** Whether a run used an older BoardReadyOps than the current workflow installs. */
 export function isOutdatedWorkflowVersion(ran: string | undefined, current = currentWorkflowVersion): boolean {
-  const older = versionParts(ran ?? "");
-  const newer = versionParts(current);
-  if (!older || !newer) return false;
-  const differs = newer.findIndex((part, index) => part !== older[index]);
-  return differs >= 0 && (newer[differs] ?? 0) > (older[differs] ?? 0);
+  const older = releaseNumber.exec(ran ?? "")?.[0];
+  const newer = releaseNumber.exec(current)?.[0];
+  return older !== undefined && newer !== undefined && older.localeCompare(newer, "en", { numeric: true }) < 0;
 }
 
 export function repositorySetupPreset(id: string): RepositorySetupPreset | undefined {

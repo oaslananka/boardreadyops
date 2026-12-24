@@ -314,6 +314,10 @@ export class NothingToChangeError extends Error {
   }
 }
 
+function assertSomethingToChange(hasOpenPr: boolean, matchesDefaultBranch: boolean): void {
+  if (!hasOpenPr && matchesDefaultBranch) throw new NothingToChangeError();
+}
+
 /**
  * Reuse the exact canonical variable-origin runner already installed in this repository
  * when the setup generator proposes only the same trusted workflow with a fixed HTTPS
@@ -434,7 +438,7 @@ export function createGitHubMutationService(dependencies: GitHubMutationServiceD
         throw new Error("failed to create Git tree for mutation");
       }
       const newTreeSha = newTreeRes.data.sha;
-      if (!existingPr && newTreeSha === baseTreeSha) throw new NothingToChangeError();
+      assertSomethingToChange(existingPr !== undefined, newTreeSha === baseTreeSha);
 
       if (branchExists && existingTreeSha === newTreeSha && existingPr) {
         const metadataMatches = existingPr.title === input.prTitle && (existingPr.body ?? "") === input.prBody;

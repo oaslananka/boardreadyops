@@ -210,7 +210,7 @@ export default async function SetupPage({ searchParams }: Readonly<SetupPageProp
           {...(first(parameters.update) === "workflow"
             ? {
                 updateWorkflowVersion: currentWorkflowVersion,
-                signInReturnTo: `/setup?${new URLSearchParams({ repository: requestedRepositoryName ?? "", update: "workflow" })}`,
+                signInReturnTo: `/setup?${new URLSearchParams({ repository: requestedRepositoryName ?? "", update: "workflow" }).toString()}`,
               }
             : {})}
           presetVersion={repositorySetupPresetVersion}
