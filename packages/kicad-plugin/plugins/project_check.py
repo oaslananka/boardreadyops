@@ -17,7 +17,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-VERSION = "1.77.0"  # x-release-please-version
+VERSION = "1.78.0"  # x-release-please-version
 PACKAGE = f"boardreadyops@{VERSION}"
 REPORT_NAME = "board-report.html"
 RESULT_NAME = "result.json"

@@ -8,6 +8,25 @@ All notable changes to BoardReadyOps are recorded here.
 
 ## Unreleased
 
+## [1.78.0](https://github.com/oaslananka/boardreadyops/compare/v1.77.0...v1.78.0) (2026-12-24)
+
+
+### Features
+
+* **action:** show the board in the pull request comment and write an order package ([#1802](https://github.com/oaslananka/boardreadyops/issues/1802)) ([ad944e1](https://github.com/oaslananka/boardreadyops/commit/ad944e1d364bd83547957e420b6dd64ad9f9d7ed))
+* check a board from an AI assistant over MCP ([#1804](https://github.com/oaslananka/boardreadyops/issues/1804)) ([d4361e4](https://github.com/oaslananka/boardreadyops/commit/d4361e4b5a3a4897f5786bfcd2facf981a60169b))
+* **cloud:** add an operator admin page with user blocking ([#1799](https://github.com/oaslananka/boardreadyops/issues/1799)) ([3a24253](https://github.com/oaslananka/boardreadyops/commit/3a242531f514992f7ddcfaa9578583f55d92235d))
+* support Node.js 26 next to Node.js 24 ([#1801](https://github.com/oaslananka/boardreadyops/issues/1801)) ([998e52e](https://github.com/oaslananka/boardreadyops/commit/998e52e4eb6d4833bc55df45df3425cc7b209b30))
+* **web:** check a board in the browser, from an upload or a connected repository ([#1803](https://github.com/oaslananka/boardreadyops/issues/1803)) ([aab89f9](https://github.com/oaslananka/boardreadyops/commit/aab89f9795a33715db49ca59b3c499c9be05d689))
+* **web:** offer the browser check on a board that has no result yet ([#1806](https://github.com/oaslananka/boardreadyops/issues/1806)) ([fd1a119](https://github.com/oaslananka/boardreadyops/commit/fd1a119c95e71909a8711819c674e93d3b8408f3))
+* **web:** show the real board report on a run and on the dashboard ([#1800](https://github.com/oaslananka/boardreadyops/issues/1800)) ([050e5b1](https://github.com/oaslananka/boardreadyops/commit/050e5b1479c5bc831c832e9f929aeb649a1f5d7c))
+
+
+### Bug Fixes
+
+* read the board edge that footprints bring ([#1805](https://github.com/oaslananka/boardreadyops/issues/1805)) ([48f46f3](https://github.com/oaslananka/boardreadyops/commit/48f46f328f506608012fb76270bce136e1c99f43))
+* **web:** show the board on the first screen and refresh the demo report ([#1798](https://github.com/oaslananka/boardreadyops/issues/1798)) ([6e030f4](https://github.com/oaslananka/boardreadyops/commit/6e030f42cacfdc7c1882ce5c72b2033a88a9b20f))
+
 ## [1.77.0](https://github.com/oaslananka/boardreadyops/compare/v1.76.1...v1.77.0) (2026-12-24)
 
 
