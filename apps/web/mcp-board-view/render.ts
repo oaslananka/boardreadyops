@@ -7,9 +7,11 @@ export type BoardView = Readonly<{
   link?: string;
 }>;
 
+type Part = { type: string; text?: unknown; mimeType?: unknown; data?: unknown; [field: string]: unknown };
+
 type Answer = Readonly<{
   isError?: boolean | undefined;
-  content?: ReadonlyArray<{ type: string; [field: string]: unknown }> | undefined;
+  content?: ReadonlyArray<Part> | undefined;
   structuredContent?: unknown;
 }>;
 
@@ -42,13 +44,13 @@ function textOf(value: unknown): string {
 }
 
 export function boardView(answer: Answer): BoardView {
-  const said = answer.content?.find((part) => part.type === "text")?.["text"];
+  const said = answer.content?.find((part) => part.type === "text")?.text;
   const text = typeof said === "string" ? said : undefined;
   if (answer.isError || !answer.structuredContent) {
     return { headline: text ?? "The board could not be checked.", problems: [], note: "" };
   }
   const summary = answer.structuredContent as Summary;
-  const image = answer.content?.find((part) => part.type === "image" && part["mimeType"] === "image/png")?.["data"];
+  const image = answer.content?.find((part) => part.type === "image" && part.mimeType === "image/png")?.data;
   // Only an https address is offered as a link, whatever the answer says.
   const link = textOf(summary.seeItOnTheBoard);
   return {

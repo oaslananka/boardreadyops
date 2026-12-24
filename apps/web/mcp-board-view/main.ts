@@ -1,17 +1,17 @@
 import { App, applyDocumentTheme } from "@modelcontextprotocol/ext-apps";
 import { type BoardView, boardView } from "./render.js";
 
-function requiredElement(id: string): HTMLElement {
+function requiredElement<Element extends HTMLElement = HTMLElement>(id: string): Element {
   const element = document.getElementById(id);
   if (!element) throw new Error(`Missing board view element: ${id}`);
-  return element;
+  return element as Element;
 }
 
 const headline = requiredElement("headline");
-const picture = requiredElement("picture") as HTMLImageElement;
+const picture = requiredElement<HTMLImageElement>("picture");
 const problems = requiredElement("problems");
 const note = requiredElement("note");
-const open = requiredElement("open") as HTMLButtonElement;
+const open = requiredElement<HTMLButtonElement>("open");
 
 const app = new App({ name: "BoardReadyOps board", version: "1.0.0" });
 let link: string | undefined;
