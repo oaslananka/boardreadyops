@@ -2,7 +2,7 @@
 
 ## One command
 
-With [Node.js 24](#1-prerequisites), in a folder with a KiCad project:
+With [Node.js 24 or 26](#1-prerequisites), in a folder with a KiCad project:
 
 ```bash
 npx boardreadyops
@@ -16,7 +16,7 @@ The rest of this page is for installing the tool, for pull requests and for rele
 
 ## 1. Prerequisites
 
-- **Node.js**: `^24.0.0` (Node 24 LTS required). Verify with `node --version`.
+- **Node.js**: 24 LTS (recommended) or 26. Verify with `node --version`.
 - **KiCad (Optional for DRC/ERC preflight)**: KiCad 9, 10.0.x, or 11.x with `kicad-cli` available on PATH. KiCad 9 is the minimum supported line (upstream EOL) and KiCad 10 is recommended. KiCad 11.0.0-rc1 was locally verified on Linux with `review footprint-diff` and `release archive` but is not yet recommended or CI-tested; see the [support matrix](support-matrix.md). Core design, BOM, pinmap, and release evidence checks run without KiCad installed.
 
 ---

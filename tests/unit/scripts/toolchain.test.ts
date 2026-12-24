@@ -310,11 +310,28 @@ exit 0
   });
 
   it("executes Corepack through the running Node binary on Windows without cmd.exe", () => {
-    expect(buildCorepackInstallCommand("win32", { ComSpec: "C:\\Windows\\System32\\cmd.exe" })).toEqual({
-      command: process.execPath,
-      args: [path.join(path.dirname(process.execPath), "node_modules", "corepack", "dist", "corepack.js"), "install"],
+    const script = (folder: string) => path.join(folder, "node_modules", "corepack", "dist", "corepack.js");
+    const node = path.join(root, "no-such-node", "node.exe");
+    expect(buildCorepackInstallCommand("win32", { ComSpec: "C:\\Windows\\System32\\cmd.exe" }, node)).toEqual({
+      command: node,
+      args: [script(path.dirname(node)), "install"],
     });
     expect(buildCorepackInstallCommand("linux", {})).toEqual({ command: "corepack", args: ["install"] });
+  });
+
+  it("finds a Corepack that npm installed, for a Node without its own", async () => {
+    const folder = await mkdtemp(path.join(root, ".toolchain-corepack-test-"));
+    try {
+      const script = path.join(folder, "node_modules", "corepack", "dist", "corepack.js");
+      await mkdir(path.dirname(script), { recursive: true });
+      await writeFile(script, "");
+      await writeFile(path.join(folder, "node_modules", "corepack", "package.json"), '{"name":"corepack"}');
+      const node = path.join(folder, "bare", "node.exe");
+      const env = { Path: [path.join(folder, "empty"), folder].join(path.delimiter) };
+      expect(buildCorepackInstallCommand("win32", env, node).args).toEqual([script, "install"]);
+    } finally {
+      await rm(folder, { recursive: true, force: true });
+    }
   });
 
   it("does not route arbitrary Windows command shims through cmd.exe", async () => {
