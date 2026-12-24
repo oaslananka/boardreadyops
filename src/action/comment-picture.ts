@@ -8,7 +8,7 @@ import { errorMessage } from "../util/errors.js";
  * A comment can only show a picture that has an address. It is kept in a branch of the same
  * repository, so that it stays as private as the design and nothing leaves GitHub.
  */
-export const PICTURE_BRANCH = "boardreadyops-pictures";
+const PICTURE_BRANCH = "boardreadyops-pictures";
 
 const ATTEMPTS = 3;
 
@@ -41,19 +41,19 @@ export async function publishCommentPicture(data: BoardPageData): Promise<string
 /** Commits one file to the picture branch and returns the commit. Another job can move the branch meanwhile. */
 async function commitPicture(token: string, target: PictureTarget, file: string, picture: Buffer): Promise<string> {
   const { git } = github.getOctokit(token).rest;
-  const blob = await git.createBlob({ ...target, content: picture.toString("base64"), encoding: "base64" });
-  const entry = { path: file, mode: "100644" as const, type: "blob" as const, sha: blob.data.sha };
   for (let attempt = 1; ; attempt += 1) {
-    const parent = await branchHead(git, target);
-    const base = parent ? (await git.getCommit({ ...target, commit_sha: parent })).data.tree.sha : undefined;
-    const tree = await git.createTree({ ...target, tree: [entry], ...(base ? { base_tree: base } : {}) });
-    const commit = await git.createCommit({
-      ...target,
-      message: `Picture for ${file.replace(".png", "")}`,
-      tree: tree.data.sha,
-      parents: parent ? [parent] : [],
-    });
     try {
+      const blob = await git.createBlob({ ...target, content: picture.toString("base64"), encoding: "base64" });
+      const entry = { path: file, mode: "100644" as const, type: "blob" as const, sha: blob.data.sha };
+      const parent = await branchHead(git, target);
+      const base = parent ? (await git.getCommit({ ...target, commit_sha: parent })).data.tree.sha : undefined;
+      const tree = await git.createTree({ ...target, tree: [entry], ...(base ? { base_tree: base } : {}) });
+      const commit = await git.createCommit({
+        ...target,
+        message: `Picture for ${file.replace(".png", "")}`,
+        tree: tree.data.sha,
+        parents: parent ? [parent] : [],
+      });
       if (parent) await git.updateRef({ ...target, ref: `heads/${PICTURE_BRANCH}`, sha: commit.data.sha });
       else await git.createRef({ ...target, ref: `refs/heads/${PICTURE_BRANCH}`, sha: commit.data.sha });
       return commit.data.sha;

@@ -171562,7 +171562,7 @@ async function upsertPullRequestComment(result, comment) {
 }
 function changedParts(result, base) {
   const before = base?.result?.fabrication;
-  return before && result.fabrication ? diffFabrication(before, result.fabrication, [], []).bom : void 0;
+  return before ? diffFabrication(before, result.fabrication, [], []).bom : void 0;
 }
 async function writeComment(token, issue4, body2) {
   const { paginate: paginate2, rest } = getOctokit(token);
@@ -171627,7 +171627,7 @@ function sideOf(place) {
   return place.side === "back" ? "back" : "front";
 }
 function sidePicture(data, side, box, marks) {
-  const photo = data.photos[side];
+  const photo = side === "back" ? data.photos.back : data.photos.front;
   if (!photo) return void 0;
   const source = decodePng(Buffer.from(photo.src.slice(photo.src.indexOf(",") + 1), "base64"));
   const [left, top, width, height] = photo.rect;
@@ -171644,7 +171644,9 @@ function sidePicture(data, side, box, marks) {
         addSample(sum, source, Math.floor(atX), Math.floor(atY));
       }
       const to = (y * target.width + x) * 4;
-      for (const channel of CHANNELS) target.data.writeUInt8(clamp(sum[channel] / SAMPLES.length), to + channel);
+      sum.forEach((total, channel) => {
+        target.data.writeUInt8(clamp(total / SAMPLES.length), to + channel);
+      });
     }
   }
   for (const mark2 of marks) {
@@ -171653,7 +171655,6 @@ function sidePicture(data, side, box, marks) {
   }
   return target;
 }
-var CHANNELS = [0, 1, 2];
 var SAMPLES = [
   [0.25, 0.25],
   [0.75, 0.25],
@@ -171669,10 +171670,9 @@ function addSample(sum, source, atX, atY) {
   const inside = atX >= 0 && atY >= 0 && atX < source.width && atY < source.height;
   const from = inside ? (atY * source.width + atX) * 4 : 0;
   const alpha = inside ? source.data.readUInt8(from + 3) / 255 : 0;
-  for (const channel of CHANNELS) {
-    const under = BACKGROUND[channel];
+  BACKGROUND.forEach((under, channel) => {
     sum[channel] += alpha === 0 ? under : under + (source.data.readUInt8(from + channel) - under) * alpha;
-  }
+  });
 }
 function clamp(value) {
   return Math.min(255, Math.max(0, Math.round(value)));
@@ -171695,10 +171695,10 @@ function circle(image, cx, cy, radius, thickness, colour) {
       const cover = Math.min(1, Math.max(0, thickness / 2 + 0.5 - distance2));
       if (cover === 0) continue;
       const at2 = (y * image.width + x) * 4;
-      for (const channel of CHANNELS) {
+      colour.forEach((value, channel) => {
         const before = image.data.readUInt8(at2 + channel);
-        image.data.writeUInt8(clamp(before + (colour[channel] - before) * cover), at2 + channel);
-      }
+        image.data.writeUInt8(clamp(before + (value - before) * cover), at2 + channel);
+      });
     }
   }
 }
@@ -171748,19 +171748,19 @@ async function publishCommentPicture(data) {
 }
 async function commitPicture(token, target, file3, picture2) {
   const { git } = getOctokit(token).rest;
-  const blob = await git.createBlob({ ...target, content: picture2.toString("base64"), encoding: "base64" });
-  const entry = { path: file3, mode: "100644", type: "blob", sha: blob.data.sha };
   for (let attempt = 1; ; attempt += 1) {
-    const parent = await branchHead(git, target);
-    const base = parent ? (await git.getCommit({ ...target, commit_sha: parent })).data.tree.sha : void 0;
-    const tree = await git.createTree({ ...target, tree: [entry], ...base ? { base_tree: base } : {} });
-    const commit = await git.createCommit({
-      ...target,
-      message: `Picture for ${file3.replace(".png", "")}`,
-      tree: tree.data.sha,
-      parents: parent ? [parent] : []
-    });
     try {
+      const blob = await git.createBlob({ ...target, content: picture2.toString("base64"), encoding: "base64" });
+      const entry = { path: file3, mode: "100644", type: "blob", sha: blob.data.sha };
+      const parent = await branchHead(git, target);
+      const base = parent ? (await git.getCommit({ ...target, commit_sha: parent })).data.tree.sha : void 0;
+      const tree = await git.createTree({ ...target, tree: [entry], ...base ? { base_tree: base } : {} });
+      const commit = await git.createCommit({
+        ...target,
+        message: `Picture for ${file3.replace(".png", "")}`,
+        tree: tree.data.sha,
+        parents: parent ? [parent] : []
+      });
       if (parent) await git.updateRef({ ...target, ref: `heads/${PICTURE_BRANCH}`, sha: commit.data.sha });
       else await git.createRef({ ...target, ref: `refs/heads/${PICTURE_BRANCH}`, sha: commit.data.sha });
       return commit.data.sha;

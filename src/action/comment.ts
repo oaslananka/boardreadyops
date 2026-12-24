@@ -57,7 +57,7 @@ export async function upsertPullRequestComment(result: RunResult, comment: PullR
 /** Which parts differ from the branch that this pull request changes. */
 function changedParts(result: RunResult, base: PullRequestComment["base"]): FabricationBomDiff | undefined {
   const before = base?.result?.fabrication;
-  return before && result.fabrication ? diffFabrication(before, result.fabrication, [], []).bom : undefined;
+  return before ? diffFabrication(before, result.fabrication, [], []).bom : undefined;
 }
 
 async function writeComment(

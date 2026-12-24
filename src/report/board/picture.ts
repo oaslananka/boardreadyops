@@ -49,7 +49,7 @@ function sideOf(place: BoardPagePlace): Side {
 
 /** The board on one side, cut to its outline and brought to a fixed width, with its rings. */
 function sidePicture(data: BoardPageData, side: Side, box: Box, marks: readonly Mark[]): RgbaImage | undefined {
-  const photo = data.photos[side];
+  const photo = side === "back" ? data.photos.back : data.photos.front;
   if (!photo) return undefined;
   const source = decodePng(Buffer.from(photo.src.slice(photo.src.indexOf(",") + 1), "base64"));
   const [left, top, width, height] = photo.rect;
@@ -67,7 +67,9 @@ function sidePicture(data: BoardPageData, side: Side, box: Box, marks: readonly 
         addSample(sum, source, Math.floor(atX), Math.floor(atY));
       }
       const to = (y * target.width + x) * 4;
-      for (const channel of CHANNELS) target.data.writeUInt8(clamp(sum[channel] / SAMPLES.length), to + channel);
+      sum.forEach((total, channel) => {
+        target.data.writeUInt8(clamp(total / SAMPLES.length), to + channel);
+      });
     }
   }
   for (const mark of marks) {
@@ -77,8 +79,6 @@ function sidePicture(data: BoardPageData, side: Side, box: Box, marks: readonly 
   }
   return target;
 }
-
-const CHANNELS = [0, 1, 2] as const;
 
 const SAMPLES = [
   [0.25, 0.25],
@@ -98,10 +98,9 @@ function addSample(sum: [number, number, number], source: RgbaImage, atX: number
   const inside = atX >= 0 && atY >= 0 && atX < source.width && atY < source.height;
   const from = inside ? (atY * source.width + atX) * 4 : 0;
   const alpha = inside ? source.data.readUInt8(from + 3) / 255 : 0;
-  for (const channel of CHANNELS) {
-    const under = BACKGROUND[channel];
-    sum[channel] += alpha === 0 ? under : under + (source.data.readUInt8(from + channel) - under) * alpha;
-  }
+  BACKGROUND.forEach((under, channel) => {
+    sum[channel as 0 | 1 | 2] += alpha === 0 ? under : under + (source.data.readUInt8(from + channel) - under) * alpha;
+  });
 }
 
 function clamp(value: number): number {
@@ -127,10 +126,10 @@ function circle(image: RgbaImage, cx: number, cy: number, radius: number, thickn
       const cover = Math.min(1, Math.max(0, thickness / 2 + 0.5 - distance));
       if (cover === 0) continue;
       const at = (y * image.width + x) * 4;
-      for (const channel of CHANNELS) {
+      colour.forEach((value, channel) => {
         const before = image.data.readUInt8(at + channel);
-        image.data.writeUInt8(clamp(before + (colour[channel] - before) * cover), at + channel);
-      }
+        image.data.writeUInt8(clamp(before + (value - before) * cover), at + channel);
+      });
     }
   }
 }
