@@ -17,7 +17,7 @@ const timeoutMs = 10_000;
 
 type Environment = Readonly<Record<string, string | undefined>>;
 
-export type BoardReportSource = {
+type BoardReportSource = {
   githubInstallationId: number;
   owner: string;
   repository: string;
@@ -30,7 +30,7 @@ export type BoardReportDependencies = {
   findSource: (runId: string, environment: Environment) => Promise<BoardReportSource | undefined>;
 };
 
-export const boardReportDependencies: BoardReportDependencies = {
+const boardReportDependencies: BoardReportDependencies = {
   fetch: (input, init) => fetch(input, init),
   installationToken: async (source, environment) => {
     const appId = environment.GITHUB_APP_ID?.trim();
@@ -62,7 +62,9 @@ async function findBoardReportSource(runId: string, environment: Environment): P
     )) as { rows?: Record<string, unknown>[] };
     const row = result.rows?.[0];
     const githubInstallationId = Number(row?.github_installation_id);
-    const workflowRunId = String(row?.github_workflow_dispatch_id ?? "");
+    const dispatchId = row?.github_workflow_dispatch_id;
+    // A bigint column arrives as a string, a number or a bigint, depending on the driver.
+    const workflowRunId = ["string", "number", "bigint"].includes(typeof dispatchId) ? `${dispatchId as string}` : "";
     if (!row || !Number.isSafeInteger(githubInstallationId) || !/^[1-9]\d{0,19}$/u.test(workflowRunId)) {
       return undefined;
     }

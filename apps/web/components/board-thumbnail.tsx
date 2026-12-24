@@ -15,7 +15,9 @@ export function BoardThumbnail({ runId, label }: Readonly<{ runId?: string | und
           src={`/api/v1/runs/${encodeURIComponent(runId)}/board-picture`}
           alt={`Board of ${label}`}
           loading="lazy"
-          onError={() => setMissing(true)}
+          onError={() => {
+            setMissing(true);
+          }}
         />
       ) : (
         <CircuitBoard className="size-10 text-muted-foreground" aria-hidden="true" />

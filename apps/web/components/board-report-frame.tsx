@@ -11,7 +11,12 @@ export function BoardReportFrame({ url }: Readonly<{ url: string }>) {
   const frame = useRef<HTMLIFrameElement>(null);
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: leaving the frame only restores page scrolling.
-    <div className="relative hidden md:block" onMouseLeave={() => setActive(false)}>
+    <div
+      className="relative hidden md:block"
+      onMouseLeave={() => {
+        setActive(false);
+      }}
+    >
       <iframe
         ref={frame}
         className="block h-[70vh] min-h-[30rem] w-full rounded-md border border-border bg-card"
