@@ -18,29 +18,26 @@ export type NavigationGroup = Readonly<{ label: string; items: readonly Navigati
 export const navigationGroups: readonly NavigationGroup[] = [
   {
     label: "1. Connect",
-    items: [
-      { label: "GitHub repositories", href: "/setup", icon: "setup" },
-      { label: "CAD workspaces (optional)", href: "/projects", icon: "projects" },
-    ],
+    items: [{ label: "GitHub repositories", href: "/setup", icon: "setup" }],
   },
   {
     label: "2. Review",
     items: [
-      { label: "My Work", href: "/work", icon: "work" },
       { label: "Reviews", href: "/reviews", icon: "reviews" },
       { label: "Runs", href: "/runs", icon: "runs" },
     ],
   },
   {
     label: "3. Deliver",
-    items: [
-      { label: "Deliveries", href: "/deliveries", icon: "deliveries" },
-      { label: "Parts", href: "/parts", icon: "parts" },
-    ],
+    items: [{ label: "Parts", href: "/parts", icon: "parts" }],
   },
   {
-    label: "Govern",
+    // Team and audit tools. One person checking a board never needs them, so they start closed.
+    label: "Advanced",
     items: [
+      { label: "My Work", href: "/work", icon: "work" },
+      { label: "Deliveries", href: "/deliveries", icon: "deliveries" },
+      { label: "CAD workspaces (optional)", href: "/projects", icon: "projects" },
       { label: "Rules", href: "/rules", icon: "policies" },
       { label: "Policies", href: "/policies", icon: "policies" },
       { label: "Evidence", href: "/evidence", icon: "evidence" },

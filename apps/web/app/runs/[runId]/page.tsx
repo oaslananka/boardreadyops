@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { RunPageFrame, RunUnavailable, SummaryView } from "../../../components/run-investigation.js";
+import { hasBoardReport } from "../../../lib/board-report.js";
 import { loadRunDashboard, resolveRunPageTitle, runDashboardLoaderDependencies } from "../../../lib/run-dashboard.js";
 import { shouldLiveRefreshRun } from "../../../lib/run-live-refresh.js";
 import { viewerAuthorization } from "../../../lib/viewer-authorization.js";
@@ -28,6 +29,9 @@ export default async function RunPage({ params }: Readonly<RunPageProps>) {
   );
   if (result.state === "not-found") notFound();
   if (result.state === "not-configured") return <RunUnavailable runId={runId} />;
+  const boardReportUrl = (await hasBoardReport(result.run))
+    ? `/api/v1/runs/${encodeURIComponent(runId)}/board-report`
+    : undefined;
   return (
     <RunPageFrame
       signedIn={Boolean(viewer.session)}
@@ -35,7 +39,7 @@ export default async function RunPage({ params }: Readonly<RunPageProps>) {
       active="summary"
       liveRefresh={shouldLiveRefreshRun(result.run.investigationState)}
     >
-      <SummaryView run={result.run} />
+      <SummaryView run={result.run} boardReportUrl={boardReportUrl} />
     </RunPageFrame>
   );
 }

@@ -65,7 +65,7 @@ export function ProductNavigation() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [compact, setCompact] = useState(false);
-  const [governOpen, setGovernOpen] = useState(false);
+  const [advancedOpen, setAdvancedOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const firstLinkRef = useRef<HTMLAnchorElement>(null);
   const wasMobileOpen = useRef(false);
@@ -128,16 +128,16 @@ export function ProductNavigation() {
     return () => desktop.removeEventListener("change", closeOnDesktop);
   }, []);
 
-  // Keep a deep-linked governance destination visible when arriving from the
+  // Keep a deep-linked advanced page visible when arriving from the
   // command palette or browser history. Other destinations stay discoverable in
   // the palette without filling the sidebar with advanced choices.
   useEffect(() => {
     if (
       navigationGroups
-        .find((group) => group.label === "Govern")
+        .find((group) => group.label === "Advanced")
         ?.items.some((item) => isCurrentRoute(pathname, item.href))
     ) {
-      setGovernOpen(true);
+      setAdvancedOpen(true);
     }
   }, [pathname]);
 
@@ -232,24 +232,26 @@ export function ProductNavigation() {
           {navigationGroups.map((group) => (
             <section
               key={group.label}
-              aria-labelledby={group.label === "Govern" ? undefined : `nav-${slugify(group.label)}`}
+              aria-labelledby={group.label === "Advanced" ? undefined : `nav-${slugify(group.label)}`}
               className="mb-4"
             >
-              {group.label === "Govern" ? (
+              {group.label === "Advanced" ? (
                 <button
                   type="button"
                   className="flex min-h-11 w-full items-center rounded-md px-2.5 py-2 text-left text-xs font-bold uppercase tracking-wide text-muted-foreground hover:bg-muted md:min-h-9"
-                  aria-expanded={governOpen}
-                  aria-controls="nav-govern-items"
-                  aria-label={governOpen ? "Hide advanced governance" : "Show advanced governance"}
-                  title={compact ? "Advanced governance" : undefined}
-                  onClick={() => setGovernOpen((open) => !open)}
+                  aria-expanded={advancedOpen}
+                  aria-controls="nav-advanced-items"
+                  aria-label={advancedOpen ? "Hide advanced tools" : "Show advanced tools"}
+                  title={compact ? "Advanced tools" : undefined}
+                  onClick={() => {
+                    setAdvancedOpen((open) => !open);
+                  }}
                 >
                   <ProductIcon name="policies" />
-                  {!compact && <span className="ml-2">Advanced governance {governOpen ? "−" : "+"}</span>}
+                  {!compact && <span className="ml-2">Advanced tools {advancedOpen ? "−" : "+"}</span>}
                 </button>
               ) : null}
-              {group.label !== "Govern" && !compact ? (
+              {group.label !== "Advanced" && !compact ? (
                 <h2
                   id={`nav-${slugify(group.label)}`}
                   className="px-2.5 pb-1.5 text-[11px] font-bold uppercase tracking-wide text-muted-foreground"
@@ -258,10 +260,10 @@ export function ProductNavigation() {
                 </h2>
               ) : null}
               <ul
-                id={group.label === "Govern" ? "nav-govern-items" : undefined}
+                id={group.label === "Advanced" ? "nav-advanced-items" : undefined}
                 className="flex flex-col gap-0.5"
-                hidden={group.label === "Govern" && !governOpen}
-                style={group.label === "Govern" && !governOpen ? { display: "none" } : undefined}
+                hidden={group.label === "Advanced" && !advancedOpen}
+                style={group.label === "Advanced" && !advancedOpen ? { display: "none" } : undefined}
               >
                 {group.items.map((item) => {
                   const current = isCurrentRoute(pathname, item.href);
