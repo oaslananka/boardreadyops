@@ -42,6 +42,8 @@ export type RepositorySetupInteractiveProps = {
   initialRepositoryId?: string;
   /** Set when the visitor came to move an installed workflow to this version. */
   updateWorkflowVersion?: string;
+  /** Where signing in should come back to, so a deep link is not lost. */
+  signInReturnTo?: string;
   presetVersion: number;
   workflowPath: string;
   workflowContractVersion: number;
@@ -206,7 +208,9 @@ function RepositoryFirstPicker({
   repositoryId,
   onSelectRepository,
   disabled,
+  signInReturnTo,
 }: Readonly<{
+  signInReturnTo?: string;
   signedIn: boolean;
   hasInstallation: boolean;
   accessUnavailable: boolean;
@@ -223,7 +227,11 @@ function RepositoryFirstPicker({
           Sign in to choose an authorized repository. No files change just by signing in.
         </p>
         <a
-          href="/api/auth/github/login"
+          href={
+            signInReturnTo
+              ? `/api/auth/github/login?return_to=${encodeURIComponent(signInReturnTo)}`
+              : "/api/auth/github/login"
+          }
           className="mt-3 inline-flex min-h-11 items-center rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground"
         >
           Sign in with GitHub
@@ -322,6 +330,7 @@ export function RepositorySetupInteractive({
   initialPresetId,
   initialRepositoryId,
   updateWorkflowVersion,
+  signInReturnTo,
   presetVersion,
   workflowPath,
   workflowContractVersion,
@@ -427,6 +436,7 @@ export function RepositorySetupInteractive({
         repositoryId={repositoryId}
         onSelectRepository={handleSelectRepository}
         disabled={isCreatingPr || isValidating}
+        {...(signInReturnTo ? { signInReturnTo } : {})}
       />
 
       {updateWorkflowVersion && displayedRepository ? (
