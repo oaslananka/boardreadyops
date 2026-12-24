@@ -40,7 +40,10 @@ export async function runKicadReportRule(context: RuleContext, options: KicadRep
   for (const project of context.projects) {
     for (const designFile of options.files(project)) {
       const absoluteFile = path.resolve(context.root, designFile);
-      output.push(...(await processDesignFileReport(context, cli.path, cli.version, options, absoluteFile)));
+      const hasSchematic = project.schematicFiles.length > 0;
+      output.push(
+        ...(await processDesignFileReport(context, cli.path, cli.version, options, absoluteFile, hasSchematic)),
+      );
     }
   }
   return output;
@@ -113,12 +116,14 @@ async function processDesignFileReport(
   cliVersion: string | undefined,
   options: KicadReportRuleOptions,
   absoluteFile: string,
+  hasSchematic: boolean,
 ): Promise<Finding[]> {
   const output: Finding[] = [];
   const result = await runKicadReport(cliPath, options.command, absoluteFile, {
     ...(context.options.variant ? { variant: context.options.variant } : {}),
     ...(cliVersion ? { version: cliVersion } : {}),
     ...(context.options.signal ? { signal: context.options.signal } : {}),
+    ...(hasSchematic ? {} : { schematicParity: false }),
   });
   for (const diagnostic of result.diagnostics) {
     const severity =

@@ -23,7 +23,7 @@ A configuration file is not needed. Without one, missing part numbers and releas
 
 No browser is opened in CI, in a remote shell (SSH), on Linux without a desktop, when the output goes to a file or a pipe, or when only other reports were asked for with `--json`, `--sarif` or `--markdown`. When the output goes to a file or a pipe and no report was asked for, `run` and `check` print the Markdown report. GitHub annotations are printed only inside GitHub Actions. Exit codes are the same in every case.
 
-Without KiCad the other checks still run, and the summary names the ones that did not. In a folder without a `.kicad_pro` file the command says so and ends with exit code `1`.
+Without KiCad the other checks still run, and the summary names the ones that did not. In a folder without a `.kicad_pro` or `.kicad_pcb` file the command says so and ends with exit code `1`.
 
 ## Watch a project
 
