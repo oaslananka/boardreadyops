@@ -13,11 +13,15 @@ describe("readiness result formatting", () => {
     const input = {
       status: "completed",
       decision: "pass",
-      workflowUpdate: { ran: "1.24.1", current: "1.78.0", url: "https://cloud.test/setup?update=workflow" },
+      workflowUpdate: {
+        ran: "1.24.1",
+        current: "1.78.0",
+        url: "https://cloud.test/setup?repository=octo%2Fboard&update=workflow",
+      },
     };
     for (const text of [buildReadinessCheckOutput(input).summary, buildReadinessPrComment(input)]) {
       expect(text).toContain("runs BoardReadyOps 1.24.1; 1.78.0 is current");
-      expect(text).toContain("https://cloud.test/setup?update=workflow");
+      expect(text).toContain("https://cloud.test/setup?repository=octo%2Fboard&update=workflow");
     }
     expect(buildReadinessPrComment({ status: "completed", decision: "pass" })).not.toContain("Update available");
   });
