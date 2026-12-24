@@ -30,6 +30,16 @@ export function isProjectFile(path: string): boolean {
   return DESIGN_FILE.test(name) || NAMED_FILES.has(name);
 }
 
+/**
+ * A ZIP of a repository, and a chosen folder, keep everything under one folder of their own. The
+ * project starts inside it: that is where its settings file is and what its paths are told from.
+ */
+export function withoutTopFolder(files: readonly ProjectFile[]): ProjectFile[] {
+  const top = files[0]?.path.slice(0, files[0].path.indexOf("/") + 1) ?? "";
+  if (!top || files.some((file) => !file.path.startsWith(top))) return [...files];
+  return files.map((file) => ({ path: file.path.slice(top.length), bytes: file.bytes }));
+}
+
 /** Whether there is a board or a schematic to check. */
 export function hasDesign(files: readonly ProjectFile[]): boolean {
   return files.some((file) => /\.kicad_(?:pcb|sch)$/iu.test(file.path));

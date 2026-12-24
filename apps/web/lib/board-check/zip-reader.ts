@@ -1,4 +1,10 @@
-import { isProjectFile, MAX_PROJECT_BYTES, MAX_PROJECT_FILES, type ProjectFile } from "./project-files.js";
+import {
+  isProjectFile,
+  MAX_PROJECT_BYTES,
+  MAX_PROJECT_FILES,
+  type ProjectFile,
+  withoutTopFolder,
+} from "./project-files.js";
 
 /** A message the person can act on, for an archive that cannot be used. */
 export class ZipError extends Error {}
@@ -75,5 +81,5 @@ export async function readProjectZip(archive: Uint8Array): Promise<ProjectFile[]
     const data = archive.subarray(start, start + packedSize);
     files.push({ path, bytes: await unpacked(method, data, size) });
   }
-  return files;
+  return withoutTopFolder(files);
 }

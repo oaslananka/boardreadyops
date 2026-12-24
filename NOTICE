@@ -148,10 +148,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 - `@modelcontextprotocol/client@2.3.1`
   - Description: Model Context Protocol implementation for TypeScript - Client package
   - Homepage: https://modelcontextprotocol.io
-- `@modelcontextprotocol/core@2.3.1`
+- `@modelcontextprotocol/core@2.3.1`, `@modelcontextprotocol/core@2.5.0`
   - Description: Model Context Protocol for TypeScript — public Zod schemas (spec + OAuth/OpenID)
   - Homepage: https://modelcontextprotocol.io
-- `@modelcontextprotocol/server@2.3.1`
+- `@modelcontextprotocol/server@2.5.0`
   - Description: Model Context Protocol implementation for TypeScript - Server package
   - Homepage: https://modelcontextprotocol.io
 - `@opentelemetry/api@1.9.1`
@@ -1048,7 +1048,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 - `@jridgewell/trace-mapping@0.3.31`
   - Description: Trace the original position through a source map
   - Homepage: https://github.com/jridgewell/sourcemaps/tree/main/packages/trace-mapping
-- `@modelcontextprotocol/ext-apps@2.0.3`
+- `@modelcontextprotocol/ext-apps@2.2.0`
   - Description: MCP Apps SDK — Enable MCP servers to display interactive user interfaces in conversational clients.
   - Homepage: https://github.com/modelcontextprotocol/ext-apps
 - `@modelcontextprotocol/sdk@1.32.0`, `@modelcontextprotocol/sdk@1.32.2`

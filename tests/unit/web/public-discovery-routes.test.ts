@@ -63,7 +63,11 @@ describe("public discovery routes", () => {
 
   it("publishes only the canonical public pages in the XML sitemap", () => {
     const result = sitemap();
-    expect(result.map((entry) => entry.url)).toEqual(["https://boardreadyops.com/", "https://boardreadyops.com/try"]);
+    expect(result.map((entry) => entry.url)).toEqual([
+      "https://boardreadyops.com/",
+      "https://boardreadyops.com/try",
+      "https://boardreadyops.com/connect",
+    ]);
     expect(result[0]?.lastModified).toBeInstanceOf(Date);
   });
 });

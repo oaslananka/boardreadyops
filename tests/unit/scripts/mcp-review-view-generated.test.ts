@@ -31,5 +31,9 @@ describe("deterministic portable MCP Review UI artifact", () => {
     expect(content).not.toContain("<script src=");
     expect(content).not.toContain("<iframe");
     expect(content).not.toContain("boardreadyops.com/api/");
+    const board = readFileSync("apps/web/lib/generated-mcp-board-view.ts", "utf8");
+    expect(board).toContain("text/html");
+    expect(board).not.toContain("<script src=");
+    expect(board).not.toContain("<iframe");
   });
 });

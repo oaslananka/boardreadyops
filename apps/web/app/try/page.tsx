@@ -2,6 +2,7 @@ import { TryBoard } from "../../components/try-board.js";
 import { AppShell } from "../../components/ui.js";
 import { ViewerNav } from "../../components/viewer-nav.js";
 import { findViewableRepository } from "../../lib/board-check/repository.js";
+import { publicRepository } from "../../lib/public-check/repository.js";
 
 export const metadata = {
   title: "Check your KiCad board in the browser",
@@ -11,11 +12,23 @@ export const metadata = {
 
 export const dynamic = "force-dynamic";
 
-type Props = Readonly<{ searchParams: Promise<{ repository?: string | string[] }> }>;
+type Props = Readonly<{ searchParams: Promise<{ repository?: string | string[]; github?: string | string[] }> }>;
+
+/** A connected repository the person may see (`?repository=`), or any public one (`?github=owner/name`). */
+async function repositoryToCheck(wanted: Awaited<Props["searchParams"]>) {
+  if (typeof wanted.repository === "string") {
+    const found = await findViewableRepository(wanted.repository);
+    const id = found ? encodeURIComponent(found.id) : "";
+    return found ? { fullName: found.fullName, checkPath: `/api/v1/repositories/${id}/check` } : undefined;
+  }
+  const open = typeof wanted.github === "string" ? publicRepository(wanted.github) : undefined;
+  return open
+    ? { fullName: open.fullName, checkPath: `/api/try/github?repo=${encodeURIComponent(open.fullName)}` }
+    : undefined;
+}
 
 export default async function TryPage({ searchParams }: Props) {
-  const { repository: wanted } = await searchParams;
-  const repository = typeof wanted === "string" ? await findViewableRepository(wanted) : undefined;
+  const repository = await repositoryToCheck(await searchParams);
 
   return (
     <AppShell viewerNav={<ViewerNav />} breadcrumbs={[{ href: "/", label: "Home" }, { label: "Check a board" }]}>

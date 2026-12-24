@@ -4,6 +4,20 @@ BoardReadyOps provides a Model Context Protocol (MCP) tool integration contract 
 
 **Implementation status:** `packages/mcp-server` (`@boardreadyops/mcp-server`) implements the tools marked `implemented` in the table below — each spawns the real `boardreadyops` CLI and returns its actual output, so results are always identical to running the same command by hand. See the package's [README](https://github.com/oaslananka/boardreadyops/blob/main/packages/mcp-server/README.md#whats-not-here-yet) for why the rest aren't implemented yet — each needs a real design decision, not a drive-by wrapper.
 
+## Two ways to connect
+
+| | On your computer | From a web assistant |
+| :--- | :--- | :--- |
+| How | `npx -y boardreadyops mcp` (stdio), from version 1.78.0 | `https://boardreadyops.com/mcp/check` (Streamable HTTP, no sign-in) |
+| Reads | The project folder you name; nothing is uploaded | A public GitHub repository, without any credential |
+| Tools | The read-only tools below | `check_board`, `explain_rule`, and the `check_before_ordering` prompt |
+| Shows | Text | Text, a picture of the board with the places marked, and an MCP Apps view where the client has one |
+| Keeps | Nothing | Nothing; the check runs on a machine with no network that is removed afterwards |
+
+The web address serves the 2026-07-28 protocol and earlier clients without sessions. It limits how many checks
+start in ten minutes. Findings come from fixed rules; an assistant only reports them. The signed-in connector for
+private review evidence (`/mcp`) is a separate address and is not released.
+
 ## Design Principles & Safety Model
 
 1. **Deterministic release authority:** AI models never decide whether a hardware design passes or fails production gates. All release decisions originate from deterministic DRC/ERC/DFM rules, vendor profiles, and formal policies.

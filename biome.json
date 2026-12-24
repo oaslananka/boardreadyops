@@ -28,6 +28,10 @@
     {
       "includes": ["apps/web/lib/generated-mcp-review-view.ts"],
       "files": { "maxSize": 2097152 }
+    },
+    {
+      "includes": ["apps/web/lib/generated-mcp-board-view.ts"],
+      "files": { "maxSize": 2097152 }
     }
   ],
   "formatter": {

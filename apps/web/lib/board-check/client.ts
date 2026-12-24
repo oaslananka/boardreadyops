@@ -1,4 +1,11 @@
-import { isProjectFile, MAX_PACKED_BYTES, MAX_PROJECT_BYTES, type ProjectFile, packProject } from "./project-files.js";
+import {
+  isProjectFile,
+  MAX_PACKED_BYTES,
+  MAX_PROJECT_BYTES,
+  type ProjectFile,
+  packProject,
+  withoutTopFolder,
+} from "./project-files.js";
 import { readProjectZip } from "./zip-reader.js";
 
 export type Picked = Readonly<{ file: File; path: string }>;
@@ -49,9 +56,10 @@ export async function projectFiles(picked: readonly Picked[]): Promise<ProjectFi
   if (chosen.reduce((total, entry) => total + entry.file.size, 0) > MAX_PROJECT_BYTES) {
     throw new Error("The project is too large to check here.");
   }
-  return Promise.all(
+  const files = await Promise.all(
     chosen.map(async (entry) => ({ path: entry.path, bytes: new Uint8Array(await entry.file.arrayBuffer()) })),
   );
+  return withoutTopFolder(files);
 }
 
 /** The project as one compressed upload. */

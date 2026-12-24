@@ -437,7 +437,7 @@ export default function HomePage() {
             <h2 id="start-heading" className={headingClass}>
               Start where you already work.
             </h2>
-            <ul className="mt-8 grid grid-cols-1 gap-4 lg:grid-cols-3">
+            <ul className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <li className={cardClass}>
                 <h3 className="text-lg font-bold text-foreground">Terminal</h3>
                 <p className="mt-2 flex-1 text-sm text-muted-foreground">
@@ -477,6 +477,15 @@ export default function HomePage() {
                 </a>
                 <a className={actionLinkClass} href="#github-app">
                   About the GitHub App
+                </a>
+              </li>
+              <li className={cardClass}>
+                <h3 className="text-lg font-bold text-foreground">In your AI assistant</h3>
+                <p className="mt-2 flex-1 text-sm text-muted-foreground">
+                  Ask Claude, ChatGPT or Grok to check a public repository. No account and no key.
+                </p>
+                <a className={`${buttonVariants({ variant: "secondary" })} mt-4 w-fit`} href="/connect">
+                  Connect your assistant
                 </a>
               </li>
             </ul>

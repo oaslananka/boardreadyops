@@ -1349,9 +1349,9 @@ var require_util = __commonJS({
       }
     }
     exports2.eachItem = eachItem;
-    function makeMergeEvaluated({ mergeNames, mergeToName, mergeValues: mergeValues3, resultToName }) {
+    function makeMergeEvaluated({ mergeNames, mergeToName, mergeValues: mergeValues4, resultToName }) {
       return (gen, from, to, toName) => {
-        const res = to === void 0 ? from : to instanceof codegen_1.Name ? (from instanceof codegen_1.Name ? mergeNames(gen, from, to) : mergeToName(gen, from, to), to) : from instanceof codegen_1.Name ? (mergeToName(gen, to, from), from) : mergeValues3(from, to);
+        const res = to === void 0 ? from : to instanceof codegen_1.Name ? (from instanceof codegen_1.Name ? mergeNames(gen, from, to) : mergeToName(gen, from, to), to) : from instanceof codegen_1.Name ? (mergeToName(gen, to, from), from) : mergeValues4(from, to);
         return toName === codegen_1.Name && !(res instanceof codegen_1.Name) ? resultToName(gen, res) : res;
       };
     }
@@ -3467,8 +3467,8 @@ var require_utils = __commonJS({
       }
       return ind;
     }
-    function removeDotSegments(path101) {
-      let input3 = path101;
+    function removeDotSegments(path102) {
+      let input3 = path102;
       const output3 = [];
       let nextSlash = -1;
       let len = 0;
@@ -3542,11 +3542,11 @@ var require_utils = __commonJS({
       }
       return output3.join("");
     }
-    function removeDotSegmentsRelative(path101) {
-      if (path101 === "" || path101[0] === "/") {
-        return removeDotSegments(path101);
+    function removeDotSegmentsRelative(path102) {
+      if (path102 === "" || path102[0] === "/") {
+        return removeDotSegments(path102);
       }
-      const segments = path101.split("/");
+      const segments = path102.split("/");
       const last = segments.length - 1;
       const output3 = [];
       let trailingDirectory = false;
@@ -3909,8 +3909,8 @@ var require_schemes = __commonJS({
       }
       if (wsComponent.resourceName) {
         const queryIndex = wsComponent.resourceName.indexOf("?");
-        const path101 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
-        wsComponent.path = path101 && path101 !== "/" ? path101 : void 0;
+        const path102 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
+        wsComponent.path = path102 && path102 !== "/" ? path102 : void 0;
         wsComponent.query = queryIndex === -1 ? void 0 : wsComponent.resourceName.slice(queryIndex + 1);
         wsComponent.resourceName = void 0;
       }
@@ -4602,7 +4602,7 @@ var require_core = __commonJS({
         uriResolver
       };
     }
-    var Ajv = class {
+    var Ajv2 = class {
       constructor(opts = {}) {
         this.schemas = {};
         this.refs = {};
@@ -4972,9 +4972,9 @@ var require_core = __commonJS({
         }
       }
     };
-    Ajv.ValidationError = validation_error_1.default;
-    Ajv.MissingRefError = ref_error_1.default;
-    exports2.default = Ajv;
+    Ajv2.ValidationError = validation_error_1.default;
+    Ajv2.MissingRefError = ref_error_1.default;
+    exports2.default = Ajv2;
     function checkOptions(checkOpts, options, msg, log = "error") {
       for (const key in checkOpts) {
         const opt = key;
@@ -8112,7 +8112,7 @@ var require_ajv = __commonJS({
     var draft7MetaSchema = require_json_schema_draft_07();
     var META_SUPPORT_DATA = ["/properties"];
     var META_SCHEMA_ID = "http://json-schema.org/draft-07/schema";
-    var Ajv = class extends core_1.default {
+    var Ajv2 = class extends core_1.default {
       _addVocabularies() {
         super._addVocabularies();
         draft7_1.default.forEach((v) => this.addVocabulary(v));
@@ -8131,11 +8131,11 @@ var require_ajv = __commonJS({
         return this.opts.defaultMeta = super.defaultMeta() || (this.getSchema(META_SCHEMA_ID) ? META_SCHEMA_ID : void 0);
       }
     };
-    exports2.Ajv = Ajv;
-    module2.exports = exports2 = Ajv;
-    module2.exports.Ajv = Ajv;
+    exports2.Ajv = Ajv2;
+    module2.exports = exports2 = Ajv2;
+    module2.exports.Ajv = Ajv2;
     Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.default = Ajv;
+    exports2.default = Ajv2;
     var validate_1 = require_validate();
     Object.defineProperty(exports2, "KeywordCxt", { enumerable: true, get: function() {
       return validate_1.KeywordCxt;
@@ -8288,7 +8288,7 @@ var require_dist = __commonJS({
 var require_resolve_from = __commonJS({
   "node_modules/resolve-from/index.js"(exports2, module2) {
     "use strict";
-    var path101 = require("path");
+    var path102 = require("path");
     var Module = require("module");
     var fs35 = require("fs");
     var resolveFrom = (fromDir, moduleId, silent) => {
@@ -8302,14 +8302,14 @@ var require_resolve_from = __commonJS({
         fromDir = fs35.realpathSync(fromDir);
       } catch (err) {
         if (err.code === "ENOENT") {
-          fromDir = path101.resolve(fromDir);
+          fromDir = path102.resolve(fromDir);
         } else if (silent) {
           return null;
         } else {
           throw err;
         }
       }
-      const fromFile = path101.join(fromDir, "noop.js");
+      const fromFile = path102.join(fromDir, "noop.js");
       const resolveFileName = () => Module._resolveFilename(moduleId, {
         id: fromFile,
         filename: fromFile,
@@ -8381,7 +8381,7 @@ var require_parent_module = __commonJS({
 var require_import_fresh = __commonJS({
   "node_modules/import-fresh/index.js"(exports2, module2) {
     "use strict";
-    var path101 = require("path");
+    var path102 = require("path");
     var resolveFrom = require_resolve_from();
     var parentModule = require_parent_module();
     module2.exports = (moduleId) => {
@@ -8389,7 +8389,7 @@ var require_import_fresh = __commonJS({
         throw new TypeError("Expected a string");
       }
       const parentPath = parentModule(__filename);
-      const cwd = parentPath ? path101.dirname(parentPath) : __dirname;
+      const cwd = parentPath ? path102.dirname(parentPath) : __dirname;
       const filePath = resolveFrom(cwd, moduleId);
       const oldModule = require.cache[filePath];
       if (oldModule && oldModule.parent) {
@@ -8424,7 +8424,7 @@ var require_is_arrayish = __commonJS({
 var require_error_ex = __commonJS({
   "node_modules/error-ex/index.js"(exports2, module2) {
     "use strict";
-    var util = require("util");
+    var util2 = require("util");
     var isArrayish = require_is_arrayish();
     var errorEx = function errorEx2(name, properties) {
       if (!name || name.constructor !== String) {
@@ -8500,7 +8500,7 @@ var require_error_ex = __commonJS({
         Object.setPrototypeOf(errorExError.prototype, Error.prototype);
         Object.setPrototypeOf(errorExError, Error);
       } else {
-        util.inherits(errorExError, Error);
+        util2.inherits(errorExError, Error);
       }
       return errorExError;
     };
@@ -9608,8 +9608,8 @@ var require_null = __commonJS({
     function constructYamlNull() {
       return null;
     }
-    function isNull(object3) {
-      return object3 === null;
+    function isNull(object4) {
+      return object4 === null;
     }
     module2.exports = new Type("tag:yaml.org,2002:null", {
       kind: "scalar",
@@ -9651,8 +9651,8 @@ var require_bool = __commonJS({
     function constructYamlBoolean(data) {
       return data === "true" || data === "True" || data === "TRUE";
     }
-    function isBoolean(object3) {
-      return Object.prototype.toString.call(object3) === "[object Boolean]";
+    function isBoolean(object4) {
+      return Object.prototype.toString.call(object4) === "[object Boolean]";
     }
     module2.exports = new Type("tag:yaml.org,2002:bool", {
       kind: "scalar",
@@ -9660,14 +9660,14 @@ var require_bool = __commonJS({
       construct: constructYamlBoolean,
       predicate: isBoolean,
       represent: {
-        lowercase: function(object3) {
-          return object3 ? "true" : "false";
+        lowercase: function(object4) {
+          return object4 ? "true" : "false";
         },
-        uppercase: function(object3) {
-          return object3 ? "TRUE" : "FALSE";
+        uppercase: function(object4) {
+          return object4 ? "TRUE" : "FALSE";
         },
-        camelcase: function(object3) {
-          return object3 ? "True" : "False";
+        camelcase: function(object4) {
+          return object4 ? "True" : "False";
         }
       },
       defaultStyle: "lowercase"
@@ -9758,8 +9758,8 @@ var require_int = __commonJS({
     function constructYamlInteger(data) {
       return parseYamlInteger2(data);
     }
-    function isInteger(object3) {
-      return Object.prototype.toString.call(object3) === "[object Number]" && (object3 % 1 === 0 && !common.isNegativeZero(object3));
+    function isInteger(object4) {
+      return Object.prototype.toString.call(object4) === "[object Number]" && (object4 % 1 === 0 && !common.isNegativeZero(object4));
     }
     module2.exports = new Type("tag:yaml.org,2002:int", {
       kind: "scalar",
@@ -9828,8 +9828,8 @@ var require_float = __commonJS({
       return sign2 * parseFloat(value, 10);
     }
     var SCIENTIFIC_WITHOUT_DOT = /^[-+]?[0-9]+e/;
-    function representYamlFloat2(object3, style) {
-      if (isNaN(object3)) {
+    function representYamlFloat2(object4, style) {
+      if (isNaN(object4)) {
         switch (style) {
           case "lowercase":
             return ".nan";
@@ -9838,7 +9838,7 @@ var require_float = __commonJS({
           case "camelcase":
             return ".NaN";
         }
-      } else if (Number.POSITIVE_INFINITY === object3) {
+      } else if (Number.POSITIVE_INFINITY === object4) {
         switch (style) {
           case "lowercase":
             return ".inf";
@@ -9847,7 +9847,7 @@ var require_float = __commonJS({
           case "camelcase":
             return ".Inf";
         }
-      } else if (Number.NEGATIVE_INFINITY === object3) {
+      } else if (Number.NEGATIVE_INFINITY === object4) {
         switch (style) {
           case "lowercase":
             return "-.inf";
@@ -9856,14 +9856,14 @@ var require_float = __commonJS({
           case "camelcase":
             return "-.Inf";
         }
-      } else if (common.isNegativeZero(object3)) {
+      } else if (common.isNegativeZero(object4)) {
         return "-0.0";
       }
-      const res = object3.toString(10);
+      const res = object4.toString(10);
       return SCIENTIFIC_WITHOUT_DOT.test(res) ? res.replace("e", ".e") : res;
     }
-    function isFloat(object3) {
-      return Object.prototype.toString.call(object3) === "[object Number]" && (object3 % 1 !== 0 || common.isNegativeZero(object3));
+    function isFloat(object4) {
+      return Object.prototype.toString.call(object4) === "[object Number]" && (object4 % 1 !== 0 || common.isNegativeZero(object4));
     }
     module2.exports = new Type("tag:yaml.org,2002:float", {
       kind: "scalar",
@@ -9948,8 +9948,8 @@ var require_timestamp = __commonJS({
       if (delta) date9.setTime(date9.getTime() - delta);
       return date9;
     }
-    function representYamlTimestamp(object3) {
-      return object3.toISOString();
+    function representYamlTimestamp(object4) {
+      return object4.toISOString();
     }
     module2.exports = new Type("tag:yaml.org,2002:timestamp", {
       kind: "scalar",
@@ -10022,10 +10022,10 @@ var require_binary = __commonJS({
       }
       return new Uint8Array(result);
     }
-    function representYamlBinary2(object3) {
+    function representYamlBinary2(object4) {
       let result = "";
       let bits = 0;
-      const max = object3.length;
+      const max = object4.length;
       const map3 = BASE64_MAP;
       for (let idx = 0; idx < max; idx++) {
         if (idx % 3 === 0 && idx) {
@@ -10034,7 +10034,7 @@ var require_binary = __commonJS({
           result += map3[bits >> 6 & 63];
           result += map3[bits & 63];
         }
-        bits = (bits << 8) + object3[idx];
+        bits = (bits << 8) + object4[idx];
       }
       const tail = max % 3;
       if (tail === 0) {
@@ -10078,9 +10078,9 @@ var require_omap = __commonJS({
     function resolveYamlOmap(data) {
       if (data === null) return true;
       const objectKeys = {};
-      const object3 = data;
-      for (let index = 0, length = object3.length; index < length; index += 1) {
-        const pair = object3[index];
+      const object4 = data;
+      for (let index = 0, length = object4.length; index < length; index += 1) {
+        const pair = object4[index];
         let pairHasKey = false;
         if (_toString.call(pair) !== "[object Object]") return false;
         let pairKey;
@@ -10115,10 +10115,10 @@ var require_pairs = __commonJS({
     var _toString = Object.prototype.toString;
     function resolveYamlPairs(data) {
       if (data === null) return true;
-      const object3 = data;
-      const result = new Array(object3.length);
-      for (let index = 0, length = object3.length; index < length; index += 1) {
-        const pair = object3[index];
+      const object4 = data;
+      const result = new Array(object4.length);
+      for (let index = 0, length = object4.length; index < length; index += 1) {
+        const pair = object4[index];
         if (_toString.call(pair) !== "[object Object]") return false;
         const keys = Object.keys(pair);
         if (keys.length !== 1) return false;
@@ -10128,10 +10128,10 @@ var require_pairs = __commonJS({
     }
     function constructYamlPairs(data) {
       if (data === null) return [];
-      const object3 = data;
-      const result = new Array(object3.length);
-      for (let index = 0, length = object3.length; index < length; index += 1) {
-        const pair = object3[index];
+      const object4 = data;
+      const result = new Array(object4.length);
+      for (let index = 0, length = object4.length; index < length; index += 1) {
+        const pair = object4[index];
         const keys = Object.keys(pair);
         result[index] = [keys[0], pair[keys[0]]];
       }
@@ -10153,10 +10153,10 @@ var require_set = __commonJS({
     var _hasOwnProperty = Object.prototype.hasOwnProperty;
     function resolveYamlSet(data) {
       if (data === null) return true;
-      const object3 = data;
-      for (const key in object3) {
-        if (_hasOwnProperty.call(object3, key)) {
-          if (object3[key] !== null) return false;
+      const object4 = data;
+      for (const key in object4) {
+        if (_hasOwnProperty.call(object4, key)) {
+          if (object4[key] !== null) return false;
         }
       }
       return true;
@@ -10306,16 +10306,16 @@ var require_loader = __commonJS({
         (c - 65536 & 1023) + 56320
       );
     }
-    function setProperty(object3, key, value) {
+    function setProperty(object4, key, value) {
       if (key === "__proto__") {
-        Object.defineProperty(object3, key, {
+        Object.defineProperty(object4, key, {
           configurable: true,
           enumerable: true,
           writable: true,
           value
         });
       } else {
-        object3[key] = value;
+        object4[key] = value;
       }
     }
     var simpleEscapeCheck2 = new Array(256);
@@ -11949,13 +11949,13 @@ var require_dumper = __commonJS({
       }
       return result;
     }
-    function writeFlowSequence(state, level, object3) {
+    function writeFlowSequence(state, level, object4) {
       let _result = "";
       const _tag = state.tag;
-      for (let index = 0, length = object3.length; index < length; index += 1) {
-        let value = object3[index];
+      for (let index = 0, length = object4.length; index < length; index += 1) {
+        let value = object4[index];
         if (state.replacer) {
-          value = state.replacer.call(object3, String(index), value);
+          value = state.replacer.call(object4, String(index), value);
         }
         if (writeNode(state, level, value, false, false) || typeof value === "undefined" && writeNode(state, level, null, false, false)) {
           if (_result !== "") _result += "," + (!state.condenseFlow ? " " : "");
@@ -11965,13 +11965,13 @@ var require_dumper = __commonJS({
       state.tag = _tag;
       state.dump = "[" + _result + "]";
     }
-    function writeBlockSequence(state, level, object3, compact) {
+    function writeBlockSequence(state, level, object4, compact) {
       let _result = "";
       const _tag = state.tag;
-      for (let index = 0, length = object3.length; index < length; index += 1) {
-        let value = object3[index];
+      for (let index = 0, length = object4.length; index < length; index += 1) {
+        let value = object4[index];
         if (state.replacer) {
-          value = state.replacer.call(object3, String(index), value);
+          value = state.replacer.call(object4, String(index), value);
         }
         if (writeNode(state, level + 1, value, true, true, false, true) || typeof value === "undefined" && writeNode(state, level + 1, null, true, true, false, true)) {
           if (!compact || _result !== "") {
@@ -11988,18 +11988,18 @@ var require_dumper = __commonJS({
       state.tag = _tag;
       state.dump = _result || "[]";
     }
-    function writeFlowMapping(state, level, object3) {
+    function writeFlowMapping(state, level, object4) {
       let _result = "";
       const _tag = state.tag;
-      const objectKeyList = Object.keys(object3);
+      const objectKeyList = Object.keys(object4);
       for (let index = 0, length = objectKeyList.length; index < length; index += 1) {
         let pairBuffer = "";
         if (_result !== "") pairBuffer += ", ";
         if (state.condenseFlow) pairBuffer += '"';
         const objectKey = objectKeyList[index];
-        let objectValue = object3[objectKey];
+        let objectValue = object4[objectKey];
         if (state.replacer) {
-          objectValue = state.replacer.call(object3, objectKey, objectValue);
+          objectValue = state.replacer.call(object4, objectKey, objectValue);
         }
         if (!writeNode(state, level, objectKey, false, false)) {
           continue;
@@ -12015,10 +12015,10 @@ var require_dumper = __commonJS({
       state.tag = _tag;
       state.dump = "{" + _result + "}";
     }
-    function writeBlockMapping(state, level, object3, compact) {
+    function writeBlockMapping(state, level, object4, compact) {
       let _result = "";
       const _tag = state.tag;
-      const objectKeyList = Object.keys(object3);
+      const objectKeyList = Object.keys(object4);
       if (state.sortKeys === true) {
         objectKeyList.sort();
       } else if (typeof state.sortKeys === "function") {
@@ -12032,9 +12032,9 @@ var require_dumper = __commonJS({
           pairBuffer += generateNextLine(state, level);
         }
         const objectKey = objectKeyList[index];
-        let objectValue = object3[objectKey];
+        let objectValue = object4[objectKey];
         if (state.replacer) {
-          objectValue = state.replacer.call(object3, objectKey, objectValue);
+          objectValue = state.replacer.call(object4, objectKey, objectValue);
         }
         if (!writeNode(state, level + 1, objectKey, true, true, true)) {
           continue;
@@ -12065,14 +12065,14 @@ var require_dumper = __commonJS({
       state.tag = _tag;
       state.dump = _result || "{}";
     }
-    function detectType(state, object3, explicit) {
+    function detectType(state, object4, explicit) {
       const typeList = explicit ? state.explicitTypes : state.implicitTypes;
       for (let index = 0, length = typeList.length; index < length; index += 1) {
         const type = typeList[index];
-        if ((type.instanceOf || type.predicate) && (!type.instanceOf || typeof object3 === "object" && object3 instanceof type.instanceOf) && (!type.predicate || type.predicate(object3))) {
+        if ((type.instanceOf || type.predicate) && (!type.instanceOf || typeof object4 === "object" && object4 instanceof type.instanceOf) && (!type.predicate || type.predicate(object4))) {
           if (explicit) {
             if (type.multi && type.representName) {
-              state.tag = type.representName(object3);
+              state.tag = type.representName(object4);
             } else {
               state.tag = type.tag;
             }
@@ -12083,9 +12083,9 @@ var require_dumper = __commonJS({
             const style = state.styleMap[type.tag] || type.defaultStyle;
             let _result;
             if (_toString.call(type.represent) === "[object Function]") {
-              _result = type.represent(object3, style);
+              _result = type.represent(object4, style);
             } else if (_hasOwnProperty.call(type.represent, style)) {
-              _result = type.represent[style](object3, style);
+              _result = type.represent[style](object4, style);
             } else {
               throw new YAMLException3("!<" + type.tag + '> tag resolver accepts not "' + style + '" style');
             }
@@ -12096,11 +12096,11 @@ var require_dumper = __commonJS({
       }
       return false;
     }
-    function writeNode(state, level, object3, block, compact, iskey, isblockseq) {
+    function writeNode(state, level, object4, block, compact, iskey, isblockseq) {
       state.tag = null;
-      state.dump = object3;
-      if (!detectType(state, object3, false)) {
-        detectType(state, object3, true);
+      state.dump = object4;
+      if (!detectType(state, object4, false)) {
+        detectType(state, object4, true);
       }
       const type = _toString.call(state.dump);
       const inblock = block;
@@ -12111,7 +12111,7 @@ var require_dumper = __commonJS({
       let duplicateIndex;
       let duplicate;
       if (objectOrArray) {
-        duplicateIndex = state.duplicates.indexOf(object3);
+        duplicateIndex = state.duplicates.indexOf(object4);
         duplicate = duplicateIndex !== -1;
       }
       if (state.tag !== null && state.tag !== "?" || duplicate || state.indent !== 2 && level > 0) {
@@ -12177,33 +12177,33 @@ var require_dumper = __commonJS({
       }
       return true;
     }
-    function getDuplicateReferences(object3, state) {
+    function getDuplicateReferences(object4, state) {
       const objects = [];
       const duplicatesIndexes = [];
-      inspectNode(object3, objects, duplicatesIndexes);
+      inspectNode(object4, objects, duplicatesIndexes);
       const length = duplicatesIndexes.length;
       for (let index = 0; index < length; index += 1) {
         state.duplicates.push(objects[duplicatesIndexes[index]]);
       }
       state.usedDuplicates = new Array(length);
     }
-    function inspectNode(object3, objects, duplicatesIndexes) {
-      if (object3 !== null && typeof object3 === "object") {
-        const index = objects.indexOf(object3);
+    function inspectNode(object4, objects, duplicatesIndexes) {
+      if (object4 !== null && typeof object4 === "object") {
+        const index = objects.indexOf(object4);
         if (index !== -1) {
           if (duplicatesIndexes.indexOf(index) === -1) {
             duplicatesIndexes.push(index);
           }
         } else {
-          objects.push(object3);
-          if (Array.isArray(object3)) {
-            for (let i = 0, length = object3.length; i < length; i += 1) {
-              inspectNode(object3[i], objects, duplicatesIndexes);
+          objects.push(object4);
+          if (Array.isArray(object4)) {
+            for (let i = 0, length = object4.length; i < length; i += 1) {
+              inspectNode(object4[i], objects, duplicatesIndexes);
             }
           } else {
-            const objectKeyList = Object.keys(object3);
+            const objectKeyList = Object.keys(object4);
             for (let i = 0, length = objectKeyList.length; i < length; i += 1) {
-              inspectNode(object3[objectKeyList[i]], objects, duplicatesIndexes);
+              inspectNode(object4[objectKeyList[i]], objects, duplicatesIndexes);
             }
           }
         }
@@ -12397,7 +12397,7 @@ ${error123.message}`;
         return typescript.sys.fileExists(fileName);
       });
       if (filePath !== void 0) {
-        const { config: config3, error: error123 } = typescript.readConfigFile(filePath, (path101) => typescript.sys.readFile(path101));
+        const { config: config3, error: error123 } = typescript.readConfigFile(filePath, (path102) => typescript.sys.readFile(path102));
         if (error123) {
           throw new Error(`Error in ${filePath}: ${error123.messageText.toString()}`);
         }
@@ -12520,42 +12520,42 @@ var require_defaults2 = __commonJS({
 var require_env_paths = __commonJS({
   "node_modules/env-paths/index.js"(exports2, module2) {
     "use strict";
-    var path101 = require("path");
+    var path102 = require("path");
     var os11 = require("os");
     var homedir = os11.homedir();
     var tmpdir = os11.tmpdir();
     var { env } = process;
     var macos = (name) => {
-      const library = path101.join(homedir, "Library");
+      const library = path102.join(homedir, "Library");
       return {
-        data: path101.join(library, "Application Support", name),
-        config: path101.join(library, "Preferences", name),
-        cache: path101.join(library, "Caches", name),
-        log: path101.join(library, "Logs", name),
-        temp: path101.join(tmpdir, name)
+        data: path102.join(library, "Application Support", name),
+        config: path102.join(library, "Preferences", name),
+        cache: path102.join(library, "Caches", name),
+        log: path102.join(library, "Logs", name),
+        temp: path102.join(tmpdir, name)
       };
     };
     var windows = (name) => {
-      const appData = env.APPDATA || path101.join(homedir, "AppData", "Roaming");
-      const localAppData = env.LOCALAPPDATA || path101.join(homedir, "AppData", "Local");
+      const appData = env.APPDATA || path102.join(homedir, "AppData", "Roaming");
+      const localAppData = env.LOCALAPPDATA || path102.join(homedir, "AppData", "Local");
       return {
         // Data/config/cache/log are invented by me as Windows isn't opinionated about this
-        data: path101.join(localAppData, name, "Data"),
-        config: path101.join(appData, name, "Config"),
-        cache: path101.join(localAppData, name, "Cache"),
-        log: path101.join(localAppData, name, "Log"),
-        temp: path101.join(tmpdir, name)
+        data: path102.join(localAppData, name, "Data"),
+        config: path102.join(appData, name, "Config"),
+        cache: path102.join(localAppData, name, "Cache"),
+        log: path102.join(localAppData, name, "Log"),
+        temp: path102.join(tmpdir, name)
       };
     };
     var linux = (name) => {
-      const username = path101.basename(homedir);
+      const username = path102.basename(homedir);
       return {
-        data: path101.join(env.XDG_DATA_HOME || path101.join(homedir, ".local", "share"), name),
-        config: path101.join(env.XDG_CONFIG_HOME || path101.join(homedir, ".config"), name),
-        cache: path101.join(env.XDG_CACHE_HOME || path101.join(homedir, ".cache"), name),
+        data: path102.join(env.XDG_DATA_HOME || path102.join(homedir, ".local", "share"), name),
+        config: path102.join(env.XDG_CONFIG_HOME || path102.join(homedir, ".config"), name),
+        cache: path102.join(env.XDG_CACHE_HOME || path102.join(homedir, ".cache"), name),
         // https://wiki.debian.org/XDGBaseDirectorySpecification#state
-        log: path101.join(env.XDG_STATE_HOME || path101.join(homedir, ".local", "state"), name),
-        temp: path101.join(tmpdir, username, name)
+        log: path102.join(env.XDG_STATE_HOME || path102.join(homedir, ".local", "state"), name),
+        temp: path102.join(tmpdir, username, name)
       };
     };
     var envPaths = (name, options) => {
@@ -12636,11 +12636,11 @@ var require_util2 = __commonJS({
       map3.set(key, result);
       return result;
     }
-    function getPropertyByPath(source, path101) {
-      if (typeof path101 === "string" && Object.prototype.hasOwnProperty.call(source, path101)) {
-        return source[path101];
+    function getPropertyByPath(source, path102) {
+      if (typeof path102 === "string" && Object.prototype.hasOwnProperty.call(source, path102)) {
+        return source[path102];
       }
-      const parsedPath = typeof path101 === "string" ? path101.split(".") : path101;
+      const parsedPath = typeof path102 === "string" ? path102.split(".") : path102;
       return parsedPath.reduce((previous, key) => {
         if (previous === void 0) {
           return previous;
@@ -12651,9 +12651,9 @@ var require_util2 = __commonJS({
     function removeUndefinedValuesFromObject(options) {
       return Object.fromEntries(Object.entries(options).filter(([, value]) => value !== void 0));
     }
-    async function isDirectory(path101) {
+    async function isDirectory(path102) {
       try {
-        const stat4 = await fs_1.promises.stat(path101);
+        const stat4 = await fs_1.promises.stat(path102);
         return stat4.isDirectory();
       } catch (e) {
         if (e.code === "ENOENT") {
@@ -12662,9 +12662,9 @@ var require_util2 = __commonJS({
         throw e;
       }
     }
-    function isDirectorySync(path101) {
+    function isDirectorySync(path102) {
       try {
-        const stat4 = fs_1.default.statSync(path101);
+        const stat4 = fs_1.default.statSync(path102);
         return stat4.isDirectory();
       } catch (e) {
         if (e.code === "ENOENT") {
@@ -12762,7 +12762,7 @@ var require_ExplorerBase = __commonJS({
           const idx = importStack.indexOf(fullPath);
           if (idx !== -1) {
             throw new Error(`Circular import detected:
-${[...importStack, fullPath].map((path101, i) => `${i + 1}. ${path101}`).join("\n")} (same as ${idx + 1}.)`);
+${[...importStack, fullPath].map((path102, i) => `${i + 1}. ${path102}`).join("\n")} (same as ${idx + 1}.)`);
           }
         }
       }
@@ -12803,7 +12803,7 @@ var require_merge2 = __commonJS({
     exports2.mergeAll = mergeAll;
     exports2.hasOwn = Function.prototype.call.bind(Object.prototype.hasOwnProperty);
     var objToString = Function.prototype.call.bind(Object.prototype.toString);
-    function isPlainObject4(obj) {
+    function isPlainObject5(obj) {
       return objToString(obj) === "[object Object]";
     }
     function merge3(target, source, options) {
@@ -12818,7 +12818,7 @@ var require_merge2 = __commonJS({
               target[key].push(...newValue);
               continue;
             }
-          } else if (isPlainObject4(target[key]) && isPlainObject4(newValue)) {
+          } else if (isPlainObject5(target[key]) && isPlainObject5(newValue)) {
             target[key] = merge3(target[key], newValue, options);
             continue;
           }
@@ -12949,9 +12949,9 @@ var require_Explorer = __commonJS({
           throw error123;
         }
       }
-      async #fileExists(path101) {
+      async #fileExists(path102) {
         try {
-          await promises_1.default.stat(path101);
+          await promises_1.default.stat(path102);
           return true;
         } catch (e) {
           return false;
@@ -13111,9 +13111,9 @@ var require_ExplorerSync = __commonJS({
           throw error123;
         }
       }
-      #fileExists(path101) {
+      #fileExists(path102) {
         try {
-          fs_1.default.statSync(path101);
+          fs_1.default.statSync(path102);
           return true;
         } catch (e) {
           return false;
@@ -13239,7 +13239,7 @@ var require_dist2 = __commonJS({
       };
     }
     function getResolvedSearchPlaces(moduleName, toolDefinedSearchPlaces, userConfiguredOptions) {
-      const userConfiguredSearchPlaces = userConfiguredOptions.searchPlaces?.map((path101) => path101.replace("{name}", moduleName));
+      const userConfiguredSearchPlaces = userConfiguredOptions.searchPlaces?.map((path102) => path102.replace("{name}", moduleName));
       if (userConfiguredOptions.mergeSearchPlaces) {
         return [...userConfiguredSearchPlaces ?? [], ...toolDefinedSearchPlaces];
       }
@@ -13717,8 +13717,8 @@ var require_utils2 = __commonJS({
       }
       return output3;
     };
-    exports2.basename = (path101, { windows } = {}) => {
-      const segs = path101.split(windows ? /[\\/]/ : "/");
+    exports2.basename = (path102, { windows } = {}) => {
+      const segs = path102.split(windows ? /[\\/]/ : "/");
       const last = segs[segs.length - 1];
       if (last === "") {
         return segs[segs.length - 2];
@@ -15449,8 +15449,8 @@ var init_finding_context = __esm({
 });
 
 // node_modules/mustache/mustache.mjs
-function isFunction(object3) {
-  return typeof object3 === "function";
+function isFunction(object4) {
+  return typeof object4 === "function";
 }
 function typeStr(obj) {
   return isArray(obj) ? "array" : typeof obj;
@@ -15649,8 +15649,8 @@ var objectToString, isArray, regExpTest, nonSpaceRe, entityMap, whiteRe, spaceRe
 var init_mustache = __esm({
   "node_modules/mustache/mustache.mjs"() {
     objectToString = Object.prototype.toString;
-    isArray = Array.isArray || function isArrayPolyfill(object3) {
-      return objectToString.call(object3) === "[object Array]";
+    isArray = Array.isArray || function isArrayPolyfill(object4) {
+      return objectToString.call(object4) === "[object Array]";
     };
     regExpTest = RegExp.prototype.test;
     nonSpaceRe = /\S/;
@@ -16113,6 +16113,59 @@ var init_markdown = __esm({
   }
 });
 
+// packages/mcp-server/src/cli-runner.ts
+function resolveCliEntrypoint() {
+  const packageJsonUrl = import_meta.resolve("boardreadyops/package.json");
+  const packageJsonPath = (0, import_node_url2.fileURLToPath)(packageJsonUrl);
+  const packageDir = import_node_path79.default.dirname(packageJsonPath);
+  const pkg = JSON.parse((0, import_node_fs10.readFileSync)(packageJsonPath, "utf8"));
+  const binRelative = typeof pkg.bin === "string" ? pkg.bin : pkg.bin?.boardreadyops;
+  if (!binRelative) {
+    throw new Error("the boardreadyops package does not declare a 'boardreadyops' bin entry");
+  }
+  return import_node_path79.default.join(packageDir, binRelative);
+}
+function sanitizeCliArgs(args) {
+  for (const arg of args) {
+    if (typeof arg !== "string" || /[\0\r\n]/.test(arg)) {
+      throw new Error(`Invalid CLI argument containing control characters: ${arg}`);
+    }
+  }
+  return args;
+}
+function createCliRunner(entrypoint = resolveCliEntrypoint()) {
+  return (args, cwd) => new Promise((resolve, reject) => {
+    const sanitizedArgs = sanitizeCliArgs(args);
+    const child = (0, import_node_child_process4.spawn)(process.execPath, [entrypoint, ...sanitizedArgs], {
+      cwd,
+      stdio: ["ignore", "pipe", "pipe"]
+    });
+    let stdout = "";
+    let stderr = "";
+    child.stdout.on("data", (chunk) => {
+      stdout += chunk.toString("utf8");
+    });
+    child.stderr.on("data", (chunk) => {
+      stderr += chunk.toString("utf8");
+    });
+    child.on("error", reject);
+    child.on("close", (code) => {
+      resolve({ exitCode: code ?? 1, stdout, stderr });
+    });
+  });
+}
+var import_node_child_process4, import_node_fs10, import_node_path79, import_node_url2, import_meta;
+var init_cli_runner = __esm({
+  "packages/mcp-server/src/cli-runner.ts"() {
+    "use strict";
+    import_node_child_process4 = require("node:child_process");
+    import_node_fs10 = require("node:fs");
+    import_node_path79 = __toESM(require("node:path"), 1);
+    import_node_url2 = require("node:url");
+    import_meta = {};
+  }
+});
+
 // node_modules/zod/v4/core/util.js
 var util_exports2 = {};
 __export(util_exports2, {
@@ -16241,9 +16294,9 @@ function floatSafeRemainder2(val, step) {
     return 0;
   return ratio - roundedRatio;
 }
-function defineLazy2(object3, key, getter) {
+function defineLazy2(object4, key, getter) {
   let value = void 0;
-  Object.defineProperty(object3, key, {
+  Object.defineProperty(object4, key, {
     get() {
       if (value === EVALUATING2) {
         return void 0;
@@ -16255,7 +16308,7 @@ function defineLazy2(object3, key, getter) {
       return value;
     },
     set(v) {
-      Object.defineProperty(object3, key, {
+      Object.defineProperty(object4, key, {
         value: v
         // configurable: true,
       });
@@ -16335,10 +16388,10 @@ function mergeDefs2(...defs) {
 function cloneDef2(schema) {
   return mergeDefs2(schema._zod.def);
 }
-function getElementAtPath2(obj, path101) {
-  if (!path101)
+function getElementAtPath2(obj, path102) {
+  if (!path102)
     return obj;
-  return path101.reduce((acc, key) => acc?.[key], obj);
+  return path102.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject2(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -16597,11 +16650,11 @@ function explicitlyAborted2(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues2(path101, issues) {
+function prefixIssues2(path102, issues) {
   return issues.map((iss) => {
     var _a5;
     (_a5 = iss).path ?? (_a5.path = []);
-    iss.path.unshift(path101);
+    iss.path.unshift(path102);
     return iss;
   });
 }
@@ -17134,16 +17187,16 @@ function flattenError2(error123, mapper = (issue3) => issue3.message) {
 }
 function formatError3(error123, mapper = (issue3) => issue3.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error124, path101 = []) => {
+  const processError = (error124, path102 = []) => {
     for (const issue3 of error124.issues) {
       if (issue3.code === "invalid_union" && issue3.errors.length) {
-        issue3.errors.map((issues) => processError({ issues }, [...path101, ...issue3.path]));
+        issue3.errors.map((issues) => processError({ issues }, [...path102, ...issue3.path]));
       } else if (issue3.code === "invalid_key") {
-        processError({ issues: issue3.issues }, [...path101, ...issue3.path]);
+        processError({ issues: issue3.issues }, [...path102, ...issue3.path]);
       } else if (issue3.code === "invalid_element") {
-        processError({ issues: issue3.issues }, [...path101, ...issue3.path]);
+        processError({ issues: issue3.issues }, [...path102, ...issue3.path]);
       } else {
-        const fullpath = [...path101, ...issue3.path];
+        const fullpath = [...path102, ...issue3.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue3));
         } else {
@@ -17182,17 +17235,17 @@ function formatError3(error123, mapper = (issue3) => issue3.message) {
 }
 function treeifyError2(error123, mapper = (issue3) => issue3.message) {
   const result = { errors: [] };
-  const processError = (error124, path101 = []) => {
+  const processError = (error124, path102 = []) => {
     var _a5;
     for (const issue3 of error124.issues) {
       if (issue3.code === "invalid_union" && issue3.errors.length) {
-        issue3.errors.map((issues) => processError({ issues }, [...path101, ...issue3.path]));
+        issue3.errors.map((issues) => processError({ issues }, [...path102, ...issue3.path]));
       } else if (issue3.code === "invalid_key") {
-        processError({ issues: issue3.issues }, [...path101, ...issue3.path]);
+        processError({ issues: issue3.issues }, [...path102, ...issue3.path]);
       } else if (issue3.code === "invalid_element") {
-        processError({ issues: issue3.issues }, [...path101, ...issue3.path]);
+        processError({ issues: issue3.issues }, [...path102, ...issue3.path]);
       } else {
-        const fullpath = [...path101, ...issue3.path];
+        const fullpath = [...path102, ...issue3.path];
         if (fullpath.length === 0) {
           result.errors.push(mapper(issue3));
           continue;
@@ -17231,8 +17284,8 @@ function treeifyError2(error123, mapper = (issue3) => issue3.message) {
 }
 function toDotPath2(_path) {
   const segs = [];
-  const path101 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path101) {
+  const path102 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path102) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -17558,8 +17611,8 @@ function datetime3(args) {
   if (args.offset)
     opts.push(`([+-](?:[01]\\d|2[0-3]):[0-5]\\d)`);
   const qualified = `${timeSource2({ precision: args.precision, seconds: true })}(?:${opts.join("|")})`;
-  const timeRegex = args.local ? `${qualified}|${timeSource2({ precision: args.precision })}` : qualified;
-  return new RegExp(`^${dateSource2}T(?:${timeRegex})$`);
+  const timeRegex2 = args.local ? `${qualified}|${timeSource2({ precision: args.precision })}` : qualified;
+  return new RegExp(`^${dateSource2}T(?:${timeRegex2})$`);
 }
 function fixedBase642(bodyLength, padding) {
   return new RegExp(`^[A-Za-z0-9+/]{${bodyLength}}${padding}$`);
@@ -18900,7 +18953,7 @@ var init_schemas = __esm({
         const runChecks = (payload, checks2, ctx) => {
           if (payload.memo)
             return payload;
-          let isAborted = aborted2(payload);
+          let isAborted2 = aborted2(payload);
           let asyncResult;
           for (const ch of checks2) {
             if (ch._zod.def.when) {
@@ -18909,7 +18962,7 @@ var init_schemas = __esm({
               const shouldRun2 = ch._zod.def.when(payload);
               if (!shouldRun2)
                 continue;
-            } else if (isAborted) {
+            } else if (isAborted2) {
               continue;
             }
             const currLen = payload.issues.length;
@@ -18924,16 +18977,16 @@ var init_schemas = __esm({
                 if (nextLen === currLen)
                   return;
                 attachSchema2(payload.issues, currLen, inst);
-                if (!isAborted)
-                  isAborted = aborted2(payload, currLen);
+                if (!isAborted2)
+                  isAborted2 = aborted2(payload, currLen);
               });
             } else {
               const nextLen = payload.issues.length;
               if (nextLen === currLen)
                 continue;
               attachSchema2(payload.issues, currLen, inst);
-              if (!isAborted)
-                isAborted = aborted2(payload, currLen);
+              if (!isAborted2)
+                isAborted2 = aborted2(payload, currLen);
             }
           }
           if (asyncResult) {
@@ -31917,8 +31970,8 @@ function foldObjects2(members3) {
   }
   const properties = {};
   const required3 = /* @__PURE__ */ new Set();
-  for (const object3 of objects) {
-    for (const key in object3.properties) {
+  for (const object4 of objects) {
+    for (const key in object4.properties) {
       if (Object.prototype.hasOwnProperty.call(properties, key))
         continue;
       const parts = [];
@@ -31932,18 +31985,18 @@ function foldObjects2(members3) {
       const merged = parts.length === 1 ? parts[0] : foldObjects2(parts) ?? { allOf: parts };
       assignProp2(properties, key, merged);
     }
-    for (const key of object3.required ?? [])
+    for (const key of object4.required ?? [])
       required3.add(key);
   }
   const folded = { type: "object", properties };
   if (required3.size)
     folded.required = [...required3];
-  if (objects.every((object3) => object3.additionalProperties === false)) {
+  if (objects.every((object4) => object4.additionalProperties === false)) {
     folded.additionalProperties = false;
   } else {
     const constraints = [];
-    for (const object3 of objects) {
-      const constraint = undeclaredConstraint2(object3);
+    for (const object4 of objects) {
+      const constraint = undeclaredConstraint2(object4);
       if (constraint && !constraints.some((seen) => JSON.stringify(seen) === JSON.stringify(constraint)))
         constraints.push(constraint);
     }
@@ -35203,7 +35256,7 @@ var init_compat = __esm({
       invalid_value: "invalid_value",
       custom: "custom"
     };
-    /* @__PURE__ */ (function(ZodFirstPartyTypeKind3) {
+    /* @__PURE__ */ (function(ZodFirstPartyTypeKind4) {
     })(ZodFirstPartyTypeKind2 || (ZodFirstPartyTypeKind2 = {}));
   }
 });
@@ -35264,13 +35317,13 @@ function resolveRef2(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path101 = ref.slice(1).split("/").filter(Boolean);
-  if (path101.length === 0) {
+  const path102 = ref.slice(1).split("/").filter(Boolean);
+  if (path102.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path101[0] === defsKey) {
-    const key = path101[1] === void 0 ? void 0 : decodeJSONPointerSegment2(path101[1]);
+  if (path102[0] === defsKey) {
+    const key = path102[1] === void 0 ? void 0 : decodeJSONPointerSegment2(path102[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -36513,11 +36566,10386 @@ var init_external = __esm({
   }
 });
 
+// node_modules/zod/v4/classic/index.js
+var init_classic = __esm({
+  "node_modules/zod/v4/classic/index.js"() {
+    init_external();
+  }
+});
+
+// node_modules/zod/v4/index.js
+var init_v4 = __esm({
+  "node_modules/zod/v4/index.js"() {
+    init_classic();
+  }
+});
+
+// node_modules/@modelcontextprotocol/sdk/dist/esm/types.js
+function assertCompleteRequestPrompt(request) {
+  if (request.params.ref.type !== "ref/prompt") {
+    throw new TypeError(`Expected CompleteRequestPrompt, but got ${request.params.ref.type}`);
+  }
+  void request;
+}
+function assertCompleteRequestResourceTemplate(request) {
+  if (request.params.ref.type !== "ref/resource") {
+    throw new TypeError(`Expected CompleteRequestResourceTemplate, but got ${request.params.ref.type}`);
+  }
+  void request;
+}
+var LATEST_PROTOCOL_VERSION, SUPPORTED_PROTOCOL_VERSIONS, RELATED_TASK_META_KEY, JSONRPC_VERSION, AssertObjectSchema, ProgressTokenSchema, CursorSchema, TaskCreationParamsSchema, TaskMetadataSchema, RelatedTaskMetadataSchema, RequestMetaSchema, BaseRequestParamsSchema, TaskAugmentedRequestParamsSchema, isTaskAugmentedRequestParams, RequestSchema, NotificationsParamsSchema, NotificationSchema, ResultSchema, RequestIdSchema, JSONRPCRequestSchema, isJSONRPCRequest, JSONRPCNotificationSchema, isJSONRPCNotification, JSONRPCResultResponseSchema, isJSONRPCResultResponse, ErrorCode, JSONRPCErrorResponseSchema, isJSONRPCErrorResponse, JSONRPCMessageSchema, JSONRPCResponseSchema, EmptyResultSchema, CancelledNotificationParamsSchema, CancelledNotificationSchema, IconSchema, IconsSchema, BaseMetadataSchema, ImplementationSchema, FormElicitationCapabilitySchema, ElicitationCapabilitySchema, ClientTasksCapabilitySchema, ServerTasksCapabilitySchema, ClientCapabilitiesSchema, InitializeRequestParamsSchema, InitializeRequestSchema, ServerCapabilitiesSchema, InitializeResultSchema, InitializedNotificationSchema, PingRequestSchema, ProgressSchema, ProgressNotificationParamsSchema, ProgressNotificationSchema, PaginatedRequestParamsSchema, PaginatedRequestSchema, PaginatedResultSchema, TaskStatusSchema, TaskSchema, CreateTaskResultSchema, TaskStatusNotificationParamsSchema, TaskStatusNotificationSchema, GetTaskRequestSchema, GetTaskResultSchema, GetTaskPayloadRequestSchema, GetTaskPayloadResultSchema, ListTasksRequestSchema, ListTasksResultSchema, CancelTaskRequestSchema, CancelTaskResultSchema, ResourceContentsSchema, TextResourceContentsSchema, Base64Schema, BlobResourceContentsSchema, RoleSchema, AnnotationsSchema, ResourceSchema, ResourceTemplateSchema, ListResourcesRequestSchema, ListResourcesResultSchema, ListResourceTemplatesRequestSchema, ListResourceTemplatesResultSchema, ResourceRequestParamsSchema, ReadResourceRequestParamsSchema, ReadResourceRequestSchema, ReadResourceResultSchema, ResourceListChangedNotificationSchema, SubscribeRequestParamsSchema, SubscribeRequestSchema, UnsubscribeRequestParamsSchema, UnsubscribeRequestSchema, ResourceUpdatedNotificationParamsSchema, ResourceUpdatedNotificationSchema, PromptArgumentSchema, PromptSchema, ListPromptsRequestSchema, ListPromptsResultSchema, GetPromptRequestParamsSchema, GetPromptRequestSchema, TextContentSchema, ImageContentSchema, AudioContentSchema, ToolUseContentSchema, EmbeddedResourceSchema, ResourceLinkSchema, ContentBlockSchema, PromptMessageSchema, GetPromptResultSchema, PromptListChangedNotificationSchema, ToolAnnotationsSchema, ToolExecutionSchema, ToolSchema, ListToolsRequestSchema, ListToolsResultSchema, CallToolResultSchema, CompatibilityCallToolResultSchema, CallToolRequestParamsSchema, CallToolRequestSchema, ToolListChangedNotificationSchema, ListChangedOptionsBaseSchema, LoggingLevelSchema, SetLevelRequestParamsSchema, SetLevelRequestSchema, LoggingMessageNotificationParamsSchema, LoggingMessageNotificationSchema, ModelHintSchema, ModelPreferencesSchema, ToolChoiceSchema, ToolResultContentSchema, SamplingContentSchema, SamplingMessageContentBlockSchema, SamplingMessageSchema, CreateMessageRequestParamsSchema, CreateMessageRequestSchema, CreateMessageResultSchema, CreateMessageResultWithToolsSchema, BooleanSchemaSchema, StringSchemaSchema, NumberSchemaSchema, UntitledSingleSelectEnumSchemaSchema, TitledSingleSelectEnumSchemaSchema, LegacyTitledEnumSchemaSchema, SingleSelectEnumSchemaSchema, UntitledMultiSelectEnumSchemaSchema, TitledMultiSelectEnumSchemaSchema, MultiSelectEnumSchemaSchema, EnumSchemaSchema, PrimitiveSchemaDefinitionSchema, ElicitRequestFormParamsSchema, ElicitRequestURLParamsSchema, ElicitRequestParamsSchema, ElicitRequestSchema, ElicitationCompleteNotificationParamsSchema, ElicitationCompleteNotificationSchema, ElicitResultSchema, ResourceTemplateReferenceSchema, PromptReferenceSchema, CompleteRequestParamsSchema, CompleteRequestSchema, CompleteResultSchema, RootSchema, ListRootsRequestSchema, ListRootsResultSchema, RootsListChangedNotificationSchema, ClientRequestSchema, ClientNotificationSchema, ClientResultSchema, ServerRequestSchema, ServerNotificationSchema, ServerResultSchema, McpError, UrlElicitationRequiredError;
+var init_types = __esm({
+  "node_modules/@modelcontextprotocol/sdk/dist/esm/types.js"() {
+    init_v4();
+    LATEST_PROTOCOL_VERSION = "2025-11-25";
+    SUPPORTED_PROTOCOL_VERSIONS = [LATEST_PROTOCOL_VERSION, "2025-06-18", "2025-03-26", "2024-11-05", "2024-10-07"];
+    RELATED_TASK_META_KEY = "io.modelcontextprotocol/related-task";
+    JSONRPC_VERSION = "2.0";
+    AssertObjectSchema = custom2((v) => v !== null && (typeof v === "object" || typeof v === "function"));
+    ProgressTokenSchema = union2([string5(), number5().int()]);
+    CursorSchema = string5();
+    TaskCreationParamsSchema = looseObject2({
+      /**
+       * Requested duration in milliseconds to retain task from creation.
+       */
+      ttl: number5().optional(),
+      /**
+       * Time in milliseconds to wait between task status requests.
+       */
+      pollInterval: number5().optional()
+    });
+    TaskMetadataSchema = object2({
+      ttl: number5().optional()
+    });
+    RelatedTaskMetadataSchema = object2({
+      taskId: string5()
+    });
+    RequestMetaSchema = looseObject2({
+      /**
+       * If specified, the caller is requesting out-of-band progress notifications for this request (as represented by notifications/progress). The value of this parameter is an opaque token that will be attached to any subsequent notifications. The receiver is not obligated to provide these notifications.
+       */
+      progressToken: ProgressTokenSchema.optional(),
+      /**
+       * If specified, this request is related to the provided task.
+       */
+      [RELATED_TASK_META_KEY]: RelatedTaskMetadataSchema.optional()
+    });
+    BaseRequestParamsSchema = object2({
+      /**
+       * See [General fields: `_meta`](/specification/draft/basic/index#meta) for notes on `_meta` usage.
+       */
+      _meta: RequestMetaSchema.optional()
+    });
+    TaskAugmentedRequestParamsSchema = BaseRequestParamsSchema.extend({
+      /**
+       * If specified, the caller is requesting task-augmented execution for this request.
+       * The request will return a CreateTaskResult immediately, and the actual result can be
+       * retrieved later via tasks/result.
+       *
+       * Task augmentation is subject to capability negotiation - receivers MUST declare support
+       * for task augmentation of specific request types in their capabilities.
+       */
+      task: TaskMetadataSchema.optional()
+    });
+    isTaskAugmentedRequestParams = (value) => TaskAugmentedRequestParamsSchema.safeParse(value).success;
+    RequestSchema = object2({
+      method: string5(),
+      params: BaseRequestParamsSchema.loose().optional()
+    });
+    NotificationsParamsSchema = object2({
+      /**
+       * See [MCP specification](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/47339c03c143bb4ec01a26e721a1b8fe66634ebe/docs/specification/draft/basic/index.mdx#general-fields)
+       * for notes on _meta usage.
+       */
+      _meta: RequestMetaSchema.optional()
+    });
+    NotificationSchema = object2({
+      method: string5(),
+      params: NotificationsParamsSchema.loose().optional()
+    });
+    ResultSchema = looseObject2({
+      /**
+       * See [MCP specification](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/47339c03c143bb4ec01a26e721a1b8fe66634ebe/docs/specification/draft/basic/index.mdx#general-fields)
+       * for notes on _meta usage.
+       */
+      _meta: RequestMetaSchema.optional()
+    });
+    RequestIdSchema = union2([string5(), number5().int()]);
+    JSONRPCRequestSchema = object2({
+      jsonrpc: literal2(JSONRPC_VERSION),
+      id: RequestIdSchema,
+      ...RequestSchema.shape
+    }).strict();
+    isJSONRPCRequest = (value) => JSONRPCRequestSchema.safeParse(value).success;
+    JSONRPCNotificationSchema = object2({
+      jsonrpc: literal2(JSONRPC_VERSION),
+      ...NotificationSchema.shape
+    }).strict();
+    isJSONRPCNotification = (value) => JSONRPCNotificationSchema.safeParse(value).success;
+    JSONRPCResultResponseSchema = object2({
+      jsonrpc: literal2(JSONRPC_VERSION),
+      id: RequestIdSchema,
+      result: ResultSchema
+    }).strict();
+    isJSONRPCResultResponse = (value) => JSONRPCResultResponseSchema.safeParse(value).success;
+    (function(ErrorCode2) {
+      ErrorCode2[ErrorCode2["ConnectionClosed"] = -32e3] = "ConnectionClosed";
+      ErrorCode2[ErrorCode2["RequestTimeout"] = -32001] = "RequestTimeout";
+      ErrorCode2[ErrorCode2["ParseError"] = -32700] = "ParseError";
+      ErrorCode2[ErrorCode2["InvalidRequest"] = -32600] = "InvalidRequest";
+      ErrorCode2[ErrorCode2["MethodNotFound"] = -32601] = "MethodNotFound";
+      ErrorCode2[ErrorCode2["InvalidParams"] = -32602] = "InvalidParams";
+      ErrorCode2[ErrorCode2["InternalError"] = -32603] = "InternalError";
+      ErrorCode2[ErrorCode2["UrlElicitationRequired"] = -32042] = "UrlElicitationRequired";
+    })(ErrorCode || (ErrorCode = {}));
+    JSONRPCErrorResponseSchema = object2({
+      jsonrpc: literal2(JSONRPC_VERSION),
+      id: RequestIdSchema.optional(),
+      error: object2({
+        /**
+         * The error type that occurred.
+         */
+        code: number5().int(),
+        /**
+         * A short description of the error. The message SHOULD be limited to a concise single sentence.
+         */
+        message: string5(),
+        /**
+         * Additional information about the error. The value of this member is defined by the sender (e.g. detailed error information, nested errors etc.).
+         */
+        data: unknown2().optional()
+      })
+    }).strict();
+    isJSONRPCErrorResponse = (value) => JSONRPCErrorResponseSchema.safeParse(value).success;
+    JSONRPCMessageSchema = union2([
+      JSONRPCRequestSchema,
+      JSONRPCNotificationSchema,
+      JSONRPCResultResponseSchema,
+      JSONRPCErrorResponseSchema
+    ]);
+    JSONRPCResponseSchema = union2([JSONRPCResultResponseSchema, JSONRPCErrorResponseSchema]);
+    EmptyResultSchema = ResultSchema.strict();
+    CancelledNotificationParamsSchema = NotificationsParamsSchema.extend({
+      /**
+       * The ID of the request to cancel.
+       *
+       * This MUST correspond to the ID of a request previously issued in the same direction.
+       */
+      requestId: RequestIdSchema.optional(),
+      /**
+       * An optional string describing the reason for the cancellation. This MAY be logged or presented to the user.
+       */
+      reason: string5().optional()
+    });
+    CancelledNotificationSchema = NotificationSchema.extend({
+      method: literal2("notifications/cancelled"),
+      params: CancelledNotificationParamsSchema
+    });
+    IconSchema = object2({
+      /**
+       * URL or data URI for the icon.
+       */
+      src: string5(),
+      /**
+       * Optional MIME type for the icon.
+       */
+      mimeType: string5().optional(),
+      /**
+       * Optional array of strings that specify sizes at which the icon can be used.
+       * Each string should be in WxH format (e.g., `"48x48"`, `"96x96"`) or `"any"` for scalable formats like SVG.
+       *
+       * If not provided, the client should assume that the icon can be used at any size.
+       */
+      sizes: array2(string5()).optional(),
+      /**
+       * Optional specifier for the theme this icon is designed for. `light` indicates
+       * the icon is designed to be used with a light background, and `dark` indicates
+       * the icon is designed to be used with a dark background.
+       *
+       * If not provided, the client should assume the icon can be used with any theme.
+       */
+      theme: _enum4(["light", "dark"]).optional()
+    });
+    IconsSchema = object2({
+      /**
+       * Optional set of sized icons that the client can display in a user interface.
+       *
+       * Clients that support rendering icons MUST support at least the following MIME types:
+       * - `image/png` - PNG images (safe, universal compatibility)
+       * - `image/jpeg` (and `image/jpg`) - JPEG images (safe, universal compatibility)
+       *
+       * Clients that support rendering icons SHOULD also support:
+       * - `image/svg+xml` - SVG images (scalable but requires security precautions)
+       * - `image/webp` - WebP images (modern, efficient format)
+       */
+      icons: array2(IconSchema).optional()
+    });
+    BaseMetadataSchema = object2({
+      /** Intended for programmatic or logical use, but used as a display name in past specs or fallback */
+      name: string5(),
+      /**
+       * Intended for UI and end-user contexts — optimized to be human-readable and easily understood,
+       * even by those unfamiliar with domain-specific terminology.
+       *
+       * If not provided, the name should be used for display (except for Tool,
+       * where `annotations.title` should be given precedence over using `name`,
+       * if present).
+       */
+      title: string5().optional()
+    });
+    ImplementationSchema = BaseMetadataSchema.extend({
+      ...BaseMetadataSchema.shape,
+      ...IconsSchema.shape,
+      version: string5(),
+      /**
+       * An optional URL of the website for this implementation.
+       */
+      websiteUrl: string5().optional(),
+      /**
+       * An optional human-readable description of what this implementation does.
+       *
+       * This can be used by clients or servers to provide context about their purpose
+       * and capabilities. For example, a server might describe the types of resources
+       * or tools it provides, while a client might describe its intended use case.
+       */
+      description: string5().optional()
+    });
+    FormElicitationCapabilitySchema = intersection2(object2({
+      applyDefaults: boolean5().optional()
+    }), record2(string5(), unknown2()));
+    ElicitationCapabilitySchema = preprocess2((value) => {
+      if (value && typeof value === "object" && !Array.isArray(value)) {
+        if (Object.keys(value).length === 0) {
+          return { form: {} };
+        }
+      }
+      return value;
+    }, intersection2(object2({
+      form: FormElicitationCapabilitySchema.optional(),
+      url: AssertObjectSchema.optional()
+    }), record2(string5(), unknown2()).optional()));
+    ClientTasksCapabilitySchema = looseObject2({
+      /**
+       * Present if the client supports listing tasks.
+       */
+      list: AssertObjectSchema.optional(),
+      /**
+       * Present if the client supports cancelling tasks.
+       */
+      cancel: AssertObjectSchema.optional(),
+      /**
+       * Capabilities for task creation on specific request types.
+       */
+      requests: looseObject2({
+        /**
+         * Task support for sampling requests.
+         */
+        sampling: looseObject2({
+          createMessage: AssertObjectSchema.optional()
+        }).optional(),
+        /**
+         * Task support for elicitation requests.
+         */
+        elicitation: looseObject2({
+          create: AssertObjectSchema.optional()
+        }).optional()
+      }).optional()
+    });
+    ServerTasksCapabilitySchema = looseObject2({
+      /**
+       * Present if the server supports listing tasks.
+       */
+      list: AssertObjectSchema.optional(),
+      /**
+       * Present if the server supports cancelling tasks.
+       */
+      cancel: AssertObjectSchema.optional(),
+      /**
+       * Capabilities for task creation on specific request types.
+       */
+      requests: looseObject2({
+        /**
+         * Task support for tool requests.
+         */
+        tools: looseObject2({
+          call: AssertObjectSchema.optional()
+        }).optional()
+      }).optional()
+    });
+    ClientCapabilitiesSchema = object2({
+      /**
+       * Experimental, non-standard capabilities that the client supports.
+       */
+      experimental: record2(string5(), AssertObjectSchema).optional(),
+      /**
+       * Present if the client supports sampling from an LLM.
+       */
+      sampling: object2({
+        /**
+         * Present if the client supports context inclusion via includeContext parameter.
+         * If not declared, servers SHOULD only use `includeContext: "none"` (or omit it).
+         */
+        context: AssertObjectSchema.optional(),
+        /**
+         * Present if the client supports tool use via tools and toolChoice parameters.
+         */
+        tools: AssertObjectSchema.optional()
+      }).optional(),
+      /**
+       * Present if the client supports eliciting user input.
+       */
+      elicitation: ElicitationCapabilitySchema.optional(),
+      /**
+       * Present if the client supports listing roots.
+       */
+      roots: object2({
+        /**
+         * Whether the client supports issuing notifications for changes to the roots list.
+         */
+        listChanged: boolean5().optional()
+      }).optional(),
+      /**
+       * Present if the client supports task creation.
+       */
+      tasks: ClientTasksCapabilitySchema.optional(),
+      /**
+       * Extensions that the client supports. Keys are extension identifiers (vendor-prefix/extension-name).
+       */
+      extensions: record2(string5(), AssertObjectSchema).optional()
+    });
+    InitializeRequestParamsSchema = BaseRequestParamsSchema.extend({
+      /**
+       * The latest version of the Model Context Protocol that the client supports. The client MAY decide to support older versions as well.
+       */
+      protocolVersion: string5(),
+      capabilities: ClientCapabilitiesSchema,
+      clientInfo: ImplementationSchema
+    });
+    InitializeRequestSchema = RequestSchema.extend({
+      method: literal2("initialize"),
+      params: InitializeRequestParamsSchema
+    });
+    ServerCapabilitiesSchema = object2({
+      /**
+       * Experimental, non-standard capabilities that the server supports.
+       */
+      experimental: record2(string5(), AssertObjectSchema).optional(),
+      /**
+       * Present if the server supports sending log messages to the client.
+       */
+      logging: AssertObjectSchema.optional(),
+      /**
+       * Present if the server supports sending completions to the client.
+       */
+      completions: AssertObjectSchema.optional(),
+      /**
+       * Present if the server offers any prompt templates.
+       */
+      prompts: object2({
+        /**
+         * Whether this server supports issuing notifications for changes to the prompt list.
+         */
+        listChanged: boolean5().optional()
+      }).optional(),
+      /**
+       * Present if the server offers any resources to read.
+       */
+      resources: object2({
+        /**
+         * Whether this server supports clients subscribing to resource updates.
+         */
+        subscribe: boolean5().optional(),
+        /**
+         * Whether this server supports issuing notifications for changes to the resource list.
+         */
+        listChanged: boolean5().optional()
+      }).optional(),
+      /**
+       * Present if the server offers any tools to call.
+       */
+      tools: object2({
+        /**
+         * Whether this server supports issuing notifications for changes to the tool list.
+         */
+        listChanged: boolean5().optional()
+      }).optional(),
+      /**
+       * Present if the server supports task creation.
+       */
+      tasks: ServerTasksCapabilitySchema.optional(),
+      /**
+       * Extensions that the server supports. Keys are extension identifiers (vendor-prefix/extension-name).
+       */
+      extensions: record2(string5(), AssertObjectSchema).optional()
+    });
+    InitializeResultSchema = ResultSchema.extend({
+      /**
+       * The version of the Model Context Protocol that the server wants to use. This may not match the version that the client requested. If the client cannot support this version, it MUST disconnect.
+       */
+      protocolVersion: string5(),
+      capabilities: ServerCapabilitiesSchema,
+      serverInfo: ImplementationSchema,
+      /**
+       * Instructions describing how to use the server and its features.
+       *
+       * This can be used by clients to improve the LLM's understanding of available tools, resources, etc. It can be thought of like a "hint" to the model. For example, this information MAY be added to the system prompt.
+       */
+      instructions: string5().optional()
+    });
+    InitializedNotificationSchema = NotificationSchema.extend({
+      method: literal2("notifications/initialized"),
+      params: NotificationsParamsSchema.optional()
+    });
+    PingRequestSchema = RequestSchema.extend({
+      method: literal2("ping"),
+      params: BaseRequestParamsSchema.optional()
+    });
+    ProgressSchema = object2({
+      /**
+       * The progress thus far. This should increase every time progress is made, even if the total is unknown.
+       */
+      progress: number5(),
+      /**
+       * Total number of items to process (or total progress required), if known.
+       */
+      total: optional2(number5()),
+      /**
+       * An optional message describing the current progress.
+       */
+      message: optional2(string5())
+    });
+    ProgressNotificationParamsSchema = object2({
+      ...NotificationsParamsSchema.shape,
+      ...ProgressSchema.shape,
+      /**
+       * The progress token which was given in the initial request, used to associate this notification with the request that is proceeding.
+       */
+      progressToken: ProgressTokenSchema
+    });
+    ProgressNotificationSchema = NotificationSchema.extend({
+      method: literal2("notifications/progress"),
+      params: ProgressNotificationParamsSchema
+    });
+    PaginatedRequestParamsSchema = BaseRequestParamsSchema.extend({
+      /**
+       * An opaque token representing the current pagination position.
+       * If provided, the server should return results starting after this cursor.
+       */
+      cursor: CursorSchema.optional()
+    });
+    PaginatedRequestSchema = RequestSchema.extend({
+      params: PaginatedRequestParamsSchema.optional()
+    });
+    PaginatedResultSchema = ResultSchema.extend({
+      /**
+       * An opaque token representing the pagination position after the last returned result.
+       * If present, there may be more results available.
+       */
+      nextCursor: CursorSchema.optional()
+    });
+    TaskStatusSchema = _enum4(["working", "input_required", "completed", "failed", "cancelled"]);
+    TaskSchema = object2({
+      taskId: string5(),
+      status: TaskStatusSchema,
+      /**
+       * Time in milliseconds to keep task results available after completion.
+       * If null, the task has unlimited lifetime until manually cleaned up.
+       */
+      ttl: union2([number5(), _null6()]),
+      /**
+       * ISO 8601 timestamp when the task was created.
+       */
+      createdAt: string5(),
+      /**
+       * ISO 8601 timestamp when the task was last updated.
+       */
+      lastUpdatedAt: string5(),
+      pollInterval: optional2(number5()),
+      /**
+       * Optional diagnostic message for failed tasks or other status information.
+       */
+      statusMessage: optional2(string5())
+    });
+    CreateTaskResultSchema = ResultSchema.extend({
+      task: TaskSchema
+    });
+    TaskStatusNotificationParamsSchema = NotificationsParamsSchema.merge(TaskSchema);
+    TaskStatusNotificationSchema = NotificationSchema.extend({
+      method: literal2("notifications/tasks/status"),
+      params: TaskStatusNotificationParamsSchema
+    });
+    GetTaskRequestSchema = RequestSchema.extend({
+      method: literal2("tasks/get"),
+      params: BaseRequestParamsSchema.extend({
+        taskId: string5()
+      })
+    });
+    GetTaskResultSchema = ResultSchema.merge(TaskSchema);
+    GetTaskPayloadRequestSchema = RequestSchema.extend({
+      method: literal2("tasks/result"),
+      params: BaseRequestParamsSchema.extend({
+        taskId: string5()
+      })
+    });
+    GetTaskPayloadResultSchema = ResultSchema.loose();
+    ListTasksRequestSchema = PaginatedRequestSchema.extend({
+      method: literal2("tasks/list")
+    });
+    ListTasksResultSchema = PaginatedResultSchema.extend({
+      tasks: array2(TaskSchema)
+    });
+    CancelTaskRequestSchema = RequestSchema.extend({
+      method: literal2("tasks/cancel"),
+      params: BaseRequestParamsSchema.extend({
+        taskId: string5()
+      })
+    });
+    CancelTaskResultSchema = ResultSchema.merge(TaskSchema);
+    ResourceContentsSchema = object2({
+      /**
+       * The URI of this resource.
+       */
+      uri: string5(),
+      /**
+       * The MIME type of this resource, if known.
+       */
+      mimeType: optional2(string5()),
+      /**
+       * See [MCP specification](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/47339c03c143bb4ec01a26e721a1b8fe66634ebe/docs/specification/draft/basic/index.mdx#general-fields)
+       * for notes on _meta usage.
+       */
+      _meta: record2(string5(), unknown2()).optional()
+    });
+    TextResourceContentsSchema = ResourceContentsSchema.extend({
+      /**
+       * The text of the item. This must only be set if the item can actually be represented as text (not binary data).
+       */
+      text: string5()
+    });
+    Base64Schema = string5().refine((val) => {
+      try {
+        atob(val);
+        return true;
+      } catch {
+        return false;
+      }
+    }, { message: "Invalid Base64 string" });
+    BlobResourceContentsSchema = ResourceContentsSchema.extend({
+      /**
+       * A base64-encoded string representing the binary data of the item.
+       */
+      blob: Base64Schema
+    });
+    RoleSchema = _enum4(["user", "assistant"]);
+    AnnotationsSchema = object2({
+      /**
+       * Intended audience(s) for the resource.
+       */
+      audience: array2(RoleSchema).optional(),
+      /**
+       * Importance hint for the resource, from 0 (least) to 1 (most).
+       */
+      priority: number5().min(0).max(1).optional(),
+      /**
+       * ISO 8601 timestamp for the most recent modification.
+       */
+      lastModified: iso_exports2.datetime({ offset: true }).optional()
+    });
+    ResourceSchema = object2({
+      ...BaseMetadataSchema.shape,
+      ...IconsSchema.shape,
+      /**
+       * The URI of this resource.
+       */
+      uri: string5(),
+      /**
+       * A description of what this resource represents.
+       *
+       * This can be used by clients to improve the LLM's understanding of available resources. It can be thought of like a "hint" to the model.
+       */
+      description: optional2(string5()),
+      /**
+       * The MIME type of this resource, if known.
+       */
+      mimeType: optional2(string5()),
+      /**
+       * The size of the raw resource content, in bytes (i.e., before base64 encoding or any tokenization), if known.
+       *
+       * This can be used by Hosts to display file sizes and estimate context window usage.
+       */
+      size: optional2(number5()),
+      /**
+       * Optional annotations for the client.
+       */
+      annotations: AnnotationsSchema.optional(),
+      /**
+       * See [MCP specification](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/47339c03c143bb4ec01a26e721a1b8fe66634ebe/docs/specification/draft/basic/index.mdx#general-fields)
+       * for notes on _meta usage.
+       */
+      _meta: optional2(looseObject2({}))
+    });
+    ResourceTemplateSchema = object2({
+      ...BaseMetadataSchema.shape,
+      ...IconsSchema.shape,
+      /**
+       * A URI template (according to RFC 6570) that can be used to construct resource URIs.
+       */
+      uriTemplate: string5(),
+      /**
+       * A description of what this template is for.
+       *
+       * This can be used by clients to improve the LLM's understanding of available resources. It can be thought of like a "hint" to the model.
+       */
+      description: optional2(string5()),
+      /**
+       * The MIME type for all resources that match this template. This should only be included if all resources matching this template have the same type.
+       */
+      mimeType: optional2(string5()),
+      /**
+       * Optional annotations for the client.
+       */
+      annotations: AnnotationsSchema.optional(),
+      /**
+       * See [MCP specification](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/47339c03c143bb4ec01a26e721a1b8fe66634ebe/docs/specification/draft/basic/index.mdx#general-fields)
+       * for notes on _meta usage.
+       */
+      _meta: optional2(looseObject2({}))
+    });
+    ListResourcesRequestSchema = PaginatedRequestSchema.extend({
+      method: literal2("resources/list")
+    });
+    ListResourcesResultSchema = PaginatedResultSchema.extend({
+      resources: array2(ResourceSchema)
+    });
+    ListResourceTemplatesRequestSchema = PaginatedRequestSchema.extend({
+      method: literal2("resources/templates/list")
+    });
+    ListResourceTemplatesResultSchema = PaginatedResultSchema.extend({
+      resourceTemplates: array2(ResourceTemplateSchema)
+    });
+    ResourceRequestParamsSchema = BaseRequestParamsSchema.extend({
+      /**
+       * The URI of the resource to read. The URI can use any protocol; it is up to the server how to interpret it.
+       *
+       * @format uri
+       */
+      uri: string5()
+    });
+    ReadResourceRequestParamsSchema = ResourceRequestParamsSchema;
+    ReadResourceRequestSchema = RequestSchema.extend({
+      method: literal2("resources/read"),
+      params: ReadResourceRequestParamsSchema
+    });
+    ReadResourceResultSchema = ResultSchema.extend({
+      contents: array2(union2([TextResourceContentsSchema, BlobResourceContentsSchema]))
+    });
+    ResourceListChangedNotificationSchema = NotificationSchema.extend({
+      method: literal2("notifications/resources/list_changed"),
+      params: NotificationsParamsSchema.optional()
+    });
+    SubscribeRequestParamsSchema = ResourceRequestParamsSchema;
+    SubscribeRequestSchema = RequestSchema.extend({
+      method: literal2("resources/subscribe"),
+      params: SubscribeRequestParamsSchema
+    });
+    UnsubscribeRequestParamsSchema = ResourceRequestParamsSchema;
+    UnsubscribeRequestSchema = RequestSchema.extend({
+      method: literal2("resources/unsubscribe"),
+      params: UnsubscribeRequestParamsSchema
+    });
+    ResourceUpdatedNotificationParamsSchema = NotificationsParamsSchema.extend({
+      /**
+       * The URI of the resource that has been updated. This might be a sub-resource of the one that the client actually subscribed to.
+       */
+      uri: string5()
+    });
+    ResourceUpdatedNotificationSchema = NotificationSchema.extend({
+      method: literal2("notifications/resources/updated"),
+      params: ResourceUpdatedNotificationParamsSchema
+    });
+    PromptArgumentSchema = object2({
+      /**
+       * The name of the argument.
+       */
+      name: string5(),
+      /**
+       * A human-readable description of the argument.
+       */
+      description: optional2(string5()),
+      /**
+       * Whether this argument must be provided.
+       */
+      required: optional2(boolean5())
+    });
+    PromptSchema = object2({
+      ...BaseMetadataSchema.shape,
+      ...IconsSchema.shape,
+      /**
+       * An optional description of what this prompt provides
+       */
+      description: optional2(string5()),
+      /**
+       * A list of arguments to use for templating the prompt.
+       */
+      arguments: optional2(array2(PromptArgumentSchema)),
+      /**
+       * See [MCP specification](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/47339c03c143bb4ec01a26e721a1b8fe66634ebe/docs/specification/draft/basic/index.mdx#general-fields)
+       * for notes on _meta usage.
+       */
+      _meta: optional2(looseObject2({}))
+    });
+    ListPromptsRequestSchema = PaginatedRequestSchema.extend({
+      method: literal2("prompts/list")
+    });
+    ListPromptsResultSchema = PaginatedResultSchema.extend({
+      prompts: array2(PromptSchema)
+    });
+    GetPromptRequestParamsSchema = BaseRequestParamsSchema.extend({
+      /**
+       * The name of the prompt or prompt template.
+       */
+      name: string5(),
+      /**
+       * Arguments to use for templating the prompt.
+       */
+      arguments: record2(string5(), string5()).optional()
+    });
+    GetPromptRequestSchema = RequestSchema.extend({
+      method: literal2("prompts/get"),
+      params: GetPromptRequestParamsSchema
+    });
+    TextContentSchema = object2({
+      type: literal2("text"),
+      /**
+       * The text content of the message.
+       */
+      text: string5(),
+      /**
+       * Optional annotations for the client.
+       */
+      annotations: AnnotationsSchema.optional(),
+      /**
+       * See [MCP specification](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/47339c03c143bb4ec01a26e721a1b8fe66634ebe/docs/specification/draft/basic/index.mdx#general-fields)
+       * for notes on _meta usage.
+       */
+      _meta: record2(string5(), unknown2()).optional()
+    });
+    ImageContentSchema = object2({
+      type: literal2("image"),
+      /**
+       * The base64-encoded image data.
+       */
+      data: Base64Schema,
+      /**
+       * The MIME type of the image. Different providers may support different image types.
+       */
+      mimeType: string5(),
+      /**
+       * Optional annotations for the client.
+       */
+      annotations: AnnotationsSchema.optional(),
+      /**
+       * See [MCP specification](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/47339c03c143bb4ec01a26e721a1b8fe66634ebe/docs/specification/draft/basic/index.mdx#general-fields)
+       * for notes on _meta usage.
+       */
+      _meta: record2(string5(), unknown2()).optional()
+    });
+    AudioContentSchema = object2({
+      type: literal2("audio"),
+      /**
+       * The base64-encoded audio data.
+       */
+      data: Base64Schema,
+      /**
+       * The MIME type of the audio. Different providers may support different audio types.
+       */
+      mimeType: string5(),
+      /**
+       * Optional annotations for the client.
+       */
+      annotations: AnnotationsSchema.optional(),
+      /**
+       * See [MCP specification](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/47339c03c143bb4ec01a26e721a1b8fe66634ebe/docs/specification/draft/basic/index.mdx#general-fields)
+       * for notes on _meta usage.
+       */
+      _meta: record2(string5(), unknown2()).optional()
+    });
+    ToolUseContentSchema = object2({
+      type: literal2("tool_use"),
+      /**
+       * The name of the tool to invoke.
+       * Must match a tool name from the request's tools array.
+       */
+      name: string5(),
+      /**
+       * Unique identifier for this tool call.
+       * Used to correlate with ToolResultContent in subsequent messages.
+       */
+      id: string5(),
+      /**
+       * Arguments to pass to the tool.
+       * Must conform to the tool's inputSchema.
+       */
+      input: record2(string5(), unknown2()),
+      /**
+       * See [MCP specification](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/47339c03c143bb4ec01a26e721a1b8fe66634ebe/docs/specification/draft/basic/index.mdx#general-fields)
+       * for notes on _meta usage.
+       */
+      _meta: record2(string5(), unknown2()).optional()
+    });
+    EmbeddedResourceSchema = object2({
+      type: literal2("resource"),
+      resource: union2([TextResourceContentsSchema, BlobResourceContentsSchema]),
+      /**
+       * Optional annotations for the client.
+       */
+      annotations: AnnotationsSchema.optional(),
+      /**
+       * See [MCP specification](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/47339c03c143bb4ec01a26e721a1b8fe66634ebe/docs/specification/draft/basic/index.mdx#general-fields)
+       * for notes on _meta usage.
+       */
+      _meta: record2(string5(), unknown2()).optional()
+    });
+    ResourceLinkSchema = ResourceSchema.extend({
+      type: literal2("resource_link")
+    });
+    ContentBlockSchema = union2([
+      TextContentSchema,
+      ImageContentSchema,
+      AudioContentSchema,
+      ResourceLinkSchema,
+      EmbeddedResourceSchema
+    ]);
+    PromptMessageSchema = object2({
+      role: RoleSchema,
+      content: ContentBlockSchema
+    });
+    GetPromptResultSchema = ResultSchema.extend({
+      /**
+       * An optional description for the prompt.
+       */
+      description: string5().optional(),
+      messages: array2(PromptMessageSchema)
+    });
+    PromptListChangedNotificationSchema = NotificationSchema.extend({
+      method: literal2("notifications/prompts/list_changed"),
+      params: NotificationsParamsSchema.optional()
+    });
+    ToolAnnotationsSchema = object2({
+      /**
+       * A human-readable title for the tool.
+       */
+      title: string5().optional(),
+      /**
+       * If true, the tool does not modify its environment.
+       *
+       * Default: false
+       */
+      readOnlyHint: boolean5().optional(),
+      /**
+       * If true, the tool may perform destructive updates to its environment.
+       * If false, the tool performs only additive updates.
+       *
+       * (This property is meaningful only when `readOnlyHint == false`)
+       *
+       * Default: true
+       */
+      destructiveHint: boolean5().optional(),
+      /**
+       * If true, calling the tool repeatedly with the same arguments
+       * will have no additional effect on the its environment.
+       *
+       * (This property is meaningful only when `readOnlyHint == false`)
+       *
+       * Default: false
+       */
+      idempotentHint: boolean5().optional(),
+      /**
+       * If true, this tool may interact with an "open world" of external
+       * entities. If false, the tool's domain of interaction is closed.
+       * For example, the world of a web search tool is open, whereas that
+       * of a memory tool is not.
+       *
+       * Default: true
+       */
+      openWorldHint: boolean5().optional()
+    });
+    ToolExecutionSchema = object2({
+      /**
+       * Indicates the tool's preference for task-augmented execution.
+       * - "required": Clients MUST invoke the tool as a task
+       * - "optional": Clients MAY invoke the tool as a task or normal request
+       * - "forbidden": Clients MUST NOT attempt to invoke the tool as a task
+       *
+       * If not present, defaults to "forbidden".
+       */
+      taskSupport: _enum4(["required", "optional", "forbidden"]).optional()
+    });
+    ToolSchema = object2({
+      ...BaseMetadataSchema.shape,
+      ...IconsSchema.shape,
+      /**
+       * A human-readable description of the tool.
+       */
+      description: string5().optional(),
+      /**
+       * A JSON Schema 2020-12 object defining the expected parameters for the tool.
+       * Must have type: 'object' at the root level per MCP spec.
+       */
+      inputSchema: object2({
+        type: literal2("object"),
+        properties: record2(string5(), AssertObjectSchema).optional(),
+        required: array2(string5()).optional()
+      }).catchall(unknown2()),
+      /**
+       * An optional JSON Schema 2020-12 object defining the structure of the tool's output
+       * returned in the structuredContent field of a CallToolResult.
+       * Must have type: 'object' at the root level per MCP spec.
+       */
+      outputSchema: object2({
+        type: literal2("object"),
+        properties: record2(string5(), AssertObjectSchema).optional(),
+        required: array2(string5()).optional()
+      }).catchall(unknown2()).optional(),
+      /**
+       * Optional additional tool information.
+       */
+      annotations: ToolAnnotationsSchema.optional(),
+      /**
+       * Execution-related properties for this tool.
+       */
+      execution: ToolExecutionSchema.optional(),
+      /**
+       * See [MCP specification](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/47339c03c143bb4ec01a26e721a1b8fe66634ebe/docs/specification/draft/basic/index.mdx#general-fields)
+       * for notes on _meta usage.
+       */
+      _meta: record2(string5(), unknown2()).optional()
+    });
+    ListToolsRequestSchema = PaginatedRequestSchema.extend({
+      method: literal2("tools/list")
+    });
+    ListToolsResultSchema = PaginatedResultSchema.extend({
+      tools: array2(ToolSchema)
+    });
+    CallToolResultSchema = ResultSchema.extend({
+      /**
+       * A list of content objects that represent the result of the tool call.
+       *
+       * If the Tool does not define an outputSchema, this field MUST be present in the result.
+       * For backwards compatibility, this field is always present, but it may be empty.
+       */
+      content: array2(ContentBlockSchema).default([]),
+      /**
+       * An object containing structured tool output.
+       *
+       * If the Tool defines an outputSchema, this field MUST be present in the result, and contain a JSON object that matches the schema.
+       */
+      structuredContent: record2(string5(), unknown2()).optional(),
+      /**
+       * Whether the tool call ended in an error.
+       *
+       * If not set, this is assumed to be false (the call was successful).
+       *
+       * Any errors that originate from the tool SHOULD be reported inside the result
+       * object, with `isError` set to true, _not_ as an MCP protocol-level error
+       * response. Otherwise, the LLM would not be able to see that an error occurred
+       * and self-correct.
+       *
+       * However, any errors in _finding_ the tool, an error indicating that the
+       * server does not support tool calls, or any other exceptional conditions,
+       * should be reported as an MCP error response.
+       */
+      isError: boolean5().optional()
+    });
+    CompatibilityCallToolResultSchema = CallToolResultSchema.or(ResultSchema.extend({
+      toolResult: unknown2()
+    }));
+    CallToolRequestParamsSchema = TaskAugmentedRequestParamsSchema.extend({
+      /**
+       * The name of the tool to call.
+       */
+      name: string5(),
+      /**
+       * Arguments to pass to the tool.
+       */
+      arguments: record2(string5(), unknown2()).optional()
+    });
+    CallToolRequestSchema = RequestSchema.extend({
+      method: literal2("tools/call"),
+      params: CallToolRequestParamsSchema
+    });
+    ToolListChangedNotificationSchema = NotificationSchema.extend({
+      method: literal2("notifications/tools/list_changed"),
+      params: NotificationsParamsSchema.optional()
+    });
+    ListChangedOptionsBaseSchema = object2({
+      /**
+       * If true, the list will be refreshed automatically when a list changed notification is received.
+       * The callback will be called with the updated list.
+       *
+       * If false, the callback will be called with null items, allowing manual refresh.
+       *
+       * @default true
+       */
+      autoRefresh: boolean5().default(true),
+      /**
+       * Debounce time in milliseconds for list changed notification processing.
+       *
+       * Multiple notifications received within this timeframe will only trigger one refresh.
+       * Set to 0 to disable debouncing.
+       *
+       * @default 300
+       */
+      debounceMs: number5().int().nonnegative().default(300)
+    });
+    LoggingLevelSchema = _enum4(["debug", "info", "notice", "warning", "error", "critical", "alert", "emergency"]);
+    SetLevelRequestParamsSchema = BaseRequestParamsSchema.extend({
+      /**
+       * The level of logging that the client wants to receive from the server. The server should send all logs at this level and higher (i.e., more severe) to the client as notifications/logging/message.
+       */
+      level: LoggingLevelSchema
+    });
+    SetLevelRequestSchema = RequestSchema.extend({
+      method: literal2("logging/setLevel"),
+      params: SetLevelRequestParamsSchema
+    });
+    LoggingMessageNotificationParamsSchema = NotificationsParamsSchema.extend({
+      /**
+       * The severity of this log message.
+       */
+      level: LoggingLevelSchema,
+      /**
+       * An optional name of the logger issuing this message.
+       */
+      logger: string5().optional(),
+      /**
+       * The data to be logged, such as a string message or an object. Any JSON serializable type is allowed here.
+       */
+      data: unknown2()
+    });
+    LoggingMessageNotificationSchema = NotificationSchema.extend({
+      method: literal2("notifications/message"),
+      params: LoggingMessageNotificationParamsSchema
+    });
+    ModelHintSchema = object2({
+      /**
+       * A hint for a model name.
+       */
+      name: string5().optional()
+    });
+    ModelPreferencesSchema = object2({
+      /**
+       * Optional hints to use for model selection.
+       */
+      hints: array2(ModelHintSchema).optional(),
+      /**
+       * How much to prioritize cost when selecting a model.
+       */
+      costPriority: number5().min(0).max(1).optional(),
+      /**
+       * How much to prioritize sampling speed (latency) when selecting a model.
+       */
+      speedPriority: number5().min(0).max(1).optional(),
+      /**
+       * How much to prioritize intelligence and capabilities when selecting a model.
+       */
+      intelligencePriority: number5().min(0).max(1).optional()
+    });
+    ToolChoiceSchema = object2({
+      /**
+       * Controls when tools are used:
+       * - "auto": Model decides whether to use tools (default)
+       * - "required": Model MUST use at least one tool before completing
+       * - "none": Model MUST NOT use any tools
+       */
+      mode: _enum4(["auto", "required", "none"]).optional()
+    });
+    ToolResultContentSchema = object2({
+      type: literal2("tool_result"),
+      toolUseId: string5().describe("The unique identifier for the corresponding tool call."),
+      content: array2(ContentBlockSchema).default([]),
+      structuredContent: object2({}).loose().optional(),
+      isError: boolean5().optional(),
+      /**
+       * See [MCP specification](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/47339c03c143bb4ec01a26e721a1b8fe66634ebe/docs/specification/draft/basic/index.mdx#general-fields)
+       * for notes on _meta usage.
+       */
+      _meta: record2(string5(), unknown2()).optional()
+    });
+    SamplingContentSchema = discriminatedUnion2("type", [TextContentSchema, ImageContentSchema, AudioContentSchema]);
+    SamplingMessageContentBlockSchema = discriminatedUnion2("type", [
+      TextContentSchema,
+      ImageContentSchema,
+      AudioContentSchema,
+      ToolUseContentSchema,
+      ToolResultContentSchema
+    ]);
+    SamplingMessageSchema = object2({
+      role: RoleSchema,
+      content: union2([SamplingMessageContentBlockSchema, array2(SamplingMessageContentBlockSchema)]),
+      /**
+       * See [MCP specification](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/47339c03c143bb4ec01a26e721a1b8fe66634ebe/docs/specification/draft/basic/index.mdx#general-fields)
+       * for notes on _meta usage.
+       */
+      _meta: record2(string5(), unknown2()).optional()
+    });
+    CreateMessageRequestParamsSchema = TaskAugmentedRequestParamsSchema.extend({
+      messages: array2(SamplingMessageSchema),
+      /**
+       * The server's preferences for which model to select. The client MAY modify or omit this request.
+       */
+      modelPreferences: ModelPreferencesSchema.optional(),
+      /**
+       * An optional system prompt the server wants to use for sampling. The client MAY modify or omit this prompt.
+       */
+      systemPrompt: string5().optional(),
+      /**
+       * A request to include context from one or more MCP servers (including the caller), to be attached to the prompt.
+       * The client MAY ignore this request.
+       *
+       * Default is "none". Values "thisServer" and "allServers" are soft-deprecated. Servers SHOULD only use these values if the client
+       * declares ClientCapabilities.sampling.context. These values may be removed in future spec releases.
+       */
+      includeContext: _enum4(["none", "thisServer", "allServers"]).optional(),
+      temperature: number5().optional(),
+      /**
+       * The requested maximum number of tokens to sample (to prevent runaway completions).
+       *
+       * The client MAY choose to sample fewer tokens than the requested maximum.
+       */
+      maxTokens: number5().int(),
+      stopSequences: array2(string5()).optional(),
+      /**
+       * Optional metadata to pass through to the LLM provider. The format of this metadata is provider-specific.
+       */
+      metadata: AssertObjectSchema.optional(),
+      /**
+       * Tools that the model may use during generation.
+       * The client MUST return an error if this field is provided but ClientCapabilities.sampling.tools is not declared.
+       */
+      tools: array2(ToolSchema).optional(),
+      /**
+       * Controls how the model uses tools.
+       * The client MUST return an error if this field is provided but ClientCapabilities.sampling.tools is not declared.
+       * Default is `{ mode: "auto" }`.
+       */
+      toolChoice: ToolChoiceSchema.optional()
+    });
+    CreateMessageRequestSchema = RequestSchema.extend({
+      method: literal2("sampling/createMessage"),
+      params: CreateMessageRequestParamsSchema
+    });
+    CreateMessageResultSchema = ResultSchema.extend({
+      /**
+       * The name of the model that generated the message.
+       */
+      model: string5(),
+      /**
+       * The reason why sampling stopped, if known.
+       *
+       * Standard values:
+       * - "endTurn": Natural end of the assistant's turn
+       * - "stopSequence": A stop sequence was encountered
+       * - "maxTokens": Maximum token limit was reached
+       *
+       * This field is an open string to allow for provider-specific stop reasons.
+       */
+      stopReason: optional2(_enum4(["endTurn", "stopSequence", "maxTokens"]).or(string5())),
+      role: RoleSchema,
+      /**
+       * Response content. Single content block (text, image, or audio).
+       */
+      content: SamplingContentSchema
+    });
+    CreateMessageResultWithToolsSchema = ResultSchema.extend({
+      /**
+       * The name of the model that generated the message.
+       */
+      model: string5(),
+      /**
+       * The reason why sampling stopped, if known.
+       *
+       * Standard values:
+       * - "endTurn": Natural end of the assistant's turn
+       * - "stopSequence": A stop sequence was encountered
+       * - "maxTokens": Maximum token limit was reached
+       * - "toolUse": The model wants to use one or more tools
+       *
+       * This field is an open string to allow for provider-specific stop reasons.
+       */
+      stopReason: optional2(_enum4(["endTurn", "stopSequence", "maxTokens", "toolUse"]).or(string5())),
+      role: RoleSchema,
+      /**
+       * Response content. May be a single block or array. May include ToolUseContent if stopReason is "toolUse".
+       */
+      content: union2([SamplingMessageContentBlockSchema, array2(SamplingMessageContentBlockSchema)])
+    });
+    BooleanSchemaSchema = object2({
+      type: literal2("boolean"),
+      title: string5().optional(),
+      description: string5().optional(),
+      default: boolean5().optional()
+    });
+    StringSchemaSchema = object2({
+      type: literal2("string"),
+      title: string5().optional(),
+      description: string5().optional(),
+      minLength: number5().optional(),
+      maxLength: number5().optional(),
+      format: _enum4(["email", "uri", "date", "date-time"]).optional(),
+      default: string5().optional()
+    });
+    NumberSchemaSchema = object2({
+      type: _enum4(["number", "integer"]),
+      title: string5().optional(),
+      description: string5().optional(),
+      minimum: number5().optional(),
+      maximum: number5().optional(),
+      default: number5().optional()
+    });
+    UntitledSingleSelectEnumSchemaSchema = object2({
+      type: literal2("string"),
+      title: string5().optional(),
+      description: string5().optional(),
+      enum: array2(string5()),
+      default: string5().optional()
+    });
+    TitledSingleSelectEnumSchemaSchema = object2({
+      type: literal2("string"),
+      title: string5().optional(),
+      description: string5().optional(),
+      oneOf: array2(object2({
+        const: string5(),
+        title: string5()
+      })),
+      default: string5().optional()
+    });
+    LegacyTitledEnumSchemaSchema = object2({
+      type: literal2("string"),
+      title: string5().optional(),
+      description: string5().optional(),
+      enum: array2(string5()),
+      enumNames: array2(string5()).optional(),
+      default: string5().optional()
+    });
+    SingleSelectEnumSchemaSchema = union2([UntitledSingleSelectEnumSchemaSchema, TitledSingleSelectEnumSchemaSchema]);
+    UntitledMultiSelectEnumSchemaSchema = object2({
+      type: literal2("array"),
+      title: string5().optional(),
+      description: string5().optional(),
+      minItems: number5().optional(),
+      maxItems: number5().optional(),
+      items: object2({
+        type: literal2("string"),
+        enum: array2(string5())
+      }),
+      default: array2(string5()).optional()
+    });
+    TitledMultiSelectEnumSchemaSchema = object2({
+      type: literal2("array"),
+      title: string5().optional(),
+      description: string5().optional(),
+      minItems: number5().optional(),
+      maxItems: number5().optional(),
+      items: object2({
+        anyOf: array2(object2({
+          const: string5(),
+          title: string5()
+        }))
+      }),
+      default: array2(string5()).optional()
+    });
+    MultiSelectEnumSchemaSchema = union2([UntitledMultiSelectEnumSchemaSchema, TitledMultiSelectEnumSchemaSchema]);
+    EnumSchemaSchema = union2([LegacyTitledEnumSchemaSchema, SingleSelectEnumSchemaSchema, MultiSelectEnumSchemaSchema]);
+    PrimitiveSchemaDefinitionSchema = union2([EnumSchemaSchema, BooleanSchemaSchema, StringSchemaSchema, NumberSchemaSchema]);
+    ElicitRequestFormParamsSchema = TaskAugmentedRequestParamsSchema.extend({
+      /**
+       * The elicitation mode.
+       *
+       * Optional for backward compatibility. Clients MUST treat missing mode as "form".
+       */
+      mode: literal2("form").optional(),
+      /**
+       * The message to present to the user describing what information is being requested.
+       */
+      message: string5(),
+      /**
+       * A restricted subset of JSON Schema.
+       * Only top-level properties are allowed, without nesting.
+       */
+      requestedSchema: object2({
+        type: literal2("object"),
+        properties: record2(string5(), PrimitiveSchemaDefinitionSchema),
+        required: array2(string5()).optional()
+      })
+    });
+    ElicitRequestURLParamsSchema = TaskAugmentedRequestParamsSchema.extend({
+      /**
+       * The elicitation mode.
+       */
+      mode: literal2("url"),
+      /**
+       * The message to present to the user explaining why the interaction is needed.
+       */
+      message: string5(),
+      /**
+       * The ID of the elicitation, which must be unique within the context of the server.
+       * The client MUST treat this ID as an opaque value.
+       */
+      elicitationId: string5(),
+      /**
+       * The URL that the user should navigate to.
+       */
+      url: string5().url()
+    });
+    ElicitRequestParamsSchema = union2([ElicitRequestFormParamsSchema, ElicitRequestURLParamsSchema]);
+    ElicitRequestSchema = RequestSchema.extend({
+      method: literal2("elicitation/create"),
+      params: ElicitRequestParamsSchema
+    });
+    ElicitationCompleteNotificationParamsSchema = NotificationsParamsSchema.extend({
+      /**
+       * The ID of the elicitation that completed.
+       */
+      elicitationId: string5()
+    });
+    ElicitationCompleteNotificationSchema = NotificationSchema.extend({
+      method: literal2("notifications/elicitation/complete"),
+      params: ElicitationCompleteNotificationParamsSchema
+    });
+    ElicitResultSchema = ResultSchema.extend({
+      /**
+       * The user action in response to the elicitation.
+       * - "accept": User submitted the form/confirmed the action
+       * - "decline": User explicitly decline the action
+       * - "cancel": User dismissed without making an explicit choice
+       */
+      action: _enum4(["accept", "decline", "cancel"]),
+      /**
+       * The submitted form data, only present when action is "accept".
+       * Contains values matching the requested schema.
+       * Per MCP spec, content is "typically omitted" for decline/cancel actions.
+       * We normalize null to undefined for leniency while maintaining type compatibility.
+       */
+      content: preprocess2((val) => val === null ? void 0 : val, record2(string5(), union2([string5(), number5(), boolean5(), array2(string5())])).optional())
+    });
+    ResourceTemplateReferenceSchema = object2({
+      type: literal2("ref/resource"),
+      /**
+       * The URI or URI template of the resource.
+       */
+      uri: string5()
+    });
+    PromptReferenceSchema = object2({
+      type: literal2("ref/prompt"),
+      /**
+       * The name of the prompt or prompt template
+       */
+      name: string5()
+    });
+    CompleteRequestParamsSchema = BaseRequestParamsSchema.extend({
+      ref: union2([PromptReferenceSchema, ResourceTemplateReferenceSchema]),
+      /**
+       * The argument's information
+       */
+      argument: object2({
+        /**
+         * The name of the argument
+         */
+        name: string5(),
+        /**
+         * The value of the argument to use for completion matching.
+         */
+        value: string5()
+      }),
+      context: object2({
+        /**
+         * Previously-resolved variables in a URI template or prompt.
+         */
+        arguments: record2(string5(), string5()).optional()
+      }).optional()
+    });
+    CompleteRequestSchema = RequestSchema.extend({
+      method: literal2("completion/complete"),
+      params: CompleteRequestParamsSchema
+    });
+    CompleteResultSchema = ResultSchema.extend({
+      completion: looseObject2({
+        /**
+         * An array of completion values. Must not exceed 100 items.
+         */
+        values: array2(string5()).max(100),
+        /**
+         * The total number of completion options available. This can exceed the number of values actually sent in the response.
+         */
+        total: optional2(number5().int()),
+        /**
+         * Indicates whether there are additional completion options beyond those provided in the current response, even if the exact total is unknown.
+         */
+        hasMore: optional2(boolean5())
+      })
+    });
+    RootSchema = object2({
+      /**
+       * The URI identifying the root. This *must* start with file:// for now.
+       */
+      uri: string5().startsWith("file://"),
+      /**
+       * An optional name for the root.
+       */
+      name: string5().optional(),
+      /**
+       * See [MCP specification](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/47339c03c143bb4ec01a26e721a1b8fe66634ebe/docs/specification/draft/basic/index.mdx#general-fields)
+       * for notes on _meta usage.
+       */
+      _meta: record2(string5(), unknown2()).optional()
+    });
+    ListRootsRequestSchema = RequestSchema.extend({
+      method: literal2("roots/list"),
+      params: BaseRequestParamsSchema.optional()
+    });
+    ListRootsResultSchema = ResultSchema.extend({
+      roots: array2(RootSchema)
+    });
+    RootsListChangedNotificationSchema = NotificationSchema.extend({
+      method: literal2("notifications/roots/list_changed"),
+      params: NotificationsParamsSchema.optional()
+    });
+    ClientRequestSchema = union2([
+      PingRequestSchema,
+      InitializeRequestSchema,
+      CompleteRequestSchema,
+      SetLevelRequestSchema,
+      GetPromptRequestSchema,
+      ListPromptsRequestSchema,
+      ListResourcesRequestSchema,
+      ListResourceTemplatesRequestSchema,
+      ReadResourceRequestSchema,
+      SubscribeRequestSchema,
+      UnsubscribeRequestSchema,
+      CallToolRequestSchema,
+      ListToolsRequestSchema,
+      GetTaskRequestSchema,
+      GetTaskPayloadRequestSchema,
+      ListTasksRequestSchema,
+      CancelTaskRequestSchema
+    ]);
+    ClientNotificationSchema = union2([
+      CancelledNotificationSchema,
+      ProgressNotificationSchema,
+      InitializedNotificationSchema,
+      RootsListChangedNotificationSchema,
+      TaskStatusNotificationSchema
+    ]);
+    ClientResultSchema = union2([
+      EmptyResultSchema,
+      CreateMessageResultSchema,
+      CreateMessageResultWithToolsSchema,
+      ElicitResultSchema,
+      ListRootsResultSchema,
+      GetTaskResultSchema,
+      ListTasksResultSchema,
+      CreateTaskResultSchema
+    ]);
+    ServerRequestSchema = union2([
+      PingRequestSchema,
+      CreateMessageRequestSchema,
+      ElicitRequestSchema,
+      ListRootsRequestSchema,
+      GetTaskRequestSchema,
+      GetTaskPayloadRequestSchema,
+      ListTasksRequestSchema,
+      CancelTaskRequestSchema
+    ]);
+    ServerNotificationSchema = union2([
+      CancelledNotificationSchema,
+      ProgressNotificationSchema,
+      LoggingMessageNotificationSchema,
+      ResourceUpdatedNotificationSchema,
+      ResourceListChangedNotificationSchema,
+      ToolListChangedNotificationSchema,
+      PromptListChangedNotificationSchema,
+      TaskStatusNotificationSchema,
+      ElicitationCompleteNotificationSchema
+    ]);
+    ServerResultSchema = union2([
+      EmptyResultSchema,
+      InitializeResultSchema,
+      CompleteResultSchema,
+      GetPromptResultSchema,
+      ListPromptsResultSchema,
+      ListResourcesResultSchema,
+      ListResourceTemplatesResultSchema,
+      ReadResourceResultSchema,
+      CallToolResultSchema,
+      ListToolsResultSchema,
+      GetTaskResultSchema,
+      ListTasksResultSchema,
+      CreateTaskResultSchema
+    ]);
+    McpError = class _McpError extends Error {
+      constructor(code, message2, data) {
+        super(`MCP error ${code}: ${message2}`);
+        this.code = code;
+        this.data = data;
+        this.name = "McpError";
+      }
+      /**
+       * Factory method to create the appropriate error type based on the error code and data
+       */
+      static fromError(code, message2, data) {
+        if (code === ErrorCode.UrlElicitationRequired && data) {
+          const errorData = data;
+          if (errorData.elicitations) {
+            return new UrlElicitationRequiredError(errorData.elicitations, message2);
+          }
+        }
+        return new _McpError(code, message2, data);
+      }
+    };
+    UrlElicitationRequiredError = class extends McpError {
+      constructor(elicitations, message2 = `URL elicitation${elicitations.length > 1 ? "s" : ""} required`) {
+        super(ErrorCode.UrlElicitationRequired, message2, {
+          elicitations
+        });
+      }
+      get elicitations() {
+        return this.data?.elicitations ?? [];
+      }
+    };
+  }
+});
+
+// node_modules/@modelcontextprotocol/sdk/dist/esm/shared/stdio.js
+function deserializeMessage(line) {
+  return JSONRPCMessageSchema.parse(JSON.parse(line));
+}
+function serializeMessage(message2) {
+  return JSON.stringify(message2) + "\n";
+}
+var STDIO_DEFAULT_MAX_BUFFER_SIZE, ReadBuffer;
+var init_stdio = __esm({
+  "node_modules/@modelcontextprotocol/sdk/dist/esm/shared/stdio.js"() {
+    init_types();
+    STDIO_DEFAULT_MAX_BUFFER_SIZE = 10 * 1024 * 1024;
+    ReadBuffer = class {
+      constructor(options) {
+        this._maxBufferSize = options?.maxBufferSize ?? STDIO_DEFAULT_MAX_BUFFER_SIZE;
+      }
+      append(chunk) {
+        const newSize = (this._buffer?.length ?? 0) + chunk.length;
+        if (newSize > this._maxBufferSize) {
+          this.clear();
+          throw new Error(`ReadBuffer exceeded maximum size of ${this._maxBufferSize} bytes`);
+        }
+        this._buffer = this._buffer ? Buffer.concat([this._buffer, chunk]) : chunk;
+      }
+      readMessage() {
+        if (!this._buffer) {
+          return null;
+        }
+        const index = this._buffer.indexOf("\n");
+        if (index === -1) {
+          return null;
+        }
+        const line = this._buffer.toString("utf8", 0, index).replace(/\r$/, "");
+        this._buffer = this._buffer.subarray(index + 1);
+        return deserializeMessage(line);
+      }
+      clear() {
+        this._buffer = void 0;
+      }
+    };
+  }
+});
+
+// node_modules/@modelcontextprotocol/sdk/dist/esm/server/stdio.js
+var import_node_process2, StdioServerTransport;
+var init_stdio2 = __esm({
+  "node_modules/@modelcontextprotocol/sdk/dist/esm/server/stdio.js"() {
+    import_node_process2 = __toESM(require("node:process"), 1);
+    init_stdio();
+    StdioServerTransport = class {
+      constructor(_stdin = import_node_process2.default.stdin, _stdout = import_node_process2.default.stdout, options) {
+        this._stdin = _stdin;
+        this._stdout = _stdout;
+        this._started = false;
+        this._ondata = (chunk) => {
+          try {
+            this._readBuffer.append(chunk);
+            this.processReadBuffer();
+          } catch (error123) {
+            this.onerror?.(error123);
+            this.close().catch(() => {
+            });
+          }
+        };
+        this._onerror = (error123) => {
+          this.onerror?.(error123);
+        };
+        this._readBuffer = new ReadBuffer({ maxBufferSize: options?.maxBufferSize });
+      }
+      /**
+       * Starts listening for messages on stdin.
+       */
+      async start() {
+        if (this._started) {
+          throw new Error("StdioServerTransport already started! If using Server class, note that connect() calls start() automatically.");
+        }
+        this._started = true;
+        this._stdin.on("data", this._ondata);
+        this._stdin.on("error", this._onerror);
+      }
+      processReadBuffer() {
+        while (true) {
+          try {
+            const message2 = this._readBuffer.readMessage();
+            if (message2 === null) {
+              break;
+            }
+            this.onmessage?.(message2);
+          } catch (error123) {
+            this.onerror?.(error123);
+          }
+        }
+      }
+      async close() {
+        this._stdin.off("data", this._ondata);
+        this._stdin.off("error", this._onerror);
+        const remainingDataListeners = this._stdin.listenerCount("data");
+        if (remainingDataListeners === 0) {
+          this._stdin.pause();
+        }
+        this._readBuffer.clear();
+        this.onclose?.();
+      }
+      send(message2) {
+        return new Promise((resolve) => {
+          const json3 = serializeMessage(message2);
+          if (this._stdout.write(json3)) {
+            resolve();
+          } else {
+            this._stdout.once("drain", resolve);
+          }
+        });
+      }
+    };
+  }
+});
+
+// node_modules/zod/v3/helpers/util.js
+var util, objectUtil, ZodParsedType, getParsedType3;
+var init_util2 = __esm({
+  "node_modules/zod/v3/helpers/util.js"() {
+    (function(util2) {
+      util2.assertEqual = (_) => {
+      };
+      function assertIs3(_arg) {
+      }
+      util2.assertIs = assertIs3;
+      function assertNever3(_x) {
+        throw new Error();
+      }
+      util2.assertNever = assertNever3;
+      util2.arrayToEnum = (items) => {
+        const obj = {};
+        for (const item2 of items) {
+          obj[item2] = item2;
+        }
+        return obj;
+      };
+      util2.getValidEnumValues = (obj) => {
+        const validKeys = util2.objectKeys(obj).filter((k) => typeof obj[obj[k]] !== "number");
+        const filtered2 = {};
+        for (const k of validKeys) {
+          filtered2[k] = obj[k];
+        }
+        return util2.objectValues(filtered2);
+      };
+      util2.objectValues = (obj) => {
+        return util2.objectKeys(obj).map(function(e) {
+          return obj[e];
+        });
+      };
+      util2.objectKeys = typeof Object.keys === "function" ? (obj) => Object.keys(obj) : (object4) => {
+        const keys = [];
+        for (const key in object4) {
+          if (Object.prototype.hasOwnProperty.call(object4, key)) {
+            keys.push(key);
+          }
+        }
+        return keys;
+      };
+      util2.find = (arr, checker) => {
+        for (const item2 of arr) {
+          if (checker(item2))
+            return item2;
+        }
+        return void 0;
+      };
+      util2.isInteger = typeof Number.isInteger === "function" ? (val) => Number.isInteger(val) : (val) => typeof val === "number" && Number.isFinite(val) && Math.floor(val) === val;
+      function joinValues3(array3, separator = " | ") {
+        return array3.map((val) => typeof val === "string" ? `'${val}'` : val).join(separator);
+      }
+      util2.joinValues = joinValues3;
+      util2.jsonStringifyReplacer = (_, value) => {
+        if (typeof value === "bigint") {
+          return value.toString();
+        }
+        return value;
+      };
+    })(util || (util = {}));
+    (function(objectUtil2) {
+      objectUtil2.mergeShapes = (first, second) => {
+        return {
+          ...first,
+          ...second
+          // second overwrites first
+        };
+      };
+    })(objectUtil || (objectUtil = {}));
+    ZodParsedType = util.arrayToEnum([
+      "string",
+      "nan",
+      "number",
+      "integer",
+      "float",
+      "boolean",
+      "date",
+      "bigint",
+      "symbol",
+      "function",
+      "undefined",
+      "null",
+      "array",
+      "object",
+      "unknown",
+      "promise",
+      "void",
+      "never",
+      "map",
+      "set"
+    ]);
+    getParsedType3 = (data) => {
+      const t2 = typeof data;
+      switch (t2) {
+        case "undefined":
+          return ZodParsedType.undefined;
+        case "string":
+          return ZodParsedType.string;
+        case "number":
+          return Number.isNaN(data) ? ZodParsedType.nan : ZodParsedType.number;
+        case "boolean":
+          return ZodParsedType.boolean;
+        case "function":
+          return ZodParsedType.function;
+        case "bigint":
+          return ZodParsedType.bigint;
+        case "symbol":
+          return ZodParsedType.symbol;
+        case "object":
+          if (Array.isArray(data)) {
+            return ZodParsedType.array;
+          }
+          if (data === null) {
+            return ZodParsedType.null;
+          }
+          if (data.then && typeof data.then === "function" && data.catch && typeof data.catch === "function") {
+            return ZodParsedType.promise;
+          }
+          if (typeof Map !== "undefined" && data instanceof Map) {
+            return ZodParsedType.map;
+          }
+          if (typeof Set !== "undefined" && data instanceof Set) {
+            return ZodParsedType.set;
+          }
+          if (typeof Date !== "undefined" && data instanceof Date) {
+            return ZodParsedType.date;
+          }
+          return ZodParsedType.object;
+        default:
+          return ZodParsedType.unknown;
+      }
+    };
+  }
+});
+
+// node_modules/zod/v3/ZodError.js
+var ZodIssueCode3, ZodError3;
+var init_ZodError = __esm({
+  "node_modules/zod/v3/ZodError.js"() {
+    init_util2();
+    ZodIssueCode3 = util.arrayToEnum([
+      "invalid_type",
+      "invalid_literal",
+      "custom",
+      "invalid_union",
+      "invalid_union_discriminator",
+      "invalid_enum_value",
+      "unrecognized_keys",
+      "invalid_arguments",
+      "invalid_return_type",
+      "invalid_date",
+      "invalid_string",
+      "too_small",
+      "too_big",
+      "invalid_intersection_types",
+      "not_multiple_of",
+      "not_finite"
+    ]);
+    ZodError3 = class _ZodError extends Error {
+      get errors() {
+        return this.issues;
+      }
+      constructor(issues) {
+        super();
+        this.issues = [];
+        this.addIssue = (sub) => {
+          this.issues = [...this.issues, sub];
+        };
+        this.addIssues = (subs = []) => {
+          this.issues = [...this.issues, ...subs];
+        };
+        const actualProto = new.target.prototype;
+        if (Object.setPrototypeOf) {
+          Object.setPrototypeOf(this, actualProto);
+        } else {
+          this.__proto__ = actualProto;
+        }
+        this.name = "ZodError";
+        this.issues = issues;
+      }
+      format(_mapper) {
+        const mapper = _mapper || function(issue3) {
+          return issue3.message;
+        };
+        const fieldErrors = { _errors: [] };
+        const processError = (error123) => {
+          for (const issue3 of error123.issues) {
+            if (issue3.code === "invalid_union") {
+              issue3.unionErrors.map(processError);
+            } else if (issue3.code === "invalid_return_type") {
+              processError(issue3.returnTypeError);
+            } else if (issue3.code === "invalid_arguments") {
+              processError(issue3.argumentsError);
+            } else if (issue3.path.length === 0) {
+              fieldErrors._errors.push(mapper(issue3));
+            } else {
+              let curr = fieldErrors;
+              let i = 0;
+              while (i < issue3.path.length) {
+                const el = issue3.path[i];
+                const terminal = i === issue3.path.length - 1;
+                if (el === "_errors") {
+                  if (terminal)
+                    curr._errors.push(mapper(issue3));
+                  i++;
+                  continue;
+                }
+                if (!Object.prototype.hasOwnProperty.call(curr, el)) {
+                  if (el === "__proto__") {
+                    Object.defineProperty(curr, el, {
+                      value: { _errors: [] },
+                      writable: true,
+                      enumerable: true,
+                      configurable: true
+                    });
+                  } else {
+                    curr[el] = { _errors: [] };
+                  }
+                }
+                curr = curr[el];
+                if (terminal) {
+                  curr._errors.push(mapper(issue3));
+                }
+                i++;
+              }
+            }
+          }
+        };
+        processError(this);
+        return fieldErrors;
+      }
+      static assert(value) {
+        if (!(value instanceof _ZodError)) {
+          throw new Error(`Not a ZodError: ${value}`);
+        }
+      }
+      toString() {
+        return this.message;
+      }
+      get message() {
+        return JSON.stringify(this.issues, util.jsonStringifyReplacer, 2);
+      }
+      get isEmpty() {
+        return this.issues.length === 0;
+      }
+      flatten(mapper = (issue3) => issue3.message) {
+        const fieldErrors = /* @__PURE__ */ Object.create(null);
+        const formErrors = [];
+        for (const sub of this.issues) {
+          if (sub.path.length > 0) {
+            const firstEl = sub.path[0];
+            fieldErrors[firstEl] = fieldErrors[firstEl] || [];
+            fieldErrors[firstEl].push(mapper(sub));
+          } else {
+            formErrors.push(mapper(sub));
+          }
+        }
+        return { formErrors, fieldErrors };
+      }
+      get formErrors() {
+        return this.flatten();
+      }
+    };
+    ZodError3.create = (issues) => {
+      const error123 = new ZodError3(issues);
+      return error123;
+    };
+  }
+});
+
+// node_modules/zod/v3/locales/en.js
+var errorMap, en_default3;
+var init_en3 = __esm({
+  "node_modules/zod/v3/locales/en.js"() {
+    init_ZodError();
+    init_util2();
+    errorMap = (issue3, _ctx) => {
+      let message2;
+      switch (issue3.code) {
+        case ZodIssueCode3.invalid_type:
+          if (issue3.received === ZodParsedType.undefined) {
+            message2 = "Required";
+          } else {
+            message2 = `Expected ${issue3.expected}, received ${issue3.received}`;
+          }
+          break;
+        case ZodIssueCode3.invalid_literal:
+          message2 = `Invalid literal value, expected ${JSON.stringify(issue3.expected, util.jsonStringifyReplacer)}`;
+          break;
+        case ZodIssueCode3.unrecognized_keys:
+          message2 = `Unrecognized key(s) in object: ${util.joinValues(issue3.keys, ", ")}`;
+          break;
+        case ZodIssueCode3.invalid_union:
+          message2 = `Invalid input`;
+          break;
+        case ZodIssueCode3.invalid_union_discriminator:
+          message2 = `Invalid discriminator value. Expected ${util.joinValues(issue3.options)}`;
+          break;
+        case ZodIssueCode3.invalid_enum_value:
+          message2 = `Invalid enum value. Expected ${util.joinValues(issue3.options)}, received '${issue3.received}'`;
+          break;
+        case ZodIssueCode3.invalid_arguments:
+          message2 = `Invalid function arguments`;
+          break;
+        case ZodIssueCode3.invalid_return_type:
+          message2 = `Invalid function return type`;
+          break;
+        case ZodIssueCode3.invalid_date:
+          message2 = `Invalid date`;
+          break;
+        case ZodIssueCode3.invalid_string:
+          if (typeof issue3.validation === "object") {
+            if ("includes" in issue3.validation) {
+              message2 = `Invalid input: must include "${issue3.validation.includes}"`;
+              if (typeof issue3.validation.position === "number") {
+                message2 = `${message2} at one or more positions greater than or equal to ${issue3.validation.position}`;
+              }
+            } else if ("startsWith" in issue3.validation) {
+              message2 = `Invalid input: must start with "${issue3.validation.startsWith}"`;
+            } else if ("endsWith" in issue3.validation) {
+              message2 = `Invalid input: must end with "${issue3.validation.endsWith}"`;
+            } else {
+              util.assertNever(issue3.validation);
+            }
+          } else if (issue3.validation !== "regex") {
+            message2 = `Invalid ${issue3.validation}`;
+          } else {
+            message2 = "Invalid";
+          }
+          break;
+        case ZodIssueCode3.too_small:
+          if (issue3.type === "array")
+            message2 = `Array must contain ${issue3.exact ? "exactly" : issue3.inclusive ? `at least` : `more than`} ${issue3.minimum} element(s)`;
+          else if (issue3.type === "string")
+            message2 = `String must contain ${issue3.exact ? "exactly" : issue3.inclusive ? `at least` : `over`} ${issue3.minimum} character(s)`;
+          else if (issue3.type === "number")
+            message2 = `Number must be ${issue3.exact ? `exactly equal to ` : issue3.inclusive ? `greater than or equal to ` : `greater than `}${issue3.minimum}`;
+          else if (issue3.type === "bigint")
+            message2 = `Number must be ${issue3.exact ? `exactly equal to ` : issue3.inclusive ? `greater than or equal to ` : `greater than `}${issue3.minimum}`;
+          else if (issue3.type === "date")
+            message2 = `Date must be ${issue3.exact ? `exactly equal to ` : issue3.inclusive ? `greater than or equal to ` : `greater than `}${new Date(Number(issue3.minimum))}`;
+          else
+            message2 = "Invalid input";
+          break;
+        case ZodIssueCode3.too_big:
+          if (issue3.type === "array")
+            message2 = `Array must contain ${issue3.exact ? `exactly` : issue3.inclusive ? `at most` : `less than`} ${issue3.maximum} element(s)`;
+          else if (issue3.type === "string")
+            message2 = `String must contain ${issue3.exact ? `exactly` : issue3.inclusive ? `at most` : `under`} ${issue3.maximum} character(s)`;
+          else if (issue3.type === "number")
+            message2 = `Number must be ${issue3.exact ? `exactly` : issue3.inclusive ? `less than or equal to` : `less than`} ${issue3.maximum}`;
+          else if (issue3.type === "bigint")
+            message2 = `BigInt must be ${issue3.exact ? `exactly` : issue3.inclusive ? `less than or equal to` : `less than`} ${issue3.maximum}`;
+          else if (issue3.type === "date")
+            message2 = `Date must be ${issue3.exact ? `exactly` : issue3.inclusive ? `smaller than or equal to` : `smaller than`} ${new Date(Number(issue3.maximum))}`;
+          else
+            message2 = "Invalid input";
+          break;
+        case ZodIssueCode3.custom:
+          message2 = `Invalid input`;
+          break;
+        case ZodIssueCode3.invalid_intersection_types:
+          message2 = `Intersection results could not be merged`;
+          break;
+        case ZodIssueCode3.not_multiple_of:
+          message2 = `Number must be a multiple of ${issue3.multipleOf}`;
+          break;
+        case ZodIssueCode3.not_finite:
+          message2 = "Number must be finite";
+          break;
+        default:
+          message2 = _ctx.defaultError;
+          util.assertNever(issue3);
+      }
+      return { message: message2 };
+    };
+    en_default3 = errorMap;
+  }
+});
+
+// node_modules/zod/v3/errors.js
+function getErrorMap3() {
+  return overrideErrorMap;
+}
+var overrideErrorMap;
+var init_errors3 = __esm({
+  "node_modules/zod/v3/errors.js"() {
+    init_en3();
+    overrideErrorMap = en_default3;
+  }
+});
+
+// node_modules/zod/v3/helpers/parseUtil.js
+function addIssueToContext(ctx, issueData) {
+  const overrideMap = getErrorMap3();
+  const issue3 = makeIssue({
+    issueData,
+    data: ctx.data,
+    path: ctx.path,
+    errorMaps: [
+      ctx.common.contextualErrorMap,
+      // contextual error map is first priority
+      ctx.schemaErrorMap,
+      // then schema-bound map if available
+      overrideMap,
+      // then global override map
+      overrideMap === en_default3 ? void 0 : en_default3
+      // then global default map
+    ].filter((x) => !!x)
+  });
+  ctx.common.issues.push(issue3);
+}
+var makeIssue, ParseStatus, INVALID3, DIRTY, OK, isAborted, isDirty, isValid, isAsync;
+var init_parseUtil = __esm({
+  "node_modules/zod/v3/helpers/parseUtil.js"() {
+    init_errors3();
+    init_en3();
+    makeIssue = (params) => {
+      const { data, path: path102, errorMaps, issueData } = params;
+      const fullPath = [...path102, ...issueData.path || []];
+      const fullIssue = {
+        ...issueData,
+        path: fullPath
+      };
+      if (issueData.message !== void 0) {
+        return {
+          ...issueData,
+          path: fullPath,
+          message: issueData.message
+        };
+      }
+      let errorMessage = "";
+      const maps = errorMaps.filter((m) => !!m).slice().reverse();
+      for (const map3 of maps) {
+        errorMessage = map3(fullIssue, { data, defaultError: errorMessage }).message;
+      }
+      return {
+        ...issueData,
+        path: fullPath,
+        message: errorMessage
+      };
+    };
+    ParseStatus = class _ParseStatus {
+      constructor() {
+        this.value = "valid";
+      }
+      dirty() {
+        if (this.value === "valid")
+          this.value = "dirty";
+      }
+      abort() {
+        if (this.value !== "aborted")
+          this.value = "aborted";
+      }
+      static mergeArray(status, results) {
+        const arrayValue = [];
+        for (const s of results) {
+          if (s.status === "aborted")
+            return INVALID3;
+          if (s.status === "dirty")
+            status.dirty();
+          arrayValue.push(s.value);
+        }
+        return { status: status.value, value: arrayValue };
+      }
+      static async mergeObjectAsync(status, pairs) {
+        const syncPairs = [];
+        for (const pair of pairs) {
+          const key = await pair.key;
+          const value = await pair.value;
+          syncPairs.push({
+            key,
+            value
+          });
+        }
+        return _ParseStatus.mergeObjectSync(status, syncPairs);
+      }
+      static mergeObjectSync(status, pairs) {
+        const finalObject = {};
+        for (const pair of pairs) {
+          const { key, value } = pair;
+          if (key.status === "aborted")
+            return INVALID3;
+          if (value.status === "aborted")
+            return INVALID3;
+          if (key.status === "dirty")
+            status.dirty();
+          if (value.status === "dirty")
+            status.dirty();
+          if (key.value !== "__proto__" && (typeof value.value !== "undefined" || pair.alwaysSet)) {
+            finalObject[key.value] = value.value;
+          }
+        }
+        return { status: status.value, value: finalObject };
+      }
+    };
+    INVALID3 = Object.freeze({
+      status: "aborted"
+    });
+    DIRTY = (value) => ({ status: "dirty", value });
+    OK = (value) => ({ status: "valid", value });
+    isAborted = (x) => x.status === "aborted";
+    isDirty = (x) => x.status === "dirty";
+    isValid = (x) => x.status === "valid";
+    isAsync = (x) => typeof Promise !== "undefined" && x instanceof Promise;
+  }
+});
+
+// node_modules/zod/v3/helpers/typeAliases.js
+var init_typeAliases = __esm({
+  "node_modules/zod/v3/helpers/typeAliases.js"() {
+  }
+});
+
+// node_modules/zod/v3/helpers/errorUtil.js
+var errorUtil;
+var init_errorUtil = __esm({
+  "node_modules/zod/v3/helpers/errorUtil.js"() {
+    (function(errorUtil2) {
+      errorUtil2.errToObj = (message2) => typeof message2 === "string" ? { message: message2 } : message2 || {};
+      errorUtil2.toString = (message2) => typeof message2 === "string" ? message2 : message2?.message;
+    })(errorUtil || (errorUtil = {}));
+  }
+});
+
+// node_modules/zod/v3/types.js
+function processCreateParams(params) {
+  if (!params)
+    return {};
+  const { errorMap: errorMap2, invalid_type_error, required_error, description } = params;
+  if (errorMap2 && (invalid_type_error || required_error)) {
+    throw new Error(`Can't use "invalid_type_error" or "required_error" in conjunction with custom error map.`);
+  }
+  if (errorMap2)
+    return { errorMap: errorMap2, description };
+  const customMap = (iss, ctx) => {
+    const { message: message2 } = params;
+    if (iss.code === "invalid_enum_value") {
+      return { message: message2 ?? ctx.defaultError };
+    }
+    if (typeof ctx.data === "undefined") {
+      return { message: message2 ?? required_error ?? ctx.defaultError };
+    }
+    if (iss.code !== "invalid_type")
+      return { message: ctx.defaultError };
+    return { message: message2 ?? invalid_type_error ?? ctx.defaultError };
+  };
+  return { errorMap: customMap, description };
+}
+function timeRegexSource(args) {
+  let secondsRegexSource = `[0-5]\\d`;
+  if (args.precision) {
+    secondsRegexSource = `${secondsRegexSource}\\.\\d{${args.precision}}`;
+  } else if (args.precision == null) {
+    secondsRegexSource = `${secondsRegexSource}(\\.\\d+)?`;
+  }
+  const secondsQuantifier = args.precision ? "+" : "?";
+  return `([01]\\d|2[0-3]):[0-5]\\d(:${secondsRegexSource})${secondsQuantifier}`;
+}
+function timeRegex(args) {
+  return new RegExp(`^${timeRegexSource(args)}$`);
+}
+function datetimeRegex(args) {
+  let regex = `${dateRegexSource}T${timeRegexSource(args)}`;
+  const opts = [];
+  opts.push(args.local ? `Z?` : `Z`);
+  if (args.offset)
+    opts.push(`([+-]\\d{2}:?\\d{2})`);
+  regex = `${regex}(${opts.join("|")})`;
+  return new RegExp(`^${regex}$`);
+}
+function isValidIP(ip, version3) {
+  if ((version3 === "v4" || !version3) && ipv4Regex.test(ip)) {
+    return true;
+  }
+  if ((version3 === "v6" || !version3) && ipv6Regex.test(ip)) {
+    return true;
+  }
+  return false;
+}
+function isValidJWT3(jwt3, alg) {
+  if (!jwtRegex.test(jwt3))
+    return false;
+  try {
+    const [header] = jwt3.split(".");
+    if (!header)
+      return false;
+    const base645 = header.replace(/-/g, "+").replace(/_/g, "/").padEnd(header.length + (4 - header.length % 4) % 4, "=");
+    const decoded = JSON.parse(atob(base645));
+    if (typeof decoded !== "object" || decoded === null)
+      return false;
+    if ("typ" in decoded && decoded?.typ !== "JWT")
+      return false;
+    if (!decoded.alg)
+      return false;
+    if (alg && decoded.alg !== alg)
+      return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
+function isValidCidr(ip, version3) {
+  if ((version3 === "v4" || !version3) && ipv4CidrRegex.test(ip)) {
+    return true;
+  }
+  if ((version3 === "v6" || !version3) && ipv6CidrRegex.test(ip)) {
+    return true;
+  }
+  return false;
+}
+function floatSafeRemainder3(val, step) {
+  const valDecCount = (val.toString().split(".")[1] || "").length;
+  const stepDecCount = (step.toString().split(".")[1] || "").length;
+  const decCount = valDecCount > stepDecCount ? valDecCount : stepDecCount;
+  const valInt = Number.parseInt(val.toFixed(decCount).replace(".", ""));
+  const stepInt = Number.parseInt(step.toFixed(decCount).replace(".", ""));
+  return valInt % stepInt / 10 ** decCount;
+}
+function deepPartialify(schema) {
+  if (schema instanceof ZodObject3) {
+    const newShape = {};
+    for (const key in schema.shape) {
+      const fieldSchema = schema.shape[key];
+      newShape[key] = ZodOptional3.create(deepPartialify(fieldSchema));
+    }
+    return new ZodObject3({
+      ...schema._def,
+      shape: () => newShape
+    });
+  } else if (schema instanceof ZodArray3) {
+    return new ZodArray3({
+      ...schema._def,
+      type: deepPartialify(schema.element)
+    });
+  } else if (schema instanceof ZodOptional3) {
+    return ZodOptional3.create(deepPartialify(schema.unwrap()));
+  } else if (schema instanceof ZodNullable3) {
+    return ZodNullable3.create(deepPartialify(schema.unwrap()));
+  } else if (schema instanceof ZodTuple3) {
+    return ZodTuple3.create(schema.items.map((item2) => deepPartialify(item2)));
+  } else {
+    return schema;
+  }
+}
+function mergeValues3(a, b) {
+  const aType = getParsedType3(a);
+  const bType = getParsedType3(b);
+  if (a === b) {
+    return { valid: true, data: a };
+  } else if (aType === ZodParsedType.object && bType === ZodParsedType.object) {
+    const bKeys = util.objectKeys(b);
+    const sharedKeys = util.objectKeys(a).filter((key) => bKeys.indexOf(key) !== -1);
+    const newObj = { ...a, ...b };
+    if (Object.prototype.hasOwnProperty.call(newObj, "__proto__"))
+      delete newObj.__proto__;
+    for (const key of sharedKeys) {
+      if (key === "__proto__")
+        continue;
+      const sharedValue = mergeValues3(a[key], b[key]);
+      if (!sharedValue.valid) {
+        return { valid: false };
+      }
+      newObj[key] = sharedValue.data;
+    }
+    return { valid: true, data: newObj };
+  } else if (aType === ZodParsedType.array && bType === ZodParsedType.array) {
+    if (a.length !== b.length) {
+      return { valid: false };
+    }
+    const newArray = [];
+    for (let index = 0; index < a.length; index++) {
+      const itemA = a[index];
+      const itemB = b[index];
+      const sharedValue = mergeValues3(itemA, itemB);
+      if (!sharedValue.valid) {
+        return { valid: false };
+      }
+      newArray.push(sharedValue.data);
+    }
+    return { valid: true, data: newArray };
+  } else if (aType === ZodParsedType.date && bType === ZodParsedType.date && +a === +b) {
+    return { valid: true, data: a };
+  } else {
+    return { valid: false };
+  }
+}
+function createZodEnum(values, params) {
+  return new ZodEnum3({
+    values,
+    typeName: ZodFirstPartyTypeKind3.ZodEnum,
+    ...processCreateParams(params)
+  });
+}
+var ParseInputLazyPath, handleResult, ZodType3, cuidRegex, cuid2Regex, ulidRegex, uuidRegex, nanoidRegex, jwtRegex, durationRegex, emailRegex, _emojiRegex, emojiRegex, ipv4Regex, ipv4CidrRegex, ipv6Regex, ipv6CidrRegex, base64Regex, base64urlRegex, dateRegexSource, dateRegex, ZodString3, ZodNumber3, ZodBigInt3, ZodBoolean3, ZodDate3, ZodSymbol3, ZodUndefined3, ZodNull3, ZodAny3, ZodUnknown3, ZodNever3, ZodVoid3, ZodArray3, ZodObject3, ZodUnion3, getDiscriminator, ZodDiscriminatedUnion3, ZodIntersection3, ZodTuple3, ZodRecord3, ZodMap3, ZodSet3, ZodFunction3, ZodLazy3, ZodLiteral3, ZodEnum3, ZodNativeEnum, ZodPromise3, ZodEffects, ZodOptional3, ZodNullable3, ZodDefault3, ZodCatch3, ZodNaN3, ZodBranded, ZodPipeline, ZodReadonly3, late, ZodFirstPartyTypeKind3, stringType, numberType, nanType, bigIntType, booleanType, dateType, symbolType, undefinedType, nullType, anyType, unknownType, neverType, voidType, arrayType, objectType, strictObjectType, unionType, discriminatedUnionType, intersectionType, tupleType, recordType, mapType, setType, functionType, lazyType, literalType, enumType, nativeEnumType, promiseType, effectsType, optionalType, nullableType, preprocessType, pipelineType;
+var init_types2 = __esm({
+  "node_modules/zod/v3/types.js"() {
+    init_ZodError();
+    init_errors3();
+    init_errorUtil();
+    init_parseUtil();
+    init_util2();
+    ParseInputLazyPath = class {
+      constructor(parent, value, path102, key) {
+        this._cachedPath = [];
+        this.parent = parent;
+        this.data = value;
+        this._path = path102;
+        this._key = key;
+      }
+      get path() {
+        if (!this._cachedPath.length) {
+          if (Array.isArray(this._key)) {
+            this._cachedPath.push(...this._path, ...this._key);
+          } else {
+            this._cachedPath.push(...this._path, this._key);
+          }
+        }
+        return this._cachedPath;
+      }
+    };
+    handleResult = (ctx, result) => {
+      if (isValid(result)) {
+        return { success: true, data: result.value };
+      } else {
+        if (!ctx.common.issues.length) {
+          throw new Error("Validation failed but no issues detected.");
+        }
+        return {
+          success: false,
+          get error() {
+            if (this._error)
+              return this._error;
+            const error123 = new ZodError3(ctx.common.issues);
+            this._error = error123;
+            return this._error;
+          }
+        };
+      }
+    };
+    ZodType3 = class {
+      get description() {
+        return this._def.description;
+      }
+      _getType(input3) {
+        return getParsedType3(input3.data);
+      }
+      _getOrReturnCtx(input3, ctx) {
+        return ctx || {
+          common: input3.parent.common,
+          data: input3.data,
+          parsedType: getParsedType3(input3.data),
+          schemaErrorMap: this._def.errorMap,
+          path: input3.path,
+          parent: input3.parent
+        };
+      }
+      _processInputParams(input3) {
+        return {
+          status: new ParseStatus(),
+          ctx: {
+            common: input3.parent.common,
+            data: input3.data,
+            parsedType: getParsedType3(input3.data),
+            schemaErrorMap: this._def.errorMap,
+            path: input3.path,
+            parent: input3.parent
+          }
+        };
+      }
+      _parseSync(input3) {
+        const result = this._parse(input3);
+        if (isAsync(result)) {
+          throw new Error("Synchronous parse encountered promise.");
+        }
+        return result;
+      }
+      _parseAsync(input3) {
+        const result = this._parse(input3);
+        return Promise.resolve(result);
+      }
+      parse(data, params) {
+        const result = this.safeParse(data, params);
+        if (result.success)
+          return result.data;
+        throw result.error;
+      }
+      safeParse(data, params) {
+        const ctx = {
+          common: {
+            issues: [],
+            async: params?.async ?? false,
+            contextualErrorMap: params?.errorMap
+          },
+          path: params?.path || [],
+          schemaErrorMap: this._def.errorMap,
+          parent: null,
+          data,
+          parsedType: getParsedType3(data)
+        };
+        const result = this._parseSync({ data, path: ctx.path, parent: ctx });
+        return handleResult(ctx, result);
+      }
+      "~validate"(data) {
+        const ctx = {
+          common: {
+            issues: [],
+            async: !!this["~standard"].async
+          },
+          path: [],
+          schemaErrorMap: this._def.errorMap,
+          parent: null,
+          data,
+          parsedType: getParsedType3(data)
+        };
+        if (!this["~standard"].async) {
+          try {
+            const result = this._parseSync({ data, path: [], parent: ctx });
+            return isValid(result) ? {
+              value: result.value
+            } : {
+              issues: ctx.common.issues
+            };
+          } catch (err) {
+            if (err?.message?.toLowerCase()?.includes("encountered")) {
+              this["~standard"].async = true;
+            }
+            ctx.common = {
+              issues: [],
+              async: true
+            };
+          }
+        }
+        return this._parseAsync({ data, path: [], parent: ctx }).then((result) => isValid(result) ? {
+          value: result.value
+        } : {
+          issues: ctx.common.issues
+        });
+      }
+      async parseAsync(data, params) {
+        const result = await this.safeParseAsync(data, params);
+        if (result.success)
+          return result.data;
+        throw result.error;
+      }
+      async safeParseAsync(data, params) {
+        const ctx = {
+          common: {
+            issues: [],
+            contextualErrorMap: params?.errorMap,
+            async: true
+          },
+          path: params?.path || [],
+          schemaErrorMap: this._def.errorMap,
+          parent: null,
+          data,
+          parsedType: getParsedType3(data)
+        };
+        const maybeAsyncResult = this._parse({ data, path: ctx.path, parent: ctx });
+        const result = await (isAsync(maybeAsyncResult) ? maybeAsyncResult : Promise.resolve(maybeAsyncResult));
+        return handleResult(ctx, result);
+      }
+      refine(check3, message2) {
+        const getIssueProperties = (val) => {
+          if (typeof message2 === "string" || typeof message2 === "undefined") {
+            return { message: message2 };
+          } else if (typeof message2 === "function") {
+            return message2(val);
+          } else {
+            return message2;
+          }
+        };
+        return this._refinement((val, ctx) => {
+          const result = check3(val);
+          const setError = () => ctx.addIssue({
+            code: ZodIssueCode3.custom,
+            ...getIssueProperties(val)
+          });
+          if (typeof Promise !== "undefined" && result instanceof Promise) {
+            return result.then((data) => {
+              if (!data) {
+                setError();
+                return false;
+              } else {
+                return true;
+              }
+            });
+          }
+          if (!result) {
+            setError();
+            return false;
+          } else {
+            return true;
+          }
+        });
+      }
+      refinement(check3, refinementData) {
+        return this._refinement((val, ctx) => {
+          if (!check3(val)) {
+            ctx.addIssue(typeof refinementData === "function" ? refinementData(val, ctx) : refinementData);
+            return false;
+          } else {
+            return true;
+          }
+        });
+      }
+      _refinement(refinement) {
+        return new ZodEffects({
+          schema: this,
+          typeName: ZodFirstPartyTypeKind3.ZodEffects,
+          effect: { type: "refinement", refinement }
+        });
+      }
+      superRefine(refinement) {
+        return this._refinement(refinement);
+      }
+      constructor(def) {
+        this.spa = this.safeParseAsync;
+        this._def = def;
+        this.parse = this.parse.bind(this);
+        this.safeParse = this.safeParse.bind(this);
+        this.parseAsync = this.parseAsync.bind(this);
+        this.safeParseAsync = this.safeParseAsync.bind(this);
+        this.spa = this.spa.bind(this);
+        this.refine = this.refine.bind(this);
+        this.refinement = this.refinement.bind(this);
+        this.superRefine = this.superRefine.bind(this);
+        this.optional = this.optional.bind(this);
+        this.nullable = this.nullable.bind(this);
+        this.nullish = this.nullish.bind(this);
+        this.array = this.array.bind(this);
+        this.promise = this.promise.bind(this);
+        this.or = this.or.bind(this);
+        this.and = this.and.bind(this);
+        this.transform = this.transform.bind(this);
+        this.brand = this.brand.bind(this);
+        this.default = this.default.bind(this);
+        this.catch = this.catch.bind(this);
+        this.describe = this.describe.bind(this);
+        this.pipe = this.pipe.bind(this);
+        this.readonly = this.readonly.bind(this);
+        this.isNullable = this.isNullable.bind(this);
+        this.isOptional = this.isOptional.bind(this);
+        this["~standard"] = {
+          version: 1,
+          vendor: "zod",
+          validate: (data) => this["~validate"](data)
+        };
+      }
+      optional() {
+        return ZodOptional3.create(this, this._def);
+      }
+      nullable() {
+        return ZodNullable3.create(this, this._def);
+      }
+      nullish() {
+        return this.nullable().optional();
+      }
+      array() {
+        return ZodArray3.create(this);
+      }
+      promise() {
+        return ZodPromise3.create(this, this._def);
+      }
+      or(option) {
+        return ZodUnion3.create([this, option], this._def);
+      }
+      and(incoming) {
+        return ZodIntersection3.create(this, incoming, this._def);
+      }
+      transform(transform3) {
+        return new ZodEffects({
+          ...processCreateParams(this._def),
+          schema: this,
+          typeName: ZodFirstPartyTypeKind3.ZodEffects,
+          effect: { type: "transform", transform: transform3 }
+        });
+      }
+      default(def) {
+        const defaultValueFunc = typeof def === "function" ? def : () => def;
+        return new ZodDefault3({
+          ...processCreateParams(this._def),
+          innerType: this,
+          defaultValue: defaultValueFunc,
+          typeName: ZodFirstPartyTypeKind3.ZodDefault
+        });
+      }
+      brand() {
+        return new ZodBranded({
+          typeName: ZodFirstPartyTypeKind3.ZodBranded,
+          type: this,
+          ...processCreateParams(this._def)
+        });
+      }
+      catch(def) {
+        const catchValueFunc = typeof def === "function" ? def : () => def;
+        return new ZodCatch3({
+          ...processCreateParams(this._def),
+          innerType: this,
+          catchValue: catchValueFunc,
+          typeName: ZodFirstPartyTypeKind3.ZodCatch
+        });
+      }
+      describe(description) {
+        const This = this.constructor;
+        return new This({
+          ...this._def,
+          description
+        });
+      }
+      pipe(target) {
+        return ZodPipeline.create(this, target);
+      }
+      readonly() {
+        return ZodReadonly3.create(this);
+      }
+      isOptional() {
+        return this.safeParse(void 0).success;
+      }
+      isNullable() {
+        return this.safeParse(null).success;
+      }
+    };
+    cuidRegex = /^c[^\s-]{8,}$/i;
+    cuid2Regex = /^[0-9a-z]+$/;
+    ulidRegex = /^[0-9A-HJKMNP-TV-Z]{26}$/i;
+    uuidRegex = /^[0-9a-fA-F]{8}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{12}$/i;
+    nanoidRegex = /^[a-z0-9_-]{21}$/i;
+    jwtRegex = /^[A-Za-z0-9-_]+\.[A-Za-z0-9-_]+\.[A-Za-z0-9-_]*$/;
+    durationRegex = /^[-+]?P(?!$)(?:(?:[-+]?\d+Y)|(?:[-+]?\d+[.,]\d+Y$))?(?:(?:[-+]?\d+M)|(?:[-+]?\d+[.,]\d+M$))?(?:(?:[-+]?\d+W)|(?:[-+]?\d+[.,]\d+W$))?(?:(?:[-+]?\d+D)|(?:[-+]?\d+[.,]\d+D$))?(?:T(?=[\d+-])(?:(?:[-+]?\d+H)|(?:[-+]?\d+[.,]\d+H$))?(?:(?:[-+]?\d+M)|(?:[-+]?\d+[.,]\d+M$))?(?:[-+]?\d+(?:[.,]\d+)?S)?)??$/;
+    emailRegex = /^(?!\.)(?!.*\.\.)([A-Z0-9_'+\-\.]*)[A-Z0-9_+-]@([A-Z0-9][A-Z0-9\-]*\.)+[A-Z]{2,}$/i;
+    _emojiRegex = `^[\\p{Extended_Pictographic}\\p{Emoji_Component}]+$`;
+    ipv4Regex = /^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])$/;
+    ipv4CidrRegex = /^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\/(3[0-2]|[12]?[0-9])$/;
+    ipv6Regex = /^(([0-9a-fA-F]{1,4}:){7,7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:)|fe80:(:[0-9a-fA-F]{0,4}){0,4}%[0-9a-zA-Z]{1,}|::(ffff(:0{1,4}){0,1}:){0,1}((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])|([0-9a-fA-F]{1,4}:){1,4}:((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9]))$/;
+    ipv6CidrRegex = /^(([0-9a-fA-F]{1,4}:){7,7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:)|fe80:(:[0-9a-fA-F]{0,4}){0,4}%[0-9a-zA-Z]{1,}|::(ffff(:0{1,4}){0,1}:){0,1}((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])|([0-9a-fA-F]{1,4}:){1,4}:((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9]))\/(12[0-8]|1[01][0-9]|[1-9]?[0-9])$/;
+    base64Regex = /^([0-9a-zA-Z+/]{4})*(([0-9a-zA-Z+/]{2}==)|([0-9a-zA-Z+/]{3}=))?$/;
+    base64urlRegex = /^([0-9a-zA-Z-_]{4})*(([0-9a-zA-Z-_]{2}(==)?)|([0-9a-zA-Z-_]{3}(=)?))?$/;
+    dateRegexSource = `((\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-((0[13578]|1[02])-(0[1-9]|[12]\\d|3[01])|(0[469]|11)-(0[1-9]|[12]\\d|30)|(02)-(0[1-9]|1\\d|2[0-8])))`;
+    dateRegex = new RegExp(`^${dateRegexSource}$`);
+    ZodString3 = class _ZodString3 extends ZodType3 {
+      _parse(input3) {
+        if (this._def.coerce) {
+          input3.data = String(input3.data);
+        }
+        const parsedType3 = this._getType(input3);
+        if (parsedType3 !== ZodParsedType.string) {
+          const ctx2 = this._getOrReturnCtx(input3);
+          addIssueToContext(ctx2, {
+            code: ZodIssueCode3.invalid_type,
+            expected: ZodParsedType.string,
+            received: ctx2.parsedType
+          });
+          return INVALID3;
+        }
+        const status = new ParseStatus();
+        let ctx = void 0;
+        for (const check3 of this._def.checks) {
+          if (check3.kind === "min") {
+            if (input3.data.length < check3.value) {
+              ctx = this._getOrReturnCtx(input3, ctx);
+              addIssueToContext(ctx, {
+                code: ZodIssueCode3.too_small,
+                minimum: check3.value,
+                type: "string",
+                inclusive: true,
+                exact: false,
+                message: check3.message
+              });
+              status.dirty();
+            }
+          } else if (check3.kind === "max") {
+            if (input3.data.length > check3.value) {
+              ctx = this._getOrReturnCtx(input3, ctx);
+              addIssueToContext(ctx, {
+                code: ZodIssueCode3.too_big,
+                maximum: check3.value,
+                type: "string",
+                inclusive: true,
+                exact: false,
+                message: check3.message
+              });
+              status.dirty();
+            }
+          } else if (check3.kind === "length") {
+            const tooBig = input3.data.length > check3.value;
+            const tooSmall = input3.data.length < check3.value;
+            if (tooBig || tooSmall) {
+              ctx = this._getOrReturnCtx(input3, ctx);
+              if (tooBig) {
+                addIssueToContext(ctx, {
+                  code: ZodIssueCode3.too_big,
+                  maximum: check3.value,
+                  type: "string",
+                  inclusive: true,
+                  exact: true,
+                  message: check3.message
+                });
+              } else if (tooSmall) {
+                addIssueToContext(ctx, {
+                  code: ZodIssueCode3.too_small,
+                  minimum: check3.value,
+                  type: "string",
+                  inclusive: true,
+                  exact: true,
+                  message: check3.message
+                });
+              }
+              status.dirty();
+            }
+          } else if (check3.kind === "email") {
+            if (!emailRegex.test(input3.data)) {
+              ctx = this._getOrReturnCtx(input3, ctx);
+              addIssueToContext(ctx, {
+                validation: "email",
+                code: ZodIssueCode3.invalid_string,
+                message: check3.message
+              });
+              status.dirty();
+            }
+          } else if (check3.kind === "emoji") {
+            if (!emojiRegex) {
+              emojiRegex = new RegExp(_emojiRegex, "u");
+            }
+            if (!emojiRegex.test(input3.data)) {
+              ctx = this._getOrReturnCtx(input3, ctx);
+              addIssueToContext(ctx, {
+                validation: "emoji",
+                code: ZodIssueCode3.invalid_string,
+                message: check3.message
+              });
+              status.dirty();
+            }
+          } else if (check3.kind === "uuid") {
+            if (!uuidRegex.test(input3.data)) {
+              ctx = this._getOrReturnCtx(input3, ctx);
+              addIssueToContext(ctx, {
+                validation: "uuid",
+                code: ZodIssueCode3.invalid_string,
+                message: check3.message
+              });
+              status.dirty();
+            }
+          } else if (check3.kind === "nanoid") {
+            if (!nanoidRegex.test(input3.data)) {
+              ctx = this._getOrReturnCtx(input3, ctx);
+              addIssueToContext(ctx, {
+                validation: "nanoid",
+                code: ZodIssueCode3.invalid_string,
+                message: check3.message
+              });
+              status.dirty();
+            }
+          } else if (check3.kind === "cuid") {
+            if (!cuidRegex.test(input3.data)) {
+              ctx = this._getOrReturnCtx(input3, ctx);
+              addIssueToContext(ctx, {
+                validation: "cuid",
+                code: ZodIssueCode3.invalid_string,
+                message: check3.message
+              });
+              status.dirty();
+            }
+          } else if (check3.kind === "cuid2") {
+            if (!cuid2Regex.test(input3.data)) {
+              ctx = this._getOrReturnCtx(input3, ctx);
+              addIssueToContext(ctx, {
+                validation: "cuid2",
+                code: ZodIssueCode3.invalid_string,
+                message: check3.message
+              });
+              status.dirty();
+            }
+          } else if (check3.kind === "ulid") {
+            if (!ulidRegex.test(input3.data)) {
+              ctx = this._getOrReturnCtx(input3, ctx);
+              addIssueToContext(ctx, {
+                validation: "ulid",
+                code: ZodIssueCode3.invalid_string,
+                message: check3.message
+              });
+              status.dirty();
+            }
+          } else if (check3.kind === "url") {
+            try {
+              new URL(input3.data);
+            } catch {
+              ctx = this._getOrReturnCtx(input3, ctx);
+              addIssueToContext(ctx, {
+                validation: "url",
+                code: ZodIssueCode3.invalid_string,
+                message: check3.message
+              });
+              status.dirty();
+            }
+          } else if (check3.kind === "regex") {
+            check3.regex.lastIndex = 0;
+            const testResult = check3.regex.test(input3.data);
+            if (!testResult) {
+              ctx = this._getOrReturnCtx(input3, ctx);
+              addIssueToContext(ctx, {
+                validation: "regex",
+                code: ZodIssueCode3.invalid_string,
+                message: check3.message
+              });
+              status.dirty();
+            }
+          } else if (check3.kind === "trim") {
+            input3.data = input3.data.trim();
+          } else if (check3.kind === "includes") {
+            if (!input3.data.includes(check3.value, check3.position)) {
+              ctx = this._getOrReturnCtx(input3, ctx);
+              addIssueToContext(ctx, {
+                code: ZodIssueCode3.invalid_string,
+                validation: { includes: check3.value, position: check3.position },
+                message: check3.message
+              });
+              status.dirty();
+            }
+          } else if (check3.kind === "toLowerCase") {
+            input3.data = input3.data.toLowerCase();
+          } else if (check3.kind === "toUpperCase") {
+            input3.data = input3.data.toUpperCase();
+          } else if (check3.kind === "startsWith") {
+            if (!input3.data.startsWith(check3.value)) {
+              ctx = this._getOrReturnCtx(input3, ctx);
+              addIssueToContext(ctx, {
+                code: ZodIssueCode3.invalid_string,
+                validation: { startsWith: check3.value },
+                message: check3.message
+              });
+              status.dirty();
+            }
+          } else if (check3.kind === "endsWith") {
+            if (!input3.data.endsWith(check3.value)) {
+              ctx = this._getOrReturnCtx(input3, ctx);
+              addIssueToContext(ctx, {
+                code: ZodIssueCode3.invalid_string,
+                validation: { endsWith: check3.value },
+                message: check3.message
+              });
+              status.dirty();
+            }
+          } else if (check3.kind === "datetime") {
+            const regex = datetimeRegex(check3);
+            if (!regex.test(input3.data)) {
+              ctx = this._getOrReturnCtx(input3, ctx);
+              addIssueToContext(ctx, {
+                code: ZodIssueCode3.invalid_string,
+                validation: "datetime",
+                message: check3.message
+              });
+              status.dirty();
+            }
+          } else if (check3.kind === "date") {
+            const regex = dateRegex;
+            if (!regex.test(input3.data)) {
+              ctx = this._getOrReturnCtx(input3, ctx);
+              addIssueToContext(ctx, {
+                code: ZodIssueCode3.invalid_string,
+                validation: "date",
+                message: check3.message
+              });
+              status.dirty();
+            }
+          } else if (check3.kind === "time") {
+            const regex = timeRegex(check3);
+            if (!regex.test(input3.data)) {
+              ctx = this._getOrReturnCtx(input3, ctx);
+              addIssueToContext(ctx, {
+                code: ZodIssueCode3.invalid_string,
+                validation: "time",
+                message: check3.message
+              });
+              status.dirty();
+            }
+          } else if (check3.kind === "duration") {
+            if (!durationRegex.test(input3.data)) {
+              ctx = this._getOrReturnCtx(input3, ctx);
+              addIssueToContext(ctx, {
+                validation: "duration",
+                code: ZodIssueCode3.invalid_string,
+                message: check3.message
+              });
+              status.dirty();
+            }
+          } else if (check3.kind === "ip") {
+            if (!isValidIP(input3.data, check3.version)) {
+              ctx = this._getOrReturnCtx(input3, ctx);
+              addIssueToContext(ctx, {
+                validation: "ip",
+                code: ZodIssueCode3.invalid_string,
+                message: check3.message
+              });
+              status.dirty();
+            }
+          } else if (check3.kind === "jwt") {
+            if (!isValidJWT3(input3.data, check3.alg)) {
+              ctx = this._getOrReturnCtx(input3, ctx);
+              addIssueToContext(ctx, {
+                validation: "jwt",
+                code: ZodIssueCode3.invalid_string,
+                message: check3.message
+              });
+              status.dirty();
+            }
+          } else if (check3.kind === "cidr") {
+            if (!isValidCidr(input3.data, check3.version)) {
+              ctx = this._getOrReturnCtx(input3, ctx);
+              addIssueToContext(ctx, {
+                validation: "cidr",
+                code: ZodIssueCode3.invalid_string,
+                message: check3.message
+              });
+              status.dirty();
+            }
+          } else if (check3.kind === "base64") {
+            if (!base64Regex.test(input3.data)) {
+              ctx = this._getOrReturnCtx(input3, ctx);
+              addIssueToContext(ctx, {
+                validation: "base64",
+                code: ZodIssueCode3.invalid_string,
+                message: check3.message
+              });
+              status.dirty();
+            }
+          } else if (check3.kind === "base64url") {
+            if (!base64urlRegex.test(input3.data)) {
+              ctx = this._getOrReturnCtx(input3, ctx);
+              addIssueToContext(ctx, {
+                validation: "base64url",
+                code: ZodIssueCode3.invalid_string,
+                message: check3.message
+              });
+              status.dirty();
+            }
+          } else {
+            util.assertNever(check3);
+          }
+        }
+        return { status: status.value, value: input3.data };
+      }
+      _regex(regex, validation, message2) {
+        return this.refinement((data) => regex.test(data), {
+          validation,
+          code: ZodIssueCode3.invalid_string,
+          ...errorUtil.errToObj(message2)
+        });
+      }
+      _addCheck(check3) {
+        return new _ZodString3({
+          ...this._def,
+          checks: [...this._def.checks, check3]
+        });
+      }
+      email(message2) {
+        return this._addCheck({ kind: "email", ...errorUtil.errToObj(message2) });
+      }
+      url(message2) {
+        return this._addCheck({ kind: "url", ...errorUtil.errToObj(message2) });
+      }
+      emoji(message2) {
+        return this._addCheck({ kind: "emoji", ...errorUtil.errToObj(message2) });
+      }
+      uuid(message2) {
+        return this._addCheck({ kind: "uuid", ...errorUtil.errToObj(message2) });
+      }
+      nanoid(message2) {
+        return this._addCheck({ kind: "nanoid", ...errorUtil.errToObj(message2) });
+      }
+      cuid(message2) {
+        return this._addCheck({ kind: "cuid", ...errorUtil.errToObj(message2) });
+      }
+      cuid2(message2) {
+        return this._addCheck({ kind: "cuid2", ...errorUtil.errToObj(message2) });
+      }
+      ulid(message2) {
+        return this._addCheck({ kind: "ulid", ...errorUtil.errToObj(message2) });
+      }
+      base64(message2) {
+        return this._addCheck({ kind: "base64", ...errorUtil.errToObj(message2) });
+      }
+      base64url(message2) {
+        return this._addCheck({
+          kind: "base64url",
+          ...errorUtil.errToObj(message2)
+        });
+      }
+      jwt(options) {
+        return this._addCheck({ kind: "jwt", ...errorUtil.errToObj(options) });
+      }
+      ip(options) {
+        return this._addCheck({ kind: "ip", ...errorUtil.errToObj(options) });
+      }
+      cidr(options) {
+        return this._addCheck({ kind: "cidr", ...errorUtil.errToObj(options) });
+      }
+      datetime(options) {
+        if (typeof options === "string") {
+          return this._addCheck({
+            kind: "datetime",
+            precision: null,
+            offset: false,
+            local: false,
+            message: options
+          });
+        }
+        return this._addCheck({
+          kind: "datetime",
+          precision: typeof options?.precision === "undefined" ? null : options?.precision,
+          offset: options?.offset ?? false,
+          local: options?.local ?? false,
+          ...errorUtil.errToObj(options?.message)
+        });
+      }
+      date(message2) {
+        return this._addCheck({ kind: "date", message: message2 });
+      }
+      time(options) {
+        if (typeof options === "string") {
+          return this._addCheck({
+            kind: "time",
+            precision: null,
+            message: options
+          });
+        }
+        return this._addCheck({
+          kind: "time",
+          precision: typeof options?.precision === "undefined" ? null : options?.precision,
+          ...errorUtil.errToObj(options?.message)
+        });
+      }
+      duration(message2) {
+        return this._addCheck({ kind: "duration", ...errorUtil.errToObj(message2) });
+      }
+      regex(regex, message2) {
+        return this._addCheck({
+          kind: "regex",
+          regex,
+          ...errorUtil.errToObj(message2)
+        });
+      }
+      includes(value, options) {
+        return this._addCheck({
+          kind: "includes",
+          value,
+          position: options?.position,
+          ...errorUtil.errToObj(options?.message)
+        });
+      }
+      startsWith(value, message2) {
+        return this._addCheck({
+          kind: "startsWith",
+          value,
+          ...errorUtil.errToObj(message2)
+        });
+      }
+      endsWith(value, message2) {
+        return this._addCheck({
+          kind: "endsWith",
+          value,
+          ...errorUtil.errToObj(message2)
+        });
+      }
+      min(minLength, message2) {
+        return this._addCheck({
+          kind: "min",
+          value: minLength,
+          ...errorUtil.errToObj(message2)
+        });
+      }
+      max(maxLength, message2) {
+        return this._addCheck({
+          kind: "max",
+          value: maxLength,
+          ...errorUtil.errToObj(message2)
+        });
+      }
+      length(len, message2) {
+        return this._addCheck({
+          kind: "length",
+          value: len,
+          ...errorUtil.errToObj(message2)
+        });
+      }
+      /**
+       * Equivalent to `.min(1)`
+       */
+      nonempty(message2) {
+        return this.min(1, errorUtil.errToObj(message2));
+      }
+      trim() {
+        return new _ZodString3({
+          ...this._def,
+          checks: [...this._def.checks, { kind: "trim" }]
+        });
+      }
+      toLowerCase() {
+        return new _ZodString3({
+          ...this._def,
+          checks: [...this._def.checks, { kind: "toLowerCase" }]
+        });
+      }
+      toUpperCase() {
+        return new _ZodString3({
+          ...this._def,
+          checks: [...this._def.checks, { kind: "toUpperCase" }]
+        });
+      }
+      get isDatetime() {
+        return !!this._def.checks.find((ch) => ch.kind === "datetime");
+      }
+      get isDate() {
+        return !!this._def.checks.find((ch) => ch.kind === "date");
+      }
+      get isTime() {
+        return !!this._def.checks.find((ch) => ch.kind === "time");
+      }
+      get isDuration() {
+        return !!this._def.checks.find((ch) => ch.kind === "duration");
+      }
+      get isEmail() {
+        return !!this._def.checks.find((ch) => ch.kind === "email");
+      }
+      get isURL() {
+        return !!this._def.checks.find((ch) => ch.kind === "url");
+      }
+      get isEmoji() {
+        return !!this._def.checks.find((ch) => ch.kind === "emoji");
+      }
+      get isUUID() {
+        return !!this._def.checks.find((ch) => ch.kind === "uuid");
+      }
+      get isNANOID() {
+        return !!this._def.checks.find((ch) => ch.kind === "nanoid");
+      }
+      get isCUID() {
+        return !!this._def.checks.find((ch) => ch.kind === "cuid");
+      }
+      get isCUID2() {
+        return !!this._def.checks.find((ch) => ch.kind === "cuid2");
+      }
+      get isULID() {
+        return !!this._def.checks.find((ch) => ch.kind === "ulid");
+      }
+      get isIP() {
+        return !!this._def.checks.find((ch) => ch.kind === "ip");
+      }
+      get isCIDR() {
+        return !!this._def.checks.find((ch) => ch.kind === "cidr");
+      }
+      get isBase64() {
+        return !!this._def.checks.find((ch) => ch.kind === "base64");
+      }
+      get isBase64url() {
+        return !!this._def.checks.find((ch) => ch.kind === "base64url");
+      }
+      get minLength() {
+        let min = null;
+        for (const ch of this._def.checks) {
+          if (ch.kind === "min") {
+            if (min === null || ch.value > min)
+              min = ch.value;
+          }
+        }
+        return min;
+      }
+      get maxLength() {
+        let max = null;
+        for (const ch of this._def.checks) {
+          if (ch.kind === "max") {
+            if (max === null || ch.value < max)
+              max = ch.value;
+          }
+        }
+        return max;
+      }
+    };
+    ZodString3.create = (params) => {
+      return new ZodString3({
+        checks: [],
+        typeName: ZodFirstPartyTypeKind3.ZodString,
+        coerce: params?.coerce ?? false,
+        ...processCreateParams(params)
+      });
+    };
+    ZodNumber3 = class _ZodNumber extends ZodType3 {
+      constructor() {
+        super(...arguments);
+        this.min = this.gte;
+        this.max = this.lte;
+        this.step = this.multipleOf;
+      }
+      _parse(input3) {
+        if (this._def.coerce) {
+          input3.data = Number(input3.data);
+        }
+        const parsedType3 = this._getType(input3);
+        if (parsedType3 !== ZodParsedType.number) {
+          const ctx2 = this._getOrReturnCtx(input3);
+          addIssueToContext(ctx2, {
+            code: ZodIssueCode3.invalid_type,
+            expected: ZodParsedType.number,
+            received: ctx2.parsedType
+          });
+          return INVALID3;
+        }
+        let ctx = void 0;
+        const status = new ParseStatus();
+        for (const check3 of this._def.checks) {
+          if (check3.kind === "int") {
+            if (!util.isInteger(input3.data)) {
+              ctx = this._getOrReturnCtx(input3, ctx);
+              addIssueToContext(ctx, {
+                code: ZodIssueCode3.invalid_type,
+                expected: "integer",
+                received: "float",
+                message: check3.message
+              });
+              status.dirty();
+            }
+          } else if (check3.kind === "min") {
+            const tooSmall = check3.inclusive ? input3.data < check3.value : input3.data <= check3.value;
+            if (tooSmall) {
+              ctx = this._getOrReturnCtx(input3, ctx);
+              addIssueToContext(ctx, {
+                code: ZodIssueCode3.too_small,
+                minimum: check3.value,
+                type: "number",
+                inclusive: check3.inclusive,
+                exact: false,
+                message: check3.message
+              });
+              status.dirty();
+            }
+          } else if (check3.kind === "max") {
+            const tooBig = check3.inclusive ? input3.data > check3.value : input3.data >= check3.value;
+            if (tooBig) {
+              ctx = this._getOrReturnCtx(input3, ctx);
+              addIssueToContext(ctx, {
+                code: ZodIssueCode3.too_big,
+                maximum: check3.value,
+                type: "number",
+                inclusive: check3.inclusive,
+                exact: false,
+                message: check3.message
+              });
+              status.dirty();
+            }
+          } else if (check3.kind === "multipleOf") {
+            if (floatSafeRemainder3(input3.data, check3.value) !== 0) {
+              ctx = this._getOrReturnCtx(input3, ctx);
+              addIssueToContext(ctx, {
+                code: ZodIssueCode3.not_multiple_of,
+                multipleOf: check3.value,
+                message: check3.message
+              });
+              status.dirty();
+            }
+          } else if (check3.kind === "finite") {
+            if (!Number.isFinite(input3.data)) {
+              ctx = this._getOrReturnCtx(input3, ctx);
+              addIssueToContext(ctx, {
+                code: ZodIssueCode3.not_finite,
+                message: check3.message
+              });
+              status.dirty();
+            }
+          } else {
+            util.assertNever(check3);
+          }
+        }
+        return { status: status.value, value: input3.data };
+      }
+      gte(value, message2) {
+        return this.setLimit("min", value, true, errorUtil.toString(message2));
+      }
+      gt(value, message2) {
+        return this.setLimit("min", value, false, errorUtil.toString(message2));
+      }
+      lte(value, message2) {
+        return this.setLimit("max", value, true, errorUtil.toString(message2));
+      }
+      lt(value, message2) {
+        return this.setLimit("max", value, false, errorUtil.toString(message2));
+      }
+      setLimit(kind, value, inclusive, message2) {
+        return new _ZodNumber({
+          ...this._def,
+          checks: [
+            ...this._def.checks,
+            {
+              kind,
+              value,
+              inclusive,
+              message: errorUtil.toString(message2)
+            }
+          ]
+        });
+      }
+      _addCheck(check3) {
+        return new _ZodNumber({
+          ...this._def,
+          checks: [...this._def.checks, check3]
+        });
+      }
+      int(message2) {
+        return this._addCheck({
+          kind: "int",
+          message: errorUtil.toString(message2)
+        });
+      }
+      positive(message2) {
+        return this._addCheck({
+          kind: "min",
+          value: 0,
+          inclusive: false,
+          message: errorUtil.toString(message2)
+        });
+      }
+      negative(message2) {
+        return this._addCheck({
+          kind: "max",
+          value: 0,
+          inclusive: false,
+          message: errorUtil.toString(message2)
+        });
+      }
+      nonpositive(message2) {
+        return this._addCheck({
+          kind: "max",
+          value: 0,
+          inclusive: true,
+          message: errorUtil.toString(message2)
+        });
+      }
+      nonnegative(message2) {
+        return this._addCheck({
+          kind: "min",
+          value: 0,
+          inclusive: true,
+          message: errorUtil.toString(message2)
+        });
+      }
+      multipleOf(value, message2) {
+        return this._addCheck({
+          kind: "multipleOf",
+          value,
+          message: errorUtil.toString(message2)
+        });
+      }
+      finite(message2) {
+        return this._addCheck({
+          kind: "finite",
+          message: errorUtil.toString(message2)
+        });
+      }
+      safe(message2) {
+        return this._addCheck({
+          kind: "min",
+          inclusive: true,
+          value: Number.MIN_SAFE_INTEGER,
+          message: errorUtil.toString(message2)
+        })._addCheck({
+          kind: "max",
+          inclusive: true,
+          value: Number.MAX_SAFE_INTEGER,
+          message: errorUtil.toString(message2)
+        });
+      }
+      get minValue() {
+        let min = null;
+        for (const ch of this._def.checks) {
+          if (ch.kind === "min") {
+            if (min === null || ch.value > min)
+              min = ch.value;
+          }
+        }
+        return min;
+      }
+      get maxValue() {
+        let max = null;
+        for (const ch of this._def.checks) {
+          if (ch.kind === "max") {
+            if (max === null || ch.value < max)
+              max = ch.value;
+          }
+        }
+        return max;
+      }
+      get isInt() {
+        return !!this._def.checks.find((ch) => ch.kind === "int" || ch.kind === "multipleOf" && util.isInteger(ch.value));
+      }
+      get isFinite() {
+        let max = null;
+        let min = null;
+        for (const ch of this._def.checks) {
+          if (ch.kind === "finite" || ch.kind === "int" || ch.kind === "multipleOf") {
+            return true;
+          } else if (ch.kind === "min") {
+            if (min === null || ch.value > min)
+              min = ch.value;
+          } else if (ch.kind === "max") {
+            if (max === null || ch.value < max)
+              max = ch.value;
+          }
+        }
+        return Number.isFinite(min) && Number.isFinite(max);
+      }
+    };
+    ZodNumber3.create = (params) => {
+      return new ZodNumber3({
+        checks: [],
+        typeName: ZodFirstPartyTypeKind3.ZodNumber,
+        coerce: params?.coerce || false,
+        ...processCreateParams(params)
+      });
+    };
+    ZodBigInt3 = class _ZodBigInt extends ZodType3 {
+      constructor() {
+        super(...arguments);
+        this.min = this.gte;
+        this.max = this.lte;
+      }
+      _parse(input3) {
+        if (this._def.coerce) {
+          try {
+            input3.data = BigInt(input3.data);
+          } catch {
+            return this._getInvalidInput(input3);
+          }
+        }
+        const parsedType3 = this._getType(input3);
+        if (parsedType3 !== ZodParsedType.bigint) {
+          return this._getInvalidInput(input3);
+        }
+        let ctx = void 0;
+        const status = new ParseStatus();
+        for (const check3 of this._def.checks) {
+          if (check3.kind === "min") {
+            const tooSmall = check3.inclusive ? input3.data < check3.value : input3.data <= check3.value;
+            if (tooSmall) {
+              ctx = this._getOrReturnCtx(input3, ctx);
+              addIssueToContext(ctx, {
+                code: ZodIssueCode3.too_small,
+                type: "bigint",
+                minimum: check3.value,
+                inclusive: check3.inclusive,
+                message: check3.message
+              });
+              status.dirty();
+            }
+          } else if (check3.kind === "max") {
+            const tooBig = check3.inclusive ? input3.data > check3.value : input3.data >= check3.value;
+            if (tooBig) {
+              ctx = this._getOrReturnCtx(input3, ctx);
+              addIssueToContext(ctx, {
+                code: ZodIssueCode3.too_big,
+                type: "bigint",
+                maximum: check3.value,
+                inclusive: check3.inclusive,
+                message: check3.message
+              });
+              status.dirty();
+            }
+          } else if (check3.kind === "multipleOf") {
+            if (input3.data % check3.value !== BigInt(0)) {
+              ctx = this._getOrReturnCtx(input3, ctx);
+              addIssueToContext(ctx, {
+                code: ZodIssueCode3.not_multiple_of,
+                multipleOf: check3.value,
+                message: check3.message
+              });
+              status.dirty();
+            }
+          } else {
+            util.assertNever(check3);
+          }
+        }
+        return { status: status.value, value: input3.data };
+      }
+      _getInvalidInput(input3) {
+        const ctx = this._getOrReturnCtx(input3);
+        addIssueToContext(ctx, {
+          code: ZodIssueCode3.invalid_type,
+          expected: ZodParsedType.bigint,
+          received: ctx.parsedType
+        });
+        return INVALID3;
+      }
+      gte(value, message2) {
+        return this.setLimit("min", value, true, errorUtil.toString(message2));
+      }
+      gt(value, message2) {
+        return this.setLimit("min", value, false, errorUtil.toString(message2));
+      }
+      lte(value, message2) {
+        return this.setLimit("max", value, true, errorUtil.toString(message2));
+      }
+      lt(value, message2) {
+        return this.setLimit("max", value, false, errorUtil.toString(message2));
+      }
+      setLimit(kind, value, inclusive, message2) {
+        return new _ZodBigInt({
+          ...this._def,
+          checks: [
+            ...this._def.checks,
+            {
+              kind,
+              value,
+              inclusive,
+              message: errorUtil.toString(message2)
+            }
+          ]
+        });
+      }
+      _addCheck(check3) {
+        return new _ZodBigInt({
+          ...this._def,
+          checks: [...this._def.checks, check3]
+        });
+      }
+      positive(message2) {
+        return this._addCheck({
+          kind: "min",
+          value: BigInt(0),
+          inclusive: false,
+          message: errorUtil.toString(message2)
+        });
+      }
+      negative(message2) {
+        return this._addCheck({
+          kind: "max",
+          value: BigInt(0),
+          inclusive: false,
+          message: errorUtil.toString(message2)
+        });
+      }
+      nonpositive(message2) {
+        return this._addCheck({
+          kind: "max",
+          value: BigInt(0),
+          inclusive: true,
+          message: errorUtil.toString(message2)
+        });
+      }
+      nonnegative(message2) {
+        return this._addCheck({
+          kind: "min",
+          value: BigInt(0),
+          inclusive: true,
+          message: errorUtil.toString(message2)
+        });
+      }
+      multipleOf(value, message2) {
+        return this._addCheck({
+          kind: "multipleOf",
+          value,
+          message: errorUtil.toString(message2)
+        });
+      }
+      get minValue() {
+        let min = null;
+        for (const ch of this._def.checks) {
+          if (ch.kind === "min") {
+            if (min === null || ch.value > min)
+              min = ch.value;
+          }
+        }
+        return min;
+      }
+      get maxValue() {
+        let max = null;
+        for (const ch of this._def.checks) {
+          if (ch.kind === "max") {
+            if (max === null || ch.value < max)
+              max = ch.value;
+          }
+        }
+        return max;
+      }
+    };
+    ZodBigInt3.create = (params) => {
+      return new ZodBigInt3({
+        checks: [],
+        typeName: ZodFirstPartyTypeKind3.ZodBigInt,
+        coerce: params?.coerce ?? false,
+        ...processCreateParams(params)
+      });
+    };
+    ZodBoolean3 = class extends ZodType3 {
+      _parse(input3) {
+        if (this._def.coerce) {
+          input3.data = Boolean(input3.data);
+        }
+        const parsedType3 = this._getType(input3);
+        if (parsedType3 !== ZodParsedType.boolean) {
+          const ctx = this._getOrReturnCtx(input3);
+          addIssueToContext(ctx, {
+            code: ZodIssueCode3.invalid_type,
+            expected: ZodParsedType.boolean,
+            received: ctx.parsedType
+          });
+          return INVALID3;
+        }
+        return OK(input3.data);
+      }
+    };
+    ZodBoolean3.create = (params) => {
+      return new ZodBoolean3({
+        typeName: ZodFirstPartyTypeKind3.ZodBoolean,
+        coerce: params?.coerce || false,
+        ...processCreateParams(params)
+      });
+    };
+    ZodDate3 = class _ZodDate extends ZodType3 {
+      _parse(input3) {
+        if (this._def.coerce) {
+          input3.data = new Date(input3.data);
+        }
+        const parsedType3 = this._getType(input3);
+        if (parsedType3 !== ZodParsedType.date) {
+          const ctx2 = this._getOrReturnCtx(input3);
+          addIssueToContext(ctx2, {
+            code: ZodIssueCode3.invalid_type,
+            expected: ZodParsedType.date,
+            received: ctx2.parsedType
+          });
+          return INVALID3;
+        }
+        if (Number.isNaN(input3.data.getTime())) {
+          const ctx2 = this._getOrReturnCtx(input3);
+          addIssueToContext(ctx2, {
+            code: ZodIssueCode3.invalid_date
+          });
+          return INVALID3;
+        }
+        const status = new ParseStatus();
+        let ctx = void 0;
+        for (const check3 of this._def.checks) {
+          if (check3.kind === "min") {
+            if (input3.data.getTime() < check3.value) {
+              ctx = this._getOrReturnCtx(input3, ctx);
+              addIssueToContext(ctx, {
+                code: ZodIssueCode3.too_small,
+                message: check3.message,
+                inclusive: true,
+                exact: false,
+                minimum: check3.value,
+                type: "date"
+              });
+              status.dirty();
+            }
+          } else if (check3.kind === "max") {
+            if (input3.data.getTime() > check3.value) {
+              ctx = this._getOrReturnCtx(input3, ctx);
+              addIssueToContext(ctx, {
+                code: ZodIssueCode3.too_big,
+                message: check3.message,
+                inclusive: true,
+                exact: false,
+                maximum: check3.value,
+                type: "date"
+              });
+              status.dirty();
+            }
+          } else {
+            util.assertNever(check3);
+          }
+        }
+        return {
+          status: status.value,
+          value: new Date(input3.data.getTime())
+        };
+      }
+      _addCheck(check3) {
+        return new _ZodDate({
+          ...this._def,
+          checks: [...this._def.checks, check3]
+        });
+      }
+      min(minDate, message2) {
+        return this._addCheck({
+          kind: "min",
+          value: minDate.getTime(),
+          message: errorUtil.toString(message2)
+        });
+      }
+      max(maxDate, message2) {
+        return this._addCheck({
+          kind: "max",
+          value: maxDate.getTime(),
+          message: errorUtil.toString(message2)
+        });
+      }
+      get minDate() {
+        let min = null;
+        for (const ch of this._def.checks) {
+          if (ch.kind === "min") {
+            if (min === null || ch.value > min)
+              min = ch.value;
+          }
+        }
+        return min != null ? new Date(min) : null;
+      }
+      get maxDate() {
+        let max = null;
+        for (const ch of this._def.checks) {
+          if (ch.kind === "max") {
+            if (max === null || ch.value < max)
+              max = ch.value;
+          }
+        }
+        return max != null ? new Date(max) : null;
+      }
+    };
+    ZodDate3.create = (params) => {
+      return new ZodDate3({
+        checks: [],
+        coerce: params?.coerce || false,
+        typeName: ZodFirstPartyTypeKind3.ZodDate,
+        ...processCreateParams(params)
+      });
+    };
+    ZodSymbol3 = class extends ZodType3 {
+      _parse(input3) {
+        const parsedType3 = this._getType(input3);
+        if (parsedType3 !== ZodParsedType.symbol) {
+          const ctx = this._getOrReturnCtx(input3);
+          addIssueToContext(ctx, {
+            code: ZodIssueCode3.invalid_type,
+            expected: ZodParsedType.symbol,
+            received: ctx.parsedType
+          });
+          return INVALID3;
+        }
+        return OK(input3.data);
+      }
+    };
+    ZodSymbol3.create = (params) => {
+      return new ZodSymbol3({
+        typeName: ZodFirstPartyTypeKind3.ZodSymbol,
+        ...processCreateParams(params)
+      });
+    };
+    ZodUndefined3 = class extends ZodType3 {
+      _parse(input3) {
+        const parsedType3 = this._getType(input3);
+        if (parsedType3 !== ZodParsedType.undefined) {
+          const ctx = this._getOrReturnCtx(input3);
+          addIssueToContext(ctx, {
+            code: ZodIssueCode3.invalid_type,
+            expected: ZodParsedType.undefined,
+            received: ctx.parsedType
+          });
+          return INVALID3;
+        }
+        return OK(input3.data);
+      }
+    };
+    ZodUndefined3.create = (params) => {
+      return new ZodUndefined3({
+        typeName: ZodFirstPartyTypeKind3.ZodUndefined,
+        ...processCreateParams(params)
+      });
+    };
+    ZodNull3 = class extends ZodType3 {
+      _parse(input3) {
+        const parsedType3 = this._getType(input3);
+        if (parsedType3 !== ZodParsedType.null) {
+          const ctx = this._getOrReturnCtx(input3);
+          addIssueToContext(ctx, {
+            code: ZodIssueCode3.invalid_type,
+            expected: ZodParsedType.null,
+            received: ctx.parsedType
+          });
+          return INVALID3;
+        }
+        return OK(input3.data);
+      }
+    };
+    ZodNull3.create = (params) => {
+      return new ZodNull3({
+        typeName: ZodFirstPartyTypeKind3.ZodNull,
+        ...processCreateParams(params)
+      });
+    };
+    ZodAny3 = class extends ZodType3 {
+      constructor() {
+        super(...arguments);
+        this._any = true;
+      }
+      _parse(input3) {
+        return OK(input3.data);
+      }
+    };
+    ZodAny3.create = (params) => {
+      return new ZodAny3({
+        typeName: ZodFirstPartyTypeKind3.ZodAny,
+        ...processCreateParams(params)
+      });
+    };
+    ZodUnknown3 = class extends ZodType3 {
+      constructor() {
+        super(...arguments);
+        this._unknown = true;
+      }
+      _parse(input3) {
+        return OK(input3.data);
+      }
+    };
+    ZodUnknown3.create = (params) => {
+      return new ZodUnknown3({
+        typeName: ZodFirstPartyTypeKind3.ZodUnknown,
+        ...processCreateParams(params)
+      });
+    };
+    ZodNever3 = class extends ZodType3 {
+      _parse(input3) {
+        const ctx = this._getOrReturnCtx(input3);
+        addIssueToContext(ctx, {
+          code: ZodIssueCode3.invalid_type,
+          expected: ZodParsedType.never,
+          received: ctx.parsedType
+        });
+        return INVALID3;
+      }
+    };
+    ZodNever3.create = (params) => {
+      return new ZodNever3({
+        typeName: ZodFirstPartyTypeKind3.ZodNever,
+        ...processCreateParams(params)
+      });
+    };
+    ZodVoid3 = class extends ZodType3 {
+      _parse(input3) {
+        const parsedType3 = this._getType(input3);
+        if (parsedType3 !== ZodParsedType.undefined) {
+          const ctx = this._getOrReturnCtx(input3);
+          addIssueToContext(ctx, {
+            code: ZodIssueCode3.invalid_type,
+            expected: ZodParsedType.void,
+            received: ctx.parsedType
+          });
+          return INVALID3;
+        }
+        return OK(input3.data);
+      }
+    };
+    ZodVoid3.create = (params) => {
+      return new ZodVoid3({
+        typeName: ZodFirstPartyTypeKind3.ZodVoid,
+        ...processCreateParams(params)
+      });
+    };
+    ZodArray3 = class _ZodArray extends ZodType3 {
+      _parse(input3) {
+        const { ctx, status } = this._processInputParams(input3);
+        const def = this._def;
+        if (ctx.parsedType !== ZodParsedType.array) {
+          addIssueToContext(ctx, {
+            code: ZodIssueCode3.invalid_type,
+            expected: ZodParsedType.array,
+            received: ctx.parsedType
+          });
+          return INVALID3;
+        }
+        if (def.exactLength !== null) {
+          const tooBig = ctx.data.length > def.exactLength.value;
+          const tooSmall = ctx.data.length < def.exactLength.value;
+          if (tooBig || tooSmall) {
+            addIssueToContext(ctx, {
+              code: tooBig ? ZodIssueCode3.too_big : ZodIssueCode3.too_small,
+              minimum: tooSmall ? def.exactLength.value : void 0,
+              maximum: tooBig ? def.exactLength.value : void 0,
+              type: "array",
+              inclusive: true,
+              exact: true,
+              message: def.exactLength.message
+            });
+            status.dirty();
+          }
+        }
+        if (def.minLength !== null) {
+          if (ctx.data.length < def.minLength.value) {
+            addIssueToContext(ctx, {
+              code: ZodIssueCode3.too_small,
+              minimum: def.minLength.value,
+              type: "array",
+              inclusive: true,
+              exact: false,
+              message: def.minLength.message
+            });
+            status.dirty();
+          }
+        }
+        if (def.maxLength !== null) {
+          if (ctx.data.length > def.maxLength.value) {
+            addIssueToContext(ctx, {
+              code: ZodIssueCode3.too_big,
+              maximum: def.maxLength.value,
+              type: "array",
+              inclusive: true,
+              exact: false,
+              message: def.maxLength.message
+            });
+            status.dirty();
+          }
+        }
+        if (ctx.common.async) {
+          return Promise.all([...ctx.data].map((item2, i) => {
+            return def.type._parseAsync(new ParseInputLazyPath(ctx, item2, ctx.path, i));
+          })).then((result2) => {
+            return ParseStatus.mergeArray(status, result2);
+          });
+        }
+        const result = [...ctx.data].map((item2, i) => {
+          return def.type._parseSync(new ParseInputLazyPath(ctx, item2, ctx.path, i));
+        });
+        return ParseStatus.mergeArray(status, result);
+      }
+      get element() {
+        return this._def.type;
+      }
+      min(minLength, message2) {
+        return new _ZodArray({
+          ...this._def,
+          minLength: { value: minLength, message: errorUtil.toString(message2) }
+        });
+      }
+      max(maxLength, message2) {
+        return new _ZodArray({
+          ...this._def,
+          maxLength: { value: maxLength, message: errorUtil.toString(message2) }
+        });
+      }
+      length(len, message2) {
+        return new _ZodArray({
+          ...this._def,
+          exactLength: { value: len, message: errorUtil.toString(message2) }
+        });
+      }
+      nonempty(message2) {
+        return this.min(1, message2);
+      }
+    };
+    ZodArray3.create = (schema, params) => {
+      return new ZodArray3({
+        type: schema,
+        minLength: null,
+        maxLength: null,
+        exactLength: null,
+        typeName: ZodFirstPartyTypeKind3.ZodArray,
+        ...processCreateParams(params)
+      });
+    };
+    ZodObject3 = class _ZodObject extends ZodType3 {
+      constructor() {
+        super(...arguments);
+        this._cached = null;
+        this.nonstrict = this.passthrough;
+        this.augment = this.extend;
+      }
+      _getCached() {
+        if (this._cached !== null)
+          return this._cached;
+        const shape = this._def.shape();
+        const keys = util.objectKeys(shape);
+        this._cached = { shape, keys };
+        return this._cached;
+      }
+      _parse(input3) {
+        const parsedType3 = this._getType(input3);
+        if (parsedType3 !== ZodParsedType.object) {
+          const ctx2 = this._getOrReturnCtx(input3);
+          addIssueToContext(ctx2, {
+            code: ZodIssueCode3.invalid_type,
+            expected: ZodParsedType.object,
+            received: ctx2.parsedType
+          });
+          return INVALID3;
+        }
+        const { status, ctx } = this._processInputParams(input3);
+        const { shape, keys: shapeKeys } = this._getCached();
+        const extraKeys = [];
+        if (!(this._def.catchall instanceof ZodNever3 && this._def.unknownKeys === "strip")) {
+          for (const key in ctx.data) {
+            if (!shapeKeys.includes(key)) {
+              extraKeys.push(key);
+            }
+          }
+        }
+        const pairs = [];
+        for (const key of shapeKeys) {
+          const keyValidator = shape[key];
+          const value = ctx.data[key];
+          pairs.push({
+            key: { status: "valid", value: key },
+            value: keyValidator._parse(new ParseInputLazyPath(ctx, value, ctx.path, key)),
+            alwaysSet: key in ctx.data
+          });
+        }
+        if (this._def.catchall instanceof ZodNever3) {
+          const unknownKeys = this._def.unknownKeys;
+          if (unknownKeys === "passthrough") {
+            for (const key of extraKeys) {
+              pairs.push({
+                key: { status: "valid", value: key },
+                value: { status: "valid", value: ctx.data[key] }
+              });
+            }
+          } else if (unknownKeys === "strict") {
+            if (extraKeys.length > 0) {
+              addIssueToContext(ctx, {
+                code: ZodIssueCode3.unrecognized_keys,
+                keys: extraKeys
+              });
+              status.dirty();
+            }
+          } else if (unknownKeys === "strip") {
+          } else {
+            throw new Error(`Internal ZodObject error: invalid unknownKeys value.`);
+          }
+        } else {
+          const catchall = this._def.catchall;
+          for (const key of extraKeys) {
+            const value = ctx.data[key];
+            pairs.push({
+              key: { status: "valid", value: key },
+              value: catchall._parse(
+                new ParseInputLazyPath(ctx, value, ctx.path, key)
+                //, ctx.child(key), value, getParsedType(value)
+              ),
+              alwaysSet: key in ctx.data
+            });
+          }
+        }
+        if (ctx.common.async) {
+          return Promise.resolve().then(async () => {
+            const syncPairs = [];
+            for (const pair of pairs) {
+              const key = await pair.key;
+              const value = await pair.value;
+              syncPairs.push({
+                key,
+                value,
+                alwaysSet: pair.alwaysSet
+              });
+            }
+            return syncPairs;
+          }).then((syncPairs) => {
+            return ParseStatus.mergeObjectSync(status, syncPairs);
+          });
+        } else {
+          return ParseStatus.mergeObjectSync(status, pairs);
+        }
+      }
+      get shape() {
+        return this._def.shape();
+      }
+      strict(message2) {
+        errorUtil.errToObj;
+        return new _ZodObject({
+          ...this._def,
+          unknownKeys: "strict",
+          ...message2 !== void 0 ? {
+            errorMap: (issue3, ctx) => {
+              const defaultError = this._def.errorMap?.(issue3, ctx).message ?? ctx.defaultError;
+              if (issue3.code === "unrecognized_keys")
+                return {
+                  message: errorUtil.errToObj(message2).message ?? defaultError
+                };
+              return {
+                message: defaultError
+              };
+            }
+          } : {}
+        });
+      }
+      strip() {
+        return new _ZodObject({
+          ...this._def,
+          unknownKeys: "strip"
+        });
+      }
+      passthrough() {
+        return new _ZodObject({
+          ...this._def,
+          unknownKeys: "passthrough"
+        });
+      }
+      // const AugmentFactory =
+      //   <Def extends ZodObjectDef>(def: Def) =>
+      //   <Augmentation extends ZodRawShape>(
+      //     augmentation: Augmentation
+      //   ): ZodObject<
+      //     extendShape<ReturnType<Def["shape"]>, Augmentation>,
+      //     Def["unknownKeys"],
+      //     Def["catchall"]
+      //   > => {
+      //     return new ZodObject({
+      //       ...def,
+      //       shape: () => ({
+      //         ...def.shape(),
+      //         ...augmentation,
+      //       }),
+      //     }) as any;
+      //   };
+      extend(augmentation) {
+        return new _ZodObject({
+          ...this._def,
+          shape: () => ({
+            ...this._def.shape(),
+            ...augmentation
+          })
+        });
+      }
+      /**
+       * Prior to zod@1.0.12 there was a bug in the
+       * inferred type of merged objects. Please
+       * upgrade if you are experiencing issues.
+       */
+      merge(merging) {
+        const merged = new _ZodObject({
+          unknownKeys: merging._def.unknownKeys,
+          catchall: merging._def.catchall,
+          shape: () => ({
+            ...this._def.shape(),
+            ...merging._def.shape()
+          }),
+          typeName: ZodFirstPartyTypeKind3.ZodObject
+        });
+        return merged;
+      }
+      // merge<
+      //   Incoming extends AnyZodObject,
+      //   Augmentation extends Incoming["shape"],
+      //   NewOutput extends {
+      //     [k in keyof Augmentation | keyof Output]: k extends keyof Augmentation
+      //       ? Augmentation[k]["_output"]
+      //       : k extends keyof Output
+      //       ? Output[k]
+      //       : never;
+      //   },
+      //   NewInput extends {
+      //     [k in keyof Augmentation | keyof Input]: k extends keyof Augmentation
+      //       ? Augmentation[k]["_input"]
+      //       : k extends keyof Input
+      //       ? Input[k]
+      //       : never;
+      //   }
+      // >(
+      //   merging: Incoming
+      // ): ZodObject<
+      //   extendShape<T, ReturnType<Incoming["_def"]["shape"]>>,
+      //   Incoming["_def"]["unknownKeys"],
+      //   Incoming["_def"]["catchall"],
+      //   NewOutput,
+      //   NewInput
+      // > {
+      //   const merged: any = new ZodObject({
+      //     unknownKeys: merging._def.unknownKeys,
+      //     catchall: merging._def.catchall,
+      //     shape: () =>
+      //       objectUtil.mergeShapes(this._def.shape(), merging._def.shape()),
+      //     typeName: ZodFirstPartyTypeKind.ZodObject,
+      //   }) as any;
+      //   return merged;
+      // }
+      setKey(key, schema) {
+        return this.augment({ [key]: schema });
+      }
+      // merge<Incoming extends AnyZodObject>(
+      //   merging: Incoming
+      // ): //ZodObject<T & Incoming["_shape"], UnknownKeys, Catchall> = (merging) => {
+      // ZodObject<
+      //   extendShape<T, ReturnType<Incoming["_def"]["shape"]>>,
+      //   Incoming["_def"]["unknownKeys"],
+      //   Incoming["_def"]["catchall"]
+      // > {
+      //   // const mergedShape = objectUtil.mergeShapes(
+      //   //   this._def.shape(),
+      //   //   merging._def.shape()
+      //   // );
+      //   const merged: any = new ZodObject({
+      //     unknownKeys: merging._def.unknownKeys,
+      //     catchall: merging._def.catchall,
+      //     shape: () =>
+      //       objectUtil.mergeShapes(this._def.shape(), merging._def.shape()),
+      //     typeName: ZodFirstPartyTypeKind.ZodObject,
+      //   }) as any;
+      //   return merged;
+      // }
+      catchall(index) {
+        return new _ZodObject({
+          ...this._def,
+          catchall: index
+        });
+      }
+      pick(mask) {
+        const shape = {};
+        for (const key of util.objectKeys(mask)) {
+          if (mask[key] && this.shape[key]) {
+            shape[key] = this.shape[key];
+          }
+        }
+        return new _ZodObject({
+          ...this._def,
+          shape: () => shape
+        });
+      }
+      omit(mask) {
+        const shape = {};
+        for (const key of util.objectKeys(this.shape)) {
+          if (!mask[key]) {
+            shape[key] = this.shape[key];
+          }
+        }
+        return new _ZodObject({
+          ...this._def,
+          shape: () => shape
+        });
+      }
+      /**
+       * @deprecated
+       */
+      deepPartial() {
+        return deepPartialify(this);
+      }
+      partial(mask) {
+        const newShape = {};
+        for (const key of util.objectKeys(this.shape)) {
+          const fieldSchema = this.shape[key];
+          if (mask && !mask[key]) {
+            newShape[key] = fieldSchema;
+          } else {
+            newShape[key] = fieldSchema.optional();
+          }
+        }
+        return new _ZodObject({
+          ...this._def,
+          shape: () => newShape
+        });
+      }
+      required(mask) {
+        const newShape = {};
+        for (const key of util.objectKeys(this.shape)) {
+          if (mask && !mask[key]) {
+            newShape[key] = this.shape[key];
+          } else {
+            const fieldSchema = this.shape[key];
+            let newField = fieldSchema;
+            while (newField instanceof ZodOptional3) {
+              newField = newField._def.innerType;
+            }
+            newShape[key] = newField;
+          }
+        }
+        return new _ZodObject({
+          ...this._def,
+          shape: () => newShape
+        });
+      }
+      keyof() {
+        return createZodEnum(util.objectKeys(this.shape));
+      }
+    };
+    ZodObject3.create = (shape, params) => {
+      return new ZodObject3({
+        shape: () => shape,
+        unknownKeys: "strip",
+        catchall: ZodNever3.create(),
+        typeName: ZodFirstPartyTypeKind3.ZodObject,
+        ...processCreateParams(params)
+      });
+    };
+    ZodObject3.strictCreate = (shape, params) => {
+      return new ZodObject3({
+        shape: () => shape,
+        unknownKeys: "strict",
+        catchall: ZodNever3.create(),
+        typeName: ZodFirstPartyTypeKind3.ZodObject,
+        ...processCreateParams(params)
+      });
+    };
+    ZodObject3.lazycreate = (shape, params) => {
+      return new ZodObject3({
+        shape,
+        unknownKeys: "strip",
+        catchall: ZodNever3.create(),
+        typeName: ZodFirstPartyTypeKind3.ZodObject,
+        ...processCreateParams(params)
+      });
+    };
+    ZodUnion3 = class extends ZodType3 {
+      _parse(input3) {
+        const { ctx } = this._processInputParams(input3);
+        const options = this._def.options;
+        function handleResults(results) {
+          for (const result of results) {
+            if (result.result.status === "valid") {
+              return result.result;
+            }
+          }
+          for (const result of results) {
+            if (result.result.status === "dirty") {
+              ctx.common.issues.push(...result.ctx.common.issues);
+              return result.result;
+            }
+          }
+          const unionErrors = results.map((result) => new ZodError3(result.ctx.common.issues));
+          addIssueToContext(ctx, {
+            code: ZodIssueCode3.invalid_union,
+            unionErrors
+          });
+          return INVALID3;
+        }
+        if (ctx.common.async) {
+          return Promise.all(options.map(async (option) => {
+            const childCtx = {
+              ...ctx,
+              common: {
+                ...ctx.common,
+                issues: []
+              },
+              parent: null
+            };
+            return {
+              result: await option._parseAsync({
+                data: ctx.data,
+                path: ctx.path,
+                parent: childCtx
+              }),
+              ctx: childCtx
+            };
+          })).then(handleResults);
+        } else {
+          let dirty = void 0;
+          const issues = [];
+          for (const option of options) {
+            const childCtx = {
+              ...ctx,
+              common: {
+                ...ctx.common,
+                issues: []
+              },
+              parent: null
+            };
+            const result = option._parseSync({
+              data: ctx.data,
+              path: ctx.path,
+              parent: childCtx
+            });
+            if (result.status === "valid") {
+              return result;
+            } else if (result.status === "dirty" && !dirty) {
+              dirty = { result, ctx: childCtx };
+            }
+            if (childCtx.common.issues.length) {
+              issues.push(childCtx.common.issues);
+            }
+          }
+          if (dirty) {
+            ctx.common.issues.push(...dirty.ctx.common.issues);
+            return dirty.result;
+          }
+          const unionErrors = issues.map((issues2) => new ZodError3(issues2));
+          addIssueToContext(ctx, {
+            code: ZodIssueCode3.invalid_union,
+            unionErrors
+          });
+          return INVALID3;
+        }
+      }
+      get options() {
+        return this._def.options;
+      }
+    };
+    ZodUnion3.create = (types, params) => {
+      return new ZodUnion3({
+        options: types,
+        typeName: ZodFirstPartyTypeKind3.ZodUnion,
+        ...processCreateParams(params)
+      });
+    };
+    getDiscriminator = (type) => {
+      if (type instanceof ZodLazy3) {
+        return getDiscriminator(type.schema);
+      } else if (type instanceof ZodEffects) {
+        return getDiscriminator(type.innerType());
+      } else if (type instanceof ZodLiteral3) {
+        return [type.value];
+      } else if (type instanceof ZodEnum3) {
+        return type.options;
+      } else if (type instanceof ZodNativeEnum) {
+        return util.objectValues(type.enum);
+      } else if (type instanceof ZodDefault3) {
+        return getDiscriminator(type._def.innerType);
+      } else if (type instanceof ZodUndefined3) {
+        return [void 0];
+      } else if (type instanceof ZodNull3) {
+        return [null];
+      } else if (type instanceof ZodOptional3) {
+        return [void 0, ...getDiscriminator(type.unwrap())];
+      } else if (type instanceof ZodNullable3) {
+        return [null, ...getDiscriminator(type.unwrap())];
+      } else if (type instanceof ZodBranded) {
+        return getDiscriminator(type.unwrap());
+      } else if (type instanceof ZodReadonly3) {
+        return getDiscriminator(type.unwrap());
+      } else if (type instanceof ZodCatch3) {
+        return getDiscriminator(type._def.innerType);
+      } else {
+        return [];
+      }
+    };
+    ZodDiscriminatedUnion3 = class _ZodDiscriminatedUnion extends ZodType3 {
+      _parse(input3) {
+        const { ctx } = this._processInputParams(input3);
+        if (ctx.parsedType !== ZodParsedType.object) {
+          addIssueToContext(ctx, {
+            code: ZodIssueCode3.invalid_type,
+            expected: ZodParsedType.object,
+            received: ctx.parsedType
+          });
+          return INVALID3;
+        }
+        const discriminator = this.discriminator;
+        const discriminatorValue = ctx.data[discriminator];
+        const option = this.optionsMap.get(discriminatorValue);
+        if (!option) {
+          addIssueToContext(ctx, {
+            code: ZodIssueCode3.invalid_union_discriminator,
+            options: Array.from(this.optionsMap.keys()),
+            path: [discriminator]
+          });
+          return INVALID3;
+        }
+        if (ctx.common.async) {
+          return option._parseAsync({
+            data: ctx.data,
+            path: ctx.path,
+            parent: ctx
+          });
+        } else {
+          return option._parseSync({
+            data: ctx.data,
+            path: ctx.path,
+            parent: ctx
+          });
+        }
+      }
+      get discriminator() {
+        return this._def.discriminator;
+      }
+      get options() {
+        return this._def.options;
+      }
+      get optionsMap() {
+        return this._def.optionsMap;
+      }
+      /**
+       * The constructor of the discriminated union schema. Its behaviour is very similar to that of the normal z.union() constructor.
+       * However, it only allows a union of objects, all of which need to share a discriminator property. This property must
+       * have a different value for each object in the union.
+       * @param discriminator the name of the discriminator property
+       * @param types an array of object schemas
+       * @param params
+       */
+      static create(discriminator, options, params) {
+        const optionsMap = /* @__PURE__ */ new Map();
+        for (const type of options) {
+          const discriminatorValues = getDiscriminator(type.shape[discriminator]);
+          if (!discriminatorValues.length) {
+            throw new Error(`A discriminator value for key \`${discriminator}\` could not be extracted from all schema options`);
+          }
+          for (const value of discriminatorValues) {
+            if (optionsMap.has(value)) {
+              throw new Error(`Discriminator property ${String(discriminator)} has duplicate value ${String(value)}`);
+            }
+            optionsMap.set(value, type);
+          }
+        }
+        return new _ZodDiscriminatedUnion({
+          typeName: ZodFirstPartyTypeKind3.ZodDiscriminatedUnion,
+          discriminator,
+          options,
+          optionsMap,
+          ...processCreateParams(params)
+        });
+      }
+    };
+    ZodIntersection3 = class extends ZodType3 {
+      _parse(input3) {
+        const { status, ctx } = this._processInputParams(input3);
+        const handleParsed = (parsedLeft, parsedRight) => {
+          if (isAborted(parsedLeft) || isAborted(parsedRight)) {
+            return INVALID3;
+          }
+          const merged = mergeValues3(parsedLeft.value, parsedRight.value);
+          if (!merged.valid) {
+            addIssueToContext(ctx, {
+              code: ZodIssueCode3.invalid_intersection_types
+            });
+            return INVALID3;
+          }
+          if (isDirty(parsedLeft) || isDirty(parsedRight)) {
+            status.dirty();
+          }
+          return { status: status.value, value: merged.data };
+        };
+        if (ctx.common.async) {
+          return Promise.all([
+            this._def.left._parseAsync({
+              data: ctx.data,
+              path: ctx.path,
+              parent: ctx
+            }),
+            this._def.right._parseAsync({
+              data: ctx.data,
+              path: ctx.path,
+              parent: ctx
+            })
+          ]).then(([left, right]) => handleParsed(left, right));
+        } else {
+          return handleParsed(this._def.left._parseSync({
+            data: ctx.data,
+            path: ctx.path,
+            parent: ctx
+          }), this._def.right._parseSync({
+            data: ctx.data,
+            path: ctx.path,
+            parent: ctx
+          }));
+        }
+      }
+    };
+    ZodIntersection3.create = (left, right, params) => {
+      return new ZodIntersection3({
+        left,
+        right,
+        typeName: ZodFirstPartyTypeKind3.ZodIntersection,
+        ...processCreateParams(params)
+      });
+    };
+    ZodTuple3 = class _ZodTuple extends ZodType3 {
+      _parse(input3) {
+        const { status, ctx } = this._processInputParams(input3);
+        if (ctx.parsedType !== ZodParsedType.array) {
+          addIssueToContext(ctx, {
+            code: ZodIssueCode3.invalid_type,
+            expected: ZodParsedType.array,
+            received: ctx.parsedType
+          });
+          return INVALID3;
+        }
+        if (ctx.data.length < this._def.items.length) {
+          addIssueToContext(ctx, {
+            code: ZodIssueCode3.too_small,
+            minimum: this._def.items.length,
+            inclusive: true,
+            exact: false,
+            type: "array"
+          });
+          return INVALID3;
+        }
+        const rest = this._def.rest;
+        if (!rest && ctx.data.length > this._def.items.length) {
+          addIssueToContext(ctx, {
+            code: ZodIssueCode3.too_big,
+            maximum: this._def.items.length,
+            inclusive: true,
+            exact: false,
+            type: "array"
+          });
+          status.dirty();
+        }
+        const items = [...ctx.data].map((item2, itemIndex) => {
+          const schema = this._def.items[itemIndex] || this._def.rest;
+          if (!schema)
+            return null;
+          return schema._parse(new ParseInputLazyPath(ctx, item2, ctx.path, itemIndex));
+        }).filter((x) => !!x);
+        if (ctx.common.async) {
+          return Promise.all(items).then((results) => {
+            return ParseStatus.mergeArray(status, results);
+          });
+        } else {
+          return ParseStatus.mergeArray(status, items);
+        }
+      }
+      get items() {
+        return this._def.items;
+      }
+      rest(rest) {
+        return new _ZodTuple({
+          ...this._def,
+          rest
+        });
+      }
+    };
+    ZodTuple3.create = (schemas, params) => {
+      if (!Array.isArray(schemas)) {
+        throw new Error("You must pass an array of schemas to z.tuple([ ... ])");
+      }
+      return new ZodTuple3({
+        items: schemas,
+        typeName: ZodFirstPartyTypeKind3.ZodTuple,
+        rest: null,
+        ...processCreateParams(params)
+      });
+    };
+    ZodRecord3 = class _ZodRecord extends ZodType3 {
+      get keySchema() {
+        return this._def.keyType;
+      }
+      get valueSchema() {
+        return this._def.valueType;
+      }
+      _parse(input3) {
+        const { status, ctx } = this._processInputParams(input3);
+        if (ctx.parsedType !== ZodParsedType.object) {
+          addIssueToContext(ctx, {
+            code: ZodIssueCode3.invalid_type,
+            expected: ZodParsedType.object,
+            received: ctx.parsedType
+          });
+          return INVALID3;
+        }
+        const pairs = [];
+        const keyType = this._def.keyType;
+        const valueType = this._def.valueType;
+        for (const key in ctx.data) {
+          pairs.push({
+            key: keyType._parse(new ParseInputLazyPath(ctx, key, ctx.path, key)),
+            value: valueType._parse(new ParseInputLazyPath(ctx, ctx.data[key], ctx.path, key)),
+            alwaysSet: key in ctx.data
+          });
+        }
+        if (ctx.common.async) {
+          return ParseStatus.mergeObjectAsync(status, pairs);
+        } else {
+          return ParseStatus.mergeObjectSync(status, pairs);
+        }
+      }
+      get element() {
+        return this._def.valueType;
+      }
+      static create(first, second, third) {
+        if (second instanceof ZodType3) {
+          return new _ZodRecord({
+            keyType: first,
+            valueType: second,
+            typeName: ZodFirstPartyTypeKind3.ZodRecord,
+            ...processCreateParams(third)
+          });
+        }
+        return new _ZodRecord({
+          keyType: ZodString3.create(),
+          valueType: first,
+          typeName: ZodFirstPartyTypeKind3.ZodRecord,
+          ...processCreateParams(second)
+        });
+      }
+    };
+    ZodMap3 = class extends ZodType3 {
+      get keySchema() {
+        return this._def.keyType;
+      }
+      get valueSchema() {
+        return this._def.valueType;
+      }
+      _parse(input3) {
+        const { status, ctx } = this._processInputParams(input3);
+        if (ctx.parsedType !== ZodParsedType.map) {
+          addIssueToContext(ctx, {
+            code: ZodIssueCode3.invalid_type,
+            expected: ZodParsedType.map,
+            received: ctx.parsedType
+          });
+          return INVALID3;
+        }
+        const keyType = this._def.keyType;
+        const valueType = this._def.valueType;
+        const pairs = [...ctx.data.entries()].map(([key, value], index) => {
+          return {
+            key: keyType._parse(new ParseInputLazyPath(ctx, key, ctx.path, [index, "key"])),
+            value: valueType._parse(new ParseInputLazyPath(ctx, value, ctx.path, [index, "value"]))
+          };
+        });
+        if (ctx.common.async) {
+          const finalMap = /* @__PURE__ */ new Map();
+          return Promise.resolve().then(async () => {
+            for (const pair of pairs) {
+              const key = await pair.key;
+              const value = await pair.value;
+              if (key.status === "aborted" || value.status === "aborted") {
+                return INVALID3;
+              }
+              if (key.status === "dirty" || value.status === "dirty") {
+                status.dirty();
+              }
+              finalMap.set(key.value, value.value);
+            }
+            return { status: status.value, value: finalMap };
+          });
+        } else {
+          const finalMap = /* @__PURE__ */ new Map();
+          for (const pair of pairs) {
+            const key = pair.key;
+            const value = pair.value;
+            if (key.status === "aborted" || value.status === "aborted") {
+              return INVALID3;
+            }
+            if (key.status === "dirty" || value.status === "dirty") {
+              status.dirty();
+            }
+            finalMap.set(key.value, value.value);
+          }
+          return { status: status.value, value: finalMap };
+        }
+      }
+    };
+    ZodMap3.create = (keyType, valueType, params) => {
+      return new ZodMap3({
+        valueType,
+        keyType,
+        typeName: ZodFirstPartyTypeKind3.ZodMap,
+        ...processCreateParams(params)
+      });
+    };
+    ZodSet3 = class _ZodSet extends ZodType3 {
+      _parse(input3) {
+        const { status, ctx } = this._processInputParams(input3);
+        if (ctx.parsedType !== ZodParsedType.set) {
+          addIssueToContext(ctx, {
+            code: ZodIssueCode3.invalid_type,
+            expected: ZodParsedType.set,
+            received: ctx.parsedType
+          });
+          return INVALID3;
+        }
+        const def = this._def;
+        if (def.minSize !== null) {
+          if (ctx.data.size < def.minSize.value) {
+            addIssueToContext(ctx, {
+              code: ZodIssueCode3.too_small,
+              minimum: def.minSize.value,
+              type: "set",
+              inclusive: true,
+              exact: false,
+              message: def.minSize.message
+            });
+            status.dirty();
+          }
+        }
+        if (def.maxSize !== null) {
+          if (ctx.data.size > def.maxSize.value) {
+            addIssueToContext(ctx, {
+              code: ZodIssueCode3.too_big,
+              maximum: def.maxSize.value,
+              type: "set",
+              inclusive: true,
+              exact: false,
+              message: def.maxSize.message
+            });
+            status.dirty();
+          }
+        }
+        const valueType = this._def.valueType;
+        function finalizeSet(elements2) {
+          const parsedSet = /* @__PURE__ */ new Set();
+          for (const element of elements2) {
+            if (element.status === "aborted")
+              return INVALID3;
+            if (element.status === "dirty")
+              status.dirty();
+            parsedSet.add(element.value);
+          }
+          return { status: status.value, value: parsedSet };
+        }
+        const elements = [...ctx.data.values()].map((item2, i) => valueType._parse(new ParseInputLazyPath(ctx, item2, ctx.path, i)));
+        if (ctx.common.async) {
+          return Promise.all(elements).then((elements2) => finalizeSet(elements2));
+        } else {
+          return finalizeSet(elements);
+        }
+      }
+      min(minSize, message2) {
+        return new _ZodSet({
+          ...this._def,
+          minSize: { value: minSize, message: errorUtil.toString(message2) }
+        });
+      }
+      max(maxSize, message2) {
+        return new _ZodSet({
+          ...this._def,
+          maxSize: { value: maxSize, message: errorUtil.toString(message2) }
+        });
+      }
+      size(size, message2) {
+        return this.min(size, message2).max(size, message2);
+      }
+      nonempty(message2) {
+        return this.min(1, message2);
+      }
+    };
+    ZodSet3.create = (valueType, params) => {
+      return new ZodSet3({
+        valueType,
+        minSize: null,
+        maxSize: null,
+        typeName: ZodFirstPartyTypeKind3.ZodSet,
+        ...processCreateParams(params)
+      });
+    };
+    ZodFunction3 = class _ZodFunction extends ZodType3 {
+      constructor() {
+        super(...arguments);
+        this.validate = this.implement;
+      }
+      _parse(input3) {
+        const { ctx } = this._processInputParams(input3);
+        if (ctx.parsedType !== ZodParsedType.function) {
+          addIssueToContext(ctx, {
+            code: ZodIssueCode3.invalid_type,
+            expected: ZodParsedType.function,
+            received: ctx.parsedType
+          });
+          return INVALID3;
+        }
+        function makeArgsIssue(args, error123) {
+          return makeIssue({
+            data: args,
+            path: ctx.path,
+            errorMaps: [ctx.common.contextualErrorMap, ctx.schemaErrorMap, getErrorMap3(), en_default3].filter((x) => !!x),
+            issueData: {
+              code: ZodIssueCode3.invalid_arguments,
+              argumentsError: error123
+            }
+          });
+        }
+        function makeReturnsIssue(returns, error123) {
+          return makeIssue({
+            data: returns,
+            path: ctx.path,
+            errorMaps: [ctx.common.contextualErrorMap, ctx.schemaErrorMap, getErrorMap3(), en_default3].filter((x) => !!x),
+            issueData: {
+              code: ZodIssueCode3.invalid_return_type,
+              returnTypeError: error123
+            }
+          });
+        }
+        const params = { errorMap: ctx.common.contextualErrorMap };
+        const fn = ctx.data;
+        if (this._def.returns instanceof ZodPromise3) {
+          const me = this;
+          return OK(async function(...args) {
+            const error123 = new ZodError3([]);
+            const parsedArgs = await me._def.args.parseAsync(args, params).catch((e) => {
+              error123.addIssue(makeArgsIssue(args, e));
+              throw error123;
+            });
+            const result = await Reflect.apply(fn, this, parsedArgs);
+            const parsedReturns = await me._def.returns._def.type.parseAsync(result, params).catch((e) => {
+              error123.addIssue(makeReturnsIssue(result, e));
+              throw error123;
+            });
+            return parsedReturns;
+          });
+        } else {
+          const me = this;
+          return OK(function(...args) {
+            const parsedArgs = me._def.args.safeParse(args, params);
+            if (!parsedArgs.success) {
+              throw new ZodError3([makeArgsIssue(args, parsedArgs.error)]);
+            }
+            const result = Reflect.apply(fn, this, parsedArgs.data);
+            const parsedReturns = me._def.returns.safeParse(result, params);
+            if (!parsedReturns.success) {
+              throw new ZodError3([makeReturnsIssue(result, parsedReturns.error)]);
+            }
+            return parsedReturns.data;
+          });
+        }
+      }
+      parameters() {
+        return this._def.args;
+      }
+      returnType() {
+        return this._def.returns;
+      }
+      args(...items) {
+        return new _ZodFunction({
+          ...this._def,
+          args: ZodTuple3.create(items).rest(ZodUnknown3.create())
+        });
+      }
+      returns(returnType) {
+        return new _ZodFunction({
+          ...this._def,
+          returns: returnType
+        });
+      }
+      implement(func) {
+        const validatedFunc = this.parse(func);
+        return validatedFunc;
+      }
+      strictImplement(func) {
+        const validatedFunc = this.parse(func);
+        return validatedFunc;
+      }
+      static create(args, returns, params) {
+        return new _ZodFunction({
+          args: args ? args : ZodTuple3.create([]).rest(ZodUnknown3.create()),
+          returns: returns || ZodUnknown3.create(),
+          typeName: ZodFirstPartyTypeKind3.ZodFunction,
+          ...processCreateParams(params)
+        });
+      }
+    };
+    ZodLazy3 = class extends ZodType3 {
+      get schema() {
+        return this._def.getter();
+      }
+      _parse(input3) {
+        const { ctx } = this._processInputParams(input3);
+        const lazySchema = this._def.getter();
+        return lazySchema._parse({ data: ctx.data, path: ctx.path, parent: ctx });
+      }
+    };
+    ZodLazy3.create = (getter, params) => {
+      return new ZodLazy3({
+        getter,
+        typeName: ZodFirstPartyTypeKind3.ZodLazy,
+        ...processCreateParams(params)
+      });
+    };
+    ZodLiteral3 = class extends ZodType3 {
+      _parse(input3) {
+        if (input3.data !== this._def.value) {
+          const ctx = this._getOrReturnCtx(input3);
+          addIssueToContext(ctx, {
+            received: ctx.data,
+            code: ZodIssueCode3.invalid_literal,
+            expected: this._def.value
+          });
+          return INVALID3;
+        }
+        return { status: "valid", value: input3.data };
+      }
+      get value() {
+        return this._def.value;
+      }
+    };
+    ZodLiteral3.create = (value, params) => {
+      return new ZodLiteral3({
+        value,
+        typeName: ZodFirstPartyTypeKind3.ZodLiteral,
+        ...processCreateParams(params)
+      });
+    };
+    ZodEnum3 = class _ZodEnum extends ZodType3 {
+      _parse(input3) {
+        if (typeof input3.data !== "string") {
+          const ctx = this._getOrReturnCtx(input3);
+          const expectedValues = this._def.values;
+          addIssueToContext(ctx, {
+            expected: util.joinValues(expectedValues),
+            received: ctx.parsedType,
+            code: ZodIssueCode3.invalid_type
+          });
+          return INVALID3;
+        }
+        if (!this._cache) {
+          this._cache = new Set(this._def.values);
+        }
+        if (!this._cache.has(input3.data)) {
+          const ctx = this._getOrReturnCtx(input3);
+          const expectedValues = this._def.values;
+          addIssueToContext(ctx, {
+            received: ctx.data,
+            code: ZodIssueCode3.invalid_enum_value,
+            options: expectedValues
+          });
+          return INVALID3;
+        }
+        return OK(input3.data);
+      }
+      get options() {
+        return this._def.values;
+      }
+      get enum() {
+        const enumValues = {};
+        for (const val of this._def.values) {
+          enumValues[val] = val;
+        }
+        return enumValues;
+      }
+      get Values() {
+        const enumValues = {};
+        for (const val of this._def.values) {
+          enumValues[val] = val;
+        }
+        return enumValues;
+      }
+      get Enum() {
+        const enumValues = {};
+        for (const val of this._def.values) {
+          enumValues[val] = val;
+        }
+        return enumValues;
+      }
+      extract(values, newDef = this._def) {
+        return _ZodEnum.create(values, {
+          ...this._def,
+          ...newDef
+        });
+      }
+      exclude(values, newDef = this._def) {
+        return _ZodEnum.create(this.options.filter((opt) => !values.includes(opt)), {
+          ...this._def,
+          ...newDef
+        });
+      }
+    };
+    ZodEnum3.create = createZodEnum;
+    ZodNativeEnum = class extends ZodType3 {
+      _parse(input3) {
+        const nativeEnumValues = util.getValidEnumValues(this._def.values);
+        const ctx = this._getOrReturnCtx(input3);
+        if (ctx.parsedType !== ZodParsedType.string && ctx.parsedType !== ZodParsedType.number) {
+          const expectedValues = util.objectValues(nativeEnumValues);
+          addIssueToContext(ctx, {
+            expected: util.joinValues(expectedValues),
+            received: ctx.parsedType,
+            code: ZodIssueCode3.invalid_type
+          });
+          return INVALID3;
+        }
+        if (!this._cache) {
+          this._cache = new Set(util.getValidEnumValues(this._def.values));
+        }
+        if (!this._cache.has(input3.data)) {
+          const expectedValues = util.objectValues(nativeEnumValues);
+          addIssueToContext(ctx, {
+            received: ctx.data,
+            code: ZodIssueCode3.invalid_enum_value,
+            options: expectedValues
+          });
+          return INVALID3;
+        }
+        return OK(input3.data);
+      }
+      get enum() {
+        return this._def.values;
+      }
+    };
+    ZodNativeEnum.create = (values, params) => {
+      return new ZodNativeEnum({
+        values,
+        typeName: ZodFirstPartyTypeKind3.ZodNativeEnum,
+        ...processCreateParams(params)
+      });
+    };
+    ZodPromise3 = class extends ZodType3 {
+      unwrap() {
+        return this._def.type;
+      }
+      _parse(input3) {
+        const { ctx } = this._processInputParams(input3);
+        if (ctx.parsedType !== ZodParsedType.promise && ctx.common.async === false) {
+          addIssueToContext(ctx, {
+            code: ZodIssueCode3.invalid_type,
+            expected: ZodParsedType.promise,
+            received: ctx.parsedType
+          });
+          return INVALID3;
+        }
+        const promisified = ctx.parsedType === ZodParsedType.promise ? ctx.data : Promise.resolve(ctx.data);
+        return OK(promisified.then((data) => {
+          return this._def.type.parseAsync(data, {
+            path: ctx.path,
+            errorMap: ctx.common.contextualErrorMap
+          });
+        }));
+      }
+    };
+    ZodPromise3.create = (schema, params) => {
+      return new ZodPromise3({
+        type: schema,
+        typeName: ZodFirstPartyTypeKind3.ZodPromise,
+        ...processCreateParams(params)
+      });
+    };
+    ZodEffects = class extends ZodType3 {
+      innerType() {
+        return this._def.schema;
+      }
+      sourceType() {
+        return this._def.schema._def.typeName === ZodFirstPartyTypeKind3.ZodEffects ? this._def.schema.sourceType() : this._def.schema;
+      }
+      _parse(input3) {
+        const { status, ctx } = this._processInputParams(input3);
+        const effect = this._def.effect || null;
+        const checkCtx = {
+          addIssue: (arg) => {
+            addIssueToContext(ctx, arg);
+            if (arg.fatal) {
+              status.abort();
+            } else {
+              status.dirty();
+            }
+          },
+          get path() {
+            return ctx.path;
+          }
+        };
+        checkCtx.addIssue = checkCtx.addIssue.bind(checkCtx);
+        if (effect.type === "preprocess") {
+          const processed = effect.transform(ctx.data, checkCtx);
+          if (ctx.common.async) {
+            return Promise.resolve(processed).then(async (processed2) => {
+              if (status.value === "aborted")
+                return INVALID3;
+              const result = await this._def.schema._parseAsync({
+                data: processed2,
+                path: ctx.path,
+                parent: ctx
+              });
+              if (result.status === "aborted")
+                return INVALID3;
+              if (result.status === "dirty")
+                return DIRTY(result.value);
+              if (status.value === "dirty")
+                return DIRTY(result.value);
+              return result;
+            });
+          } else {
+            if (status.value === "aborted")
+              return INVALID3;
+            const result = this._def.schema._parseSync({
+              data: processed,
+              path: ctx.path,
+              parent: ctx
+            });
+            if (result.status === "aborted")
+              return INVALID3;
+            if (result.status === "dirty")
+              return DIRTY(result.value);
+            if (status.value === "dirty")
+              return DIRTY(result.value);
+            return result;
+          }
+        }
+        if (effect.type === "refinement") {
+          const executeRefinement = (acc) => {
+            const result = effect.refinement(acc, checkCtx);
+            if (ctx.common.async) {
+              return Promise.resolve(result);
+            }
+            if (result instanceof Promise) {
+              throw new Error("Async refinement encountered during synchronous parse operation. Use .parseAsync instead.");
+            }
+            return acc;
+          };
+          if (ctx.common.async === false) {
+            const inner = this._def.schema._parseSync({
+              data: ctx.data,
+              path: ctx.path,
+              parent: ctx
+            });
+            if (inner.status === "aborted")
+              return INVALID3;
+            if (inner.status === "dirty")
+              status.dirty();
+            executeRefinement(inner.value);
+            return { status: status.value, value: inner.value };
+          } else {
+            return this._def.schema._parseAsync({ data: ctx.data, path: ctx.path, parent: ctx }).then((inner) => {
+              if (inner.status === "aborted")
+                return INVALID3;
+              if (inner.status === "dirty")
+                status.dirty();
+              return executeRefinement(inner.value).then(() => {
+                return { status: status.value, value: inner.value };
+              });
+            });
+          }
+        }
+        if (effect.type === "transform") {
+          if (ctx.common.async === false) {
+            const base = this._def.schema._parseSync({
+              data: ctx.data,
+              path: ctx.path,
+              parent: ctx
+            });
+            if (!isValid(base))
+              return INVALID3;
+            const result = effect.transform(base.value, checkCtx);
+            if (result instanceof Promise) {
+              throw new Error(`Asynchronous transform encountered during synchronous parse operation. Use .parseAsync instead.`);
+            }
+            return { status: status.value, value: result };
+          } else {
+            return this._def.schema._parseAsync({ data: ctx.data, path: ctx.path, parent: ctx }).then((base) => {
+              if (!isValid(base))
+                return INVALID3;
+              return Promise.resolve(effect.transform(base.value, checkCtx)).then((result) => ({
+                status: status.value,
+                value: result
+              }));
+            });
+          }
+        }
+        util.assertNever(effect);
+      }
+    };
+    ZodEffects.create = (schema, effect, params) => {
+      return new ZodEffects({
+        schema,
+        typeName: ZodFirstPartyTypeKind3.ZodEffects,
+        effect,
+        ...processCreateParams(params)
+      });
+    };
+    ZodEffects.createWithPreprocess = (preprocess3, schema, params) => {
+      return new ZodEffects({
+        schema,
+        effect: { type: "preprocess", transform: preprocess3 },
+        typeName: ZodFirstPartyTypeKind3.ZodEffects,
+        ...processCreateParams(params)
+      });
+    };
+    ZodOptional3 = class extends ZodType3 {
+      _parse(input3) {
+        const parsedType3 = this._getType(input3);
+        if (parsedType3 === ZodParsedType.undefined) {
+          return OK(void 0);
+        }
+        return this._def.innerType._parse(input3);
+      }
+      unwrap() {
+        return this._def.innerType;
+      }
+    };
+    ZodOptional3.create = (type, params) => {
+      return new ZodOptional3({
+        innerType: type,
+        typeName: ZodFirstPartyTypeKind3.ZodOptional,
+        ...processCreateParams(params)
+      });
+    };
+    ZodNullable3 = class extends ZodType3 {
+      _parse(input3) {
+        const parsedType3 = this._getType(input3);
+        if (parsedType3 === ZodParsedType.null) {
+          return OK(null);
+        }
+        return this._def.innerType._parse(input3);
+      }
+      unwrap() {
+        return this._def.innerType;
+      }
+    };
+    ZodNullable3.create = (type, params) => {
+      return new ZodNullable3({
+        innerType: type,
+        typeName: ZodFirstPartyTypeKind3.ZodNullable,
+        ...processCreateParams(params)
+      });
+    };
+    ZodDefault3 = class extends ZodType3 {
+      _parse(input3) {
+        const { ctx } = this._processInputParams(input3);
+        let data = ctx.data;
+        if (ctx.parsedType === ZodParsedType.undefined) {
+          data = this._def.defaultValue();
+        }
+        return this._def.innerType._parse({
+          data,
+          path: ctx.path,
+          parent: ctx
+        });
+      }
+      removeDefault() {
+        return this._def.innerType;
+      }
+    };
+    ZodDefault3.create = (type, params) => {
+      return new ZodDefault3({
+        innerType: type,
+        typeName: ZodFirstPartyTypeKind3.ZodDefault,
+        defaultValue: typeof params.default === "function" ? params.default : () => params.default,
+        ...processCreateParams(params)
+      });
+    };
+    ZodCatch3 = class extends ZodType3 {
+      _parse(input3) {
+        const { ctx } = this._processInputParams(input3);
+        const newCtx = {
+          ...ctx,
+          common: {
+            ...ctx.common,
+            issues: []
+          }
+        };
+        const result = this._def.innerType._parse({
+          data: newCtx.data,
+          path: newCtx.path,
+          parent: {
+            ...newCtx
+          }
+        });
+        if (isAsync(result)) {
+          return result.then((result2) => {
+            return {
+              status: "valid",
+              value: result2.status === "valid" ? result2.value : this._def.catchValue({
+                get error() {
+                  return new ZodError3(newCtx.common.issues);
+                },
+                input: newCtx.data
+              })
+            };
+          });
+        } else {
+          return {
+            status: "valid",
+            value: result.status === "valid" ? result.value : this._def.catchValue({
+              get error() {
+                return new ZodError3(newCtx.common.issues);
+              },
+              input: newCtx.data
+            })
+          };
+        }
+      }
+      removeCatch() {
+        return this._def.innerType;
+      }
+    };
+    ZodCatch3.create = (type, params) => {
+      return new ZodCatch3({
+        innerType: type,
+        typeName: ZodFirstPartyTypeKind3.ZodCatch,
+        catchValue: typeof params.catch === "function" ? params.catch : () => params.catch,
+        ...processCreateParams(params)
+      });
+    };
+    ZodNaN3 = class extends ZodType3 {
+      _parse(input3) {
+        const parsedType3 = this._getType(input3);
+        if (parsedType3 !== ZodParsedType.nan) {
+          const ctx = this._getOrReturnCtx(input3);
+          addIssueToContext(ctx, {
+            code: ZodIssueCode3.invalid_type,
+            expected: ZodParsedType.nan,
+            received: ctx.parsedType
+          });
+          return INVALID3;
+        }
+        return { status: "valid", value: input3.data };
+      }
+    };
+    ZodNaN3.create = (params) => {
+      return new ZodNaN3({
+        typeName: ZodFirstPartyTypeKind3.ZodNaN,
+        ...processCreateParams(params)
+      });
+    };
+    ZodBranded = class extends ZodType3 {
+      _parse(input3) {
+        const { ctx } = this._processInputParams(input3);
+        const data = ctx.data;
+        return this._def.type._parse({
+          data,
+          path: ctx.path,
+          parent: ctx
+        });
+      }
+      unwrap() {
+        return this._def.type;
+      }
+    };
+    ZodPipeline = class _ZodPipeline extends ZodType3 {
+      _parse(input3) {
+        const { status, ctx } = this._processInputParams(input3);
+        if (ctx.common.async) {
+          const handleAsync = async () => {
+            const inResult = await this._def.in._parseAsync({
+              data: ctx.data,
+              path: ctx.path,
+              parent: ctx
+            });
+            if (inResult.status === "aborted")
+              return INVALID3;
+            if (inResult.status === "dirty") {
+              status.dirty();
+              return DIRTY(inResult.value);
+            } else {
+              return this._def.out._parseAsync({
+                data: inResult.value,
+                path: ctx.path,
+                parent: ctx
+              });
+            }
+          };
+          return handleAsync();
+        } else {
+          const inResult = this._def.in._parseSync({
+            data: ctx.data,
+            path: ctx.path,
+            parent: ctx
+          });
+          if (inResult.status === "aborted")
+            return INVALID3;
+          if (inResult.status === "dirty") {
+            status.dirty();
+            return {
+              status: "dirty",
+              value: inResult.value
+            };
+          } else {
+            return this._def.out._parseSync({
+              data: inResult.value,
+              path: ctx.path,
+              parent: ctx
+            });
+          }
+        }
+      }
+      static create(a, b) {
+        return new _ZodPipeline({
+          in: a,
+          out: b,
+          typeName: ZodFirstPartyTypeKind3.ZodPipeline
+        });
+      }
+    };
+    ZodReadonly3 = class extends ZodType3 {
+      _parse(input3) {
+        const result = this._def.innerType._parse(input3);
+        const freeze = (data) => {
+          if (isValid(data)) {
+            data.value = Object.freeze(data.value);
+          }
+          return data;
+        };
+        return isAsync(result) ? result.then((data) => freeze(data)) : freeze(result);
+      }
+      unwrap() {
+        return this._def.innerType;
+      }
+    };
+    ZodReadonly3.create = (type, params) => {
+      return new ZodReadonly3({
+        innerType: type,
+        typeName: ZodFirstPartyTypeKind3.ZodReadonly,
+        ...processCreateParams(params)
+      });
+    };
+    late = {
+      object: ZodObject3.lazycreate
+    };
+    (function(ZodFirstPartyTypeKind4) {
+      ZodFirstPartyTypeKind4["ZodString"] = "ZodString";
+      ZodFirstPartyTypeKind4["ZodNumber"] = "ZodNumber";
+      ZodFirstPartyTypeKind4["ZodNaN"] = "ZodNaN";
+      ZodFirstPartyTypeKind4["ZodBigInt"] = "ZodBigInt";
+      ZodFirstPartyTypeKind4["ZodBoolean"] = "ZodBoolean";
+      ZodFirstPartyTypeKind4["ZodDate"] = "ZodDate";
+      ZodFirstPartyTypeKind4["ZodSymbol"] = "ZodSymbol";
+      ZodFirstPartyTypeKind4["ZodUndefined"] = "ZodUndefined";
+      ZodFirstPartyTypeKind4["ZodNull"] = "ZodNull";
+      ZodFirstPartyTypeKind4["ZodAny"] = "ZodAny";
+      ZodFirstPartyTypeKind4["ZodUnknown"] = "ZodUnknown";
+      ZodFirstPartyTypeKind4["ZodNever"] = "ZodNever";
+      ZodFirstPartyTypeKind4["ZodVoid"] = "ZodVoid";
+      ZodFirstPartyTypeKind4["ZodArray"] = "ZodArray";
+      ZodFirstPartyTypeKind4["ZodObject"] = "ZodObject";
+      ZodFirstPartyTypeKind4["ZodUnion"] = "ZodUnion";
+      ZodFirstPartyTypeKind4["ZodDiscriminatedUnion"] = "ZodDiscriminatedUnion";
+      ZodFirstPartyTypeKind4["ZodIntersection"] = "ZodIntersection";
+      ZodFirstPartyTypeKind4["ZodTuple"] = "ZodTuple";
+      ZodFirstPartyTypeKind4["ZodRecord"] = "ZodRecord";
+      ZodFirstPartyTypeKind4["ZodMap"] = "ZodMap";
+      ZodFirstPartyTypeKind4["ZodSet"] = "ZodSet";
+      ZodFirstPartyTypeKind4["ZodFunction"] = "ZodFunction";
+      ZodFirstPartyTypeKind4["ZodLazy"] = "ZodLazy";
+      ZodFirstPartyTypeKind4["ZodLiteral"] = "ZodLiteral";
+      ZodFirstPartyTypeKind4["ZodEnum"] = "ZodEnum";
+      ZodFirstPartyTypeKind4["ZodEffects"] = "ZodEffects";
+      ZodFirstPartyTypeKind4["ZodNativeEnum"] = "ZodNativeEnum";
+      ZodFirstPartyTypeKind4["ZodOptional"] = "ZodOptional";
+      ZodFirstPartyTypeKind4["ZodNullable"] = "ZodNullable";
+      ZodFirstPartyTypeKind4["ZodDefault"] = "ZodDefault";
+      ZodFirstPartyTypeKind4["ZodCatch"] = "ZodCatch";
+      ZodFirstPartyTypeKind4["ZodPromise"] = "ZodPromise";
+      ZodFirstPartyTypeKind4["ZodBranded"] = "ZodBranded";
+      ZodFirstPartyTypeKind4["ZodPipeline"] = "ZodPipeline";
+      ZodFirstPartyTypeKind4["ZodReadonly"] = "ZodReadonly";
+    })(ZodFirstPartyTypeKind3 || (ZodFirstPartyTypeKind3 = {}));
+    stringType = ZodString3.create;
+    numberType = ZodNumber3.create;
+    nanType = ZodNaN3.create;
+    bigIntType = ZodBigInt3.create;
+    booleanType = ZodBoolean3.create;
+    dateType = ZodDate3.create;
+    symbolType = ZodSymbol3.create;
+    undefinedType = ZodUndefined3.create;
+    nullType = ZodNull3.create;
+    anyType = ZodAny3.create;
+    unknownType = ZodUnknown3.create;
+    neverType = ZodNever3.create;
+    voidType = ZodVoid3.create;
+    arrayType = ZodArray3.create;
+    objectType = ZodObject3.create;
+    strictObjectType = ZodObject3.strictCreate;
+    unionType = ZodUnion3.create;
+    discriminatedUnionType = ZodDiscriminatedUnion3.create;
+    intersectionType = ZodIntersection3.create;
+    tupleType = ZodTuple3.create;
+    recordType = ZodRecord3.create;
+    mapType = ZodMap3.create;
+    setType = ZodSet3.create;
+    functionType = ZodFunction3.create;
+    lazyType = ZodLazy3.create;
+    literalType = ZodLiteral3.create;
+    enumType = ZodEnum3.create;
+    nativeEnumType = ZodNativeEnum.create;
+    promiseType = ZodPromise3.create;
+    effectsType = ZodEffects.create;
+    optionalType = ZodOptional3.create;
+    nullableType = ZodNullable3.create;
+    preprocessType = ZodEffects.createWithPreprocess;
+    pipelineType = ZodPipeline.create;
+  }
+});
+
+// node_modules/zod/v3/external.js
+var init_external2 = __esm({
+  "node_modules/zod/v3/external.js"() {
+    init_errors3();
+    init_parseUtil();
+    init_typeAliases();
+    init_util2();
+    init_types2();
+    init_ZodError();
+  }
+});
+
+// node_modules/zod/v3/index.js
+var init_v3 = __esm({
+  "node_modules/zod/v3/index.js"() {
+    init_external2();
+  }
+});
+
+// node_modules/zod/v4/mini/parse.js
+var init_parse3 = __esm({
+  "node_modules/zod/v4/mini/parse.js"() {
+    init_core2();
+  }
+});
+
+// node_modules/zod/v4/mini/schemas.js
+// @__NO_SIDE_EFFECTS__
+function object3(shape, params) {
+  const def = {
+    type: "object",
+    shape: shape ?? {},
+    ...normalizeParams2(params)
+  };
+  return new ZodMiniObject(def);
+}
+var ZodMiniType, ZodMiniObject;
+var init_schemas3 = __esm({
+  "node_modules/zod/v4/mini/schemas.js"() {
+    init_core2();
+    init_util();
+    init_parse3();
+    ZodMiniType = /* @__PURE__ */ $constructor2("ZodMiniType", (inst, def) => {
+      if (!inst._zod)
+        throw new Error("Uninitialized schema in ZodMiniType.");
+      $ZodType2.init(inst, def);
+      inst.def = def;
+      inst.type = def.type;
+    }, {
+      // `with` is an alias for `check`: the same function object, not a wrapper.
+      get with() {
+        return this.check;
+      },
+      set with(value) {
+        own2(this, "with", value);
+      },
+      parse(data, params) {
+        return parse5(this, data, params, { callee: this.parse });
+      },
+      parseAsync(data, params) {
+        return parseAsync3(this, data, params, { callee: this.parseAsync });
+      },
+      safeParse(data, params) {
+        return safeParse3(this, data, params);
+      },
+      safeParseAsync(data, params) {
+        return safeParseAsync3(this, data, params);
+      },
+      check(...checks) {
+        const def = this.def;
+        return this.clone({
+          ...def,
+          checks: [
+            ...def.checks ?? [],
+            ...checks.map((ch) => typeof ch === "function" ? { _zod: { check: ch, def: { check: "custom" }, onattach: [] } } : ch)
+          ]
+        }, { parent: true });
+      },
+      clone(_def, params) {
+        return clone2(this, _def, params);
+      },
+      brand() {
+        return this;
+      },
+      register(reg, meta5) {
+        reg.add(this, meta5);
+        return this;
+      },
+      apply(fn, ...args) {
+        return args.length === 0 ? fn(this) : fn(this, ...args);
+      }
+    });
+    ZodMiniObject = /* @__PURE__ */ $constructor2("ZodMiniObject", (inst, def) => {
+      $ZodObject2.init(inst, def);
+      ZodMiniType.init(inst, def);
+      installLazyProp2(inst, "shape", (self) => self._zod.def.shape, false);
+    });
+  }
+});
+
+// node_modules/zod/v4/mini/checks.js
+var init_checks3 = __esm({
+  "node_modules/zod/v4/mini/checks.js"() {
+  }
+});
+
+// node_modules/zod/v4/mini/iso.js
+var init_iso2 = __esm({
+  "node_modules/zod/v4/mini/iso.js"() {
+  }
+});
+
+// node_modules/zod/v4/mini/coerce.js
+var init_coerce2 = __esm({
+  "node_modules/zod/v4/mini/coerce.js"() {
+  }
+});
+
+// node_modules/zod/v4/mini/external.js
+var init_external3 = __esm({
+  "node_modules/zod/v4/mini/external.js"() {
+    init_core2();
+    init_parse3();
+    init_schemas3();
+    init_checks3();
+    init_json_schema_processors();
+    init_locales();
+    init_iso2();
+    init_coerce2();
+  }
+});
+
+// node_modules/zod/v4-mini/index.js
+var init_v4_mini = __esm({
+  "node_modules/zod/v4-mini/index.js"() {
+    init_external3();
+  }
+});
+
+// node_modules/@modelcontextprotocol/sdk/dist/esm/server/zod-compat.js
+function isZ4Schema(s) {
+  const schema = s;
+  return !!schema._zod;
+}
+function objectFromShape(shape) {
+  const values = Object.values(shape);
+  if (values.length === 0)
+    return object3({});
+  const allV4 = values.every(isZ4Schema);
+  const allV3 = values.every((s) => !isZ4Schema(s));
+  if (allV4)
+    return object3(shape);
+  if (allV3)
+    return objectType(shape);
+  throw new Error("Mixed Zod versions detected in object shape.");
+}
+function safeParse5(schema, data) {
+  if (isZ4Schema(schema)) {
+    const result2 = safeParse3(schema, data);
+    return result2;
+  }
+  const v3Schema = schema;
+  const result = v3Schema.safeParse(data);
+  return result;
+}
+async function safeParseAsync5(schema, data) {
+  if (isZ4Schema(schema)) {
+    const result2 = await safeParseAsync3(schema, data);
+    return result2;
+  }
+  const v3Schema = schema;
+  const result = await v3Schema.safeParseAsync(data);
+  return result;
+}
+function getObjectShape(schema) {
+  if (!schema)
+    return void 0;
+  let rawShape3;
+  if (isZ4Schema(schema)) {
+    const v4Schema = schema;
+    rawShape3 = v4Schema._zod?.def?.shape;
+  } else {
+    const v3Schema = schema;
+    rawShape3 = v3Schema.shape;
+  }
+  if (!rawShape3)
+    return void 0;
+  if (typeof rawShape3 === "function") {
+    try {
+      return rawShape3();
+    } catch {
+      return void 0;
+    }
+  }
+  return rawShape3;
+}
+function normalizeObjectSchema(schema) {
+  if (!schema)
+    return void 0;
+  if (typeof schema === "object") {
+    const asV3 = schema;
+    const asV4 = schema;
+    if (!asV3._def && !asV4._zod) {
+      const values = Object.values(schema);
+      if (values.length > 0 && values.every((v) => typeof v === "object" && v !== null && (v._def !== void 0 || v._zod !== void 0 || typeof v.parse === "function"))) {
+        return objectFromShape(schema);
+      }
+    }
+  }
+  if (isZ4Schema(schema)) {
+    const v4Schema = schema;
+    const def = v4Schema._zod?.def;
+    if (def && (def.type === "object" || def.shape !== void 0)) {
+      return schema;
+    }
+  } else {
+    const v3Schema = schema;
+    if (v3Schema.shape !== void 0) {
+      return schema;
+    }
+  }
+  return void 0;
+}
+function getDotPath(path102) {
+  if (path102.length === 0) {
+    return "object root";
+  }
+  return path102.reduce((acc, seg, index) => {
+    if (index === 0) {
+      return String(seg);
+    }
+    if (typeof seg === "number") {
+      return `${acc}[${seg}]`;
+    }
+    return `${acc}.${seg}`;
+  }, "");
+}
+function getParseErrorMessage(error123) {
+  if (error123 && typeof error123 === "object") {
+    if ("issues" in error123 && Array.isArray(error123.issues) && error123.issues.length > 0) {
+      return error123.issues.map((i) => {
+        if (!i.path?.length) {
+          return i.message;
+        }
+        return `${i.message} at ${getDotPath(i.path)}`;
+      }).join("\n");
+    }
+    if ("message" in error123 && typeof error123.message === "string") {
+      return error123.message;
+    }
+    try {
+      return JSON.stringify(error123);
+    } catch {
+      return String(error123);
+    }
+  }
+  return String(error123);
+}
+function getSchemaDescription(schema) {
+  return schema.description;
+}
+function isSchemaOptional(schema) {
+  if (isZ4Schema(schema)) {
+    const v4Schema = schema;
+    return v4Schema._zod?.def?.type === "optional";
+  }
+  const v3Schema = schema;
+  if (typeof schema.isOptional === "function") {
+    return schema.isOptional();
+  }
+  return v3Schema._def?.typeName === "ZodOptional";
+}
+function getLiteralValue(schema) {
+  if (isZ4Schema(schema)) {
+    const v4Schema = schema;
+    const def2 = v4Schema._zod?.def;
+    if (def2) {
+      if (def2.value !== void 0)
+        return def2.value;
+      if (Array.isArray(def2.values) && def2.values.length > 0) {
+        return def2.values[0];
+      }
+    }
+  }
+  const v3Schema = schema;
+  const def = v3Schema._def;
+  if (def) {
+    if (def.value !== void 0)
+      return def.value;
+    if (Array.isArray(def.values) && def.values.length > 0) {
+      return def.values[0];
+    }
+  }
+  const directValue = schema.value;
+  if (directValue !== void 0)
+    return directValue;
+  return void 0;
+}
+var init_zod_compat = __esm({
+  "node_modules/@modelcontextprotocol/sdk/dist/esm/server/zod-compat.js"() {
+    init_v3();
+    init_v4_mini();
+  }
+});
+
+// node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/interfaces.js
+function isTerminal2(status) {
+  return status === "completed" || status === "failed" || status === "cancelled";
+}
+var init_interfaces = __esm({
+  "node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/interfaces.js"() {
+  }
+});
+
+// node_modules/zod-to-json-schema/dist/esm/Options.js
+var ignoreOverride, defaultOptions, getDefaultOptions;
+var init_Options = __esm({
+  "node_modules/zod-to-json-schema/dist/esm/Options.js"() {
+    ignoreOverride = /* @__PURE__ */ Symbol("Let zodToJsonSchema decide on which parser to use");
+    defaultOptions = {
+      name: void 0,
+      $refStrategy: "root",
+      basePath: ["#"],
+      effectStrategy: "input",
+      pipeStrategy: "all",
+      dateStrategy: "format:date-time",
+      mapStrategy: "entries",
+      removeAdditionalStrategy: "passthrough",
+      allowedAdditionalProperties: true,
+      rejectedAdditionalProperties: false,
+      definitionPath: "definitions",
+      target: "jsonSchema7",
+      strictUnions: false,
+      definitions: {},
+      errorMessages: false,
+      markdownDescription: false,
+      patternStrategy: "escape",
+      applyRegexFlags: false,
+      emailStrategy: "format:email",
+      base64Strategy: "contentEncoding:base64",
+      nameStrategy: "ref",
+      openAiAnyTypeName: "OpenAiAnyType"
+    };
+    getDefaultOptions = (options) => typeof options === "string" ? {
+      ...defaultOptions,
+      name: options
+    } : {
+      ...defaultOptions,
+      ...options
+    };
+  }
+});
+
+// node_modules/zod-to-json-schema/dist/esm/Refs.js
+var getRefs;
+var init_Refs = __esm({
+  "node_modules/zod-to-json-schema/dist/esm/Refs.js"() {
+    init_Options();
+    getRefs = (options) => {
+      const _options = getDefaultOptions(options);
+      const currentPath = _options.name !== void 0 ? [..._options.basePath, _options.definitionPath, _options.name] : _options.basePath;
+      return {
+        ..._options,
+        flags: { hasReferencedOpenAiAnyType: false },
+        currentPath,
+        propertyPath: void 0,
+        seen: new Map(Object.entries(_options.definitions).map(([name, def]) => [
+          def._def,
+          {
+            def: def._def,
+            path: [..._options.basePath, _options.definitionPath, name],
+            // Resolution of references will be forced even though seen, so it's ok that the schema is undefined here for now.
+            jsonSchema: void 0
+          }
+        ]))
+      };
+    };
+  }
+});
+
+// node_modules/zod-to-json-schema/dist/esm/errorMessages.js
+function addErrorMessage(res, key, errorMessage, refs) {
+  if (!refs?.errorMessages)
+    return;
+  if (errorMessage) {
+    res.errorMessage = {
+      ...res.errorMessage,
+      [key]: errorMessage
+    };
+  }
+}
+function setResponseValueAndErrors(res, key, value, errorMessage, refs) {
+  res[key] = value;
+  addErrorMessage(res, key, errorMessage, refs);
+}
+var init_errorMessages = __esm({
+  "node_modules/zod-to-json-schema/dist/esm/errorMessages.js"() {
+  }
+});
+
+// node_modules/zod-to-json-schema/dist/esm/getRelativePath.js
+var getRelativePath;
+var init_getRelativePath = __esm({
+  "node_modules/zod-to-json-schema/dist/esm/getRelativePath.js"() {
+    getRelativePath = (pathA, pathB) => {
+      let i = 0;
+      for (; i < pathA.length && i < pathB.length; i++) {
+        if (pathA[i] !== pathB[i])
+          break;
+      }
+      return [(pathA.length - i).toString(), ...pathB.slice(i)].join("/");
+    };
+  }
+});
+
+// node_modules/zod-to-json-schema/dist/esm/parsers/any.js
+function parseAnyDef(refs) {
+  if (refs.target !== "openAi") {
+    return {};
+  }
+  const anyDefinitionPath = [
+    ...refs.basePath,
+    refs.definitionPath,
+    refs.openAiAnyTypeName
+  ];
+  refs.flags.hasReferencedOpenAiAnyType = true;
+  return {
+    $ref: refs.$refStrategy === "relative" ? getRelativePath(anyDefinitionPath, refs.currentPath) : anyDefinitionPath.join("/")
+  };
+}
+var init_any = __esm({
+  "node_modules/zod-to-json-schema/dist/esm/parsers/any.js"() {
+    init_getRelativePath();
+  }
+});
+
+// node_modules/zod-to-json-schema/dist/esm/parsers/array.js
+function parseArrayDef(def, refs) {
+  const res = {
+    type: "array"
+  };
+  if (def.type?._def && def.type?._def?.typeName !== ZodFirstPartyTypeKind3.ZodAny) {
+    res.items = parseDef(def.type._def, {
+      ...refs,
+      currentPath: [...refs.currentPath, "items"]
+    });
+  }
+  if (def.minLength) {
+    setResponseValueAndErrors(res, "minItems", def.minLength.value, def.minLength.message, refs);
+  }
+  if (def.maxLength) {
+    setResponseValueAndErrors(res, "maxItems", def.maxLength.value, def.maxLength.message, refs);
+  }
+  if (def.exactLength) {
+    setResponseValueAndErrors(res, "minItems", def.exactLength.value, def.exactLength.message, refs);
+    setResponseValueAndErrors(res, "maxItems", def.exactLength.value, def.exactLength.message, refs);
+  }
+  return res;
+}
+var init_array = __esm({
+  "node_modules/zod-to-json-schema/dist/esm/parsers/array.js"() {
+    init_v3();
+    init_errorMessages();
+    init_parseDef();
+  }
+});
+
+// node_modules/zod-to-json-schema/dist/esm/parsers/bigint.js
+function parseBigintDef(def, refs) {
+  const res = {
+    type: "integer",
+    format: "int64"
+  };
+  if (!def.checks)
+    return res;
+  for (const check3 of def.checks) {
+    switch (check3.kind) {
+      case "min":
+        if (refs.target === "jsonSchema7") {
+          if (check3.inclusive) {
+            setResponseValueAndErrors(res, "minimum", check3.value, check3.message, refs);
+          } else {
+            setResponseValueAndErrors(res, "exclusiveMinimum", check3.value, check3.message, refs);
+          }
+        } else {
+          if (!check3.inclusive) {
+            res.exclusiveMinimum = true;
+          }
+          setResponseValueAndErrors(res, "minimum", check3.value, check3.message, refs);
+        }
+        break;
+      case "max":
+        if (refs.target === "jsonSchema7") {
+          if (check3.inclusive) {
+            setResponseValueAndErrors(res, "maximum", check3.value, check3.message, refs);
+          } else {
+            setResponseValueAndErrors(res, "exclusiveMaximum", check3.value, check3.message, refs);
+          }
+        } else {
+          if (!check3.inclusive) {
+            res.exclusiveMaximum = true;
+          }
+          setResponseValueAndErrors(res, "maximum", check3.value, check3.message, refs);
+        }
+        break;
+      case "multipleOf":
+        setResponseValueAndErrors(res, "multipleOf", check3.value, check3.message, refs);
+        break;
+    }
+  }
+  return res;
+}
+var init_bigint = __esm({
+  "node_modules/zod-to-json-schema/dist/esm/parsers/bigint.js"() {
+    init_errorMessages();
+  }
+});
+
+// node_modules/zod-to-json-schema/dist/esm/parsers/boolean.js
+function parseBooleanDef() {
+  return {
+    type: "boolean"
+  };
+}
+var init_boolean = __esm({
+  "node_modules/zod-to-json-schema/dist/esm/parsers/boolean.js"() {
+  }
+});
+
+// node_modules/zod-to-json-schema/dist/esm/parsers/branded.js
+function parseBrandedDef(_def, refs) {
+  return parseDef(_def.type._def, refs);
+}
+var init_branded = __esm({
+  "node_modules/zod-to-json-schema/dist/esm/parsers/branded.js"() {
+    init_parseDef();
+  }
+});
+
+// node_modules/zod-to-json-schema/dist/esm/parsers/catch.js
+var parseCatchDef;
+var init_catch = __esm({
+  "node_modules/zod-to-json-schema/dist/esm/parsers/catch.js"() {
+    init_parseDef();
+    parseCatchDef = (def, refs) => {
+      return parseDef(def.innerType._def, refs);
+    };
+  }
+});
+
+// node_modules/zod-to-json-schema/dist/esm/parsers/date.js
+function parseDateDef(def, refs, overrideDateStrategy) {
+  const strategy = overrideDateStrategy ?? refs.dateStrategy;
+  if (Array.isArray(strategy)) {
+    return {
+      anyOf: strategy.map((item2, i) => parseDateDef(def, refs, item2))
+    };
+  }
+  switch (strategy) {
+    case "string":
+    case "format:date-time":
+      return {
+        type: "string",
+        format: "date-time"
+      };
+    case "format:date":
+      return {
+        type: "string",
+        format: "date"
+      };
+    case "integer":
+      return integerDateParser(def, refs);
+  }
+}
+var integerDateParser;
+var init_date = __esm({
+  "node_modules/zod-to-json-schema/dist/esm/parsers/date.js"() {
+    init_errorMessages();
+    integerDateParser = (def, refs) => {
+      const res = {
+        type: "integer",
+        format: "unix-time"
+      };
+      if (refs.target === "openApi3") {
+        return res;
+      }
+      for (const check3 of def.checks) {
+        switch (check3.kind) {
+          case "min":
+            setResponseValueAndErrors(
+              res,
+              "minimum",
+              check3.value,
+              // This is in milliseconds
+              check3.message,
+              refs
+            );
+            break;
+          case "max":
+            setResponseValueAndErrors(
+              res,
+              "maximum",
+              check3.value,
+              // This is in milliseconds
+              check3.message,
+              refs
+            );
+            break;
+        }
+      }
+      return res;
+    };
+  }
+});
+
+// node_modules/zod-to-json-schema/dist/esm/parsers/default.js
+function parseDefaultDef(_def, refs) {
+  return {
+    ...parseDef(_def.innerType._def, refs),
+    default: _def.defaultValue()
+  };
+}
+var init_default = __esm({
+  "node_modules/zod-to-json-schema/dist/esm/parsers/default.js"() {
+    init_parseDef();
+  }
+});
+
+// node_modules/zod-to-json-schema/dist/esm/parsers/effects.js
+function parseEffectsDef(_def, refs) {
+  return refs.effectStrategy === "input" ? parseDef(_def.schema._def, refs) : parseAnyDef(refs);
+}
+var init_effects = __esm({
+  "node_modules/zod-to-json-schema/dist/esm/parsers/effects.js"() {
+    init_parseDef();
+    init_any();
+  }
+});
+
+// node_modules/zod-to-json-schema/dist/esm/parsers/enum.js
+function parseEnumDef(def) {
+  return {
+    type: "string",
+    enum: Array.from(def.values)
+  };
+}
+var init_enum = __esm({
+  "node_modules/zod-to-json-schema/dist/esm/parsers/enum.js"() {
+  }
+});
+
+// node_modules/zod-to-json-schema/dist/esm/parsers/intersection.js
+function parseIntersectionDef(def, refs) {
+  const allOf = [
+    parseDef(def.left._def, {
+      ...refs,
+      currentPath: [...refs.currentPath, "allOf", "0"]
+    }),
+    parseDef(def.right._def, {
+      ...refs,
+      currentPath: [...refs.currentPath, "allOf", "1"]
+    })
+  ].filter((x) => !!x);
+  let unevaluatedProperties = refs.target === "jsonSchema2019-09" ? { unevaluatedProperties: false } : void 0;
+  const mergedAllOf = [];
+  allOf.forEach((schema) => {
+    if (isJsonSchema7AllOfType(schema)) {
+      mergedAllOf.push(...schema.allOf);
+      if (schema.unevaluatedProperties === void 0) {
+        unevaluatedProperties = void 0;
+      }
+    } else {
+      let nestedSchema = schema;
+      if ("additionalProperties" in schema && schema.additionalProperties === false) {
+        const { additionalProperties, ...rest } = schema;
+        nestedSchema = rest;
+      } else {
+        unevaluatedProperties = void 0;
+      }
+      mergedAllOf.push(nestedSchema);
+    }
+  });
+  return mergedAllOf.length ? {
+    allOf: mergedAllOf,
+    ...unevaluatedProperties
+  } : void 0;
+}
+var isJsonSchema7AllOfType;
+var init_intersection = __esm({
+  "node_modules/zod-to-json-schema/dist/esm/parsers/intersection.js"() {
+    init_parseDef();
+    isJsonSchema7AllOfType = (type) => {
+      if ("type" in type && type.type === "string")
+        return false;
+      return "allOf" in type;
+    };
+  }
+});
+
+// node_modules/zod-to-json-schema/dist/esm/parsers/literal.js
+function parseLiteralDef(def, refs) {
+  const parsedType3 = typeof def.value;
+  if (parsedType3 !== "bigint" && parsedType3 !== "number" && parsedType3 !== "boolean" && parsedType3 !== "string") {
+    return {
+      type: Array.isArray(def.value) ? "array" : "object"
+    };
+  }
+  if (refs.target === "openApi3") {
+    return {
+      type: parsedType3 === "bigint" ? "integer" : parsedType3,
+      enum: [def.value]
+    };
+  }
+  return {
+    type: parsedType3 === "bigint" ? "integer" : parsedType3,
+    const: def.value
+  };
+}
+var init_literal = __esm({
+  "node_modules/zod-to-json-schema/dist/esm/parsers/literal.js"() {
+  }
+});
+
+// node_modules/zod-to-json-schema/dist/esm/parsers/string.js
+function parseStringDef(def, refs) {
+  const res = {
+    type: "string"
+  };
+  if (def.checks) {
+    for (const check3 of def.checks) {
+      switch (check3.kind) {
+        case "min":
+          setResponseValueAndErrors(res, "minLength", typeof res.minLength === "number" ? Math.max(res.minLength, check3.value) : check3.value, check3.message, refs);
+          break;
+        case "max":
+          setResponseValueAndErrors(res, "maxLength", typeof res.maxLength === "number" ? Math.min(res.maxLength, check3.value) : check3.value, check3.message, refs);
+          break;
+        case "email":
+          switch (refs.emailStrategy) {
+            case "format:email":
+              addFormat(res, "email", check3.message, refs);
+              break;
+            case "format:idn-email":
+              addFormat(res, "idn-email", check3.message, refs);
+              break;
+            case "pattern:zod":
+              addPattern3(res, zodPatterns.email, check3.message, refs);
+              break;
+          }
+          break;
+        case "url":
+          addFormat(res, "uri", check3.message, refs);
+          break;
+        case "uuid":
+          addFormat(res, "uuid", check3.message, refs);
+          break;
+        case "regex":
+          addPattern3(res, check3.regex, check3.message, refs);
+          break;
+        case "cuid":
+          addPattern3(res, zodPatterns.cuid, check3.message, refs);
+          break;
+        case "cuid2":
+          addPattern3(res, zodPatterns.cuid2, check3.message, refs);
+          break;
+        case "startsWith":
+          addPattern3(res, RegExp(`^${escapeLiteralCheckValue(check3.value, refs)}`), check3.message, refs);
+          break;
+        case "endsWith":
+          addPattern3(res, RegExp(`${escapeLiteralCheckValue(check3.value, refs)}$`), check3.message, refs);
+          break;
+        case "datetime":
+          addFormat(res, "date-time", check3.message, refs);
+          break;
+        case "date":
+          addFormat(res, "date", check3.message, refs);
+          break;
+        case "time":
+          addFormat(res, "time", check3.message, refs);
+          break;
+        case "duration":
+          addFormat(res, "duration", check3.message, refs);
+          break;
+        case "length":
+          setResponseValueAndErrors(res, "minLength", typeof res.minLength === "number" ? Math.max(res.minLength, check3.value) : check3.value, check3.message, refs);
+          setResponseValueAndErrors(res, "maxLength", typeof res.maxLength === "number" ? Math.min(res.maxLength, check3.value) : check3.value, check3.message, refs);
+          break;
+        case "includes": {
+          addPattern3(res, RegExp(escapeLiteralCheckValue(check3.value, refs)), check3.message, refs);
+          break;
+        }
+        case "ip": {
+          if (check3.version !== "v6") {
+            addFormat(res, "ipv4", check3.message, refs);
+          }
+          if (check3.version !== "v4") {
+            addFormat(res, "ipv6", check3.message, refs);
+          }
+          break;
+        }
+        case "base64url":
+          addPattern3(res, zodPatterns.base64url, check3.message, refs);
+          break;
+        case "jwt":
+          addPattern3(res, zodPatterns.jwt, check3.message, refs);
+          break;
+        case "cidr": {
+          if (check3.version !== "v6") {
+            addPattern3(res, zodPatterns.ipv4Cidr, check3.message, refs);
+          }
+          if (check3.version !== "v4") {
+            addPattern3(res, zodPatterns.ipv6Cidr, check3.message, refs);
+          }
+          break;
+        }
+        case "emoji":
+          addPattern3(res, zodPatterns.emoji(), check3.message, refs);
+          break;
+        case "ulid": {
+          addPattern3(res, zodPatterns.ulid, check3.message, refs);
+          break;
+        }
+        case "base64": {
+          switch (refs.base64Strategy) {
+            case "format:binary": {
+              addFormat(res, "binary", check3.message, refs);
+              break;
+            }
+            case "contentEncoding:base64": {
+              setResponseValueAndErrors(res, "contentEncoding", "base64", check3.message, refs);
+              break;
+            }
+            case "pattern:zod": {
+              addPattern3(res, zodPatterns.base64, check3.message, refs);
+              break;
+            }
+          }
+          break;
+        }
+        case "nanoid": {
+          addPattern3(res, zodPatterns.nanoid, check3.message, refs);
+        }
+        case "toLowerCase":
+        case "toUpperCase":
+        case "trim":
+          break;
+        default:
+          /* @__PURE__ */ ((_) => {
+          })(check3);
+      }
+    }
+  }
+  return res;
+}
+function escapeLiteralCheckValue(literal3, refs) {
+  return refs.patternStrategy === "escape" ? escapeNonAlphaNumeric(literal3) : literal3;
+}
+function escapeNonAlphaNumeric(source) {
+  let result = "";
+  for (let i = 0; i < source.length; i++) {
+    if (!ALPHA_NUMERIC.has(source[i])) {
+      result += "\\";
+    }
+    result += source[i];
+  }
+  return result;
+}
+function addFormat(schema, value, message2, refs) {
+  if (schema.format || schema.anyOf?.some((x) => x.format)) {
+    if (!schema.anyOf) {
+      schema.anyOf = [];
+    }
+    if (schema.format) {
+      schema.anyOf.push({
+        format: schema.format,
+        ...schema.errorMessage && refs.errorMessages && {
+          errorMessage: { format: schema.errorMessage.format }
+        }
+      });
+      delete schema.format;
+      if (schema.errorMessage) {
+        delete schema.errorMessage.format;
+        if (Object.keys(schema.errorMessage).length === 0) {
+          delete schema.errorMessage;
+        }
+      }
+    }
+    schema.anyOf.push({
+      format: value,
+      ...message2 && refs.errorMessages && { errorMessage: { format: message2 } }
+    });
+  } else {
+    setResponseValueAndErrors(schema, "format", value, message2, refs);
+  }
+}
+function addPattern3(schema, regex, message2, refs) {
+  if (schema.pattern || schema.allOf?.some((x) => x.pattern)) {
+    if (!schema.allOf) {
+      schema.allOf = [];
+    }
+    if (schema.pattern) {
+      schema.allOf.push({
+        pattern: schema.pattern,
+        ...schema.errorMessage && refs.errorMessages && {
+          errorMessage: { pattern: schema.errorMessage.pattern }
+        }
+      });
+      delete schema.pattern;
+      if (schema.errorMessage) {
+        delete schema.errorMessage.pattern;
+        if (Object.keys(schema.errorMessage).length === 0) {
+          delete schema.errorMessage;
+        }
+      }
+    }
+    schema.allOf.push({
+      pattern: stringifyRegExpWithFlags(regex, refs),
+      ...message2 && refs.errorMessages && { errorMessage: { pattern: message2 } }
+    });
+  } else {
+    setResponseValueAndErrors(schema, "pattern", stringifyRegExpWithFlags(regex, refs), message2, refs);
+  }
+}
+function stringifyRegExpWithFlags(regex, refs) {
+  if (!refs.applyRegexFlags || !regex.flags) {
+    return regex.source;
+  }
+  const flags = {
+    i: regex.flags.includes("i"),
+    m: regex.flags.includes("m"),
+    s: regex.flags.includes("s")
+    // `.` matches newlines
+  };
+  const source = flags.i ? regex.source.toLowerCase() : regex.source;
+  let pattern = "";
+  let isEscaped = false;
+  let inCharGroup = false;
+  let inCharRange = false;
+  for (let i = 0; i < source.length; i++) {
+    if (isEscaped) {
+      pattern += source[i];
+      isEscaped = false;
+      continue;
+    }
+    if (flags.i) {
+      if (inCharGroup) {
+        if (source[i].match(/[a-z]/)) {
+          if (inCharRange) {
+            pattern += source[i];
+            pattern += `${source[i - 2]}-${source[i]}`.toUpperCase();
+            inCharRange = false;
+          } else if (source[i + 1] === "-" && source[i + 2]?.match(/[a-z]/)) {
+            pattern += source[i];
+            inCharRange = true;
+          } else {
+            pattern += `${source[i]}${source[i].toUpperCase()}`;
+          }
+          continue;
+        }
+      } else if (source[i].match(/[a-z]/)) {
+        pattern += `[${source[i]}${source[i].toUpperCase()}]`;
+        continue;
+      }
+    }
+    if (flags.m) {
+      if (source[i] === "^") {
+        pattern += `(^|(?<=[\r
+]))`;
+        continue;
+      } else if (source[i] === "$") {
+        pattern += `($|(?=[\r
+]))`;
+        continue;
+      }
+    }
+    if (flags.s && source[i] === ".") {
+      pattern += inCharGroup ? `${source[i]}\r
+` : `[${source[i]}\r
+]`;
+      continue;
+    }
+    pattern += source[i];
+    if (source[i] === "\\") {
+      isEscaped = true;
+    } else if (inCharGroup && source[i] === "]") {
+      inCharGroup = false;
+    } else if (!inCharGroup && source[i] === "[") {
+      inCharGroup = true;
+    }
+  }
+  try {
+    new RegExp(pattern);
+  } catch {
+    console.warn(`Could not convert regex pattern at ${refs.currentPath.join("/")} to a flag-independent form! Falling back to the flag-ignorant source`);
+    return regex.source;
+  }
+  return pattern;
+}
+var emojiRegex2, zodPatterns, ALPHA_NUMERIC;
+var init_string = __esm({
+  "node_modules/zod-to-json-schema/dist/esm/parsers/string.js"() {
+    init_errorMessages();
+    emojiRegex2 = void 0;
+    zodPatterns = {
+      /**
+       * `c` was changed to `[cC]` to replicate /i flag
+       */
+      cuid: /^[cC][^\s-]{8,}$/,
+      cuid2: /^[0-9a-z]+$/,
+      ulid: /^[0-9A-HJKMNP-TV-Z]{26}$/,
+      /**
+       * `a-z` was added to replicate /i flag
+       */
+      email: /^(?!\.)(?!.*\.\.)([a-zA-Z0-9_'+\-\.]*)[a-zA-Z0-9_+-]@([a-zA-Z0-9][a-zA-Z0-9\-]*\.)+[a-zA-Z]{2,}$/,
+      /**
+       * Constructed a valid Unicode RegExp
+       *
+       * Lazily instantiate since this type of regex isn't supported
+       * in all envs (e.g. React Native).
+       *
+       * See:
+       * https://github.com/colinhacks/zod/issues/2433
+       * Fix in Zod:
+       * https://github.com/colinhacks/zod/commit/9340fd51e48576a75adc919bff65dbc4a5d4c99b
+       */
+      emoji: () => {
+        if (emojiRegex2 === void 0) {
+          emojiRegex2 = RegExp("^(\\p{Extended_Pictographic}|\\p{Emoji_Component})+$", "u");
+        }
+        return emojiRegex2;
+      },
+      /**
+       * Unused
+       */
+      uuid: /^[0-9a-fA-F]{8}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{12}$/,
+      /**
+       * Unused
+       */
+      ipv4: /^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])$/,
+      ipv4Cidr: /^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\/(3[0-2]|[12]?[0-9])$/,
+      /**
+       * Unused
+       */
+      ipv6: /^(([a-f0-9]{1,4}:){7}|::([a-f0-9]{1,4}:){0,6}|([a-f0-9]{1,4}:){1}:([a-f0-9]{1,4}:){0,5}|([a-f0-9]{1,4}:){2}:([a-f0-9]{1,4}:){0,4}|([a-f0-9]{1,4}:){3}:([a-f0-9]{1,4}:){0,3}|([a-f0-9]{1,4}:){4}:([a-f0-9]{1,4}:){0,2}|([a-f0-9]{1,4}:){5}:([a-f0-9]{1,4}:){0,1})([a-f0-9]{1,4}|(((25[0-5])|(2[0-4][0-9])|(1[0-9]{2})|([0-9]{1,2}))\.){3}((25[0-5])|(2[0-4][0-9])|(1[0-9]{2})|([0-9]{1,2})))$/,
+      ipv6Cidr: /^(([0-9a-fA-F]{1,4}:){7,7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:)|fe80:(:[0-9a-fA-F]{0,4}){0,4}%[0-9a-zA-Z]{1,}|::(ffff(:0{1,4}){0,1}:){0,1}((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])|([0-9a-fA-F]{1,4}:){1,4}:((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9]))\/(12[0-8]|1[01][0-9]|[1-9]?[0-9])$/,
+      base64: /^([0-9a-zA-Z+/]{4})*(([0-9a-zA-Z+/]{2}==)|([0-9a-zA-Z+/]{3}=))?$/,
+      base64url: /^([0-9a-zA-Z-_]{4})*(([0-9a-zA-Z-_]{2}(==)?)|([0-9a-zA-Z-_]{3}(=)?))?$/,
+      nanoid: /^[a-zA-Z0-9_-]{21}$/,
+      jwt: /^[A-Za-z0-9-_]+\.[A-Za-z0-9-_]+\.[A-Za-z0-9-_]*$/
+    };
+    ALPHA_NUMERIC = new Set("ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvxyz0123456789");
+  }
+});
+
+// node_modules/zod-to-json-schema/dist/esm/parsers/record.js
+function parseRecordDef(def, refs) {
+  if (refs.target === "openAi") {
+    console.warn("Warning: OpenAI may not support records in schemas! Try an array of key-value pairs instead.");
+  }
+  if (refs.target === "openApi3" && def.keyType?._def.typeName === ZodFirstPartyTypeKind3.ZodEnum) {
+    return {
+      type: "object",
+      required: def.keyType._def.values,
+      properties: def.keyType._def.values.reduce((acc, key) => ({
+        ...acc,
+        [key]: parseDef(def.valueType._def, {
+          ...refs,
+          currentPath: [...refs.currentPath, "properties", key]
+        }) ?? parseAnyDef(refs)
+      }), {}),
+      additionalProperties: refs.rejectedAdditionalProperties
+    };
+  }
+  const schema = {
+    type: "object",
+    additionalProperties: parseDef(def.valueType._def, {
+      ...refs,
+      currentPath: [...refs.currentPath, "additionalProperties"]
+    }) ?? refs.allowedAdditionalProperties
+  };
+  if (refs.target === "openApi3") {
+    return schema;
+  }
+  if (def.keyType?._def.typeName === ZodFirstPartyTypeKind3.ZodString && def.keyType._def.checks?.length) {
+    const { type, ...keyType } = parseStringDef(def.keyType._def, refs);
+    return {
+      ...schema,
+      propertyNames: keyType
+    };
+  } else if (def.keyType?._def.typeName === ZodFirstPartyTypeKind3.ZodEnum) {
+    return {
+      ...schema,
+      propertyNames: {
+        enum: def.keyType._def.values
+      }
+    };
+  } else if (def.keyType?._def.typeName === ZodFirstPartyTypeKind3.ZodBranded && def.keyType._def.type._def.typeName === ZodFirstPartyTypeKind3.ZodString && def.keyType._def.type._def.checks?.length) {
+    const { type, ...keyType } = parseBrandedDef(def.keyType._def, refs);
+    return {
+      ...schema,
+      propertyNames: keyType
+    };
+  }
+  return schema;
+}
+var init_record = __esm({
+  "node_modules/zod-to-json-schema/dist/esm/parsers/record.js"() {
+    init_v3();
+    init_parseDef();
+    init_string();
+    init_branded();
+    init_any();
+  }
+});
+
+// node_modules/zod-to-json-schema/dist/esm/parsers/map.js
+function parseMapDef(def, refs) {
+  if (refs.mapStrategy === "record") {
+    return parseRecordDef(def, refs);
+  }
+  const keys = parseDef(def.keyType._def, {
+    ...refs,
+    currentPath: [...refs.currentPath, "items", "items", "0"]
+  }) || parseAnyDef(refs);
+  const values = parseDef(def.valueType._def, {
+    ...refs,
+    currentPath: [...refs.currentPath, "items", "items", "1"]
+  }) || parseAnyDef(refs);
+  return {
+    type: "array",
+    maxItems: 125,
+    items: {
+      type: "array",
+      items: [keys, values],
+      minItems: 2,
+      maxItems: 2
+    }
+  };
+}
+var init_map = __esm({
+  "node_modules/zod-to-json-schema/dist/esm/parsers/map.js"() {
+    init_parseDef();
+    init_record();
+    init_any();
+  }
+});
+
+// node_modules/zod-to-json-schema/dist/esm/parsers/nativeEnum.js
+function parseNativeEnumDef(def) {
+  const object4 = def.values;
+  const actualKeys = Object.keys(def.values).filter((key) => {
+    return typeof object4[object4[key]] !== "number";
+  });
+  const actualValues = actualKeys.map((key) => object4[key]);
+  const parsedTypes = Array.from(new Set(actualValues.map((values) => typeof values)));
+  return {
+    type: parsedTypes.length === 1 ? parsedTypes[0] === "string" ? "string" : "number" : ["string", "number"],
+    enum: actualValues
+  };
+}
+var init_nativeEnum = __esm({
+  "node_modules/zod-to-json-schema/dist/esm/parsers/nativeEnum.js"() {
+  }
+});
+
+// node_modules/zod-to-json-schema/dist/esm/parsers/never.js
+function parseNeverDef(refs) {
+  return refs.target === "openAi" ? void 0 : {
+    not: parseAnyDef({
+      ...refs,
+      currentPath: [...refs.currentPath, "not"]
+    })
+  };
+}
+var init_never = __esm({
+  "node_modules/zod-to-json-schema/dist/esm/parsers/never.js"() {
+    init_any();
+  }
+});
+
+// node_modules/zod-to-json-schema/dist/esm/parsers/null.js
+function parseNullDef(refs) {
+  return refs.target === "openApi3" ? {
+    enum: ["null"],
+    nullable: true
+  } : {
+    type: "null"
+  };
+}
+var init_null = __esm({
+  "node_modules/zod-to-json-schema/dist/esm/parsers/null.js"() {
+  }
+});
+
+// node_modules/zod-to-json-schema/dist/esm/parsers/union.js
+function parseUnionDef(def, refs) {
+  if (refs.target === "openApi3")
+    return asAnyOf(def, refs);
+  const options = def.options instanceof Map ? Array.from(def.options.values()) : def.options;
+  if (options.every((x) => x._def.typeName in primitiveMappings && (!x._def.checks || !x._def.checks.length))) {
+    const types = options.reduce((types2, x) => {
+      const type = primitiveMappings[x._def.typeName];
+      return type && !types2.includes(type) ? [...types2, type] : types2;
+    }, []);
+    return {
+      type: types.length > 1 ? types : types[0]
+    };
+  } else if (options.every((x) => x._def.typeName === "ZodLiteral" && !x.description)) {
+    const types = options.reduce((acc, x) => {
+      const type = typeof x._def.value;
+      switch (type) {
+        case "string":
+        case "number":
+        case "boolean":
+          return [...acc, type];
+        case "bigint":
+          return [...acc, "integer"];
+        case "object":
+          if (x._def.value === null)
+            return [...acc, "null"];
+        case "symbol":
+        case "undefined":
+        case "function":
+        default:
+          return acc;
+      }
+    }, []);
+    if (types.length === options.length) {
+      const uniqueTypes = types.filter((x, i, a) => a.indexOf(x) === i);
+      return {
+        type: uniqueTypes.length > 1 ? uniqueTypes : uniqueTypes[0],
+        enum: options.reduce((acc, x) => {
+          return acc.includes(x._def.value) ? acc : [...acc, x._def.value];
+        }, [])
+      };
+    }
+  } else if (options.every((x) => x._def.typeName === "ZodEnum")) {
+    return {
+      type: "string",
+      enum: options.reduce((acc, x) => [
+        ...acc,
+        ...x._def.values.filter((x2) => !acc.includes(x2))
+      ], [])
+    };
+  }
+  return asAnyOf(def, refs);
+}
+var primitiveMappings, asAnyOf;
+var init_union = __esm({
+  "node_modules/zod-to-json-schema/dist/esm/parsers/union.js"() {
+    init_parseDef();
+    primitiveMappings = {
+      ZodString: "string",
+      ZodNumber: "number",
+      ZodBigInt: "integer",
+      ZodBoolean: "boolean",
+      ZodNull: "null"
+    };
+    asAnyOf = (def, refs) => {
+      const anyOf = (def.options instanceof Map ? Array.from(def.options.values()) : def.options).map((x, i) => parseDef(x._def, {
+        ...refs,
+        currentPath: [...refs.currentPath, "anyOf", `${i}`]
+      })).filter((x) => !!x && (!refs.strictUnions || typeof x === "object" && Object.keys(x).length > 0));
+      return anyOf.length ? { anyOf } : void 0;
+    };
+  }
+});
+
+// node_modules/zod-to-json-schema/dist/esm/parsers/nullable.js
+function parseNullableDef(def, refs) {
+  if (["ZodString", "ZodNumber", "ZodBigInt", "ZodBoolean", "ZodNull"].includes(def.innerType._def.typeName) && (!def.innerType._def.checks || !def.innerType._def.checks.length)) {
+    if (refs.target === "openApi3") {
+      return {
+        type: primitiveMappings[def.innerType._def.typeName],
+        nullable: true
+      };
+    }
+    return {
+      type: [
+        primitiveMappings[def.innerType._def.typeName],
+        "null"
+      ]
+    };
+  }
+  if (refs.target === "openApi3") {
+    const base2 = parseDef(def.innerType._def, {
+      ...refs,
+      currentPath: [...refs.currentPath]
+    });
+    if (base2 && "$ref" in base2)
+      return { allOf: [base2], nullable: true };
+    return base2 && { ...base2, nullable: true };
+  }
+  const base = parseDef(def.innerType._def, {
+    ...refs,
+    currentPath: [...refs.currentPath, "anyOf", "0"]
+  });
+  return base && { anyOf: [base, { type: "null" }] };
+}
+var init_nullable = __esm({
+  "node_modules/zod-to-json-schema/dist/esm/parsers/nullable.js"() {
+    init_parseDef();
+    init_union();
+  }
+});
+
+// node_modules/zod-to-json-schema/dist/esm/parsers/number.js
+function parseNumberDef(def, refs) {
+  const res = {
+    type: "number"
+  };
+  if (!def.checks)
+    return res;
+  for (const check3 of def.checks) {
+    switch (check3.kind) {
+      case "int":
+        res.type = "integer";
+        addErrorMessage(res, "type", check3.message, refs);
+        break;
+      case "min":
+        if (refs.target === "jsonSchema7") {
+          if (check3.inclusive) {
+            setResponseValueAndErrors(res, "minimum", check3.value, check3.message, refs);
+          } else {
+            setResponseValueAndErrors(res, "exclusiveMinimum", check3.value, check3.message, refs);
+          }
+        } else {
+          if (!check3.inclusive) {
+            res.exclusiveMinimum = true;
+          }
+          setResponseValueAndErrors(res, "minimum", check3.value, check3.message, refs);
+        }
+        break;
+      case "max":
+        if (refs.target === "jsonSchema7") {
+          if (check3.inclusive) {
+            setResponseValueAndErrors(res, "maximum", check3.value, check3.message, refs);
+          } else {
+            setResponseValueAndErrors(res, "exclusiveMaximum", check3.value, check3.message, refs);
+          }
+        } else {
+          if (!check3.inclusive) {
+            res.exclusiveMaximum = true;
+          }
+          setResponseValueAndErrors(res, "maximum", check3.value, check3.message, refs);
+        }
+        break;
+      case "multipleOf":
+        setResponseValueAndErrors(res, "multipleOf", check3.value, check3.message, refs);
+        break;
+    }
+  }
+  return res;
+}
+var init_number = __esm({
+  "node_modules/zod-to-json-schema/dist/esm/parsers/number.js"() {
+    init_errorMessages();
+  }
+});
+
+// node_modules/zod-to-json-schema/dist/esm/parsers/object.js
+function parseObjectDef(def, refs) {
+  const forceOptionalIntoNullable = refs.target === "openAi";
+  const result = {
+    type: "object",
+    properties: {}
+  };
+  const required3 = [];
+  const shape = def.shape();
+  for (const propName in shape) {
+    let propDef = shape[propName];
+    if (propDef === void 0 || propDef._def === void 0) {
+      continue;
+    }
+    let propOptional = safeIsOptional(propDef);
+    if (propOptional && forceOptionalIntoNullable) {
+      if (propDef._def.typeName === "ZodOptional") {
+        propDef = propDef._def.innerType;
+      }
+      if (!propDef.isNullable()) {
+        propDef = propDef.nullable();
+      }
+      propOptional = false;
+    }
+    const parsedDef = parseDef(propDef._def, {
+      ...refs,
+      currentPath: [...refs.currentPath, "properties", propName],
+      propertyPath: [...refs.currentPath, "properties", propName]
+    });
+    if (parsedDef === void 0) {
+      continue;
+    }
+    result.properties[propName] = parsedDef;
+    if (!propOptional) {
+      required3.push(propName);
+    }
+  }
+  if (required3.length) {
+    result.required = required3;
+  }
+  const additionalProperties = decideAdditionalProperties(def, refs);
+  if (additionalProperties !== void 0) {
+    result.additionalProperties = additionalProperties;
+  }
+  return result;
+}
+function decideAdditionalProperties(def, refs) {
+  if (def.catchall._def.typeName !== "ZodNever") {
+    return parseDef(def.catchall._def, {
+      ...refs,
+      currentPath: [...refs.currentPath, "additionalProperties"]
+    });
+  }
+  switch (def.unknownKeys) {
+    case "passthrough":
+      return refs.allowedAdditionalProperties;
+    case "strict":
+      return refs.rejectedAdditionalProperties;
+    case "strip":
+      return refs.removeAdditionalStrategy === "strict" ? refs.allowedAdditionalProperties : refs.rejectedAdditionalProperties;
+  }
+}
+function safeIsOptional(schema) {
+  try {
+    return schema.isOptional();
+  } catch {
+    return true;
+  }
+}
+var init_object = __esm({
+  "node_modules/zod-to-json-schema/dist/esm/parsers/object.js"() {
+    init_parseDef();
+  }
+});
+
+// node_modules/zod-to-json-schema/dist/esm/parsers/optional.js
+var parseOptionalDef;
+var init_optional = __esm({
+  "node_modules/zod-to-json-schema/dist/esm/parsers/optional.js"() {
+    init_parseDef();
+    init_any();
+    parseOptionalDef = (def, refs) => {
+      if (refs.currentPath.toString() === refs.propertyPath?.toString()) {
+        return parseDef(def.innerType._def, refs);
+      }
+      const innerSchema = parseDef(def.innerType._def, {
+        ...refs,
+        currentPath: [...refs.currentPath, "anyOf", "1"]
+      });
+      return innerSchema ? {
+        anyOf: [
+          {
+            not: parseAnyDef(refs)
+          },
+          innerSchema
+        ]
+      } : parseAnyDef(refs);
+    };
+  }
+});
+
+// node_modules/zod-to-json-schema/dist/esm/parsers/pipeline.js
+var parsePipelineDef;
+var init_pipeline = __esm({
+  "node_modules/zod-to-json-schema/dist/esm/parsers/pipeline.js"() {
+    init_parseDef();
+    parsePipelineDef = (def, refs) => {
+      if (refs.pipeStrategy === "input") {
+        return parseDef(def.in._def, refs);
+      } else if (refs.pipeStrategy === "output") {
+        return parseDef(def.out._def, refs);
+      }
+      const a = parseDef(def.in._def, {
+        ...refs,
+        currentPath: [...refs.currentPath, "allOf", "0"]
+      });
+      const b = parseDef(def.out._def, {
+        ...refs,
+        currentPath: [...refs.currentPath, "allOf", a ? "1" : "0"]
+      });
+      return {
+        allOf: [a, b].filter((x) => x !== void 0)
+      };
+    };
+  }
+});
+
+// node_modules/zod-to-json-schema/dist/esm/parsers/promise.js
+function parsePromiseDef(def, refs) {
+  return parseDef(def.type._def, refs);
+}
+var init_promise = __esm({
+  "node_modules/zod-to-json-schema/dist/esm/parsers/promise.js"() {
+    init_parseDef();
+  }
+});
+
+// node_modules/zod-to-json-schema/dist/esm/parsers/set.js
+function parseSetDef(def, refs) {
+  const items = parseDef(def.valueType._def, {
+    ...refs,
+    currentPath: [...refs.currentPath, "items"]
+  });
+  const schema = {
+    type: "array",
+    uniqueItems: true,
+    items
+  };
+  if (def.minSize) {
+    setResponseValueAndErrors(schema, "minItems", def.minSize.value, def.minSize.message, refs);
+  }
+  if (def.maxSize) {
+    setResponseValueAndErrors(schema, "maxItems", def.maxSize.value, def.maxSize.message, refs);
+  }
+  return schema;
+}
+var init_set = __esm({
+  "node_modules/zod-to-json-schema/dist/esm/parsers/set.js"() {
+    init_errorMessages();
+    init_parseDef();
+  }
+});
+
+// node_modules/zod-to-json-schema/dist/esm/parsers/tuple.js
+function parseTupleDef(def, refs) {
+  if (def.rest) {
+    return {
+      type: "array",
+      minItems: def.items.length,
+      items: def.items.map((x, i) => parseDef(x._def, {
+        ...refs,
+        currentPath: [...refs.currentPath, "items", `${i}`]
+      })).reduce((acc, x) => x === void 0 ? acc : [...acc, x], []),
+      additionalItems: parseDef(def.rest._def, {
+        ...refs,
+        currentPath: [...refs.currentPath, "additionalItems"]
+      })
+    };
+  } else {
+    return {
+      type: "array",
+      minItems: def.items.length,
+      maxItems: def.items.length,
+      items: def.items.map((x, i) => parseDef(x._def, {
+        ...refs,
+        currentPath: [...refs.currentPath, "items", `${i}`]
+      })).reduce((acc, x) => x === void 0 ? acc : [...acc, x], [])
+    };
+  }
+}
+var init_tuple = __esm({
+  "node_modules/zod-to-json-schema/dist/esm/parsers/tuple.js"() {
+    init_parseDef();
+  }
+});
+
+// node_modules/zod-to-json-schema/dist/esm/parsers/undefined.js
+function parseUndefinedDef(refs) {
+  return {
+    not: parseAnyDef(refs)
+  };
+}
+var init_undefined = __esm({
+  "node_modules/zod-to-json-schema/dist/esm/parsers/undefined.js"() {
+    init_any();
+  }
+});
+
+// node_modules/zod-to-json-schema/dist/esm/parsers/unknown.js
+function parseUnknownDef(refs) {
+  return parseAnyDef(refs);
+}
+var init_unknown = __esm({
+  "node_modules/zod-to-json-schema/dist/esm/parsers/unknown.js"() {
+    init_any();
+  }
+});
+
+// node_modules/zod-to-json-schema/dist/esm/parsers/readonly.js
+var parseReadonlyDef;
+var init_readonly = __esm({
+  "node_modules/zod-to-json-schema/dist/esm/parsers/readonly.js"() {
+    init_parseDef();
+    parseReadonlyDef = (def, refs) => {
+      return parseDef(def.innerType._def, refs);
+    };
+  }
+});
+
+// node_modules/zod-to-json-schema/dist/esm/selectParser.js
+var selectParser;
+var init_selectParser = __esm({
+  "node_modules/zod-to-json-schema/dist/esm/selectParser.js"() {
+    init_v3();
+    init_any();
+    init_array();
+    init_bigint();
+    init_boolean();
+    init_branded();
+    init_catch();
+    init_date();
+    init_default();
+    init_effects();
+    init_enum();
+    init_intersection();
+    init_literal();
+    init_map();
+    init_nativeEnum();
+    init_never();
+    init_null();
+    init_nullable();
+    init_number();
+    init_object();
+    init_optional();
+    init_pipeline();
+    init_promise();
+    init_record();
+    init_set();
+    init_string();
+    init_tuple();
+    init_undefined();
+    init_union();
+    init_unknown();
+    init_readonly();
+    selectParser = (def, typeName, refs) => {
+      switch (typeName) {
+        case ZodFirstPartyTypeKind3.ZodString:
+          return parseStringDef(def, refs);
+        case ZodFirstPartyTypeKind3.ZodNumber:
+          return parseNumberDef(def, refs);
+        case ZodFirstPartyTypeKind3.ZodObject:
+          return parseObjectDef(def, refs);
+        case ZodFirstPartyTypeKind3.ZodBigInt:
+          return parseBigintDef(def, refs);
+        case ZodFirstPartyTypeKind3.ZodBoolean:
+          return parseBooleanDef();
+        case ZodFirstPartyTypeKind3.ZodDate:
+          return parseDateDef(def, refs);
+        case ZodFirstPartyTypeKind3.ZodUndefined:
+          return parseUndefinedDef(refs);
+        case ZodFirstPartyTypeKind3.ZodNull:
+          return parseNullDef(refs);
+        case ZodFirstPartyTypeKind3.ZodArray:
+          return parseArrayDef(def, refs);
+        case ZodFirstPartyTypeKind3.ZodUnion:
+        case ZodFirstPartyTypeKind3.ZodDiscriminatedUnion:
+          return parseUnionDef(def, refs);
+        case ZodFirstPartyTypeKind3.ZodIntersection:
+          return parseIntersectionDef(def, refs);
+        case ZodFirstPartyTypeKind3.ZodTuple:
+          return parseTupleDef(def, refs);
+        case ZodFirstPartyTypeKind3.ZodRecord:
+          return parseRecordDef(def, refs);
+        case ZodFirstPartyTypeKind3.ZodLiteral:
+          return parseLiteralDef(def, refs);
+        case ZodFirstPartyTypeKind3.ZodEnum:
+          return parseEnumDef(def);
+        case ZodFirstPartyTypeKind3.ZodNativeEnum:
+          return parseNativeEnumDef(def);
+        case ZodFirstPartyTypeKind3.ZodNullable:
+          return parseNullableDef(def, refs);
+        case ZodFirstPartyTypeKind3.ZodOptional:
+          return parseOptionalDef(def, refs);
+        case ZodFirstPartyTypeKind3.ZodMap:
+          return parseMapDef(def, refs);
+        case ZodFirstPartyTypeKind3.ZodSet:
+          return parseSetDef(def, refs);
+        case ZodFirstPartyTypeKind3.ZodLazy:
+          return () => def.getter()._def;
+        case ZodFirstPartyTypeKind3.ZodPromise:
+          return parsePromiseDef(def, refs);
+        case ZodFirstPartyTypeKind3.ZodNaN:
+        case ZodFirstPartyTypeKind3.ZodNever:
+          return parseNeverDef(refs);
+        case ZodFirstPartyTypeKind3.ZodEffects:
+          return parseEffectsDef(def, refs);
+        case ZodFirstPartyTypeKind3.ZodAny:
+          return parseAnyDef(refs);
+        case ZodFirstPartyTypeKind3.ZodUnknown:
+          return parseUnknownDef(refs);
+        case ZodFirstPartyTypeKind3.ZodDefault:
+          return parseDefaultDef(def, refs);
+        case ZodFirstPartyTypeKind3.ZodBranded:
+          return parseBrandedDef(def, refs);
+        case ZodFirstPartyTypeKind3.ZodReadonly:
+          return parseReadonlyDef(def, refs);
+        case ZodFirstPartyTypeKind3.ZodCatch:
+          return parseCatchDef(def, refs);
+        case ZodFirstPartyTypeKind3.ZodPipeline:
+          return parsePipelineDef(def, refs);
+        case ZodFirstPartyTypeKind3.ZodFunction:
+        case ZodFirstPartyTypeKind3.ZodVoid:
+        case ZodFirstPartyTypeKind3.ZodSymbol:
+          return void 0;
+        default:
+          return /* @__PURE__ */ ((_) => void 0)(typeName);
+      }
+    };
+  }
+});
+
+// node_modules/zod-to-json-schema/dist/esm/parseDef.js
+function parseDef(def, refs, forceResolution = false) {
+  const seenItem = refs.seen.get(def);
+  if (refs.override) {
+    const overrideResult = refs.override?.(def, refs, seenItem, forceResolution);
+    if (overrideResult !== ignoreOverride) {
+      return overrideResult;
+    }
+  }
+  if (seenItem && !forceResolution) {
+    const seenSchema = get$ref(seenItem, refs);
+    if (seenSchema !== void 0) {
+      return seenSchema;
+    }
+  }
+  const newItem = { def, path: refs.currentPath, jsonSchema: void 0 };
+  refs.seen.set(def, newItem);
+  const jsonSchemaOrGetter = selectParser(def, def.typeName, refs);
+  const jsonSchema = typeof jsonSchemaOrGetter === "function" ? parseDef(jsonSchemaOrGetter(), refs) : jsonSchemaOrGetter;
+  if (jsonSchema) {
+    addMeta(def, refs, jsonSchema);
+  }
+  if (refs.postProcess) {
+    const postProcessResult = refs.postProcess(jsonSchema, def, refs);
+    newItem.jsonSchema = jsonSchema;
+    return postProcessResult;
+  }
+  newItem.jsonSchema = jsonSchema;
+  return jsonSchema;
+}
+var get$ref, addMeta;
+var init_parseDef = __esm({
+  "node_modules/zod-to-json-schema/dist/esm/parseDef.js"() {
+    init_Options();
+    init_selectParser();
+    init_getRelativePath();
+    init_any();
+    get$ref = (item2, refs) => {
+      switch (refs.$refStrategy) {
+        case "root":
+          return { $ref: item2.path.join("/") };
+        case "relative":
+          return { $ref: getRelativePath(refs.currentPath, item2.path) };
+        case "none":
+        case "seen": {
+          if (item2.path.length < refs.currentPath.length && item2.path.every((value, index) => refs.currentPath[index] === value)) {
+            console.warn(`Recursive reference detected at ${refs.currentPath.join("/")}! Defaulting to any`);
+            return parseAnyDef(refs);
+          }
+          return refs.$refStrategy === "seen" ? parseAnyDef(refs) : void 0;
+        }
+      }
+    };
+    addMeta = (def, refs, jsonSchema) => {
+      if (def.description) {
+        jsonSchema.description = def.description;
+        if (refs.markdownDescription) {
+          jsonSchema.markdownDescription = def.description;
+        }
+      }
+      return jsonSchema;
+    };
+  }
+});
+
+// node_modules/zod-to-json-schema/dist/esm/parseTypes.js
+var init_parseTypes = __esm({
+  "node_modules/zod-to-json-schema/dist/esm/parseTypes.js"() {
+  }
+});
+
+// node_modules/zod-to-json-schema/dist/esm/zodToJsonSchema.js
+var zodToJsonSchema;
+var init_zodToJsonSchema = __esm({
+  "node_modules/zod-to-json-schema/dist/esm/zodToJsonSchema.js"() {
+    init_parseDef();
+    init_Refs();
+    init_any();
+    zodToJsonSchema = (schema, options) => {
+      const refs = getRefs(options);
+      let definitions = typeof options === "object" && options.definitions ? Object.entries(options.definitions).reduce((acc, [name2, schema2]) => ({
+        ...acc,
+        [name2]: parseDef(schema2._def, {
+          ...refs,
+          currentPath: [...refs.basePath, refs.definitionPath, name2]
+        }, true) ?? parseAnyDef(refs)
+      }), {}) : void 0;
+      const name = typeof options === "string" ? options : options?.nameStrategy === "title" ? void 0 : options?.name;
+      const main = parseDef(schema._def, name === void 0 ? refs : {
+        ...refs,
+        currentPath: [...refs.basePath, refs.definitionPath, name]
+      }, false) ?? parseAnyDef(refs);
+      const title = typeof options === "object" && options.name !== void 0 && options.nameStrategy === "title" ? options.name : void 0;
+      if (title !== void 0) {
+        main.title = title;
+      }
+      if (refs.flags.hasReferencedOpenAiAnyType) {
+        if (!definitions) {
+          definitions = {};
+        }
+        if (!definitions[refs.openAiAnyTypeName]) {
+          definitions[refs.openAiAnyTypeName] = {
+            // Skipping "object" as no properties can be defined and additionalProperties must be "false"
+            type: ["string", "number", "integer", "boolean", "array", "null"],
+            items: {
+              $ref: refs.$refStrategy === "relative" ? "1" : [
+                ...refs.basePath,
+                refs.definitionPath,
+                refs.openAiAnyTypeName
+              ].join("/")
+            }
+          };
+        }
+      }
+      const combined = name === void 0 ? definitions ? {
+        ...main,
+        [refs.definitionPath]: definitions
+      } : main : {
+        $ref: [
+          ...refs.$refStrategy === "relative" ? [] : refs.basePath,
+          refs.definitionPath,
+          name
+        ].join("/"),
+        [refs.definitionPath]: {
+          ...definitions,
+          [name]: main
+        }
+      };
+      if (refs.target === "jsonSchema7") {
+        combined.$schema = "http://json-schema.org/draft-07/schema#";
+      } else if (refs.target === "jsonSchema2019-09" || refs.target === "openAi") {
+        combined.$schema = "https://json-schema.org/draft/2019-09/schema#";
+      }
+      if (refs.target === "openAi" && ("anyOf" in combined || "oneOf" in combined || "allOf" in combined || "type" in combined && Array.isArray(combined.type))) {
+        console.warn("Warning: OpenAI may not support schemas with unions as roots! Try wrapping it in an object property.");
+      }
+      return combined;
+    };
+  }
+});
+
+// node_modules/zod-to-json-schema/dist/esm/index.js
+var init_esm = __esm({
+  "node_modules/zod-to-json-schema/dist/esm/index.js"() {
+    init_Options();
+    init_Refs();
+    init_errorMessages();
+    init_getRelativePath();
+    init_parseDef();
+    init_parseTypes();
+    init_any();
+    init_array();
+    init_bigint();
+    init_boolean();
+    init_branded();
+    init_catch();
+    init_date();
+    init_default();
+    init_effects();
+    init_enum();
+    init_intersection();
+    init_literal();
+    init_map();
+    init_nativeEnum();
+    init_never();
+    init_null();
+    init_nullable();
+    init_number();
+    init_object();
+    init_optional();
+    init_pipeline();
+    init_promise();
+    init_readonly();
+    init_record();
+    init_set();
+    init_string();
+    init_tuple();
+    init_undefined();
+    init_union();
+    init_unknown();
+    init_selectParser();
+    init_zodToJsonSchema();
+    init_zodToJsonSchema();
+  }
+});
+
+// node_modules/@modelcontextprotocol/sdk/dist/esm/server/zod-json-schema-compat.js
+function mapMiniTarget(t2) {
+  if (!t2)
+    return "draft-7";
+  if (t2 === "jsonSchema7" || t2 === "draft-7")
+    return "draft-7";
+  if (t2 === "jsonSchema2019-09" || t2 === "draft-2020-12")
+    return "draft-2020-12";
+  return "draft-7";
+}
+function toJsonSchemaCompat(schema, opts) {
+  if (isZ4Schema(schema)) {
+    return toJSONSchema2(schema, {
+      target: mapMiniTarget(opts?.target),
+      io: opts?.pipeStrategy ?? "input"
+    });
+  }
+  return zodToJsonSchema(schema, {
+    strictUnions: opts?.strictUnions ?? true,
+    pipeStrategy: opts?.pipeStrategy ?? "input"
+  });
+}
+function getMethodLiteral(schema) {
+  const shape = getObjectShape(schema);
+  const methodSchema = shape?.method;
+  if (!methodSchema) {
+    throw new Error("Schema is missing a method literal");
+  }
+  const value = getLiteralValue(methodSchema);
+  if (typeof value !== "string") {
+    throw new Error("Schema method literal must be a string");
+  }
+  return value;
+}
+function parseWithCompat(schema, data) {
+  const result = safeParse5(schema, data);
+  if (!result.success) {
+    throw result.error;
+  }
+  return result.data;
+}
+var init_zod_json_schema_compat = __esm({
+  "node_modules/@modelcontextprotocol/sdk/dist/esm/server/zod-json-schema-compat.js"() {
+    init_v4_mini();
+    init_zod_compat();
+    init_esm();
+  }
+});
+
+// node_modules/@modelcontextprotocol/sdk/dist/esm/shared/protocol.js
+function isPlainObject4(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+function mergeCapabilities(base, additional) {
+  const result = { ...base };
+  for (const key in additional) {
+    const k = key;
+    const addValue2 = additional[k];
+    if (addValue2 === void 0)
+      continue;
+    const baseValue = result[k];
+    if (isPlainObject4(baseValue) && isPlainObject4(addValue2)) {
+      result[k] = { ...baseValue, ...addValue2 };
+    } else {
+      result[k] = addValue2;
+    }
+  }
+  return result;
+}
+var DEFAULT_REQUEST_TIMEOUT_MSEC, Protocol;
+var init_protocol = __esm({
+  "node_modules/@modelcontextprotocol/sdk/dist/esm/shared/protocol.js"() {
+    init_zod_compat();
+    init_types();
+    init_interfaces();
+    init_zod_json_schema_compat();
+    DEFAULT_REQUEST_TIMEOUT_MSEC = 6e4;
+    Protocol = class {
+      constructor(_options) {
+        this._options = _options;
+        this._requestMessageId = 0;
+        this._requestHandlers = /* @__PURE__ */ new Map();
+        this._requestHandlerAbortControllers = /* @__PURE__ */ new Map();
+        this._notificationHandlers = /* @__PURE__ */ new Map();
+        this._responseHandlers = /* @__PURE__ */ new Map();
+        this._progressHandlers = /* @__PURE__ */ new Map();
+        this._timeoutInfo = /* @__PURE__ */ new Map();
+        this._pendingDebouncedNotifications = /* @__PURE__ */ new Set();
+        this._taskProgressTokens = /* @__PURE__ */ new Map();
+        this._requestResolvers = /* @__PURE__ */ new Map();
+        this.setNotificationHandler(CancelledNotificationSchema, (notification) => {
+          this._oncancel(notification);
+        });
+        this.setNotificationHandler(ProgressNotificationSchema, (notification) => {
+          this._onprogress(notification);
+        });
+        this.setRequestHandler(
+          PingRequestSchema,
+          // Automatic pong by default.
+          (_request) => ({})
+        );
+        this._taskStore = _options?.taskStore;
+        this._taskMessageQueue = _options?.taskMessageQueue;
+        if (this._taskStore) {
+          this.setRequestHandler(GetTaskRequestSchema, async (request, extra) => {
+            const task = await this._taskStore.getTask(request.params.taskId, extra.sessionId);
+            if (!task) {
+              throw new McpError(ErrorCode.InvalidParams, "Failed to retrieve task: Task not found");
+            }
+            return {
+              ...task
+            };
+          });
+          this.setRequestHandler(GetTaskPayloadRequestSchema, async (request, extra) => {
+            const handleTaskResult = async () => {
+              const taskId = request.params.taskId;
+              if (!await this._taskStore.getTask(taskId, extra.sessionId)) {
+                throw new McpError(ErrorCode.InvalidParams, `Task not found: ${taskId}`);
+              }
+              if (this._taskMessageQueue) {
+                let queuedMessage;
+                while (queuedMessage = await this._taskMessageQueue.dequeue(taskId, extra.sessionId)) {
+                  if (queuedMessage.type === "response" || queuedMessage.type === "error") {
+                    const message2 = queuedMessage.message;
+                    const requestId = message2.id;
+                    const resolver = this._requestResolvers.get(requestId);
+                    if (resolver) {
+                      this._requestResolvers.delete(requestId);
+                      if (queuedMessage.type === "response") {
+                        resolver(message2);
+                      } else {
+                        const errorMessage = message2;
+                        const error123 = new McpError(errorMessage.error.code, errorMessage.error.message, errorMessage.error.data);
+                        resolver(error123);
+                      }
+                    } else {
+                      const messageType = queuedMessage.type === "response" ? "Response" : "Error";
+                      this._onerror(new Error(`${messageType} handler missing for request ${requestId}`));
+                    }
+                    continue;
+                  }
+                  await this._transport?.send(queuedMessage.message, { relatedRequestId: extra.requestId });
+                }
+              }
+              const task = await this._taskStore.getTask(taskId, extra.sessionId);
+              if (!task) {
+                throw new McpError(ErrorCode.InvalidParams, `Task not found: ${taskId}`);
+              }
+              if (!isTerminal2(task.status)) {
+                await this._waitForTaskUpdate(taskId, extra.signal, extra.sessionId);
+                return await handleTaskResult();
+              }
+              if (isTerminal2(task.status)) {
+                const result = await this._taskStore.getTaskResult(taskId, extra.sessionId);
+                this._clearTaskQueue(taskId, extra.sessionId);
+                return {
+                  ...result,
+                  _meta: {
+                    ...result._meta,
+                    [RELATED_TASK_META_KEY]: {
+                      taskId
+                    }
+                  }
+                };
+              }
+              return await handleTaskResult();
+            };
+            return await handleTaskResult();
+          });
+          this.setRequestHandler(ListTasksRequestSchema, async (request, extra) => {
+            try {
+              const { tasks, nextCursor } = await this._taskStore.listTasks(request.params?.cursor, extra.sessionId);
+              return {
+                tasks,
+                nextCursor,
+                _meta: {}
+              };
+            } catch (error123) {
+              throw new McpError(ErrorCode.InvalidParams, `Failed to list tasks: ${error123 instanceof Error ? error123.message : String(error123)}`);
+            }
+          });
+          this.setRequestHandler(CancelTaskRequestSchema, async (request, extra) => {
+            try {
+              const task = await this._taskStore.getTask(request.params.taskId, extra.sessionId);
+              if (!task) {
+                throw new McpError(ErrorCode.InvalidParams, `Task not found: ${request.params.taskId}`);
+              }
+              if (isTerminal2(task.status)) {
+                throw new McpError(ErrorCode.InvalidParams, `Cannot cancel task in terminal status: ${task.status}`);
+              }
+              await this._taskStore.updateTaskStatus(request.params.taskId, "cancelled", "Client cancelled task execution.", extra.sessionId);
+              this._clearTaskQueue(request.params.taskId, extra.sessionId);
+              const cancelledTask = await this._taskStore.getTask(request.params.taskId, extra.sessionId);
+              if (!cancelledTask) {
+                throw new McpError(ErrorCode.InvalidParams, `Task not found after cancellation: ${request.params.taskId}`);
+              }
+              return {
+                _meta: {},
+                ...cancelledTask
+              };
+            } catch (error123) {
+              if (error123 instanceof McpError) {
+                throw error123;
+              }
+              throw new McpError(ErrorCode.InvalidRequest, `Failed to cancel task: ${error123 instanceof Error ? error123.message : String(error123)}`);
+            }
+          });
+        }
+      }
+      async _oncancel(notification) {
+        if (!notification.params.requestId) {
+          return;
+        }
+        const controller = this._requestHandlerAbortControllers.get(notification.params.requestId);
+        controller?.abort(notification.params.reason);
+      }
+      _setupTimeout(messageId, timeout, maxTotalTimeout, onTimeout, resetTimeoutOnProgress = false) {
+        this._timeoutInfo.set(messageId, {
+          timeoutId: setTimeout(onTimeout, timeout),
+          startTime: Date.now(),
+          timeout,
+          maxTotalTimeout,
+          resetTimeoutOnProgress,
+          onTimeout
+        });
+      }
+      _resetTimeout(messageId) {
+        const info = this._timeoutInfo.get(messageId);
+        if (!info)
+          return false;
+        const totalElapsed = Date.now() - info.startTime;
+        if (info.maxTotalTimeout && totalElapsed >= info.maxTotalTimeout) {
+          this._timeoutInfo.delete(messageId);
+          throw McpError.fromError(ErrorCode.RequestTimeout, "Maximum total timeout exceeded", {
+            maxTotalTimeout: info.maxTotalTimeout,
+            totalElapsed
+          });
+        }
+        clearTimeout(info.timeoutId);
+        info.timeoutId = setTimeout(info.onTimeout, info.timeout);
+        return true;
+      }
+      _cleanupTimeout(messageId) {
+        const info = this._timeoutInfo.get(messageId);
+        if (info) {
+          clearTimeout(info.timeoutId);
+          this._timeoutInfo.delete(messageId);
+        }
+      }
+      /**
+       * Attaches to the given transport, starts it, and starts listening for messages.
+       *
+       * The Protocol object assumes ownership of the Transport, replacing any callbacks that have already been set, and expects that it is the only user of the Transport instance going forward.
+       */
+      async connect(transport) {
+        if (this._transport) {
+          throw new Error("Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection.");
+        }
+        this._transport = transport;
+        const _onclose = this.transport?.onclose;
+        this._transport.onclose = () => {
+          _onclose?.();
+          this._onclose();
+        };
+        const _onerror = this.transport?.onerror;
+        this._transport.onerror = (error123) => {
+          _onerror?.(error123);
+          this._onerror(error123);
+        };
+        const _onmessage = this._transport?.onmessage;
+        this._transport.onmessage = (message2, extra) => {
+          _onmessage?.(message2, extra);
+          if (isJSONRPCResultResponse(message2) || isJSONRPCErrorResponse(message2)) {
+            this._onresponse(message2);
+          } else if (isJSONRPCRequest(message2)) {
+            this._onrequest(message2, extra);
+          } else if (isJSONRPCNotification(message2)) {
+            this._onnotification(message2);
+          } else {
+            this._onerror(new Error(`Unknown message type: ${JSON.stringify(message2)}`));
+          }
+        };
+        await this._transport.start();
+      }
+      _onclose() {
+        const responseHandlers = this._responseHandlers;
+        this._responseHandlers = /* @__PURE__ */ new Map();
+        this._progressHandlers.clear();
+        this._taskProgressTokens.clear();
+        this._pendingDebouncedNotifications.clear();
+        for (const info of this._timeoutInfo.values()) {
+          clearTimeout(info.timeoutId);
+        }
+        this._timeoutInfo.clear();
+        for (const controller of this._requestHandlerAbortControllers.values()) {
+          controller.abort();
+        }
+        this._requestHandlerAbortControllers.clear();
+        const error123 = McpError.fromError(ErrorCode.ConnectionClosed, "Connection closed");
+        this._transport = void 0;
+        this.onclose?.();
+        for (const handler of responseHandlers.values()) {
+          handler(error123);
+        }
+      }
+      _onerror(error123) {
+        this.onerror?.(error123);
+      }
+      _onnotification(notification) {
+        const handler = this._notificationHandlers.get(notification.method) ?? this.fallbackNotificationHandler;
+        if (handler === void 0) {
+          return;
+        }
+        Promise.resolve().then(() => handler(notification)).catch((error123) => this._onerror(new Error(`Uncaught error in notification handler: ${error123}`)));
+      }
+      _onrequest(request, extra) {
+        const handler = this._requestHandlers.get(request.method) ?? this.fallbackRequestHandler;
+        const capturedTransport = this._transport;
+        const relatedTaskId = request.params?._meta?.[RELATED_TASK_META_KEY]?.taskId;
+        const sessionId = capturedTransport?.sessionId;
+        const store = this._taskStore;
+        let relatedTaskFound = true;
+        let relatedTaskLookup;
+        if (relatedTaskId && store && this._taskMessageQueue && sessionId !== void 0) {
+          relatedTaskFound = false;
+          relatedTaskLookup = (async () => {
+            if (!await store.getTask(relatedTaskId, sessionId)) {
+              throw new McpError(ErrorCode.InvalidParams, `Task not found: ${relatedTaskId}`);
+            }
+            relatedTaskFound = true;
+          })();
+        }
+        if (handler === void 0) {
+          const errorResponse = {
+            jsonrpc: "2.0",
+            id: request.id,
+            error: {
+              code: ErrorCode.MethodNotFound,
+              message: "Method not found"
+            }
+          };
+          if (relatedTaskId && relatedTaskLookup) {
+            const queuedError = { type: "error", message: errorResponse, timestamp: Date.now() };
+            relatedTaskLookup.then(() => this._enqueueTaskMessage(relatedTaskId, queuedError, sessionId), () => capturedTransport?.send(errorResponse)).catch((error123) => this._onerror(new Error(`Failed to send an error response: ${error123}`)));
+          } else if (relatedTaskId && this._taskMessageQueue) {
+            this._enqueueTaskMessage(relatedTaskId, {
+              type: "error",
+              message: errorResponse,
+              timestamp: Date.now()
+            }, capturedTransport?.sessionId).catch((error123) => this._onerror(new Error(`Failed to enqueue error response: ${error123}`)));
+          } else {
+            capturedTransport?.send(errorResponse).catch((error123) => this._onerror(new Error(`Failed to send an error response: ${error123}`)));
+          }
+          return;
+        }
+        const abortController = new AbortController();
+        this._requestHandlerAbortControllers.set(request.id, abortController);
+        const taskCreationParams = isTaskAugmentedRequestParams(request.params) ? request.params.task : void 0;
+        const taskStore = this._taskStore ? this.requestTaskStore(request, capturedTransport?.sessionId) : void 0;
+        const fullExtra = {
+          signal: abortController.signal,
+          sessionId: capturedTransport?.sessionId,
+          _meta: request.params?._meta,
+          sendNotification: async (notification) => {
+            if (abortController.signal.aborted)
+              return;
+            const notificationOptions = { relatedRequestId: request.id };
+            if (relatedTaskId) {
+              notificationOptions.relatedTask = { taskId: relatedTaskId };
+            }
+            await this.notification(notification, notificationOptions);
+          },
+          sendRequest: async (r, resultSchema, options) => {
+            if (abortController.signal.aborted) {
+              throw new McpError(ErrorCode.ConnectionClosed, "Request was cancelled");
+            }
+            const requestOptions = { ...options, relatedRequestId: request.id };
+            if (relatedTaskId && !requestOptions.relatedTask) {
+              requestOptions.relatedTask = { taskId: relatedTaskId };
+            }
+            const effectiveTaskId = requestOptions.relatedTask?.taskId ?? relatedTaskId;
+            if (effectiveTaskId && taskStore) {
+              await taskStore.updateTaskStatus(effectiveTaskId, "input_required");
+            }
+            return await this.request(r, resultSchema, requestOptions);
+          },
+          authInfo: extra?.authInfo,
+          requestId: request.id,
+          requestInfo: extra?.requestInfo,
+          taskId: relatedTaskId,
+          taskStore,
+          taskRequestedTtl: taskCreationParams?.ttl,
+          closeSSEStream: extra?.closeSSEStream,
+          closeStandaloneSSEStream: extra?.closeStandaloneSSEStream
+        };
+        (relatedTaskLookup ?? Promise.resolve()).then(() => {
+          if (relatedTaskLookup && abortController.signal.aborted) {
+            throw new McpError(ErrorCode.ConnectionClosed, "Request was cancelled");
+          }
+          if (taskCreationParams) {
+            this.assertTaskHandlerCapability(request.method);
+          }
+        }).then(() => handler(request, fullExtra)).then(async (result) => {
+          if (abortController.signal.aborted) {
+            return;
+          }
+          const response = {
+            result,
+            jsonrpc: "2.0",
+            id: request.id
+          };
+          if (relatedTaskId && this._taskMessageQueue) {
+            await this._enqueueTaskMessage(relatedTaskId, {
+              type: "response",
+              message: response,
+              timestamp: Date.now()
+            }, capturedTransport?.sessionId);
+          } else {
+            await capturedTransport?.send(response);
+          }
+        }, async (error123) => {
+          if (abortController.signal.aborted) {
+            return;
+          }
+          const errorResponse = {
+            jsonrpc: "2.0",
+            id: request.id,
+            error: {
+              code: Number.isSafeInteger(error123["code"]) ? error123["code"] : ErrorCode.InternalError,
+              message: error123.message ?? "Internal error",
+              ...error123["data"] !== void 0 && { data: error123["data"] }
+            }
+          };
+          if (relatedTaskId && this._taskMessageQueue && relatedTaskFound) {
+            await this._enqueueTaskMessage(relatedTaskId, {
+              type: "error",
+              message: errorResponse,
+              timestamp: Date.now()
+            }, capturedTransport?.sessionId);
+          } else {
+            await capturedTransport?.send(errorResponse);
+          }
+        }).catch((error123) => this._onerror(new Error(`Failed to send response: ${error123}`))).finally(() => {
+          if (this._requestHandlerAbortControllers.get(request.id) === abortController) {
+            this._requestHandlerAbortControllers.delete(request.id);
+          }
+        });
+      }
+      _onprogress(notification) {
+        const { progressToken, ...params } = notification.params;
+        const messageId = Number(progressToken);
+        const handler = this._progressHandlers.get(messageId);
+        if (!handler) {
+          this._onerror(new Error(`Received a progress notification for an unknown token: ${JSON.stringify(notification)}`));
+          return;
+        }
+        const responseHandler = this._responseHandlers.get(messageId);
+        const timeoutInfo = this._timeoutInfo.get(messageId);
+        if (timeoutInfo && responseHandler && timeoutInfo.resetTimeoutOnProgress) {
+          try {
+            this._resetTimeout(messageId);
+          } catch (error123) {
+            this._responseHandlers.delete(messageId);
+            this._progressHandlers.delete(messageId);
+            this._cleanupTimeout(messageId);
+            responseHandler(error123);
+            return;
+          }
+        }
+        handler(params);
+      }
+      _onresponse(response) {
+        const messageId = Number(response.id);
+        const resolver = this._requestResolvers.get(messageId);
+        if (resolver) {
+          this._requestResolvers.delete(messageId);
+          if (isJSONRPCResultResponse(response)) {
+            resolver(response);
+          } else {
+            const error123 = new McpError(response.error.code, response.error.message, response.error.data);
+            resolver(error123);
+          }
+          return;
+        }
+        const handler = this._responseHandlers.get(messageId);
+        if (handler === void 0) {
+          this._onerror(new Error(`Received a response for an unknown message ID: ${JSON.stringify(response)}`));
+          return;
+        }
+        this._responseHandlers.delete(messageId);
+        this._cleanupTimeout(messageId);
+        let isTaskResponse = false;
+        if (isJSONRPCResultResponse(response) && response.result && typeof response.result === "object") {
+          const result = response.result;
+          if (result.task && typeof result.task === "object") {
+            const task = result.task;
+            if (typeof task.taskId === "string") {
+              isTaskResponse = true;
+              this._taskProgressTokens.set(task.taskId, messageId);
+            }
+          }
+        }
+        if (!isTaskResponse) {
+          this._progressHandlers.delete(messageId);
+        }
+        if (isJSONRPCResultResponse(response)) {
+          handler(response);
+        } else {
+          const error123 = McpError.fromError(response.error.code, response.error.message, response.error.data);
+          handler(error123);
+        }
+      }
+      get transport() {
+        return this._transport;
+      }
+      /**
+       * Closes the connection.
+       */
+      async close() {
+        await this._transport?.close();
+      }
+      /**
+       * Sends a request and returns an AsyncGenerator that yields response messages.
+       * The generator is guaranteed to end with either a 'result' or 'error' message.
+       *
+       * @example
+       * ```typescript
+       * const stream = protocol.requestStream(request, resultSchema, options);
+       * for await (const message of stream) {
+       *   switch (message.type) {
+       *     case 'taskCreated':
+       *       console.log('Task created:', message.task.taskId);
+       *       break;
+       *     case 'taskStatus':
+       *       console.log('Task status:', message.task.status);
+       *       break;
+       *     case 'result':
+       *       console.log('Final result:', message.result);
+       *       break;
+       *     case 'error':
+       *       console.error('Error:', message.error);
+       *       break;
+       *   }
+       * }
+       * ```
+       *
+       * @experimental Use `client.experimental.tasks.requestStream()` to access this method.
+       */
+      async *requestStream(request, resultSchema, options) {
+        const { task } = options ?? {};
+        if (!task) {
+          try {
+            const result = await this.request(request, resultSchema, options);
+            yield { type: "result", result };
+          } catch (error123) {
+            yield {
+              type: "error",
+              error: error123 instanceof McpError ? error123 : new McpError(ErrorCode.InternalError, String(error123))
+            };
+          }
+          return;
+        }
+        let taskId;
+        try {
+          const createResult = await this.request(request, CreateTaskResultSchema, options);
+          if (createResult.task) {
+            taskId = createResult.task.taskId;
+            yield { type: "taskCreated", task: createResult.task };
+          } else {
+            throw new McpError(ErrorCode.InternalError, "Task creation did not return a task");
+          }
+          while (true) {
+            const task2 = await this.getTask({ taskId }, options);
+            yield { type: "taskStatus", task: task2 };
+            if (isTerminal2(task2.status)) {
+              if (task2.status === "completed") {
+                const result = await this.getTaskResult({ taskId }, resultSchema, options);
+                yield { type: "result", result };
+              } else if (task2.status === "failed") {
+                yield {
+                  type: "error",
+                  error: new McpError(ErrorCode.InternalError, `Task ${taskId} failed`)
+                };
+              } else if (task2.status === "cancelled") {
+                yield {
+                  type: "error",
+                  error: new McpError(ErrorCode.InternalError, `Task ${taskId} was cancelled`)
+                };
+              }
+              return;
+            }
+            if (task2.status === "input_required") {
+              const result = await this.getTaskResult({ taskId }, resultSchema, options);
+              yield { type: "result", result };
+              return;
+            }
+            const pollInterval = task2.pollInterval ?? this._options?.defaultTaskPollInterval ?? 1e3;
+            await new Promise((resolve) => setTimeout(resolve, pollInterval));
+            options?.signal?.throwIfAborted();
+          }
+        } catch (error123) {
+          yield {
+            type: "error",
+            error: error123 instanceof McpError ? error123 : new McpError(ErrorCode.InternalError, String(error123))
+          };
+        }
+      }
+      /**
+       * Sends a request and waits for a response.
+       *
+       * Do not use this method to emit notifications! Use notification() instead.
+       */
+      request(request, resultSchema, options) {
+        const { relatedRequestId, resumptionToken, onresumptiontoken, task, relatedTask } = options ?? {};
+        return new Promise((resolve, reject) => {
+          const earlyReject = (error123) => {
+            reject(error123);
+          };
+          if (!this._transport) {
+            earlyReject(new Error("Not connected"));
+            return;
+          }
+          if (this._options?.enforceStrictCapabilities === true) {
+            try {
+              this.assertCapabilityForMethod(request.method);
+              if (task) {
+                this.assertTaskCapability(request.method);
+              }
+            } catch (e) {
+              earlyReject(e);
+              return;
+            }
+          }
+          options?.signal?.throwIfAborted();
+          const messageId = this._requestMessageId++;
+          const jsonrpcRequest = {
+            ...request,
+            jsonrpc: "2.0",
+            id: messageId
+          };
+          if (options?.onprogress) {
+            this._progressHandlers.set(messageId, options.onprogress);
+            jsonrpcRequest.params = {
+              ...request.params,
+              _meta: {
+                ...request.params?._meta || {},
+                progressToken: messageId
+              }
+            };
+          }
+          if (task) {
+            jsonrpcRequest.params = {
+              ...jsonrpcRequest.params,
+              task
+            };
+          }
+          if (relatedTask) {
+            jsonrpcRequest.params = {
+              ...jsonrpcRequest.params,
+              _meta: {
+                ...jsonrpcRequest.params?._meta || {},
+                [RELATED_TASK_META_KEY]: relatedTask
+              }
+            };
+          }
+          const cancel = (reason) => {
+            this._responseHandlers.delete(messageId);
+            this._progressHandlers.delete(messageId);
+            this._cleanupTimeout(messageId);
+            this._transport?.send({
+              jsonrpc: "2.0",
+              method: "notifications/cancelled",
+              params: {
+                requestId: messageId,
+                reason: String(reason)
+              }
+            }, { relatedRequestId, resumptionToken, onresumptiontoken }).catch((error124) => this._onerror(new Error(`Failed to send cancellation: ${error124}`)));
+            const error123 = reason instanceof McpError ? reason : new McpError(ErrorCode.RequestTimeout, String(reason));
+            reject(error123);
+          };
+          this._responseHandlers.set(messageId, (response) => {
+            if (options?.signal?.aborted) {
+              return;
+            }
+            if (response instanceof Error) {
+              return reject(response);
+            }
+            try {
+              const parseResult = safeParse5(resultSchema, response.result);
+              if (!parseResult.success) {
+                reject(parseResult.error);
+              } else {
+                resolve(parseResult.data);
+              }
+            } catch (error123) {
+              reject(error123);
+            }
+          });
+          options?.signal?.addEventListener("abort", () => {
+            cancel(options?.signal?.reason);
+          });
+          const timeout = options?.timeout ?? DEFAULT_REQUEST_TIMEOUT_MSEC;
+          const timeoutHandler = () => cancel(McpError.fromError(ErrorCode.RequestTimeout, "Request timed out", { timeout }));
+          this._setupTimeout(messageId, timeout, options?.maxTotalTimeout, timeoutHandler, options?.resetTimeoutOnProgress ?? false);
+          const relatedTaskId = relatedTask?.taskId;
+          if (relatedTaskId) {
+            const responseResolver = (response) => {
+              const handler = this._responseHandlers.get(messageId);
+              if (handler) {
+                handler(response);
+              } else {
+                this._onerror(new Error(`Response handler missing for side-channeled request ${messageId}`));
+              }
+            };
+            this._requestResolvers.set(messageId, responseResolver);
+            this._enqueueTaskMessage(relatedTaskId, {
+              type: "request",
+              message: jsonrpcRequest,
+              timestamp: Date.now()
+            }).catch((error123) => {
+              this._cleanupTimeout(messageId);
+              reject(error123);
+            });
+          } else {
+            this._transport.send(jsonrpcRequest, { relatedRequestId, resumptionToken, onresumptiontoken }).catch((error123) => {
+              this._cleanupTimeout(messageId);
+              reject(error123);
+            });
+          }
+        });
+      }
+      /**
+       * Gets the current status of a task.
+       *
+       * @experimental Use `client.experimental.tasks.getTask()` to access this method.
+       */
+      async getTask(params, options) {
+        return this.request({ method: "tasks/get", params }, GetTaskResultSchema, options);
+      }
+      /**
+       * Retrieves the result of a completed task.
+       *
+       * @experimental Use `client.experimental.tasks.getTaskResult()` to access this method.
+       */
+      async getTaskResult(params, resultSchema, options) {
+        return this.request({ method: "tasks/result", params }, resultSchema, options);
+      }
+      /**
+       * Lists tasks, optionally starting from a pagination cursor.
+       *
+       * @experimental Use `client.experimental.tasks.listTasks()` to access this method.
+       */
+      async listTasks(params, options) {
+        return this.request({ method: "tasks/list", params }, ListTasksResultSchema, options);
+      }
+      /**
+       * Cancels a specific task.
+       *
+       * @experimental Use `client.experimental.tasks.cancelTask()` to access this method.
+       */
+      async cancelTask(params, options) {
+        return this.request({ method: "tasks/cancel", params }, CancelTaskResultSchema, options);
+      }
+      /**
+       * Emits a notification, which is a one-way message that does not expect a response.
+       */
+      async notification(notification, options) {
+        if (!this._transport) {
+          throw new Error("Not connected");
+        }
+        this.assertNotificationCapability(notification.method);
+        const relatedTaskId = options?.relatedTask?.taskId;
+        if (relatedTaskId) {
+          const jsonrpcNotification2 = {
+            ...notification,
+            jsonrpc: "2.0",
+            params: {
+              ...notification.params,
+              _meta: {
+                ...notification.params?._meta || {},
+                [RELATED_TASK_META_KEY]: options.relatedTask
+              }
+            }
+          };
+          await this._enqueueTaskMessage(relatedTaskId, {
+            type: "notification",
+            message: jsonrpcNotification2,
+            timestamp: Date.now()
+          });
+          return;
+        }
+        const debouncedMethods = this._options?.debouncedNotificationMethods ?? [];
+        const canDebounce = debouncedMethods.includes(notification.method) && !notification.params && !options?.relatedRequestId && !options?.relatedTask;
+        if (canDebounce) {
+          if (this._pendingDebouncedNotifications.has(notification.method)) {
+            return;
+          }
+          this._pendingDebouncedNotifications.add(notification.method);
+          Promise.resolve().then(() => {
+            this._pendingDebouncedNotifications.delete(notification.method);
+            if (!this._transport) {
+              return;
+            }
+            let jsonrpcNotification2 = {
+              ...notification,
+              jsonrpc: "2.0"
+            };
+            if (options?.relatedTask) {
+              jsonrpcNotification2 = {
+                ...jsonrpcNotification2,
+                params: {
+                  ...jsonrpcNotification2.params,
+                  _meta: {
+                    ...jsonrpcNotification2.params?._meta || {},
+                    [RELATED_TASK_META_KEY]: options.relatedTask
+                  }
+                }
+              };
+            }
+            this._transport?.send(jsonrpcNotification2, options).catch((error123) => this._onerror(error123));
+          });
+          return;
+        }
+        let jsonrpcNotification = {
+          ...notification,
+          jsonrpc: "2.0"
+        };
+        if (options?.relatedTask) {
+          jsonrpcNotification = {
+            ...jsonrpcNotification,
+            params: {
+              ...jsonrpcNotification.params,
+              _meta: {
+                ...jsonrpcNotification.params?._meta || {},
+                [RELATED_TASK_META_KEY]: options.relatedTask
+              }
+            }
+          };
+        }
+        await this._transport.send(jsonrpcNotification, options);
+      }
+      /**
+       * Registers a handler to invoke when this protocol object receives a request with the given method.
+       *
+       * Note that this will replace any previous request handler for the same method.
+       */
+      setRequestHandler(requestSchema, handler) {
+        const method = getMethodLiteral(requestSchema);
+        this.assertRequestHandlerCapability(method);
+        this._requestHandlers.set(method, (request, extra) => {
+          const parsed = parseWithCompat(requestSchema, request);
+          return Promise.resolve(handler(parsed, extra));
+        });
+      }
+      /**
+       * Removes the request handler for the given method.
+       */
+      removeRequestHandler(method) {
+        this._requestHandlers.delete(method);
+      }
+      /**
+       * Asserts that a request handler has not already been set for the given method, in preparation for a new one being automatically installed.
+       */
+      assertCanSetRequestHandler(method) {
+        if (this._requestHandlers.has(method)) {
+          throw new Error(`A request handler for ${method} already exists, which would be overridden`);
+        }
+      }
+      /**
+       * Registers a handler to invoke when this protocol object receives a notification with the given method.
+       *
+       * Note that this will replace any previous notification handler for the same method.
+       */
+      setNotificationHandler(notificationSchema, handler) {
+        const method = getMethodLiteral(notificationSchema);
+        this._notificationHandlers.set(method, (notification) => {
+          const parsed = parseWithCompat(notificationSchema, notification);
+          return Promise.resolve(handler(parsed));
+        });
+      }
+      /**
+       * Removes the notification handler for the given method.
+       */
+      removeNotificationHandler(method) {
+        this._notificationHandlers.delete(method);
+      }
+      /**
+       * Cleans up the progress handler associated with a task.
+       * This should be called when a task reaches a terminal status.
+       */
+      _cleanupTaskProgressHandler(taskId) {
+        const progressToken = this._taskProgressTokens.get(taskId);
+        if (progressToken !== void 0) {
+          this._progressHandlers.delete(progressToken);
+          this._taskProgressTokens.delete(taskId);
+        }
+      }
+      /**
+       * Enqueues a task-related message for side-channel delivery via tasks/result.
+       * @param taskId The task ID to associate the message with
+       * @param message The message to enqueue
+       * @param sessionId Optional session ID for binding the operation to a specific session
+       * @throws Error if taskStore is not configured or if enqueue fails (e.g., queue overflow)
+       *
+       * Note: If enqueue fails, it's the TaskMessageQueue implementation's responsibility to handle
+       * the error appropriately (e.g., by failing the task, logging, etc.). The Protocol layer
+       * simply propagates the error.
+       */
+      async _enqueueTaskMessage(taskId, message2, sessionId) {
+        if (!this._taskStore || !this._taskMessageQueue) {
+          throw new Error("Cannot enqueue task message: taskStore and taskMessageQueue are not configured");
+        }
+        const maxQueueSize = this._options?.maxTaskQueueSize;
+        await this._taskMessageQueue.enqueue(taskId, message2, sessionId ?? this._transport?.sessionId, maxQueueSize);
+      }
+      /**
+       * Clears the message queue for a task and rejects any pending request resolvers.
+       * @param taskId The task ID whose queue should be cleared
+       * @param sessionId Optional session ID for binding the operation to a specific session
+       */
+      async _clearTaskQueue(taskId, sessionId) {
+        if (this._taskMessageQueue) {
+          const messages = await this._taskMessageQueue.dequeueAll(taskId, sessionId);
+          for (const message2 of messages) {
+            if (message2.type === "request" && isJSONRPCRequest(message2.message)) {
+              const requestId = message2.message.id;
+              const resolver = this._requestResolvers.get(requestId);
+              if (resolver) {
+                resolver(new McpError(ErrorCode.InternalError, "Task cancelled or completed"));
+                this._requestResolvers.delete(requestId);
+              } else {
+                this._onerror(new Error(`Resolver missing for request ${requestId} during task ${taskId} cleanup`));
+              }
+            }
+          }
+        }
+      }
+      /**
+       * Waits for a task update (new messages or status change) with abort signal support.
+       * Uses polling to check for updates at the task's configured poll interval.
+       * @param taskId The task ID to wait for
+       * @param signal Abort signal to cancel the wait
+       * @param sessionId Session of the request that waits, passed to the task store
+       * @returns Promise that resolves when an update occurs or rejects if aborted
+       */
+      async _waitForTaskUpdate(taskId, signal, sessionId) {
+        let interval = this._options?.defaultTaskPollInterval ?? 1e3;
+        try {
+          const task = await this._taskStore?.getTask(taskId, sessionId);
+          if (task?.pollInterval) {
+            interval = task.pollInterval;
+          }
+        } catch {
+        }
+        return new Promise((resolve, reject) => {
+          if (signal.aborted) {
+            reject(new McpError(ErrorCode.InvalidRequest, "Request cancelled"));
+            return;
+          }
+          const timeoutId = setTimeout(resolve, interval);
+          signal.addEventListener("abort", () => {
+            clearTimeout(timeoutId);
+            reject(new McpError(ErrorCode.InvalidRequest, "Request cancelled"));
+          }, { once: true });
+        });
+      }
+      requestTaskStore(request, sessionId) {
+        const taskStore = this._taskStore;
+        if (!taskStore) {
+          throw new Error("No task store configured");
+        }
+        return {
+          createTask: async (taskParams) => {
+            if (!request) {
+              throw new Error("No request provided");
+            }
+            return await taskStore.createTask(taskParams, request.id, {
+              method: request.method,
+              params: request.params
+            }, sessionId);
+          },
+          getTask: async (taskId) => {
+            const task = await taskStore.getTask(taskId, sessionId);
+            if (!task) {
+              throw new McpError(ErrorCode.InvalidParams, "Failed to retrieve task: Task not found");
+            }
+            return task;
+          },
+          storeTaskResult: async (taskId, status, result) => {
+            await taskStore.storeTaskResult(taskId, status, result, sessionId);
+            const task = await taskStore.getTask(taskId, sessionId);
+            if (task) {
+              const notification = TaskStatusNotificationSchema.parse({
+                method: "notifications/tasks/status",
+                params: task
+              });
+              await this.notification(notification);
+              if (isTerminal2(task.status)) {
+                this._cleanupTaskProgressHandler(taskId);
+              }
+            }
+          },
+          getTaskResult: (taskId) => {
+            return taskStore.getTaskResult(taskId, sessionId);
+          },
+          updateTaskStatus: async (taskId, status, statusMessage) => {
+            const task = await taskStore.getTask(taskId, sessionId);
+            if (!task) {
+              throw new McpError(ErrorCode.InvalidParams, `Task "${taskId}" not found - it may have been cleaned up`);
+            }
+            if (isTerminal2(task.status)) {
+              throw new McpError(ErrorCode.InvalidParams, `Cannot update task "${taskId}" from terminal status "${task.status}" to "${status}". Terminal states (completed, failed, cancelled) cannot transition to other states.`);
+            }
+            await taskStore.updateTaskStatus(taskId, status, statusMessage, sessionId);
+            const updatedTask = await taskStore.getTask(taskId, sessionId);
+            if (updatedTask) {
+              const notification = TaskStatusNotificationSchema.parse({
+                method: "notifications/tasks/status",
+                params: updatedTask
+              });
+              await this.notification(notification);
+              if (isTerminal2(updatedTask.status)) {
+                this._cleanupTaskProgressHandler(taskId);
+              }
+            }
+          },
+          listTasks: (cursor) => {
+            return taskStore.listTasks(cursor, sessionId);
+          }
+        };
+      }
+    };
+  }
+});
+
+// node_modules/@modelcontextprotocol/sdk/dist/esm/validation/ajv-provider.js
+function createDefaultAjvInstance() {
+  const ajv3 = new import_ajv.default({
+    strict: false,
+    validateFormats: true,
+    validateSchema: false,
+    allErrors: true
+  });
+  const addFormats2 = import_ajv_formats2.default;
+  addFormats2(ajv3);
+  return ajv3;
+}
+var import_ajv, import_ajv_formats2, AjvJsonSchemaValidator;
+var init_ajv_provider = __esm({
+  "node_modules/@modelcontextprotocol/sdk/dist/esm/validation/ajv-provider.js"() {
+    import_ajv = __toESM(require_ajv(), 1);
+    import_ajv_formats2 = __toESM(require_dist(), 1);
+    AjvJsonSchemaValidator = class {
+      /**
+       * Create an AJV validator
+       *
+       * @param ajv - Optional pre-configured AJV instance. If not provided, a default instance will be created.
+       *
+       * @example
+       * ```typescript
+       * // Use default configuration (recommended for most cases)
+       * import { AjvJsonSchemaValidator } from '@modelcontextprotocol/sdk/validation/ajv';
+       * const validator = new AjvJsonSchemaValidator();
+       *
+       * // Or provide custom AJV instance for advanced configuration
+       * import { Ajv } from 'ajv';
+       * import addFormats from 'ajv-formats';
+       *
+       * const ajv = new Ajv({ validateFormats: true });
+       * addFormats(ajv);
+       * const validator = new AjvJsonSchemaValidator(ajv);
+       * ```
+       */
+      constructor(ajv3) {
+        this._ajv = ajv3 ?? createDefaultAjvInstance();
+      }
+      /**
+       * Create a validator for the given JSON Schema
+       *
+       * The validator is compiled once and can be reused multiple times.
+       * If the schema has an $id, it will be cached by AJV automatically.
+       *
+       * @param schema - Standard JSON Schema object
+       * @returns A validator function that validates input data
+       */
+      getValidator(schema) {
+        const ajvValidator = "$id" in schema && typeof schema.$id === "string" ? this._ajv.getSchema(schema.$id) ?? this._ajv.compile(schema) : this._ajv.compile(schema);
+        return (input3) => {
+          const valid = ajvValidator(input3);
+          if (valid) {
+            return {
+              valid: true,
+              data: input3,
+              errorMessage: void 0
+            };
+          } else {
+            return {
+              valid: false,
+              data: void 0,
+              errorMessage: this._ajv.errorsText(ajvValidator.errors)
+            };
+          }
+        };
+      }
+    };
+  }
+});
+
+// node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/server.js
+var ExperimentalServerTasks;
+var init_server = __esm({
+  "node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/server.js"() {
+    init_types();
+    ExperimentalServerTasks = class {
+      constructor(_server) {
+        this._server = _server;
+      }
+      /**
+       * Sends a request and returns an AsyncGenerator that yields response messages.
+       * The generator is guaranteed to end with either a 'result' or 'error' message.
+       *
+       * This method provides streaming access to request processing, allowing you to
+       * observe intermediate task status updates for task-augmented requests.
+       *
+       * @param request - The request to send
+       * @param resultSchema - Zod schema for validating the result
+       * @param options - Optional request options (timeout, signal, task creation params, etc.)
+       * @returns AsyncGenerator that yields ResponseMessage objects
+       *
+       * @experimental
+       */
+      requestStream(request, resultSchema, options) {
+        return this._server.requestStream(request, resultSchema, options);
+      }
+      /**
+       * Sends a sampling request and returns an AsyncGenerator that yields response messages.
+       * The generator is guaranteed to end with either a 'result' or 'error' message.
+       *
+       * For task-augmented requests, yields 'taskCreated' and 'taskStatus' messages
+       * before the final result.
+       *
+       * @example
+       * ```typescript
+       * const stream = server.experimental.tasks.createMessageStream({
+       *     messages: [{ role: 'user', content: { type: 'text', text: 'Hello' } }],
+       *     maxTokens: 100
+       * }, {
+       *     onprogress: (progress) => {
+       *         // Handle streaming tokens via progress notifications
+       *         console.log('Progress:', progress.message);
+       *     }
+       * });
+       *
+       * for await (const message of stream) {
+       *     switch (message.type) {
+       *         case 'taskCreated':
+       *             console.log('Task created:', message.task.taskId);
+       *             break;
+       *         case 'taskStatus':
+       *             console.log('Task status:', message.task.status);
+       *             break;
+       *         case 'result':
+       *             console.log('Final result:', message.result);
+       *             break;
+       *         case 'error':
+       *             console.error('Error:', message.error);
+       *             break;
+       *     }
+       * }
+       * ```
+       *
+       * @param params - The sampling request parameters
+       * @param options - Optional request options (timeout, signal, task creation params, onprogress, etc.)
+       * @returns AsyncGenerator that yields ResponseMessage objects
+       *
+       * @experimental
+       */
+      createMessageStream(params, options) {
+        const clientCapabilities = this._server.getClientCapabilities();
+        if ((params.tools || params.toolChoice) && !clientCapabilities?.sampling?.tools) {
+          throw new Error("Client does not support sampling tools capability.");
+        }
+        if (params.messages.length > 0) {
+          const lastMessage = params.messages[params.messages.length - 1];
+          const lastContent = Array.isArray(lastMessage.content) ? lastMessage.content : [lastMessage.content];
+          const hasToolResults = lastContent.some((c) => c.type === "tool_result");
+          const previousMessage = params.messages.length > 1 ? params.messages[params.messages.length - 2] : void 0;
+          const previousContent = previousMessage ? Array.isArray(previousMessage.content) ? previousMessage.content : [previousMessage.content] : [];
+          const hasPreviousToolUse = previousContent.some((c) => c.type === "tool_use");
+          if (hasToolResults) {
+            if (lastContent.some((c) => c.type !== "tool_result")) {
+              throw new Error("The last message must contain only tool_result content if any is present");
+            }
+            if (!hasPreviousToolUse) {
+              throw new Error("tool_result blocks are not matching any tool_use from the previous message");
+            }
+          }
+          if (hasPreviousToolUse) {
+            const toolUseIds = new Set(previousContent.filter((c) => c.type === "tool_use").map((c) => c.id));
+            const toolResultIds = new Set(lastContent.filter((c) => c.type === "tool_result").map((c) => c.toolUseId));
+            if (toolUseIds.size !== toolResultIds.size || ![...toolUseIds].every((id) => toolResultIds.has(id))) {
+              throw new Error("ids of tool_result blocks and tool_use blocks from previous message do not match");
+            }
+          }
+        }
+        return this.requestStream({
+          method: "sampling/createMessage",
+          params
+        }, CreateMessageResultSchema, options);
+      }
+      /**
+       * Sends an elicitation request and returns an AsyncGenerator that yields response messages.
+       * The generator is guaranteed to end with either a 'result' or 'error' message.
+       *
+       * For task-augmented requests (especially URL-based elicitation), yields 'taskCreated'
+       * and 'taskStatus' messages before the final result.
+       *
+       * @example
+       * ```typescript
+       * const stream = server.experimental.tasks.elicitInputStream({
+       *     mode: 'url',
+       *     message: 'Please authenticate',
+       *     elicitationId: 'auth-123',
+       *     url: 'https://example.com/auth'
+       * }, {
+       *     task: { ttl: 300000 } // Task-augmented for long-running auth flow
+       * });
+       *
+       * for await (const message of stream) {
+       *     switch (message.type) {
+       *         case 'taskCreated':
+       *             console.log('Task created:', message.task.taskId);
+       *             break;
+       *         case 'taskStatus':
+       *             console.log('Task status:', message.task.status);
+       *             break;
+       *         case 'result':
+       *             console.log('User action:', message.result.action);
+       *             break;
+       *         case 'error':
+       *             console.error('Error:', message.error);
+       *             break;
+       *     }
+       * }
+       * ```
+       *
+       * @param params - The elicitation request parameters
+       * @param options - Optional request options (timeout, signal, task creation params, etc.)
+       * @returns AsyncGenerator that yields ResponseMessage objects
+       *
+       * @experimental
+       */
+      elicitInputStream(params, options) {
+        const clientCapabilities = this._server.getClientCapabilities();
+        const mode = params.mode ?? "form";
+        switch (mode) {
+          case "url": {
+            if (!clientCapabilities?.elicitation?.url) {
+              throw new Error("Client does not support url elicitation.");
+            }
+            break;
+          }
+          case "form": {
+            if (!clientCapabilities?.elicitation?.form) {
+              throw new Error("Client does not support form elicitation.");
+            }
+            break;
+          }
+        }
+        const normalizedParams = mode === "form" && params.mode === void 0 ? { ...params, mode: "form" } : params;
+        return this.requestStream({
+          method: "elicitation/create",
+          params: normalizedParams
+        }, ElicitResultSchema, options);
+      }
+      /**
+       * Gets the current status of a task.
+       *
+       * @param taskId - The task identifier
+       * @param options - Optional request options
+       * @returns The task status
+       *
+       * @experimental
+       */
+      async getTask(taskId, options) {
+        return this._server.getTask({ taskId }, options);
+      }
+      /**
+       * Retrieves the result of a completed task.
+       *
+       * @param taskId - The task identifier
+       * @param resultSchema - Zod schema for validating the result
+       * @param options - Optional request options
+       * @returns The task result
+       *
+       * @experimental
+       */
+      async getTaskResult(taskId, resultSchema, options) {
+        return this._server.getTaskResult({ taskId }, resultSchema, options);
+      }
+      /**
+       * Lists tasks with optional pagination.
+       *
+       * @param cursor - Optional pagination cursor
+       * @param options - Optional request options
+       * @returns List of tasks with optional next cursor
+       *
+       * @experimental
+       */
+      async listTasks(cursor, options) {
+        return this._server.listTasks(cursor ? { cursor } : void 0, options);
+      }
+      /**
+       * Cancels a running task.
+       *
+       * @param taskId - The task identifier
+       * @param options - Optional request options
+       *
+       * @experimental
+       */
+      async cancelTask(taskId, options) {
+        return this._server.cancelTask({ taskId }, options);
+      }
+    };
+  }
+});
+
+// node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/helpers.js
+function assertToolsCallTaskCapability(requests, method, entityName) {
+  if (!requests) {
+    throw new Error(`${entityName} does not support task creation (required for ${method})`);
+  }
+  switch (method) {
+    case "tools/call":
+      if (!requests.tools?.call) {
+        throw new Error(`${entityName} does not support task creation for tools/call (required for ${method})`);
+      }
+      break;
+    default:
+      break;
+  }
+}
+function assertClientRequestTaskCapability(requests, method, entityName) {
+  if (!requests) {
+    throw new Error(`${entityName} does not support task creation (required for ${method})`);
+  }
+  switch (method) {
+    case "sampling/createMessage":
+      if (!requests.sampling?.createMessage) {
+        throw new Error(`${entityName} does not support task creation for sampling/createMessage (required for ${method})`);
+      }
+      break;
+    case "elicitation/create":
+      if (!requests.elicitation?.create) {
+        throw new Error(`${entityName} does not support task creation for elicitation/create (required for ${method})`);
+      }
+      break;
+    default:
+      break;
+  }
+}
+var init_helpers = __esm({
+  "node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/helpers.js"() {
+  }
+});
+
+// node_modules/@modelcontextprotocol/sdk/dist/esm/server/index.js
+var Server;
+var init_server2 = __esm({
+  "node_modules/@modelcontextprotocol/sdk/dist/esm/server/index.js"() {
+    init_protocol();
+    init_types();
+    init_ajv_provider();
+    init_zod_compat();
+    init_server();
+    init_helpers();
+    Server = class extends Protocol {
+      /**
+       * Initializes this server with the given name and version information.
+       */
+      constructor(_serverInfo, options) {
+        super(options);
+        this._serverInfo = _serverInfo;
+        this._loggingLevels = /* @__PURE__ */ new Map();
+        this.LOG_LEVEL_SEVERITY = new Map(LoggingLevelSchema.options.map((level, index) => [level, index]));
+        this.isMessageIgnored = (level, sessionId) => {
+          const currentLevel = this._loggingLevels.get(sessionId);
+          return currentLevel ? this.LOG_LEVEL_SEVERITY.get(level) < this.LOG_LEVEL_SEVERITY.get(currentLevel) : false;
+        };
+        this._capabilities = options?.capabilities ?? {};
+        this._instructions = options?.instructions;
+        this._jsonSchemaValidator = options?.jsonSchemaValidator ?? new AjvJsonSchemaValidator();
+        this.setRequestHandler(InitializeRequestSchema, (request) => this._oninitialize(request));
+        this.setNotificationHandler(InitializedNotificationSchema, () => this.oninitialized?.());
+        if (this._capabilities.logging) {
+          this.setRequestHandler(SetLevelRequestSchema, async (request, extra) => {
+            const transportSessionId = extra.sessionId || extra.requestInfo?.headers["mcp-session-id"] || void 0;
+            const { level } = request.params;
+            const parseResult = LoggingLevelSchema.safeParse(level);
+            if (parseResult.success) {
+              this._loggingLevels.set(transportSessionId, parseResult.data);
+            }
+            return {};
+          });
+        }
+      }
+      /**
+       * Access experimental features.
+       *
+       * WARNING: These APIs are experimental and may change without notice.
+       *
+       * @experimental
+       */
+      get experimental() {
+        if (!this._experimental) {
+          this._experimental = {
+            tasks: new ExperimentalServerTasks(this)
+          };
+        }
+        return this._experimental;
+      }
+      /**
+       * Registers new capabilities. This can only be called before connecting to a transport.
+       *
+       * The new capabilities will be merged with any existing capabilities previously given (e.g., at initialization).
+       */
+      registerCapabilities(capabilities) {
+        if (this.transport) {
+          throw new Error("Cannot register capabilities after connecting to transport");
+        }
+        this._capabilities = mergeCapabilities(this._capabilities, capabilities);
+      }
+      /**
+       * Override request handler registration to enforce server-side validation for tools/call.
+       */
+      setRequestHandler(requestSchema, handler) {
+        const shape = getObjectShape(requestSchema);
+        const methodSchema = shape?.method;
+        if (!methodSchema) {
+          throw new Error("Schema is missing a method literal");
+        }
+        const methodValue = getLiteralValue(methodSchema);
+        if (typeof methodValue !== "string") {
+          throw new Error("Schema method literal must be a string");
+        }
+        const method = methodValue;
+        if (method === "tools/call") {
+          const wrappedHandler = async (request, extra) => {
+            const validatedRequest = safeParse5(CallToolRequestSchema, request);
+            if (!validatedRequest.success) {
+              const errorMessage = validatedRequest.error instanceof Error ? validatedRequest.error.message : String(validatedRequest.error);
+              throw new McpError(ErrorCode.InvalidParams, `Invalid tools/call request: ${errorMessage}`);
+            }
+            const { params } = validatedRequest.data;
+            const result = await Promise.resolve(handler(request, extra));
+            if (params.task) {
+              const taskValidationResult = safeParse5(CreateTaskResultSchema, result);
+              if (!taskValidationResult.success) {
+                const errorMessage = taskValidationResult.error instanceof Error ? taskValidationResult.error.message : String(taskValidationResult.error);
+                throw new McpError(ErrorCode.InvalidParams, `Invalid task creation result: ${errorMessage}`);
+              }
+              return taskValidationResult.data;
+            }
+            const validationResult = safeParse5(CallToolResultSchema, result);
+            if (!validationResult.success) {
+              const errorMessage = validationResult.error instanceof Error ? validationResult.error.message : String(validationResult.error);
+              throw new McpError(ErrorCode.InvalidParams, `Invalid tools/call result: ${errorMessage}`);
+            }
+            return validationResult.data;
+          };
+          return super.setRequestHandler(requestSchema, wrappedHandler);
+        }
+        return super.setRequestHandler(requestSchema, handler);
+      }
+      assertCapabilityForMethod(method) {
+        switch (method) {
+          case "sampling/createMessage":
+            if (!this._clientCapabilities?.sampling) {
+              throw new Error(`Client does not support sampling (required for ${method})`);
+            }
+            break;
+          case "elicitation/create":
+            if (!this._clientCapabilities?.elicitation) {
+              throw new Error(`Client does not support elicitation (required for ${method})`);
+            }
+            break;
+          case "roots/list":
+            if (!this._clientCapabilities?.roots) {
+              throw new Error(`Client does not support listing roots (required for ${method})`);
+            }
+            break;
+          case "ping":
+            break;
+        }
+      }
+      assertNotificationCapability(method) {
+        switch (method) {
+          case "notifications/message":
+            if (!this._capabilities.logging) {
+              throw new Error(`Server does not support logging (required for ${method})`);
+            }
+            break;
+          case "notifications/resources/updated":
+          case "notifications/resources/list_changed":
+            if (!this._capabilities.resources) {
+              throw new Error(`Server does not support notifying about resources (required for ${method})`);
+            }
+            break;
+          case "notifications/tools/list_changed":
+            if (!this._capabilities.tools) {
+              throw new Error(`Server does not support notifying of tool list changes (required for ${method})`);
+            }
+            break;
+          case "notifications/prompts/list_changed":
+            if (!this._capabilities.prompts) {
+              throw new Error(`Server does not support notifying of prompt list changes (required for ${method})`);
+            }
+            break;
+          case "notifications/elicitation/complete":
+            if (!this._clientCapabilities?.elicitation?.url) {
+              throw new Error(`Client does not support URL elicitation (required for ${method})`);
+            }
+            break;
+          case "notifications/cancelled":
+            break;
+          case "notifications/progress":
+            break;
+        }
+      }
+      assertRequestHandlerCapability(method) {
+        if (!this._capabilities) {
+          return;
+        }
+        switch (method) {
+          case "completion/complete":
+            if (!this._capabilities.completions) {
+              throw new Error(`Server does not support completions (required for ${method})`);
+            }
+            break;
+          case "logging/setLevel":
+            if (!this._capabilities.logging) {
+              throw new Error(`Server does not support logging (required for ${method})`);
+            }
+            break;
+          case "prompts/get":
+          case "prompts/list":
+            if (!this._capabilities.prompts) {
+              throw new Error(`Server does not support prompts (required for ${method})`);
+            }
+            break;
+          case "resources/list":
+          case "resources/templates/list":
+          case "resources/read":
+            if (!this._capabilities.resources) {
+              throw new Error(`Server does not support resources (required for ${method})`);
+            }
+            break;
+          case "tools/call":
+          case "tools/list":
+            if (!this._capabilities.tools) {
+              throw new Error(`Server does not support tools (required for ${method})`);
+            }
+            break;
+          case "tasks/get":
+          case "tasks/list":
+          case "tasks/result":
+          case "tasks/cancel":
+            if (!this._capabilities.tasks) {
+              throw new Error(`Server does not support tasks capability (required for ${method})`);
+            }
+            break;
+          case "ping":
+          case "initialize":
+            break;
+        }
+      }
+      assertTaskCapability(method) {
+        assertClientRequestTaskCapability(this._clientCapabilities?.tasks?.requests, method, "Client");
+      }
+      assertTaskHandlerCapability(method) {
+        if (!this._capabilities) {
+          return;
+        }
+        assertToolsCallTaskCapability(this._capabilities.tasks?.requests, method, "Server");
+      }
+      async _oninitialize(request) {
+        const requestedVersion = request.params.protocolVersion;
+        this._clientCapabilities = request.params.capabilities;
+        this._clientVersion = request.params.clientInfo;
+        const protocolVersion = SUPPORTED_PROTOCOL_VERSIONS.includes(requestedVersion) ? requestedVersion : LATEST_PROTOCOL_VERSION;
+        return {
+          protocolVersion,
+          capabilities: this.getCapabilities(),
+          serverInfo: this._serverInfo,
+          ...this._instructions && { instructions: this._instructions }
+        };
+      }
+      /**
+       * After initialization has completed, this will be populated with the client's reported capabilities.
+       */
+      getClientCapabilities() {
+        return this._clientCapabilities;
+      }
+      /**
+       * After initialization has completed, this will be populated with information about the client's name and version.
+       */
+      getClientVersion() {
+        return this._clientVersion;
+      }
+      getCapabilities() {
+        return this._capabilities;
+      }
+      async ping() {
+        return this.request({ method: "ping" }, EmptyResultSchema);
+      }
+      // Implementation
+      async createMessage(params, options) {
+        if (params.tools || params.toolChoice) {
+          if (!this._clientCapabilities?.sampling?.tools) {
+            throw new Error("Client does not support sampling tools capability.");
+          }
+        }
+        if (params.messages.length > 0) {
+          const lastMessage = params.messages[params.messages.length - 1];
+          const lastContent = Array.isArray(lastMessage.content) ? lastMessage.content : [lastMessage.content];
+          const hasToolResults = lastContent.some((c) => c.type === "tool_result");
+          const previousMessage = params.messages.length > 1 ? params.messages[params.messages.length - 2] : void 0;
+          const previousContent = previousMessage ? Array.isArray(previousMessage.content) ? previousMessage.content : [previousMessage.content] : [];
+          const hasPreviousToolUse = previousContent.some((c) => c.type === "tool_use");
+          if (hasToolResults) {
+            if (lastContent.some((c) => c.type !== "tool_result")) {
+              throw new Error("The last message must contain only tool_result content if any is present");
+            }
+            if (!hasPreviousToolUse) {
+              throw new Error("tool_result blocks are not matching any tool_use from the previous message");
+            }
+          }
+          if (hasPreviousToolUse) {
+            const toolUseIds = new Set(previousContent.filter((c) => c.type === "tool_use").map((c) => c.id));
+            const toolResultIds = new Set(lastContent.filter((c) => c.type === "tool_result").map((c) => c.toolUseId));
+            if (toolUseIds.size !== toolResultIds.size || ![...toolUseIds].every((id) => toolResultIds.has(id))) {
+              throw new Error("ids of tool_result blocks and tool_use blocks from previous message do not match");
+            }
+          }
+        }
+        if (params.tools) {
+          return this.request({ method: "sampling/createMessage", params }, CreateMessageResultWithToolsSchema, options);
+        }
+        return this.request({ method: "sampling/createMessage", params }, CreateMessageResultSchema, options);
+      }
+      /**
+       * Creates an elicitation request for the given parameters.
+       * For backwards compatibility, `mode` may be omitted for form requests and will default to `'form'`.
+       * @param params The parameters for the elicitation request.
+       * @param options Optional request options.
+       * @returns The result of the elicitation request.
+       */
+      async elicitInput(params, options) {
+        const mode = params.mode ?? "form";
+        switch (mode) {
+          case "url": {
+            if (!this._clientCapabilities?.elicitation?.url) {
+              throw new Error("Client does not support url elicitation.");
+            }
+            const urlParams = params;
+            return this.request({ method: "elicitation/create", params: urlParams }, ElicitResultSchema, options);
+          }
+          case "form": {
+            if (!this._clientCapabilities?.elicitation?.form) {
+              throw new Error("Client does not support form elicitation.");
+            }
+            const formParams = params.mode === "form" ? params : { ...params, mode: "form" };
+            const result = await this.request({ method: "elicitation/create", params: formParams }, ElicitResultSchema, options);
+            if (result.action === "accept" && result.content && formParams.requestedSchema) {
+              try {
+                const validator = this._jsonSchemaValidator.getValidator(formParams.requestedSchema);
+                const validationResult = validator(result.content);
+                if (!validationResult.valid) {
+                  throw new McpError(ErrorCode.InvalidParams, `Elicitation response content does not match requested schema: ${validationResult.errorMessage}`);
+                }
+              } catch (error123) {
+                if (error123 instanceof McpError) {
+                  throw error123;
+                }
+                throw new McpError(ErrorCode.InternalError, `Error validating elicitation response: ${error123 instanceof Error ? error123.message : String(error123)}`);
+              }
+            }
+            return result;
+          }
+        }
+      }
+      /**
+       * Creates a reusable callback that, when invoked, will send a `notifications/elicitation/complete`
+       * notification for the specified elicitation ID.
+       *
+       * @param elicitationId The ID of the elicitation to mark as complete.
+       * @param options Optional notification options. Useful when the completion notification should be related to a prior request.
+       * @returns A function that emits the completion notification when awaited.
+       */
+      createElicitationCompletionNotifier(elicitationId, options) {
+        if (!this._clientCapabilities?.elicitation?.url) {
+          throw new Error("Client does not support URL elicitation (required for notifications/elicitation/complete)");
+        }
+        return () => this.notification({
+          method: "notifications/elicitation/complete",
+          params: {
+            elicitationId
+          }
+        }, options);
+      }
+      async listRoots(params, options) {
+        return this.request({ method: "roots/list", params }, ListRootsResultSchema, options);
+      }
+      /**
+       * Sends a logging message to the client, if connected.
+       * Note: You only need to send the parameters object, not the entire JSON RPC message
+       * @see LoggingMessageNotification
+       * @param params
+       * @param sessionId optional for stateless and backward compatibility
+       */
+      async sendLoggingMessage(params, sessionId) {
+        if (this._capabilities.logging) {
+          if (!this.isMessageIgnored(params.level, sessionId)) {
+            return this.notification({ method: "notifications/message", params });
+          }
+        }
+      }
+      async sendResourceUpdated(params) {
+        return this.notification({
+          method: "notifications/resources/updated",
+          params
+        });
+      }
+      async sendResourceListChanged() {
+        return this.notification({
+          method: "notifications/resources/list_changed"
+        });
+      }
+      async sendToolListChanged() {
+        return this.notification({ method: "notifications/tools/list_changed" });
+      }
+      async sendPromptListChanged() {
+        return this.notification({ method: "notifications/prompts/list_changed" });
+      }
+    };
+  }
+});
+
+// node_modules/@modelcontextprotocol/sdk/dist/esm/server/completable.js
+function isCompletable(schema) {
+  return !!schema && typeof schema === "object" && COMPLETABLE_SYMBOL in schema;
+}
+function getCompleter(schema) {
+  const meta5 = schema[COMPLETABLE_SYMBOL];
+  return meta5?.complete;
+}
+var COMPLETABLE_SYMBOL, McpZodTypeKind;
+var init_completable = __esm({
+  "node_modules/@modelcontextprotocol/sdk/dist/esm/server/completable.js"() {
+    COMPLETABLE_SYMBOL = /* @__PURE__ */ Symbol.for("mcp.completable");
+    (function(McpZodTypeKind2) {
+      McpZodTypeKind2["Completable"] = "McpCompletable";
+    })(McpZodTypeKind || (McpZodTypeKind = {}));
+  }
+});
+
+// node_modules/@modelcontextprotocol/sdk/dist/esm/shared/uriTemplate.js
+var init_uriTemplate = __esm({
+  "node_modules/@modelcontextprotocol/sdk/dist/esm/shared/uriTemplate.js"() {
+  }
+});
+
+// node_modules/@modelcontextprotocol/sdk/dist/esm/shared/toolNameValidation.js
+function validateToolName(name) {
+  const warnings = [];
+  if (name.length === 0) {
+    return {
+      isValid: false,
+      warnings: ["Tool name cannot be empty"]
+    };
+  }
+  if (name.length > 128) {
+    return {
+      isValid: false,
+      warnings: [`Tool name exceeds maximum length of 128 characters (current: ${name.length})`]
+    };
+  }
+  if (name.includes(" ")) {
+    warnings.push("Tool name contains spaces, which may cause parsing issues");
+  }
+  if (name.includes(",")) {
+    warnings.push("Tool name contains commas, which may cause parsing issues");
+  }
+  if (name.startsWith("-") || name.endsWith("-")) {
+    warnings.push("Tool name starts or ends with a dash, which may cause parsing issues in some contexts");
+  }
+  if (name.startsWith(".") || name.endsWith(".")) {
+    warnings.push("Tool name starts or ends with a dot, which may cause parsing issues in some contexts");
+  }
+  if (!TOOL_NAME_REGEX.test(name)) {
+    const invalidChars = name.split("").filter((char) => !/[A-Za-z0-9._-]/.test(char)).filter((char, index, arr) => arr.indexOf(char) === index);
+    warnings.push(`Tool name contains invalid characters: ${invalidChars.map((c) => `"${c}"`).join(", ")}`, "Allowed characters are: A-Z, a-z, 0-9, underscore (_), dash (-), and dot (.)");
+    return {
+      isValid: false,
+      warnings
+    };
+  }
+  return {
+    isValid: true,
+    warnings
+  };
+}
+function issueToolNameWarning(name, warnings) {
+  if (warnings.length > 0) {
+    console.warn(`Tool name validation warning for "${name}":`);
+    for (const warning4 of warnings) {
+      console.warn(`  - ${warning4}`);
+    }
+    console.warn("Tool registration will proceed, but this may cause compatibility issues.");
+    console.warn("Consider updating the tool name to conform to the MCP tool naming standard.");
+    console.warn("See SEP: Specify Format for Tool Names (https://github.com/modelcontextprotocol/modelcontextprotocol/issues/986) for more details.");
+  }
+}
+function validateAndWarnToolName(name) {
+  const result = validateToolName(name);
+  issueToolNameWarning(name, result.warnings);
+  return result.isValid;
+}
+var TOOL_NAME_REGEX;
+var init_toolNameValidation = __esm({
+  "node_modules/@modelcontextprotocol/sdk/dist/esm/shared/toolNameValidation.js"() {
+    TOOL_NAME_REGEX = /^[A-Za-z0-9._-]{1,128}$/;
+  }
+});
+
+// node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/mcp-server.js
+var ExperimentalMcpServerTasks;
+var init_mcp_server = __esm({
+  "node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/mcp-server.js"() {
+    ExperimentalMcpServerTasks = class {
+      constructor(_mcpServer) {
+        this._mcpServer = _mcpServer;
+      }
+      registerToolTask(name, config3, handler) {
+        const execution = { taskSupport: "required", ...config3.execution };
+        if (execution.taskSupport === "forbidden") {
+          throw new Error(`Cannot register task-based tool '${name}' with taskSupport 'forbidden'. Use registerTool() instead.`);
+        }
+        const mcpServerInternal = this._mcpServer;
+        return mcpServerInternal._createRegisteredTool(name, config3.title, config3.description, config3.inputSchema, config3.outputSchema, config3.annotations, execution, config3._meta, handler);
+      }
+    };
+  }
+});
+
 // node_modules/zod/index.js
 var init_zod = __esm({
   "node_modules/zod/index.js"() {
     init_external();
     init_external();
+  }
+});
+
+// node_modules/@modelcontextprotocol/sdk/dist/esm/server/mcp.js
+function toolInputElementCount(value, max) {
+  let count = 0;
+  const stack = [value];
+  while (stack.length > 0) {
+    const node3 = stack.pop();
+    if (node3 === null || typeof node3 !== "object")
+      continue;
+    if (Array.isArray(node3)) {
+      for (const child of node3) {
+        if (++count > max)
+          return count;
+        if (child !== null && typeof child === "object")
+          stack.push(child);
+      }
+    } else {
+      for (const key in node3) {
+        if (!Object.prototype.hasOwnProperty.call(node3, key))
+          continue;
+        if (++count > max)
+          return count;
+        const child = node3[key];
+        if (child !== null && typeof child === "object")
+          stack.push(child);
+      }
+    }
+  }
+  return count;
+}
+function resolveMaxToolInputElements(value) {
+  if (value === void 0 || value === Infinity)
+    return void 0;
+  if (typeof value !== "number" || Number.isNaN(value) || value < 1) {
+    throw new RangeError(`maxToolInputElements must be a number of at least 1, or Infinity, got ${String(value)}`);
+  }
+  return value;
+}
+function isZodTypeLike(value) {
+  return value !== null && typeof value === "object" && "parse" in value && typeof value.parse === "function" && "safeParse" in value && typeof value.safeParse === "function";
+}
+function isZodSchemaInstance(obj) {
+  return "_def" in obj || "_zod" in obj || isZodTypeLike(obj);
+}
+function isZodRawShapeCompat(obj) {
+  if (typeof obj !== "object" || obj === null) {
+    return false;
+  }
+  if (isZodSchemaInstance(obj)) {
+    return false;
+  }
+  if (Object.keys(obj).length === 0) {
+    return true;
+  }
+  return Object.values(obj).some(isZodTypeLike);
+}
+function getZodSchemaObject(schema) {
+  if (!schema) {
+    return void 0;
+  }
+  if (isZodRawShapeCompat(schema)) {
+    return objectFromShape(schema);
+  }
+  if (!isZodSchemaInstance(schema)) {
+    throw new Error("inputSchema must be a Zod schema or raw shape, received an unrecognized object");
+  }
+  return schema;
+}
+function promptArgumentsFromSchema(schema) {
+  const shape = getObjectShape(schema);
+  if (!shape)
+    return [];
+  return Object.entries(shape).map(([name, field]) => {
+    const description = getSchemaDescription(field);
+    const isOptional = isSchemaOptional(field);
+    return {
+      name,
+      description,
+      required: !isOptional
+    };
+  });
+}
+function getMethodValue(schema) {
+  const shape = getObjectShape(schema);
+  const methodSchema = shape?.method;
+  if (!methodSchema) {
+    throw new Error("Schema is missing a method literal");
+  }
+  const value = getLiteralValue(methodSchema);
+  if (typeof value === "string") {
+    return value;
+  }
+  throw new Error("Schema method literal must be a string");
+}
+function createCompletionResult(suggestions) {
+  return {
+    completion: {
+      values: suggestions.slice(0, 100),
+      total: suggestions.length,
+      hasMore: suggestions.length > 100
+    }
+  };
+}
+var McpServer, EMPTY_OBJECT_JSON_SCHEMA, EMPTY_COMPLETION_RESULT;
+var init_mcp = __esm({
+  "node_modules/@modelcontextprotocol/sdk/dist/esm/server/mcp.js"() {
+    init_server2();
+    init_zod_compat();
+    init_zod_json_schema_compat();
+    init_types();
+    init_completable();
+    init_uriTemplate();
+    init_toolNameValidation();
+    init_mcp_server();
+    init_zod();
+    McpServer = class {
+      constructor(serverInfo, options) {
+        this._registeredResources = {};
+        this._registeredResourceTemplates = {};
+        this._registeredTools = {};
+        this._registeredPrompts = {};
+        this._toolHandlersInitialized = false;
+        this._completionHandlerInitialized = false;
+        this._resourceHandlersInitialized = false;
+        this._promptHandlersInitialized = false;
+        this.server = new Server(serverInfo, options);
+        this._maxToolInputElements = resolveMaxToolInputElements(options?.maxToolInputElements);
+      }
+      /**
+       * Access experimental features.
+       *
+       * WARNING: These APIs are experimental and may change without notice.
+       *
+       * @experimental
+       */
+      get experimental() {
+        if (!this._experimental) {
+          this._experimental = {
+            tasks: new ExperimentalMcpServerTasks(this)
+          };
+        }
+        return this._experimental;
+      }
+      /**
+       * Attaches to the given transport, starts it, and starts listening for messages.
+       *
+       * The `server` object assumes ownership of the Transport, replacing any callbacks that have already been set, and expects that it is the only user of the Transport instance going forward.
+       */
+      async connect(transport) {
+        return await this.server.connect(transport);
+      }
+      /**
+       * Closes the connection.
+       */
+      async close() {
+        await this.server.close();
+      }
+      setToolRequestHandlers() {
+        if (this._toolHandlersInitialized) {
+          return;
+        }
+        this.server.assertCanSetRequestHandler(getMethodValue(ListToolsRequestSchema));
+        this.server.assertCanSetRequestHandler(getMethodValue(CallToolRequestSchema));
+        this.server.registerCapabilities({
+          tools: {
+            listChanged: true
+          }
+        });
+        this.server.setRequestHandler(ListToolsRequestSchema, () => ({
+          tools: Object.entries(this._registeredTools).filter(([, tool]) => tool.enabled).map(([name, tool]) => {
+            const toolDefinition = {
+              name,
+              title: tool.title,
+              description: tool.description,
+              inputSchema: (() => {
+                const obj = normalizeObjectSchema(tool.inputSchema);
+                return obj ? toJsonSchemaCompat(obj, {
+                  strictUnions: true,
+                  pipeStrategy: "input"
+                }) : EMPTY_OBJECT_JSON_SCHEMA;
+              })(),
+              annotations: tool.annotations,
+              execution: tool.execution,
+              _meta: tool._meta
+            };
+            if (tool.outputSchema) {
+              const obj = normalizeObjectSchema(tool.outputSchema);
+              if (obj) {
+                toolDefinition.outputSchema = toJsonSchemaCompat(obj, {
+                  strictUnions: true,
+                  pipeStrategy: "output"
+                });
+              }
+            }
+            return toolDefinition;
+          })
+        }));
+        this.server.setRequestHandler(CallToolRequestSchema, async (request, extra) => {
+          try {
+            const tool = this._registeredTools[request.params.name];
+            if (!tool) {
+              throw new McpError(ErrorCode.InvalidParams, `Tool ${request.params.name} not found`);
+            }
+            if (!tool.enabled) {
+              throw new McpError(ErrorCode.InvalidParams, `Tool ${request.params.name} disabled`);
+            }
+            const isTaskRequest = !!request.params.task;
+            const taskSupport = tool.execution?.taskSupport;
+            const isTaskHandler = "createTask" in tool.handler;
+            if ((taskSupport === "required" || taskSupport === "optional") && !isTaskHandler) {
+              throw new McpError(ErrorCode.InternalError, `Tool ${request.params.name} has taskSupport '${taskSupport}' but was not registered with registerToolTask`);
+            }
+            if (taskSupport === "required" && !isTaskRequest) {
+              throw new McpError(ErrorCode.MethodNotFound, `Tool ${request.params.name} requires task augmentation (taskSupport: 'required')`);
+            }
+            if (taskSupport === "optional" && !isTaskRequest && isTaskHandler) {
+              return await this.handleAutomaticTaskPolling(tool, request, extra);
+            }
+            const args = await this.validateToolInput(tool, request.params.arguments, request.params.name);
+            const result = await this.executeToolHandler(tool, args, extra);
+            if (isTaskRequest) {
+              return result;
+            }
+            await this.validateToolOutput(tool, result, request.params.name);
+            return result;
+          } catch (error123) {
+            if (error123 instanceof McpError) {
+              if (error123.code === ErrorCode.UrlElicitationRequired) {
+                throw error123;
+              }
+            }
+            return this.createToolError(error123 instanceof Error ? error123.message : String(error123));
+          }
+        });
+        this._toolHandlersInitialized = true;
+      }
+      /**
+       * Creates a tool error result.
+       *
+       * @param errorMessage - The error message.
+       * @returns The tool error result.
+       */
+      createToolError(errorMessage) {
+        return {
+          content: [
+            {
+              type: "text",
+              text: errorMessage
+            }
+          ],
+          isError: true
+        };
+      }
+      /**
+       * Validates tool input arguments against the tool's input schema.
+       */
+      async validateToolInput(tool, args, toolName) {
+        if (this._maxToolInputElements !== void 0 && toolInputElementCount(args, this._maxToolInputElements) > this._maxToolInputElements) {
+          throw new McpError(ErrorCode.InvalidParams, `Invalid arguments for tool ${toolName}: arguments contain more than the maximum of ${this._maxToolInputElements} elements`);
+        }
+        if (!tool.inputSchema) {
+          return void 0;
+        }
+        const inputObj = normalizeObjectSchema(tool.inputSchema);
+        const schemaToParse = inputObj ?? tool.inputSchema;
+        const parseResult = await safeParseAsync5(schemaToParse, args ?? {});
+        if (!parseResult.success) {
+          const error123 = "error" in parseResult ? parseResult.error : "Unknown error";
+          const errorMessage = getParseErrorMessage(error123);
+          throw new McpError(ErrorCode.InvalidParams, `Input validation error: Invalid arguments for tool ${toolName}: ${errorMessage}`);
+        }
+        return parseResult.data;
+      }
+      /**
+       * Validates tool output against the tool's output schema.
+       */
+      async validateToolOutput(tool, result, toolName) {
+        if (!tool.outputSchema) {
+          return;
+        }
+        if (!("content" in result)) {
+          return;
+        }
+        if (result.isError) {
+          return;
+        }
+        if (!result.structuredContent) {
+          throw new McpError(ErrorCode.InvalidParams, `Output validation error: Tool ${toolName} has an output schema but no structured content was provided`);
+        }
+        const outputObj = normalizeObjectSchema(tool.outputSchema);
+        const parseResult = await safeParseAsync5(outputObj, result.structuredContent);
+        if (!parseResult.success) {
+          const error123 = "error" in parseResult ? parseResult.error : "Unknown error";
+          const errorMessage = getParseErrorMessage(error123);
+          throw new McpError(ErrorCode.InvalidParams, `Output validation error: Invalid structured content for tool ${toolName}: ${errorMessage}`);
+        }
+      }
+      /**
+       * Executes a tool handler (either regular or task-based).
+       */
+      async executeToolHandler(tool, args, extra) {
+        const handler = tool.handler;
+        const isTaskHandler = "createTask" in handler;
+        if (isTaskHandler) {
+          if (!extra.taskStore) {
+            throw new Error("No task store provided.");
+          }
+          const taskExtra = { ...extra, taskStore: extra.taskStore };
+          if (tool.inputSchema) {
+            const typedHandler = handler;
+            return await Promise.resolve(typedHandler.createTask(args, taskExtra));
+          } else {
+            const typedHandler = handler;
+            return await Promise.resolve(typedHandler.createTask(taskExtra));
+          }
+        }
+        if (tool.inputSchema) {
+          const typedHandler = handler;
+          return await Promise.resolve(typedHandler(args, extra));
+        } else {
+          const typedHandler = handler;
+          return await Promise.resolve(typedHandler(extra));
+        }
+      }
+      /**
+       * Handles automatic task polling for tools with taskSupport 'optional'.
+       */
+      async handleAutomaticTaskPolling(tool, request, extra) {
+        if (!extra.taskStore) {
+          throw new Error("No task store provided for task-capable tool.");
+        }
+        const args = await this.validateToolInput(tool, request.params.arguments, request.params.name);
+        const handler = tool.handler;
+        const taskExtra = { ...extra, taskStore: extra.taskStore };
+        const createTaskResult = args ? await Promise.resolve(handler.createTask(args, taskExtra)) : (
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          await Promise.resolve(handler.createTask(taskExtra))
+        );
+        const taskId = createTaskResult.task.taskId;
+        let task = createTaskResult.task;
+        const pollInterval = task.pollInterval ?? 5e3;
+        while (task.status !== "completed" && task.status !== "failed" && task.status !== "cancelled") {
+          await new Promise((resolve) => setTimeout(resolve, pollInterval));
+          const updatedTask = await extra.taskStore.getTask(taskId);
+          if (!updatedTask) {
+            throw new McpError(ErrorCode.InternalError, `Task ${taskId} not found during polling`);
+          }
+          task = updatedTask;
+        }
+        return await extra.taskStore.getTaskResult(taskId);
+      }
+      setCompletionRequestHandler() {
+        if (this._completionHandlerInitialized) {
+          return;
+        }
+        this.server.assertCanSetRequestHandler(getMethodValue(CompleteRequestSchema));
+        this.server.registerCapabilities({
+          completions: {}
+        });
+        this.server.setRequestHandler(CompleteRequestSchema, async (request) => {
+          switch (request.params.ref.type) {
+            case "ref/prompt":
+              assertCompleteRequestPrompt(request);
+              return this.handlePromptCompletion(request, request.params.ref);
+            case "ref/resource":
+              assertCompleteRequestResourceTemplate(request);
+              return this.handleResourceCompletion(request, request.params.ref);
+            default:
+              throw new McpError(ErrorCode.InvalidParams, `Invalid completion reference: ${request.params.ref}`);
+          }
+        });
+        this._completionHandlerInitialized = true;
+      }
+      async handlePromptCompletion(request, ref) {
+        const prompt = this._registeredPrompts[ref.name];
+        if (!prompt) {
+          throw new McpError(ErrorCode.InvalidParams, `Prompt ${ref.name} not found`);
+        }
+        if (!prompt.enabled) {
+          throw new McpError(ErrorCode.InvalidParams, `Prompt ${ref.name} disabled`);
+        }
+        if (!prompt.argsSchema) {
+          return EMPTY_COMPLETION_RESULT;
+        }
+        const promptShape = getObjectShape(prompt.argsSchema);
+        const field = promptShape?.[request.params.argument.name];
+        if (!isCompletable(field)) {
+          return EMPTY_COMPLETION_RESULT;
+        }
+        const completer = getCompleter(field);
+        if (!completer) {
+          return EMPTY_COMPLETION_RESULT;
+        }
+        const suggestions = await completer(request.params.argument.value, request.params.context);
+        return createCompletionResult(suggestions);
+      }
+      async handleResourceCompletion(request, ref) {
+        const template = Object.values(this._registeredResourceTemplates).find((t2) => t2.resourceTemplate.uriTemplate.toString() === ref.uri);
+        if (!template) {
+          if (this._registeredResources[ref.uri]) {
+            return EMPTY_COMPLETION_RESULT;
+          }
+          throw new McpError(ErrorCode.InvalidParams, `Resource template ${request.params.ref.uri} not found`);
+        }
+        const completer = template.resourceTemplate.completeCallback(request.params.argument.name);
+        if (!completer) {
+          return EMPTY_COMPLETION_RESULT;
+        }
+        const suggestions = await completer(request.params.argument.value, request.params.context);
+        return createCompletionResult(suggestions);
+      }
+      setResourceRequestHandlers() {
+        if (this._resourceHandlersInitialized) {
+          return;
+        }
+        this.server.assertCanSetRequestHandler(getMethodValue(ListResourcesRequestSchema));
+        this.server.assertCanSetRequestHandler(getMethodValue(ListResourceTemplatesRequestSchema));
+        this.server.assertCanSetRequestHandler(getMethodValue(ReadResourceRequestSchema));
+        this.server.registerCapabilities({
+          resources: {
+            listChanged: true
+          }
+        });
+        this.server.setRequestHandler(ListResourcesRequestSchema, async (request, extra) => {
+          const resources = Object.entries(this._registeredResources).filter(([_, resource]) => resource.enabled).map(([uri, resource]) => ({
+            uri,
+            name: resource.name,
+            ...resource.metadata
+          }));
+          const templateResources = [];
+          for (const template of Object.values(this._registeredResourceTemplates)) {
+            if (!template.resourceTemplate.listCallback) {
+              continue;
+            }
+            const result = await template.resourceTemplate.listCallback(extra);
+            for (const resource of result.resources) {
+              templateResources.push({
+                ...template.metadata,
+                // the defined resource metadata should override the template metadata if present
+                ...resource
+              });
+            }
+          }
+          return { resources: [...resources, ...templateResources] };
+        });
+        this.server.setRequestHandler(ListResourceTemplatesRequestSchema, async () => {
+          const resourceTemplates = Object.entries(this._registeredResourceTemplates).map(([name, template]) => ({
+            name,
+            uriTemplate: template.resourceTemplate.uriTemplate.toString(),
+            ...template.metadata
+          }));
+          return { resourceTemplates };
+        });
+        this.server.setRequestHandler(ReadResourceRequestSchema, async (request, extra) => {
+          const uri = new URL(request.params.uri);
+          const resource = this._registeredResources[uri.toString()];
+          if (resource) {
+            if (!resource.enabled) {
+              throw new McpError(ErrorCode.InvalidParams, `Resource ${uri} disabled`);
+            }
+            return resource.readCallback(uri, extra);
+          }
+          for (const template of Object.values(this._registeredResourceTemplates)) {
+            const variables = template.resourceTemplate.uriTemplate.match(uri.toString());
+            if (variables) {
+              return template.readCallback(uri, variables, extra);
+            }
+          }
+          throw new McpError(ErrorCode.InvalidParams, `Resource ${uri} not found`);
+        });
+        this._resourceHandlersInitialized = true;
+      }
+      setPromptRequestHandlers() {
+        if (this._promptHandlersInitialized) {
+          return;
+        }
+        this.server.assertCanSetRequestHandler(getMethodValue(ListPromptsRequestSchema));
+        this.server.assertCanSetRequestHandler(getMethodValue(GetPromptRequestSchema));
+        this.server.registerCapabilities({
+          prompts: {
+            listChanged: true
+          }
+        });
+        this.server.setRequestHandler(ListPromptsRequestSchema, () => ({
+          prompts: Object.entries(this._registeredPrompts).filter(([, prompt]) => prompt.enabled).map(([name, prompt]) => {
+            return {
+              name,
+              title: prompt.title,
+              description: prompt.description,
+              arguments: prompt.argsSchema ? promptArgumentsFromSchema(prompt.argsSchema) : void 0
+            };
+          })
+        }));
+        this.server.setRequestHandler(GetPromptRequestSchema, async (request, extra) => {
+          const prompt = this._registeredPrompts[request.params.name];
+          if (!prompt) {
+            throw new McpError(ErrorCode.InvalidParams, `Prompt ${request.params.name} not found`);
+          }
+          if (!prompt.enabled) {
+            throw new McpError(ErrorCode.InvalidParams, `Prompt ${request.params.name} disabled`);
+          }
+          if (prompt.argsSchema) {
+            const argsObj = normalizeObjectSchema(prompt.argsSchema);
+            const parseResult = await safeParseAsync5(argsObj, request.params.arguments ?? {});
+            if (!parseResult.success) {
+              const error123 = "error" in parseResult ? parseResult.error : "Unknown error";
+              const errorMessage = getParseErrorMessage(error123);
+              throw new McpError(ErrorCode.InvalidParams, `Invalid arguments for prompt ${request.params.name}: ${errorMessage}`);
+            }
+            const args = parseResult.data;
+            const cb = prompt.callback;
+            return await Promise.resolve(cb(args, extra));
+          } else {
+            const cb = prompt.callback;
+            return await Promise.resolve(cb(extra));
+          }
+        });
+        this._promptHandlersInitialized = true;
+      }
+      resource(name, uriOrTemplate, ...rest) {
+        let metadata;
+        if (typeof rest[0] === "object") {
+          metadata = rest.shift();
+        }
+        const readCallback = rest[0];
+        if (typeof uriOrTemplate === "string") {
+          if (this._registeredResources[uriOrTemplate]) {
+            throw new Error(`Resource ${uriOrTemplate} is already registered`);
+          }
+          const registeredResource = this._createRegisteredResource(name, void 0, uriOrTemplate, metadata, readCallback);
+          this.setResourceRequestHandlers();
+          this.sendResourceListChanged();
+          return registeredResource;
+        } else {
+          if (this._registeredResourceTemplates[name]) {
+            throw new Error(`Resource template ${name} is already registered`);
+          }
+          const registeredResourceTemplate = this._createRegisteredResourceTemplate(name, void 0, uriOrTemplate, metadata, readCallback);
+          this.setResourceRequestHandlers();
+          this.sendResourceListChanged();
+          return registeredResourceTemplate;
+        }
+      }
+      registerResource(name, uriOrTemplate, config3, readCallback) {
+        if (typeof uriOrTemplate === "string") {
+          if (this._registeredResources[uriOrTemplate]) {
+            throw new Error(`Resource ${uriOrTemplate} is already registered`);
+          }
+          const registeredResource = this._createRegisteredResource(name, config3.title, uriOrTemplate, config3, readCallback);
+          this.setResourceRequestHandlers();
+          this.sendResourceListChanged();
+          return registeredResource;
+        } else {
+          if (this._registeredResourceTemplates[name]) {
+            throw new Error(`Resource template ${name} is already registered`);
+          }
+          const registeredResourceTemplate = this._createRegisteredResourceTemplate(name, config3.title, uriOrTemplate, config3, readCallback);
+          this.setResourceRequestHandlers();
+          this.sendResourceListChanged();
+          return registeredResourceTemplate;
+        }
+      }
+      _createRegisteredResource(name, title, uri, metadata, readCallback) {
+        const registeredResource = {
+          name,
+          title,
+          metadata,
+          readCallback,
+          enabled: true,
+          disable: () => registeredResource.update({ enabled: false }),
+          enable: () => registeredResource.update({ enabled: true }),
+          remove: () => registeredResource.update({ uri: null }),
+          update: (updates) => {
+            if (typeof updates.uri !== "undefined" && updates.uri !== uri) {
+              delete this._registeredResources[uri];
+              if (updates.uri)
+                this._registeredResources[updates.uri] = registeredResource;
+            }
+            if (typeof updates.name !== "undefined")
+              registeredResource.name = updates.name;
+            if (typeof updates.title !== "undefined")
+              registeredResource.title = updates.title;
+            if (typeof updates.metadata !== "undefined")
+              registeredResource.metadata = updates.metadata;
+            if (typeof updates.callback !== "undefined")
+              registeredResource.readCallback = updates.callback;
+            if (typeof updates.enabled !== "undefined")
+              registeredResource.enabled = updates.enabled;
+            this.sendResourceListChanged();
+          }
+        };
+        this._registeredResources[uri] = registeredResource;
+        return registeredResource;
+      }
+      _createRegisteredResourceTemplate(name, title, template, metadata, readCallback) {
+        const registeredResourceTemplate = {
+          resourceTemplate: template,
+          title,
+          metadata,
+          readCallback,
+          enabled: true,
+          disable: () => registeredResourceTemplate.update({ enabled: false }),
+          enable: () => registeredResourceTemplate.update({ enabled: true }),
+          remove: () => registeredResourceTemplate.update({ name: null }),
+          update: (updates) => {
+            if (typeof updates.name !== "undefined" && updates.name !== name) {
+              delete this._registeredResourceTemplates[name];
+              if (updates.name)
+                this._registeredResourceTemplates[updates.name] = registeredResourceTemplate;
+            }
+            if (typeof updates.title !== "undefined")
+              registeredResourceTemplate.title = updates.title;
+            if (typeof updates.template !== "undefined")
+              registeredResourceTemplate.resourceTemplate = updates.template;
+            if (typeof updates.metadata !== "undefined")
+              registeredResourceTemplate.metadata = updates.metadata;
+            if (typeof updates.callback !== "undefined")
+              registeredResourceTemplate.readCallback = updates.callback;
+            if (typeof updates.enabled !== "undefined")
+              registeredResourceTemplate.enabled = updates.enabled;
+            this.sendResourceListChanged();
+          }
+        };
+        this._registeredResourceTemplates[name] = registeredResourceTemplate;
+        const variableNames = template.uriTemplate.variableNames;
+        const hasCompleter = Array.isArray(variableNames) && variableNames.some((v) => !!template.completeCallback(v));
+        if (hasCompleter) {
+          this.setCompletionRequestHandler();
+        }
+        return registeredResourceTemplate;
+      }
+      _createRegisteredPrompt(name, title, description, argsSchema, callback) {
+        const registeredPrompt = {
+          title,
+          description,
+          argsSchema: argsSchema === void 0 ? void 0 : objectFromShape(argsSchema),
+          callback,
+          enabled: true,
+          disable: () => registeredPrompt.update({ enabled: false }),
+          enable: () => registeredPrompt.update({ enabled: true }),
+          remove: () => registeredPrompt.update({ name: null }),
+          update: (updates) => {
+            if (typeof updates.name !== "undefined" && updates.name !== name) {
+              delete this._registeredPrompts[name];
+              if (updates.name)
+                this._registeredPrompts[updates.name] = registeredPrompt;
+            }
+            if (typeof updates.title !== "undefined")
+              registeredPrompt.title = updates.title;
+            if (typeof updates.description !== "undefined")
+              registeredPrompt.description = updates.description;
+            if (typeof updates.argsSchema !== "undefined")
+              registeredPrompt.argsSchema = objectFromShape(updates.argsSchema);
+            if (typeof updates.callback !== "undefined")
+              registeredPrompt.callback = updates.callback;
+            if (typeof updates.enabled !== "undefined")
+              registeredPrompt.enabled = updates.enabled;
+            this.sendPromptListChanged();
+          }
+        };
+        this._registeredPrompts[name] = registeredPrompt;
+        if (argsSchema) {
+          const hasCompletable = Object.values(argsSchema).some((field) => {
+            const inner = field instanceof ZodOptional2 ? field._def?.innerType : field;
+            return isCompletable(inner);
+          });
+          if (hasCompletable) {
+            this.setCompletionRequestHandler();
+          }
+        }
+        return registeredPrompt;
+      }
+      _createRegisteredTool(name, title, description, inputSchema, outputSchema, annotations, execution, _meta, handler) {
+        validateAndWarnToolName(name);
+        const registeredTool = {
+          title,
+          description,
+          inputSchema: getZodSchemaObject(inputSchema),
+          outputSchema: getZodSchemaObject(outputSchema),
+          annotations,
+          execution,
+          _meta,
+          handler,
+          enabled: true,
+          disable: () => registeredTool.update({ enabled: false }),
+          enable: () => registeredTool.update({ enabled: true }),
+          remove: () => registeredTool.update({ name: null }),
+          update: (updates) => {
+            if (typeof updates.name !== "undefined" && updates.name !== name) {
+              if (typeof updates.name === "string") {
+                validateAndWarnToolName(updates.name);
+              }
+              delete this._registeredTools[name];
+              if (updates.name)
+                this._registeredTools[updates.name] = registeredTool;
+            }
+            if (typeof updates.title !== "undefined")
+              registeredTool.title = updates.title;
+            if (typeof updates.description !== "undefined")
+              registeredTool.description = updates.description;
+            if (typeof updates.paramsSchema !== "undefined")
+              registeredTool.inputSchema = objectFromShape(updates.paramsSchema);
+            if (typeof updates.outputSchema !== "undefined")
+              registeredTool.outputSchema = objectFromShape(updates.outputSchema);
+            if (typeof updates.callback !== "undefined")
+              registeredTool.handler = updates.callback;
+            if (typeof updates.annotations !== "undefined")
+              registeredTool.annotations = updates.annotations;
+            if (typeof updates._meta !== "undefined")
+              registeredTool._meta = updates._meta;
+            if (typeof updates.enabled !== "undefined")
+              registeredTool.enabled = updates.enabled;
+            this.sendToolListChanged();
+          }
+        };
+        this._registeredTools[name] = registeredTool;
+        this.setToolRequestHandlers();
+        this.sendToolListChanged();
+        return registeredTool;
+      }
+      /**
+       * tool() implementation. Parses arguments passed to overrides defined above.
+       */
+      tool(name, ...rest) {
+        if (this._registeredTools[name]) {
+          throw new Error(`Tool ${name} is already registered`);
+        }
+        let description;
+        let inputSchema;
+        let outputSchema;
+        let annotations;
+        if (typeof rest[0] === "string") {
+          description = rest.shift();
+        }
+        if (rest.length > 1) {
+          const firstArg = rest[0];
+          if (isZodRawShapeCompat(firstArg)) {
+            inputSchema = rest.shift();
+            if (rest.length > 1 && typeof rest[0] === "object" && rest[0] !== null && !isZodRawShapeCompat(rest[0])) {
+              annotations = rest.shift();
+            }
+          } else if (typeof firstArg === "object" && firstArg !== null) {
+            if (Object.values(firstArg).some((v) => typeof v === "object" && v !== null)) {
+              throw new Error(`Tool ${name} expected a Zod schema or ToolAnnotations, but received an unrecognized object`);
+            }
+            annotations = rest.shift();
+          }
+        }
+        const callback = rest[0];
+        return this._createRegisteredTool(name, void 0, description, inputSchema, outputSchema, annotations, { taskSupport: "forbidden" }, void 0, callback);
+      }
+      /**
+       * Registers a tool with a config object and callback.
+       */
+      registerTool(name, config3, cb) {
+        if (this._registeredTools[name]) {
+          throw new Error(`Tool ${name} is already registered`);
+        }
+        const { title, description, inputSchema, outputSchema, annotations, _meta } = config3;
+        return this._createRegisteredTool(name, title, description, inputSchema, outputSchema, annotations, { taskSupport: "forbidden" }, _meta, cb);
+      }
+      prompt(name, ...rest) {
+        if (this._registeredPrompts[name]) {
+          throw new Error(`Prompt ${name} is already registered`);
+        }
+        let description;
+        if (typeof rest[0] === "string") {
+          description = rest.shift();
+        }
+        let argsSchema;
+        if (rest.length > 1) {
+          argsSchema = rest.shift();
+        }
+        const cb = rest[0];
+        const registeredPrompt = this._createRegisteredPrompt(name, void 0, description, argsSchema, cb);
+        this.setPromptRequestHandlers();
+        this.sendPromptListChanged();
+        return registeredPrompt;
+      }
+      /**
+       * Registers a prompt with a config object and callback.
+       */
+      registerPrompt(name, config3, cb) {
+        if (this._registeredPrompts[name]) {
+          throw new Error(`Prompt ${name} is already registered`);
+        }
+        const { title, description, argsSchema } = config3;
+        const registeredPrompt = this._createRegisteredPrompt(name, title, description, argsSchema, cb);
+        this.setPromptRequestHandlers();
+        this.sendPromptListChanged();
+        return registeredPrompt;
+      }
+      /**
+       * Checks if the server is connected to a transport.
+       * @returns True if the server is connected
+       */
+      isConnected() {
+        return this.server.transport !== void 0;
+      }
+      /**
+       * Sends a logging message to the client, if connected.
+       * Note: You only need to send the parameters object, not the entire JSON RPC message
+       * @see LoggingMessageNotification
+       * @param params
+       * @param sessionId optional for stateless and backward compatibility
+       */
+      async sendLoggingMessage(params, sessionId) {
+        return this.server.sendLoggingMessage(params, sessionId);
+      }
+      /**
+       * Sends a resource list changed event to the client, if connected.
+       */
+      sendResourceListChanged() {
+        if (this.isConnected()) {
+          this.server.sendResourceListChanged();
+        }
+      }
+      /**
+       * Sends a tool list changed event to the client, if connected.
+       */
+      sendToolListChanged() {
+        if (this.isConnected()) {
+          this.server.sendToolListChanged();
+        }
+      }
+      /**
+       * Sends a prompt list changed event to the client, if connected.
+       */
+      sendPromptListChanged() {
+        if (this.isConnected()) {
+          this.server.sendPromptListChanged();
+        }
+      }
+    };
+    EMPTY_OBJECT_JSON_SCHEMA = {
+      type: "object",
+      properties: {}
+    };
+    EMPTY_COMPLETION_RESULT = {
+      completion: {
+        values: [],
+        hasMore: false
+      }
+    };
+  }
+});
+
+// packages/mcp-server/src/tools.ts
+function rejectFlagLike(value, label) {
+  if (value.startsWith("-")) {
+    return { ok: false, error: `${label} must not start with '-' (looked like a CLI flag: ${value})`, exitCode: 1 };
+  }
+  return void 0;
+}
+function parseCliJsonOutput(run, commandLabel) {
+  const trimmed = run.stdout.trim();
+  if (trimmed) {
+    try {
+      return { ok: true, result: JSON.parse(trimmed) };
+    } catch {
+    }
+  }
+  const stderrMessage = run.stderr.trim();
+  return {
+    ok: false,
+    error: stderrMessage || `${commandLabel} exited with code ${run.exitCode} and no parseable output`,
+    exitCode: run.exitCode
+  };
+}
+async function runCheckTool(input3, runCli2) {
+  const path102 = input3.path ?? ".";
+  const rejected = rejectFlagLike(path102, "path") ?? (input3.config ? rejectFlagLike(input3.config, "config") : void 0);
+  if (rejected) return rejected;
+  const args = ["check", "--format", "json"];
+  if (input3.config) args.push("--config", input3.config);
+  if (input3.failOn) args.push("--fail-on", input3.failOn);
+  args.push(path102);
+  const run = await runCli2(args);
+  return parseCliJsonOutput(run, "boardreadyops check");
+}
+async function runPlanTool(input3, runCli2) {
+  const path102 = input3.path ?? ".";
+  const rejected = rejectFlagLike(path102, "path") ?? (input3.config ? rejectFlagLike(input3.config, "config") : void 0);
+  if (rejected) return rejected;
+  const args = ["plan"];
+  if (input3.config) args.push("--config", input3.config);
+  if (input3.failOn) args.push("--fail-on", input3.failOn);
+  args.push(path102);
+  const run = await runCli2(args);
+  return parseCliJsonOutput(run, "boardreadyops plan");
+}
+async function runVerifyBundleTool(input3, runCli2) {
+  const rejected = rejectFlagLike(input3.bundleDir, "bundleDir") ?? (input3.trustedKey ? rejectFlagLike(input3.trustedKey, "trustedKey") : void 0);
+  if (rejected) return rejected;
+  const args = ["release", "verify", "--format", "json"];
+  if (input3.trustedKey) args.push("--public-key", input3.trustedKey);
+  args.push(input3.bundleDir);
+  const run = await runCli2(args);
+  return parseCliJsonOutput(run, "boardreadyops release verify");
+}
+async function runFootprintSummaryTool(input3, runCli2) {
+  const repoPath = input3.path ?? ".";
+  for (const [label, value] of [
+    ["path", repoPath],
+    ["base", input3.base],
+    ["head", input3.head],
+    ["pcb", input3.pcb]
+  ]) {
+    if (!value.trim() || [...value].some((char) => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127)) {
+      return { ok: false, error: `${label} must be a nonempty plain value`, exitCode: 1 };
+    }
+    const rejected = rejectFlagLike(value, label);
+    if (rejected) return rejected;
+  }
+  const run = await runCli2([
+    "review",
+    "footprint-diff",
+    "--base",
+    input3.base,
+    "--head",
+    input3.head,
+    "--pcb",
+    input3.pcb,
+    "--format",
+    "summary-json",
+    repoPath
+  ]);
+  return parseCliJsonOutput(run, "boardreadyops review footprint-diff");
+}
+var init_tools = __esm({
+  "packages/mcp-server/src/tools.ts"() {
+    "use strict";
+  }
+});
+
+// packages/mcp-server/src/server.ts
+function toolResponse(result) {
+  return {
+    isError: !result.ok,
+    content: [{ type: "text", text: JSON.stringify(result, null, 2) }]
+  };
+}
+function createBoardReadyOpsMcpServer(runCli2 = createCliRunner()) {
+  const server = new McpServer({ name: "boardreadyops", version: "0.1.0" });
+  server.registerTool(
+    "boardreadyops_check",
+    {
+      description: "Runs the full hardware validation pipeline against the KiCad project and returns structured findings.",
+      inputSchema: {
+        path: external_exports2.string().optional().describe("Project directory to check. Defaults to the current directory."),
+        config: external_exports2.string().optional().describe("Path to a boardreadyops.yml config file."),
+        failOn: failOnShape.describe("Minimum severity that counts as a blocking finding.")
+      }
+    },
+    async (input3) => toolResponse(await runCheckTool(input3, runCli2))
+  );
+  server.registerTool(
+    "boardreadyops_plan",
+    {
+      description: "Returns an ordered remediation plan with fix strategies, safeAutoFixPossible flags, and verification commands.",
+      inputSchema: {
+        path: external_exports2.string().optional().describe("Project directory to plan against. Defaults to the current directory."),
+        config: external_exports2.string().optional().describe("Path to a boardreadyops.yml config file."),
+        failOn: failOnShape.describe("Minimum severity that counts as a blocking finding.")
+      }
+    },
+    async (input3) => toolResponse(await runPlanTool(input3, runCli2))
+  );
+  server.registerTool(
+    "boardreadyops_footprint_summary",
+    {
+      description: "Compare two committed KiCad PCB revisions offline; return only verified footprint change counts and source digests, not CAD source, object placements, or a fabrication verdict.",
+      inputSchema: {
+        path: external_exports2.string().optional().describe("Local Git repository checkout (defaults to current directory)."),
+        base: external_exports2.string().min(1).describe("Base Git ref resolved inside the checkout."),
+        head: external_exports2.string().min(1).describe("Head Git ref resolved inside the checkout."),
+        pcb: external_exports2.string().min(1).describe("Tracked repository-relative .kicad_pcb path.")
+      },
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false }
+    },
+    async (input3) => toolResponse(await runFootprintSummaryTool(input3, runCli2))
+  );
+  server.registerTool(
+    "boardreadyops_verify_bundle",
+    {
+      description: "Verifies cryptographic integrity (SHA-256 checksums, and an Ed25519 signature when a trusted key is given) of an offline evidence bundle.",
+      inputSchema: {
+        bundleDir: external_exports2.string().describe("Directory containing the release evidence bundle (manifest.json, artifacts)."),
+        trustedKey: external_exports2.string().optional().describe("Path to a trusted Ed25519 public key PEM file.")
+      }
+    },
+    async (input3) => toolResponse(await runVerifyBundleTool(input3, runCli2))
+  );
+  return server;
+}
+var failOnShape;
+var init_server3 = __esm({
+  "packages/mcp-server/src/server.ts"() {
+    "use strict";
+    init_mcp();
+    init_zod();
+    init_cli_runner();
+    init_tools();
+    failOnShape = external_exports2.enum(["critical", "high", "medium", "low", "never"]).optional();
+  }
+});
+
+// packages/mcp-server/src/serve.ts
+var serve_exports = {};
+__export(serve_exports, {
+  serveBoardReadyOpsStdio: () => serveBoardReadyOpsStdio
+});
+async function serveBoardReadyOpsStdio(runCli2) {
+  const server = createBoardReadyOpsMcpServer(runCli2);
+  await server.connect(new StdioServerTransport());
+  process.stderr.write("BoardReadyOps MCP server running on stdio\n");
+}
+var init_serve = __esm({
+  "packages/mcp-server/src/serve.ts"() {
+    "use strict";
+    init_stdio2();
+    init_server3();
   }
 });
 
@@ -36824,11 +47252,11 @@ var init_billing = __esm({
 });
 
 // packages/contracts/src/cloud-finding-metadata.ts
-function cloudFindingMetadata(ruleId6, message2, path101, project) {
-  if (ruleId6 !== "erc.lib_symbol_issues") return { message: message2, path: path101, project };
+function cloudFindingMetadata(ruleId6, message2, path102, project) {
+  if (ruleId6 !== "erc.lib_symbol_issues") return { message: message2, path: path102, project };
   return {
     message: "KiCad reported a symbol library issue. Review the local ERC report for library details.",
-    path: relativeMetadataPath(path101),
+    path: relativeMetadataPath(path102),
     project: relativeMetadataPath(project)
   };
 }
@@ -36843,9 +47271,9 @@ function relativeMetadataPath(value) {
   if (value.split("/").some((segment3) => !segment3 || segment3 === "." || segment3 === "..")) return void 0;
   return value;
 }
-function legacyLibraryFindingIdentityPayload(ruleId6, severity, message2, path101) {
+function legacyLibraryFindingIdentityPayload(ruleId6, severity, message2, path102) {
   if (ruleId6 !== "erc.lib_symbol_issues") return void 0;
-  return JSON.stringify({ ruleId: ruleId6, path: path101 ?? "", project: "", message: message2, severity });
+  return JSON.stringify({ ruleId: ruleId6, path: path102 ?? "", project: "", message: message2, severity });
 }
 function cloudFindingEvidenceMetadata(evidence) {
   if (evidence.ruleId !== "erc.lib_symbol_issues") return evidence;
@@ -37906,10 +48334,10 @@ function isExpectedArtifact(value) {
   return typeof item2.sha256 === "string" && /^[a-f0-9]{64}$/iu.test(item2.sha256) && typeof item2.bytes === "number" && Number.isSafeInteger(item2.bytes) && item2.bytes >= 0;
 }
 async function assertSafeReleaseOutputCleanup(root, outputDirectory2, kind) {
-  const output3 = import_node_path85.default.resolve(outputDirectory2);
-  const realRoot = await resolveExistingPathAlias(import_node_path85.default.resolve(root));
+  const output3 = import_node_path86.default.resolve(outputDirectory2);
+  const realRoot = await resolveExistingPathAlias(import_node_path86.default.resolve(root));
   const realOutput = await resolveExistingPathAlias(output3);
-  if (isInside(realOutput, realRoot) || output3.split(import_node_path85.default.sep).some((segment3) => segment3.toLowerCase() === ".git") || realOutput.split(import_node_path85.default.sep).some((segment3) => segment3.toLowerCase() === ".git")) {
+  if (isInside(realOutput, realRoot) || output3.split(import_node_path86.default.sep).some((segment3) => segment3.toLowerCase() === ".git") || realOutput.split(import_node_path86.default.sep).some((segment3) => segment3.toLowerCase() === ".git")) {
     throw new Error(
       "Release output overlaps a project, Git metadata, or a filesystem ancestor; choose a safe --output path."
     );
@@ -37926,7 +48354,7 @@ async function assertSafeReleaseOutputCleanup(root, outputDirectory2, kind) {
   }
   if ((await import_promises29.default.readdir(output3)).length === 0) return;
   const manifestName = kind === "evidence" ? "manifest.json" : "handoff-manifest.json";
-  const manifestPath = import_node_path85.default.join(output3, manifestName);
+  const manifestPath = import_node_path86.default.join(output3, manifestName);
   let record3;
   try {
     const info = await import_promises29.default.lstat(manifestPath);
@@ -37954,7 +48382,7 @@ async function assertSafeReleaseOutputCleanup(root, outputDirectory2, kind) {
   const extras = kind === "evidence" ? ["checksums.txt"] : ["README.md"];
   if (kind === "evidence") {
     try {
-      await import_promises29.default.lstat(import_node_path85.default.join(output3, "manifest.sig"));
+      await import_promises29.default.lstat(import_node_path86.default.join(output3, "manifest.sig"));
       throw new Error("Signed release evidence is immutable; choose a fresh --output path.");
     } catch (error123) {
       if (error123.code !== "ENOENT") throw error123;
@@ -37968,13 +48396,13 @@ async function assertSafeReleaseOutputCleanup(root, outputDirectory2, kind) {
     throw new Error("Existing release output contains unsafe or undeclared files; choose a fresh --output path.");
   }
   for (const entry of fileEntries) {
-    const filename = import_node_path85.default.resolve(output3, entry.path);
+    const filename = import_node_path86.default.resolve(output3, entry.path);
     if (filename === output3 || !isInside(output3, filename)) {
       throw new Error("Release artifact escaped output directory; choose a safe --output path.");
     }
     const hash3 = (0, import_node_crypto16.createHash)("sha256");
     let bytes = 0;
-    for await (const chunk of (0, import_node_fs10.createReadStream)(filename)) {
+    for await (const chunk of (0, import_node_fs11.createReadStream)(filename)) {
       hash3.update(chunk);
       bytes += chunk.byteLength;
     }
@@ -37983,14 +48411,14 @@ async function assertSafeReleaseOutputCleanup(root, outputDirectory2, kind) {
     }
   }
 }
-var import_node_crypto16, import_node_fs10, import_promises29, import_node_path85, maximumReleaseArtifacts;
+var import_node_crypto16, import_node_fs11, import_promises29, import_node_path86, maximumReleaseArtifacts;
 var init_release_output_cleanup = __esm({
   "src/release/release-output-cleanup.ts"() {
     "use strict";
     import_node_crypto16 = require("node:crypto");
-    import_node_fs10 = require("node:fs");
+    import_node_fs11 = require("node:fs");
     import_promises29 = __toESM(require("node:fs/promises"), 1);
-    import_node_path85 = __toESM(require("node:path"), 1);
+    import_node_path86 = __toESM(require("node:path"), 1);
     init_generated_output_inventory();
     init_path();
     maximumReleaseArtifacts = 4096;
@@ -38008,11 +48436,11 @@ __export(evidence_exports, {
   writeReviewEvidenceLedger: () => writeReviewEvidenceLedger
 });
 async function writeReleaseEvidenceBundle(root, result, options) {
-  const outputDir = import_node_path86.default.resolve(root, options.outputDir);
+  const outputDir = import_node_path87.default.resolve(root, options.outputDir);
   await assertSafeReleaseOutputCleanup(root, outputDir, "evidence");
   await import_promises30.default.rm(outputDir, { recursive: true, force: true });
-  await import_promises30.default.mkdir(import_node_path86.default.join(outputDir, BUNDLE_LAYOUT.reports), { recursive: true });
-  await import_promises30.default.mkdir(import_node_path86.default.join(outputDir, BUNDLE_LAYOUT.artifacts), { recursive: true });
+  await import_promises30.default.mkdir(import_node_path87.default.join(outputDir, BUNDLE_LAYOUT.reports), { recursive: true });
+  await import_promises30.default.mkdir(import_node_path87.default.join(outputDir, BUNDLE_LAYOUT.artifacts), { recursive: true });
   const artifacts = [];
   artifacts.push(
     await writeReport(outputDir, "reports/boardreadyops-report.json", formatJson(result)),
@@ -38040,10 +48468,10 @@ async function writeReleaseEvidenceBundle(root, result, options) {
     provenance: cleanObject(options.provenance ?? {}),
     verification: { algorithm: "sha256", artifactCount: artifacts.length }
   };
-  const manifestPath = import_node_path86.default.join(outputDir, "manifest.json");
+  const manifestPath = import_node_path87.default.join(outputDir, "manifest.json");
   await import_promises30.default.writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}
 `, "utf8");
-  const checksumsPath = import_node_path86.default.join(outputDir, "checksums.txt");
+  const checksumsPath = import_node_path87.default.join(outputDir, "checksums.txt");
   await import_promises30.default.writeFile(checksumsPath, formatChecksumsTxt(artifacts), "utf8");
   return { outputDir, manifestPath, checksumsPath, manifest };
 }
@@ -38067,14 +48495,14 @@ function formatChecksumsTxt(artifacts) {
 `;
 }
 async function verifyManifestCoverage(bundleDir) {
-  const outputDir = import_node_path86.default.resolve(bundleDir);
-  const manifestPath = import_node_path86.default.join(outputDir, "manifest.json");
+  const outputDir = import_node_path87.default.resolve(bundleDir);
+  const manifestPath = import_node_path87.default.join(outputDir, "manifest.json");
   const readResult = await readBundleManifest(manifestPath);
   if (!readResult.ok) {
     return { ok: false, manifestPath, uncovered: [], errors: readResult.errors };
   }
   const manifest = readResult.manifest;
-  const covered = new Set((manifest.artifacts ?? []).map((artifact) => import_node_path86.default.resolve(outputDir, artifact.path)));
+  const covered = new Set((manifest.artifacts ?? []).map((artifact) => import_node_path87.default.resolve(outputDir, artifact.path)));
   const rootSidecars = /* @__PURE__ */ new Set(["manifest.json", "checksums.txt", "manifest.sig"]);
   const allFiles = [];
   const symlinks = /* @__PURE__ */ new Set();
@@ -38089,14 +48517,14 @@ async function verifyManifestCoverage(bundleDir) {
     };
   }
   const uncovered = allFiles.filter((file3) => {
-    const relative = import_node_path86.default.relative(outputDir, file3).split(import_node_path86.default.sep).join("/");
+    const relative = import_node_path87.default.relative(outputDir, file3).split(import_node_path87.default.sep).join("/");
     return symlinks.has(file3) || !rootSidecars.has(relative) && !covered.has(file3);
-  }).map((file3) => import_node_path86.default.relative(outputDir, file3).split(import_node_path86.default.sep).join("/")).sort((left, right) => left.localeCompare(right));
+  }).map((file3) => import_node_path87.default.relative(outputDir, file3).split(import_node_path87.default.sep).join("/")).sort((left, right) => left.localeCompare(right));
   return { ok: uncovered.length === 0, manifestPath, uncovered, errors: [] };
 }
 async function verifyReleaseEvidenceBundle(bundleDir) {
-  const outputDir = import_node_path86.default.resolve(bundleDir);
-  const manifestPath = import_node_path86.default.join(outputDir, "manifest.json");
+  const outputDir = import_node_path87.default.resolve(bundleDir);
+  const manifestPath = import_node_path87.default.join(outputDir, "manifest.json");
   const readResult = await readBundleManifest(manifestPath);
   if (!readResult.ok) {
     return { ok: false, manifestPath, checked: 0, errors: readResult.errors };
@@ -38104,7 +48532,7 @@ async function verifyReleaseEvidenceBundle(bundleDir) {
   const manifest = readResult.manifest;
   const errors = [];
   for (const artifact of manifest.artifacts ?? []) {
-    const artifactPath = import_node_path86.default.resolve(outputDir, artifact.path);
+    const artifactPath = import_node_path87.default.resolve(outputDir, artifact.path);
     if (!isInside2(outputDir, artifactPath)) {
       errors.push(`${artifact.path}: path escapes bundle directory`);
       continue;
@@ -38167,8 +48595,8 @@ async function readBundleManifest(manifestPath) {
   }
 }
 async function writeReport(outputDir, relativePath, content) {
-  const target = import_node_path86.default.join(outputDir, relativePath);
-  await import_promises30.default.mkdir(import_node_path86.default.dirname(target), { recursive: true });
+  const target = import_node_path87.default.join(outputDir, relativePath);
+  await import_promises30.default.mkdir(import_node_path87.default.dirname(target), { recursive: true });
   await import_promises30.default.writeFile(target, content, "utf8");
   const digest3 = await fileDigest3(target);
   return { path: relativePath, kind: "report", ...digest3 };
@@ -38178,9 +48606,9 @@ async function copyManufacturingArtifacts(root, outputDir) {
   const artifacts = [];
   for (const source of files) {
     const relativeSource = normalizeRelative(root, source);
-    const targetRelative = import_node_path86.default.join("artifacts", relativeSource).split(import_node_path86.default.sep).join("/");
-    const target = import_node_path86.default.join(outputDir, targetRelative);
-    await import_promises30.default.mkdir(import_node_path86.default.dirname(target), { recursive: true });
+    const targetRelative = import_node_path87.default.join("artifacts", relativeSource).split(import_node_path87.default.sep).join("/");
+    const target = import_node_path87.default.join(outputDir, targetRelative);
+    await import_promises30.default.mkdir(import_node_path87.default.dirname(target), { recursive: true });
     await import_promises30.default.copyFile(source, target);
     const digest3 = await fileDigest3(target);
     artifacts.push({ path: targetRelative, sourcePath: relativeSource, kind: artifactKind(source), ...digest3 });
@@ -38188,7 +48616,7 @@ async function copyManufacturingArtifacts(root, outputDir) {
   return artifacts;
 }
 async function copyGeneratedOutputs(root, outputDir, includeGenerated) {
-  const sourceDir = import_node_path86.default.resolve(root, includeGenerated);
+  const sourceDir = import_node_path87.default.resolve(root, includeGenerated);
   if (sourceDir === outputDir || isInside2(outputDir, sourceDir) || isInside2(sourceDir, outputDir)) {
     return [];
   }
@@ -38198,9 +48626,9 @@ async function copyGeneratedOutputs(root, outputDir, includeGenerated) {
   const artifacts = [];
   for (const source of files) {
     const relativeSource = normalizeRelative(sourceDir, source);
-    const targetRelative = import_node_path86.default.join(BUNDLE_LAYOUT.generated, relativeSource).split(import_node_path86.default.sep).join("/");
-    const target = import_node_path86.default.join(outputDir, targetRelative);
-    await import_promises30.default.mkdir(import_node_path86.default.dirname(target), { recursive: true });
+    const targetRelative = import_node_path87.default.join(BUNDLE_LAYOUT.generated, relativeSource).split(import_node_path87.default.sep).join("/");
+    const target = import_node_path87.default.join(outputDir, targetRelative);
+    await import_promises30.default.mkdir(import_node_path87.default.dirname(target), { recursive: true });
     await import_promises30.default.copyFile(source, target);
     const digest3 = await fileDigest3(target);
     artifacts.push({
@@ -38215,10 +48643,10 @@ async function copyGeneratedOutputs(root, outputDir, includeGenerated) {
 async function discoverManufacturingArtifacts(root) {
   const discovered = [];
   for (const directory of FABRICATION_DIRS) {
-    await collectFiles2(import_node_path86.default.join(root, directory), discovered);
+    await collectFiles2(import_node_path87.default.join(root, directory), discovered);
   }
   return [...new Set(discovered)].filter(
-    (file3) => MANUFACTURING_EXTENSIONS.has(import_node_path86.default.extname(file3).toLowerCase()) || import_node_path86.default.basename(file3).toLowerCase().includes("readme")
+    (file3) => MANUFACTURING_EXTENSIONS.has(import_node_path87.default.extname(file3).toLowerCase()) || import_node_path87.default.basename(file3).toLowerCase().includes("readme")
   ).sort((left, right) => left.localeCompare(right));
 }
 async function collectFiles2(directory, output3, symlinks = /* @__PURE__ */ new Set(), strict = false) {
@@ -38230,7 +48658,7 @@ async function collectFiles2(directory, output3, symlinks = /* @__PURE__ */ new 
     return;
   }
   for (const entry of entries) {
-    const target = import_node_path86.default.join(directory, entry.name);
+    const target = import_node_path87.default.join(directory, entry.name);
     if (entry.isDirectory()) {
       await collectFiles2(target, output3, symlinks, strict);
     } else if (entry.isFile() || entry.isSymbolicLink()) {
@@ -38271,8 +48699,8 @@ function evidenceGaps(root, result, artifacts) {
   return gaps;
 }
 function artifactKind(file3) {
-  const lower = import_node_path86.default.basename(file3).toLowerCase();
-  const extension = import_node_path86.default.extname(lower);
+  const lower = import_node_path87.default.basename(file3).toLowerCase();
+  const extension = import_node_path87.default.extname(lower);
   if (extension === ".drl" || extension === ".xln") {
     return "drill";
   }
@@ -38285,7 +48713,7 @@ function artifactKind(file3) {
   if (lower.includes("cpl") || lower.includes("pos") || lower.includes("centroid")) {
     return "cpl";
   }
-  if (FABRICATION_DIRS.some((name) => file3.split(import_node_path86.default.sep).includes(name))) {
+  if (FABRICATION_DIRS.some((name) => file3.split(import_node_path87.default.sep).includes(name))) {
     return "fabrication";
   }
   return "other";
@@ -38298,8 +48726,8 @@ function cleanObject(value) {
   return Object.fromEntries(Object.entries(value).filter(([, entry]) => entry !== void 0));
 }
 function isInside2(root, target) {
-  const relative = import_node_path86.default.relative(root, target);
-  return Boolean(relative) && !relative.startsWith("..") && !import_node_path86.default.isAbsolute(relative);
+  const relative = import_node_path87.default.relative(root, target);
+  return Boolean(relative) && !relative.startsWith("..") && !import_node_path87.default.isAbsolute(relative);
 }
 async function writeReviewEvidenceLedger(options) {
   await import_promises30.default.mkdir(options.outputDir, { recursive: true });
@@ -38322,8 +48750,8 @@ async function writeReviewEvidenceLedger(options) {
     checklist: options.checklist,
     createdAt: (/* @__PURE__ */ new Date()).toISOString()
   };
-  const ledgerPath = import_node_path86.default.join(options.outputDir, "evidence-ledger.json");
-  const manifestPath = import_node_path86.default.join(options.outputDir, "manifest.json");
+  const ledgerPath = import_node_path87.default.join(options.outputDir, "evidence-ledger.json");
+  const manifestPath = import_node_path87.default.join(options.outputDir, "manifest.json");
   await import_promises30.default.writeFile(ledgerPath, JSON.stringify(ledgerDoc, null, 2), "utf8");
   await import_promises30.default.writeFile(manifestPath, JSON.stringify(options.manifest, null, 2), "utf8");
   return { ledgerPath, manifestPath, evidenceDigest };
@@ -38337,11 +48765,11 @@ function canonicalReviewArtifactPath(value) {
 async function checkReviewArtifactPath(root, relative) {
   let current = root;
   await mapLimit(relative.split("/"), 1, async (segment3) => {
-    current = import_node_path86.default.join(current, segment3);
+    current = import_node_path87.default.join(current, segment3);
     const stat4 = await import_promises30.default.lstat(current);
     if (stat4.isSymbolicLink()) throw new Error("Symbolic link in artifact path");
   });
-  if (import_node_path86.default.resolve(await import_promises30.default.realpath(current)) !== import_node_path86.default.resolve(current)) {
+  if (import_node_path87.default.resolve(await import_promises30.default.realpath(current)) !== import_node_path87.default.resolve(current)) {
     throw new Error("Noncanonical artifact path");
   }
   return current;
@@ -38353,7 +48781,7 @@ async function verifyReviewArtifact(root, item2) {
   if (before.size !== item2.sizeBytes) return false;
   const handle = await import_promises30.default.open(
     absolute,
-    import_node_fs11.constants.O_RDONLY | (process.platform === "win32" ? 0 : (import_node_fs11.constants.O_NOFOLLOW ?? 0) | (import_node_fs11.constants.O_NONBLOCK ?? 0))
+    import_node_fs12.constants.O_RDONLY | (process.platform === "win32" ? 0 : (import_node_fs12.constants.O_NOFOLLOW ?? 0) | (import_node_fs12.constants.O_NONBLOCK ?? 0))
   );
   try {
     const opened = await handle.stat();
@@ -38433,7 +48861,7 @@ async function verifyReviewEvidenceOffline(ledgerFilePath, artifactsRootDir) {
   const ledgerDoc = parsed.data;
   const { tamperedItems, missingItems, errors, manifestCheckPassed } = await verifyReviewInventory(
     ledgerDoc.manifest,
-    artifactsRootDir ?? import_node_path86.default.dirname(ledgerFilePath)
+    artifactsRootDir ?? import_node_path87.default.dirname(ledgerFilePath)
   );
   const calculatedDigest = calculateEvidenceDigest({
     manifest: ledgerDoc.manifest,
@@ -38462,14 +48890,14 @@ async function verifyReviewEvidenceOffline(ledgerFilePath, artifactsRootDir) {
     errors
   };
 }
-var import_node_crypto17, import_node_fs11, import_promises30, import_node_path86, FABRICATION_DIRS, MANUFACTURING_EXTENSIONS, BUNDLE_LAYOUT;
+var import_node_crypto17, import_node_fs12, import_promises30, import_node_path87, FABRICATION_DIRS, MANUFACTURING_EXTENSIONS, BUNDLE_LAYOUT;
 var init_evidence = __esm({
   "src/release/evidence.ts"() {
     "use strict";
     import_node_crypto17 = require("node:crypto");
-    import_node_fs11 = require("node:fs");
+    import_node_fs12 = require("node:fs");
     import_promises30 = __toESM(require("node:fs/promises"), 1);
-    import_node_path86 = __toESM(require("node:path"), 1);
+    import_node_path87 = __toESM(require("node:path"), 1);
     init_src();
     init_not_checked();
     init_version();
@@ -38510,7 +48938,7 @@ __export(index_exports, {
   runCli: () => runCli
 });
 module.exports = __toCommonJS(index_exports);
-var import_node_path102 = __toESM(require("node:path"), 1);
+var import_node_path103 = __toESM(require("node:path"), 1);
 
 // node_modules/commander/lib/error.js
 var CommanderError = class extends Error {
@@ -41623,9 +52051,9 @@ Expecting one of '${allowedValues.join("', '")}'`);
    * @param {string} [path]
    * @return {(string|null|Command)}
    */
-  executableDir(path101) {
-    if (path101 === void 0) return this._executableDir;
-    this._executableDir = path101;
+  executableDir(path102) {
+    if (path102 === void 0) return this._executableDir;
+    this._executableDir = path102;
     return this;
   }
   /**
@@ -42101,7 +52529,7 @@ var nullCoreTag = defineScalarTag("tag:yaml.org,2002:null", {
     if (NULL_VALUES$1.indexOf(source) !== -1) return null;
     return NOT_RESOLVED;
   },
-  identify: (object3) => object3 === null,
+  identify: (object4) => object4 === null,
   represent: () => "null"
 });
 var nullJsonTag = defineScalarTag("tag:yaml.org,2002:null", {
@@ -42111,7 +52539,7 @@ var nullJsonTag = defineScalarTag("tag:yaml.org,2002:null", {
     if (source === "null" || isExplicit && source === "") return null;
     return NOT_RESOLVED;
   },
-  identify: (object3) => object3 === null,
+  identify: (object4) => object4 === null,
   represent: () => "null"
 });
 var NULL_VALUES = [
@@ -42133,7 +52561,7 @@ var nullYaml11Tag = defineScalarTag("tag:yaml.org,2002:null", {
     if (NULL_VALUES.indexOf(source) !== -1) return null;
     return NOT_RESOLVED;
   },
-  identify: (object3) => object3 === null,
+  identify: (object4) => object4 === null,
   represent: () => "null"
 });
 var TRUE_VALUES$2 = [
@@ -42159,8 +52587,8 @@ var boolCoreTag = defineScalarTag("tag:yaml.org,2002:bool", {
     if (FALSE_VALUES$2.indexOf(source) !== -1) return false;
     return NOT_RESOLVED;
   },
-  identify: (object3) => Object.prototype.toString.call(object3) === "[object Boolean]",
-  represent: (object3) => object3 ? "true" : "false"
+  identify: (object4) => Object.prototype.toString.call(object4) === "[object Boolean]",
+  represent: (object4) => object4 ? "true" : "false"
 });
 var TRUE_VALUES$1 = ["true"];
 var FALSE_VALUES$1 = ["false"];
@@ -42172,8 +52600,8 @@ var boolJsonTag = defineScalarTag("tag:yaml.org,2002:bool", {
     if (FALSE_VALUES$1.indexOf(source) !== -1) return false;
     return NOT_RESOLVED;
   },
-  identify: (object3) => Object.prototype.toString.call(object3) === "[object Boolean]",
-  represent: (object3) => object3 ? "true" : "false"
+  identify: (object4) => Object.prototype.toString.call(object4) === "[object Boolean]",
+  represent: (object4) => object4 ? "true" : "false"
 });
 var TRUE_VALUES = [
   "true",
@@ -42220,8 +52648,8 @@ var boolYaml11Tag = defineScalarTag("tag:yaml.org,2002:bool", {
     if (FALSE_VALUES.indexOf(source) !== -1) return false;
     return NOT_RESOLVED;
   },
-  identify: (object3) => Object.prototype.toString.call(object3) === "[object Boolean]",
-  represent: (object3) => object3 ? "true" : "false"
+  identify: (object4) => Object.prototype.toString.call(object4) === "[object Boolean]",
+  represent: (object4) => object4 ? "true" : "false"
 });
 var YAML_INTEGER_IMPLICIT_PATTERN$1 = /* @__PURE__ */ new RegExp("^(?:0o[0-7]+|0x[0-9a-fA-F]+|[-+]?[0-9]+)$");
 var YAML_INTEGER_EXPLICIT_PATTERN$1 = /* @__PURE__ */ new RegExp("^(?:[-+]?0b[0-1]+|[-+]?0o[0-7]+|[-+]?0x[0-9a-fA-F]+|[-+]?[0-9]+)$");
@@ -42252,8 +52680,8 @@ var intCoreTag = defineScalarTag("tag:yaml.org,2002:int", {
     ..."0123456789"
   ],
   resolve: resolveYamlInteger$2,
-  identify: (object3) => Number.isInteger(object3) && !Object.is(object3, -0) && object3.toString(10).indexOf("e") < 0,
-  represent: (object3) => object3.toString(10)
+  identify: (object4) => Number.isInteger(object4) && !Object.is(object4, -0) && object4.toString(10).indexOf("e") < 0,
+  represent: (object4) => object4.toString(10)
 });
 var YAML_INTEGER_IMPLICIT_PATTERN = /* @__PURE__ */ new RegExp("^-?(?:0|[1-9][0-9]*)$");
 var YAML_INTEGER_EXPLICIT_PATTERN = /* @__PURE__ */ new RegExp("^(?:[-+]?0b[0-1]+|[-+]?0o[0-7]+|[-+]?0x[0-9a-fA-F]+|[-+]?[0-9]+)$");
@@ -42280,8 +52708,8 @@ var intJsonTag = defineScalarTag("tag:yaml.org,2002:int", {
   implicit: true,
   implicitFirstChars: ["-", ..."0123456789"],
   resolve: resolveYamlInteger$1,
-  identify: (object3) => Number.isInteger(object3) && !Object.is(object3, -0) && object3.toString(10).indexOf("e") < 0,
-  represent: (object3) => object3.toString(10)
+  identify: (object4) => Number.isInteger(object4) && !Object.is(object4, -0) && object4.toString(10).indexOf("e") < 0,
+  represent: (object4) => object4.toString(10)
 });
 var YAML_INTEGER_PATTERN = /* @__PURE__ */ new RegExp("^(?:[-+]?0b[0-1_]+|[-+]?0[0-7_]+|[-+]?0x[0-9a-fA-F_]+|[-+]?[0-9][0-9_]*(?::[0-5]?[0-9])+|[-+]?(?:0|[1-9][0-9_]*))$");
 function parseYamlInteger(source) {
@@ -42314,8 +52742,8 @@ var intYaml11Tag = defineScalarTag("tag:yaml.org,2002:int", {
     ..."0123456789"
   ],
   resolve: resolveYamlInteger,
-  identify: (object3) => Number.isInteger(object3) && !Object.is(object3, -0) && object3.toString(10).indexOf("e") < 0,
-  represent: (object3) => object3.toString(10)
+  identify: (object4) => Number.isInteger(object4) && !Object.is(object4, -0) && object4.toString(10).indexOf("e") < 0,
+  represent: (object4) => object4.toString(10)
 });
 var YAML_FLOAT_PATTERN$1 = /* @__PURE__ */ new RegExp("^(?:[-+]?[0-9]+(?:\\.[0-9]*)?(?:[eE][-+]?[0-9]+)?|[-+]?\\.[0-9]+(?:[eE][-+]?[0-9]+)?|[-+]?\\.(?:inf|Inf|INF)|\\.(?:nan|NaN|NAN))$");
 var YAML_FLOAT_SPECIAL_PATTERN$1 = /* @__PURE__ */ new RegExp("^(?:[-+]?\\.(?:inf|Inf|INF)|\\.(?:nan|NaN|NAN))$");
@@ -42330,12 +52758,12 @@ function resolveYamlFloat$2(source) {
   if (Number.isFinite(result) || YAML_FLOAT_SPECIAL_PATTERN$1.test(source)) return result;
   return NOT_RESOLVED;
 }
-function representYamlFloat$2(object3) {
-  if (isNaN(object3)) return ".nan";
-  if (object3 === Number.POSITIVE_INFINITY) return ".inf";
-  if (object3 === Number.NEGATIVE_INFINITY) return "-.inf";
-  if (Object.is(object3, -0)) return "-0.0";
-  const result = object3.toString(10);
+function representYamlFloat$2(object4) {
+  if (isNaN(object4)) return ".nan";
+  if (object4 === Number.POSITIVE_INFINITY) return ".inf";
+  if (object4 === Number.NEGATIVE_INFINITY) return "-.inf";
+  if (Object.is(object4, -0)) return "-0.0";
+  const result = object4.toString(10);
   return /^[-+]?[0-9]+e/.test(result) ? result.replace("e", ".e") : result;
 }
 var floatCoreTag = defineScalarTag("tag:yaml.org,2002:float", {
@@ -42347,7 +52775,7 @@ var floatCoreTag = defineScalarTag("tag:yaml.org,2002:float", {
     ..."0123456789"
   ],
   resolve: resolveYamlFloat$2,
-  identify: (object3) => typeof object3 === "number" && (!Number.isInteger(object3) || Object.is(object3, -0) || object3.toString(10).indexOf("e") >= 0),
+  identify: (object4) => typeof object4 === "number" && (!Number.isInteger(object4) || Object.is(object4, -0) || object4.toString(10).indexOf("e") >= 0),
   represent: representYamlFloat$2
 });
 var YAML_FLOAT_IMPLICIT_PATTERN = /* @__PURE__ */ new RegExp("^-?(?:0|[1-9][0-9]*)(?:\\.[0-9]*)?(?:[eE][-+]?[0-9]+)?$");
@@ -42368,19 +52796,19 @@ function resolveYamlFloat$1(source, isExplicit) {
   if (Number.isFinite(result)) return result;
   return NOT_RESOLVED;
 }
-function representYamlFloat$1(object3) {
-  if (isNaN(object3)) return ".nan";
-  if (object3 === Number.POSITIVE_INFINITY) return ".inf";
-  if (object3 === Number.NEGATIVE_INFINITY) return "-.inf";
-  if (Object.is(object3, -0)) return "-0.0";
-  const result = object3.toString(10);
+function representYamlFloat$1(object4) {
+  if (isNaN(object4)) return ".nan";
+  if (object4 === Number.POSITIVE_INFINITY) return ".inf";
+  if (object4 === Number.NEGATIVE_INFINITY) return "-.inf";
+  if (Object.is(object4, -0)) return "-0.0";
+  const result = object4.toString(10);
   return /^[-+]?[0-9]+e/.test(result) ? result.replace("e", ".e") : result;
 }
 var floatJsonTag = defineScalarTag("tag:yaml.org,2002:float", {
   implicit: true,
   implicitFirstChars: ["-", ..."0123456789"],
   resolve: resolveYamlFloat$1,
-  identify: (object3) => typeof object3 === "number" && (!Number.isInteger(object3) || Object.is(object3, -0) || object3.toString(10).indexOf("e") >= 0),
+  identify: (object4) => typeof object4 === "number" && (!Number.isInteger(object4) || Object.is(object4, -0) || object4.toString(10).indexOf("e") >= 0),
   represent: representYamlFloat$1
 });
 var YAML_FLOAT_PATTERN = /* @__PURE__ */ new RegExp("^(?:[-+]?(?:(?:[0-9][0-9_]*)?\\.[0-9_]*)(?:[eE][-+][0-9]+)?|[-+]?[0-9][0-9_]*(?::[0-5]?[0-9])+\\.[0-9_]*|[-+]?\\.(?:inf|Inf|INF)|\\.(?:nan|NaN|NAN))$");
@@ -42400,12 +52828,12 @@ function resolveYamlFloat(source) {
   if (Number.isFinite(result) || YAML_FLOAT_SPECIAL_PATTERN.test(source)) return result;
   return NOT_RESOLVED;
 }
-function representYamlFloat(object3) {
-  if (isNaN(object3)) return ".nan";
-  if (object3 === Number.POSITIVE_INFINITY) return ".inf";
-  if (object3 === Number.NEGATIVE_INFINITY) return "-.inf";
-  if (Object.is(object3, -0)) return "-0.0";
-  const result = object3.toString(10);
+function representYamlFloat(object4) {
+  if (isNaN(object4)) return ".nan";
+  if (object4 === Number.POSITIVE_INFINITY) return ".inf";
+  if (object4 === Number.NEGATIVE_INFINITY) return "-.inf";
+  if (Object.is(object4, -0)) return "-0.0";
+  const result = object4.toString(10);
   return /^[-+]?[0-9]+e/.test(result) ? result.replace("e", ".e") : result;
 }
 var floatYaml11Tag = defineScalarTag("tag:yaml.org,2002:float", {
@@ -42417,7 +52845,7 @@ var floatYaml11Tag = defineScalarTag("tag:yaml.org,2002:float", {
     ..."0123456789"
   ],
   resolve: resolveYamlFloat,
-  identify: (object3) => typeof object3 === "number" && (!Number.isInteger(object3) || Object.is(object3, -0) || object3.toString(10).indexOf("e") >= 0),
+  identify: (object4) => typeof object4 === "number" && (!Number.isInteger(object4) || Object.is(object4, -0) || object4.toString(10).indexOf("e") >= 0),
   represent: representYamlFloat
 });
 var mergeTag = defineScalarTag("tag:yaml.org,2002:merge", {
@@ -42438,14 +52866,14 @@ function resolveYamlBinary(source) {
   for (let index = 0; index < binary.length; index++) result[index] = binary.charCodeAt(index);
   return result;
 }
-function representYamlBinary(object3) {
+function representYamlBinary(object4) {
   let binary = "";
-  for (let index = 0; index < object3.length; index++) binary += String.fromCharCode(object3[index]);
+  for (let index = 0; index < object4.length; index++) binary += String.fromCharCode(object4[index]);
   return btoa(binary);
 }
 var binaryTag = defineScalarTag("tag:yaml.org,2002:binary", {
   resolve: resolveYamlBinary,
-  identify: (object3) => Object.prototype.toString.call(object3) === "[object Uint8Array]",
+  identify: (object4) => Object.prototype.toString.call(object4) === "[object Uint8Array]",
   represent: representYamlBinary
 });
 var YAML_DATE_REGEXP = /* @__PURE__ */ new RegExp("^([0-9][0-9][0-9][0-9])-([0-9][0-9])-([0-9][0-9])$");
@@ -42492,8 +52920,8 @@ var timestampTag = defineScalarTag("tag:yaml.org,2002:timestamp", {
   implicit: true,
   implicitFirstChars: [..."0123456789"],
   resolve: resolveYamlTimestamp,
-  identify: (object3) => object3 instanceof Date,
-  represent: (object3) => object3.toISOString()
+  identify: (object4) => object4 instanceof Date,
+  represent: (object4) => object4.toISOString()
 });
 var seqTag = defineSequenceTag("tag:yaml.org,2002:seq", {
   create: () => [],
@@ -42507,9 +52935,9 @@ function isPlainObject(data) {
   const prototype = Object.getPrototypeOf(data);
   return prototype === null || prototype === Object.prototype;
 }
-function pick(object3, keys) {
+function pick(object4, keys) {
   const result = {};
-  for (const key of keys) if (object3[key] !== void 0) result[key] = object3[key];
+  for (const key of keys) if (object4[key] !== void 0) result[key] = object4[key];
   return result;
 }
 var omapTag = defineSequenceTag("tag:yaml.org,2002:omap", {
@@ -42544,10 +52972,10 @@ var pairsTag = defineSequenceTag("tag:yaml.org,2002:pairs", {
       return "";
     }
     if (Object.prototype.toString.call(item2) !== "[object Object]") return "cannot resolve a pairs item";
-    const object3 = item2;
-    const keys = Object.keys(object3);
+    const object4 = item2;
+    const keys = Object.keys(object4);
     if (keys.length !== 1) return "cannot resolve a pairs item";
-    container.push([keys[0], object3[keys[0]]]);
+    container.push([keys[0], object4[keys[0]]]);
     return "";
   },
   identify: () => false
@@ -46769,20 +57197,20 @@ function reversed(primitive) {
 }
 function joinPrimitives(primitives) {
   const rest = [...primitives];
-  let path101 = "";
+  let path102 = "";
   for (let first = rest.shift(); first; first = rest.shift()) {
     const [start, firstEnd] = ends(first);
     let end = firstEnd;
-    path101 += `M${at(start)}${segment(first)}`;
+    path102 += `M${at(start)}${segment(first)}`;
     while (!near(end, start)) {
       const next = takeNext(rest, end);
       if (!next) return void 0;
-      path101 += segment(next);
+      path102 += segment(next);
       end = ends(next)[1];
     }
-    path101 += "Z";
+    path102 += "Z";
   }
-  return path101;
+  return path102;
 }
 function takeNext(rest, from) {
   const index = rest.findIndex((primitive) => ends(primitive).some((end) => near(end, from)));
@@ -49690,9 +60118,9 @@ function floatSafeRemainder(val, step) {
   return ratio - roundedRatio;
 }
 var EVALUATING = /* @__PURE__ */ Symbol("evaluating");
-function defineLazy(object3, key, getter) {
+function defineLazy(object4, key, getter) {
   let value = void 0;
-  Object.defineProperty(object3, key, {
+  Object.defineProperty(object4, key, {
     get() {
       if (value === EVALUATING) {
         return void 0;
@@ -49704,7 +60132,7 @@ function defineLazy(object3, key, getter) {
       return value;
     },
     set(v) {
-      Object.defineProperty(object3, key, {
+      Object.defineProperty(object4, key, {
         value: v
         // configurable: true,
       });
@@ -49784,10 +60212,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema) {
   return mergeDefs(schema._zod.def);
 }
-function getElementAtPath(obj, path101) {
-  if (!path101)
+function getElementAtPath(obj, path102) {
+  if (!path102)
     return obj;
-  return path101.reduce((acc, key) => acc?.[key], obj);
+  return path102.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -50127,11 +60555,11 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path101, issues) {
+function prefixIssues(path102, issues) {
   return issues.map((iss) => {
     var _a5;
     (_a5 = iss).path ?? (_a5.path = []);
-    iss.path.unshift(path101);
+    iss.path.unshift(path102);
     return iss;
   });
 }
@@ -50593,16 +61021,16 @@ function flattenError(error123, mapper = (issue3) => issue3.message) {
 }
 function formatError2(error123, mapper = (issue3) => issue3.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error124, path101 = []) => {
+  const processError = (error124, path102 = []) => {
     for (const issue3 of error124.issues) {
       if (issue3.code === "invalid_union" && issue3.errors.length) {
-        issue3.errors.map((issues) => processError({ issues }, [...path101, ...issue3.path]));
+        issue3.errors.map((issues) => processError({ issues }, [...path102, ...issue3.path]));
       } else if (issue3.code === "invalid_key") {
-        processError({ issues: issue3.issues }, [...path101, ...issue3.path]);
+        processError({ issues: issue3.issues }, [...path102, ...issue3.path]);
       } else if (issue3.code === "invalid_element") {
-        processError({ issues: issue3.issues }, [...path101, ...issue3.path]);
+        processError({ issues: issue3.issues }, [...path102, ...issue3.path]);
       } else {
-        const fullpath = [...path101, ...issue3.path];
+        const fullpath = [...path102, ...issue3.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue3));
         } else {
@@ -50641,17 +61069,17 @@ function formatError2(error123, mapper = (issue3) => issue3.message) {
 }
 function treeifyError(error123, mapper = (issue3) => issue3.message) {
   const result = { errors: [] };
-  const processError = (error124, path101 = []) => {
+  const processError = (error124, path102 = []) => {
     var _a5;
     for (const issue3 of error124.issues) {
       if (issue3.code === "invalid_union" && issue3.errors.length) {
-        issue3.errors.map((issues) => processError({ issues }, [...path101, ...issue3.path]));
+        issue3.errors.map((issues) => processError({ issues }, [...path102, ...issue3.path]));
       } else if (issue3.code === "invalid_key") {
-        processError({ issues: issue3.issues }, [...path101, ...issue3.path]);
+        processError({ issues: issue3.issues }, [...path102, ...issue3.path]);
       } else if (issue3.code === "invalid_element") {
-        processError({ issues: issue3.issues }, [...path101, ...issue3.path]);
+        processError({ issues: issue3.issues }, [...path102, ...issue3.path]);
       } else {
-        const fullpath = [...path101, ...issue3.path];
+        const fullpath = [...path102, ...issue3.path];
         if (fullpath.length === 0) {
           result.errors.push(mapper(issue3));
           continue;
@@ -50690,8 +61118,8 @@ function treeifyError(error123, mapper = (issue3) => issue3.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path101 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path101) {
+  const path102 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path102) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -51010,8 +61438,8 @@ function datetime(args) {
   if (args.offset)
     opts.push(`([+-](?:[01]\\d|2[0-3]):[0-5]\\d)`);
   const qualified = `${timeSource({ precision: args.precision, seconds: true })}(?:${opts.join("|")})`;
-  const timeRegex = args.local ? `${qualified}|${timeSource({ precision: args.precision })}` : qualified;
-  return new RegExp(`^${dateSource}T(?:${timeRegex})$`);
+  const timeRegex2 = args.local ? `${qualified}|${timeSource({ precision: args.precision })}` : qualified;
+  return new RegExp(`^${dateSource}T(?:${timeRegex2})$`);
 }
 var anyString = /^[\s\S]{0,}$/;
 var string = (params) => {
@@ -51596,7 +62024,7 @@ var $ZodType = /* @__PURE__ */ $constructor("$ZodType", (inst, def) => {
     const runChecks = (payload, checks2, ctx) => {
       if (payload.memo)
         return payload;
-      let isAborted = aborted(payload);
+      let isAborted2 = aborted(payload);
       let asyncResult;
       for (const ch of checks2) {
         if (ch._zod.def.when) {
@@ -51605,7 +62033,7 @@ var $ZodType = /* @__PURE__ */ $constructor("$ZodType", (inst, def) => {
           const shouldRun2 = ch._zod.def.when(payload);
           if (!shouldRun2)
             continue;
-        } else if (isAborted) {
+        } else if (isAborted2) {
           continue;
         }
         const currLen = payload.issues.length;
@@ -51620,16 +62048,16 @@ var $ZodType = /* @__PURE__ */ $constructor("$ZodType", (inst, def) => {
             if (nextLen === currLen)
               return;
             attachSchema(payload.issues, currLen, inst);
-            if (!isAborted)
-              isAborted = aborted(payload, currLen);
+            if (!isAborted2)
+              isAborted2 = aborted(payload, currLen);
           });
         } else {
           const nextLen = payload.issues.length;
           if (nextLen === currLen)
             continue;
           attachSchema(payload.issues, currLen, inst);
-          if (!isAborted)
-            isAborted = aborted(payload, currLen);
+          if (!isAborted2)
+            isAborted2 = aborted(payload, currLen);
         }
       }
       if (asyncResult) {
@@ -64819,8 +75247,8 @@ function foldObjects(members3) {
   }
   const properties = {};
   const required3 = /* @__PURE__ */ new Set();
-  for (const object3 of objects) {
-    for (const key in object3.properties) {
+  for (const object4 of objects) {
+    for (const key in object4.properties) {
       if (Object.prototype.hasOwnProperty.call(properties, key))
         continue;
       const parts = [];
@@ -64834,18 +75262,18 @@ function foldObjects(members3) {
       const merged = parts.length === 1 ? parts[0] : foldObjects(parts) ?? { allOf: parts };
       assignProp(properties, key, merged);
     }
-    for (const key of object3.required ?? [])
+    for (const key of object4.required ?? [])
       required3.add(key);
   }
   const folded = { type: "object", properties };
   if (required3.size)
     folded.required = [...required3];
-  if (objects.every((object3) => object3.additionalProperties === false)) {
+  if (objects.every((object4) => object4.additionalProperties === false)) {
     folded.additionalProperties = false;
   } else {
     const constraints = [];
-    for (const object3 of objects) {
-      const constraint = undeclaredConstraint(object3);
+    for (const object4 of objects) {
+      const constraint = undeclaredConstraint(object4);
       if (constraint && !constraints.some((seen) => JSON.stringify(seen) === JSON.stringify(constraint)))
         constraints.push(constraint);
     }
@@ -67701,7 +78129,7 @@ function getErrorMap() {
   return config().customError;
 }
 var ZodFirstPartyTypeKind;
-/* @__PURE__ */ (function(ZodFirstPartyTypeKind3) {
+/* @__PURE__ */ (function(ZodFirstPartyTypeKind4) {
 })(ZodFirstPartyTypeKind || (ZodFirstPartyTypeKind = {}));
 
 // node_modules/zod/v4/classic/iso.js
@@ -67829,13 +78257,13 @@ function resolveRef(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path101 = ref.slice(1).split("/").filter(Boolean);
-  if (path101.length === 0) {
+  const path102 = ref.slice(1).split("/").filter(Boolean);
+  if (path102.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path101[0] === defsKey) {
-    const key = path101[1] === void 0 ? void 0 : decodeJSONPointerSegment(path101[1]);
+  if (path102[0] === defsKey) {
+    const key = path102[1] === void 0 ? void 0 : decodeJSONPointerSegment(path102[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -71285,10 +81713,10 @@ function dependencyFrom(key, value, warnings) {
   const table = value;
   const versionSpec = stringField(table.version);
   const git2 = stringField(table.git);
-  const path101 = stringField(table.path);
+  const path102 = stringField(table.path);
   const overridePath = stringField(table.override_path);
   if (git2) {
-    const subPath = path101;
+    const subPath = path102;
     return {
       declaredName: key,
       source: subPath === void 0 ? { kind: "git", url: git2 } : { kind: "git", url: git2, path: subPath },
@@ -71300,8 +81728,8 @@ function dependencyFrom(key, value, warnings) {
     warnings.push(`Dependency "${key}" is overridden by local source at "${overridePath}".`);
     return { declaredName: key, source: { kind: "local", path: overridePath }, versionSpec, pinned: false };
   }
-  if (path101) {
-    return { declaredName: key, source: { kind: "local", path: path101 }, versionSpec, pinned: false };
+  if (path102) {
+    return { declaredName: key, source: { kind: "local", path: path102 }, versionSpec, pinned: false };
   }
   return {
     declaredName: key,
@@ -71310,7 +81738,7 @@ function dependencyFrom(key, value, warnings) {
     pinned: isPinned(versionSpec)
   };
 }
-function parseIdfManifest(content, path101) {
+function parseIdfManifest(content, path102) {
   const warnings = [];
   let document;
   try {
@@ -71319,12 +81747,12 @@ function parseIdfManifest(content, path101) {
     return {
       dependencies: [],
       warnings: [
-        `${path101 ?? "idf_component.yml"} is not valid YAML: ${error123 instanceof Error ? error123.message : "unknown"}`
+        `${path102 ?? "idf_component.yml"} is not valid YAML: ${error123 instanceof Error ? error123.message : "unknown"}`
       ]
     };
   }
   if (typeof document !== "object" || document === null || Array.isArray(document)) {
-    return { dependencies: [], warnings: [`${path101 ?? "idf_component.yml"} does not contain a mapping.`] };
+    return { dependencies: [], warnings: [`${path102 ?? "idf_component.yml"} does not contain a mapping.`] };
   }
   const root = document;
   const raw = root.dependencies;
@@ -71339,7 +81767,7 @@ function parseIdfManifest(content, path101) {
   if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
     return {
       dependencies: [],
-      warnings: [`${path101 ?? "idf_component.yml"} has a "dependencies" key that is not a mapping.`]
+      warnings: [`${path102 ?? "idf_component.yml"} has a "dependencies" key that is not a mapping.`]
     };
   }
   const dependencies = [];
@@ -71683,8 +82111,8 @@ init_path();
 var assumedMetricFormat = { integerDigits: 3, decimalDigits: 3 };
 var assumedInchFormat = { integerDigits: 2, decimalDigits: 4 };
 var inchToMm = 25.4;
-function warning(code, message2, path101) {
-  return path101 === void 0 ? { code, message: message2 } : { code, message: message2, path: path101 };
+function warning(code, message2, path102) {
+  return path102 === void 0 ? { code, message: message2 } : { code, message: message2, path: path102 };
 }
 function attributeBody(line) {
   const match = /^;\s*#@!\s*(.+)$/u.exec(line.trim());
@@ -71709,7 +82137,7 @@ function coordinateValue(raw, format) {
   const parsed = Number.parseFloat(`${integerPart}.${decimalPart || "0"}`);
   return negative ? -parsed : parsed;
 }
-function parseHeaderLine(line, state, warnings, path101) {
+function parseHeaderLine(line, state, warnings, path102) {
   const trimmed = line.trim();
   const attribute = attributeBody(trimmed);
   if (attribute) {
@@ -71746,14 +82174,14 @@ function parseHeaderLine(line, state, warnings, path101) {
           state.decimalDigits = mask[2].length;
         } else if (modifier !== "000.000") {
           warnings.push(
-            warning("excellon.unknown-unit-modifier", `Ignored an unrecognised unit modifier: ${modifier}.`, path101)
+            warning("excellon.unknown-unit-modifier", `Ignored an unrecognised unit modifier: ${modifier}.`, path102)
           );
         }
       }
     }
   }
 }
-function parseExcellon(content, path101) {
+function parseExcellon(content, path102) {
   const warnings = [];
   const state = {
     units: void 0,
@@ -71787,7 +82215,7 @@ function parseExcellon(content, path101) {
         warning(
           "excellon.assumed-coordinate-format",
           `No coordinate format declared; assumed ${format.integerDigits}.${format.decimalDigits} for ${units}. Coordinates from this file are an assumption, not a measurement.`,
-          path101
+          path102
         )
       );
     }
@@ -71818,7 +82246,7 @@ function parseExcellon(content, path101) {
       const diameterMm = (state.units ?? "mm") === "inch" ? rawDiameter * inchToMm : rawDiameter;
       if (!Number.isFinite(diameterMm) || diameterMm <= 0) {
         warnings.push(
-          warning("excellon.invalid-tool-diameter", `Tool T${code} declares a diameter that is not usable.`, path101)
+          warning("excellon.invalid-tool-diameter", `Tool T${code} declares a diameter that is not usable.`, path102)
         );
       } else {
         toolsByCode.set(code, { code, diameterMm, plated: pendingToolPlated ?? state.filePlated });
@@ -71827,7 +82255,7 @@ function parseExcellon(content, path101) {
       continue;
     }
     if (inHeader && !bodyStarted) {
-      parseHeaderLine(trimmed, state, warnings, path101);
+      parseHeaderLine(trimmed, state, warnings, path102);
       continue;
     }
     const toolSelect = /^T(\d+)\s*$/u.exec(trimmed);
@@ -71838,7 +82266,7 @@ function parseExcellon(content, path101) {
           warning(
             "excellon.undefined-tool",
             `The body selects tool T${toolSelect[1]}, which the header never defines. Its holes are not counted.`,
-            path101
+            path102
           )
         );
       }
@@ -71847,7 +82275,7 @@ function parseExcellon(content, path101) {
     const coordinate = /^(?:G0[05]\s*)?X([+-]?[\d.]+)Y([+-]?[\d.]+)(.*)$/u.exec(trimmed);
     if (!coordinate?.[1] || !coordinate[2]) continue;
     if (!currentTool) {
-      warnings.push(warning("excellon.hole-before-tool", "A coordinate appears before any tool is selected.", path101));
+      warnings.push(warning("excellon.hole-before-tool", "A coordinate appears before any tool is selected.", path102));
       continue;
     }
     const active = resolvedFormat();
@@ -71866,19 +82294,19 @@ function parseExcellon(content, path101) {
       warning(
         "excellon.assumed-plating",
         "Nothing in this file states whether its holes are plated; treated as plated. A rule must not block a release on this.",
-        path101
+        path102
       )
     );
   }
   if (state.units === void 0) {
-    warnings.push(warning("excellon.assumed-units", "No METRIC or INCH declaration; assumed millimetres.", path101));
+    warnings.push(warning("excellon.assumed-units", "No METRIC or INCH declaration; assumed millimetres.", path102));
   }
   if (slotCount > 0) {
     warnings.push(
       warning(
         "excellon.slots-collapsed",
         `${slotCount} slot(s) recorded at their start point only; slot length is not represented.`,
-        path101
+        path102
       )
     );
   }
@@ -71965,13 +82393,13 @@ function applyApertureBlockWord(ledger, compact) {
   if (ledger.block !== void 0) ledger.block.selected = code;
   referenceBlockAperture(ledger, code);
 }
-function readApertureEvidence(ledger, scale, path101) {
+function readApertureEvidence(ledger, scale, path102) {
   return {
     apertures: [...ledger.file].map(([code, definition]) => inMillimetres(code, definition, scale)),
     warnings: [
-      ...definitionWarnings(ledger, path101),
-      ...undefinedApertureWarnings(ledger, path101),
-      ...placementWarnings(ledger, path101)
+      ...definitionWarnings(ledger, path102),
+      ...undefinedApertureWarnings(ledger, path102),
+      ...placementWarnings(ledger, path102)
     ]
   };
 }
@@ -72217,13 +82645,13 @@ function inMillimetres(code, definition, scale) {
 function holeInMillimetres(hole, scale) {
   return hole === void 0 ? void 0 : { kind: "diameter", diameterMm: hole.diameter * scale };
 }
-function definitionWarnings(ledger, path101) {
+function definitionWarnings(ledger, path102) {
   const shown = ledger.problems.slice(0, maxDefinitionWarnings);
   const warnings = shown.map(
     (problem) => warning2(
       problem.kind === "malformed" ? "gerber.malformed-aperture-definition" : "gerber.unsupported-aperture-definition",
       `${problemSubject(problem)}, but ${problem.detail}; ${problem.kind === "malformed" ? "nothing is read from that definition." : "its shape is not read from this file. The numbers are the file's own, in whatever units it declares."}`,
-      path101
+      path102
     )
   );
   const rest = ledger.problems.length - shown.length;
@@ -72232,7 +82660,7 @@ function definitionWarnings(ledger, path101) {
       warning2(
         "gerber.unreadable-aperture-definition",
         `There ${rest === 1 ? "is 1 further definition" : `are ${rest} further definitions`} this reader could not use, which ${rest === 1 ? "is" : "are"} not listed here.`,
-        path101
+        path102
       )
     );
   }
@@ -72243,14 +82671,14 @@ function problemSubject(problem) {
   const block = problem.blockCode === void 0 ? "An unnamed aperture block" : `Aperture block D${problem.blockCode}`;
   return `${block} defines aperture D${problem.code}`;
 }
-function undefinedApertureWarnings(ledger, path101) {
+function undefinedApertureWarnings(ledger, path102) {
   const warnings = [];
   if (ledger.undefinedInFileScope.length > 0) {
     warnings.push(
       warning2(
         "gerber.undefined-aperture",
         `The file selects ${listApertureCodes(ledger.undefinedInFileScope.map((code) => ({ code })))}, which it never defines; what is plotted with it cannot be read from this file.`,
-        path101
+        path102
       )
     );
   }
@@ -72264,20 +82692,20 @@ function undefinedApertureWarnings(ledger, path101) {
             qualifier: entry.blockCode === void 0 ? void 0 : `(in block D${entry.blockCode})`
           }))
         )}, which the block never defines; what those blocks draw cannot be read from this file.`,
-        path101
+        path102
       )
     );
   }
   return warnings;
 }
-function placementWarnings(ledger, path101) {
+function placementWarnings(ledger, path102) {
   if (ledger.placements.count === 0) return [];
   const codes = listApertureCodes(ledger.placements.codes.map((code) => ({ code })));
   return [
     warning2(
       "gerber.unmodelled-aperture-block",
       `Aperture block ${codes} is placed ${ledger.placements.count === 1 ? "once" : `${ledger.placements.count} times`}. A block's own shape is not modelled, so each placement contributes its flash point only and the geometry read from this file is incomplete.`,
-      path101
+      path102
     )
   ];
 }
@@ -72286,8 +82714,8 @@ function listApertureCodes(codes) {
   const rest = codes.length - maxListedApertureCodes;
   return rest > 0 ? `${shown} and ${rest} more` : shown;
 }
-function warning2(code, message2, path101) {
-  return path101 === void 0 ? { code, message: message2 } : { code, message: message2, path: path101 };
+function warning2(code, message2, path102) {
+  return path102 === void 0 ? { code, message: message2 } : { code, message: message2, path: path102 };
 }
 
 // src/multicad/gerber-geometry.ts
@@ -72545,7 +82973,7 @@ function recordUnterminated(evidence, body) {
   if (evidence.count === 0) evidence.excerpt = boundedExcerpt(body);
   evidence.count += 1;
 }
-function unterminatedWarnings(unterminated, path101) {
+function unterminatedWarnings(unterminated, path102) {
   const warnings = [];
   const extended3 = unterminated.extended;
   if (extended3.count > 0) {
@@ -72553,7 +82981,7 @@ function unterminatedWarnings(unterminated, path101) {
       warning3(
         "gerber.unterminated-extended-command",
         `An extended command is not closed by "%". There ${extended3.count === 1 ? "is 1" : `are ${extended3.count}`} of them, the first reading "${extended3.excerpt}". The commands after it are still read, but this file's structure is not verified.`,
-        path101
+        path102
       )
     );
   }
@@ -72563,7 +82991,7 @@ function unterminatedWarnings(unterminated, path101) {
       warning3(
         "gerber.unterminated-word-command",
         `A command is not terminated by "*". There ${word.count === 1 ? "is 1" : `are ${word.count}`} of them, the first reading "${word.excerpt}". The commands after it are still read, but this file's structure is not verified.`,
-        path101
+        path102
       )
     );
   }
@@ -72597,8 +83025,8 @@ function samePoint2(a, b) {
   return Math.abs(a.x - b.x) <= closureToleranceMm && Math.abs(a.y - b.y) <= closureToleranceMm;
 }
 var plottedOperation = /^(?:G\d+)?(?:X([+-]?\d+))?(?:Y([+-]?\d+))?(?:I[+-]?\d+)?(?:J[+-]?\d+)?D(0?[123])$/u;
-function warning3(code, message2, path101) {
-  return path101 === void 0 ? { code, message: message2 } : { code, message: message2, path: path101 };
+function warning3(code, message2, path102) {
+  return path102 === void 0 ? { code, message: message2 } : { code, message: message2, path: path102 };
 }
 function snapshotFileState(state, apertures) {
   return {
@@ -72688,7 +83116,7 @@ function readFileState(commands, unterminated) {
   }
   return snapshotFileState(state, apertures);
 }
-function parseGerber(content, path101) {
+function parseGerber(content, path102) {
   const commands = tokenizeGerber(content);
   const unterminated = {
     extended: { count: 0, excerpt: void 0 },
@@ -72707,14 +83135,14 @@ function parseGerber(content, path101) {
   const identity = state.fileFunction ? identityFromFileFunction(state.fileFunction) : void 0;
   const warnings = [];
   if (units === void 0) {
-    warnings.push(warning3("gerber.assumed-units", "No %MO% units declaration; assumed millimetres.", path101));
+    warnings.push(warning3("gerber.assumed-units", "No %MO% units declaration; assumed millimetres.", path102));
   }
   if (!declaredFormat) {
     warnings.push(
       warning3(
         "gerber.assumed-coordinate-format",
         "No %FS% format specification; assumed 3.5 with leading zeros omitted. Coordinates from this file are an assumption, not a measurement.",
-        path101
+        path102
       )
     );
   }
@@ -72723,7 +83151,7 @@ function parseGerber(content, path101) {
       warning3(
         "gerber.incremental-coordinates",
         "This file uses incremental coordinates, which are not interpreted; no geometry was read from it.",
-        path101
+        path102
       )
     );
   }
@@ -72732,13 +83160,13 @@ function parseGerber(content, path101) {
       warning3(
         "gerber.unmodelled-file-function",
         `The file declares TF.FileFunction "${state.fileFunction}", which is not a stackup layer; its role comes from the filename.`,
-        path101
+        path102
       )
     );
   }
-  warnings.push(...unterminatedWarnings(unterminated, path101));
+  warnings.push(...unterminatedWarnings(unterminated, path102));
   const scale = units === "inch" ? inchToMm2 : 1;
-  const apertureEvidence = readApertureEvidence(state.apertures, scale, path101);
+  const apertureEvidence = readApertureEvidence(state.apertures, scale, path102);
   warnings.push(...apertureEvidence.warnings);
   const collector = createGerberGeometryCollector({
     apertures: apertureEvidence.apertures,
@@ -81179,8 +91607,8 @@ async function startLiveServer() {
     listeners.add(response);
     response.on("close", () => listeners.delete(response));
   };
-  const answer2 = (path101, response, data) => {
-    switch (path101) {
+  const answer2 = (path102, response, data) => {
+    switch (path102) {
       case base:
         send(response, "text/html; charset=utf-8", boardPageHtml(data, { version: state.version }));
         break;
@@ -84808,19 +95236,27 @@ async function releaseArchiveCommand(pathInput, options, streams) {
   }
 }
 
+// src/cli/commands/mcp.ts
+init_cli_runner();
+async function mcpCommand(entrypoint = process.argv[1] ?? "") {
+  const { serveBoardReadyOpsStdio: serveBoardReadyOpsStdio2 } = await Promise.resolve().then(() => (init_serve(), serve_exports));
+  await serveBoardReadyOpsStdio2(createCliRunner(entrypoint));
+  return 0;
+}
+
 // src/cli/commands/order.ts
-var import_node_path82 = __toESM(require("node:path"), 1);
+var import_node_path83 = __toESM(require("node:path"), 1);
 init_t();
 
 // src/order/write-package.ts
-var import_node_path81 = __toESM(require("node:path"), 1);
+var import_node_path82 = __toESM(require("node:path"), 1);
 init_not_checked();
 init_t();
 
 // src/release/order-package.ts
 var import_node_crypto13 = require("node:crypto");
 var import_promises28 = __toESM(require("node:fs/promises"), 1);
-var import_node_path79 = __toESM(require("node:path"), 1);
+var import_node_path80 = __toESM(require("node:path"), 1);
 
 // src/release/order-package-layers.ts
 var SIDE_NAMES = /* @__PURE__ */ new Map([
@@ -85046,11 +95482,11 @@ function stepOptions({ facts, profile }) {
   };
 }
 async function readExport(outputDir, name) {
-  const read = await readBinaryFileLimited(import_node_path79.default.join(outputDir, name), MAX_EXPORT_BYTES);
+  const read = await readBinaryFileLimited(import_node_path80.default.join(outputDir, name), MAX_EXPORT_BYTES);
   if (read.status !== "ok") {
     throw new Error(`The exported file ${name} is missing or too large.`);
   }
-  return { name: import_node_path79.default.posix.basename(name), data: read.value };
+  return { name: import_node_path80.default.posix.basename(name), data: read.value };
 }
 function readJob(file3) {
   if (!file3) {
@@ -85126,7 +95562,7 @@ function orderText(context, exports2) {
   const purposes = new Map(exports2.job.map((entry) => [entry.path, gerberPurpose(entry.fileFunction)]));
   const onSide = (side) => exports2.placement.filter((row2) => row2.Side === side).length;
   const lines2 = [
-    `Board: ${import_node_path79.default.basename(context.boardFile)}`,
+    `Board: ${import_node_path80.default.basename(context.boardFile)}`,
     `Revision: ${facts.revision ?? "not stated in the board file"}`,
     `Size: ${shortLength(facts.width)} x ${shortLength(facts.height)}`,
     `Thickness: ${shortLength(facts.thickness)}`,
@@ -85161,7 +95597,7 @@ function packageFiles(context, exports2) {
 async function writePackage(target, content) {
   const temporary = `${target}.${(0, import_node_crypto13.randomUUID)()}.tmp`;
   try {
-    await import_promises28.default.mkdir(import_node_path79.default.dirname(target), { recursive: true });
+    await import_promises28.default.mkdir(import_node_path80.default.dirname(target), { recursive: true });
     await import_promises28.default.writeFile(temporary, content);
     await import_promises28.default.rename(temporary, target);
   } catch (error123) {
@@ -85273,7 +95709,7 @@ function orderProfile(id) {
 }
 
 // src/order/board-facts.ts
-var import_node_path80 = __toESM(require("node:path"), 1);
+var import_node_path81 = __toESM(require("node:path"), 1);
 
 // src/release/order-package-board.ts
 var FABRICATION_LAYER = /^(?:(?:F|B|In\d+)\.Cu|[FB]\.(?:Mask|SilkS|Silkscreen|Paste)|Edge\.Cuts)$/u;
@@ -85287,7 +95723,7 @@ function countHoles(stats, plated) {
 }
 async function readBoardStats(cliPath, boardFile) {
   const workDir = await createTempDirectory("boardreadyops-order-stats-");
-  const statsFile = import_node_path80.default.join(workDir, "stats.json");
+  const statsFile = import_node_path81.default.join(workDir, "stats.json");
   return withCleanup(
     () => exportBoardStats(cliPath, boardFile, statsFile),
     () => removePath(workDir)
@@ -85336,7 +95772,7 @@ function readProfile(id) {
 async function findProjectFiles(root, selected) {
   const projects = await discoverProjects(root, selected);
   if (projects.length > 1) {
-    const names = projects.map((project) => import_node_path81.default.relative(root, import_node_path81.default.resolve(root, project.projectFile)));
+    const names = projects.map((project) => import_node_path82.default.relative(root, import_node_path82.default.resolve(root, project.projectFile)));
     throw new OrderStop(`Several projects found. Choose one with --project: ${names.join(", ")}`, 2);
   }
   const boardFile = projects[0]?.boardFiles[0];
@@ -85344,7 +95780,7 @@ async function findProjectFiles(root, selected) {
   if (!boardFile || !schematicFile) {
     throw new OrderStop(`No KiCad project with a board and a schematic found in ${root}.`, 2);
   }
-  return { boardFile: import_node_path81.default.resolve(root, boardFile), schematicFile: import_node_path81.default.resolve(root, schematicFile) };
+  return { boardFile: import_node_path82.default.resolve(root, boardFile), schematicFile: import_node_path82.default.resolve(root, schematicFile) };
 }
 async function readRequest(root, options) {
   const profile = readProfile(options.for);
@@ -85352,8 +95788,8 @@ async function readRequest(root, options) {
     throw new OrderStop(`--out must name a .zip file: ${options.out}`, 2);
   }
   const files = await findProjectFiles(root, options.project);
-  const name = `${import_node_path81.default.basename(files.boardFile, ".kicad_pcb")}-${profile.id}.zip`;
-  return { root, profile, ...files, target: import_node_path81.default.resolve(options.out ?? import_node_path81.default.join(root, "build", name)) };
+  const name = `${import_node_path82.default.basename(files.boardFile, ".kicad_pcb")}-${profile.id}.zip`;
+  return { root, profile, ...files, target: import_node_path82.default.resolve(options.out ?? import_node_path82.default.join(root, "build", name)) };
 }
 async function supportsBoardStats(cliPath, version3) {
   const major = version3 ? parseKicadMajor(version3) : void 0;
@@ -85437,7 +95873,7 @@ async function writeOrderPackageFiles(root, options, check3, streams) {
 
 // src/cli/commands/order.ts
 async function orderCommand(pathInput, options, streams) {
-  const root = await canonicalRoot(import_node_path82.default.resolve(pathInput ?? "."));
+  const root = await canonicalRoot(import_node_path83.default.resolve(pathInput ?? "."));
   if (!await loadConfigOrReportErrors(root, options.config, streams, resolveLocale())) {
     return 2;
   }
@@ -85449,12 +95885,12 @@ async function orderCommand(pathInput, options, streams) {
 }
 
 // src/cli/commands/plan.ts
-var import_node_path83 = __toESM(require("node:path"), 1);
+var import_node_path84 = __toESM(require("node:path"), 1);
 init_not_checked();
 init_version();
 init_path();
 async function planCommand(pathInput, options, streams) {
-  const root = await canonicalRoot(import_node_path83.default.resolve(normalizePathInput(pathInput ?? ".")));
+  const root = await canonicalRoot(import_node_path84.default.resolve(normalizePathInput(pathInput ?? ".")));
   const loaded = await loadConfig(root, options.config);
   if (loaded.errors.length > 0) {
     const findings = loaded.errors.map(
@@ -85609,7 +96045,7 @@ function shellToken(value) {
 }
 
 // src/cli/commands/policy.ts
-var import_node_path84 = __toESM(require("node:path"), 1);
+var import_node_path85 = __toESM(require("node:path"), 1);
 init_path();
 async function sourceBoundEvidence(root, options) {
   const manifest = options.manifest;
@@ -85659,7 +96095,7 @@ async function sourceBoundEvidence(root, options) {
   return { status: "unverified", reason: "No independently verified source-to-export evidence is available." };
 }
 async function policyCommand(pathInput, options, streams) {
-  const root = await canonicalRoot(import_node_path84.default.resolve(normalizePathInput(pathInput ?? ".")));
+  const root = await canonicalRoot(import_node_path85.default.resolve(normalizePathInput(pathInput ?? ".")));
   const result = await runPipeline(pipelineInputFromCli(root, options, false));
   let policy = result.policy;
   if (policy?.rules.some((rule2) => rule2.type === "require-source-bound-export")) {
@@ -85702,9 +96138,9 @@ async function policyCommand(pathInput, options, streams) {
 }
 
 // src/cli/commands/release.ts
-var import_node_child_process4 = require("node:child_process");
+var import_node_child_process5 = require("node:child_process");
 var import_promises32 = __toESM(require("node:fs/promises"), 1);
-var import_node_path88 = __toESM(require("node:path"), 1);
+var import_node_path89 = __toESM(require("node:path"), 1);
 var import_node_util4 = require("node:util");
 init_not_checked();
 init_t();
@@ -86264,7 +96700,7 @@ init_release_output_cleanup();
 // src/release/signing.ts
 var import_node_crypto18 = require("node:crypto");
 var import_promises31 = __toESM(require("node:fs/promises"), 1);
-var import_node_path87 = __toESM(require("node:path"), 1);
+var import_node_path88 = __toESM(require("node:path"), 1);
 var SIGNATURE_FILE = "manifest.sig";
 var MANIFEST_FILE = "manifest.json";
 function signManifestBytes(bytes, privateKeyPem, signedAt) {
@@ -86325,15 +96761,15 @@ function verifyManifestSignature(bytes, signature, trustedPublicKeyPem) {
   return { ok: errors.length === 0, errors, errorCodes };
 }
 async function signReleaseBundle(bundleDir, privateKeyPem, signedAt) {
-  const bytes = await import_promises31.default.readFile(import_node_path87.default.join(bundleDir, MANIFEST_FILE));
+  const bytes = await import_promises31.default.readFile(import_node_path88.default.join(bundleDir, MANIFEST_FILE));
   const signature = signManifestBytes(bytes, privateKeyPem, signedAt);
-  const signaturePath = import_node_path87.default.join(bundleDir, SIGNATURE_FILE);
+  const signaturePath = import_node_path88.default.join(bundleDir, SIGNATURE_FILE);
   await import_promises31.default.writeFile(signaturePath, `${JSON.stringify(signature, null, 2)}
 `, "utf8");
   return { signaturePath, signature };
 }
 async function readBundleManifestAndSignature(bundleDir) {
-  const signaturePath = import_node_path87.default.join(bundleDir, SIGNATURE_FILE);
+  const signaturePath = import_node_path88.default.join(bundleDir, SIGNATURE_FILE);
   let signatureRaw;
   try {
     signatureRaw = await import_promises31.default.readFile(signaturePath, "utf8");
@@ -86351,7 +96787,7 @@ async function readBundleManifestAndSignature(bundleDir) {
   }
   let bytes;
   try {
-    bytes = await import_promises31.default.readFile(import_node_path87.default.join(bundleDir, MANIFEST_FILE));
+    bytes = await import_promises31.default.readFile(import_node_path88.default.join(bundleDir, MANIFEST_FILE));
   } catch (error123) {
     return {
       present: true,
@@ -86449,11 +96885,11 @@ async function verifyReleaseBundleSignatureAgainstTrustStore(bundleDir, trustSto
 
 // src/cli/commands/release.ts
 init_path();
-var execFileAsync = (0, import_node_util4.promisify)(import_node_child_process4.execFile);
+var execFileAsync = (0, import_node_util4.promisify)(import_node_child_process5.execFile);
 async function releaseAuditClausesCommand(passportFile, options, streams) {
   const maxInputBytes = 1024 * 1024;
   async function readJsonFile(file3) {
-    const source = import_node_path88.default.resolve(normalizePathInput(file3));
+    const source = import_node_path89.default.resolve(normalizePathInput(file3));
     const stat4 = await import_promises32.default.stat(source);
     if (!stat4.isFile() || stat4.size > maxInputBytes) {
       throw new Error("Audit clause input must be a regular JSON file no larger than 1 MiB.");
@@ -86480,7 +96916,7 @@ async function releaseAuditClausesCommand(passportFile, options, streams) {
   }
 }
 async function releasePackCommand(pathInput, options, streams) {
-  const root = await canonicalRoot(import_node_path88.default.resolve(normalizePathInput(pathInput ?? ".")));
+  const root = await canonicalRoot(import_node_path89.default.resolve(normalizePathInput(pathInput ?? ".")));
   const git2 = await gitState2(root);
   const result = await runPipeline({
     ...pipelineInputFromCli(root, options, false),
@@ -86510,7 +96946,7 @@ async function releasePackCommand(pathInput, options, streams) {
 }
 async function releasePrepareCommand(pathInput, options, streams) {
   const locale = resolveLocale();
-  const root = await canonicalRoot(import_node_path88.default.resolve(normalizePathInput(pathInput ?? ".")));
+  const root = await canonicalRoot(import_node_path89.default.resolve(normalizePathInput(pathInput ?? ".")));
   if (!await loadConfigOrReportErrors(root, options.config, streams, locale)) {
     return 2;
   }
@@ -86529,7 +96965,7 @@ async function releasePrepareCommand(pathInput, options, streams) {
     ...result.notChecked && result.notChecked.length > 0 ? { notChecked: result.notChecked } : {}
   };
   const summary = buildReleasePrepareSummary({ generate: generation.stage, validate: validate4 });
-  await writeTextFile(import_node_path88.default.resolve(root, outputDir, "release-prepare.json"), `${JSON.stringify(summary, null, 2)}
+  await writeTextFile(import_node_path89.default.resolve(root, outputDir, "release-prepare.json"), `${JSON.stringify(summary, null, 2)}
 `);
   if (options.format === "json") {
     streams.stdout.write(`${JSON.stringify(summary, null, 2)}
@@ -86557,14 +96993,14 @@ async function runGenerationStage(root, outputDir, options, streams, locale) {
   if (!project) {
     return { kind: "stage", stage: { status: "skipped", reason: "no KiCad project found" } };
   }
-  const generateOutputDir = import_node_path88.default.resolve(root, outputDir, "outputs");
+  const generateOutputDir = import_node_path89.default.resolve(root, outputDir, "outputs");
   const generated = await runGenerate(DEFAULT_GENERATE_RECIPE, {
-    outputDir: import_node_path88.default.join(generateOutputDir, "default"),
-    boardFile: project.boardFiles[0] ? import_node_path88.default.resolve(root, project.boardFiles[0]) : void 0,
-    schematicFile: project.schematicFiles[0] ? import_node_path88.default.resolve(root, project.schematicFiles[0]) : void 0,
+    outputDir: import_node_path89.default.join(generateOutputDir, "default"),
+    boardFile: project.boardFiles[0] ? import_node_path89.default.resolve(root, project.boardFiles[0]) : void 0,
+    schematicFile: project.schematicFiles[0] ? import_node_path89.default.resolve(root, project.schematicFiles[0]) : void 0,
     variant: options.variant,
     runner: createKicadCliRunner(cli.path),
-    projectName: import_node_path88.default.basename(project.projectFile, ".kicad_pro")
+    projectName: import_node_path89.default.basename(project.projectFile, ".kicad_pro")
   });
   const jobsetRun = await runProjectJobsets(root, project, cli.path, generateOutputDir);
   const failures = generated.failures + jobsetRun.failures;
@@ -86582,11 +97018,11 @@ async function runProjectJobsets(root, project, cliPath, outputDir) {
   if (project.jobsetFiles.length === 0) {
     return { artifacts: 0, failures: 0 };
   }
-  const jobsetOutputDir = import_node_path88.default.join(outputDir, "jobsets");
+  const jobsetOutputDir = import_node_path89.default.join(outputDir, "jobsets");
   await import_promises32.default.mkdir(jobsetOutputDir, { recursive: true });
-  const result = await runJobset(cliPath, import_node_path88.default.resolve(root, project.projectFile), jobsetOutputDir);
+  const result = await runJobset(cliPath, import_node_path89.default.resolve(root, project.projectFile), jobsetOutputDir);
   await writeTextFile(
-    import_node_path88.default.join(jobsetOutputDir, "boardreadyops-jobset-run.json"),
+    import_node_path89.default.join(jobsetOutputDir, "boardreadyops-jobset-run.json"),
     `${JSON.stringify(
       {
         schemaVersion: 1,
@@ -86622,7 +97058,7 @@ function writePrepareSummary(summary, outputDir, stdout) {
     stdout.write(`  - ${reason}
 `);
   }
-  stdout.write(`Summary written to ${import_node_path88.default.join(outputDir, "release-prepare.json")}
+  stdout.write(`Summary written to ${import_node_path89.default.join(outputDir, "release-prepare.json")}
 `);
 }
 async function resolveReleaseVerifySignature(bundleDir, options, stderr) {
@@ -86633,7 +97069,7 @@ async function resolveReleaseVerifySignature(bundleDir, options, stderr) {
   const signatureRequired = Boolean(options.publicKey || options.trustStore);
   if (options.trustStore) {
     try {
-      const trustStore = await loadTrustStore(import_node_path88.default.resolve(normalizePathInput(options.trustStore)));
+      const trustStore = await loadTrustStore(import_node_path89.default.resolve(normalizePathInput(options.trustStore)));
       const signature2 = await verifyReleaseBundleSignatureAgainstTrustStore(
         bundleDir,
         trustStore,
@@ -86649,7 +97085,7 @@ async function resolveReleaseVerifySignature(bundleDir, options, stderr) {
   let trustedKey;
   if (options.publicKey) {
     try {
-      trustedKey = await readTextFile(import_node_path88.default.resolve(normalizePathInput(options.publicKey)));
+      trustedKey = await readTextFile(import_node_path89.default.resolve(normalizePathInput(options.publicKey)));
     } catch {
       stderr.write(`Public key not found: ${options.publicKey}
 `);
@@ -86711,7 +97147,7 @@ function writeReleaseVerifyOutcome(verification, coverage3, signature, signature
   return ok ? 0 : 1;
 }
 async function releaseVerifyCommand(bundleInput, options, streams) {
-  const bundleDir = import_node_path88.default.resolve(normalizePathInput(bundleInput ?? "build/boardreadyops-release"));
+  const bundleDir = import_node_path89.default.resolve(normalizePathInput(bundleInput ?? "build/boardreadyops-release"));
   const verification = await verifyReleaseEvidenceBundle(bundleDir);
   const coverage3 = await verifyManifestCoverage(bundleDir);
   const signatureResolution = await resolveReleaseVerifySignature(bundleDir, options, streams.stderr);
@@ -86726,19 +97162,19 @@ async function releaseVerifyCommand(bundleInput, options, streams) {
   );
 }
 async function releaseSignCommand(bundleInput, options, streams) {
-  const bundleDir = import_node_path88.default.resolve(normalizePathInput(bundleInput ?? "build/boardreadyops-release"));
+  const bundleDir = import_node_path89.default.resolve(normalizePathInput(bundleInput ?? "build/boardreadyops-release"));
   if (!options.key) {
     streams.stderr.write("A private key is required: pass --key <path to an Ed25519 private key PEM>.\n");
     return 2;
   }
-  if (!await pathExists(import_node_path88.default.join(bundleDir, "manifest.json"))) {
+  if (!await pathExists(import_node_path89.default.join(bundleDir, "manifest.json"))) {
     streams.stderr.write(`No manifest.json found in ${bundleDir}. Run \`release pack\` first.
 `);
     return 2;
   }
   let privateKeyPem;
   try {
-    privateKeyPem = await readTextFile(import_node_path88.default.resolve(normalizePathInput(options.key)));
+    privateKeyPem = await readTextFile(import_node_path89.default.resolve(normalizePathInput(options.key)));
   } catch {
     streams.stderr.write(`Private key not found: ${options.key}
 `);
@@ -86748,7 +97184,7 @@ async function releaseSignCommand(bundleInput, options, streams) {
     const result = await signReleaseBundle(bundleDir, privateKeyPem, (/* @__PURE__ */ new Date()).toISOString());
     streams.stdout.write(`Signed release manifest with an Ed25519 key.
 `);
-    streams.stdout.write(`Signature written to ${import_node_path88.default.relative(process.cwd(), result.signaturePath)}
+    streams.stdout.write(`Signature written to ${import_node_path89.default.relative(process.cwd(), result.signaturePath)}
 `);
     return 0;
   } catch (error123) {
@@ -86758,7 +97194,7 @@ async function releaseSignCommand(bundleInput, options, streams) {
   }
 }
 async function releaseHandoffCommand(pathInput, options, streams) {
-  const root = await canonicalRoot(import_node_path88.default.resolve(normalizePathInput(pathInput ?? ".")));
+  const root = await canonicalRoot(import_node_path89.default.resolve(normalizePathInput(pathInput ?? ".")));
   const profileId = options.profile ?? "jlcpcb";
   const resolved = resolveVendorProfile({
     profile: profileId,
@@ -86778,7 +97214,7 @@ async function releaseHandoffCommand(pathInput, options, streams) {
     assumptions: resolved.assumptions,
     caveats: resolved.profile.caveats
   };
-  const outputDir = import_node_path88.default.resolve(root, normalizePathInput(options.output ?? "build/boardreadyops-handoff"));
+  const outputDir = import_node_path89.default.resolve(root, normalizePathInput(options.output ?? "build/boardreadyops-handoff"));
   const outputDirPrefix = `${normalizeRelative(root, outputDir)}/`;
   const outputs = {};
   for (const kind of VENDOR_OUTPUT_KINDS) {
@@ -86791,17 +97227,17 @@ async function releaseHandoffCommand(pathInput, options, streams) {
   await import_promises32.default.mkdir(outputDir, { recursive: true });
   const manifestFiles = [];
   for (const file3 of plan.files) {
-    const target = import_node_path88.default.join(outputDir, file3.target);
-    await import_promises32.default.mkdir(import_node_path88.default.dirname(target), { recursive: true });
-    await import_promises32.default.copyFile(import_node_path88.default.resolve(root, file3.source), target);
+    const target = import_node_path89.default.join(outputDir, file3.target);
+    await import_promises32.default.mkdir(import_node_path89.default.dirname(target), { recursive: true });
+    await import_promises32.default.copyFile(import_node_path89.default.resolve(root, file3.source), target);
     const digest3 = await sha256File(target);
     manifestFiles.push({ ...file3, ...digest3 });
   }
   const generatedAt = (/* @__PURE__ */ new Date()).toISOString();
   const manifest = buildHandoffManifest(summary, plan, manifestFiles, generatedAt);
-  await writeTextFile(import_node_path88.default.join(outputDir, "handoff-manifest.json"), `${JSON.stringify(manifest, null, 2)}
+  await writeTextFile(import_node_path89.default.join(outputDir, "handoff-manifest.json"), `${JSON.stringify(manifest, null, 2)}
 `);
-  await writeTextFile(import_node_path88.default.join(outputDir, "README.md"), renderHandoffReadme(summary, plan, generatedAt));
+  await writeTextFile(import_node_path89.default.join(outputDir, "README.md"), renderHandoffReadme(summary, plan, generatedAt));
   let zipPath;
   if (options.zip !== false) {
     zipPath = `${outputDir}.zip`;
@@ -86835,8 +97271,8 @@ async function releaseDiffCommand(previousInput, pathInput, options, streams) {
     streams.stderr.write("A previous release report or evidence bundle is required.\n");
     return 2;
   }
-  const root = await canonicalRoot(import_node_path88.default.resolve(normalizePathInput(pathInput ?? ".")));
-  const previous = await loadReleaseSnapshot(import_node_path88.default.resolve(normalizePathInput(previousInput)));
+  const root = await canonicalRoot(import_node_path89.default.resolve(normalizePathInput(pathInput ?? ".")));
+  const previous = await loadReleaseSnapshot(import_node_path89.default.resolve(normalizePathInput(previousInput)));
   if (!previous) {
     streams.stderr.write(`Could not read a previous release report from ${previousInput}.
 `);
@@ -86855,13 +97291,13 @@ async function releaseDiffCommand(previousInput, pathInput, options, streams) {
   };
   const diff = diffReleases(previous, current);
   if (options.output) {
-    await writeTextFile(import_node_path88.default.resolve(root, normalizePathInput(options.output)), `${JSON.stringify(diff, null, 2)}
+    await writeTextFile(import_node_path89.default.resolve(root, normalizePathInput(options.output)), `${JSON.stringify(diff, null, 2)}
 `);
   }
   if (options.html) {
     const input3 = { root, checks, kicadCli: options.kicadCli, changes: diff.fabrication };
     await writeTextFile(
-      import_node_path88.default.resolve(root, normalizePathInput(options.html)),
+      import_node_path89.default.resolve(root, normalizePathInput(options.html)),
       (await createBoardReport(result, input3)).page
     );
   }
@@ -86876,8 +97312,8 @@ async function releaseDiffCommand(previousInput, pathInput, options, streams) {
 async function loadReleaseSnapshot(input3) {
   const candidates = [
     input3,
-    import_node_path88.default.join(input3, "reports", "boardreadyops-report.json"),
-    import_node_path88.default.join(input3, "manifest.json")
+    import_node_path89.default.join(input3, "reports", "boardreadyops-report.json"),
+    import_node_path89.default.join(input3, "manifest.json")
   ];
   for (const candidate of candidates) {
     if (!await pathExists(candidate)) {
@@ -86901,11 +97337,11 @@ async function collectDirEntries(dir, baseDir) {
   const entries = [];
   const items = await import_promises32.default.readdir(dir, { withFileTypes: true });
   for (const item2 of items) {
-    const full = import_node_path88.default.join(dir, item2.name);
+    const full = import_node_path89.default.join(dir, item2.name);
     if (item2.isDirectory()) {
       entries.push(...await collectDirEntries(full, baseDir));
     } else if (item2.isFile()) {
-      const rel = import_node_path88.default.relative(baseDir, full).replaceAll("\\", "/");
+      const rel = import_node_path89.default.relative(baseDir, full).replaceAll("\\", "/");
       entries.push({ name: rel, data: await import_promises32.default.readFile(full) });
     }
   }
@@ -86925,10 +97361,10 @@ async function gitState2(root) {
 }
 
 // src/cli/commands/review.ts
-var import_node_child_process6 = require("node:child_process");
+var import_node_child_process7 = require("node:child_process");
 var import_node_crypto24 = require("node:crypto");
-var import_node_fs12 = require("node:fs");
-var import_node_path90 = __toESM(require("node:path"), 1);
+var import_node_fs13 = require("node:fs");
+var import_node_path91 = __toESM(require("node:path"), 1);
 
 // packages/cloud-core/src/archive-sanitizer.ts
 var DEFAULT_MAX_COMPRESSED_SIZE = 50 * 1024 * 1024;
@@ -87999,11 +98435,11 @@ function assertNonce(value) {
 function runnerRequestBodyDigest(body) {
   return (0, import_node_crypto20.createHash)("sha256").update(body).digest("hex");
 }
-function normalizeRunnerRequestPath(path101) {
-  if (!path101.startsWith("/") || path101.startsWith("//") || path101.includes("#") || path101.includes("\\")) {
+function normalizeRunnerRequestPath(path102) {
+  if (!path102.startsWith("/") || path102.startsWith("//") || path102.includes("#") || path102.includes("\\")) {
     throw new Error("runner request path must be an absolute application path without a fragment");
   }
-  const rawPath = path101.split("?", 1)[0] ?? path101;
+  const rawPath = path102.split("?", 1)[0] ?? path102;
   if (/%2f|%5c/iu.test(rawPath)) {
     throw new Error("runner request path cannot contain encoded path separators");
   }
@@ -88018,7 +98454,7 @@ function normalizeRunnerRequestPath(path101) {
       throw new Error("runner request path cannot contain dot segments");
     }
   }
-  const url3 = new URL(path101, canonicalBaseUrl);
+  const url3 = new URL(path102, canonicalBaseUrl);
   if (url3.origin !== canonicalBaseUrl) {
     throw new Error("runner request path must remain within the application origin");
   }
@@ -88095,7 +98531,7 @@ function mapFindingsForCloud(findings) {
 init_version();
 
 // src/kicad/git-footprint-evidence.ts
-var import_node_child_process5 = require("node:child_process");
+var import_node_child_process6 = require("node:child_process");
 
 // src/kicad/footprint-inventory.ts
 var import_node_crypto21 = require("node:crypto");
@@ -88233,7 +98669,7 @@ function validSourcePath(value) {
   return value.split("/").every((segment3) => segment3.length > 0 && segment3 !== "." && segment3 !== ".." && segment3 !== ".git");
 }
 function git(root, args, maxBuffer = 4096) {
-  return (0, import_node_child_process5.execFileSync)(resolveGitExecutable(), ["-C", root, ...args], {
+  return (0, import_node_child_process6.execFileSync)(resolveGitExecutable(), ["-C", root, ...args], {
     encoding: "utf8",
     stdio: ["ignore", "pipe", "ignore"],
     timeout: 1e4,
@@ -88311,7 +98747,7 @@ init_src();
 var import_node_crypto22 = require("node:crypto");
 var import_promises33 = __toESM(require("node:fs/promises"), 1);
 var import_node_os7 = __toESM(require("node:os"), 1);
-var import_node_path89 = __toESM(require("node:path"), 1);
+var import_node_path90 = __toESM(require("node:path"), 1);
 init_path();
 var MAX_SVG_BYTES3 = 4 * 1024 * 1024;
 var MAX_SHEETS3 = 16;
@@ -88427,15 +98863,15 @@ async function collectSvg(output3, beforeSha, sourceFile, kind, label) {
   };
 }
 async function copyStagedSource(context, file3) {
-  const absolute = import_node_path89.default.resolve(file3);
+  const absolute = import_node_path90.default.resolve(file3);
   const canonical = await import_promises33.default.realpath(absolute).catch(() => void 0);
   if (!canonical || !isInside(context.sourceRootInput, absolute) || !isInside(context.sourceRootCanonical, canonical))
     return void 0;
   const stat4 = await import_promises33.default.stat(canonical);
   if (!stat4.isFile() || stat4.size > MAX_SVG_BYTES3 * 4) return void 0;
   const sha2564 = await sourceDigest(canonical);
-  const target = import_node_path89.default.join(context.directory, import_node_path89.default.relative(context.sourceRootInput, absolute));
-  await import_promises33.default.mkdir(import_node_path89.default.dirname(target), { recursive: true });
+  const target = import_node_path90.default.join(context.directory, import_node_path90.default.relative(context.sourceRootInput, absolute));
+  await import_promises33.default.mkdir(import_node_path90.default.dirname(target), { recursive: true });
   await import_promises33.default.copyFile(canonical, target);
   if (await sourceDigest(target) !== sha2564) return void 0;
   context.originals.set(canonical, sha2564);
@@ -88447,7 +98883,7 @@ function referencedSheetFiles(text) {
   );
 }
 async function stageHierarchicalSheets(context, master) {
-  const queue = [import_node_path89.default.resolve(master)];
+  const queue = [import_node_path90.default.resolve(master)];
   const visited = /* @__PURE__ */ new Set();
   while (queue.length) {
     const current = queue.shift();
@@ -88458,8 +98894,8 @@ async function stageHierarchicalSheets(context, master) {
     if (visited.size > MAX_SHEETS3) return false;
     const references = referencedSheetFiles(await import_promises33.default.readFile(canonical, "utf8"));
     for (const reference of references) {
-      if (!reference || !/\.kicad_sch$/iu.test(reference) || import_node_path89.default.isAbsolute(reference)) return false;
-      const child = import_node_path89.default.resolve(import_node_path89.default.dirname(current), reference);
+      if (!reference || !/\.kicad_sch$/iu.test(reference) || import_node_path90.default.isAbsolute(reference)) return false;
+      const child = import_node_path90.default.resolve(import_node_path90.default.dirname(current), reference);
       if (!await copyStagedSource(context, child)) return false;
       queue.push(child);
     }
@@ -88470,19 +98906,19 @@ async function stageSource(sourceFile, tempRoot, sourceSha) {
   const context = {
     // macOS aliases /var to /private/var; keep the caller's lexical root for
     // staging paths and use its realpath only to reject escaping symlinks.
-    sourceRootInput: import_node_path89.default.resolve(import_node_path89.default.dirname(sourceFile)),
-    sourceRootCanonical: await import_promises33.default.realpath(import_node_path89.default.dirname(sourceFile)),
-    directory: import_node_path89.default.join(tempRoot, "source"),
+    sourceRootInput: import_node_path90.default.resolve(import_node_path90.default.dirname(sourceFile)),
+    sourceRootCanonical: await import_promises33.default.realpath(import_node_path90.default.dirname(sourceFile)),
+    directory: import_node_path90.default.join(tempRoot, "source"),
     originals: /* @__PURE__ */ new Map()
   };
   await import_promises33.default.mkdir(context.directory);
   const input3 = await copyStagedSource(context, sourceFile);
   if (!input3 || await sourceDigest(input3) !== sourceSha) return void 0;
   const adjacent = (await import_promises33.default.readdir(context.sourceRootInput, { withFileTypes: true })).filter(
-    (entry) => entry.isFile() && /\.(kicad_sch|kicad_pro)$/iu.test(entry.name) && entry.name !== import_node_path89.default.basename(sourceFile)
+    (entry) => entry.isFile() && /\.(kicad_sch|kicad_pro)$/iu.test(entry.name) && entry.name !== import_node_path90.default.basename(sourceFile)
   ).slice(0, 32);
   for (const { name } of adjacent) {
-    if (!await copyStagedSource(context, import_node_path89.default.join(context.sourceRootInput, name))) return void 0;
+    if (!await copyStagedSource(context, import_node_path90.default.join(context.sourceRootInput, name))) return void 0;
   }
   if (/\.kicad_sch$/iu.test(sourceFile) && !await stageHierarchicalSheets(context, sourceFile)) return void 0;
   return {
@@ -88495,7 +98931,7 @@ async function pcbLayer(cliPath, input3, original, beforeSha, tempRoot, label, l
   const extras = [];
   if (layer === "F.Cu") extras.push("F.SilkS");
   if (layer === "B.Cu") extras.push("B.SilkS");
-  const output3 = import_node_path89.default.join(tempRoot, `pcb-${layer.replaceAll(".", "_")}.svg`);
+  const output3 = import_node_path90.default.join(tempRoot, `pcb-${layer.replaceAll(".", "_")}.svg`);
   const result = await runProcess(
     cliPath,
     [
@@ -88524,7 +98960,7 @@ async function pcbSnapshots(cliPath, input3, original, beforeSha, tempRoot, labe
   return found.every((artifact) => artifact !== void 0) ? found : [];
 }
 async function schematicSnapshots(cliPath, input3, original, beforeSha, tempRoot, label) {
-  const outputDirectory2 = import_node_path89.default.join(tempRoot, "sheets");
+  const outputDirectory2 = import_node_path90.default.join(tempRoot, "sheets");
   await import_promises33.default.mkdir(outputDirectory2, { recursive: true });
   const result = await runProcess(
     cliPath,
@@ -88537,7 +98973,7 @@ async function schematicSnapshots(cliPath, input3, original, beforeSha, tempRoot
   const found = await Promise.all(
     names.map(
       (name) => collectSvg(
-        import_node_path89.default.join(outputDirectory2, name),
+        import_node_path90.default.join(outputDirectory2, name),
         beforeSha,
         original,
         "schematic",
@@ -88550,8 +98986,8 @@ async function schematicSnapshots(cliPath, input3, original, beforeSha, tempRoot
 async function exportNativeKicadSnapshots(cliPath, sourceFile, kind, layers2 = []) {
   const beforeSha = await sourceDigest(sourceFile).catch(() => void 0);
   if (!beforeSha) return [];
-  const directory = await import_promises33.default.mkdtemp(import_node_path89.default.join(import_node_os7.default.tmpdir(), "boardreadyops-native-svg-"));
-  const label = import_node_path89.default.basename(sourceFile).replace(/\.(kicad_sch|kicad_pcb)$/iu, "");
+  const directory = await import_promises33.default.mkdtemp(import_node_path90.default.join(import_node_os7.default.tmpdir(), "boardreadyops-native-svg-"));
+  const label = import_node_path90.default.basename(sourceFile).replace(/\.(kicad_sch|kicad_pcb)$/iu, "");
   try {
     const staged = await stageSource(sourceFile, directory, beforeSha);
     if (!staged) return [];
@@ -88834,7 +99270,7 @@ function writePublishResult(result, streams) {
 function getGitCommitSha(root, ref = "HEAD") {
   try {
     const gitExec = resolveGitExecutable();
-    return (0, import_node_child_process6.execFileSync)(gitExec, ["-C", root, "rev-parse", ref], {
+    return (0, import_node_child_process7.execFileSync)(gitExec, ["-C", root, "rev-parse", ref], {
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"]
     }).trim();
@@ -88845,7 +99281,7 @@ function getGitCommitSha(root, ref = "HEAD") {
 function resolveReviewPublishRef(sourceRoot, headSha) {
   try {
     const gitExec = resolveGitExecutable();
-    const run = (args) => (0, import_node_child_process6.execFileSync)(gitExec, ["-C", sourceRoot, ...args], {
+    const run = (args) => (0, import_node_child_process7.execFileSync)(gitExec, ["-C", sourceRoot, ...args], {
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"]
     }).trim();
@@ -88860,7 +99296,7 @@ function resolveReviewPublishRef(sourceRoot, headSha) {
 function getGitOriginRepo(root) {
   try {
     const gitExec = resolveGitExecutable();
-    const url3 = (0, import_node_child_process6.execFileSync)(gitExec, ["-C", root, "remote", "get-url", "origin"], {
+    const url3 = (0, import_node_child_process7.execFileSync)(gitExec, ["-C", root, "remote", "get-url", "origin"], {
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"]
     }).trim();
@@ -88876,7 +99312,7 @@ function nativeVisualSourceError(root, headSha) {
     return "Native visual publishing requires --head to match the checked-out Git HEAD; nothing uploaded.";
   }
   try {
-    const status = (0, import_node_child_process6.execFileSync)(
+    const status = (0, import_node_child_process7.execFileSync)(
       resolveGitExecutable(),
       ["-C", root, "status", "--porcelain", "--untracked-files=all"],
       {
@@ -88918,7 +99354,7 @@ function invalidLocalBundleOptions(root, options) {
 }
 function repositoryRelativeRuleConfig(root, file3) {
   if (!file3) return void 0;
-  const relative = import_node_path90.default.relative(root, file3).split(import_node_path90.default.sep).join("/");
+  const relative = import_node_path91.default.relative(root, file3).split(import_node_path91.default.sep).join("/");
   if (!relative || relative.length > 240 || !/^[a-z0-9_./-]+$/iu.test(relative) || relative.split("/").some((segment3) => !segment3 || segment3 === "." || segment3 === "..")) {
     return void 0;
   }
@@ -88940,7 +99376,7 @@ function saveLocalReviewBundle(input3) {
     stdout,
     stderr
   } = input3;
-  const file3 = import_node_path90.default.resolve(filename);
+  const file3 = import_node_path91.default.resolve(filename);
   const exportObject = {
     format: "boardreadyops-review-bundle-v1",
     repository: repositoryId,
@@ -88958,7 +99394,7 @@ function saveLocalReviewBundle(input3) {
     return 2;
   }
   try {
-    (0, import_node_fs12.writeFileSync)(file3, encoded, { encoding: "utf8", flag: "wx", mode: 384 });
+    (0, import_node_fs13.writeFileSync)(file3, encoded, { encoding: "utf8", flag: "wx", mode: 384 });
   } catch {
     stderr.write("Could not create Review evidence file; choose a writable unused path.\n");
     return 2;
@@ -89015,7 +99451,7 @@ async function reviewPublishCommand(target, options, streams) {
       return 2;
     }
     try {
-      const dirty = (0, import_node_child_process6.execFileSync)(
+      const dirty = (0, import_node_child_process7.execFileSync)(
         resolveGitExecutable(),
         ["-C", root, "status", "--porcelain", "--untracked-files=all"],
         { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 1e4 }
@@ -89113,8 +99549,8 @@ async function reviewPublishCommand(target, options, streams) {
     streams.stdout.write(`\u{1F4CA} Found ${findings.length} findings (Evidence Digest: ${evidenceDigest.slice(0, 16)}...)
 `);
   }
-  const schematicFiles = result.projects.flatMap((p) => p.schematicFiles.map((f) => import_node_path90.default.resolve(root, f)));
-  const pcbFiles = result.projects.flatMap((p) => p.boardFiles.map((f) => import_node_path90.default.resolve(root, f)));
+  const schematicFiles = result.projects.flatMap((p) => p.schematicFiles.map((f) => import_node_path91.default.resolve(root, f)));
+  const pcbFiles = result.projects.flatMap((p) => p.boardFiles.map((f) => import_node_path91.default.resolve(root, f)));
   const renderReviewSnapshots = () => generateSnapshots({
     ...options.nativeVisuals ? {} : { nativeCli: false },
     schematicFiles,
@@ -89282,7 +99718,7 @@ function resolveLedgerPath(target, root, explicitLedger) {
     `${root}/.boardreadyops/evidence-ledger.json`
   ];
   for (const candidate of candidates) {
-    if ((0, import_node_fs12.existsSync)(candidate)) return candidate;
+    if ((0, import_node_fs13.existsSync)(candidate)) return candidate;
   }
   return `${root}/evidence-ledger.json`;
 }
@@ -89339,7 +99775,7 @@ function writeVerificationResults(result, streams) {
 async function reviewVerifyCommand(target, options, streams) {
   const root = target ?? process.cwd();
   const ledgerPath = resolveLedgerPath(target, root, options.ledger);
-  const artifactRoot = options.artifacts ?? (target && !target.endsWith(".json") ? target : import_node_path90.default.dirname(ledgerPath));
+  const artifactRoot = options.artifacts ?? (target && !target.endsWith(".json") ? target : import_node_path91.default.dirname(ledgerPath));
   streams.stdout.write(`
 \u{1F512} Verifying Hardware Review Evidence Ledger...
 `);
@@ -89361,14 +99797,14 @@ async function reviewVerifyCommand(target, options, streams) {
 }
 
 // src/cli/commands/runner.ts
-var import_node_path99 = __toESM(require("node:path"), 1);
+var import_node_path100 = __toESM(require("node:path"), 1);
 
 // packages/db/src/runner-enrollment-admin.ts
-var import_node_child_process7 = require("node:child_process");
+var import_node_child_process8 = require("node:child_process");
 var import_node_crypto26 = require("node:crypto");
 var import_promises34 = require("node:fs/promises");
 var import_node_os8 = __toESM(require("node:os"), 1);
-var import_node_path91 = __toESM(require("node:path"), 1);
+var import_node_path92 = __toESM(require("node:path"), 1);
 
 // packages/db/src/runner-registration-enrollment-store.ts
 var import_node_crypto25 = require("node:crypto");
@@ -89568,8 +100004,8 @@ var defaultDependencies = {
 };
 async function issueRunnerEnrollment(options, overrides = {}) {
   const dependencies = { ...defaultDependencies, ...overrides };
-  const databaseUrlFile = import_node_path91.default.resolve(options.databaseUrlFile);
-  const tokenOutputFile = import_node_path91.default.resolve(options.tokenOutputFile);
+  const databaseUrlFile = import_node_path92.default.resolve(options.databaseUrlFile);
+  const tokenOutputFile = import_node_path92.default.resolve(options.tokenOutputFile);
   await assertPrivateFile(databaseUrlFile, "database URL file");
   await prepareTokenOutput(tokenOutputFile);
   const databaseUrl = (await (0, import_promises34.readFile)(databaseUrlFile, "utf8")).trim();
@@ -89614,7 +100050,7 @@ async function issueRunnerEnrollment(options, overrides = {}) {
 }
 async function revokeRunnerRegistration(options, overrides = {}) {
   const dependencies = { ...defaultDependencies, ...overrides };
-  const databaseUrlFile = import_node_path91.default.resolve(options.databaseUrlFile);
+  const databaseUrlFile = import_node_path92.default.resolve(options.databaseUrlFile);
   await assertPrivateFile(databaseUrlFile, "database URL file");
   const databaseUrl = (await (0, import_promises34.readFile)(databaseUrlFile, "utf8")).trim();
   validateDatabaseUrl(databaseUrl);
@@ -89635,8 +100071,8 @@ async function revokeRunnerRegistration(options, overrides = {}) {
 async function executePsqlQuery(databaseUrl, sql, params) {
   const invocation = psqlInvocation(sql, params);
   const connection = parseDatabaseConnection(databaseUrl);
-  const secretDirectory = await (0, import_promises34.mkdtemp)(import_node_path91.default.join(import_node_os8.default.tmpdir(), "boardreadyops-psql-"));
-  const passwordFile = import_node_path91.default.join(secretDirectory, "pgpass");
+  const secretDirectory = await (0, import_promises34.mkdtemp)(import_node_path92.default.join(import_node_os8.default.tmpdir(), "boardreadyops-psql-"));
+  const passwordFile = import_node_path92.default.join(secretDirectory, "pgpass");
   try {
     if (process.platform !== "win32") await (0, import_promises34.chmod)(secretDirectory, 448);
     await (0, import_promises34.writeFile)(
@@ -89732,7 +100168,7 @@ function spawnPsql(args, environment) {
   if (process.platform !== "linux") {
     throw new Error("runner enrollment administration is supported only on Linux control-plane hosts");
   }
-  return (0, import_node_child_process7.spawn)("/usr/bin/psql", args, {
+  return (0, import_node_child_process8.spawn)("/usr/bin/psql", args, {
     env: environment,
     stdio: "pipe",
     windowsHide: true
@@ -89880,7 +100316,7 @@ async function prepareTokenOutput(filePath) {
   if (await (0, import_promises34.stat)(filePath).catch(() => void 0)) {
     throw new Error(`refusing to overwrite an existing enrollment token file: ${filePath}`);
   }
-  const directory = import_node_path91.default.dirname(filePath);
+  const directory = import_node_path92.default.dirname(filePath);
   const existing = await (0, import_promises34.stat)(directory).catch(() => void 0);
   if (existing && !existing.isDirectory()) {
     throw new Error(`enrollment token output parent is not a directory: ${directory}`);
@@ -89912,7 +100348,7 @@ init_version();
 var import_node_crypto29 = require("node:crypto");
 var import_promises38 = require("node:fs/promises");
 var import_node_os9 = __toESM(require("node:os"), 1);
-var import_node_path93 = __toESM(require("node:path"), 1);
+var import_node_path94 = __toESM(require("node:path"), 1);
 init_src();
 
 // src/runner/client.ts
@@ -89922,7 +100358,7 @@ init_src();
 
 // src/runner/verified-artifact.ts
 var import_node_crypto27 = require("node:crypto");
-var import_node_fs13 = require("node:fs");
+var import_node_fs14 = require("node:fs");
 var import_promises35 = require("node:fs/promises");
 function sameArtifact(before, after) {
   return after.isFile() && after.size === before.size && after.dev === before.dev && after.ino === before.ino && after.mtimeMs === before.mtimeMs && after.ctimeMs === before.ctimeMs;
@@ -89974,7 +100410,7 @@ async function readVerifiedRunnerArtifact(filePath, byteLength, expectedSha256, 
   const pathInfo = await (0, import_promises35.lstat)(filePath);
   if (!pathInfo.isFile()) throw new Error("artifact is not a regular file");
   if (pathInfo.size !== byteLength) throw new Error("artifact size changed before transfer");
-  const handle = await (0, import_promises35.open)(filePath, import_node_fs13.constants.O_RDONLY | (import_node_fs13.constants.O_NOFOLLOW ?? 0) | (import_node_fs13.constants.O_NONBLOCK ?? 0));
+  const handle = await (0, import_promises35.open)(filePath, import_node_fs14.constants.O_RDONLY | (import_node_fs14.constants.O_NOFOLLOW ?? 0) | (import_node_fs14.constants.O_NONBLOCK ?? 0));
   let content;
   let verified = false;
   try {
@@ -90081,8 +100517,8 @@ var RunnerControlPlaneClient = class {
       throw new RunnerControlPlaneError(`artifact upload failed with HTTP ${response.status}`, response.status, body);
     }
   }
-  async signedJson(path101, value, context = {}) {
-    const target = new URL(path101, this.baseUrl);
+  async signedJson(path102, value, context = {}) {
+    const target = new URL(path102, this.baseUrl);
     if (target.origin !== this.baseUrl.origin) {
       throw new Error("runner request path escaped the configured control-plane origin");
     }
@@ -90258,9 +100694,9 @@ function positiveInteger4(value, name) {
 }
 
 // src/runner/source.ts
-var import_node_child_process8 = require("node:child_process");
+var import_node_child_process9 = require("node:child_process");
 var import_promises37 = require("node:fs/promises");
-var import_node_path92 = __toESM(require("node:path"), 1);
+var import_node_path93 = __toESM(require("node:path"), 1);
 var maximumCommandOutputBytes = 1024 * 1024;
 async function checkoutRunnerSource(options) {
   options.signal?.throwIfAborted();
@@ -90268,12 +100704,12 @@ async function checkoutRunnerSource(options) {
     throw new Error("self-hosted runners accept only customer_checkout source assignments");
   }
   const repository = await repositoryRemote(options.job, options.repositoryMirrorRoot);
-  const workspaceRoot = import_node_path92.default.resolve(options.workspaceRoot);
+  const workspaceRoot = import_node_path93.default.resolve(options.workspaceRoot);
   await assertRunnerWorkspaceDirectories(workspaceRoot);
   await (0, import_promises37.mkdir)(workspaceRoot, { recursive: true, mode: 448 });
   await assertRunnerWorkspaceDirectories(workspaceRoot);
   if (process.platform !== "win32") await (0, import_promises37.chmod)(workspaceRoot, 448);
-  const workspace = await (0, import_promises37.mkdtemp)(import_node_path92.default.join(workspaceRoot, `${options.job.runId}-${options.job.executionAttemptId}-`));
+  const workspace = await (0, import_promises37.mkdtemp)(import_node_path93.default.join(workspaceRoot, `${options.job.runId}-${options.job.executionAttemptId}-`));
   const execute = options.execute ?? executeRunnerCommand;
   const environment = sanitizedGitEnvironment(process.env);
   const git2 = async (args) => {
@@ -90303,18 +100739,18 @@ async function checkoutRunnerSource(options) {
   }
 }
 async function assertRunnerWorkspaceDirectories(workspaceRoot) {
-  const { root } = import_node_path92.default.parse(workspaceRoot);
-  const parts = import_node_path92.default.relative(root, workspaceRoot).split(import_node_path92.default.sep).filter(Boolean);
+  const { root } = import_node_path93.default.parse(workspaceRoot);
+  const parts = import_node_path93.default.relative(root, workspaceRoot).split(import_node_path93.default.sep).filter(Boolean);
   let directory = root;
   for (const part of parts) {
-    directory = import_node_path92.default.join(directory, part);
+    directory = import_node_path93.default.join(directory, part);
     const info = await (0, import_promises37.lstat)(directory).catch((error123) => {
       if (error123.code === "ENOENT") return void 0;
       throw error123;
     });
     if (!info) continue;
     if (info.isSymbolicLink()) {
-      const parent = await (0, import_promises37.lstat)(import_node_path92.default.dirname(directory));
+      const parent = await (0, import_promises37.lstat)(import_node_path93.default.dirname(directory));
       const target = await (0, import_promises37.stat)(directory);
       const protectedSystemAlias = process.platform === "darwin" && info.uid === 0 && parent.uid === 0 && (parent.mode & 18) === 0 && target.isDirectory();
       if (!protectedSystemAlias) {
@@ -90327,7 +100763,7 @@ async function assertRunnerWorkspaceDirectories(workspaceRoot) {
 }
 async function executeRunnerCommand(command, args, options) {
   return await new Promise((resolve, reject) => {
-    const child = (0, import_node_child_process8.spawn)(command, args, {
+    const child = (0, import_node_child_process9.spawn)(command, args, {
       cwd: options.cwd,
       env: options.env,
       stdio: ["ignore", "pipe", "pipe"],
@@ -90388,9 +100824,9 @@ async function repositoryRemote(job, repositoryMirrorRoot) {
   if (!repositoryMirrorRoot) {
     return `https://github.com/${job.repository.owner}/${job.repository.name}.git`;
   }
-  const root = import_node_path92.default.resolve(repositoryMirrorRoot);
-  const candidate = import_node_path92.default.resolve(root, job.repository.owner, `${job.repository.name}.git`);
-  if (candidate !== root && !candidate.startsWith(`${root}${import_node_path92.default.sep}`)) {
+  const root = import_node_path93.default.resolve(repositoryMirrorRoot);
+  const candidate = import_node_path93.default.resolve(root, job.repository.owner, `${job.repository.name}.git`);
+  if (candidate !== root && !candidate.startsWith(`${root}${import_node_path93.default.sep}`)) {
     throw new Error("repository mirror path escaped the configured mirror root");
   }
   await assertRunnerWorkspaceDirectories(candidate);
@@ -90416,11 +100852,11 @@ var privateKeyName = "runner-private-key.pem";
 var publicKeyName = "runner-public-key.pem";
 var identityFileName = "runner.json";
 function defaultRunnerIdentityDirectory() {
-  return import_node_path93.default.join(import_node_os9.default.homedir(), ".config", "boardreadyops", "runner");
+  return import_node_path94.default.join(import_node_os9.default.homedir(), ".config", "boardreadyops", "runner");
 }
 async function activateRunnerIdentity(options) {
   const controlPlaneUrl = normalizeControlPlaneUrl(options.controlPlaneUrl).origin;
-  const enrollmentTokenFile = import_node_path93.default.resolve(options.enrollmentTokenFile);
+  const enrollmentTokenFile = import_node_path94.default.resolve(options.enrollmentTokenFile);
   await assertPrivateFile2(enrollmentTokenFile, "runner enrollment token file");
   const enrollmentToken = (await (0, import_promises38.readFile)(enrollmentTokenFile, "utf8")).trim();
   if (enrollmentToken.length < 43 || enrollmentToken.length > 256 || !/^[A-Za-z0-9_-]+$/u.test(enrollmentToken)) {
@@ -90428,11 +100864,11 @@ async function activateRunnerIdentity(options) {
   }
   const capabilities = normalizeCapabilities(options.capabilities ?? []);
   const labels = normalizeCapabilities(options.labels ?? []);
-  const identityDirectory = import_node_path93.default.resolve(options.identityDirectory ?? defaultRunnerIdentityDirectory());
+  const identityDirectory = import_node_path94.default.resolve(options.identityDirectory ?? defaultRunnerIdentityDirectory());
   await prepareIdentityDirectory(identityDirectory);
-  const identityFile = import_node_path93.default.join(identityDirectory, identityFileName);
-  const privateKeyFile = import_node_path93.default.join(identityDirectory, privateKeyName);
-  const publicKeyFile = import_node_path93.default.join(identityDirectory, publicKeyName);
+  const identityFile = import_node_path94.default.join(identityDirectory, identityFileName);
+  const privateKeyFile = import_node_path94.default.join(identityDirectory, privateKeyName);
+  const publicKeyFile = import_node_path94.default.join(identityDirectory, publicKeyName);
   await assertTargetsDoNotExist([identityFile, privateKeyFile, publicKeyFile]);
   const generated = (0, import_node_crypto29.generateKeyPairSync)("ed25519");
   const privateKey = generated.privateKey.export({ type: "pkcs8", format: "pem" }).toString();
@@ -90478,9 +100914,9 @@ async function activateRunnerIdentity(options) {
   };
 }
 async function loadRunnerIdentity(identityFileInput) {
-  const identityFile = import_node_path93.default.resolve(identityFileInput);
-  await assertRunnerWorkspaceDirectories(import_node_path93.default.dirname(identityFile));
-  await assertPrivateDirectory(import_node_path93.default.dirname(identityFile), "runner identity directory");
+  const identityFile = import_node_path94.default.resolve(identityFileInput);
+  await assertRunnerWorkspaceDirectories(import_node_path94.default.dirname(identityFile));
+  await assertPrivateDirectory(import_node_path94.default.dirname(identityFile), "runner identity directory");
   await assertPrivateFile2(identityFile, "runner identity file");
   let value;
   try {
@@ -90489,11 +100925,11 @@ async function loadRunnerIdentity(identityFileInput) {
     throw new Error("runner identity file is not valid JSON");
   }
   const identity = parseIdentity(value);
-  const directory = import_node_path93.default.dirname(identityFile);
+  const directory = import_node_path94.default.dirname(identityFile);
   const privateKeyPath = resolveIdentityChild(directory, identity.privateKeyFile, "privateKeyFile");
   const publicKeyPath = resolveIdentityChild(directory, identity.publicKeyFile, "publicKeyFile");
-  await assertRunnerWorkspaceDirectories(import_node_path93.default.dirname(privateKeyPath));
-  await assertRunnerWorkspaceDirectories(import_node_path93.default.dirname(publicKeyPath));
+  await assertRunnerWorkspaceDirectories(import_node_path94.default.dirname(privateKeyPath));
+  await assertRunnerWorkspaceDirectories(import_node_path94.default.dirname(publicKeyPath));
   await assertPrivateFile2(privateKeyPath, "runner private key file");
   await assertPrivateFile2(publicKeyPath, "runner public key file");
   await loadRunnerPrivateKey(privateKeyPath);
@@ -90549,14 +100985,14 @@ function normalizeCapabilities(values) {
   return normalized;
 }
 function relativeFile(value, name) {
-  if (typeof value !== "string" || value.length < 1 || import_node_path93.default.isAbsolute(value) || value.split(/[\\/]/u).includes("..")) {
+  if (typeof value !== "string" || value.length < 1 || import_node_path94.default.isAbsolute(value) || value.split(/[\\/]/u).includes("..")) {
     throw new Error(`runner identity ${name} must be a relative file within the identity directory`);
   }
   return value;
 }
 function resolveIdentityChild(directory, relative, name) {
-  const resolved = import_node_path93.default.resolve(directory, relative);
-  if (resolved !== directory && !resolved.startsWith(`${directory}${import_node_path93.default.sep}`)) {
+  const resolved = import_node_path94.default.resolve(directory, relative);
+  if (resolved !== directory && !resolved.startsWith(`${directory}${import_node_path94.default.sep}`)) {
     throw new Error(`runner identity ${name} escapes the identity directory`);
   }
   return resolved;
@@ -90605,17 +101041,17 @@ async function writeExclusive(filePath, content, mode) {
 var import_node_crypto31 = require("node:crypto");
 var import_promises41 = require("node:fs/promises");
 var import_node_os10 = __toESM(require("node:os"), 1);
-var import_node_path96 = __toESM(require("node:path"), 1);
+var import_node_path97 = __toESM(require("node:path"), 1);
 init_src();
 
 // src/runner/customer-artifacts.ts
 var import_promises39 = require("node:fs/promises");
-var import_node_path94 = __toESM(require("node:path"), 1);
+var import_node_path95 = __toESM(require("node:path"), 1);
 var maximumLocalArtifactBytes = 64 * 1024 * 1024;
 var uuidPattern2 = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu;
 function inside(parent, candidate) {
-  const relative = import_node_path94.default.relative(parent, candidate);
-  return relative === "" || relative !== ".." && !relative.startsWith(`..${import_node_path94.default.sep}`) && !import_node_path94.default.isAbsolute(relative);
+  const relative = import_node_path95.default.relative(parent, candidate);
+  return relative === "" || relative !== ".." && !relative.startsWith(`..${import_node_path95.default.sep}`) && !import_node_path95.default.isAbsolute(relative);
 }
 async function privateDirectory(directory) {
   const info = await (0, import_promises39.lstat)(directory);
@@ -90637,7 +101073,7 @@ async function stageArtifact(workspace, staging, artifact, index) {
   );
   const filename = `artifact-${String(index + 1).padStart(3, "0")}.bin`;
   try {
-    await (0, import_promises39.writeFile)(import_node_path94.default.join(staging, filename), content, { flag: "wx", mode: 384 });
+    await (0, import_promises39.writeFile)(import_node_path95.default.join(staging, filename), content, { flag: "wx", mode: 384 });
   } finally {
     content.fill(0);
   }
@@ -90656,7 +101092,7 @@ async function persistCustomerRunnerArtifacts(input3) {
     throw new Error("customer artifact destination requires canonical run and attempt UUIDs");
   }
   if (input3.artifacts.length > 100) throw new Error("too many customer artifacts");
-  const root = import_node_path94.default.resolve(input3.root);
+  const root = import_node_path95.default.resolve(input3.root);
   const workspace = await (0, import_promises39.realpath)(input3.workspace);
   await assertRunnerWorkspaceDirectories(root);
   await (0, import_promises39.mkdir)(root, { recursive: true, mode: 448 });
@@ -90666,12 +101102,12 @@ async function persistCustomerRunnerArtifacts(input3) {
   if (inside(realRoot, workspace) || inside(workspace, realRoot)) {
     throw new Error("customer artifact root must not overlap the temporary source workspace");
   }
-  const runRoot = import_node_path94.default.join(root, input3.job.runId);
+  const runRoot = import_node_path95.default.join(root, input3.job.runId);
   await (0, import_promises39.mkdir)(runRoot, { mode: 448 }).catch((error123) => {
     if (error123.code !== "EEXIST") throw error123;
   });
   await privateDirectory(runRoot);
-  const claimPath = import_node_path94.default.join(runRoot, `.claim-${input3.job.executionAttemptId}`);
+  const claimPath = import_node_path95.default.join(runRoot, `.claim-${input3.job.executionAttemptId}`);
   let claim3;
   try {
     claim3 = await (0, import_promises39.open)(claimPath, "wx", 384);
@@ -90683,13 +101119,13 @@ async function persistCustomerRunnerArtifacts(input3) {
   }
   try {
     await claim3.close();
-    const destination = import_node_path94.default.join(runRoot, input3.job.executionAttemptId);
+    const destination = import_node_path95.default.join(runRoot, input3.job.executionAttemptId);
     const existing = await (0, import_promises39.lstat)(destination).catch((error123) => {
       if (error123.code === "ENOENT") return void 0;
       throw error123;
     });
     if (existing) throw new Error("customer artifacts for this run attempt already exist");
-    const staging = await (0, import_promises39.mkdtemp)(import_node_path94.default.join(runRoot, ".pending-"));
+    const staging = await (0, import_promises39.mkdtemp)(import_node_path95.default.join(runRoot, ".pending-"));
     try {
       const manifestArtifacts = await input3.artifacts.reduce(
         async (previous, artifact, index) => {
@@ -90708,7 +101144,7 @@ async function persistCustomerRunnerArtifacts(input3) {
         executionAttemptId: input3.job.executionAttemptId,
         artifacts: manifestArtifacts
       };
-      await (0, import_promises39.writeFile)(import_node_path94.default.join(staging, "manifest.json"), `${JSON.stringify(manifest, null, 2)}
+      await (0, import_promises39.writeFile)(import_node_path95.default.join(staging, "manifest.json"), `${JSON.stringify(manifest, null, 2)}
 `, {
         flag: "wx",
         mode: 384
@@ -90727,9 +101163,9 @@ async function persistCustomerRunnerArtifacts(input3) {
 
 // src/runner/draft-attestation.ts
 var import_node_crypto30 = require("node:crypto");
-var import_node_fs14 = require("node:fs");
+var import_node_fs15 = require("node:fs");
 var import_promises40 = require("node:fs/promises");
-var import_node_path95 = __toESM(require("node:path"), 1);
+var import_node_path96 = __toESM(require("node:path"), 1);
 var domain3 = "boardreadyops-runner-draft-receipt-v1\n";
 var uuid8 = external_exports.string().uuid();
 var sha2563 = external_exports.string().regex(/^[0-9a-f]{64}$/u);
@@ -90768,13 +101204,13 @@ async function createManufacturingDraftReceiptArtifact(input3) {
   if (archive.kind !== "archive" || archive.role !== "draft-manufacturing" || archive.contentType !== "application/zip") {
     throw new Error("draft provenance must reference a draft manufacturing ZIP");
   }
-  const workspace = await (0, import_promises40.realpath)(import_node_path95.default.resolve(input3.workspace));
-  const archivePath = await (0, import_promises40.realpath)(import_node_path95.default.resolve(archive.filePath));
-  const relative = import_node_path95.default.relative(workspace, archivePath);
-  if (!relative || relative.startsWith("..") || import_node_path95.default.isAbsolute(relative) || relative.split(import_node_path95.default.sep).includes("..")) {
+  const workspace = await (0, import_promises40.realpath)(import_node_path96.default.resolve(input3.workspace));
+  const archivePath = await (0, import_promises40.realpath)(import_node_path96.default.resolve(archive.filePath));
+  const relative = import_node_path96.default.relative(workspace, archivePath);
+  if (!relative || relative.startsWith("..") || import_node_path96.default.isAbsolute(relative) || relative.split(import_node_path96.default.sep).includes("..")) {
     throw new Error("draft archive escaped the disposable runner checkout");
   }
-  const handle = await (0, import_promises40.open)(archivePath, import_node_fs14.constants.O_RDONLY | (import_node_fs14.constants.O_NOFOLLOW ?? 0));
+  const handle = await (0, import_promises40.open)(archivePath, import_node_fs15.constants.O_RDONLY | (import_node_fs15.constants.O_NOFOLLOW ?? 0));
   let data;
   try {
     const stats = await handle.stat();
@@ -90804,7 +101240,7 @@ async function createManufacturingDraftReceiptArtifact(input3) {
   );
   const content = Buffer.from(`${JSON.stringify(receipt)}
 `, "utf8");
-  const filePath = import_node_path95.default.join(import_node_path95.default.dirname(archivePath), "manufacturing-draft-receipt.json");
+  const filePath = import_node_path96.default.join(import_node_path96.default.dirname(archivePath), "manufacturing-draft-receipt.json");
   await (0, import_promises40.writeFile)(filePath, content, { flag: "wx", mode: 384 });
   return {
     kind: "attestation",
@@ -90848,7 +101284,7 @@ async function validateManufacturingDraftJob(client, job, enabled2) {
   throw new Error("Manufacturing draft upload is refused for private or safe-mode jobs");
 }
 function defaultRunnerWorkspaceRoot() {
-  return import_node_path96.default.join(import_node_os10.default.homedir(), ".cache", "boardreadyops", "runner-workspaces");
+  return import_node_path97.default.join(import_node_os10.default.homedir(), ".cache", "boardreadyops", "runner-workspaces");
 }
 async function runRunnerWorkerOnce(options, overrides = {}) {
   const dependencies = { ...defaultDependencies2, ...overrides };
@@ -90863,7 +101299,7 @@ async function runRunnerWorkerOnce(options, overrides = {}) {
   const client = dependencies.createClient(identity, privateKey, options.runnerVersion);
   const heartbeatSeconds = boundedSeconds(options.heartbeatSeconds ?? 30, "heartbeatSeconds", 5, 300);
   const workspaceRoot = runnerActiveWorkspaceRoot(
-    import_node_path96.default.resolve(options.workspaceRoot ?? defaultRunnerWorkspaceRoot()),
+    import_node_path97.default.resolve(options.workspaceRoot ?? defaultRunnerWorkspaceRoot()),
     identity.runnerId
   );
   const claim3 = await client.claim({
@@ -91045,7 +101481,7 @@ async function serveRunnerWorker(options, overrides = {}) {
   const identity = await dependencies.loadIdentity(options.identityFile);
   if (options.signal?.aborted) return;
   const recovered = await dependencies.recoverCrashWorkspaces(
-    import_node_path96.default.resolve(options.workspaceRoot ?? defaultRunnerWorkspaceRoot()),
+    import_node_path97.default.resolve(options.workspaceRoot ?? defaultRunnerWorkspaceRoot()),
     identity.runnerId
   );
   if (recovered > 0) {
@@ -91116,10 +101552,10 @@ async function publishArtifacts(client, job, artifacts, workspace) {
   const workspacePath2 = await (0, import_promises41.realpath)(workspace);
   const validatedArtifacts = await Promise.all(
     artifacts.map(async (artifact) => {
-      await assertRunnerWorkspaceDirectories(import_node_path96.default.dirname(import_node_path96.default.resolve(artifact.filePath)));
+      await assertRunnerWorkspaceDirectories(import_node_path97.default.dirname(import_node_path97.default.resolve(artifact.filePath)));
       const actualPath = await (0, import_promises41.realpath)(artifact.filePath);
-      const relative = import_node_path96.default.relative(workspacePath2, actualPath);
-      if (relative === "" || relative === ".." || relative.startsWith(`..${import_node_path96.default.sep}`) || import_node_path96.default.isAbsolute(relative)) {
+      const relative = import_node_path97.default.relative(workspacePath2, actualPath);
+      if (relative === "" || relative === ".." || relative.startsWith(`..${import_node_path97.default.sep}`) || import_node_path97.default.isAbsolute(relative)) {
         throw new Error("runner cloud artifact escaped the source workspace");
       }
       const info = await (0, import_promises41.lstat)(artifact.filePath);
@@ -91277,12 +101713,12 @@ async function bestEffortRelinquish(client, job, reason, message2) {
   }).catch(() => void 0);
 }
 function runnerActiveWorkspaceRoot(workspaceRoot, runnerId) {
-  return import_node_path96.default.join(import_node_path96.default.resolve(workspaceRoot), ".boardreadyops-active", runnerId);
+  return import_node_path97.default.join(import_node_path97.default.resolve(workspaceRoot), ".boardreadyops-active", runnerId);
 }
 async function recoverRunnerCrashWorkspaces(workspaceRoot, runnerId) {
-  const root = import_node_path96.default.resolve(workspaceRoot);
+  const root = import_node_path97.default.resolve(workspaceRoot);
   await assertRunnerWorkspaceDirectories(root);
-  const namespace = import_node_path96.default.join(root, ".boardreadyops-active");
+  const namespace = import_node_path97.default.join(root, ".boardreadyops-active");
   const namespaceInfo = await (0, import_promises41.lstat)(namespace).catch((error123) => {
     if (error123.code === "ENOENT") return void 0;
     throw error123;
@@ -91349,12 +101785,12 @@ var RunnerShutdownError = class extends Error {
 // src/cli/runner-pipeline.ts
 var import_node_crypto32 = require("node:crypto");
 var import_promises43 = require("node:fs/promises");
-var import_node_path98 = __toESM(require("node:path"), 1);
+var import_node_path99 = __toESM(require("node:path"), 1);
 var import_node_stream = require("node:stream");
 
 // src/cli/runner-manufacturing-draft.ts
 var import_promises42 = require("node:fs/promises");
-var import_node_path97 = __toESM(require("node:path"), 1);
+var import_node_path98 = __toESM(require("node:path"), 1);
 async function prepareRunnerManufacturingDraft(workspace, job, options) {
   options.signal?.throwIfAborted();
   if (job.safeMode.enabled || job.repository.private || job.sourceMode !== "customer_checkout" || !options.requireKicad) {
@@ -91375,12 +101811,12 @@ async function prepareRunnerManufacturingDraft(workspace, job, options) {
     throw new Error(decision.message);
   }
   options.signal?.throwIfAborted();
-  await (0, import_promises42.appendFile)(import_node_path97.default.join(workspace, ".git", "info", "exclude"), "\n/.boardreadyops-runner/\n");
+  await (0, import_promises42.appendFile)(import_node_path98.default.join(workspace, ".git", "info", "exclude"), "\n/.boardreadyops-runner/\n");
   const generated = await runGenerate(
     { schemaVersion: 1, steps: [{ kind: "gerbers" }, { kind: "drill" }] },
     {
-      outputDir: import_node_path97.default.join(workspace, ".boardreadyops-runner", job.executionAttemptId, "manufacturing", "outputs"),
-      boardFile: import_node_path97.default.resolve(workspace, projects[0].boardFiles[0]),
+      outputDir: import_node_path98.default.join(workspace, ".boardreadyops-runner", job.executionAttemptId, "manufacturing", "outputs"),
+      boardFile: import_node_path98.default.resolve(workspace, projects[0].boardFiles[0]),
       gitRoot: workspace,
       reviewedSourceSha: job.repository.commitSha,
       kicadVersion: decision.fullVersion,
@@ -91393,7 +101829,7 @@ async function prepareRunnerManufacturingDraft(workspace, job, options) {
     root: workspace,
     generated,
     sourceCommitSha: job.repository.commitSha,
-    destination: import_node_path97.default.join(workspace, ".boardreadyops-runner", job.executionAttemptId, "manufacturing-draft.zip")
+    destination: import_node_path98.default.join(workspace, ".boardreadyops-runner", job.executionAttemptId, "manufacturing-draft.zip")
   });
   return {
     kind: "archive",
@@ -91411,27 +101847,27 @@ async function prepareRunnerManufacturingDraft(workspace, job, options) {
 async function executeRunnerPipeline(workspace, job, options) {
   options.signal?.throwIfAborted();
   const manufacturingDraft = options.manufacturingDraftUpload ? await prepareRunnerManufacturingDraft(workspace, job, options) : void 0;
-  const relativeOutputDirectory = import_node_path98.default.join(".boardreadyops-runner", job.executionAttemptId);
-  const outputDirectory2 = import_node_path98.default.join(workspace, relativeOutputDirectory);
+  const relativeOutputDirectory = import_node_path99.default.join(".boardreadyops-runner", job.executionAttemptId);
+  const outputDirectory2 = import_node_path99.default.join(workspace, relativeOutputDirectory);
   await (0, import_promises43.mkdir)(outputDirectory2, { recursive: true, mode: 448 });
   const targets = [
     {
       kind: "report/json",
       name: "boardreadyops-result.json",
       role: "primary",
-      relative: import_node_path98.default.join(relativeOutputDirectory, "result.json")
+      relative: import_node_path99.default.join(relativeOutputDirectory, "result.json")
     },
     {
       kind: "report/sarif",
       name: "boardreadyops-result.sarif",
       role: "sarif",
-      relative: import_node_path98.default.join(relativeOutputDirectory, "result.sarif")
+      relative: import_node_path99.default.join(relativeOutputDirectory, "result.sarif")
     },
     {
       kind: "report/markdown",
       name: "boardreadyops-result.md",
       role: "summary",
-      relative: import_node_path98.default.join(relativeOutputDirectory, "result.md")
+      relative: import_node_path99.default.join(relativeOutputDirectory, "result.md")
     }
   ];
   const output3 = new import_node_stream.Writable({ write: (_chunk, _encoding, callback) => callback() });
@@ -91455,11 +101891,11 @@ async function executeRunnerPipeline(workspace, job, options) {
     options.signal ? { signal: options.signal } : {}
   );
   options.signal?.throwIfAborted();
-  const report = await readRunReport(import_node_path98.default.join(workspace, targets[0].relative));
+  const report = await readRunReport(import_node_path99.default.join(workspace, targets[0].relative));
   const runnerReport = report ? runnerReportFromResult(report) : void 0;
   const artifacts = [];
   for (const target of targets) {
-    const filePath = import_node_path98.default.join(workspace, target.relative);
+    const filePath = import_node_path99.default.join(workspace, target.relative);
     const artifact = await runnerArtifact(filePath, target.kind, target.name, target.role).catch(() => void 0);
     if (artifact) artifacts.push(artifact);
   }
@@ -91548,12 +101984,12 @@ async function readRunReport(filePath) {
 async function runnerIssueEnrollmentCommand(options, streams) {
   try {
     const issued = await issueRunnerEnrollment({
-      databaseUrlFile: import_node_path99.default.resolve(options.databaseUrlFile),
+      databaseUrlFile: import_node_path100.default.resolve(options.databaseUrlFile),
       installationId: options.installationId,
       name: options.name,
       scope: options.scope,
       allowedRepositories: options.repository ?? [],
-      tokenOutputFile: import_node_path99.default.resolve(options.tokenOutput),
+      tokenOutputFile: import_node_path100.default.resolve(options.tokenOutput),
       ...options.ttlSeconds === void 0 ? {} : { ttlSeconds: options.ttlSeconds }
     });
     writeRunnerOutput(
@@ -91577,7 +102013,7 @@ async function runnerIssueEnrollmentCommand(options, streams) {
 async function runnerRevokeRegistrationCommand(options, streams) {
   try {
     const revoked = await revokeRunnerRegistration({
-      databaseUrlFile: import_node_path99.default.resolve(options.databaseUrlFile),
+      databaseUrlFile: import_node_path100.default.resolve(options.databaseUrlFile),
       installationId: options.installationId,
       registrationId: options.registrationId,
       actorId: options.actorId,
@@ -91600,8 +102036,8 @@ async function runnerActivateCommand(options, streams) {
   try {
     const activated = await activateRunnerIdentity({
       controlPlaneUrl: options.url,
-      enrollmentTokenFile: import_node_path99.default.resolve(options.enrollmentTokenFile),
-      identityDirectory: import_node_path99.default.resolve(options.identityDir ?? defaultRunnerIdentityDirectory()),
+      enrollmentTokenFile: import_node_path100.default.resolve(options.enrollmentTokenFile),
+      identityDirectory: import_node_path100.default.resolve(options.identityDir ?? defaultRunnerIdentityDirectory()),
       capabilities: options.capability ?? [],
       labels: options.label ?? []
     });
@@ -91681,21 +102117,21 @@ function workerOptions(options) {
     identityFile: identityPath(options),
     runnerVersion: boardReadyVersion,
     workspaceRoot: workspacePath(options),
-    ...options.repositoryMirrorRoot === void 0 ? {} : { repositoryMirrorRoot: import_node_path99.default.resolve(options.repositoryMirrorRoot) },
+    ...options.repositoryMirrorRoot === void 0 ? {} : { repositoryMirrorRoot: import_node_path100.default.resolve(options.repositoryMirrorRoot) },
     ...options.heartbeatSeconds === void 0 ? {} : { heartbeatSeconds: options.heartbeatSeconds },
     ...options.pollSeconds === void 0 ? {} : { pollSeconds: options.pollSeconds },
     requireKicad: options.requireKicad ?? true,
     keepWorkspace: options.keepWorkspace ?? false,
     ...options.manufacturingDraftUpload ? { manufacturingDraftUpload: true } : {},
     artifactMode: options.artifactMode ?? "control-plane",
-    ...options.customerArtifactRoot ? { customerArtifactRoot: import_node_path99.default.resolve(options.customerArtifactRoot) } : {}
+    ...options.customerArtifactRoot ? { customerArtifactRoot: import_node_path100.default.resolve(options.customerArtifactRoot) } : {}
   };
 }
 function identityPath(options) {
-  return import_node_path99.default.resolve(options.identity ?? import_node_path99.default.join(defaultRunnerIdentityDirectory(), "runner.json"));
+  return import_node_path100.default.resolve(options.identity ?? import_node_path100.default.join(defaultRunnerIdentityDirectory(), "runner.json"));
 }
 function workspacePath(options) {
-  return import_node_path99.default.resolve(options.workspaceRoot ?? defaultRunnerWorkspaceRoot());
+  return import_node_path100.default.resolve(options.workspaceRoot ?? defaultRunnerWorkspaceRoot());
 }
 function createRunnerLogger(stream, format) {
   return (event, fields = {}) => {
@@ -91723,7 +102159,7 @@ function safeMessage(error123) {
 }
 
 // src/cli/commands/sbom.ts
-var import_node_path100 = __toESM(require("node:path"), 1);
+var import_node_path101 = __toESM(require("node:path"), 1);
 init_t();
 
 // src/report/component-identity.ts
@@ -91986,7 +102422,7 @@ async function sbomCommand(pathInput, options, streams) {
     return 2;
   }
   const locale = resolveLocale();
-  const root = await canonicalRoot(import_node_path100.default.resolve(normalizePathInput(pathInput ?? ".")));
+  const root = await canonicalRoot(import_node_path101.default.resolve(normalizePathInput(pathInput ?? ".")));
   const loaded = await loadConfig(root, options.config);
   if (loaded.errors.length > 0) {
     for (const error123 of loaded.errors) {
@@ -92020,7 +102456,7 @@ async function writeHbom(root, output3, content, stdout) {
     stdout.write(content);
     return;
   }
-  await writeTextFile(import_node_path100.default.resolve(root, normalizePathInput(output3)), content);
+  await writeTextFile(import_node_path101.default.resolve(root, normalizePathInput(output3)), content);
 }
 
 // schemas/agent-plan.schema.json
@@ -93824,11 +104260,11 @@ function assuranceLine(profile) {
 
 // src/cli/commands/verify-export-attestation.ts
 var import_promises44 = __toESM(require("node:fs/promises"), 1);
-var import_node_path101 = __toESM(require("node:path"), 1);
+var import_node_path102 = __toESM(require("node:path"), 1);
 init_path();
 async function exportVerifyCommand(pathInput, options, streams) {
   try {
-    const root = await import_promises44.default.realpath(import_node_path101.default.resolve(normalizePathInput(pathInput)));
+    const root = await import_promises44.default.realpath(import_node_path102.default.resolve(normalizePathInput(pathInput)));
     const attempt = Number(options.runAttempt);
     const result = await verifyReviewedExportAttestation({
       root,
@@ -93877,6 +104313,9 @@ function registerAllCommands(program2, streams) {
   });
   program2.command("fix").argument("[path]", "directory to fix").option("--config <path>", "boardreadyops.yml location").option("--rule <id>", "restrict to rule", collectOption, []).option("--dry-run", "print planned diffs without writing files").option("--interactive", "prompt before applying planned diffs").option("--commit", "commit applied fixes with git").option("--allow-dirty", "allow fixes when the git workspace is dirty").option("--drc-report <path>", "KiCad DRC JSON report with suggested fixes").action(async (pathInput, options) => {
     process.exitCode = await fixCommand(pathInput, options, streams);
+  });
+  program2.command("mcp").description("serve the read-only checks to an AI assistant on this computer (MCP over stdio)").action(async () => {
+    process.exitCode = await mcpCommand();
   });
   program2.command("doctor").option("--format <format>", "text or json", "text").option("--check <name>", "run one doctor check").option("--config <path>", "boardreadyops.yml location").action(async (options) => {
     process.exitCode = await doctorCommand(options, streams);
@@ -94121,6 +104560,7 @@ function rewriteDefaultCommand(argv) {
     "export-checksums",
     "verify-export-attestation",
     "init",
+    "mcp",
     "baseline",
     "runner",
     "review",
@@ -94139,7 +104579,7 @@ function isCommanderDisplay(error123) {
   return error123 instanceof Error && "code" in error123 && (error123.code === "commander.helpDisplayed" || error123.code === "commander.version");
 }
 var cliEntry = process.argv.at(1);
-var cliEntryName = cliEntry ? import_node_path102.default.basename(cliEntry) : "";
+var cliEntryName = cliEntry ? import_node_path103.default.basename(cliEntry) : "";
 if (cliEntry && !process.env.VITEST && (cliEntryName === "boardreadyops" || cliEntryName === "index.ts" || cliEntryName === "index.js" || cliEntryName === "index.cjs")) {
   void runCli(process.argv.slice(2)).then((code) => {
     process.exitCode = code;

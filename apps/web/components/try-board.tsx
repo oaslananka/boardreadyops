@@ -14,7 +14,8 @@ import { hasDesign } from "../lib/board-check/project-files.js";
 import { Button } from "./ui/button.js";
 import { NativeSelect } from "./ui/native-select.js";
 
-export type TryBoardRepository = Readonly<{ id: string; fullName: string }>;
+/** A repository to check instead of an upload: its name and the address that starts the check. */
+export type TryBoardRepository = Readonly<{ fullName: string; checkPath: string }>;
 
 type State = { step: "ready"; problem?: string } | { step: "working" } | { step: "done"; answer: CheckAnswer };
 
@@ -152,9 +153,8 @@ export function TryBoard({ repository }: Readonly<{ repository?: TryBoardReposit
             className="mt-4"
             size="lg"
             onClick={() => {
-              void run(() =>
-                requestCheck(`/api/v1/repositories/${encodeURIComponent(repository.id)}/check?for=${manufacturer}`),
-              );
+              const join = repository.checkPath.includes("?") ? "&" : "?";
+              void run(() => requestCheck(`${repository.checkPath}${join}for=${manufacturer}`));
             }}
           >
             Check this repository now

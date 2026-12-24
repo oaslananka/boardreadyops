@@ -9,12 +9,13 @@ export function manufacturerFrom(value: string | null): Manufacturer {
 }
 
 /** Why there is no order package: the exit code of `boardreadyops order`. */
-export type BoardCheck = Readonly<{ report: Buffer; order?: Buffer; orderCode?: number }>;
+export type BoardCheck = Readonly<{ report: Buffer; findings?: Buffer; order?: Buffer; orderCode?: number }>;
 
 // The home of the machine's only user; the image runs everything as that user.
 const HOME = "/home/kicad";
 const FOLDER = `${HOME}/project`;
 const REPORT = `${HOME}/report.html`;
+const FINDINGS = `${HOME}/findings.json`;
 const ORDER = `${HOME}/order.zip`;
 const COMMAND_MS = 100_000;
 
@@ -29,10 +30,12 @@ export async function checkBoard(
     await machine.run("mkdir", ["-p", FOLDER], HOME, COMMAND_MS);
     await machine.write(FOLDER, files);
     // Safe mode: the project is somebody's upload, so no plugin of it runs.
-    const flags = ["--safe-mode", "--no-open", "--fail-on", "never", "--quiet", "--html", REPORT];
+    const outputs = ["--html", REPORT, "--json", FINDINGS];
+    const flags = ["--safe-mode", "--no-open", "--fail-on", "never", "--quiet", ...outputs];
     await machine.run("boardreadyops", ["check", ".", ...flags], FOLDER, COMMAND_MS);
     const report = await machine.read(REPORT);
     if (!report) throw new Error("The check wrote no report.");
+    const findings = await machine.read(FINDINGS);
     // The order command refuses a board that is not ready, and then there is no package.
     const orderCode = await machine.run(
       "boardreadyops",
@@ -41,7 +44,7 @@ export async function checkBoard(
       COMMAND_MS,
     );
     const order = await machine.read(ORDER);
-    return { report, ...(order ? { order } : { orderCode }) };
+    return { report, ...(findings ? { findings } : {}), ...(order ? { order } : { orderCode }) };
   } finally {
     // The machine also ends by itself after a few minutes.
     await machine.stop().catch((error: unknown) => {
