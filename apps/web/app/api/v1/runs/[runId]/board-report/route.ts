@@ -1,6 +1,4 @@
-import { loadBoardReport } from "../../../../../../lib/board-report.js";
-import { loadRunDashboard, runDashboardLoaderDependencies } from "../../../../../../lib/run-dashboard.js";
-import { viewerAuthorization } from "../../../../../../lib/viewer-authorization.js";
+import { loadViewableBoardReport } from "../../../../../../lib/viewable-board-report.js";
 
 export const dynamic = "force-dynamic";
 
@@ -9,15 +7,7 @@ export const dynamic = "force-dynamic";
  * headers of this path are set in next.config.mjs.
  */
 export async function GET(_request: Request, { params }: { params: Promise<{ runId: string }> }): Promise<Response> {
-  const { runId } = await params;
-  const viewer = await viewerAuthorization();
-  const result = await loadRunDashboard(
-    runId,
-    process.env,
-    {},
-    { ...runDashboardLoaderDependencies, authorizeRepository: viewer.authorizeRepository },
-  );
-  const report = result.state === "found" ? await loadBoardReport(result.run) : undefined;
+  const report = await loadViewableBoardReport((await params).runId);
   if (!report) return new Response("No board report is available for this run.", { status: 404 });
   // Sent as a stream: a large board report is bigger than a buffered function response may be.
   return new Response(new Blob([report]).stream(), {

@@ -243,7 +243,9 @@ export function ProductNavigation() {
                   aria-controls="nav-advanced-items"
                   aria-label={advancedOpen ? "Hide advanced tools" : "Show advanced tools"}
                   title={compact ? "Advanced tools" : undefined}
-                  onClick={() => setAdvancedOpen((open) => !open)}
+                  onClick={() => {
+                    setAdvancedOpen((open) => !open);
+                  }}
                 >
                   <ProductIcon name="policies" />
                   {!compact && <span className="ml-2">Advanced tools {advancedOpen ? "−" : "+"}</span>}
