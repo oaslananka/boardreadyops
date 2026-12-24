@@ -28,7 +28,11 @@ export default async function AdminPage() {
   const operators = platformAdminIds();
 
   const summary: readonly [string, number | string, string?][] = [
-    ["Signed-in users", userTotals?.users ?? "–", userTotals ? `${userTotals.usersActive30Days} in the last 30 days` : ""],
+    [
+      "Signed-in users",
+      userTotals?.users ?? "–",
+      userTotals ? `${userTotals.usersActive30Days} in the last 30 days` : "",
+    ],
     ["Accounts with the app", totals.accounts],
     ["Repositories", totals.repositories],
     ["Checks run", totals.runs, `${totals.runs30Days} in the last 30 days`],
