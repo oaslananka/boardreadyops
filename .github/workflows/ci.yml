@@ -249,6 +249,9 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
           package-manager-cache: false
+      - name: Install Corepack, which Node 25 and later no longer ship
+        if: ${{ matrix.node-version >= 25 }}
+        run: npm install --global corepack@0.37.0
       - run: corepack enable
       - run: node scripts/toolchain.mjs corepack-install
       - run: corepack pnpm run deps:install-ci
