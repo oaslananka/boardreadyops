@@ -8,7 +8,8 @@ export function manufacturerFrom(value: string | null): Manufacturer {
   return manufacturers.find((id) => id === value) ?? "jlcpcb";
 }
 
-export type BoardCheck = Readonly<{ report: Buffer; order?: Buffer }>;
+/** Why there is no order package: the exit code of `boardreadyops order`. */
+export type BoardCheck = Readonly<{ report: Buffer; order?: Buffer; orderCode?: number }>;
 
 const FOLDER = "/tmp/project";
 const REPORT = "/tmp/report.html";
@@ -31,14 +32,14 @@ export async function checkBoard(
     const report = await machine.read(REPORT);
     if (!report) throw new Error("The check wrote no report.");
     // The order command refuses a board that is not ready, and then there is no package.
-    await machine.run(
+    const orderCode = await machine.run(
       "boardreadyops",
       ["order", ".", "--for", manufacturer, "--out", ORDER, "--quiet"],
       FOLDER,
       COMMAND_MS,
     );
     const order = await machine.read(ORDER);
-    return { report, ...(order ? { order } : {}) };
+    return { report, ...(order ? { order } : { orderCode }) };
   } finally {
     // The machine also ends by itself after a few minutes.
     await machine.stop().catch((error: unknown) => {
@@ -54,6 +55,8 @@ export function boardCheckResponse(check: BoardCheck, manufacturer: Manufacturer
   if (check.order) {
     const archive = new Blob([new Uint8Array(check.order)], { type: "application/zip" });
     form.set("order", archive, `order-${manufacturer}.zip`);
+  } else if (check.orderCode !== undefined) {
+    form.set("orderCode", String(check.orderCode));
   }
   const answer = new Response(form);
   return new Response(answer.body, {

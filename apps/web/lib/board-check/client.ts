@@ -3,7 +3,7 @@ import { readProjectZip } from "./zip-reader.js";
 
 export type Picked = Readonly<{ file: File; path: string }>;
 
-export type CheckAnswer = Readonly<{ report: string; order?: File }>;
+export type CheckAnswer = Readonly<{ report: string; order?: File; orderCode?: string }>;
 
 const MAX_ARCHIVE_BYTES = 300_000_000;
 
@@ -78,5 +78,10 @@ export async function requestCheck(url: string, body?: Blob): Promise<CheckAnswe
   const report = form.get("report");
   if (!(report instanceof File)) throw new Error("The board could not be checked.");
   const order = form.get("order");
-  return { report: await report.text(), ...(order instanceof File ? { order } : {}) };
+  const orderCode = form.get("orderCode");
+  return {
+    report: await report.text(),
+    ...(order instanceof File ? { order } : {}),
+    ...(typeof orderCode === "string" ? { orderCode } : {}),
+  };
 }

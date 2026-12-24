@@ -40,6 +40,15 @@ function Elapsed() {
   return <span className="tabular-nums">{seconds} s</span>;
 }
 
+/** The exit codes of `boardreadyops order`, in the words of this page. */
+function noOrderReason(code: string | undefined): string {
+  if (code === "1") return "No order package yet: the report shows what to fix before ordering.";
+  if (code === "2") {
+    return "No order package: it needs one KiCad project with a board and a schematic. Upload that project's folder alone.";
+  }
+  return "No order package: the files for the manufacturer could not be exported.";
+}
+
 /** Drop a project, or name a repository, and read the report on the same page. */
 export function TryBoard({ repository }: Readonly<{ repository?: TryBoardRepository }>) {
   const [state, setState] = useState<State>({ step: "ready" });
@@ -110,14 +119,18 @@ export function TryBoard({ repository }: Readonly<{ repository?: TryBoardReposit
         <p className="text-sm text-muted-foreground">
           {order
             ? "Nothing blocks an order. Look at the manufacturer's preview before you pay."
-            : "No order package: the report shows what to fix first, or what could not be exported."}
+            : noOrderReason(state.answer.orderCode)}
         </p>
-        <iframe
-          title="Board report"
-          srcDoc={report}
-          sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
-          className="h-[85vh] w-full rounded-xl border border-border bg-card"
-        />
+        {/* A large report takes a moment to draw; the words behind it are covered once it has. */}
+        <div className="relative">
+          <p className="absolute inset-x-0 top-16 text-center text-sm text-muted-foreground">Opening the report…</p>
+          <iframe
+            title="Board report"
+            srcDoc={report}
+            sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
+            className="relative h-[85vh] w-full rounded-xl border border-border bg-transparent"
+          />
+        </div>
       </div>
     );
   }

@@ -11,7 +11,8 @@ export const MAX_PROJECT_FILES = 800;
 
 const DESIGN_FILE = /\.(?:kicad_pcb|kicad_sch|kicad_pro|kicad_dru|kicad_sym|kicad_mod|kicad_wks)$/iu;
 const NAMED_FILES = new Set(["sym-lib-table", "fp-lib-table", "boardreadyops.yml"]);
-const SKIPPED_FOLDER = /^(?:\..*|__MACOSX|.*-backups)$/u;
+// KiCad keeps earlier copies of a design in the backup folders; they are not the project.
+const SKIPPED_FOLDER = /^(?:\..*|__MACOSX|.*-backups|_restore_backup.*)$/u;
 
 /** A relative path inside the project, with no way out of it. */
 function isSafePath(path: string): boolean {

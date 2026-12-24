@@ -83,6 +83,7 @@ describe("files of an uploaded project", () => {
       "firmware/main.c",
       ".git/a.kicad_pcb",
       "board-backups/a.kicad_pcb",
+      "hw/_restore_backup_2026-08-15T11-41-33-522/a.kicad_pcb",
       "__MACOSX/a.kicad_pcb",
       "hw//a.kicad_pcb",
       "secrets.env",
@@ -223,6 +224,15 @@ describe("a web check", () => {
     expect(machine.commands[1]).toContain("--safe-mode");
     expect(machine.commands[2]).toEqual(expect.arrayContaining(["order", "--for", "pcbway"]));
     expect(machine.stopped).toBe(true);
+  });
+
+  it("passes on why there is no order package", async () => {
+    const machine = fakeMachine({ "/tmp/report.html": "<html>" });
+    machine.run = async (_command, args) => (args[0] === "order" ? 2 : 0);
+    const check = await checkBoard([], "jlcpcb", async () => machine);
+    expect(check.orderCode).toBe(2);
+    vi.stubGlobal("fetch", async () => boardCheckResponse(check, "jlcpcb"));
+    await expect(requestCheck("/api/try")).resolves.toEqual({ report: "<html>", orderCode: "2" });
   });
 
   it("removes the machine when the check fails", async () => {
