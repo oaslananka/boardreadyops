@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { boardOutlineBounds, boardOutlinePath } from "../../../src/kicad/board-outline.js";
+import { describePcb } from "../../../src/kicad/pcb.js";
 import { parseKicadDocument } from "../../../src/kicad/project-model.js";
 
 function boundsOf(primitives: string): { minX: number; minY: number; maxX: number; maxY: number } | undefined {
@@ -151,5 +152,38 @@ describe("boardOutlineBounds", () => {
       maxX: 1,
       maxY: 1,
     });
+  });
+});
+
+describe("board edges that footprints bring", () => {
+  const footprint = (at: string, shapes: string) => `(footprint "edge" (layer "F.Cu") (at ${at}) ${shapes})`;
+  const fp = (head: string, body: string) => `(fp_${head} ${body} (layer "Edge.Cuts"))`;
+
+  it("are placed and turned with their footprint", () => {
+    const line = footprint("10 20 90", fp("line", "(start 0 0) (end 4 0)"));
+    const rest = [
+      edge("line", "(start 10 16) (end 16 16)"),
+      edge("line", "(start 16 16) (end 16 20)"),
+      edge("line", "(start 16 20) (end 10 20)"),
+    ].join(" ");
+    expect(pathOf(`${rest} ${line}`)).toBe("M10 16L16 16L16 20L10 20L10 16Z");
+    expect(describePcb(parseKicadDocument(`(kicad_pcb ${rest} ${line})`, "pcb")).outlineClosed).toBe(true);
+    expect(describePcb(parseKicadDocument(`(kicad_pcb ${rest})`, "pcb")).outlineClosed).toBe(false);
+  });
+
+  it("count towards the size of the board", () => {
+    const shapes = [
+      footprint("5 5", fp("rect", "(start 0 0) (end 2 1)")),
+      footprint("20 5 180", fp("circle", "(center 1 0) (end 2 0)")),
+      footprint("0 0", fp("poly", "(pts (xy 1 1) (xy 2 1) (xy 2 2))")),
+      footprint("0 0", fp("curve", "(pts (xy 3 3) (xy 4 3) (xy 4 4) (xy 3 4))")),
+      footprint("30 30", fp("arc", "(start -1 0) (mid 0 -1) (end 1 0)")),
+    ].join(" ");
+    expect(boundsOf(shapes)).toEqual({ minX: 1, minY: 1, maxX: 31, maxY: 30 });
+  });
+
+  it("are left out when the footprint has no readable place", () => {
+    const lost = `(footprint "edge" ${fp("rect", "(start 0 0) (end 2 1)")})`;
+    expect(boundsOf(lost)).toBeUndefined();
   });
 });
