@@ -207,7 +207,11 @@ function markdownLinkLabel(value) {
 }
 
 function markdownLinkUrl(value) {
-  return encodeURI(String(value)).replaceAll("(", "%28").replaceAll(")", "%29");
+  // What is already percent-encoded stays as it is; encoding it again would change the address.
+  return encodeURI(String(value))
+    .replace(/%25([0-9A-Fa-f]{2})/gu, "%$1")
+    .replaceAll("(", "%28")
+    .replaceAll(")", "%29");
 }
 
 function reportLinkLine(link) {
