@@ -12,14 +12,15 @@ export function BoardReportFrame({ url }: Readonly<{ url: string }>) {
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: leaving the frame only restores page scrolling.
     <div
-      className="relative hidden md:block"
+      className="@container relative hidden md:block"
       onMouseLeave={() => {
         setActive(false);
       }}
     >
       <iframe
         ref={frame}
-        className="block h-[70vh] min-h-[30rem] w-full rounded-md border border-border bg-card"
+        // Up to 860 px the report stacks the board above the list, so a narrow frame has to be taller.
+        className="block h-[85vh] min-h-[48rem] w-full rounded-md border border-border bg-card @min-[861px]:h-[70vh] @min-[861px]:min-h-[30rem]"
         src={url}
         title="Board report"
         sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
