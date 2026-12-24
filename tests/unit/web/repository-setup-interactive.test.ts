@@ -263,6 +263,7 @@ describe("repository setup readiness controls", () => {
     expect(notice?.compareDocumentPosition(setup as Node) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(notice?.textContent).toContain("Hosted runs are not available for this repository yet.");
     expect(notice?.textContent).toContain("does not start a hosted hardware check");
+    expect(notice?.querySelector('a[href="/try?repository=repo-gated"]')?.textContent).toBe("Check it in the browser");
     expect(notice?.querySelector('a[href*="/docs/quickstart.md"]')?.textContent).toContain("Check this PCB locally");
     expect(notice?.querySelector('a[href="#automated-setup"]')?.textContent).toContain("Prepare repository setup");
     expect(button(container, "Open setup pull request").disabled).toBe(false);
