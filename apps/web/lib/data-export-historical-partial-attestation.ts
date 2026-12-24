@@ -128,7 +128,7 @@ function validPrivateScope(
     scope.customerDeliveryAllowed === false &&
     scope.sourceRightsVerified === false &&
     scope.thirdPartyDisclosureRightsVerified === false &&
-    scope.tableCount === 92 &&
+    scope.tableCount === 93 &&
     scope.sourceClassCount === 19 &&
     sha256.test(scope.scopeFingerprintSha256)
   );

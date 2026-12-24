@@ -13,6 +13,9 @@ import { remoteMcpResource } from "../../../apps/web/lib/remote-mcp-foundation.j
 import { configuredRemoteMcpOAuth } from "../../../apps/web/lib/remote-mcp-oauth-config.js";
 import { encodeUserSession } from "../../../apps/web/lib/user-session.js";
 
+const blocked = vi.hoisted(() => vi.fn(async (_userId: number) => false));
+vi.mock("../../../apps/web/lib/platform-admin.js", () => ({ platformUserBlocked: blocked }));
+
 const issuer = "https://boardreadyops.com";
 const sessionSecret = "s".repeat(48);
 const clientId = "https://chatgpt.com/oauth/client.json";
@@ -243,6 +246,19 @@ describe("Remote MCP browser consent security boundary", () => {
       ).status,
     ).toBe(400);
     expect(config.openDb).not.toHaveBeenCalled();
+  });
+
+  it("treats a blocked user as signed out before any consent is written", async () => {
+    blocked.mockResolvedValueOnce(true);
+    const store = database([]);
+    const request = new Request(`${issuer}/oauth/authorize`, {
+      method: "POST",
+      headers: cookieHeaders({ origin: issuer, "content-type": "application/x-www-form-urlencoded" }),
+      body: new URLSearchParams({ decision: "approve" }),
+    });
+    expect((await handleRemoteMcpConsentPost(request, deps(store))).status).toBe(401);
+    expect(blocked).toHaveBeenCalledWith(123);
+    expect(store.query).not.toHaveBeenCalled();
   });
 
   it("allows only an atomic approved decision from the authenticated user, returning 303", async () => {

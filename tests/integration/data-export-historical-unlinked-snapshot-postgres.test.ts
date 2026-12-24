@@ -49,7 +49,7 @@ suite("disposable PostgreSQL: original USER no-FK count-only snapshot integrity"
       originalUserOwnershipVerified: false,
       thirdPartyDisclosureRightsVerified: false,
       reviewedCandidateClasses: 26,
-      excludedPlatformClasses: 3,
+      excludedPlatformClasses: 4,
       countOnlySnapshotSha256: expect.stringMatching(/^[a-f0-9]{64}$/u),
     });
     expect(await assessHistoricalUserUnlinkedSnapshot(db, original)).toEqual(first);

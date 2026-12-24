@@ -27,7 +27,7 @@ function fixture(rows: unknown) {
 const roots = [edge("repositories", "installations"), edge("release_runs", "repositories")];
 
 describe("original USER unresolved-class FK lineage is structural ONLY, NEVER an export right", () => {
-  it("accounts for all 63 unresolved classes and never reads a customer row", async () => {
+  it("accounts for all 64 unresolved classes and never reads a customer row", async () => {
     const f = fixture([
       ...roots,
       edge("boards", "repositories"),
@@ -37,7 +37,7 @@ describe("original USER unresolved-class FK lineage is structural ONLY, NEVER an
     const report = await assessHistoricalUserUnresolvedSourceLineage(f.db);
     expect(report).toMatchObject({
       status: "structural-lineage-only-unapproved",
-      reviewedClasses: 63,
+      reviewedClasses: 64,
       fkCatalogEdges: 5,
       completeCustomerExport: false,
       customerDeliveryAllowed: false,
@@ -45,8 +45,8 @@ describe("original USER unresolved-class FK lineage is structural ONLY, NEVER an
       thirdPartyDisclosureRightsVerified: false,
       releaseDecision: "NO_GO",
     });
-    expect(report?.entries).toHaveLength(63);
-    expect(new Set(report?.entries.map((entry) => entry.table)).size).toBe(63);
+    expect(report?.entries).toHaveLength(64);
+    expect(new Set(report?.entries.map((entry) => entry.table)).size).toBe(64);
     expect(report?.entries.find((entry) => entry.table === "board_bom_snapshots")).toMatchObject({
       installationPath: ["board_bom_snapshots", "boards", "repositories", "installations"],
       reportedPathUsesNonNullableFKs: true,
@@ -57,7 +57,7 @@ describe("original USER unresolved-class FK lineage is structural ONLY, NEVER an
     });
     expect(report?.entries.find((entry) => entry.table === "billing_events")?.installationPath).toBeNull();
     expect(report?.pathToInstallationCount).toBe(4);
-    expect(report?.noPathCount).toBe(59);
+    expect(report?.noPathCount).toBe(60);
     expect(f.withTransaction).toHaveBeenCalledWith(expect.any(Function), {
       consistentRead: true,
       statementTimeoutMs: 5000,
@@ -157,7 +157,7 @@ describe("original USER unresolved-class FK lineage is structural ONLY, NEVER an
 
   it("rejects private raw data and unrecognized catalog edges", async () => {
     const f = fixture([...roots, { ...edge("boards", "repositories"), secret: "never returned" }]);
-    expect((await assessHistoricalUserUnresolvedSourceLineage(f.db))?.entries).toHaveLength(63);
+    expect((await assessHistoricalUserUnresolvedSourceLineage(f.db))?.entries).toHaveLength(64);
     f.query.mockResolvedValueOnce({ rows: [...roots, edge("unknown_secret_table", "repositories")] });
     expect(await assessHistoricalUserUnresolvedSourceLineage(f.db)).toBeNull();
   });

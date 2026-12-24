@@ -46,6 +46,13 @@ export function SignInFailureNotice({ reason }: Readonly<{ reason: string | null
           detail="The sign-in was cancelled or GitHub couldn't verify the request. You can safely try again."
         />
       );
+    case "blocked":
+      return (
+        <SignInNoticeFrame
+          title="This account cannot sign in"
+          detail="The operator of this site has blocked this GitHub account. Your repositories have not been changed."
+        />
+      );
     default:
       return null;
   }

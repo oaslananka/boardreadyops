@@ -4,6 +4,7 @@ import {
 } from "../../../../../lib/data-export-historical-oauth-roundtrip.js";
 import { configuredGitHubOAuth, resolveGitHubUserIdentity } from "../../../../../lib/github-user-access.js";
 import { oauthStateCookieName, parseOAuthStateCookie, stateMatches } from "../../../../../lib/oauth-state.js";
+import { platformUserBlocked, withPlatformStore } from "../../../../../lib/platform-admin.js";
 import { configuredSessionSecret, encodeUserSession } from "../../../../../lib/user-session.js";
 import { sessionCookieName, sessionLifetimeMs } from "../../../../../lib/viewer-authorization.js";
 
@@ -31,6 +32,25 @@ function failed(reason: string): Response {
   });
 }
 
+/** The sign-in record feeds the operator's admin page; failing to write it never blocks a sign-in. */
+async function recordSignIn(identity: { userId: number; login: string; installationIds: number[] }): Promise<void> {
+  const connectionString = process.env.DATABASE_URL;
+  if (!connectionString) return;
+  try {
+    await withPlatformStore(connectionString, (store) =>
+      store.recordSignIn({
+        githubUserId: identity.userId,
+        login: identity.login,
+        installationIds: identity.installationIds,
+      }),
+    );
+  } catch (error) {
+    process.stderr.write(
+      `${JSON.stringify({ event: "sign_in.record_failed", code: (error as { code?: unknown }).code })}\n`,
+    );
+  }
+}
+
 export async function GET(request: Request): Promise<Response> {
   // Historical USER reauthentication is separate from normal login:
   // it never issues a new session or a customer ZIP. Shared GitHub callback.
@@ -51,6 +71,8 @@ export async function GET(request: Request): Promise<Response> {
   const redirectUri = new URL("/api/auth/github/callback", publicUrl).toString();
   const identity = await resolveGitHubUserIdentity(configuration, code, redirectUri, { fetch });
   if (!identity) return failed("denied");
+  if (await platformUserBlocked(identity.userId)) return failed("blocked");
+  await recordSignIn(identity);
 
   const issuedAt = new Date();
   const token = encodeUserSession(

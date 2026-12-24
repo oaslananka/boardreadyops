@@ -1,7 +1,7 @@
 # Historical original GitHub USER — unresolved source class review queue
 
 **SOURCE-ONLY / NO CUSTOMER DISCLOSURE / NO_GO.** This file accounts for
-all **63** PostgreSQL table classes not in the 13 redacted partial-metadata
+all **64** PostgreSQL table classes not in the 13 redacted partial-metadata
 candidates or 16 deliberately withheld sensitive classes. These are
 **review tasks**, not approved customer export classes. Table names are
 schema identifiers only; no rows, original-user IDs, tokens or private
@@ -21,11 +21,11 @@ can be proposed for inclusion in a future complete signed export.
 | `billing_and_marketplace` | 5 | Provider contractual rights, financial/PII redaction, original account identity independently bound (not recycled login), tax/retention requirements |
 | `hardware_and_release` | 19 | Original repository ownership, source permissions, artifact manifests, collaborators/design IP, third-party license and contributor consent |
 | `collaboration_and_workspace` | 10 | Distinct workspace/repository grants, membership and invitation provenance, multi-user privacy/PII rights, review/policy scope and historical account bindings |
-| `platform_operations` | 12 | Tenant versus platform-owned boundary, service internal/worker credentials, platform audit and retry metadata, retention and customer-vendor disclosures |
+| `platform_operations` | 13 | Tenant versus platform-owned boundary, service internal/worker credentials, platform audit and retry metadata, retention and customer-vendor disclosures |
 
 ## Independent PostgreSQL foreign-key lineage inventory — 2026-11-07
 
-Read-only, **schema-only**, repeatable-read assessment of all 63 unresolved
+Read-only, **schema-only**, repeatable-read assessment of all 64 unresolved
 classes after migrations through **0126**, tested on disposable PostgreSQL 17.
 The audit first verifies that the exact **92 declared public tables**
 are present with no additional table, then inspects **123 public
@@ -46,7 +46,7 @@ customer export manifest. The standalone diagnostic is
 | \`hardware_and_release\` | 19 | 0 | DENY |
 | \`collaboration_and_workspace\` | 2 | **8** | DENY |
 | \`platform_operations\` | 9 | **3** | DENY |
-| **Total** | **34** | **29** | **DENY for all 63** |
+| **Total** | **34** | **30** | **DENY for all 64** |
 
 ### Additional bounded PostgreSQL row-link candidate diagnostic
 
@@ -67,7 +67,7 @@ installation, current hold/erasure/expiry and oversized rows deny the
 entire observation; no raw database rows, IP or collaborator identifiers
 leave PostgreSQL. This diagnostic is not connected to any customer route
 or ZIP. **Even a positive row count is not ownership or lawful disclosure
-evidence**, and none of the 63 classes is customer-approved.
+evidence**, and none of the 64 classes is customer-approved.
 
 The following **29** classes have **no FK path** to an installation in
 the pinned database schema and therefore need an *independent, historical,
@@ -194,7 +194,7 @@ foreign-tenant isolation, hold/erasure vetoes and the over-100 cap.
 After the separate `data_exports` review, these four classes are
 **triaged but still NOT cleared for customer disclosure**. The other
 **24 FK-unlinked classes** remain without a dedicated owner-evidence
-review. All 63 original-user source classes are still DENY; any future
+review. All 64 original-user source classes are still DENY; any future
 complete export also needs independent immutable provenance, multi-party
 IP/privacy rights, full signed DB+physical-object coherence and audited
 OAuth delivery. No migration, public route, export whitelist, tokens or
@@ -234,7 +234,7 @@ tenant isolation, missing billing tenant and the bound.
 This is the second grouped inspection after the previous tenant-only
 lifecycle review: **10 of 29** no-FK classes now have a dedicated
 internal candidate review, while **19** still lack one. **Zero** of the
-63 unresolved classes has passed the required customer ownership,
+64 unresolved classes has passed the required customer ownership,
 privacy and redistribution rights acceptance. Provider contracts,
 retention, billing/PII disclosure, source completeness, DB+physical
 object integrity and real OAuth customer authorization must be
@@ -282,7 +282,7 @@ audit history.
 With the earlier numeric export, four tenant lifecycle and five billing
 candidate reviews, **17 of 29** FK-unlinked classes now have *internal*
 bounded candidate-assessment evidence; the remaining **12** lack a
-dedicated provenance assessment. **All 63 classes stay DENY/NO_GO**.
+dedicated provenance assessment. **All 64 classes stay DENY/NO_GO**.
 Neither this review nor its exact numeric identity matches grant
 multi-party redistribution, customer ZIP, legal/IP rights or completeness.
 No migration, new public endpoint, permanent worker, export allowlist,
@@ -342,7 +342,7 @@ Thus the full **29/29 no-FK-class triage map** is now accounted for:
 classes are explicitly excluded from the customer ZIP source scope.
 This is **ZERO** new verified customer-owned/redistributable
 classes, **ZERO** complete customer export rights, and **ZERO**
-signed DB+physical-object completeness acceptance. All **63**
+signed DB+physical-object completeness acceptance. All **64**
 unresolved classes remain DENY for customer delivery. Disposable
 PostgreSQL tests validate cross-tenant reservation misuse, conflicting
 numeric OAuth identity, active hold/erasure, and over-100 fences.
@@ -354,7 +354,7 @@ external provider call, or paid infrastructure was introduced.
 The private `assessHistoricalUserUnlinkedSnapshot` now composes the existing
 five bounded source-candidate reviews **inside one PostgreSQL repeatable-read,
 read-only transaction**. It first verifies the exact 92-table schema and the
-63-class FK lineage catalogue, including that precisely the expected 29
+64-class FK lineage catalogue, including that precisely the expected 30
 classes lack an FK route to `installations`. The individual reviews then
 repeat the original numeric GitHub USER, pending uninstall export, suspended
 installation, expiry, hold and destructive-erasure guards **on that same
@@ -469,6 +469,7 @@ Required independent review: Tenant versus platform-owned boundary, service inte
 | `deliveries` | Not verified | DENY |
 | `notification_channels` | Not verified | DENY |
 | `notification_deliveries` | Not verified | DENY |
+| `platform_users` | Not verified | DENY |
 | `repository_setup_probes` | Not verified | DENY |
 | `repository_setup_revisions` | Not verified | DENY |
 | `runner_execution_policies` | Not verified | DENY |
@@ -527,7 +528,7 @@ delivery authorization are still blocked.
 
 The source-only 13-table partial metadata preview is not a complete source
 extract. The 16 deliberately withheld classes cannot silently be published,
-and the 63 items above have no independently verified scope decision.
+and the 64 items above have no independently verified scope decision.
 Current Ed25519 evidence covers only a verified partial ZIP; live OAuth
 diagnostic proves original account identity, not artifact or third-party
 disclosure rights. A future customer-ready archive additionally requires

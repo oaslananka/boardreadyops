@@ -41,7 +41,7 @@ export type HistoricalUserUnresolvedOwnerRowReview = {
   customerDeliveryAllowed: false;
   originalUserOwnershipVerified: false;
   thirdPartyDisclosureRightsVerified: false;
-  reviewedClasses: 63;
+  reviewedClasses: 64;
   linkedRowCounts: LinkedRowCount[];
   ambiguousFkPathClasses: string[];
   noInstallationPath: string[];
@@ -168,7 +168,7 @@ export async function assessHistoricalUserUnresolvedOwnerRows(
     !uuid.test(input?.exportId) ||
     !Number.isSafeInteger(input?.verifiedGitHubUserId) ||
     input.verifiedGitHubUserId <= 0 ||
-    known.size !== 92
+    known.size !== 93
   )
     return null;
   // The target of SQL and its returned acknowledgement cannot drift between
@@ -177,7 +177,7 @@ export async function assessHistoricalUserUnresolvedOwnerRows(
   try {
     return await db.withTransaction(
       async (tx) => {
-        // Reuse the established 92-table, 63-class and FK validation inside
+        // Reuse the established 93-table, 64-class and FK validation inside
         // this EXACT repeatable-read snapshot, not a second PG transaction.
         const shared = {
           async withTransaction<T>(
@@ -191,10 +191,10 @@ export async function assessHistoricalUserUnresolvedOwnerRows(
         };
         const lineage = await assessHistoricalUserUnresolvedSourceLineage(shared);
         if (
-          lineage?.reviewedClasses !== 63 ||
+          lineage?.reviewedClasses !== 64 ||
           lineage.releaseDecision !== "NO_GO" ||
-          lineage.entries.length !== 63 ||
-          lineage.pathToInstallationCount + lineage.noPathCount !== 63
+          lineage.entries.length !== 64 ||
+          lineage.pathToInstallationCount + lineage.noPathCount !== 64
         )
           return null;
 
@@ -289,7 +289,7 @@ export async function assessHistoricalUserUnresolvedOwnerRows(
           customerDeliveryAllowed: false,
           originalUserOwnershipVerified: false,
           thirdPartyDisclosureRightsVerified: false,
-          reviewedClasses: 63,
+          reviewedClasses: 64,
           linkedRowCounts: selected.map((entry) => ({
             table: entry.table,
             installationPath: entry.installationPath ?? [],

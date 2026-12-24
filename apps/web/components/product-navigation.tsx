@@ -22,6 +22,45 @@ function slugify(label: string): string {
     .join("-");
 }
 
+/** The operator's menu item. The page behind it checks access again on the server. */
+function useIsAdmin(): boolean {
+  const [isAdmin, setIsAdmin] = useState(false);
+  useEffect(() => {
+    if (typeof fetch !== "function") return;
+    let current = true;
+    void Promise.resolve(fetch("/api/auth/admin", { credentials: "same-origin" }))
+      .then(async (response) => (response.ok ? ((await response.json()) as { admin?: unknown }) : undefined))
+      .then((body) => {
+        if (current && body?.admin === true) setIsAdmin(true);
+      })
+      .catch(() => undefined);
+    return () => {
+      current = false;
+    };
+  }, []);
+  return isAdmin;
+}
+
+function AdminLink({
+  pathname,
+  compact,
+  onNavigate,
+}: Readonly<{ pathname: string | null; compact: boolean; onNavigate: () => void }>) {
+  if (!useIsAdmin()) return null;
+  return (
+    <Link
+      href="/admin"
+      aria-current={isCurrentRoute(pathname ?? "", "/admin") ? "page" : undefined}
+      title={compact ? "Admin" : undefined}
+      onClick={onNavigate}
+      className="flex min-h-11 items-center gap-2.5 rounded-md border-t border-border px-2.5 py-2 text-sm text-foreground hover:bg-accent md:min-h-9"
+    >
+      <ProductIcon name="settings" />
+      {!compact && <span>Admin</span>}
+    </Link>
+  );
+}
+
 export function ProductNavigation() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -271,6 +310,13 @@ export function ProductNavigation() {
             <ProductIcon name="menu" />
             {!compact && <span>Collapse</span>}
           </button>
+          <AdminLink
+            pathname={pathname}
+            compact={compact}
+            onNavigate={() => {
+              setMobileOpen(false);
+            }}
+          />
         </div>
       </aside>
     </>

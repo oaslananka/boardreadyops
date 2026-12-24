@@ -1,4 +1,5 @@
 import type { PgQueryExecutor } from "@boardreadyops/db/pg-executor";
+import { platformUserBlocked } from "./platform-admin.js";
 import {
   beginRemoteMcpConsent,
   decideRemoteMcpConsent,
@@ -74,6 +75,12 @@ function sessionUser(request: Request, secret: string): number | null {
   const sessionToken = tokenFromCookies(request.headers.get("cookie") ?? "", sessionCookieName);
   const session = sessionToken ? decodeUserSession(sessionToken, secret, new Date()) : null;
   return session?.userId ?? null;
+}
+
+/** A blocked account keeps its signed cookie, so consent asks again. */
+async function allowedSessionUser(request: Request, secret: string): Promise<number | null> {
+  const userId = sessionUser(request, secret);
+  return userId !== null && (await platformUserBlocked(userId)) ? null : userId;
 }
 
 function routeIsTrusted(request: Request, issuer: string): boolean {
@@ -171,7 +178,7 @@ export async function handleRemoteMcpConsentGet(
   if (!resuming && (!directParams || !validRemoteMcpOAuthAuthorizationParameters(directParams))) {
     return errorResponse(400, "Invalid OAuth authorization request");
   }
-  const userId = sessionUser(request, deps.sessionSecret);
+  const userId = await allowedSessionUser(request, deps.sessionSecret);
   const cookie = tokenFromCookies(request.headers.get("cookie") ?? "", remoteMcpLoginResumptionCookie);
   if (resuming && !cookie) return errorResponse(400, "OAuth continuation expired");
   if (!userId && resuming) return signInPage(`?resume=${resume}`);
@@ -294,7 +301,7 @@ export async function handleRemoteMcpConsentPost(
   ) {
     return errorResponse(403, "Consent request forbidden");
   }
-  const userId = sessionUser(request, deps.sessionSecret);
+  const userId = await allowedSessionUser(request, deps.sessionSecret);
   if (!userId) return errorResponse(401, "Sign in required");
 
   let data: URLSearchParams;

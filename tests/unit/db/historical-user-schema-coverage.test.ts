@@ -29,9 +29,9 @@ describe("original numeric USER source schema coverage must never grant customer
     const tracks = Object.entries(historicalUserUnresolvedSourceReviewTracks);
     const names = tracks.flatMap(([, tables]) => tables);
     expect(tracks).toHaveLength(5);
-    expect(names).toHaveLength(63);
-    expect(new Set(names).size).toBe(63);
-    expect(new Set(rows).size).toBe(63);
+    expect(names).toHaveLength(64);
+    expect(new Set(names).size).toBe(64);
+    expect(new Set(rows).size).toBe(64);
     expect(rows.sort()).toEqual([...names].sort());
     for (const [track, tables] of tracks) {
       expect(text).toContain(`| \`${track}\` | ${tables.length} |`);
