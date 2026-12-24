@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { resolveLiveInstallationRepositoryIds } from "./live-installation-repositories.js";
+import { platformUserBlocked } from "./platform-admin.js";
 import { notCancelledSubscription } from "./tenant-scope.js";
 import {
   configuredSessionSecret,
@@ -53,7 +54,9 @@ export async function viewerAuthorization(
   // everyone, signed in or not.
   const token = (await cookies()).get(sessionCookieName)?.value;
   const secret = configuredSessionSecret(environment);
-  const session = secret && token ? decodeUserSession(token, secret, now) : undefined;
+  const signed = secret && token ? decodeUserSession(token, secret, now) : undefined;
+  // A signed cookie outlives a block, so the block is read on every request.
+  const session = signed && !(await platformUserBlocked(signed.userId, environment)) ? signed : undefined;
 
   const authorizeInstallation = async (installationId: string): Promise<boolean> => {
     if (!session) return false;

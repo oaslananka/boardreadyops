@@ -373,7 +373,7 @@ describeDb("disposable PostgreSQL: original USER hardware data owner-count scope
       customerDeliveryAllowed: false,
       sourceRightsVerified: false,
       thirdPartyDisclosureRightsVerified: false,
-      tableCount: 92,
+      tableCount: 93,
       sourceClassCount: 19,
       scopeFingerprintSha256: expect.stringMatching(/^[0-9a-f]{64}$/u),
     });

@@ -61,7 +61,7 @@ beforeEach(() => {
     customerDeliveryAllowed: false,
     sourceRightsVerified: false,
     thirdPartyDisclosureRightsVerified: false,
-    tableCount: 92,
+    tableCount: 93,
     sourceClassCount: 19,
     scopeFingerprintSha256: "a".repeat(64),
   });
@@ -129,7 +129,7 @@ describe("source-only original USER signed partial integrity observations", () =
         customerDeliveryAllowed: false,
         sourceRightsVerified: false,
         thirdPartyDisclosureRightsVerified: false,
-        tableCount: 92,
+        tableCount: 93,
         sourceClassCount: 19,
         scopeFingerprintSha256: "a".repeat(64),
       };
@@ -250,7 +250,7 @@ describe("source-only original USER signed partial integrity observations", () =
         customerDeliveryAllowed: false,
         sourceRightsVerified: false,
         thirdPartyDisclosureRightsVerified: false,
-        tableCount: 92,
+        tableCount: 93,
         sourceClassCount: 19,
         scopeFingerprintSha256: "a".repeat(64),
       };
@@ -279,7 +279,7 @@ describe("source-only original USER signed partial integrity observations", () =
       customerDeliveryAllowed: false,
       sourceRightsVerified: false,
       thirdPartyDisclosureRightsVerified: false,
-      tableCount: 92,
+      tableCount: 93,
       sourceClassCount: 19,
       scopeFingerprintSha256: "a".repeat(64),
     });
@@ -293,7 +293,7 @@ describe("source-only original USER signed partial integrity observations", () =
         customerDeliveryAllowed: false,
         sourceRightsVerified: false,
         thirdPartyDisclosureRightsVerified: false,
-        tableCount: 92,
+        tableCount: 93,
         sourceClassCount: 19,
         scopeFingerprintSha256: "b".repeat(64),
       });
@@ -318,7 +318,7 @@ describe("source-only original USER signed partial integrity observations", () =
       customerDeliveryAllowed: false,
       sourceRightsVerified: false,
       thirdPartyDisclosureRightsVerified: false,
-      tableCount: 92,
+      tableCount: 93,
       sourceClassCount: 19,
       scopeFingerprintSha256: "a".repeat(64),
     });
@@ -433,7 +433,7 @@ describe("source-only original USER signed partial integrity observations", () =
       customerDeliveryAllowed: false,
       sourceRightsVerified: false,
       thirdPartyDisclosureRightsVerified: false,
-      tableCount: 92,
+      tableCount: 93,
       sourceClassCount: 19,
       scopeFingerprintSha256: "b".repeat(64),
     });
@@ -594,7 +594,7 @@ describe("source-only original USER signed partial integrity observations", () =
         customerDeliveryAllowed: false,
         sourceRightsVerified: false,
         thirdPartyDisclosureRightsVerified: false,
-        tableCount: 92,
+        tableCount: 93,
         sourceClassCount: 19,
         scopeFingerprintSha256: "b".repeat(64),
       });
@@ -651,7 +651,7 @@ describe("source-only original USER signed partial integrity observations", () =
       customerDeliveryAllowed: true,
       sourceRightsVerified: false,
       thirdPartyDisclosureRightsVerified: false,
-      tableCount: 92,
+      tableCount: 93,
       sourceClassCount: 19,
       scopeFingerprintSha256: "a".repeat(64),
     } as never);
@@ -699,7 +699,7 @@ describe("source-only original USER signed partial integrity observations", () =
         customerDeliveryAllowed: false,
         sourceRightsVerified: false,
         thirdPartyDisclosureRightsVerified: false,
-        tableCount: 92,
+        tableCount: 93,
         sourceClassCount: 19,
         scopeFingerprintSha256: "a".repeat(64),
         ...change,

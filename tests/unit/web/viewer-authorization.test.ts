@@ -36,6 +36,9 @@ vi.mock("../../../apps/web/lib/live-installation-repositories.js", () => ({
   resolveLiveInstallationRepositoryIds: liveRepoIds,
 }));
 
+const blocked = vi.hoisted(() => vi.fn(async () => false));
+vi.mock("../../../apps/web/lib/platform-admin.js", () => ({ platformUserBlocked: blocked }));
+
 const secret = "s".repeat(48);
 const now = new Date("2026-08-25T12:00:00.000Z");
 
@@ -71,6 +74,15 @@ describe("viewerAuthorization", () => {
     const viewer = await viewerAuthorization({ SESSION_SECRET: secret }, now);
     expect(viewer.session).toBeDefined();
     expect(await viewer.authorizeInstallation("inst-123")).toBe(false);
+  });
+
+  it("treats a blocked account as signed out", async () => {
+    blocked.mockResolvedValueOnce(true);
+    cookieStore.get.mockReturnValue({ value: encodeUserSession(makeSession([1]), secret) });
+    __setCookieStore(cookieStore);
+    const viewer = await viewerAuthorization({ SESSION_SECRET: secret }, now);
+    expect(viewer.session).toBeUndefined();
+    expect(await viewer.authorizeInstallation("any")).toBe(false);
   });
 
   it("authorizes when database returns a matching github_installation_id", async () => {

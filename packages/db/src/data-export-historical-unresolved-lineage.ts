@@ -30,7 +30,7 @@ export type HistoricalUserUnresolvedLineageReview = {
   customerDeliveryAllowed: false;
   originalUserOwnershipVerified: false;
   thirdPartyDisclosureRightsVerified: false;
-  reviewedClasses: 63;
+  reviewedClasses: 64;
   fkCatalogEdges: number;
   pathToInstallationCount: number;
   noPathCount: number;
@@ -116,7 +116,7 @@ const catalogSql = [
 export async function assessHistoricalUserUnresolvedSourceLineage(
   db: Pick<PgQueryExecutor, "withTransaction">,
 ): Promise<HistoricalUserUnresolvedLineageReview | null> {
-  if (!db?.withTransaction || names.length !== 63 || new Set(names).size !== 63 || allKnownTables.size !== 92)
+  if (!db?.withTransaction || names.length !== 64 || new Set(names).size !== 64 || allKnownTables.size !== 93)
     return null;
   try {
     return await db.withTransaction(
@@ -180,10 +180,10 @@ export async function assessHistoricalUserUnresolvedSourceLineage(
           customerDeliveryAllowed: false,
           originalUserOwnershipVerified: false,
           thirdPartyDisclosureRightsVerified: false,
-          reviewedClasses: 63,
+          reviewedClasses: 64,
           fkCatalogEdges: edges.length,
           pathToInstallationCount,
-          noPathCount: 63 - pathToInstallationCount,
+          noPathCount: 64 - pathToInstallationCount,
           entries,
         };
       },
