@@ -1,3 +1,4 @@
+import { readableId } from "../../../../src/report/board/check-names.js";
 import { catalogRules } from "../rule-catalog.js";
 
 const SEVERITIES = ["critical", "high", "medium", "low", "info"] as const;
@@ -8,6 +9,8 @@ type RuleSummary = {
   title: string;
   severity: Severity;
   count: number;
+  /** Steps in KiCad that the check gives for this problem; empty when it gives none. */
+  howToFix: string[];
   examples: string[];
 };
 
@@ -22,8 +25,15 @@ export type CheckSummary = {
 
 const RULES_SHOWN = 15;
 const EXAMPLES_SHOWN = 3;
+const STEPS_SHOWN = 3;
 
-type Found = { ruleId?: unknown; severity?: unknown; message?: unknown; resource?: { path?: unknown } };
+type Found = {
+  ruleId?: unknown;
+  severity?: unknown;
+  message?: unknown;
+  resource?: { path?: unknown };
+  fix?: { description?: unknown; steps?: unknown };
+};
 
 /** The report is JSON from another program; anything that is not text is left out. */
 function textOf(value: unknown, fallback: string): string {
@@ -33,6 +43,22 @@ function textOf(value: unknown, fallback: string): string {
 function verdictOf(problems: Record<Severity, number>): CheckSummary["verdict"] {
   if (problems.critical + problems.high > 0) return "fix_before_ordering";
   return problems.medium + problems.low > 0 ? "look_before_ordering" : "nothing_found";
+}
+
+function stepsOf(finding: Found): string[] {
+  const steps = finding.fix?.steps;
+  return Array.isArray(steps) ? steps.filter((step) => typeof step === "string").slice(0, STEPS_SHOWN) : [];
+}
+
+/**
+ * KiCad's own design and electrical rules are not in the catalog. Their explanation starts with a
+ * title, as in "Title (values). Consequence", which the board report shows as well.
+ */
+function explainedTitle(finding: Found): string | undefined {
+  if (stepsOf(finding).length === 0) return undefined;
+  const description = textOf(finding.fix?.description, "");
+  const end = [description.indexOf(" ("), description.indexOf(". ")].filter((at) => at > 0);
+  return end.length > 0 ? description.slice(0, Math.min(...end)) : undefined;
 }
 
 function severityOf(value: unknown): Severity {
@@ -49,7 +75,14 @@ export function summarizeFindings(json: string): CheckSummary {
     const ruleId = textOf(finding.ruleId, "unknown");
     const severity = severityOf(finding.severity);
     problems[severity] += 1;
-    const rule = rules.get(ruleId) ?? { ruleId, title: titles.get(ruleId) ?? ruleId, severity, count: 0, examples: [] };
+    const rule = rules.get(ruleId) ?? {
+      ruleId,
+      title: titles.get(ruleId) ?? explainedTitle(finding) ?? readableId(ruleId),
+      severity,
+      count: 0,
+      howToFix: stepsOf(finding),
+      examples: [],
+    };
     rule.count += 1;
     if (rule.examples.length < EXAMPLES_SHOWN) {
       const path = textOf(finding.resource?.path, ".");

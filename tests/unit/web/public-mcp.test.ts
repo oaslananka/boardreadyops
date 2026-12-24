@@ -144,6 +144,24 @@ describe("findings summary", () => {
     expect(summary.notChecked).toEqual(["supply.risk"]);
     expect(summarizeFindings("{}").verdict).toBe("nothing_found");
   });
+
+  it("names KiCad's own rules and says how to fix them", () => {
+    const kicad = {
+      ruleId: "drc.net_conflict",
+      severity: "medium",
+      message: "No corresponding pin found in schematic",
+      fix: {
+        description: "Pad net disagrees with schematic (net A). The board may be wired wrong.",
+        steps: ["Update PCB from Schematic.", "Run DRC.", "Save.", "A fourth step."],
+      },
+    };
+    const bare = { ruleId: "erc.pin_to_pin", severity: "low", message: "Pins conflict" };
+    const { rules } = summarizeFindings(JSON.stringify({ findings: [kicad, bare] }));
+    expect(rules.map((rule) => [rule.title, rule.howToFix])).toEqual([
+      ["Pad net disagrees with schematic", ["Update PCB from Schematic.", "Run DRC.", "Save."]],
+      ["Pin to pin", []],
+    ]);
+  });
 });
 
 describe("public MCP server", () => {

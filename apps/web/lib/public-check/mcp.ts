@@ -35,6 +35,7 @@ const checkAnswer = z.object({
       title: z.string(),
       severity: z.string(),
       count: z.number(),
+      howToFix: z.array(z.string()),
       examples: z.array(z.string()),
     }),
   ),
