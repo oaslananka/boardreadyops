@@ -108,10 +108,11 @@ describe("run --watch in a terminal", () => {
 
   it("waits for a project and shows it as soon as it is there", async () => {
     await fs.rm(path.join(root, "board.kicad_pro"));
+    await fs.rm(path.join(root, "board.kicad_pcb"));
     watch();
     await vi.waitFor(() => expect(output).toContain("No KiCad project was found"), waiting);
     expect(opened).toEqual([]);
-    await save("board.kicad_pro", "{}");
+    await save("board.kicad_pcb", BOARD);
     await vi.waitFor(() => expect(opened).toHaveLength(1), waiting);
   });
 

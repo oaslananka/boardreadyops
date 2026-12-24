@@ -50,6 +50,8 @@ export interface KicadReportOptions {
   version?: string;
   signal?: AbortSignal;
   timeoutMs?: number;
+  /** False when the board has no schematic to compare with. */
+  schematicParity?: boolean;
 }
 
 export interface KicadCliReportCapabilities {
@@ -200,7 +202,7 @@ export function kicadReportArgs(
   if (capabilities.exitCodeViolations) {
     args.push("--exit-code-violations");
   }
-  if (kind === "drc" && capabilities.drcSchematicParity) {
+  if (kind === "drc" && capabilities.drcSchematicParity && options.schematicParity !== false) {
     args.push("--schematic-parity");
   }
   if (kind === "drc" && capabilities.drcRefillZones) {

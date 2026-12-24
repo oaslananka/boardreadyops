@@ -74168,7 +74168,9 @@ function edgePrimitives(model) {
       if (primitive) primitives.push(primitive);
     }
   }
-  for (const footprint of findKiCadLists(model, "footprint")) primitives.push(...footprintEdges(footprint));
+  for (const head of ["footprint", "module"]) {
+    for (const footprint of findKiCadLists(model, head)) primitives.push(...footprintEdges(footprint));
+  }
   return primitives;
 }
 function footprintEdges(footprint) {
@@ -74232,7 +74234,22 @@ function arcPrimitive(list) {
   const start = childPoint(list, "start");
   const mid = childPoint(list, "mid");
   const end = childPoint(list, "end");
-  return start && mid && end ? { kind: "arc", start, mid, end } : void 0;
+  if (!start || !end) return void 0;
+  if (mid) return { kind: "arc", start, mid, end };
+  return legacyArc(start, end, Number(listChildValue(list, "angle")));
+}
+function legacyArc(centre, first, angle) {
+  if (!Number.isFinite(angle) || angle === 0) return void 0;
+  const turned = (degrees) => {
+    const radians = degrees * Math.PI / 180;
+    const x = first.x - centre.x;
+    const y = first.y - centre.y;
+    return {
+      x: centre.x + x * Math.cos(radians) - y * Math.sin(radians),
+      y: centre.y + x * Math.sin(radians) + y * Math.cos(radians)
+    };
+  };
+  return { kind: "arc", start: first, mid: turned(angle / 2), end: turned(angle) };
 }
 function polyPrimitive(list) {
   for (const points of polygonPointSets(list)) {
@@ -96622,7 +96639,7 @@ function kicadReportArgs(kind, output3, inputFile, options = {}) {
   if (capabilities.exitCodeViolations) {
     args.push("--exit-code-violations");
   }
-  if (kind === "drc" && capabilities.drcSchematicParity) {
+  if (kind === "drc" && capabilities.drcSchematicParity && options.schematicParity !== false) {
     args.push("--schematic-parity");
   }
   if (kind === "drc" && capabilities.drcRefillZones) {
@@ -97917,7 +97934,10 @@ async function runKicadReportRule(context5, options) {
   for (const project of context5.projects) {
     for (const designFile of options.files(project)) {
       const absoluteFile = import_node_path22.default.resolve(context5.root, designFile);
-      output3.push(...await processDesignFileReport(context5, cli.path, cli.version, options, absoluteFile));
+      const hasSchematic = project.schematicFiles.length > 0;
+      output3.push(
+        ...await processDesignFileReport(context5, cli.path, cli.version, options, absoluteFile, hasSchematic)
+      );
     }
   }
   return output3;
@@ -97966,12 +97986,13 @@ function sheetName(value) {
   const name = redactControlCharacters(value).trim().slice(0, MAX_SHEET_NAME_LENGTH);
   return name.length > 0 ? name : void 0;
 }
-async function processDesignFileReport(context5, cliPath, cliVersion, options, absoluteFile) {
+async function processDesignFileReport(context5, cliPath, cliVersion, options, absoluteFile, hasSchematic) {
   const output3 = [];
   const result = await runKicadReport(cliPath, options.command, absoluteFile, {
     ...context5.options.variant ? { variant: context5.options.variant } : {},
     ...cliVersion ? { version: cliVersion } : {},
-    ...context5.options.signal ? { signal: context5.options.signal } : {}
+    ...context5.options.signal ? { signal: context5.options.signal } : {},
+    ...hasSchematic ? {} : { schematicParity: false }
   });
   for (const diagnostic of result.diagnostics) {
     const severity = diagnostic.raw.excluded === true ? "info" : options.severity(context5, diagnostic.ruleId, kicadSeverityToFindingSeverity(diagnostic.severity));
@@ -103997,7 +104018,7 @@ function defaultConcurrency() {
 var import_promises16 = __toESM(require("node:fs/promises"), 1);
 var import_node_path52 = __toESM(require("node:path"), 1);
 async function discoverProjects(root, explicitProject) {
-  const projectFiles = explicitProject ? await explicitProjectFiles(root, explicitProject) : (await globFiles(root, ["**/*.kicad_pro"])).map((file3) => import_node_path52.default.resolve(file3));
+  const projectFiles = explicitProject ? await explicitProjectFiles(root, explicitProject) : await projectFilesIn(root);
   const contexts = [];
   const projectFilesSorted = [...projectFiles].sort(compareCodePoints);
   for (const projectFile of projectFilesSorted) {
@@ -104010,16 +104031,23 @@ async function explicitProjectFiles(root, explicitProject) {
   try {
     const stat3 = await import_promises16.default.stat(target);
     if (stat3.isDirectory()) {
-      const files = await globFiles(target, ["**/*.kicad_pro"]);
-      return files.map((file3) => import_node_path52.default.resolve(file3));
+      return await projectFilesIn(target);
     }
   } catch {
   }
   return [target];
 }
+async function projectFilesIn(folder) {
+  let files = await globFiles(folder, ["**/*.kicad_pro"]);
+  if (files.length === 0) {
+    const boards = await globFiles(folder, ["**/*.kicad_pcb"]);
+    files = boards.filter((file3) => !import_node_path52.default.basename(file3).startsWith("_autosave-"));
+  }
+  return files.map((file3) => import_node_path52.default.resolve(file3));
+}
 async function projectContext(root, projectFile) {
   const projectRoot = import_node_path52.default.dirname(projectFile);
-  const base = import_node_path52.default.basename(projectFile, ".kicad_pro");
+  const base = import_node_path52.default.parse(projectFile).name;
   const entries = await safeReadDir(projectRoot);
   const schematicFiles = entries.filter(
     (file3) => file3.endsWith(".kicad_sch") && (import_node_path52.default.basename(file3, ".kicad_sch") === base || entries.length === 1)
@@ -105732,6 +105760,23 @@ function configFindings(root, loaded, criticalErrors = /* @__PURE__ */ new Set()
     })
   );
 }
+function isBoardOnly(project) {
+  return project.projectFile.endsWith(".kicad_pcb");
+}
+function boardsWithoutSchematicFinding(count) {
+  const subject = count === 1 ? "1 board has" : `${count} boards have`;
+  return createFinding({
+    ruleId: "manifest.project-discovery",
+    severity: "medium",
+    message: `${subject} no KiCad schematic, so parts and connections were not checked. Design rules are KiCad's defaults.`,
+    resource: { path: ".", kind: "manifest" },
+    fix: {
+      description: "Save the project in KiCad 6 or newer to have its schematic checked.",
+      steps: ["Open the project in KiCad 6 or newer and save it.", "Commit the .kicad_pro and .kicad_sch files."]
+    },
+    confidence: "definite"
+  });
+}
 function projectShapeFindings(projects) {
   if (projects.length === 0) {
     return [
@@ -105749,8 +105794,14 @@ function projectShapeFindings(projects) {
     ];
   }
   const findings = [];
+  const boardsWithoutSchematic = projects.filter(
+    (project) => isBoardOnly(project) && project.schematicFiles.length === 0
+  );
+  if (boardsWithoutSchematic.length > 0) {
+    findings.push(boardsWithoutSchematicFinding(boardsWithoutSchematic.length));
+  }
   for (const project of projects) {
-    if (project.schematicFiles.length === 0) {
+    if (project.schematicFiles.length === 0 && !isBoardOnly(project)) {
       findings.push(
         createFinding({
           ruleId: "manifest.project-discovery",

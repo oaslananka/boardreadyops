@@ -135,7 +135,10 @@ function edgePrimitives(model: KiCadDocumentModel): EdgePrimitive[] {
       if (primitive) primitives.push(primitive);
     }
   }
-  for (const footprint of findKiCadLists(model, "footprint")) primitives.push(...footprintEdges(footprint));
+  // KiCad 5 calls a footprint a module.
+  for (const head of ["footprint", "module"]) {
+    for (const footprint of findKiCadLists(model, head)) primitives.push(...footprintEdges(footprint));
+  }
   return primitives;
 }
 
@@ -210,7 +213,24 @@ function arcPrimitive(list: Parameters<typeof directChildLists>[0]): EdgePrimiti
   const start = childPoint(list, "start");
   const mid = childPoint(list, "mid");
   const end = childPoint(list, "end");
-  return start && mid && end ? { kind: "arc", start, mid, end } : undefined;
+  if (!start || !end) return undefined;
+  if (mid) return { kind: "arc", start, mid, end };
+  return legacyArc(start, end, Number(listChildValue(list, "angle")));
+}
+
+/** KiCad 5 names the centre "start" and the first point "end", and gives the angle the arc turns. */
+function legacyArc(centre: Point, first: Point, angle: number): EdgePrimitive | undefined {
+  if (!Number.isFinite(angle) || angle === 0) return undefined;
+  const turned = (degrees: number): Point => {
+    const radians = (degrees * Math.PI) / 180;
+    const x = first.x - centre.x;
+    const y = first.y - centre.y;
+    return {
+      x: centre.x + x * Math.cos(radians) - y * Math.sin(radians),
+      y: centre.y + x * Math.sin(radians) + y * Math.cos(radians),
+    };
+  };
+  return { kind: "arc", start: first, mid: turned(angle / 2), end: turned(angle) };
 }
 
 function polyPrimitive(list: Parameters<typeof directChildLists>[0]): EdgePrimitive | undefined {

@@ -1,6 +1,6 @@
 # Multi-project Workspaces
 
-BoardReadyOps discovers every `.kicad_pro` under the workspace root by default. That allows a hardware monorepo to keep firmware, tooling, and multiple KiCad projects together while a single run reports project-attributed findings.
+BoardReadyOps discovers every `.kicad_pro` under the workspace root by default. A workspace without one, such as a KiCad 5 repository, is checked board by board: each `.kicad_pcb` counts as a project, design rules are KiCad's defaults, and parts and connections are checked only where a `.kicad_sch` sits next to the board. That allows a hardware monorepo to keep firmware, tooling, and multiple KiCad projects together while a single run reports project-attributed findings.
 
 Built-in discovery skips generated and dependency folders such as `node_modules/`, `.git/`, `dist/`, and `coverage/`.
 
