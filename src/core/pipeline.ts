@@ -862,6 +862,26 @@ function configFindings(root: string, loaded: LoadedConfig, criticalErrors = new
   );
 }
 
+/** A board found without a .kicad_pro file, such as one saved by KiCad 5. */
+function isBoardOnly(project: { projectFile: string }): boolean {
+  return project.projectFile.endsWith(".kicad_pcb");
+}
+
+function boardsWithoutSchematicFinding(count: number): Finding {
+  const subject = count === 1 ? "1 board has" : `${count} boards have`;
+  return createFinding({
+    ruleId: "manifest.project-discovery",
+    severity: "medium",
+    message: `${subject} no KiCad schematic, so parts and connections were not checked. Design rules are KiCad's defaults.`,
+    resource: { path: ".", kind: "manifest" },
+    fix: {
+      description: "Save the project in KiCad 6 or newer to have its schematic checked.",
+      steps: ["Open the project in KiCad 6 or newer and save it.", "Commit the .kicad_pro and .kicad_sch files."],
+    },
+    confidence: "definite",
+  });
+}
+
 function projectShapeFindings(projects: Awaited<ReturnType<typeof discoverProjects>>): Finding[] {
   if (projects.length === 0) {
     return [
@@ -879,8 +899,14 @@ function projectShapeFindings(projects: Awaited<ReturnType<typeof discoverProjec
     ];
   }
   const findings: Finding[] = [];
+  const boardsWithoutSchematic = projects.filter(
+    (project) => isBoardOnly(project) && project.schematicFiles.length === 0,
+  );
+  if (boardsWithoutSchematic.length > 0) {
+    findings.push(boardsWithoutSchematicFinding(boardsWithoutSchematic.length));
+  }
   for (const project of projects) {
-    if (project.schematicFiles.length === 0) {
+    if (project.schematicFiles.length === 0 && !isBoardOnly(project)) {
       findings.push(
         createFinding({
           ruleId: "manifest.project-discovery",
