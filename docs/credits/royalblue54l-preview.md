@@ -19,4 +19,3 @@ The landing page, the README and the documentation also show the board report th
 - Derived assets: `apps/web/public/demo/royalblue54l-report.html`, `royalblue54l-report.webp`, `royalblue54l-report-phone.webp` and `docs/assets/board-report.webp`.
 - Changes: checked the project with KiCad 10.0 and BoardReadyOps, which drew the board and placed its own findings on it. The pictures are screenshots of that report.
 - The findings are what the tool reports for the unchanged design. Some can be deliberate choices of the designer. They are not a manufacturing approval or rejection, and they are not an assessment by LordsBoards or the KiCad Project.
-
