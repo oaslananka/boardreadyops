@@ -1,32 +1,32 @@
 class Boardreadyops < Formula
   desc "CI preflight for production-ready PCBs"
   homepage "https://github.com/oaslananka/boardreadyops"
-  version "1.78.2"
+  version "1.79.1"
   license "AGPL-3.0-only"
 
-  # Release v1.78.2 checksums from SHA256SUMS, matched to published asset digests.
+  # Release v1.79.1 checksums from SHA256SUMS, matched to published asset digests.
   # Regenerate with: gh release download v#{version} && sha256sum boardreadyops-* > SHA256SUMS
   on_macos do
     on_arm do
       url "https://github.com/oaslananka/boardreadyops/releases/download/v#{version}/boardreadyops-macos-arm64"
-      sha256 "f6cbf96e156ca7be7f4f44a162273695403a672afdac2026e5ed2728036662d4"
+      sha256 "835546521b718ebedbb0a14b5357ffad38618fac05521be08c0ed2ad1bec424d"
     end
 
     on_intel do
       url "https://github.com/oaslananka/boardreadyops/releases/download/v#{version}/boardreadyops-macos-x64"
-      sha256 "dfc549deeb7dc7191299d7f597f0d9ef09f2b0ce15d07327f6a54fd20999472a"
+      sha256 "73fdd2fcb8feabe66b276a154c2295b62491c61328c5de1df06a3364854ec1e2"
     end
   end
 
   on_linux do
     on_arm do
       url "https://github.com/oaslananka/boardreadyops/releases/download/v#{version}/boardreadyops-linux-arm64"
-      sha256 "231eadc2c3aa81d1f0c530470155d9ecc898a07526adbf309ff133af50301b9b"
+      sha256 "1ac0da621f931ffddaa16ec2d072b448189cda8464d5b138e0ac0c03e4cab45a"
     end
 
     on_intel do
       url "https://github.com/oaslananka/boardreadyops/releases/download/v#{version}/boardreadyops-linux-x64"
-      sha256 "40bd0e195d2db686f26a066025d1d4fdc417b34fd67f63f552fee4d22203ef85"
+      sha256 "470dc6b23492f51bc3e70648f3323d2aaf44e11145fc252e0a69224d792dba32"
     end
   end
 
