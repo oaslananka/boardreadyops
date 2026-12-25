@@ -118,6 +118,7 @@ export async function loadViewerDesignEvidence(
           and repositories.disabled_at is null
           and ${notCancelledSubscription}
           and s.kind in ('pcb_layer', 'schematic')
+          and left(s.name, 13) = 'kicad_native_'
         group by release_runs.id, release_runs.repository_id
         order by max(release_runs.started_at) desc, release_runs.id desc
         limit 1`,

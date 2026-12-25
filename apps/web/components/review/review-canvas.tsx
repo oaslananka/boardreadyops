@@ -248,6 +248,7 @@ interface SplitViewportProps extends Omit<CanvasMarkersProps, "markerCanvas"> {
   headSrc: string;
   imageWidth?: number | undefined;
   imageHeight?: number | undefined;
+  surfaceClass?: string | undefined;
 }
 
 /**
@@ -264,6 +265,7 @@ export function SplitViewport(props: Readonly<SplitViewportProps>) {
     relevantFindings,
     selectedFindingFingerprint,
     onSelectFinding,
+    surfaceClass = "bg-muted",
   } = props;
   const headPaneRef = useRef<HTMLDivElement | null>(null);
   const [headPaneSize, setHeadPaneSize] = useState({ width: 0, height: 0 });
@@ -291,7 +293,7 @@ export function SplitViewport(props: Readonly<SplitViewportProps>) {
 
   return (
     <div className="grid h-full min-w-0 grid-cols-2 gap-2">
-      <div className="relative min-w-0 overflow-hidden rounded-md border border-border bg-muted">
+      <div className={`relative min-w-0 overflow-hidden rounded-md border border-border ${surfaceClass}`}>
         <span className="pointer-events-none absolute left-2 top-2 z-10 rounded-sm bg-card px-1.5 py-0.5 text-xs text-muted-foreground">
           Base Revision
         </span>
@@ -303,7 +305,7 @@ export function SplitViewport(props: Readonly<SplitViewportProps>) {
         )}
       </div>
 
-      <div className="relative min-w-0 overflow-hidden rounded-md border border-border bg-muted">
+      <div className={`relative min-w-0 overflow-hidden rounded-md border border-border ${surfaceClass}`}>
         <span className="pointer-events-none absolute left-2 top-2 z-10 rounded-sm bg-card px-1.5 py-0.5 text-xs text-muted-foreground">
           Head Revision
         </span>
@@ -591,6 +593,10 @@ export function ReviewCanvas({
         ? "head"
         : viewMode;
 
+  // KiCad plots board layers in colours meant for a dark background, so the light theme must not
+  // put silkscreen yellow on white. Schematics bring their own paper colour.
+  const surfaceClass = (currentHeadSnapshot ?? currentBaseSnapshot)?.kind === "pcb_layer" ? "bg-slate-950" : "bg-muted";
+
   let canvasHeightClass = compactMobile ? "h-[19rem] md:h-[34rem]" : "h-[27rem] md:h-[34rem]";
   if (immersive) canvasHeightClass = "h-[min(75dvh,56rem)]";
 
@@ -793,7 +799,7 @@ export function ReviewCanvas({
         // biome-ignore lint/a11y/noNoninteractiveTabindex: this interactive PCB review canvas needs keyboard focus for scoped pan/zoom shortcuts.
         tabIndex={0}
         onKeyDown={handleCanvasKeyDown}
-        className={`relative ${canvasHeightClass} overflow-hidden rounded-md border border-border bg-muted touch-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${isDragging ? "cursor-grabbing" : "cursor-grab"}`}
+        className={`relative ${canvasHeightClass} overflow-hidden rounded-md border border-border ${surfaceClass} touch-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${isDragging ? "cursor-grabbing" : "cursor-grab"}`}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
@@ -809,6 +815,7 @@ export function ReviewCanvas({
             <SplitViewport
               baseSrc={baseSrc}
               headSrc={headSrc}
+              surfaceClass={surfaceClass}
               imageWidth={imageWidth}
               imageHeight={imageHeight}
               sheetAnchors={sheetAnchors}

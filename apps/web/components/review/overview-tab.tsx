@@ -46,7 +46,7 @@ function canvasSummary(review: DemoReview): string {
     } else if (review.changedFiles.length === 0) {
       evidence = "The recorded hardware file-change list is empty.";
     }
-    return `No rendered schematic or PCB snapshot was published for this revision. ${evidence} This does not establish a complete hardware comparison.`;
+    return `No rendered schematic or PCB snapshot was published for this revision. ${evidence} This does not establish a complete hardware comparison. To see the board here, publish with --native-visuals.`;
   }
   const sheets = head === 1 ? "1 rendered sheet or layer" : `${head} rendered sheets and layers`;
   return (review.baseSnapshots?.length ?? 0) > 0

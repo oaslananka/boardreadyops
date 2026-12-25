@@ -54,6 +54,18 @@ describe("ReviewCanvas", () => {
     expect(fallback).toContain(`value="${schematics[0]?.sheetOrLayer}" selected=""`);
   });
 
+  it("draws PCB artwork on a dark surface in either theme, and schematics on the page surface", () => {
+    const surface = (snapshots: typeof headSnapshots) =>
+      /<section[^>]*aria-label="Schematic and PCB Review Canvas"[^>]*class="([^"]*)"/u.exec(
+        renderToStaticMarkup(createElement(ReviewCanvas, { headSnapshots: snapshots })),
+      )?.[1];
+    // KiCad plots layers in colours meant for a dark background; silkscreen yellow vanishes on white.
+    expect(surface(headSnapshots.filter((snapshot) => snapshot.kind === "pcb_layer"))).toContain("bg-slate-950");
+    const schematic = surface(headSnapshots.filter((snapshot) => snapshot.kind === "schematic"));
+    expect(schematic).toContain("bg-muted");
+    expect(schematic).not.toContain("bg-slate-950");
+  });
+
   it("keeps long native sheet names inside the viewport on narrow screens", () => {
     const markup = renderToStaticMarkup(createElement(ReviewCanvas, { headSnapshots, findings: [] }));
     expect(markup).toContain(

@@ -305,9 +305,10 @@ describe("run investigation accessibility", () => {
         createElement("section", null, "Summary"),
       ),
     );
-    expect(summary).toContain("This run has partial data");
+    expect(summary).toContain("This run has partial data · why</summary>");
     expect(summary).toContain("Inspect missing result");
     expect(summary).not.toContain("Additional evidence limitations");
+    expect(await axeViolations(summary, "/runs/run-accessible")).toEqual([]);
   });
 
   it("shows honest unavailable run feedback without inventing result data", async () => {

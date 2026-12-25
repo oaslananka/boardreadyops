@@ -53,14 +53,33 @@ describe("PlatformAdminStore", () => {
           suspended_at: null,
         },
       ],
-      [{ id: "r1", owner: "org", name: "board", status: "completed", decision: null, started_at: at }],
+      [
+        { id: "r1", owner: "org", name: "board", status: "completed", decision: "pass", started_at: at },
+        {
+          id: "r2",
+          owner: "org",
+          name: "board",
+          status: "completed",
+          decision: "pass",
+          started_at: at,
+          result_contract_version: 1,
+        },
+      ],
     );
     expect(await fake.store.userTotals()).toEqual({ users: 3, usersActive30Days: 2, blockedUsers: 1 });
     expect(await fake.store.totals()).toEqual({ accounts: 4, repositories: 9, runs: 12, runs30Days: 5 });
     expect(await fake.store.users()).toMatchObject([{ githubUserId: 7, blockedReason: "spam" }]);
     expect(await fake.store.accounts()).toMatchObject([{ login: "org", runs: 0, suspended: false }]);
     expect(await fake.store.recentRuns()).toEqual([
-      { id: "r1", repository: "org/board", status: "completed", startedAt: at.toISOString() },
+      { id: "r1", repository: "org/board", status: "completed", decision: "pass", startedAt: at.toISOString() },
+      {
+        id: "r2",
+        repository: "org/board",
+        status: "completed",
+        decision: "pass",
+        startedAt: at.toISOString(),
+        resultRecorded: true,
+      },
     ]);
   });
 });

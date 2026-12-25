@@ -38,7 +38,7 @@ export default async function NewProjectPage() {
         { label: "New Project" },
       ]}
     >
-      <main id="main-content" className="flex flex-col gap-5 px-6 py-6">
+      <main id="main-content" className="mx-auto flex w-full max-w-[1600px] flex-col gap-5 px-6 py-6">
         <header>
           <h1 className="text-2xl font-bold text-foreground">Add a project source</h1>
           <p className="mt-1 text-sm text-muted-foreground">

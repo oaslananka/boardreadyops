@@ -75,7 +75,7 @@ const columns: readonly DataColumn<EvidenceLedgerEntry>[] = [
     align: "end",
     // <time> is masked in the visual baselines, so a new revision does not churn a screenshot.
     cell: (entry) => (
-      <time dateTime={entry.createdAt} className="text-muted-foreground tabular-nums">
+      <time dateTime={entry.createdAt} className="whitespace-nowrap text-muted-foreground tabular-nums">
         {when(entry.createdAt)}
       </time>
     ),
