@@ -57519,6 +57519,7 @@ function copperAreas(model, layers2) {
   const board = { layers: [...layers2], copper: /* @__PURE__ */ new Map(), holes: [] };
   collectZones(model, board);
   collectTracks(model, board);
+  collectPolygons(model, board);
   collectVias(model, board);
   collectPads(model, board);
   return paint(board);
@@ -57550,21 +57551,23 @@ function collectZones(model, board) {
 }
 function collectTracks(model, board) {
   for (const head of ["segment", "arc", "gr_line"]) {
-    for (const track of findKiCadLists(model, head)) {
-      const stroke = directChildLists(track, "stroke")[0];
-      const width = numberAt(directChildLists(stroke ?? track, "width")[0], 1);
-      const start = pointOf(track, "start");
-      const end = pointOf(track, "end");
-      if (!width || !start || !end) continue;
-      const mid = pointOf(track, "mid");
-      const path102 = mid ? [start, mid, end] : [start, end];
-      for (const layer of copperLayersOf(track, board)) {
-        for (let index = 1; index < path102.length; index += 1) {
-          add(board, layer, [capsule(path102[index - 1], path102[index], width / 2)]);
-        }
-      }
-    }
+    for (const track of findKiCadLists(model, head)) addTrack(track, board);
   }
+}
+function addTrack(track, board) {
+  const stroke = directChildLists(track, "stroke")[0];
+  const width = numberAt(directChildLists(stroke ?? track, "width")[0], 1);
+  const start = pointOf(track, "start");
+  const end = pointOf(track, "end");
+  if (!width || !start || !end) return;
+  const mid = pointOf(track, "mid");
+  const path102 = mid ? [start, mid, end] : [start, end];
+  const pieces = path102.slice(1).map((to, index) => capsule(path102[index], to, width / 2));
+  for (const layer of copperLayersOf(track, board)) {
+    for (const piece of pieces) add(board, layer, [piece]);
+  }
+}
+function collectPolygons(model, board) {
   for (const polygon of findKiCadLists(model, "gr_poly")) {
     const ring = points(directChildLists(polygon, "pts")[0] ?? polygon);
     if (ring.length < 3) continue;
@@ -85188,7 +85191,7 @@ var jobsetOutputsRule = rule(
       for (const jobset of project.jobsetFiles) {
         const parsed = await parseJobset(import_node_path37.default.resolve(context.root, jobset));
         for (const job of parsed.jobs.filter((entry) => entry.enabled)) {
-          const outputPath = (job.destinationPath ? import_node_path37.default.join(job.destinationPath, job.outputPath) : job.outputPath).replaceAll("\\", "/");
+          const outputPath = expectedOutput(job);
           const absoluteOutput = import_node_path37.default.resolve(context.root, project.root, outputPath);
           if (!await pathExists(absoluteOutput)) {
             output3.push(
@@ -85208,6 +85211,10 @@ var jobsetOutputsRule = rule(
     return output3;
   }
 );
+function expectedOutput(job) {
+  const file3 = job.destinationPath ? import_node_path37.default.join(job.destinationPath, job.outputPath) : job.outputPath;
+  return file3.replaceAll("\\", "/");
+}
 
 // src/rules/manufacturing/layer-stackup.ts
 var import_node_path38 = __toESM(require("node:path"), 1);
@@ -91687,8 +91694,16 @@ function emitAnnotations(findings, stream = process.stdout) {
 }
 function annotationMessage(message2, others, step) {
   if (others === 0 && !step) return message2;
-  const more = others > 0 ? `There ${others === 1 ? "is 1 more" : `are ${others} more`} like this.` : "";
-  return [`${message2.replace(/[.\s]+$/u, "")}.`, more, step ? `To fix: ${step}` : ""].filter(Boolean).join(" ");
+  const sentences = [`${withoutEndStop(message2)}.`];
+  if (others === 1) sentences.push("There is 1 more like this.");
+  if (others > 1) sentences.push(`There are ${others} more like this.`);
+  if (step) sentences.push(`To fix: ${step}`);
+  return sentences.join(" ");
+}
+function withoutEndStop(message2) {
+  let end = message2.length;
+  while (end > 0 && /[.\s]/u.test(message2.charAt(end - 1))) end -= 1;
+  return message2.slice(0, end);
 }
 function escapeData(value) {
   return value.replaceAll("%", "%25").replaceAll("\r", "%0D").replaceAll("\n", "%0A");

@@ -1,6 +1,6 @@
 import path from "node:path";
 import { RULE_CLASSIFICATIONS } from "../../core/rule-registry.js";
-import { parseJobset } from "../../kicad/jobset.js";
+import { type KicadJobset, parseJobset } from "../../kicad/jobset.js";
 import { pathExists } from "../../util/fs.js";
 import { configuredSeverity, finding, nothingToCheck, rule, shouldRun } from "../helpers.js";
 
@@ -29,9 +29,7 @@ export const jobsetOutputsRule = rule(
       for (const jobset of project.jobsetFiles) {
         const parsed = await parseJobset(path.resolve(context.root, jobset));
         for (const job of parsed.jobs.filter((entry) => entry.enabled)) {
-          const outputPath = (
-            job.destinationPath ? path.join(job.destinationPath, job.outputPath) : job.outputPath
-          ).replaceAll("\\", "/");
+          const outputPath = expectedOutput(job);
           const absoluteOutput = path.resolve(context.root, project.root, outputPath);
           if (!(await pathExists(absoluteOutput))) {
             output.push(
@@ -51,3 +49,9 @@ export const jobsetOutputsRule = rule(
     return output;
   },
 );
+
+/** Where the job writes, as a path under the project folder. */
+function expectedOutput(job: KicadJobset["jobs"][number]): string {
+  const file = job.destinationPath ? path.join(job.destinationPath, job.outputPath) : job.outputPath;
+  return file.replaceAll("\\", "/");
+}

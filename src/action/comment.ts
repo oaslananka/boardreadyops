@@ -119,6 +119,6 @@ async function fullReport(
   return formatMarkdown(result, boardReportLinks(reportUrl), changes);
 }
 
-export function boardReportLinks(reportUrl: string | undefined): MarkdownArtifact[] {
+function boardReportLinks(reportUrl: string | undefined): MarkdownArtifact[] {
   return reportUrl ? [{ label: "Board report", url: reportUrl }] : [];
 }

@@ -30,14 +30,7 @@ export async function runAction(): Promise<void> {
   await ensureRunnerFile(process.env.GITHUB_STEP_SUMMARY);
   const rawInputs = readActionInputs(workspace);
   const inputs = { ...rawInputs, config: await resolveActionConfig(workspace, rawInputs.config) };
-  // `comment-pr` and `upload-sarif` default to true, and every consumer of the token reads
-  // `GITHUB_TOKEN` from the environment -- which Actions does not export. Without a workflow that
-  // happens to set `env: GITHUB_TOKEN`, all three silently did nothing and said nothing. The
-  // `github-token` input defaults to the workflow's own token, so the default configuration now
-  // works; a workflow that already sets the variable still wins.
-  if (!process.env.GITHUB_TOKEN && inputs.githubToken) {
-    process.env.GITHUB_TOKEN = inputs.githubToken;
-  }
+  exportGithubToken(inputs.githubToken);
   const logger = createLogger({
     level: inputs.logLevel,
     format: inputs.logFormat,
@@ -125,6 +118,19 @@ runAction().catch((error) => {
   // NOSONAR -- CJS bundle forbids top-level await.
   core.setFailed(error instanceof Error ? error.message : "BoardReadyOps failed.");
 });
+
+/**
+ * `comment-pr` and `upload-sarif` default to true, and every consumer of the token reads
+ * `GITHUB_TOKEN` from the environment -- which Actions does not export. Without a workflow that
+ * happens to set `env: GITHUB_TOKEN`, all three silently did nothing and said nothing. The
+ * `github-token` input defaults to the workflow's own token, so the default configuration now
+ * works; a workflow that already sets the variable still wins.
+ */
+function exportGithubToken(token: string | undefined): void {
+  if (!process.env.GITHUB_TOKEN && token) {
+    process.env.GITHUB_TOKEN = token;
+  }
+}
 
 /** The order package of a run that passes. It is one ZIP, uploaded as it is like the board report. */
 async function orderFor(

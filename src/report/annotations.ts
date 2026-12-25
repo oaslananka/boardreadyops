@@ -47,8 +47,18 @@ export function emitAnnotations(findings: Finding[], stream: NodeJS.WritableStre
 
 function annotationMessage(message: string, others: number, step: string | undefined): string {
   if (others === 0 && !step) return message;
-  const more = others > 0 ? `There ${others === 1 ? "is 1 more" : `are ${others} more`} like this.` : "";
-  return [`${message.replace(/[.\s]+$/u, "")}.`, more, step ? `To fix: ${step}` : ""].filter(Boolean).join(" ");
+  const sentences = [`${withoutEndStop(message)}.`];
+  if (others === 1) sentences.push("There is 1 more like this.");
+  if (others > 1) sentences.push(`There are ${others} more like this.`);
+  if (step) sentences.push(`To fix: ${step}`);
+  return sentences.join(" ");
+}
+
+/** The message without the full stops and spaces at its end. */
+function withoutEndStop(message: string): string {
+  let end = message.length;
+  while (end > 0 && /[.\s]/u.test(message.charAt(end - 1))) end -= 1;
+  return message.slice(0, end);
 }
 
 function escapeData(value: string): string {

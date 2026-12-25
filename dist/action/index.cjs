@@ -74429,6 +74429,7 @@ function copperAreas(model, layers2) {
   const board = { layers: [...layers2], copper: /* @__PURE__ */ new Map(), holes: [] };
   collectZones(model, board);
   collectTracks(model, board);
+  collectPolygons(model, board);
   collectVias(model, board);
   collectPads(model, board);
   return paint(board);
@@ -74460,21 +74461,23 @@ function collectZones(model, board) {
 }
 function collectTracks(model, board) {
   for (const head of ["segment", "arc", "gr_line"]) {
-    for (const track of findKiCadLists(model, head)) {
-      const stroke = directChildLists(track, "stroke")[0];
-      const width = numberAt(directChildLists(stroke ?? track, "width")[0], 1);
-      const start = pointOf(track, "start");
-      const end = pointOf(track, "end");
-      if (!width || !start || !end) continue;
-      const mid = pointOf(track, "mid");
-      const path73 = mid ? [start, mid, end] : [start, end];
-      for (const layer of copperLayersOf(track, board)) {
-        for (let index = 1; index < path73.length; index += 1) {
-          add(board, layer, [capsule(path73[index - 1], path73[index], width / 2)]);
-        }
-      }
-    }
+    for (const track of findKiCadLists(model, head)) addTrack(track, board);
   }
+}
+function addTrack(track, board) {
+  const stroke = directChildLists(track, "stroke")[0];
+  const width = numberAt(directChildLists(stroke ?? track, "width")[0], 1);
+  const start = pointOf(track, "start");
+  const end = pointOf(track, "end");
+  if (!width || !start || !end) return;
+  const mid = pointOf(track, "mid");
+  const path73 = mid ? [start, mid, end] : [start, end];
+  const pieces = path73.slice(1).map((to, index) => capsule(path73[index], to, width / 2));
+  for (const layer of copperLayersOf(track, board)) {
+    for (const piece of pieces) add(board, layer, [piece]);
+  }
+}
+function collectPolygons(model, board) {
   for (const polygon of findKiCadLists(model, "gr_poly")) {
     const ring2 = points(directChildLists(polygon, "pts")[0] ?? polygon);
     if (ring2.length < 3) continue;
@@ -102077,7 +102080,7 @@ var jobsetOutputsRule = rule(
       for (const jobset of project.jobsetFiles) {
         const parsed = await parseJobset(import_node_path36.default.resolve(context5.root, jobset));
         for (const job of parsed.jobs.filter((entry) => entry.enabled)) {
-          const outputPath = (job.destinationPath ? import_node_path36.default.join(job.destinationPath, job.outputPath) : job.outputPath).replaceAll("\\", "/");
+          const outputPath = expectedOutput(job);
           const absoluteOutput = import_node_path36.default.resolve(context5.root, project.root, outputPath);
           if (!await pathExists(absoluteOutput)) {
             output3.push(
@@ -102097,6 +102100,10 @@ var jobsetOutputsRule = rule(
     return output3;
   }
 );
+function expectedOutput(job) {
+  const file3 = job.destinationPath ? import_node_path36.default.join(job.destinationPath, job.outputPath) : job.outputPath;
+  return file3.replaceAll("\\", "/");
+}
 
 // src/rules/manufacturing/layer-stackup.ts
 var import_node_path37 = __toESM(require("node:path"), 1);
@@ -106466,8 +106473,16 @@ function emitAnnotations(findings, stream4 = process.stdout) {
 }
 function annotationMessage(message, others, step) {
   if (others === 0 && !step) return message;
-  const more = others > 0 ? `There ${others === 1 ? "is 1 more" : `are ${others} more`} like this.` : "";
-  return [`${message.replace(/[.\s]+$/u, "")}.`, more, step ? `To fix: ${step}` : ""].filter(Boolean).join(" ");
+  const sentences = [`${withoutEndStop(message)}.`];
+  if (others === 1) sentences.push("There is 1 more like this.");
+  if (others > 1) sentences.push(`There are ${others} more like this.`);
+  if (step) sentences.push(`To fix: ${step}`);
+  return sentences.join(" ");
+}
+function withoutEndStop(message) {
+  let end = message.length;
+  while (end > 0 && /[.\s]/u.test(message.charAt(end - 1))) end -= 1;
+  return message.slice(0, end);
 }
 function escapeData2(value) {
   return value.replaceAll("%", "%25").replaceAll("\r", "%0D").replaceAll("\n", "%0A");
@@ -174332,9 +174347,7 @@ async function runAction() {
   await ensureRunnerFile(process.env.GITHUB_STEP_SUMMARY);
   const rawInputs = readActionInputs(workspace);
   const inputs = { ...rawInputs, config: await resolveActionConfig(workspace, rawInputs.config) };
-  if (!process.env.GITHUB_TOKEN && inputs.githubToken) {
-    process.env.GITHUB_TOKEN = inputs.githubToken;
-  }
+  exportGithubToken(inputs.githubToken);
   const logger7 = createLogger({
     level: inputs.logLevel,
     format: inputs.logFormat,
@@ -174419,6 +174432,11 @@ async function runAction() {
 runAction().catch((error124) => {
   setFailed(error124 instanceof Error ? error124.message : "BoardReadyOps failed.");
 });
+function exportGithubToken(token) {
+  if (!process.env.GITHUB_TOKEN && token) {
+    process.env.GITHUB_TOKEN = token;
+  }
+}
 async function orderFor(result, inputs, workspace, upload) {
   const orderPackage = runResultIsNonPass(result) ? void 0 : await writeOrderPackage(inputs, workspace, result);
   const orderUrl = upload && orderPackage ? await uploadBoardReport(orderPackage, workspace) : void 0;

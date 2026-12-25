@@ -34,6 +34,7 @@ export function copperAreas(model: KiCadDocumentModel, layers: readonly string[]
   const board: Board = { layers: [...layers], copper: new Map(), holes: [] };
   collectZones(model, board);
   collectTracks(model, board);
+  collectPolygons(model, board);
   collectVias(model, board);
   collectPads(model, board);
   return paint(board);
@@ -74,21 +75,26 @@ function collectZones(model: KiCadDocumentModel, board: Board): void {
 
 function collectTracks(model: KiCadDocumentModel, board: Board): void {
   for (const head of ["segment", "arc", "gr_line"]) {
-    for (const track of findKiCadLists(model, head)) {
-      const stroke = directChildLists(track, "stroke")[0];
-      const width = numberAt(directChildLists(stroke ?? track, "width")[0], 1);
-      const start = pointOf(track, "start");
-      const end = pointOf(track, "end");
-      if (!width || !start || !end) continue;
-      const mid = pointOf(track, "mid");
-      const path = mid ? [start, mid, end] : [start, end];
-      for (const layer of copperLayersOf(track, board)) {
-        for (let index = 1; index < path.length; index += 1) {
-          add(board, layer, [capsule(path[index - 1] as Point, path[index] as Point, width / 2)]);
-        }
-      }
-    }
+    for (const track of findKiCadLists(model, head)) addTrack(track, board);
   }
+}
+
+function addTrack(track: SexprListNode, board: Board): void {
+  const stroke = directChildLists(track, "stroke")[0];
+  const width = numberAt(directChildLists(stroke ?? track, "width")[0], 1);
+  const start = pointOf(track, "start");
+  const end = pointOf(track, "end");
+  if (!width || !start || !end) return;
+  const mid = pointOf(track, "mid");
+  // An arc goes through its middle point; a straight track has none.
+  const path = mid ? [start, mid, end] : [start, end];
+  const pieces = path.slice(1).map((to, index) => capsule(path[index] as Point, to, width / 2));
+  for (const layer of copperLayersOf(track, board)) {
+    for (const piece of pieces) add(board, layer, [piece]);
+  }
+}
+
+function collectPolygons(model: KiCadDocumentModel, board: Board): void {
   for (const polygon of findKiCadLists(model, "gr_poly")) {
     const ring = points(directChildLists(polygon, "pts")[0] ?? polygon);
     if (ring.length < 3) continue;
