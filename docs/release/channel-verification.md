@@ -46,7 +46,7 @@ BOARDREADY_VERIFY_PUBLIC_CHANNELS=1 corepack pnpm run verify:release-channels
 | npm tarball integrity | `sha512-efMBFLxpLX5oaKxbk4myVt8ewbMUCKGtcYsuxalntN1ZCZRCESCaFlE+s/ec4FK+APgil2FBzAW1Hg4oVCpfCw==` |
 | GitHub Release | [v1.79.1](https://github.com/oaslananka/boardreadyops/releases/tag/v1.79.1), stable, with binaries and the KiCad plugin package |
 | Live channel verifier | All checks passed on the synchronized checkout |
-| Check machine image | Still `board-runner:1.78.2`; the 1.79.1 image has not been published |
+| Check machine image | `board-runner:1.79.1` |
 
 ## Verified Public Snapshot — v1.78.2 (2026-12-24)
 
