@@ -26,7 +26,7 @@ export function accept(group: BoardPageGroup, place: BoardPagePlace, newFile: bo
   const copy = button(
     { class: "btn", "data-key": "copy waiver" },
     () => {
-      void copyText(lines, status);
+      copyText(lines, status);
     },
     "Copy",
   );
@@ -37,11 +37,11 @@ export function accept(group: BoardPageGroup, place: BoardPagePlace, newFile: bo
     lines.textContent = ready ? waiverLines({ rule: group.key, ...draft, newFile }) : "";
     status.textContent = "";
   };
-  const field = (name: "reason" | "owner", label: string) => {
+  const field = (name: string, label: string, value: string, keep: (typed: string) => void) => {
     const input = el("input", { type: "text", maxlength: "200", "data-key": `waiver ${name}` });
-    input.value = draft[name];
+    input.value = value;
     input.addEventListener("input", () => {
-      draft[name] = input.value;
+      keep(input.value);
       show();
     });
     return el("label", {}, label, input);
@@ -51,8 +51,12 @@ export function accept(group: BoardPageGroup, place: BoardPagePlace, newFile: bo
     { class: "accept" },
     el("summary", { "data-key": "accept" }, "This is intentional"),
     el("p", {}, newFile ? NEW_FILE : ADD_LINES),
-    field("reason", "Why it is meant to be like this"),
-    field("owner", "Your name"),
+    field("reason", "Why it is meant to be like this", draft.reason, (typed) => {
+      draft.reason = typed;
+    }),
+    field("owner", "Your name", draft.owner, (typed) => {
+      draft.owner = typed;
+    }),
     lines,
     el("p", {}, copy, " ", status),
     el("p", { class: "after" }, "The next run lists this place as accepted, and it no longer blocks."),
@@ -66,12 +70,17 @@ export function accept(group: BoardPageGroup, place: BoardPagePlace, newFile: bo
 }
 
 /** A page opened from a file or in a frame may not use the clipboard. Then the lines are selected. */
-async function copyText(source: HTMLElement, status: HTMLElement): Promise<void> {
-  try {
-    await navigator.clipboard.writeText(source.textContent ?? "");
-    status.textContent = "Copied";
-  } catch {
+function copyText(source: HTMLElement, status: HTMLElement): void {
+  const select = () => {
     getSelection()?.selectAllChildren(source);
     status.textContent = "Selected. Copy it with the keyboard.";
+  };
+  const clipboard = navigator.clipboard as Clipboard | undefined;
+  if (!clipboard) {
+    select();
+    return;
   }
+  void clipboard.writeText(source.textContent).then(() => {
+    status.textContent = "Copied";
+  }, select);
 }

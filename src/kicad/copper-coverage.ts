@@ -48,7 +48,7 @@ function add(board: Board, layer: string, shape: Shape): void {
 
 /** "*.Cu" and "F&B.Cu" stand for several layers; mask and paste layers are not copper. */
 function copperLayersOf(list: SexprListNode, board: Board): string[] {
-  const several = directChildLists(list, "layers")[0];
+  const several = directChildLists(list, "layers").at(0);
   const names = several
     ? several.children.slice(1).map((_, index) => listValue(several, index + 1) ?? "")
     : [listChildValue(list, "layer") ?? ""];
@@ -80,15 +80,20 @@ function collectTracks(model: KiCadDocumentModel, board: Board): void {
 }
 
 function addTrack(track: SexprListNode, board: Board): void {
-  const stroke = directChildLists(track, "stroke")[0];
+  const stroke = directChildLists(track, "stroke").at(0);
   const width = numberAt(directChildLists(stroke ?? track, "width")[0], 1);
   const start = pointOf(track, "start");
   const end = pointOf(track, "end");
   if (!width || !start || !end) return;
   const mid = pointOf(track, "mid");
   // An arc goes through its middle point; a straight track has none.
-  const path = mid ? [start, mid, end] : [start, end];
-  const pieces = path.slice(1).map((to, index) => capsule(path[index] as Point, to, width / 2));
+  const legs: [Point, Point][] = mid
+    ? [
+        [start, mid],
+        [mid, end],
+      ]
+    : [[start, end]];
+  const pieces = legs.map(([from, to]) => capsule(from, to, width / 2));
   for (const layer of copperLayersOf(track, board)) {
     for (const piece of pieces) add(board, layer, [piece]);
   }
@@ -152,7 +157,7 @@ function addPad(pad: SexprListNode, origin: Point, turn: number, board: Board): 
 }
 
 function addHole(pad: SexprListNode, place: (point: Point) => Point, board: Board): void {
-  const drill = directChildLists(pad, "drill")[0];
+  const drill = directChildLists(pad, "drill").at(0);
   if (!drill) return;
   const oval = listValue(drill, 1) === "oval";
   const width = numberAt(drill, oval ? 2 : 1);
@@ -270,16 +275,26 @@ function gridFor(shapes: readonly Shape[]): Grid | undefined {
 function fill(cells: Uint8Array, grid: Grid, shape: Shape, value: 0 | 1): void {
   const crossings = new Map<number, number[]>();
   for (const ring of shape) {
-    for (let index = 0; index < ring.length; index += 1) {
-      cross(crossings, grid, ring[index] as Point, ring[(index + 1) % ring.length] as Point);
+    // The last corner closes the ring with the first one.
+    let from = ring.at(-1);
+    for (const to of ring) {
+      if (from) cross(crossings, grid, from, to);
+      from = to;
     }
   }
   const column = (x: number) => Math.min(grid.columns, Math.max(0, Math.ceil((x - grid.left) / grid.cell - 0.5)));
   for (const [row, found] of crossings) {
     found.sort((a, b) => a - b);
-    for (let index = 0; index + 1 < found.length; index += 2) {
-      const start = row * grid.columns;
-      cells.fill(value, start + column(found[index] as number), start + column(found[index + 1] as number));
+    const start = row * grid.columns;
+    // The row is inside the shape from every odd crossing to the one after it.
+    let from: number | undefined;
+    for (const x of found) {
+      if (from === undefined) {
+        from = column(x);
+      } else {
+        cells.fill(value, start + from, start + column(x));
+        from = undefined;
+      }
     }
   }
 }

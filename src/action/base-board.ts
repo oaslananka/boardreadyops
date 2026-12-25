@@ -6,7 +6,7 @@ import { type EarlierBoard, mainBoardFile } from "../board/board-report.js";
 import type { RunResult } from "../core/result.js";
 import { projectToDraw } from "../report/board/data.js";
 import { errorMessage } from "../util/errors.js";
-import { createTempDirectory, removePath } from "../util/fs.js";
+import { createTempDirectory, readTextFile, removePath, writeTextFile } from "../util/fs.js";
 
 export interface BaseBoard extends EarlierBoard {
   /** Removes the copy. */
@@ -42,12 +42,12 @@ export async function fetchBaseBoard(
       ref: sha,
       mediaType: { format: "raw" },
     });
-    const earlier = bytes(response.data);
-    if (!earlier || sameText(earlier, await fs.readFile(current))) return undefined;
+    const earlier = contentOf(response.data);
+    if (earlier === undefined || sameText(earlier, await readTextFile(current))) return undefined;
 
     const directory = await createTempDirectory("boardreadyops-base-");
     const file = path.join(directory, path.basename(current));
-    await fs.writeFile(file, earlier);
+    await writeTextFile(file, earlier);
     // The appearance settings of the project, so that the two pictures differ only where the boards do.
     const projectFile = path.resolve(root, project.projectFile);
     await fs.copyFile(projectFile, path.join(directory, path.basename(projectFile))).catch(() => undefined);
@@ -66,13 +66,13 @@ export async function fetchBaseBoard(
 }
 
 /** The raw media type gives text or bytes, depending on what the server says about the file. */
-function bytes(data: unknown): Buffer | undefined {
-  if (typeof data === "string") return Buffer.from(data, "utf8");
-  return data instanceof ArrayBuffer ? Buffer.from(data) : undefined;
+function contentOf(data: unknown): string | undefined {
+  if (typeof data === "string") return data;
+  return data instanceof ArrayBuffer ? Buffer.from(data).toString("utf8") : undefined;
 }
 
 /** A checkout on Windows has other line ends than the file in the repository. */
-function sameText(a: Buffer, b: Buffer): boolean {
-  const text = (buffer: Buffer) => buffer.toString("utf8").replaceAll("\r\n", "\n");
-  return text(a) === text(b);
+function sameText(a: string, b: string): boolean {
+  const plain = (value: string) => value.replace(/^\uFEFF/u, "").replaceAll("\r\n", "\n");
+  return plain(a) === plain(b);
 }
