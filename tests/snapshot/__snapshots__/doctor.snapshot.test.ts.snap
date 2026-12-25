@@ -107,7 +107,7 @@ exports[`doctor snapshots > formats stable JSON for every check 1`] = `
       {
         "items": [
           {
-            "message": "Node: <version> (supported majors: 22, 24)",
+            "message": "Node: <version> (supported majors: 24, 26)",
             "severity": "<node-runtime>",
           },
           {

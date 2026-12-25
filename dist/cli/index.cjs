@@ -75,6 +75,7 @@ var init_en = __esm({
       "cli.init.workflowCreated": "created GitHub Actions workflow",
       "cli.init.workflowExists": "GitHub Actions workflow already exists",
       "cli.run.installKicad": "Install it from https://www.kicad.org/download/ or pass --kicad-cli <path>.",
+      "cli.run.noFolder": "This folder does not exist:",
       "cli.run.noProject": "No KiCad project was found in this folder:",
       "cli.run.noProjectHint": "Go to the folder with the .kicad_pro file, or name it:",
       "cli.run.openYourself": "No browser could be started. Open this file in a browser.",
@@ -100,7 +101,7 @@ var init_en = __esm({
       "doctor.recommendation.repository.config": "Fix boardreadyops.yml before running repository checks.",
       "doctor.recommendation.repository.gerbers": "Generate Gerber outputs from KiCad before CI.",
       "doctor.recommendation.repository.projects": "Add a .kicad_pro project before CI.",
-      "doctor.recommendation.runtime.node": "Install a supported Node.js 22 or 24 runtime.",
+      "doctor.recommendation.runtime.node": "Install a supported Node.js {majors} runtime.",
       "doctor.recommendation.runtime.npm": "Install npm for package-based BoardReadyOps workflows.",
       "doctor.recommendations": "Recommendations",
       "doctor.severity.fail": "fail",
@@ -16118,7 +16119,7 @@ function resolveCliEntrypoint() {
   const packageJsonUrl = import_meta.resolve("boardreadyops/package.json");
   const packageJsonPath = (0, import_node_url2.fileURLToPath)(packageJsonUrl);
   const packageDir = import_node_path79.default.dirname(packageJsonPath);
-  const pkg = JSON.parse((0, import_node_fs10.readFileSync)(packageJsonPath, "utf8"));
+  const pkg = JSON.parse((0, import_node_fs12.readFileSync)(packageJsonPath, "utf8"));
   const binRelative = typeof pkg.bin === "string" ? pkg.bin : pkg.bin?.boardreadyops;
   if (!binRelative) {
     throw new Error("the boardreadyops package does not declare a 'boardreadyops' bin entry");
@@ -16154,12 +16155,12 @@ function createCliRunner(entrypoint = resolveCliEntrypoint()) {
     });
   });
 }
-var import_node_child_process4, import_node_fs10, import_node_path79, import_node_url2, import_meta;
+var import_node_child_process4, import_node_fs12, import_node_path79, import_node_url2, import_meta;
 var init_cli_runner = __esm({
   "packages/mcp-server/src/cli-runner.ts"() {
     "use strict";
     import_node_child_process4 = require("node:child_process");
-    import_node_fs10 = require("node:fs");
+    import_node_fs12 = require("node:fs");
     import_node_path79 = __toESM(require("node:path"), 1);
     import_node_url2 = require("node:url");
     import_meta = {};
@@ -48402,7 +48403,7 @@ async function assertSafeReleaseOutputCleanup(root, outputDirectory2, kind) {
     }
     const hash3 = (0, import_node_crypto16.createHash)("sha256");
     let bytes = 0;
-    for await (const chunk of (0, import_node_fs11.createReadStream)(filename)) {
+    for await (const chunk of (0, import_node_fs13.createReadStream)(filename)) {
       hash3.update(chunk);
       bytes += chunk.byteLength;
     }
@@ -48411,12 +48412,12 @@ async function assertSafeReleaseOutputCleanup(root, outputDirectory2, kind) {
     }
   }
 }
-var import_node_crypto16, import_node_fs11, import_promises29, import_node_path86, maximumReleaseArtifacts;
+var import_node_crypto16, import_node_fs13, import_promises29, import_node_path86, maximumReleaseArtifacts;
 var init_release_output_cleanup = __esm({
   "src/release/release-output-cleanup.ts"() {
     "use strict";
     import_node_crypto16 = require("node:crypto");
-    import_node_fs11 = require("node:fs");
+    import_node_fs13 = require("node:fs");
     import_promises29 = __toESM(require("node:fs/promises"), 1);
     import_node_path86 = __toESM(require("node:path"), 1);
     init_generated_output_inventory();
@@ -48781,7 +48782,7 @@ async function verifyReviewArtifact(root, item2) {
   if (before.size !== item2.sizeBytes) return false;
   const handle = await import_promises30.default.open(
     absolute,
-    import_node_fs12.constants.O_RDONLY | (process.platform === "win32" ? 0 : (import_node_fs12.constants.O_NOFOLLOW ?? 0) | (import_node_fs12.constants.O_NONBLOCK ?? 0))
+    import_node_fs14.constants.O_RDONLY | (process.platform === "win32" ? 0 : (import_node_fs14.constants.O_NOFOLLOW ?? 0) | (import_node_fs14.constants.O_NONBLOCK ?? 0))
   );
   try {
     const opened = await handle.stat();
@@ -48890,12 +48891,12 @@ async function verifyReviewEvidenceOffline(ledgerFilePath, artifactsRootDir) {
     errors
   };
 }
-var import_node_crypto17, import_node_fs12, import_promises30, import_node_path87, FABRICATION_DIRS, MANUFACTURING_EXTENSIONS, BUNDLE_LAYOUT;
+var import_node_crypto17, import_node_fs14, import_promises30, import_node_path87, FABRICATION_DIRS, MANUFACTURING_EXTENSIONS, BUNDLE_LAYOUT;
 var init_evidence = __esm({
   "src/release/evidence.ts"() {
     "use strict";
     import_node_crypto17 = require("node:crypto");
-    import_node_fs12 = require("node:fs");
+    import_node_fs14 = require("node:fs");
     import_promises30 = __toESM(require("node:fs/promises"), 1);
     import_node_path87 = __toESM(require("node:path"), 1);
     init_src();
@@ -91311,6 +91312,7 @@ async function temporaryPage() {
 }
 
 // src/cli/run-view.ts
+var import_node_fs5 = require("node:fs");
 init_t();
 
 // src/report/annotations.ts
@@ -91500,8 +91502,9 @@ function terminalView(options) {
         stdout.write(`${runSummary({ result, checks, colors, columns: terminalColumns(stdout) })}
 `);
       } else {
+        const problem = (0, import_node_fs5.existsSync)(options.root) ? "cli.run.noProject" : "cli.run.noFolder";
         stdout.write(`
-${colors.bold(t("cli.run.noProject", {}, options.locale))}
+${colors.bold(t(problem, {}, options.locale))}
   ${options.root}
 `);
         stdout.write(`${t("cli.run.noProjectHint", {}, options.locale)}
@@ -91725,7 +91728,7 @@ function message(state) {
 }
 
 // src/cli/project-watch.ts
-var import_node_fs5 = __toESM(require("node:fs"), 1);
+var import_node_fs6 = __toESM(require("node:fs"), 1);
 var import_node_path63 = __toESM(require("node:path"), 1);
 var DESIGN_FILE = /\.(?:kicad_pro|kicad_sch|kicad_pcb|kicad_dru|csv|json)$|^(?:fp|sym)-lib-table$|boardreadyops\.ya?ml$/iu;
 var SKIPPED_FOLDERS = /* @__PURE__ */ new Set(["node_modules", "build", "dist", "coverage"]);
@@ -91737,7 +91740,7 @@ function isDesignFile(relative) {
   return DESIGN_FILE.test(name) && !name.startsWith("_autosave-");
 }
 async function followProject(options) {
-  const { root, signal, quietMs = QUIET_MS, watch = import_node_fs5.default.watch } = options;
+  const { root, signal, quietMs = QUIET_MS, watch = import_node_fs6.default.watch } = options;
   const contents = /* @__PURE__ */ new Map();
   const saved = /* @__PURE__ */ new Set();
   let current = new AbortController();
@@ -92241,6 +92244,7 @@ function isPathLike(value) {
 }
 
 // src/cli/commands/doctor.ts
+var import_node_fs7 = require("node:fs");
 var import_node_path66 = __toESM(require("node:path"), 1);
 init_version();
 init_t();
@@ -92324,7 +92328,7 @@ function asRecord(value) {
 
 // src/cli/commands/doctor.ts
 var doctorChecks = ["runtime", "kicad", "adapters", "repository", "suppressions", "action"];
-var supportedNodeMajors = /* @__PURE__ */ new Set([22, 24]);
+var supportedNodeMajors = /* @__PURE__ */ new Set([24, 26]);
 async function doctorCommand(options, streams) {
   const format = parseDoctorFormat(options.format);
   const report = await createDoctorReport(options.check, options.config);
@@ -92377,32 +92381,50 @@ ${checks}${recommendations}
 `;
 }
 async function runtimeCheck() {
-  const npmVersion = await runProcess("npm", ["--version"], {
-    timeoutMs: 2e3,
-    maxStdoutBytes: 4 * 1024,
-    maxStderrBytes: 4 * 1024
-  });
+  const npmVersion = await readNpmVersion();
   const supportedNode = supportsDoctorNodeVersion(process.versions.node);
+  const majors = [...supportedNodeMajors].join(", ");
+  const choice = [...supportedNodeMajors].join(" or ");
   return [
-    item(supportedNode ? "pass" : "fail", `Node: ${process.version} (supported majors: 22, 24)`, {
-      recommendation: supportedNode ? void 0 : "Install a supported Node.js 22 or 24 runtime.",
+    item(supportedNode ? "pass" : "fail", `Node: ${process.version} (supported majors: ${majors})`, {
+      recommendation: supportedNode ? void 0 : `Install a supported Node.js ${choice} runtime.`,
       messageKey: "doctor.runtime.node",
-      messageParams: { version: process.version, majors: "22, 24" },
-      recommendationKey: supportedNode ? void 0 : "doctor.recommendation.runtime.node"
+      messageParams: { version: process.version, majors },
+      recommendationKey: supportedNode ? void 0 : "doctor.recommendation.runtime.node",
+      recommendationParams: { majors: choice }
     }),
     item("pass", `boardreadyops: v${boardReadyVersion}`, {
       messageKey: "doctor.runtime.boardreadyops",
       messageParams: { version: boardReadyVersion }
     }),
-    npmVersion.code === 0 ? item("pass", `npm: v${npmVersion.stdout.trim()}`, {
+    npmVersion !== void 0 ? item("pass", `npm: v${npmVersion}`, {
       messageKey: "doctor.runtime.npm",
-      messageParams: { version: npmVersion.stdout.trim() }
+      messageParams: { version: npmVersion }
     }) : item("warn", "npm not found.", {
       recommendation: "Install npm for package-based BoardReadyOps workflows.",
       messageKey: "doctor.runtime.npmMissing",
       recommendationKey: "doctor.recommendation.runtime.npm"
     })
   ];
+}
+async function readNpmVersion() {
+  const npm = npmProgram();
+  if (!npm) {
+    return void 0;
+  }
+  const result = await runProcess(npm, ["--version"], {
+    // npm takes several seconds for its first answer on Windows.
+    timeoutMs: 1e4,
+    maxStdoutBytes: 4 * 1024,
+    maxStderrBytes: 4 * 1024
+  });
+  return result.code === 0 ? result.stdout.trim() : void 0;
+}
+function npmProgram() {
+  if (process.platform !== "win32") {
+    return "npm";
+  }
+  return (process.env.PATH ?? "").split(import_node_path66.default.delimiter).filter((folder) => import_node_path66.default.isAbsolute(folder)).flatMap((folder) => [import_node_path66.default.join(folder, "npm.exe"), import_node_path66.default.join(folder, "npm.cmd")]).find((candidate) => (0, import_node_fs7.existsSync)(candidate));
 }
 async function kicadCheck() {
   const kicad = await detectKicadCli();
@@ -92760,7 +92782,7 @@ var import_node_path69 = __toESM(require("node:path"), 1);
 
 // src/release/export-attestation.ts
 var import_node_crypto9 = require("node:crypto");
-var import_node_fs6 = require("node:fs");
+var import_node_fs8 = require("node:fs");
 var import_promises21 = __toESM(require("node:fs/promises"), 1);
 var import_node_path68 = __toESM(require("node:path"), 1);
 var shaPattern = /^[0-9a-f]{40}$/u;
@@ -92780,7 +92802,7 @@ async function fileSha256(absolute) {
   await assertCanonicalSubjectPath(absolute);
   const before = await import_promises21.default.lstat(absolute);
   if (!before.isFile()) throw new Error("Attestation subject is not a regular file.");
-  const flags = import_node_fs6.constants.O_RDONLY | (process.platform === "win32" ? 0 : import_node_fs6.constants.O_NOFOLLOW);
+  const flags = import_node_fs8.constants.O_RDONLY | (process.platform === "win32" ? 0 : import_node_fs8.constants.O_NOFOLLOW);
   const handle = await import_promises21.default.open(absolute, flags);
   try {
     const info = await handle.stat();
@@ -94069,11 +94091,11 @@ var generate_recipe_schema_default = {
 init_version();
 
 // src/util/git-resolver.ts
-var import_node_fs7 = require("node:fs");
+var import_node_fs9 = require("node:fs");
 var import_node_path72 = require("node:path");
 function defaultIsRegularFile(filePath) {
   try {
-    return (0, import_node_fs7.statSync)(filePath).isFile();
+    return (0, import_node_fs9.statSync)(filePath).isFile();
   } catch {
     return false;
   }
@@ -94121,7 +94143,7 @@ init_path();
 
 // src/release/output-cleanup.ts
 var import_node_crypto10 = require("node:crypto");
-var import_node_fs8 = require("node:fs");
+var import_node_fs10 = require("node:fs");
 var import_promises24 = __toESM(require("node:fs/promises"), 1);
 var import_node_path73 = __toESM(require("node:path"), 1);
 init_generated_output_inventory();
@@ -94177,7 +94199,7 @@ async function verifyExistingArtifactBytes(directory, artifacts) {
     }
     const hash3 = (0, import_node_crypto10.createHash)("sha256");
     let bytes = 0;
-    for await (const chunk of (0, import_node_fs8.createReadStream)(filename)) {
+    for await (const chunk of (0, import_node_fs10.createReadStream)(filename)) {
       hash3.update(chunk);
       bytes += chunk.byteLength;
     }
@@ -95015,7 +95037,7 @@ var import_node_path78 = __toESM(require("node:path"), 1);
 
 // src/release/manufacturing-archive.ts
 var import_node_crypto12 = require("node:crypto");
-var import_node_fs9 = require("node:fs");
+var import_node_fs11 = require("node:fs");
 var import_promises27 = require("node:fs/promises");
 var import_node_path77 = __toESM(require("node:path"), 1);
 
@@ -95147,7 +95169,7 @@ async function readVerifiedOutput(outputDir, item2) {
   if (!relative || relative.startsWith("..") || import_node_path77.default.isAbsolute(relative) || relative.split(import_node_path77.default.sep).includes("..")) {
     throw new Error("Manufacturing archive file escaped the verified output directory");
   }
-  const handle = await (0, import_promises27.open)(sourcePath2, import_node_fs9.constants.O_RDONLY | (import_node_fs9.constants.O_NOFOLLOW ?? 0));
+  const handle = await (0, import_promises27.open)(sourcePath2, import_node_fs11.constants.O_RDONLY | (import_node_fs11.constants.O_NOFOLLOW ?? 0));
   let bytes;
   try {
     const info = await handle.stat();
@@ -97414,7 +97436,7 @@ async function gitState2(root) {
 // src/cli/commands/review.ts
 var import_node_child_process7 = require("node:child_process");
 var import_node_crypto24 = require("node:crypto");
-var import_node_fs13 = require("node:fs");
+var import_node_fs15 = require("node:fs");
 var import_node_path91 = __toESM(require("node:path"), 1);
 
 // packages/cloud-core/src/archive-sanitizer.ts
@@ -99445,7 +99467,7 @@ function saveLocalReviewBundle(input3) {
     return 2;
   }
   try {
-    (0, import_node_fs13.writeFileSync)(file3, encoded, { encoding: "utf8", flag: "wx", mode: 384 });
+    (0, import_node_fs15.writeFileSync)(file3, encoded, { encoding: "utf8", flag: "wx", mode: 384 });
   } catch {
     stderr.write("Could not create Review evidence file; choose a writable unused path.\n");
     return 2;
@@ -99769,7 +99791,7 @@ function resolveLedgerPath(target, root, explicitLedger) {
     `${root}/.boardreadyops/evidence-ledger.json`
   ];
   for (const candidate of candidates) {
-    if ((0, import_node_fs13.existsSync)(candidate)) return candidate;
+    if ((0, import_node_fs15.existsSync)(candidate)) return candidate;
   }
   return `${root}/evidence-ledger.json`;
 }
@@ -100409,7 +100431,7 @@ init_src();
 
 // src/runner/verified-artifact.ts
 var import_node_crypto27 = require("node:crypto");
-var import_node_fs14 = require("node:fs");
+var import_node_fs16 = require("node:fs");
 var import_promises35 = require("node:fs/promises");
 function sameArtifact(before, after) {
   return after.isFile() && after.size === before.size && after.dev === before.dev && after.ino === before.ino && after.mtimeMs === before.mtimeMs && after.ctimeMs === before.ctimeMs;
@@ -100461,7 +100483,7 @@ async function readVerifiedRunnerArtifact(filePath, byteLength, expectedSha256, 
   const pathInfo = await (0, import_promises35.lstat)(filePath);
   if (!pathInfo.isFile()) throw new Error("artifact is not a regular file");
   if (pathInfo.size !== byteLength) throw new Error("artifact size changed before transfer");
-  const handle = await (0, import_promises35.open)(filePath, import_node_fs14.constants.O_RDONLY | (import_node_fs14.constants.O_NOFOLLOW ?? 0) | (import_node_fs14.constants.O_NONBLOCK ?? 0));
+  const handle = await (0, import_promises35.open)(filePath, import_node_fs16.constants.O_RDONLY | (import_node_fs16.constants.O_NOFOLLOW ?? 0) | (import_node_fs16.constants.O_NONBLOCK ?? 0));
   let content;
   let verified = false;
   try {
@@ -101214,7 +101236,7 @@ async function persistCustomerRunnerArtifacts(input3) {
 
 // src/runner/draft-attestation.ts
 var import_node_crypto30 = require("node:crypto");
-var import_node_fs15 = require("node:fs");
+var import_node_fs17 = require("node:fs");
 var import_promises40 = require("node:fs/promises");
 var import_node_path96 = __toESM(require("node:path"), 1);
 var domain3 = "boardreadyops-runner-draft-receipt-v1\n";
@@ -101261,7 +101283,7 @@ async function createManufacturingDraftReceiptArtifact(input3) {
   if (!relative || relative.startsWith("..") || import_node_path96.default.isAbsolute(relative) || relative.split(import_node_path96.default.sep).includes("..")) {
     throw new Error("draft archive escaped the disposable runner checkout");
   }
-  const handle = await (0, import_promises40.open)(archivePath, import_node_fs15.constants.O_RDONLY | (import_node_fs15.constants.O_NOFOLLOW ?? 0));
+  const handle = await (0, import_promises40.open)(archivePath, import_node_fs17.constants.O_RDONLY | (import_node_fs17.constants.O_NOFOLLOW ?? 0));
   let data;
   try {
     const stats = await handle.stat();
@@ -104349,32 +104371,32 @@ function addBaselineOptions(command) {
   return command.option("--config <path>", "boardreadyops.yml location");
 }
 function registerAllCommands(program2, streams) {
-  addRunOptions(program2.command("run").argument("[path]", "directory to scan")).action(
-    async (pathInput, options) => {
-      process.exitCode = await runCommand(pathInput, options, streams);
-    }
-  );
-  addRunOptions(program2.command("check").argument("[rule-or-path]").argument("[path]", "directory to scan")).action(
-    async (ruleOrPath, pathInput, options) => {
-      process.exitCode = await checkCommand(ruleOrPath, pathInput, options, streams);
-    }
-  );
+  addRunOptions(
+    program2.command("run").description("check the project and show what to fix before ordering (the default command)").argument("[path]", "directory to scan")
+  ).action(async (pathInput, options) => {
+    process.exitCode = await runCommand(pathInput, options, streams);
+  });
+  addRunOptions(
+    program2.command("check").description("run all checks or one rule, for a build server or a script").argument("[rule-or-path]").argument("[path]", "directory to scan")
+  ).action(async (ruleOrPath, pathInput, options) => {
+    process.exitCode = await checkCommand(ruleOrPath, pathInput, options, streams);
+  });
   addCommonOptions(program2.command("plan").argument("[path]", "directory to scan")).description("emit an agent-ready JSON remediation plan").action(async (pathInput, options) => {
     process.exitCode = await planCommand(pathInput, options, streams);
   });
-  program2.command("fix").argument("[path]", "directory to fix").option("--config <path>", "boardreadyops.yml location").option("--rule <id>", "restrict to rule", collectOption, []).option("--dry-run", "print planned diffs without writing files").option("--interactive", "prompt before applying planned diffs").option("--commit", "commit applied fixes with git").option("--allow-dirty", "allow fixes when the git workspace is dirty").option("--drc-report <path>", "KiCad DRC JSON report with suggested fixes").action(async (pathInput, options) => {
+  program2.command("fix").description("apply the automatic fixes that are available").argument("[path]", "directory to fix").option("--config <path>", "boardreadyops.yml location").option("--rule <id>", "restrict to rule", collectOption, []).option("--dry-run", "print planned diffs without writing files").option("--interactive", "prompt before applying planned diffs").option("--commit", "commit applied fixes with git").option("--allow-dirty", "allow fixes when the git workspace is dirty").option("--drc-report <path>", "KiCad DRC JSON report with suggested fixes").action(async (pathInput, options) => {
     process.exitCode = await fixCommand(pathInput, options, streams);
   });
   program2.command("mcp").description("serve the read-only checks to an AI assistant on this computer (MCP over stdio)").action(async () => {
     process.exitCode = await mcpCommand();
   });
-  program2.command("doctor").option("--format <format>", "text or json", "text").option("--check <name>", "run one doctor check").option("--config <path>", "boardreadyops.yml location").action(async (options) => {
+  program2.command("doctor").description("check this computer and folder: Node.js, KiCad and project files").option("--format <format>", "text or json", "text").option("--check <name>", "run one doctor check").option("--config <path>", "boardreadyops.yml location").action(async (options) => {
     process.exitCode = await doctorCommand(options, streams);
   });
-  program2.command("explain").argument("<rule-id>", "rule identifier").argument("[path]", "directory to inspect").action(async (ruleId6, pathInput) => {
+  program2.command("explain").description("show what a rule looked at in this project").argument("<rule-id>", "rule identifier").argument("[path]", "directory to inspect").action(async (ruleId6, pathInput) => {
     process.exitCode = await explainCommand(ruleId6, pathInput, streams);
   });
-  program2.command("schema").argument("[name]", "agent-plan, config, doctor, findings, generate, hbom, pinmap, or review-publish", "config").action((name) => {
+  program2.command("schema").description("print the JSON schema of a file or report").argument("[name]", "agent-plan, config, doctor, findings, generate, hbom, pinmap, or review-publish", "config").action((name) => {
     process.exitCode = schemaCommand(name, streams);
   });
   function registerHandoffCommand(cmd) {
@@ -104428,7 +104450,7 @@ function registerAllCommands(program2, streams) {
   vendor.command("explain").argument("<profile>", "vendor profile id").option("--format <format>", "text or json", "text").action((profile, options) => {
     process.exitCode = vendorExplainCommand(profile, options, streams);
   });
-  program2.command("sbom").argument("[path]", "directory to scan").option("--config <path>", "boardreadyops.yml location").option("--project <path>", "specific .kicad_pro").option("--bom <path>", "BOM source path or auto").option("--variant <name>", "KiCad variant name").option("--output <path>", "CycloneDX HBOM output path, or - for stdout", "build/hbom.json").option("--format <format>", "SBOM format: cyclonedx. spdx is reserved for a future release.", "cyclonedx").action(async (pathInput, options) => {
+  program2.command("sbom").description("write a hardware bill of materials (CycloneDX)").argument("[path]", "directory to scan").option("--config <path>", "boardreadyops.yml location").option("--project <path>", "specific .kicad_pro").option("--bom <path>", "BOM source path or auto").option("--variant <name>", "KiCad variant name").option("--output <path>", "CycloneDX HBOM output path, or - for stdout", "build/hbom.json").option("--format <format>", "SBOM format: cyclonedx. spdx is reserved for a future release.", "cyclonedx").action(async (pathInput, options) => {
     process.exitCode = await sbomCommand(pathInput, options, streams);
   });
   program2.command("generate").description("generate first-party KiCad manufacturing outputs (Gerbers, drill, BOM, positions, PDFs)").argument("[path]", "directory to scan").option("--config <path>", "boardreadyops.yml location").option("--project <path>", "specific .kicad_pro").option("--variant <name>", "KiCad variant name").option("--recipe <path>", "generation recipe JSON path").option("--output <path>", "output directory for generated artifacts", "build/boardreadyops-generate").option("--kicad-cli <path>", "explicit kicad-cli executable path").option("--reviewed-source-sha <sha>", "fail-closed pinned Git commit check (trusted runner only)").option("--format <format>", "text or json", "text").action(async (pathInput, options) => {
@@ -104440,7 +104462,7 @@ function registerAllCommands(program2, streams) {
   program2.command("verify-export-attestation").description("independently verify signed export bytes and trusted target workflow identity").argument("<path>", "checked-out target repository root").requiredOption("--manifest <path>", "generated manifest relative to the root").requiredOption("--repository <owner/name>", "independently authorized target repository").requiredOption("--repository-id <id>", "numeric immutable target repository ID").requiredOption("--reviewed-source-sha <sha>", "independently approved source commit").requiredOption("--source-ref <ref>", "expected refs/heads/... identity").requiredOption("--workflow <path>", "expected .github/workflows/...yml path").requiredOption("--event <event>", "expected GitHub event, typically workflow_dispatch").requiredOption("--run-id <id>", "independently authorized GitHub Actions run ID").requiredOption("--run-attempt <number>", "exact run attempt (reject replay)").option("--bundle <path>", "offline Sigstore bundle downloaded from trusted provider").action(async (pathInput, options) => {
     process.exitCode = await exportVerifyCommand(pathInput, options, streams);
   });
-  program2.command("init").option("-i, --interactive", "prompt for configuration details").option("--profile <profile>", "configuration profile: basic, ci, manufacturing, strict", "basic").option("--workflow <type>", "generate GitHub Actions workflow (github)").option("--output <path>", "output directory for generated files").option("--force", "overwrite existing files").action(async (options) => {
+  program2.command("init").description("write a configuration file and, if wanted, a GitHub workflow").option("-i, --interactive", "prompt for configuration details").option("--profile <profile>", "configuration profile: basic, ci, manufacturing, strict", "basic").option("--workflow <type>", "generate GitHub Actions workflow (github)").option("--output <path>", "output directory for generated files").option("--force", "overwrite existing files").action(async (options) => {
     process.exitCode = await initCommand(process.cwd(), options, streams);
   });
   const runner = program2.command("runner").description("operate a customer-controlled self-hosted worker");

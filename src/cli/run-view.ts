@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import type { RuleCheck } from "../core/context.js";
 import type { RunResult } from "../core/result.js";
 import { type Locale, t } from "../i18n/t.js";
@@ -49,7 +50,8 @@ export function terminalView(options: TerminalViewOptions): RunView {
       if (result.projects.length > 0) {
         stdout.write(`${runSummary({ result, checks, colors, columns: terminalColumns(stdout) })}\n`);
       } else {
-        stdout.write(`\n${colors.bold(t("cli.run.noProject", {}, options.locale))}\n  ${options.root}\n`);
+        const problem = existsSync(options.root) ? "cli.run.noProject" : "cli.run.noFolder";
+        stdout.write(`\n${colors.bold(t(problem, {}, options.locale))}\n  ${options.root}\n`);
         stdout.write(`${t("cli.run.noProjectHint", {}, options.locale)}\n  npx boardreadyops <folder>\n\n`);
       }
     },

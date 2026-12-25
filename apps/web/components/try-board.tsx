@@ -42,10 +42,10 @@ function Elapsed() {
 }
 
 /** The exit codes of `boardreadyops order`, in the words of this page. */
-function noOrderReason(code: string | undefined): string {
+export function noOrderReason(code: string | undefined): string {
   if (code === "1") return "No order package yet: the report shows what to fix before ordering.";
   if (code === "2") {
-    return "No order package: it needs one KiCad project with a board and a schematic. Upload that project's folder alone.";
+    return "No order package: it needs exactly one KiCad project with a board and a schematic. Upload the files of one project only.";
   }
   return "No order package: the files for the manufacturer could not be exported.";
 }
