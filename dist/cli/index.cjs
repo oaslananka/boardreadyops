@@ -16119,7 +16119,7 @@ function resolveCliEntrypoint() {
   const packageJsonUrl = import_meta.resolve("boardreadyops/package.json");
   const packageJsonPath = (0, import_node_url2.fileURLToPath)(packageJsonUrl);
   const packageDir = import_node_path79.default.dirname(packageJsonPath);
-  const pkg = JSON.parse((0, import_node_fs12.readFileSync)(packageJsonPath, "utf8"));
+  const pkg = JSON.parse((0, import_node_fs10.readFileSync)(packageJsonPath, "utf8"));
   const binRelative = typeof pkg.bin === "string" ? pkg.bin : pkg.bin?.boardreadyops;
   if (!binRelative) {
     throw new Error("the boardreadyops package does not declare a 'boardreadyops' bin entry");
@@ -16155,12 +16155,12 @@ function createCliRunner(entrypoint = resolveCliEntrypoint()) {
     });
   });
 }
-var import_node_child_process4, import_node_fs12, import_node_path79, import_node_url2, import_meta;
+var import_node_child_process4, import_node_fs10, import_node_path79, import_node_url2, import_meta;
 var init_cli_runner = __esm({
   "packages/mcp-server/src/cli-runner.ts"() {
     "use strict";
     import_node_child_process4 = require("node:child_process");
-    import_node_fs12 = require("node:fs");
+    import_node_fs10 = require("node:fs");
     import_node_path79 = __toESM(require("node:path"), 1);
     import_node_url2 = require("node:url");
     import_meta = {};
@@ -48403,7 +48403,7 @@ async function assertSafeReleaseOutputCleanup(root, outputDirectory2, kind) {
     }
     const hash3 = (0, import_node_crypto16.createHash)("sha256");
     let bytes = 0;
-    for await (const chunk of (0, import_node_fs13.createReadStream)(filename)) {
+    for await (const chunk of (0, import_node_fs11.createReadStream)(filename)) {
       hash3.update(chunk);
       bytes += chunk.byteLength;
     }
@@ -48412,12 +48412,12 @@ async function assertSafeReleaseOutputCleanup(root, outputDirectory2, kind) {
     }
   }
 }
-var import_node_crypto16, import_node_fs13, import_promises29, import_node_path86, maximumReleaseArtifacts;
+var import_node_crypto16, import_node_fs11, import_promises29, import_node_path86, maximumReleaseArtifacts;
 var init_release_output_cleanup = __esm({
   "src/release/release-output-cleanup.ts"() {
     "use strict";
     import_node_crypto16 = require("node:crypto");
-    import_node_fs13 = require("node:fs");
+    import_node_fs11 = require("node:fs");
     import_promises29 = __toESM(require("node:fs/promises"), 1);
     import_node_path86 = __toESM(require("node:path"), 1);
     init_generated_output_inventory();
@@ -48782,7 +48782,7 @@ async function verifyReviewArtifact(root, item2) {
   if (before.size !== item2.sizeBytes) return false;
   const handle = await import_promises30.default.open(
     absolute,
-    import_node_fs14.constants.O_RDONLY | (process.platform === "win32" ? 0 : (import_node_fs14.constants.O_NOFOLLOW ?? 0) | (import_node_fs14.constants.O_NONBLOCK ?? 0))
+    import_node_fs12.constants.O_RDONLY | (process.platform === "win32" ? 0 : (import_node_fs12.constants.O_NOFOLLOW ?? 0) | (import_node_fs12.constants.O_NONBLOCK ?? 0))
   );
   try {
     const opened = await handle.stat();
@@ -48891,12 +48891,12 @@ async function verifyReviewEvidenceOffline(ledgerFilePath, artifactsRootDir) {
     errors
   };
 }
-var import_node_crypto17, import_node_fs14, import_promises30, import_node_path87, FABRICATION_DIRS, MANUFACTURING_EXTENSIONS, BUNDLE_LAYOUT;
+var import_node_crypto17, import_node_fs12, import_promises30, import_node_path87, FABRICATION_DIRS, MANUFACTURING_EXTENSIONS, BUNDLE_LAYOUT;
 var init_evidence = __esm({
   "src/release/evidence.ts"() {
     "use strict";
     import_node_crypto17 = require("node:crypto");
-    import_node_fs14 = require("node:fs");
+    import_node_fs12 = require("node:fs");
     import_promises30 = __toESM(require("node:fs/promises"), 1);
     import_node_path87 = __toESM(require("node:path"), 1);
     init_src();
@@ -91312,7 +91312,6 @@ async function temporaryPage() {
 }
 
 // src/cli/run-view.ts
-var import_node_fs5 = require("node:fs");
 init_t();
 
 // src/report/annotations.ts
@@ -91502,7 +91501,7 @@ function terminalView(options) {
         stdout.write(`${runSummary({ result, checks, colors, columns: terminalColumns(stdout) })}
 `);
       } else {
-        const problem = (0, import_node_fs5.existsSync)(options.root) ? "cli.run.noProject" : "cli.run.noFolder";
+        const problem = options.rootExists ? "cli.run.noProject" : "cli.run.noFolder";
         stdout.write(`
 ${colors.bold(t(problem, {}, options.locale))}
   ${options.root}
@@ -91728,7 +91727,7 @@ function message(state) {
 }
 
 // src/cli/project-watch.ts
-var import_node_fs6 = __toESM(require("node:fs"), 1);
+var import_node_fs5 = __toESM(require("node:fs"), 1);
 var import_node_path63 = __toESM(require("node:path"), 1);
 var DESIGN_FILE = /\.(?:kicad_pro|kicad_sch|kicad_pcb|kicad_dru|csv|json)$|^(?:fp|sym)-lib-table$|boardreadyops\.ya?ml$/iu;
 var SKIPPED_FOLDERS = /* @__PURE__ */ new Set(["node_modules", "build", "dist", "coverage"]);
@@ -91740,7 +91739,7 @@ function isDesignFile(relative) {
   return DESIGN_FILE.test(name) && !name.startsWith("_autosave-");
 }
 async function followProject(options) {
-  const { root, signal, quietMs = QUIET_MS, watch = import_node_fs6.default.watch } = options;
+  const { root, signal, quietMs = QUIET_MS, watch = import_node_fs5.default.watch } = options;
   const contents = /* @__PURE__ */ new Map();
   const saved = /* @__PURE__ */ new Set();
   let current = new AbortController();
@@ -91933,7 +91932,7 @@ function showsSummary(options, loaded, streams) {
   const targets = [...Object.values(loaded.config.report ?? {}), ...Object.values(outputOptions(options))];
   return isTerminal(streams.stdout) && !targets.includes("-");
 }
-function runView(root, options, loaded, streams, locale, hasPage) {
+async function runView(root, options, loaded, streams, locale, hasPage) {
   const shared = {
     streams,
     color: options.color,
@@ -91941,7 +91940,9 @@ function runView(root, options, loaded, streams, locale, hasPage) {
     annotations: options.annotations !== false,
     locale
   };
-  if (showsSummary(options, loaded, streams)) return terminalView({ ...shared, root, pageHint: !hasPage });
+  if (showsSummary(options, loaded, streams)) {
+    return terminalView({ ...shared, root, rootExists: await pathExists(root), pageHint: !hasPage });
+  }
   return plainView({
     ...shared,
     markdown: !hasExplicitReportOutput(options),
@@ -91991,7 +91992,7 @@ async function runCommand(pathInput, options, streams, commandName = "run", runt
       mayOpen: (commandName === "run" || namesPage) && options.open !== false && options.watch !== true && showsSummary(options, loaded, streams)
     });
     const analyze = async (signal) => {
-      const view = runView(root, options, loaded, streams, locale, page.wanted || live);
+      const view = await runView(root, options, loaded, streams, locale, page.wanted || live);
       view.start();
       try {
         const checks = [];
@@ -92244,7 +92245,6 @@ function isPathLike(value) {
 }
 
 // src/cli/commands/doctor.ts
-var import_node_fs7 = require("node:fs");
 var import_node_path66 = __toESM(require("node:path"), 1);
 init_version();
 init_t();
@@ -92408,7 +92408,7 @@ async function runtimeCheck() {
   ];
 }
 async function readNpmVersion() {
-  const npm = npmProgram();
+  const npm = await npmProgram();
   if (!npm) {
     return void 0;
   }
@@ -92420,11 +92420,17 @@ async function readNpmVersion() {
   });
   return result.code === 0 ? result.stdout.trim() : void 0;
 }
-function npmProgram() {
+async function npmProgram() {
   if (process.platform !== "win32") {
     return "npm";
   }
-  return (process.env.PATH ?? "").split(import_node_path66.default.delimiter).filter((folder) => import_node_path66.default.isAbsolute(folder)).flatMap((folder) => [import_node_path66.default.join(folder, "npm.exe"), import_node_path66.default.join(folder, "npm.cmd")]).find((candidate) => (0, import_node_fs7.existsSync)(candidate));
+  const candidates = (process.env.PATH ?? "").split(import_node_path66.default.delimiter).filter((folder) => import_node_path66.default.isAbsolute(folder)).flatMap((folder) => [import_node_path66.default.join(folder, "npm.exe"), import_node_path66.default.join(folder, "npm.cmd")]);
+  for (const candidate of candidates) {
+    if (await pathExists(candidate)) {
+      return candidate;
+    }
+  }
+  return void 0;
 }
 async function kicadCheck() {
   const kicad = await detectKicadCli();
@@ -92782,7 +92788,7 @@ var import_node_path69 = __toESM(require("node:path"), 1);
 
 // src/release/export-attestation.ts
 var import_node_crypto9 = require("node:crypto");
-var import_node_fs8 = require("node:fs");
+var import_node_fs6 = require("node:fs");
 var import_promises21 = __toESM(require("node:fs/promises"), 1);
 var import_node_path68 = __toESM(require("node:path"), 1);
 var shaPattern = /^[0-9a-f]{40}$/u;
@@ -92802,7 +92808,7 @@ async function fileSha256(absolute) {
   await assertCanonicalSubjectPath(absolute);
   const before = await import_promises21.default.lstat(absolute);
   if (!before.isFile()) throw new Error("Attestation subject is not a regular file.");
-  const flags = import_node_fs8.constants.O_RDONLY | (process.platform === "win32" ? 0 : import_node_fs8.constants.O_NOFOLLOW);
+  const flags = import_node_fs6.constants.O_RDONLY | (process.platform === "win32" ? 0 : import_node_fs6.constants.O_NOFOLLOW);
   const handle = await import_promises21.default.open(absolute, flags);
   try {
     const info = await handle.stat();
@@ -94091,11 +94097,11 @@ var generate_recipe_schema_default = {
 init_version();
 
 // src/util/git-resolver.ts
-var import_node_fs9 = require("node:fs");
+var import_node_fs7 = require("node:fs");
 var import_node_path72 = require("node:path");
 function defaultIsRegularFile(filePath) {
   try {
-    return (0, import_node_fs9.statSync)(filePath).isFile();
+    return (0, import_node_fs7.statSync)(filePath).isFile();
   } catch {
     return false;
   }
@@ -94143,7 +94149,7 @@ init_path();
 
 // src/release/output-cleanup.ts
 var import_node_crypto10 = require("node:crypto");
-var import_node_fs10 = require("node:fs");
+var import_node_fs8 = require("node:fs");
 var import_promises24 = __toESM(require("node:fs/promises"), 1);
 var import_node_path73 = __toESM(require("node:path"), 1);
 init_generated_output_inventory();
@@ -94199,7 +94205,7 @@ async function verifyExistingArtifactBytes(directory, artifacts) {
     }
     const hash3 = (0, import_node_crypto10.createHash)("sha256");
     let bytes = 0;
-    for await (const chunk of (0, import_node_fs10.createReadStream)(filename)) {
+    for await (const chunk of (0, import_node_fs8.createReadStream)(filename)) {
       hash3.update(chunk);
       bytes += chunk.byteLength;
     }
@@ -95037,7 +95043,7 @@ var import_node_path78 = __toESM(require("node:path"), 1);
 
 // src/release/manufacturing-archive.ts
 var import_node_crypto12 = require("node:crypto");
-var import_node_fs11 = require("node:fs");
+var import_node_fs9 = require("node:fs");
 var import_promises27 = require("node:fs/promises");
 var import_node_path77 = __toESM(require("node:path"), 1);
 
@@ -95169,7 +95175,7 @@ async function readVerifiedOutput(outputDir, item2) {
   if (!relative || relative.startsWith("..") || import_node_path77.default.isAbsolute(relative) || relative.split(import_node_path77.default.sep).includes("..")) {
     throw new Error("Manufacturing archive file escaped the verified output directory");
   }
-  const handle = await (0, import_promises27.open)(sourcePath2, import_node_fs11.constants.O_RDONLY | (import_node_fs11.constants.O_NOFOLLOW ?? 0));
+  const handle = await (0, import_promises27.open)(sourcePath2, import_node_fs9.constants.O_RDONLY | (import_node_fs9.constants.O_NOFOLLOW ?? 0));
   let bytes;
   try {
     const info = await handle.stat();
@@ -97436,7 +97442,7 @@ async function gitState2(root) {
 // src/cli/commands/review.ts
 var import_node_child_process7 = require("node:child_process");
 var import_node_crypto24 = require("node:crypto");
-var import_node_fs15 = require("node:fs");
+var import_node_fs13 = require("node:fs");
 var import_node_path91 = __toESM(require("node:path"), 1);
 
 // packages/cloud-core/src/archive-sanitizer.ts
@@ -99467,7 +99473,7 @@ function saveLocalReviewBundle(input3) {
     return 2;
   }
   try {
-    (0, import_node_fs15.writeFileSync)(file3, encoded, { encoding: "utf8", flag: "wx", mode: 384 });
+    (0, import_node_fs13.writeFileSync)(file3, encoded, { encoding: "utf8", flag: "wx", mode: 384 });
   } catch {
     stderr.write("Could not create Review evidence file; choose a writable unused path.\n");
     return 2;
@@ -99791,7 +99797,7 @@ function resolveLedgerPath(target, root, explicitLedger) {
     `${root}/.boardreadyops/evidence-ledger.json`
   ];
   for (const candidate of candidates) {
-    if ((0, import_node_fs15.existsSync)(candidate)) return candidate;
+    if ((0, import_node_fs13.existsSync)(candidate)) return candidate;
   }
   return `${root}/evidence-ledger.json`;
 }
@@ -100431,7 +100437,7 @@ init_src();
 
 // src/runner/verified-artifact.ts
 var import_node_crypto27 = require("node:crypto");
-var import_node_fs16 = require("node:fs");
+var import_node_fs14 = require("node:fs");
 var import_promises35 = require("node:fs/promises");
 function sameArtifact(before, after) {
   return after.isFile() && after.size === before.size && after.dev === before.dev && after.ino === before.ino && after.mtimeMs === before.mtimeMs && after.ctimeMs === before.ctimeMs;
@@ -100483,7 +100489,7 @@ async function readVerifiedRunnerArtifact(filePath, byteLength, expectedSha256, 
   const pathInfo = await (0, import_promises35.lstat)(filePath);
   if (!pathInfo.isFile()) throw new Error("artifact is not a regular file");
   if (pathInfo.size !== byteLength) throw new Error("artifact size changed before transfer");
-  const handle = await (0, import_promises35.open)(filePath, import_node_fs16.constants.O_RDONLY | (import_node_fs16.constants.O_NOFOLLOW ?? 0) | (import_node_fs16.constants.O_NONBLOCK ?? 0));
+  const handle = await (0, import_promises35.open)(filePath, import_node_fs14.constants.O_RDONLY | (import_node_fs14.constants.O_NOFOLLOW ?? 0) | (import_node_fs14.constants.O_NONBLOCK ?? 0));
   let content;
   let verified = false;
   try {
@@ -101236,7 +101242,7 @@ async function persistCustomerRunnerArtifacts(input3) {
 
 // src/runner/draft-attestation.ts
 var import_node_crypto30 = require("node:crypto");
-var import_node_fs17 = require("node:fs");
+var import_node_fs15 = require("node:fs");
 var import_promises40 = require("node:fs/promises");
 var import_node_path96 = __toESM(require("node:path"), 1);
 var domain3 = "boardreadyops-runner-draft-receipt-v1\n";
@@ -101283,7 +101289,7 @@ async function createManufacturingDraftReceiptArtifact(input3) {
   if (!relative || relative.startsWith("..") || import_node_path96.default.isAbsolute(relative) || relative.split(import_node_path96.default.sep).includes("..")) {
     throw new Error("draft archive escaped the disposable runner checkout");
   }
-  const handle = await (0, import_promises40.open)(archivePath, import_node_fs17.constants.O_RDONLY | (import_node_fs17.constants.O_NOFOLLOW ?? 0));
+  const handle = await (0, import_promises40.open)(archivePath, import_node_fs15.constants.O_RDONLY | (import_node_fs15.constants.O_NOFOLLOW ?? 0));
   let data;
   try {
     const stats = await handle.stat();

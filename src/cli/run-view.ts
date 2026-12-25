@@ -1,4 +1,3 @@
-import { existsSync } from "node:fs";
 import type { RuleCheck } from "../core/context.js";
 import type { RunResult } from "../core/result.js";
 import { type Locale, t } from "../i18n/t.js";
@@ -34,6 +33,8 @@ interface RunViewOptions {
 
 interface TerminalViewOptions extends RunViewOptions {
   root: string;
+  /** A mistyped folder is told apart from a folder without a project. */
+  rootExists: boolean;
   /** Tells how to get the page, because this run writes none. */
   pageHint: boolean;
 }
@@ -50,7 +51,7 @@ export function terminalView(options: TerminalViewOptions): RunView {
       if (result.projects.length > 0) {
         stdout.write(`${runSummary({ result, checks, colors, columns: terminalColumns(stdout) })}\n`);
       } else {
-        const problem = existsSync(options.root) ? "cli.run.noProject" : "cli.run.noFolder";
+        const problem = options.rootExists ? "cli.run.noProject" : "cli.run.noFolder";
         stdout.write(`\n${colors.bold(t(problem, {}, options.locale))}\n  ${options.root}\n`);
         stdout.write(`${t("cli.run.noProjectHint", {}, options.locale)}\n  npx boardreadyops <folder>\n\n`);
       }

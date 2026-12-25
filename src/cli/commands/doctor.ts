@@ -1,4 +1,3 @@
-import { existsSync } from "node:fs";
 import path from "node:path";
 import * as yaml from "js-yaml";
 import { loadConfig } from "../../core/config.js";
@@ -6,7 +5,7 @@ import { discoverProjects } from "../../core/discovery.js";
 import { boardReadyVersion } from "../../generated/version.js";
 import { type Locale, type MessageKey, type MessageParams, resolveLocale, t } from "../../i18n/t.js";
 import { detectKicadCli } from "../../kicad/cli.js";
-import { readTextFile } from "../../util/fs.js";
+import { pathExists, readTextFile } from "../../util/fs.js";
 import { runProcess } from "../../util/process.js";
 import {
   discoverGerberOutputs,
@@ -154,7 +153,7 @@ async function runtimeCheck(): Promise<DoctorItem[]> {
 }
 
 async function readNpmVersion(): Promise<string | undefined> {
-  const npm = npmProgram();
+  const npm = await npmProgram();
   if (!npm) {
     return undefined;
   }
@@ -171,15 +170,20 @@ async function readNpmVersion(): Promise<string | undefined> {
  * On Windows npm is a `.cmd` file, which starts only when it is named in full. Only the folders of the PATH are
  * searched: the folder that is checked can come from anybody and must not supply the program.
  */
-function npmProgram(): string | undefined {
+async function npmProgram(): Promise<string | undefined> {
   if (process.platform !== "win32") {
     return "npm";
   }
-  return (process.env.PATH ?? "")
+  const candidates = (process.env.PATH ?? "")
     .split(path.delimiter)
     .filter((folder) => path.isAbsolute(folder))
-    .flatMap((folder) => [path.join(folder, "npm.exe"), path.join(folder, "npm.cmd")])
-    .find((candidate) => existsSync(candidate));
+    .flatMap((folder) => [path.join(folder, "npm.exe"), path.join(folder, "npm.cmd")]);
+  for (const candidate of candidates) {
+    if (await pathExists(candidate)) {
+      return candidate;
+    }
+  }
+  return undefined;
 }
 
 async function kicadCheck(): Promise<DoctorItem[]> {
