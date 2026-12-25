@@ -27,7 +27,7 @@ jobs:
       security-events: write
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-      - uses: oaslananka/boardreadyops/apps/container@e0da107d7f9b5d3123004658f98e8b16fe568262 # v1.78.2
+      - uses: oaslananka/boardreadyops/apps/container@bd8745a0d873baf0830930178cf948c205f9edd3 # v1.79.1
         with:
           config: boardreadyops.yml
           require-kicad: "true"
