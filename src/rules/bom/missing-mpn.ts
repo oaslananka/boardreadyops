@@ -1,5 +1,5 @@
 import { RULE_CLASSIFICATIONS } from "../../core/rule-registry.js";
-import { configFor, configuredSeverity, finding, refIgnored, rule, shouldRun } from "../helpers.js";
+import { configFor, configuredSeverity, finding, nothingToCheck, refIgnored, rule, shouldRun } from "../helpers.js";
 import { loadBomContext } from "./shared.js";
 
 export const missingMpnRule = rule(
@@ -22,6 +22,7 @@ export const missingMpnRule = rule(
     const config = configFor(context, "bom.missing-mpn");
     const { bomRows, schematicRows } = await loadBomContext(context);
     const rows = bomRows.length > 0 ? bomRows : schematicRows;
+    if (rows.length === 0) return nothingToCheck(context, "No parts were found");
     return rows
       .filter((row) => !row.dnp && !refIgnored(row.reference, config["ignore-refs"]) && !row.mpn)
       .map((row) =>

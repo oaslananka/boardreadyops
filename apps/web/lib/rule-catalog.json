@@ -182,8 +182,8 @@
     },
     {
       "id": "design.copper-balance",
-      "title": "PCB copper coverage is below the configured balance threshold",
-      "description": "Checks filled copper coverage on PCB layers against the configured minimum.",
+      "title": "A board layer has very little copper",
+      "description": "Measures the copper on every copper layer (filled zones, tracks, vias and pads) against the minimum coverage.",
       "rationale": "Low copper coverage can flag process and board-quality risks before release.",
       "defaultSeverity": "low",
       "category": "manufacturability",

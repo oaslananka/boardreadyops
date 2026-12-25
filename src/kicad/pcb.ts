@@ -1,5 +1,6 @@
 import { oncePerRun } from "../util/run-scope.js";
 import { boardOutlinePath, type PcbOutlineBounds } from "./board-outline.js";
+import { copperAreas } from "./copper-coverage.js";
 
 import { verifiedFootprintPlacement } from "./footprint-placement.js";
 import { readDesignFile } from "./parsers/project-files.js";
@@ -72,6 +73,7 @@ export function parsePcb(file: string): Promise<ParsedPcb> {
 export function describePcb(model: KiCadDocumentModel): ParsedPcb {
   const copperLayerNames = copperLayers(model);
   const outlineBounds = rectangularOutlineBounds(model) ?? roundedRectangleOutlineBounds(model);
+  let areas: Map<string, number> | undefined;
   return {
     footprints: footprints(model),
     revision: revision(model),
@@ -79,7 +81,11 @@ export function describePcb(model: KiCadDocumentModel): ParsedPcb {
     layerNames: layerNames(model),
     copperLayers: copperLayerNames,
     plotCopperLayers: pcbPlotLayers(model),
-    copperAreas: copperAreas(model),
+    // Painting the copper costs more than the rest of this together, and only one check needs it.
+    get copperAreas() {
+      areas ??= copperAreas(model, copperLayerNames);
+      return areas;
+    },
     boardArea: boardArea(model),
     ...(outlineBounds ? { outlineBounds } : {}),
     outlineClosed: isOutlineClosed(model),
@@ -193,23 +199,6 @@ function copperLayers(model: KiCadDocumentModel): string[] {
         .filter((layer) => layer.endsWith(".Cu")),
     ),
   ];
-}
-
-function copperAreas(model: KiCadDocumentModel): Map<string, number> {
-  const areas = new Map<string, number>();
-  for (const zone of findKiCadLists(model, "zone")) {
-    const layer = layerName(zone);
-    if (!layer) {
-      continue;
-    }
-    for (const polygon of findKiCadLists(zone, "filled_polygon")) {
-      const area = polygonAreaFromList(polygon);
-      if (area > 0) {
-        areas.set(layer, (areas.get(layer) ?? 0) + area);
-      }
-    }
-  }
-  return areas;
 }
 
 function rectangularOutlineBounds(model: KiCadDocumentModel): PcbOutlineBounds | undefined {
@@ -436,18 +425,6 @@ function layerName(list: SexprListNode): string | undefined {
   return listChildValue(list, "layer");
 }
 
-function polygonAreaFromList(list: SexprListNode): number {
-  const pointSets = findKiCadLists(list, "pts")
-    .map(pointsFromList)
-    .filter((points) => points.length >= 3);
-  if (pointSets.length === 0) {
-    return 0;
-  }
-  const outer = pointSets[0] as Point[];
-  const holes = pointSets.slice(1);
-  return Math.max(0, polygonArea(outer) - holes.reduce((sum, points) => sum + polygonArea(points), 0));
-}
-
 function orderedLoopArea(segments: Segment[]): number | undefined {
   if (segments.length < 3) {
     return undefined;
@@ -481,12 +458,6 @@ function samePoint(left: Point, right: Point): boolean {
 
 function distance(left: Point, right: Point): number {
   return Math.hypot(left.x - right.x, left.y - right.y);
-}
-
-function pointsFromList(list: SexprListNode): Point[] {
-  return directChildLists(list, "xy")
-    .map(pointFromList)
-    .filter((point): point is Point => Boolean(point));
 }
 
 function polygonArea(points: Point[]): number {

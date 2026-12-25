@@ -1,7 +1,7 @@
 import type { BomRow } from "../../bom/types.js";
 import type { RuleContext } from "../../core/context.js";
 import { RULE_CLASSIFICATIONS } from "../../core/rule-registry.js";
-import { configuredSeverity, finding, rule, shouldRun } from "../helpers.js";
+import { configuredSeverity, finding, nothingToCheck, rule, shouldRun } from "../helpers.js";
 import { loadBomContext } from "./shared.js";
 
 export const identityConflictsRule = rule(
@@ -25,6 +25,7 @@ export const identityConflictsRule = rule(
       return [];
     }
     const { bomRows, schematicRows } = await loadBomContext(context, true);
+    if (bomRows.length === 0) return nothingToCheck(context, "No parts list file (BOM) was found");
     return [
       ...checkBomInternalConflicts(context, bomRows),
       ...checkBomSchematicConflicts(context, bomRows, schematicRows),

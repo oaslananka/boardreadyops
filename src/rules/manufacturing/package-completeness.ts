@@ -2,7 +2,7 @@ import path from "node:path";
 import type { RuleContext } from "../../core/context.js";
 import { RULE_CLASSIFICATIONS } from "../../core/rule-registry.js";
 import { pathExists } from "../../util/fs.js";
-import { configuredSeverity, finding, rule, shouldRun } from "../helpers.js";
+import { configuredSeverity, finding, nothingToCheck, rule, shouldRun } from "../helpers.js";
 import { projectScopedOutputFiles } from "../output-scope.js";
 
 type RequirementLevel = "base" | "production";
@@ -125,7 +125,7 @@ export const packageCompletenessRule = rule(
     // Only report when at least one category is present — if nothing is present,
     // this is a project without any manufacturing outputs (let manufacturing.outputs-present handle that).
     if (present.length === 0 && !isProduction) {
-      return [];
+      return nothingToCheck(context, "No manufacturing files were found");
     }
 
     const completenessScore = Math.round((present.length / resolved.length) * 100);

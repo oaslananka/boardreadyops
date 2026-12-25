@@ -1,6 +1,6 @@
 import { RULE_CLASSIFICATIONS } from "../../core/rule-registry.js";
 import { loadPinmap } from "../../pinmap/loader.js";
-import { configuredSeverity, finding, rule, shouldRun } from "../helpers.js";
+import { configuredSeverity, finding, nothingToCheck, rule, shouldRun } from "../helpers.js";
 import { resolvePinmap, schematicNetLabels } from "./shared.js";
 
 export const pinmapNetLabelRule = rule(
@@ -20,11 +20,11 @@ export const pinmapNetLabelRule = rule(
     if (!shouldRun(context, "pinmap.net-label")) {
       return [];
     }
-    if (shouldRun(context, "pinmap.verify")) {
-      return [];
-    }
     const pinmapPath = resolvePinmap(context);
     if (!pinmapPath) {
+      return nothingToCheck(context, "No pin map is set up");
+    }
+    if (shouldRun(context, "pinmap.verify")) {
       return [];
     }
     const loaded = await loadPinmap(pinmapPath);

@@ -2,7 +2,7 @@ import path from "node:path";
 import type { RuleContext } from "../../core/context.js";
 import { RULE_CLASSIFICATIONS } from "../../core/rule-registry.js";
 import { arduinoAdapter } from "../../firmware/arduino.js";
-import { configFor, rule, shouldRun } from "../helpers.js";
+import { configFor, nothingToCheck, rule, shouldRun } from "../helpers.js";
 import { runFirmwareContractRule } from "./shared.js";
 
 const ruleId = "firmware.arduino-pin-contract";
@@ -31,7 +31,7 @@ export const arduinoPinContractRule = rule(
     }
     const contractPath = resolveArduinoContract(context);
     if (!contractPath) {
-      return [];
+      return nothingToCheck(context, `No ${arduinoAdapter.label} pin file is set up`);
     }
     return runFirmwareContractRule(context, { ruleId, adapter: arduinoAdapter, contractPath });
   },

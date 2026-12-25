@@ -21,7 +21,9 @@ export interface ProjectContext {
 export interface RuleCheck {
   ruleId: string;
   project: string;
-  state: "ran" | "off" | "opt-in" | "not-selected";
+  state: "ran" | "no-input" | "off" | "opt-in" | "not-selected";
+  /** For "no-input": what the check would have needed. */
+  reason?: string | undefined;
 }
 
 export interface PipelineOptions {
@@ -66,4 +68,6 @@ export interface RuleContext {
   config: BoardReadyOpsConfig;
   options: PipelineOptions;
   logger: Logger;
+  /** A rule that found nothing to judge says why, so that it is not listed as passed. */
+  nothingToCheck?: ((reason: string) => void) | undefined;
 }

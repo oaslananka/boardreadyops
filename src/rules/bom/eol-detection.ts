@@ -1,5 +1,5 @@
 import { RULE_CLASSIFICATIONS } from "../../core/rule-registry.js";
-import { configuredSeverity, finding, rule, shouldRun } from "../helpers.js";
+import { configuredSeverity, finding, nothingToCheck, rule, shouldRun } from "../helpers.js";
 import { loadBomContext } from "./shared.js";
 
 export const eolDetectionRule = rule(
@@ -20,6 +20,10 @@ export const eolDetectionRule = rule(
       return [];
     }
     const { bomRows } = await loadBomContext(context);
+    if (bomRows.length === 0) return nothingToCheck(context, "No parts list file (BOM) was found");
+    if (!bomRows.some((row) => !row.dnp && row.lifecycle?.trim())) {
+      return nothingToCheck(context, "The parts list has no lifecycle data");
+    }
     return bomRows
       .filter((row) => !row.dnp && /(eol|obsolete|not recommended|nrnd)/i.test(row.lifecycle ?? ""))
       .map((row) =>

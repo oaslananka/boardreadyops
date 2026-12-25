@@ -3,7 +3,7 @@ import { RULE_CLASSIFICATIONS } from "../../core/rule-registry.js";
 import { parsePcb } from "../../kicad/pcb.js";
 import { parseExcellon } from "../../multicad/excellon-parser.js";
 import { readTextFile } from "../../util/fs.js";
-import { configuredSeverity, finding, rule, shouldRun } from "../helpers.js";
+import { configuredSeverity, finding, nothingToCheck, rule, shouldRun } from "../helpers.js";
 import { projectScopedOutputFiles } from "../output-scope.js";
 
 /**
@@ -37,7 +37,7 @@ export const drillCoverageRule = rule(
     }
     const drillFiles = await projectScopedOutputFiles(context.root, context.projects, ["**/*.drl"]);
     if (drillFiles.length === 0) {
-      return [];
+      return nothingToCheck(context, "No drill file was found");
     }
 
     // Tool diameters, read from the tool table rather than matched as text. The previous version

@@ -2,7 +2,7 @@ import path from "node:path";
 import { verifyExportProvenance } from "../../core/provenance.js";
 import { RULE_CLASSIFICATIONS } from "../../core/rule-registry.js";
 import { readTextFile } from "../../util/fs.js";
-import { configFor, configuredSeverity, finding, rule, shouldRun } from "../helpers.js";
+import { configFor, configuredSeverity, finding, nothingToCheck, rule, shouldRun } from "../helpers.js";
 import { projectScopedOutputFiles } from "../output-scope.js";
 
 const gerberPatterns = [
@@ -49,7 +49,7 @@ export const artifactProvenanceRule = rule(
 
     const artifactFiles = await projectScopedOutputFiles(context.root, context.projects, gerberPatterns);
     if (artifactFiles.length === 0) {
-      return [];
+      return nothingToCheck(context, "No Gerber files were found");
     }
 
     const config = configFor(context, "release.artifact-provenance");

@@ -1,6 +1,6 @@
 import { buildAlternatesMap, hasApprovedAlternates } from "../../bom/alternates.js";
 import { RULE_CLASSIFICATIONS } from "../../core/rule-registry.js";
-import { configuredSeverity, finding, rule, shouldRun } from "../helpers.js";
+import { configuredSeverity, finding, nothingToCheck, rule, shouldRun } from "../helpers.js";
 import { loadBomContext } from "./shared.js";
 
 export const singleSourceRule = rule(
@@ -21,6 +21,10 @@ export const singleSourceRule = rule(
       return [];
     }
     const { bomRows } = await loadBomContext(context);
+    if (bomRows.length === 0) return nothingToCheck(context, "No parts list file (BOM) was found");
+    if (!bomRows.some((row) => (row.suppliers?.length ?? 0) > 0)) {
+      return nothingToCheck(context, "The parts list names no suppliers");
+    }
     const alternatesMap = buildAlternatesMap(context.config.bom?.alternates ?? []);
     return bomRows
       .filter(

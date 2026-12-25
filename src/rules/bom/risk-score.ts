@@ -2,7 +2,7 @@ import { buildAlternatesMap } from "../../bom/alternates.js";
 import { type BomRiskWeights, computeComponentRisk, summarizeBomRisk } from "../../bom/risk.js";
 import type { Severity } from "../../core/findings.js";
 import { RULE_CLASSIFICATIONS } from "../../core/rule-registry.js";
-import { configFor, configuredSeverity, finding, rule, shouldRun } from "../helpers.js";
+import { configFor, configuredSeverity, finding, nothingToCheck, rule, shouldRun } from "../helpers.js";
 import { loadBomContext } from "./shared.js";
 
 export const bomRiskScoreRule = rule(
@@ -42,7 +42,7 @@ export const bomRiskScoreRule = rule(
 
     const { bomRows } = await loadBomContext(context);
     if (bomRows.length === 0) {
-      return [];
+      return nothingToCheck(context, "No parts list file (BOM) was found");
     }
 
     const config = configFor(context, "bom.risk-score");

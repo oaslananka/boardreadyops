@@ -188,6 +188,8 @@ export interface BoardReadyOpsConfig {
   version: 1;
   mode?: "warn" | "enforce";
   releaseMode?: ReleaseMode;
+  /** "first-run" keeps the lenient checks of a project without settings. A release mode overrides it. */
+  ruleProfile?: "first-run" | "standard";
   plugins?: string[];
   pluginPermissions?: PluginPermissionGrantConfig;
   vendor?: VendorProfileConfig;

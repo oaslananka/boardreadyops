@@ -2,7 +2,7 @@ import path from "node:path";
 import { RULE_CLASSIFICATIONS } from "../../core/rule-registry.js";
 import { parseJobset } from "../../kicad/jobset.js";
 import { pathExists } from "../../util/fs.js";
-import { configuredSeverity, finding, rule, shouldRun } from "../helpers.js";
+import { configuredSeverity, finding, nothingToCheck, rule, shouldRun } from "../helpers.js";
 
 export const jobsetOutputsRule = rule(
   {
@@ -20,6 +20,9 @@ export const jobsetOutputsRule = rule(
   async (context) => {
     if (!shouldRun(context, "manufacturing.jobset-outputs")) {
       return [];
+    }
+    if (context.projects.every((project) => project.jobsetFiles.length === 0)) {
+      return nothingToCheck(context, "The project has no KiCad jobset file");
     }
     const output = [];
     for (const project of context.projects) {

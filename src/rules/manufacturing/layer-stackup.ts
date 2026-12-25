@@ -1,7 +1,7 @@
 import path from "node:path";
 import { RULE_CLASSIFICATIONS } from "../../core/rule-registry.js";
 import { parsePcb } from "../../kicad/pcb.js";
-import { configFor, configuredSeverity, finding, rule, shouldRun } from "../helpers.js";
+import { configFor, configuredSeverity, finding, nothingToCheck, rule, shouldRun } from "../helpers.js";
 
 export const layerStackupRule = rule(
   {
@@ -22,10 +22,12 @@ export const layerStackupRule = rule(
     }
     const expected = configFor(context, "manufacturing.layer-stackup")["expected-layers"];
     const output = [];
+    let stackups = 0;
     for (const project of context.projects) {
       for (const board of project.boardFiles) {
         const parsed = await parsePcb(path.resolve(context.root, board));
         const expectedLayers = typeof expected === "number" ? expected : parsed.copperLayerCount;
+        if (parsed.stackupLayerCount !== undefined) stackups += 1;
         if (parsed.stackupLayerCount !== undefined && parsed.stackupLayerCount !== expectedLayers) {
           output.push(
             finding(context, {
@@ -40,6 +42,7 @@ export const layerStackupRule = rule(
         }
       }
     }
+    if (stackups === 0) return nothingToCheck(context, "The board file has no stackup");
     return output;
   },
 );

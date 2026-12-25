@@ -214,8 +214,9 @@ async function initializePipelineContext(
   const loaded = await loadConfig(root, input.config);
   const ruleProfile = resolveRuleProfile({
     configured: loaded.path !== undefined,
-    explicitReleaseMode: input.releaseMode !== undefined,
+    explicitReleaseMode: (input.releaseMode ?? loaded.config.releaseMode) !== undefined,
     override: input.ruleProfileOverride,
+    chosen: loaded.config.ruleProfile,
   });
   const loadedConfig = applyRuleProfileConfig({ ...defaultConfig(), ...loaded.config }, ruleProfile);
 
@@ -299,7 +300,7 @@ async function validatePhase(
   for (const project of projects) {
     reportInactiveRules(ctx.options, configForProject(ctx.root, ctx.config, project), project);
   }
-  for (const { job, findings: found, state, error } of outcomes) {
+  for (const { job, findings: found, state, error, nothingToCheck } of outcomes) {
     findings.push(...found);
     const { rule, project, context } = job;
     if (state === "failed") {
@@ -309,7 +310,11 @@ async function validatePhase(
         message: sanitizeRuleErrorMessage(error, ctx.root),
       });
     } else if (state === "ran" && inactiveState(ctx.options, context.config, rule) === undefined) {
-      ctx.options.onCheck?.({ ruleId: rule.meta.id, project: project.projectFile, state: "ran" });
+      ctx.options.onCheck?.({
+        ruleId: rule.meta.id,
+        project: project.projectFile,
+        ...(nothingToCheck ? { state: "no-input", reason: nothingToCheck } : { state: "ran" }),
+      });
     }
   }
 
@@ -350,7 +355,7 @@ function inactiveState(
   options: PipelineOptions,
   config: BoardReadyOpsConfig,
   rule: Rule,
-): Exclude<RuleCheck["state"], "ran"> | undefined {
+): Exclude<RuleCheck["state"], "ran" | "no-input"> | undefined {
   if (!isRuleSelected(options, rule)) return "not-selected";
   if (!isRuleEnabled(config, rule.meta.id)) return "off";
   if (rule.meta.optIn && ruleConfig(config, rule.meta.id).enabled !== true) return "opt-in";

@@ -23,6 +23,12 @@ export function filtered(context: RuleContext, id: string): boolean {
   return context.options.rules.length === 0 || context.options.rules.includes(id);
 }
 
+/** For a rule without the data it judges: no findings, and it is listed as not checked. */
+export function nothingToCheck(context: RuleContext, reason: string): Finding[] {
+  context.nothingToCheck?.(reason);
+  return [];
+}
+
 export function shouldRun(context: RuleContext, id: string): boolean {
   return enabled(context, id) && filtered(context, id);
 }

@@ -4,7 +4,7 @@ import { summariseIdentities } from "../../firmware/component-identity.js";
 import { parseIdfManifest } from "../../firmware/idf-manifest.js";
 import { readTextFile } from "../../util/fs.js";
 import { globFiles } from "../../util/glob.js";
-import { finding, rule, shouldRun } from "../helpers.js";
+import { finding, nothingToCheck, rule, shouldRun } from "../helpers.js";
 
 /**
  * States how much of the firmware bill of materials can be looked up at all.
@@ -44,7 +44,7 @@ export const dependencyIdentificationRule = rule(
     if (manifests.length === 0) {
       // No ESP-IDF component in the tree. Saying nothing is right: this rule reports on what is
       // there rather than asking for firmware the project does not have.
-      return [];
+      return nothingToCheck(context, "No ESP-IDF component file (idf_component.yml) was found");
     }
 
     const output = [];

@@ -1,5 +1,5 @@
 import { RULE_CLASSIFICATIONS } from "../../core/rule-registry.js";
-import { configFor, configuredSeverity, finding, rule, shouldRun } from "../helpers.js";
+import { configFor, configuredSeverity, finding, nothingToCheck, rule, shouldRun } from "../helpers.js";
 import { loadBomContext } from "./shared.js";
 
 const NON_COMPLIANT = /non[\s-]?compliant|not[\s-]?compliant|prohibited|restricted|\bfail/i;
@@ -31,6 +31,7 @@ export const complianceRule = rule(
     }
     const requireCompliance = config.require === true;
     const { bomRows } = await loadBomContext(context);
+    if (bomRows.length === 0) return nothingToCheck(context, "No parts list file (BOM) was found");
     const output = [];
     for (const row of bomRows) {
       if (row.dnp) {

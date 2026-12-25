@@ -20,6 +20,8 @@ export interface RuleProfileResolutionInput {
   configured: boolean;
   explicitReleaseMode: boolean;
   override?: RuleProfileId | undefined;
+  /** The profile that the settings file names. */
+  chosen?: RuleProfileId | undefined;
 }
 
 const FIRST_RUN_OUTPUTS = ["gerber", "drill", "position", "bom"];
@@ -46,6 +48,9 @@ const firstRunProfile: RuleProfileDefinition = {
   transformFindings: transformFirstRunFindings,
 };
 
+/** The same checks, under a name that does not claim that the project has no settings. */
+const chosenFirstRunProfile: RuleProfileDefinition = { ...firstRunProfile, name: "First-run (chosen in settings)" };
+
 const profiles = new Map<RuleProfileId, RuleProfileDefinition>([
   ["standard", standardProfile],
   ["first-run", firstRunProfile],
@@ -55,10 +60,13 @@ export function resolveRuleProfile(input: RuleProfileResolutionInput): RuleProfi
   if (input.override !== undefined) {
     return getRuleProfile(input.override);
   }
-  if (!input.configured && !input.explicitReleaseMode) {
-    return firstRunProfile;
+  if (input.explicitReleaseMode) {
+    return standardProfile;
   }
-  return standardProfile;
+  if (input.chosen !== undefined) {
+    return input.chosen === "first-run" ? chosenFirstRunProfile : standardProfile;
+  }
+  return input.configured ? standardProfile : firstRunProfile;
 }
 
 export function ruleProfileMetadata(profile: RuleProfileDefinition): RuleProfileMetadata {

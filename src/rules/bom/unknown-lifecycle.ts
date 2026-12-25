@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { RULE_CLASSIFICATIONS } from "../../core/rule-registry.js";
-import { configFor, configuredSeverity, finding, rule, shouldRun } from "../helpers.js";
+import { configFor, configuredSeverity, finding, nothingToCheck, rule, shouldRun } from "../helpers.js";
 import { loadBomContext } from "./shared.js";
 
 export const unknownLifecycleRule = rule(
@@ -27,7 +27,7 @@ export const unknownLifecycleRule = rule(
     }
     const { bomRows } = await loadBomContext(context);
     if (bomRows.length === 0) {
-      return [];
+      return nothingToCheck(context, "No parts list file (BOM) was found");
     }
 
     const database = await loadLifecycleDb(context.root, configFor(context, "bom.unknown-lifecycle").db);

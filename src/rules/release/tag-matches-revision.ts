@@ -1,7 +1,7 @@
 import path from "node:path";
 import { RULE_CLASSIFICATIONS } from "../../core/rule-registry.js";
 import { parsePcb } from "../../kicad/pcb.js";
-import { configuredSeverity, finding, rule, shouldRun } from "../helpers.js";
+import { configuredSeverity, finding, nothingToCheck, rule, shouldRun } from "../helpers.js";
 
 export const tagMatchesRevisionRule = rule(
   {
@@ -22,7 +22,7 @@ export const tagMatchesRevisionRule = rule(
     }
     const tag = process.env.GITHUB_REF_TYPE === "tag" ? process.env.GITHUB_REF_NAME : undefined;
     if (!tag) {
-      return [];
+      return nothingToCheck(context, "This run is not for a Git tag");
     }
     const output = [];
     for (const project of context.projects) {

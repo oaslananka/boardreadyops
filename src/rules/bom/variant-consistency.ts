@@ -4,7 +4,7 @@ import type { ProjectContext, RuleContext } from "../../core/context.js";
 import { RULE_CLASSIFICATIONS } from "../../core/rule-registry.js";
 import { readDesignFile } from "../../kicad/parsers/project-files.js";
 import { activeVariantDnpRefs, parseVariants } from "../../kicad/variants.js";
-import { configuredSeverity, finding, rule, shouldRun } from "../helpers.js";
+import { configuredSeverity, finding, nothingToCheck, rule, shouldRun } from "../helpers.js";
 
 export const variantConsistencyRule = rule(
   {
@@ -50,7 +50,7 @@ async function checkProjectVariants(context: RuleContext, project: ProjectContex
     configuredVariants = [{ name: context.options.variant, bom: context.options.bom }];
   }
   if (configuredVariants.length === 0) {
-    return [];
+    return nothingToCheck(context, "No variants are set up");
   }
   const parsedVariants = parseVariants((await readDesignFile(path.resolve(context.root, project.projectFile))) ?? "");
   for (const configuredVariant of configuredVariants) {

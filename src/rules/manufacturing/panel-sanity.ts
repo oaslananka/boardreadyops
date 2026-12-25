@@ -1,5 +1,5 @@
 import { RULE_CLASSIFICATIONS } from "../../core/rule-registry.js";
-import { configFor, configuredSeverity, finding, rule, shouldRun } from "../helpers.js";
+import { configFor, configuredSeverity, finding, nothingToCheck, rule, shouldRun } from "../helpers.js";
 
 export const panelSanityRule = rule(
   {
@@ -20,7 +20,7 @@ export const panelSanityRule = rule(
     }
     const config = configFor(context, "manufacturing.panel-sanity");
     if (config.panelized !== true) {
-      return [];
+      return nothingToCheck(context, "The settings do not call this board a panel");
     }
     return [
       finding(context, {

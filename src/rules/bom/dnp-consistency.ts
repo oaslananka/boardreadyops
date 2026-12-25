@@ -1,5 +1,5 @@
 import { RULE_CLASSIFICATIONS } from "../../core/rule-registry.js";
-import { configuredSeverity, finding, rule, shouldRun } from "../helpers.js";
+import { configuredSeverity, finding, nothingToCheck, rule, shouldRun } from "../helpers.js";
 import { loadBomContext } from "./shared.js";
 
 export const dnpConsistencyRule = rule(
@@ -20,6 +20,7 @@ export const dnpConsistencyRule = rule(
       return [];
     }
     const { bomRows, pcbFootprints } = await loadBomContext(context);
+    if (bomRows.length === 0) return nothingToCheck(context, "No parts list file (BOM) was found");
     return bomRows
       .filter(
         (row) =>
