@@ -8,6 +8,20 @@ All notable changes to BoardReadyOps are recorded here.
 
 ## Unreleased
 
+## [1.79.0](https://github.com/oaslananka/boardreadyops/compare/v1.78.2...v1.79.0) (2026-12-25)
+
+
+### Features
+
+* **report:** compare with the board before, accept findings, show what was not checked ([#1820](https://github.com/oaslananka/boardreadyops/issues/1820)) ([b93dd96](https://github.com/oaslananka/boardreadyops/commit/b93dd96a36f37954ef4a125498f8c9debd573099))
+
+
+### Bug Fixes
+
+* **action:** say what to fix when the job fails ([b93dd96](https://github.com/oaslananka/boardreadyops/commit/b93dd96a36f37954ef4a125498f8c9debd573099))
+* correct first-run problems in the CLI and the browser check ([#1819](https://github.com/oaslananka/boardreadyops/issues/1819)) ([1fa5093](https://github.com/oaslananka/boardreadyops/commit/1fa50938500bd36550b52cf2a0037ffdd56f88ce))
+* **rules:** do not pass a check that could not look, and measure real copper ([b93dd96](https://github.com/oaslananka/boardreadyops/commit/b93dd96a36f37954ef4a125498f8c9debd573099))
+
 ## [1.78.2](https://github.com/oaslananka/boardreadyops/compare/v1.78.1...v1.78.2) (2026-12-24)
 
 
