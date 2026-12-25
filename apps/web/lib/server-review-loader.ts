@@ -316,7 +316,7 @@ async function loadHeadSnapshots(executor: PgQueryExecutor, headRunId: string): 
   const result = await executor.query(
     `SELECT snapshot_id, name, kind, format, sheet_or_layer, width, height, content, sha256, anchors
      FROM run_snapshots
-     WHERE run_id = $1
+     WHERE run_id = $1 AND left(name, 13) = 'kicad_native_'
      ORDER BY created_at ASC, snapshot_id ASC`,
     [headRunId],
   );
@@ -357,7 +357,8 @@ async function loadBaseSnapshots(
      WHERE base.repository_id = $1 AND base.commit_sha = $2
        AND ($3::text IS NULL OR base.id = $3)
        AND base.id <> $4
-       AND EXISTS (SELECT 1 FROM run_snapshots AS s WHERE s.run_id = base.id)
+       AND EXISTS (SELECT 1 FROM run_snapshots AS s
+                   WHERE s.run_id = base.id AND left(s.name, 13) = 'kicad_native_')
      ORDER BY base.completed_at DESC NULLS LAST, base.started_at DESC, base.id DESC
      LIMIT 1`,
     [repositoryId, baseCommitSha, baseRunId, headRunId],

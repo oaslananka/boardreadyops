@@ -32,6 +32,8 @@ export type PlatformRun = {
   repository: string;
   status: string;
   decision?: string;
+  /** A signed result was accepted; without one a stored decision proves nothing. */
+  resultRecorded?: boolean;
   startedAt: string;
 };
 
@@ -181,9 +183,11 @@ export class PlatformAdminStore {
   async recentRuns(limit = 25): Promise<PlatformRun[]> {
     const rows = await this.rows(
       `select release_runs.id, repositories.owner, repositories.name, release_runs.status,
-              release_runs.decision, release_runs.started_at
+              release_runs.decision, release_runs.started_at,
+              release_run_results.contract_version as result_contract_version
          from release_runs
          join repositories on repositories.id = release_runs.repository_id
+         left join release_run_results on release_run_results.run_id = release_runs.id
         order by release_runs.started_at desc
         limit $1`,
       [limit],
@@ -194,6 +198,7 @@ export class PlatformAdminStore {
       status: String(row.status),
       startedAt: time(row.started_at),
       ...(row.decision ? { decision: text(row.decision) } : {}),
+      ...(row.result_contract_version ? { resultRecorded: true } : {}),
     }));
   }
 

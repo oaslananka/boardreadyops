@@ -100007,7 +100007,6 @@ async function reviewPublishCommand(target, options, streams) {
   const schematicFiles = result.projects.flatMap((p) => p.schematicFiles.map((f) => import_node_path91.default.resolve(root, f)));
   const pcbFiles = result.projects.flatMap((p) => p.boardFiles.map((f) => import_node_path91.default.resolve(root, f)));
   const renderReviewSnapshots = () => generateSnapshots({
-    ...options.nativeVisuals ? {} : { nativeCli: false },
     schematicFiles,
     pcbFiles,
     // Keep finding positions tied to native source objects, not inferred centers.
@@ -100072,7 +100071,7 @@ async function reviewPublishCommand(target, options, streams) {
     );
     return 1;
   }
-  snapshots ??= await renderReviewSnapshots();
+  snapshots ??= [];
   const payload = {
     repositoryId,
     commitSha: headSha,

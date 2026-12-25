@@ -190,7 +190,7 @@ describe("CLI review publish command", () => {
           snapshots: expect.any(Array),
         },
       });
-      expect(envelope.payload.snapshots).toHaveLength(2);
+      expect(envelope.payload.snapshots).toEqual([]);
       expect(envelope.payload.evidenceDigest).toMatch(/^[a-f0-9]{64}$/u);
       expect(stdout.output).toContain("https://cloud.example/reviews/publish");
       expect(stdout.output).not.toContain("<svg");
@@ -572,70 +572,29 @@ describe("CLI review publish command", () => {
     }
   });
 
-  it("includes rendered review-canvas snapshots of the project's schematic/PCB files in the publish payload", async () => {
+  it("uploads no drawing, component list or net label unless --native-visuals is given", async () => {
     const stdout = createMockStream();
     const stderr = createMockStream();
-
     const fetchMock = vi
       .fn()
       .mockResolvedValue(successResponse({ ok: true, runId: "run-1", reviewUrl: "/reviews/rev-1" }));
     vi.stubGlobal("fetch", fetchMock);
 
-    const exitCode = await reviewPublishCommand(fixtureRoot, liveOptions(), {
-      stdout: stdout.stream,
-      stderr: stderr.stream,
-    });
+    for (const upload of ["metadata", "snapshots"] as const) {
+      const exitCode = await reviewPublishCommand(fixtureRoot, liveOptions({ upload }), {
+        stdout: stdout.stream,
+        stderr: stderr.stream,
+      });
+      expect(exitCode, stderr.output).toBe(0);
+    }
 
-    expect(exitCode).toBe(0);
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    const [, requestInit] = fetchMock.mock.calls[0] as [string, RequestInit];
-    const body = JSON.parse(requestInit.body as string) as { snapshots?: unknown[] };
-
-    expect(body.snapshots?.length).toBeGreaterThan(0);
-    expect(body).not.toHaveProperty("boms");
-    expect(body).not.toHaveProperty("bomConsent");
-    const schematicSnapshot = body.snapshots?.find(
-      (snapshot): snapshot is { kind: string; content: string } => (snapshot as { kind?: string }).kind === "schematic",
-    );
-    expect(schematicSnapshot).toBeDefined();
-    expect(schematicSnapshot?.content).toContain("<svg");
-    expect(
-      body.snapshots?.every((snapshot) => !(snapshot as { name?: string }).name?.startsWith("kicad_native_")),
-    ).toBe(true);
-  });
-
-  it("scopes published snapshots to --project instead of disclosing unrelated workspace designs", async () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "bro-multiproject-review-"));
-    const selected = path.join(root, "selected");
-    const unrelated = path.join(root, "unrelated");
-    fs.cpSync(fixtureRoot, selected, { recursive: true });
-    fs.cpSync(fixtureRoot, unrelated, { recursive: true });
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValue(successResponse({ ok: true, runId: "run-scoped", reviewUrl: "/reviews/scoped" }));
-    vi.stubGlobal("fetch", fetchMock);
-    try {
-      const stdout = createMockStream();
-      const stderr = createMockStream();
-      const code = await reviewPublishCommand(
-        root,
-        liveOptions({
-          project: "selected/safe-basic.kicad_pro",
-          upload: "snapshots",
-        }),
-        { stdout: stdout.stream, stderr: stderr.stream },
-      );
-      expect(code, stderr.output).toBe(0);
-      expect(fetchMock).toHaveBeenCalledTimes(1);
-      const [, request] = fetchMock.mock.calls[0] as [string, RequestInit];
-      const body = JSON.parse(String(request.body)) as { snapshots: { kind: string; name: string }[] };
-      // The selected project has one schematic and two PCB layers. Without
-      // --project propagation this incorrectly includes both KiCad projects.
-      expect(body.snapshots.filter((item) => item.kind === "schematic")).toHaveLength(1);
-      expect(body.snapshots.filter((item) => item.kind === "pcb_layer")).toHaveLength(2);
-      expect(body.snapshots).toHaveLength(3);
-    } finally {
-      fs.rmSync(root, { recursive: true, force: true });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    for (const [, requestInit] of fetchMock.mock.calls as [string, RequestInit][]) {
+      const body = JSON.parse(String(requestInit.body)) as Record<string, unknown>;
+      expect(body.snapshots).toEqual([]);
+      expect(String(requestInit.body)).not.toContain("<svg");
+      expect(body).not.toHaveProperty("boms");
+      expect(body).not.toHaveProperty("bomConsent");
     }
   });
 

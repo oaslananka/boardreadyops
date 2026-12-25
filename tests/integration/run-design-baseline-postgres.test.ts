@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { loadRunDesignBaseSnapshots } from "../../apps/web/lib/run-design-snapshots.js";
+import { loadViewerDesignEvidence } from "../../apps/web/lib/repository-dashboard.js";
+import { loadRunDesignBaseSnapshots, loadRunDesignSnapshots } from "../../apps/web/lib/run-design-snapshots.js";
 import { createPgQueryExecutor } from "../../packages/db/src/pg-executor.js";
 import { getPostgresTestConnectionString } from "../../scripts/postgres-test-contract.mjs";
 
@@ -15,6 +16,7 @@ const headRun = randomUUID();
 const baseRun = randomUUID();
 const otherTenantRun = randomUUID();
 const wrongCommitRun = randomUUID();
+const summaryOnlyRun = randomUUID();
 const reviewId = randomUUID();
 const revisionId = randomUUID();
 const headCommit = "a".repeat(40);
@@ -45,6 +47,7 @@ describeDatabase("authorized exact-commit run design base images (real PostgreSQ
       [baseRun, repositoryA, baseCommit],
       [otherTenantRun, repositoryB, baseCommit],
       [wrongCommitRun, repositoryA, unrelatedCommit],
+      [summaryOnlyRun, repositoryA, baseCommit],
     ]) {
       await sql(
         `INSERT INTO release_runs(id, repository_id, commit_sha, ref, trigger_kind, status, decision)
@@ -53,9 +56,12 @@ describeDatabase("authorized exact-commit run design base images (real PostgreSQ
       );
     }
     for (const [id, run, name] of [
-      [randomUUID(), baseRun, "correct-layer"],
-      [randomUUID(), otherTenantRun, "other-tenant-layer"],
-      [randomUUID(), wrongCommitRun, "wrong-commit-layer"],
+      [randomUUID(), baseRun, "kicad_native_correct-layer"],
+      [randomUUID(), otherTenantRun, "kicad_native_other-tenant-layer"],
+      [randomUUID(), wrongCommitRun, "kicad_native_wrong-commit-layer"],
+      // Summaries older publishers generated in place of a KiCad plot.
+      [randomUUID(), headRun, "pcb_F_Cu.svg"],
+      [randomUUID(), summaryOnlyRun, "pcb_F_Cu-only.svg"],
     ]) {
       await sql(
         `INSERT INTO run_snapshots(id, run_id, snapshot_id, name, kind, format,
@@ -82,7 +88,7 @@ describeDatabase("authorized exact-commit run design base images (real PostgreSQ
     try {
       await sql("DELETE FROM reviews WHERE id = $1", [reviewId]);
       await sql("DELETE FROM release_runs WHERE id = ANY($1::text[])", [
-        [headRun, baseRun, otherTenantRun, wrongCommitRun],
+        [headRun, baseRun, otherTenantRun, wrongCommitRun, summaryOnlyRun],
       ]);
       await sql("DELETE FROM repositories WHERE id = ANY($1::text[])", [[repositoryA, repositoryB]]);
       await sql("DELETE FROM installations WHERE id = ANY($1::text[])", [[installA, installB]]);
@@ -93,8 +99,31 @@ describeDatabase("authorized exact-commit run design base images (real PostgreSQ
 
   it("returns only the published exact base commit image within the authorized repository", async () => {
     const snapshots = await loadRunDesignBaseSnapshots(headRun, repositoryA, { DATABASE_URL: connectionString });
-    expect(snapshots.map((item) => item.name)).toEqual(["correct-layer"]);
+    expect(snapshots.map((item) => item.name)).toEqual(["kicad_native_correct-layer"]);
     expect(snapshots.map((item) => item.sheetOrLayer)).toEqual(["F.Cu"]);
+  });
+
+  it("never shows a generated summary as a drawing of the board", async () => {
+    const environment = { DATABASE_URL: connectionString };
+    await expect(loadRunDesignSnapshots(headRun, repositoryA, environment)).resolves.toEqual([]);
+    const evidence = await loadViewerDesignEvidence(
+      {
+        userId: 1,
+        login: "viewer",
+        installationIds: [9711601],
+        issuedAt: new Date().toISOString(),
+        expiresAt: new Date(Date.now() + 60_000).toISOString(),
+      },
+      [
+        {
+          installationId: installA,
+          accountLogin: "visual-design-a",
+          repositories: [{ id: repositoryA, owner: "visual-design-a", name: "sensor-board", latestRunId: headRun }],
+        },
+      ] as unknown as Parameters<typeof loadViewerDesignEvidence>[1],
+      environment,
+    );
+    expect(evidence).toBeUndefined();
   });
 
   it("returns no other tenant's images even if their base commit SHA matches", async () => {

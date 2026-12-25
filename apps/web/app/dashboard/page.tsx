@@ -582,9 +582,10 @@ function ConnectedBoardNextAction({
           return (
             <article
               key={repo.id}
-              className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-card p-5 shadow-e1"
+              className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5 shadow-e1"
             >
-              <div>
+              {/* Takes the spare height, so the buttons of a row line up whatever the name length. */}
+              <div className="flex-1">
                 <BoardThumbnail runId={repo.latestRunId} label={`${repo.owner}/${repo.name}`} />
                 <h3 className="mt-3 break-words text-lg font-semibold text-foreground">
                   {repo.owner}/{repo.name}

@@ -47,7 +47,7 @@ const columns: readonly DataColumn<CatalogRule>[] = [
     cell: (rule) => (
       <span className="flex flex-col gap-0.5">
         <span className="font-medium text-foreground">{rule.title}</span>
-        <span className="font-mono text-meta text-muted-foreground break-all">{rule.id}</span>
+        <span className="font-mono text-meta text-muted-foreground break-words">{rule.id}</span>
       </span>
     ),
   },

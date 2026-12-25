@@ -127,9 +127,8 @@ export function RunDesignView({
         <div className="flex min-h-64 flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-border bg-card p-6 text-center">
           <h3 className="text-base font-semibold">No PCB or schematic preview published for this run</h3>
           <p className="max-w-xl text-sm text-muted-foreground">
-            This run has no visual snapshots. An authorized publisher can attach design summaries through Review
-            publishing. Native KiCad artwork requires the explicit --native-visuals option because it may disclose
-            proprietary PCB and schematic details.
+            This run has no KiCad drawing. To see the board and schematic here, publish with the{" "}
+            <code>--native-visuals</code> option. It is opt-in because a drawing discloses your design.
           </p>
           {totalFindings > 0 ? (
             <Link

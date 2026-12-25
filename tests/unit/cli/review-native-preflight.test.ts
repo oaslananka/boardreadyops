@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { reviewPublishCommand } from "../../../src/cli/commands/review.js";
@@ -77,5 +79,31 @@ describe("opted-in Review native preview", () => {
     expect(code).toBe(0);
     expect(JSON.parse(stdout.text())).toMatchObject({ success: true, dryRun: true });
     expect(mockSnapshots).not.toHaveBeenCalled();
+  });
+
+  it("renders only the project chosen with --project, never an unrelated design beside it", async () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "bro-multiproject-review-"));
+    fs.cpSync(fixtureRoot, path.join(root, "selected"), { recursive: true });
+    fs.cpSync(fixtureRoot, path.join(root, "unrelated"), { recursive: true });
+    mockSnapshots.mockResolvedValue([
+      { id: "pcb", kind: "pcb_layer", name: "kicad_native_F_Cu.svg" } as never,
+      { id: "sch", kind: "schematic", name: "kicad_native_sheet.svg" } as never,
+    ]);
+    try {
+      const stdout = collect();
+      const stderr = collect();
+      const code = await reviewPublishCommand(
+        root,
+        { dryRun: true, nativeVisuals: true, repo: "sample/repo", rule: [], project: "selected/safe-basic.kicad_pro" },
+        { stdout: stdout.stream, stderr: stderr.stream },
+      );
+      expect(code, stderr.text()).toBe(0);
+      const rendered = mockSnapshots.mock.calls[0]?.[0];
+      const files = [...(rendered?.schematicFiles ?? []), ...(rendered?.pcbFiles ?? [])];
+      expect(files).toHaveLength(2);
+      expect(files.every((file) => file.startsWith(path.join(root, "selected")))).toBe(true);
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
   });
 });

@@ -212,7 +212,7 @@ export function RunPageFrame({
       ]}
     >
       <main
-        className={`mx-auto flex w-full max-w-6xl flex-col gap-4 ${active === "design" ? "px-4 py-4 sm:px-6 sm:py-8" : "px-6 py-8"}`}
+        className={`mx-auto flex w-full max-w-[1600px] flex-col gap-4 ${active === "design" ? "px-4 py-4 sm:px-6 sm:py-8" : "px-6 py-8"}`}
         id="main-content"
       >
         <details className="rounded-md border border-border bg-card lg:hidden">
@@ -329,24 +329,17 @@ export function RunStateNotice({ run, compact = false }: Readonly<{ run: RunDeta
         <Link href={`/runs/${run.id}/publication`}>Review publication state</Link>
       </>
     );
-    // The verdict banner directly above the design already states that readiness is unverified.
-    // Keep the secondary evidence detail available by keyboard without pushing source artwork below the fold.
-    if (compact) {
-      return (
-        <details className="rounded-md border border-warning/40 bg-warning-surface text-sm text-foreground">
-          <summary className="cursor-pointer px-4 py-3 font-medium text-warning focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
-            Additional evidence limitations · no signed result
-          </summary>
-          <div className="space-y-2 border-t border-warning/30 px-4 py-3 text-muted-foreground">
-            {evidenceLimitations}
-          </div>
-        </details>
-      );
-    }
+    // The verdict banner above already states that readiness is unverified, on every tab. Keep the
+    // secondary detail one keystroke away instead of repeating a second warning panel before the content.
     return (
-      <Alert title="This run has partial data" tone="warning">
-        {evidenceLimitations}
-      </Alert>
+      <details className="rounded-md border border-warning/40 bg-warning-surface text-sm text-foreground">
+        <summary className="cursor-pointer px-4 py-3 font-medium text-warning focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+          {compact ? "Additional evidence limitations · no signed result" : "This run has partial data · why"}
+        </summary>
+        <div className="space-y-2 border-t border-warning/30 px-4 py-3 text-muted-foreground">
+          {evidenceLimitations}
+        </div>
+      </details>
     );
   }
   if (run.investigationState === "reconciliation") {
@@ -1709,7 +1702,7 @@ export function ArtifactsView({
             maxLength={128}
             pattern="[A-Za-z0-9][A-Za-z0-9._:-]{0,127}"
             defaultValue={current.artifactRole}
-            placeholder="manufacturing"
+            placeholder="Any, e.g. manufacturing"
           />
         </label>
         <label className="flex flex-col gap-1 text-sm">
@@ -1719,7 +1712,7 @@ export function ArtifactsView({
             maxLength={128}
             pattern="[A-Za-z0-9][A-Za-z0-9._:-]{0,127}"
             defaultValue={current.artifactKind}
-            placeholder="report"
+            placeholder="Any, e.g. report"
           />
         </label>
         <label className="flex flex-col gap-1 text-sm">

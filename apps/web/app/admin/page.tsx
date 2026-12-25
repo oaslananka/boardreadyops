@@ -41,7 +41,7 @@ export default async function AdminPage() {
 
   return (
     <AppShell viewerNav={<ViewerNav />} breadcrumbs={[{ label: "Home", href: "/dashboard" }, { label: "Admin" }]}>
-      <main id="main-content" className="flex flex-col gap-5 px-6 py-6">
+      <main id="main-content" className="mx-auto flex w-full max-w-[1600px] flex-col gap-5 px-6 py-6">
         <header>
           <h1 className="text-2xl font-bold">Admin</h1>
           <p className="text-sm text-muted-foreground">Who uses this site and what they ran. Only you see this page.</p>
@@ -133,7 +133,14 @@ export default async function AdminPage() {
                 <a key="run" className="underline" href={`/runs/${run.id}`}>
                   {run.repository}
                 </a>,
-                <StatusBadge key="result" value={run.decision ?? run.status} />,
+                <StatusBadge
+                  key="result"
+                  value={
+                    run.status === "completed" && !run.resultRecorded
+                      ? "readiness_not_verified"
+                      : (run.decision ?? run.status)
+                  }
+                />,
                 day(run.startedAt),
               ],
             }))}

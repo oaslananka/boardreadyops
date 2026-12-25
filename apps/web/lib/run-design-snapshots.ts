@@ -53,7 +53,7 @@ export async function loadRunDesignSnapshots(
   const executor = createExecutor({ connectionString: environment.DATABASE_URL });
   try {
     const result = await executor.query(
-      "SELECT s.snapshot_id, s.name, s.kind, s.format, s.sheet_or_layer, s.width, s.height, s.content, s.sha256, s.anchors FROM run_snapshots AS s JOIN release_runs AS r ON r.id = s.run_id WHERE r.id = $1 AND r.repository_id = $2 ORDER BY s.created_at ASC, s.snapshot_id ASC LIMIT 64",
+      "SELECT s.snapshot_id, s.name, s.kind, s.format, s.sheet_or_layer, s.width, s.height, s.content, s.sha256, s.anchors FROM run_snapshots AS s JOIN release_runs AS r ON r.id = s.run_id WHERE r.id = $1 AND r.repository_id = $2 AND left(s.name, 13) = 'kicad_native_' ORDER BY s.created_at ASC, s.snapshot_id ASC LIMIT 64",
       [runId, repositoryId],
     );
     return toSnapshotArtifacts((result as { rows?: SnapshotRow[] }).rows ?? []);
@@ -96,7 +96,8 @@ export async function loadRunDesignBaseSnapshots(
         JOIN release_runs AS base
           ON base.repository_id = $2 AND base.commit_sha = revision.base_commit_sha
         WHERE base.id <> $1
-          AND EXISTS (SELECT 1 FROM run_snapshots AS available WHERE available.run_id = base.id)
+          AND EXISTS (SELECT 1 FROM run_snapshots AS available
+                      WHERE available.run_id = base.id AND left(available.name, 13) = 'kicad_native_')
         ORDER BY base.completed_at DESC NULLS LAST, base.started_at DESC, base.id DESC
         LIMIT 1
       )
@@ -104,6 +105,7 @@ export async function loadRunDesignBaseSnapshots(
              s.width, s.height, s.content, s.sha256, s.anchors
       FROM run_snapshots AS s
       JOIN baseline ON baseline.id = s.run_id
+      WHERE left(s.name, 13) = 'kicad_native_'
       ORDER BY s.created_at ASC, s.snapshot_id ASC LIMIT 64`,
       [headRunId, repositoryId],
     );
