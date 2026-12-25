@@ -22,12 +22,29 @@ function isSafePath(path: string): boolean {
   return path.split("/").every((part) => part !== "" && part !== "." && part !== "..");
 }
 
-export function isProjectFile(path: string): boolean {
-  if (!isSafePath(path)) return false;
+/** The file name, for a path that stays inside the project and outside the folders that are not it. */
+function projectName(path: string): string | undefined {
+  if (!isSafePath(path)) return undefined;
   const parts = path.split("/");
   const name = parts.pop() ?? "";
-  if (parts.some((part) => SKIPPED_FOLDER.test(part)) || name.startsWith("._")) return false;
-  return DESIGN_FILE.test(name) || NAMED_FILES.has(name);
+  if (parts.some((part) => SKIPPED_FOLDER.test(part)) || name.startsWith("._")) return undefined;
+  return name;
+}
+
+export function isProjectFile(path: string): boolean {
+  const name = projectName(path);
+  return name !== undefined && (DESIGN_FILE.test(name) || NAMED_FILES.has(name));
+}
+
+/** A table inside the project: the only other file a check takes, when the settings file names it as a BOM. */
+export function isBomTable(path: string): boolean {
+  return /\.(?:csv|tsv)$/iu.test(projectName(path) ?? "");
+}
+
+/** The folder every path is in, with its slash, or nothing when they do not share one. */
+export function topFolder(paths: readonly string[]): string {
+  const top = paths[0]?.slice(0, paths[0].indexOf("/") + 1) ?? "";
+  return top && paths.every((path) => path.startsWith(top)) ? top : "";
 }
 
 /**
@@ -35,8 +52,7 @@ export function isProjectFile(path: string): boolean {
  * project starts inside it: that is where its settings file is and what its paths are told from.
  */
 export function withoutTopFolder(files: readonly ProjectFile[]): ProjectFile[] {
-  const top = files[0]?.path.slice(0, files[0].path.indexOf("/") + 1) ?? "";
-  if (!top || files.some((file) => !file.path.startsWith(top))) return [...files];
+  const top = topFolder(files.map((file) => file.path));
   return files.map((file) => ({ path: file.path.slice(top.length), bytes: file.bytes }));
 }
 
@@ -73,7 +89,7 @@ export function unpackProject(packed: Uint8Array): ProjectFile[] {
   let at = 4 + length;
   const files = header.map((entry: unknown): ProjectFile => {
     const [path, size] = Array.isArray(entry) ? (entry as unknown[]) : [];
-    if (typeof path !== "string" || !isProjectFile(path)) throw invalid();
+    if (typeof path !== "string" || !(isProjectFile(path) || isBomTable(path))) throw invalid();
     if (typeof size !== "number" || !Number.isSafeInteger(size) || size < 0 || size > packed.byteLength - at) {
       throw invalid();
     }

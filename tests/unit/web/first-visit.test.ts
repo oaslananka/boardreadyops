@@ -14,6 +14,12 @@ describe("a first visit to the check in the browser", () => {
     expect(reason).not.toContain("folder");
   });
 
+  it("does not claim there is something to fix when a check could not run", () => {
+    expect(noOrderReason("1")).toBe(
+      "No order package yet: the report shows what to fix, or which checks could not run.",
+    );
+  });
+
   it("leaves no separator behind where a phone hides the earlier crumbs", () => {
     const markup = renderToStaticMarkup(
       createElement(

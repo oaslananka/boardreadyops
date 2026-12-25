@@ -154,6 +154,67 @@ describe("files of an uploaded project", () => {
   });
 });
 
+describe("the BOM the settings file names", () => {
+  const settings = [
+    "version: 1",
+    "projects:",
+    "  - path: .",
+    "    bom: ./parts/main.csv # the list to order from",
+    "    variants:",
+    "      - name: lite",
+    '        bom: "lite.tsv"',
+    "bom:",
+    "  alternates: []",
+  ].join("\n");
+  const inside = [
+    ["board.kicad_pcb", "board"],
+    ["boardreadyops.yml", settings],
+    ["parts/main.csv", "Reference,MPN"],
+    ["lite.tsv", "Reference\tMPN"],
+    ["customers.csv", "not named"],
+  ] as const;
+  const sent = ["board.kicad_pcb", "boardreadyops.yml", "lite.tsv", "parts/main.csv"];
+  const paths = (files: readonly ProjectFile[]) => files.map((entry) => entry.path).sort();
+
+  it("goes with a ZIP, and no other table does", async () => {
+    const archive = zip(inside.map(([name, data]) => ({ name: `p/${name}`, data })));
+    expect(paths(await readProjectZip(archive))).toEqual(sent);
+  });
+
+  it("goes with a chosen folder", async () => {
+    const folder = inside.map(([name, data]) => {
+      const chosen = new File([data], name.slice(name.lastIndexOf("/") + 1));
+      Object.defineProperty(chosen, "webkitRelativePath", { value: `p/${name}` });
+      return chosen;
+    });
+    expect(paths(await projectFiles(pickedFrom(folder)))).toEqual(sent);
+  });
+
+  it("is accepted by the server", () => {
+    const files = [file("board.kicad_pcb", "board"), file("parts/main.csv", "Reference,MPN")];
+    expect(unpackProject(packProject(files))).toHaveLength(2);
+  });
+
+  it("takes only a table inside the project, whatever the settings ask for", async () => {
+    const asked = ["../outside.csv", "/etc/passwd.csv", ".secret/keys.csv", "keys.env"];
+    const archive = zip([
+      { name: "p/a.kicad_pcb", data: "board" },
+      { name: "p/boardreadyops.yml", data: `projects:\n${asked.map((bom) => `  - bom: "${bom}"`).join("\n")}` },
+      ...["../outside.csv", ".secret/keys.csv", "keys.env"].map((name) => ({ name: `p/${name}`, data: "x" })),
+    ]);
+    expect(paths(await readProjectZip(archive))).toEqual(["a.kicad_pcb", "boardreadyops.yml"]);
+  });
+
+  it("is left out when the settings file cannot be read", async () => {
+    const archive = zip([
+      { name: "a.kicad_pcb", data: "board" },
+      { name: "boardreadyops.yml", data: "projects: [" },
+      { name: "bom.csv", data: "Reference" },
+    ]);
+    expect(paths(await readProjectZip(archive))).toEqual(["a.kicad_pcb", "boardreadyops.yml"]);
+  });
+});
+
 describe("check machine", () => {
   const claims = (value: object) => `x.${Buffer.from(JSON.stringify(value)).toString("base64url")}.y`;
 

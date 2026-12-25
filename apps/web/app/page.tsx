@@ -242,7 +242,7 @@ const commonQuestions = [
   {
     question: "Do my design files leave my computer?",
     answer:
-      "Not with the command or the KiCad button: they read the project where it is and write the report next to you. The check in the browser is different. It sends only the KiCad files, checks them on a machine of their own with no network, removes that machine afterwards and stores nothing.",
+      "Not with the command or the KiCad button: they read the project where it is and write the report next to you. The check in the browser is different. It sends only the KiCad files, your BoardReadyOps settings and the BOM they name, checks them on a machine of their own with no network, removes that machine afterwards and stores nothing.",
   },
   {
     question: "Do I have to set anything up first?",

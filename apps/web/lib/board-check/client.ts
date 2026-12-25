@@ -1,3 +1,4 @@
+import { namedBomTables } from "./bom-tables.js";
 import {
   isProjectFile,
   MAX_PACKED_BYTES,
@@ -45,20 +46,20 @@ export async function pickedFromDrop(data: DataTransfer): Promise<Picked[]> {
   return found;
 }
 
-/** The KiCad files of a ZIP or of a set of files. Nothing else leaves the computer. */
+/** The KiCad files of a ZIP or of a set of files, and the BOM the settings name. Nothing else leaves the computer. */
 export async function projectFiles(picked: readonly Picked[]): Promise<ProjectFile[]> {
   const [only] = picked;
   if (picked.length === 1 && only && /\.zip$/iu.test(only.file.name)) {
     if (only.file.size > MAX_ARCHIVE_BYTES) throw new Error("The ZIP file is too large to open here.");
     return readProjectZip(new Uint8Array(await only.file.arrayBuffer()));
   }
-  const chosen = picked.filter((entry) => isProjectFile(entry.path));
+  const bytesOf = async (entry: Picked) => new Uint8Array(await entry.file.arrayBuffer());
+  const design = picked.filter((entry) => isProjectFile(entry.path));
+  const chosen = [...design, ...(await namedBomTables(picked, design, bytesOf))];
   if (chosen.reduce((total, entry) => total + entry.file.size, 0) > MAX_PROJECT_BYTES) {
     throw new Error("The project is too large to check here.");
   }
-  const files = await Promise.all(
-    chosen.map(async (entry) => ({ path: entry.path, bytes: new Uint8Array(await entry.file.arrayBuffer()) })),
-  );
+  const files = await Promise.all(chosen.map(async (entry) => ({ path: entry.path, bytes: await bytesOf(entry) })));
   return withoutTopFolder(files);
 }
 

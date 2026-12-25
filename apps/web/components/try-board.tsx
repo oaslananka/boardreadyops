@@ -43,7 +43,7 @@ function Elapsed() {
 
 /** The exit codes of `boardreadyops order`, in the words of this page. */
 export function noOrderReason(code: string | undefined): string {
-  if (code === "1") return "No order package yet: the report shows what to fix before ordering.";
+  if (code === "1") return "No order package yet: the report shows what to fix, or which checks could not run.";
   if (code === "2") {
     return "No order package: it needs exactly one KiCad project with a board and a schematic. Upload the files of one project only.";
   }
@@ -215,7 +215,7 @@ export function TryBoard({ repository }: Readonly<{ repository?: TryBoardReposit
         <p className="max-w-xl">
           {repository
             ? "The files are checked on a machine of their own with no network, which is removed afterwards."
-            : "Only the KiCad files are sent. They are checked on a machine of their own with no network, which is removed afterwards. Nothing is stored."}
+            : "Only the KiCad files, the BoardReadyOps settings and the BOM they name are sent. They are checked on a machine of their own with no network, which is removed afterwards. Nothing is stored."}
         </p>
         <label htmlFor={id} className="flex items-center gap-2">
           Order package for
