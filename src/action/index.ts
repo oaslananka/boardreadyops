@@ -15,8 +15,9 @@ import { formatSarif } from "../report/sarif.js";
 import { writeTextFile } from "../util/fs.js";
 import { writeBoardReport } from "./board-report.js";
 import { publishActionRunToCloud } from "./cloud-publish.js";
-import { boardReportLinks, upsertPullRequestComment } from "./comment.js";
+import { jobSummary, upsertPullRequestComment } from "./comment.js";
 import { publishCommentPicture } from "./comment-picture.js";
+import { failureMessage } from "./failure-message.js";
 import { type BaseComparison, compareWithBase } from "./hardware-impact.js";
 import { type ActionInputs, readActionInputs, resolveActionConfig } from "./inputs.js";
 import { writeOrderPackage } from "./order-package.js";
@@ -29,14 +30,7 @@ export async function runAction(): Promise<void> {
   await ensureRunnerFile(process.env.GITHUB_STEP_SUMMARY);
   const rawInputs = readActionInputs(workspace);
   const inputs = { ...rawInputs, config: await resolveActionConfig(workspace, rawInputs.config) };
-  // `comment-pr` and `upload-sarif` default to true, and every consumer of the token reads
-  // `GITHUB_TOKEN` from the environment -- which Actions does not export. Without a workflow that
-  // happens to set `env: GITHUB_TOKEN`, all three silently did nothing and said nothing. The
-  // `github-token` input defaults to the workflow's own token, so the default configuration now
-  // works; a workflow that already sets the variable still wins.
-  if (!process.env.GITHUB_TOKEN && inputs.githubToken) {
-    process.env.GITHUB_TOKEN = inputs.githubToken;
-  }
+  exportGithubToken(inputs.githubToken);
   const logger = createLogger({
     level: inputs.logLevel,
     format: inputs.logFormat,
@@ -87,7 +81,18 @@ export async function runAction(): Promise<void> {
     orderPackage,
     orderUrl,
   });
-  await core.summary.addRaw(formatMarkdown(result, boardReportLinks(reportUrl))).write();
+  const comments = trustedWritesAllowed && inputs.commentPr;
+  const comment = {
+    artifactName: inputs.artifactName,
+    format: inputs.commentFormat,
+    data: report.data,
+    base,
+    reportUrl,
+    orderUrl,
+    // The picture is published for the comment, so without a comment there is none.
+    pictureUrl: comments ? await pictureFor(inputs, report.data) : undefined,
+  };
+  await core.summary.addRaw(jobSummary(result, comment)).write();
   if (uploads) {
     // The report has its own artifact. It only goes into the archive when that did not work.
     const files = [...Object.values(written), reportUrl ? "" : (report.file ?? "")].filter(Boolean);
@@ -96,16 +101,8 @@ export async function runAction(): Promise<void> {
   if (trustedWritesAllowed && inputs.uploadSarif && written.sarif) {
     await uploadSarif(written.sarif);
   }
-  if (trustedWritesAllowed && inputs.commentPr) {
-    await upsertPullRequestComment(result, {
-      artifactName: inputs.artifactName,
-      format: inputs.commentFormat,
-      data: report.data,
-      base,
-      reportUrl,
-      orderUrl,
-      pictureUrl: await pictureFor(inputs, report.data),
-    });
+  if (comments) {
+    await upsertPullRequestComment(result, comment);
   }
   logger.info("action.finish", {
     findings: result.summary.total,
@@ -113,9 +110,7 @@ export async function runAction(): Promise<void> {
     latency_ms: Math.round(performance.now() - startedAt),
   });
   if (runResultIsNonPass(result)) {
-    throw new Error(
-      `BoardReadyOps found ${result.summary.total} finding(s) at or above the configured fail-on threshold.`,
-    );
+    throw new Error(failureMessage(result, report.data));
   }
 }
 
@@ -123,6 +118,19 @@ runAction().catch((error) => {
   // NOSONAR -- CJS bundle forbids top-level await.
   core.setFailed(error instanceof Error ? error.message : "BoardReadyOps failed.");
 });
+
+/**
+ * `comment-pr` and `upload-sarif` default to true, and every consumer of the token reads
+ * `GITHUB_TOKEN` from the environment -- which Actions does not export. Without a workflow that
+ * happens to set `env: GITHUB_TOKEN`, all three silently did nothing and said nothing. The
+ * `github-token` input defaults to the workflow's own token, so the default configuration now
+ * works; a workflow that already sets the variable still wins.
+ */
+function exportGithubToken(token: string | undefined): void {
+  if (!process.env.GITHUB_TOKEN && token) {
+    process.env.GITHUB_TOKEN = token;
+  }
+}
 
 /** The order package of a run that passes. It is one ZIP, uploaded as it is like the board report. */
 async function orderFor(

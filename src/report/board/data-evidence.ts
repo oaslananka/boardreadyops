@@ -1,8 +1,8 @@
 import type { FabricationDiff } from "../../core/diff/fabrication.js";
 import type { Finding, Severity } from "../../core/findings.js";
 import type { RunResult } from "../../core/result.js";
-import { t } from "../../i18n/t.js";
 import { outputChangeSummary } from "../fabrication-summary.js";
+import { firstRunNotice } from "../first-run-notice.js";
 import type { BoardPageEvidence } from "./types.js";
 
 type Rows = BoardPageEvidence["rows"];
@@ -48,7 +48,8 @@ function runRows(result: RunResult): Rows {
     rows.push(["Release policy", result.policy.status === "fail" ? "Not met" : "Met"]);
     for (const rule of result.policy.rules) rows.push([`Policy ${rule.id}`, rule.message]);
   }
-  if (result.ruleProfile?.id === "first-run") rows.push(["Settings", t("report.ruleProfile.firstRunNotice")]);
+  const notice = firstRunNotice(result);
+  if (notice) rows.push(["Settings", notice]);
   return rows;
 }
 

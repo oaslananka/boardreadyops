@@ -71,6 +71,15 @@ describe("board picture of a pull request comment", () => {
     expect(colourAt(both, 110, 60, 17)).toEqual([0, 120, 0]);
   });
 
+  it("numbers the rings like the list and then leaves the amber ones out", () => {
+    const data = board([place({ x: 110, y: 60 })]);
+    data.groups.push(...board([place({ x: 130, y: 60 })], "look").groups);
+    const picture = commentPicture(data) as Buffer;
+    // The number sits above and to the right of the ring, on a red disc.
+    expect(colourAt(picture, 110, 60 - 18 / (900 / 44), 16 + 9)).toEqual([224, 62, 62]);
+    expect(colourAt(picture, 130, 60, 17)).toEqual([0, 120, 0]);
+  });
+
   it("is left out when the board was not drawn", () => {
     expect(commentPicture({ ...board([]), photos: {} })).toBeUndefined();
     const { box: _box, ...unboxed } = board([]);

@@ -2,6 +2,7 @@ import type { RuleCheck } from "../core/context.js";
 import type { RunResult } from "../core/result.js";
 import { type Locale, t } from "../i18n/t.js";
 import { emitAnnotations } from "../report/annotations.js";
+import { firstRunNotice } from "../report/first-run-notice.js";
 import { formatMarkdown } from "../report/markdown.js";
 import { Progress } from "./progress.js";
 import { runSummary } from "./run-summary.js";
@@ -80,9 +81,8 @@ export function plainView(options: RunViewOptions & { markdown: boolean; notice:
       progress.stop();
       if (options.quiet) return;
       stderr.write(`${statusLine(result, terminalColors(stderr, options.color))}\n`);
-      if (options.notice && result.ruleProfile?.id === "first-run") {
-        stderr.write(`${t("report.ruleProfile.firstRunNotice", {}, options.locale)}\n`);
-      }
+      const notice = options.notice ? firstRunNotice(result, options.locale) : undefined;
+      if (notice) stderr.write(`${notice}\n`);
     },
     written(result) {
       progress.stop();

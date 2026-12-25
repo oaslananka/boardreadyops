@@ -8,7 +8,7 @@ import {
   normalizeHardwareKey,
 } from "../../firmware/contract.js";
 import { loadPinmap } from "../../pinmap/loader.js";
-import { configuredSeverity, finding, shouldRun } from "../helpers.js";
+import { configuredSeverity, finding, nothingToCheck, shouldRun } from "../helpers.js";
 import { resolvePinmap } from "../pinmap/shared.js";
 
 /**
@@ -26,7 +26,7 @@ export function makeFirmwareContractHandler(
     }
     const contractPath = resolveContractPath(context);
     if (!contractPath) {
-      return [];
+      return nothingToCheck(context, `No ${adapter.label} pin file is set up`);
     }
     return runFirmwareContractRule(context, { ruleId, adapter, contractPath });
   };
@@ -44,7 +44,7 @@ export async function runFirmwareContractRule(
   const { ruleId, adapter, contractPath } = options;
   const pinmapPath = resolvePinmap(context);
   if (!pinmapPath) {
-    return [];
+    return nothingToCheck(context, "No pin map is set up");
   }
   const severity = configuredSeverity(context, ruleId, "high");
   const [contract, pinmap] = await Promise.all([adapter.load(contractPath), loadPinmap(pinmapPath)]);

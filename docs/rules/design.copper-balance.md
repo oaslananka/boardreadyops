@@ -11,7 +11,7 @@ config-keys:
 
 ## What It Checks
 
-Checks filled copper coverage on PCB layers against the configured minimum.
+Measures the copper on every copper layer (filled zones, tracks, vias and pads) against the minimum coverage.
 
 ## When It Fires
 

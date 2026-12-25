@@ -16,6 +16,10 @@
       "enum": ["prototype", "pilot", "production"],
       "description": "Manufacturing release context that controls severity thresholds, required artifacts, and waiver behavior."
     },
+    "ruleProfile": {
+      "enum": ["first-run", "standard"],
+      "description": "Keeps the checks of a project without settings (first-run) or names the strict ones (standard, the default with a settings file). A release mode always means standard."
+    },
     "plugins": {
       "type": "array",
       "items": {

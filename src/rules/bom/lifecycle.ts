@@ -3,7 +3,7 @@ import path from "node:path";
 import { classifyLifecycleStatus } from "../../bom/lifecycle.js";
 import type { BomRow } from "../../bom/types.js";
 import { RULE_CLASSIFICATIONS } from "../../core/rule-registry.js";
-import { configFor, configuredSeverity, finding, rule, shouldRun } from "../helpers.js";
+import { configFor, configuredSeverity, finding, nothingToCheck, rule, shouldRun } from "../helpers.js";
 import { loadBomContext } from "./shared.js";
 
 const lifecyclePattern = /\b(eol|obsolete|discontinued|nrnd|not recommended|preview)\b/i;
@@ -28,6 +28,10 @@ export const lifecycleRule = rule(
     const { bomRows, schematicRows } = await loadBomContext(context);
     const rows = bomRows.length > 0 ? bomRows : schematicRows;
     const database = await loadLifecycleDatabase(context.root, configFor(context, "bom.lifecycle").db);
+    if (rows.length === 0) return nothingToCheck(context, "No parts were found");
+    if (!rows.some((row) => !row.dnp && (row.lifecycle?.trim() || database.has(row.mpn ?? "")))) {
+      return nothingToCheck(context, "No part has lifecycle data: no lifecycle column and no lifecycle database");
+    }
     return rows.flatMap((row) => lifecycleFindings(row, database.get(row.mpn ?? ""), context));
   },
 );

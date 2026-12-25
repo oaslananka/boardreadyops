@@ -20,6 +20,8 @@ export interface RuleOutcome {
   state: "ran" | "left-out" | "failed";
   /** Why the rule failed. */
   error?: unknown;
+  /** Set when the rule ran without findings because it had nothing to judge. */
+  nothingToCheck?: string | undefined;
 }
 
 interface RunRulesOptions {
@@ -80,14 +82,31 @@ async function runRule(context: RuleContext, job: RuleJob, logger: Logger, signa
   });
   logger.debug("pipeline.rule.start", { rule: rule.meta.id, project: project.projectFile });
   try {
-    const findings = await withTimeout(rule, context, job.timeoutMs);
+    let reason: string | undefined;
+    const watched: RuleContext = {
+      ...context,
+      nothingToCheck: (value) => {
+        reason ??= value;
+      },
+    };
+    const findings = await withTimeout(rule, watched, job.timeoutMs);
     logger.debug("pipeline.rule.finish", facts());
-    return { job, findings, state: "ran" };
+    if (findings.length > 0) return { job, findings, state: "ran" };
+    reason ??= missingDesignFile(rule, project);
+    return { job, findings, state: "ran", ...(reason ? { nothingToCheck: reason } : {}) };
   } catch (error) {
     if (signal.aborted || error instanceof UnsafeConfigPatternError) throw error;
     logger.error("pipeline.rule.error", { ...facts(), error });
     return { job, findings: [], state: "failed", error };
   }
+}
+
+/** A rule that only reads boards, or only schematics, judged nothing in a project that has none. */
+function missingDesignFile({ meta }: Rule, project: ProjectContext): string | undefined {
+  const only = (kind: string) => meta.appliesTo.every((entry) => entry === kind);
+  if (only("pcb") && project.boardFiles.length === 0) return "No board file was found";
+  if (only("schematic") && project.schematicFiles.length === 0) return "No schematic was found";
+  return undefined;
 }
 
 function uncheckedFinding({ rule, project }: RuleJob, reason: string | undefined): Finding {

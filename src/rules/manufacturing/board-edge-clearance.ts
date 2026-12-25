@@ -8,7 +8,7 @@ import {
 } from "../../multicad/gerber-geometry.js";
 import { type GerberParseResult, parseGerber } from "../../multicad/gerber-parser.js";
 import { findVendorProfile, vendorProfileAssurance } from "../../vendor/profiles.js";
-import { configFor, configuredSeverity, finding, rule, shouldRun } from "../helpers.js";
+import { configFor, configuredSeverity, finding, nothingToCheck, rule, shouldRun } from "../helpers.js";
 import { projectScopedOutputFiles } from "../output-scope.js";
 import { DEFAULT_GERBER_PATTERNS, loadGerberStackup } from "./shared.js";
 
@@ -69,7 +69,7 @@ export const boardEdgeClearanceRule = rule(
     if (!shouldRun(context, "manufacturing.board-edge-clearance")) return [];
 
     const files = await projectScopedOutputFiles(context.root, context.projects, DEFAULT_GERBER_PATTERNS);
-    if (files.length === 0) return [];
+    if (files.length === 0) return nothingToCheck(context, "No Gerber files were found");
 
     const parsedFiles = await parseLayers(context.root, files);
     const limits = resolveLimit(context);

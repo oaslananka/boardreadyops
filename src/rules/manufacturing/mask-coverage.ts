@@ -1,5 +1,5 @@
 import { RULE_CLASSIFICATIONS } from "../../core/rule-registry.js";
-import { configuredSeverity, finding, rule, shouldRun } from "../helpers.js";
+import { configuredSeverity, finding, nothingToCheck, rule, shouldRun } from "../helpers.js";
 import { projectScopedOutputFiles } from "../output-scope.js";
 import { DEFAULT_GERBER_PATTERNS, loadGerberStackup } from "./shared.js";
 
@@ -45,7 +45,7 @@ export const maskCoverageRule = rule(
 
     const files = await projectScopedOutputFiles(context.root, context.projects, DEFAULT_GERBER_PATTERNS);
     if (files.length === 0) {
-      return [];
+      return nothingToCheck(context, "No Gerber files were found");
     }
 
     const { entries, stackup } = await loadGerberStackup(context.root, files);

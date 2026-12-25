@@ -23,7 +23,9 @@ inputs:
     required: false
     default: boardreadyops.yml
   mode:
-    description: "warn or enforce"
+    description: >-
+      warn or enforce. It does not decide whether the job fails: fail-on does, and a check that could not
+      run fails the job in both modes. To report without failing, set fail-on to never.
     required: false
     default: warn
   release-mode:

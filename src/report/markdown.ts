@@ -7,6 +7,7 @@ import type { RunResult } from "../core/result.js";
 import { type Locale, t } from "../i18n/t.js";
 import { outputChangeSummary } from "./fabrication-summary.js";
 import { reportFindingContext } from "./finding-context.js";
+import { firstRunNotice } from "./first-run-notice.js";
 import prCommentTemplate from "./templates/pr-comment.mustache";
 import summaryTemplate from "./templates/summary.mustache";
 
@@ -46,8 +47,7 @@ export function formatMarkdown(
       ? { ...result.evidence, hasBlockingOnInference: result.evidence.blockingOnInference.length > 0 }
       : undefined;
   const releaseModeView = result.releaseMode ? formatReleaseMode(result.releaseMode, locale) : undefined;
-  const firstRunNotice =
-    result.ruleProfile?.id === "first-run" ? t("report.ruleProfile.firstRunNotice", {}, locale) : undefined;
+  const notice = firstRunNotice(result, locale);
   const notChecked = result.notChecked ?? [];
   return Mustache.render(
     prCommentTemplate,
@@ -71,8 +71,8 @@ export function formatMarkdown(
       bomRisk: bomRiskView,
       hasReleaseMode: Boolean(releaseModeView),
       releaseModeView,
-      hasFirstRunNotice: Boolean(firstRunNotice),
-      firstRunNotice,
+      hasFirstRunNotice: Boolean(notice),
+      firstRunNotice: notice,
       hasNotChecked: notChecked.length > 0,
       notChecked,
       labels: markdownLabels(locale),

@@ -1,5 +1,5 @@
 import { RULE_CLASSIFICATIONS } from "../../core/rule-registry.js";
-import { configuredSeverity, finding, rule, shouldRun } from "../helpers.js";
+import { configuredSeverity, finding, nothingToCheck, rule, shouldRun } from "../helpers.js";
 import { loadBomContext } from "./shared.js";
 
 export const footprintMismatchRule = rule(
@@ -20,6 +20,8 @@ export const footprintMismatchRule = rule(
       return [];
     }
     const { bomRows, pcbFootprints } = await loadBomContext(context);
+    if (bomRows.length === 0) return nothingToCheck(context, "No parts list file (BOM) was found");
+    if (!bomRows.some((row) => row.footprint)) return nothingToCheck(context, "The parts list names no footprints");
     return bomRows
       .filter(
         (row) =>

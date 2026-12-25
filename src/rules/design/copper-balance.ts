@@ -2,13 +2,14 @@ import path from "node:path";
 import type { RuleContext } from "../../core/context.js";
 import { RULE_CLASSIFICATIONS } from "../../core/rule-registry.js";
 import { parsePcb } from "../../kicad/pcb.js";
-import { configFor, configuredSeverity, finding, rule, shouldRun } from "../helpers.js";
+import { configFor, configuredSeverity, finding, nothingToCheck, rule, shouldRun } from "../helpers.js";
 
 export const copperBalanceRule = rule(
   {
     id: "design.copper-balance",
-    title: "PCB copper coverage is below the configured balance threshold",
-    description: "Checks filled copper coverage on PCB layers against the configured minimum.",
+    title: "A board layer has very little copper",
+    description:
+      "Measures the copper on every copper layer (filled zones, tracks, vias and pads) against the minimum coverage.",
     rationale: "Low copper coverage can flag process and board-quality risks before release.",
     defaultSeverity: "low",
     appliesTo: ["pcb"],
@@ -37,12 +38,13 @@ async function checkBoardCopperBalance(context: RuleContext, board: string, mini
   const output = [];
   const parsed = await parsePcb(path.resolve(context.root, board));
   if (!parsed.boardArea || parsed.boardArea <= 0) {
-    return [];
+    return nothingToCheck(context, "The area of the board outline could not be measured");
   }
   const layers = parsed.copperLayers.length > 0 ? parsed.copperLayers : [...parsed.copperAreas.keys()];
   for (const layer of layers) {
     const area = parsed.copperAreas.get(layer) ?? 0;
-    const coveragePercent = (area / parsed.boardArea) * 100;
+    // Copper drawn past the outline, such as an edge finger, cannot make a layer more than full.
+    const coveragePercent = Math.min(100, (area / parsed.boardArea) * 100);
     if (coveragePercent < minimum) {
       output.push(
         finding(context, {

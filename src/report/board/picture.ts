@@ -1,9 +1,11 @@
 import { decodePng, encodePng, type RgbaImage } from "../../util/png.js";
-import type { BoardPageData, BoardPagePlace } from "./types.js";
+import type { BoardPageData, BoardPageGroup, BoardPagePlace } from "./types.js";
+import { blockingGroups, SHOWN_PROBLEMS } from "./words.js";
 
 /**
  * The picture of the board for a pull request comment: the photograph of the board with a ring
- * around every place that needs work. A place that is new against the earlier result has two rings.
+ * around every place that blocks an order, numbered like the list of the comment. Only when nothing
+ * blocks are the places to look at ringed. A place that is new against the earlier result has two rings.
  */
 
 type Side = "front" | "back";
@@ -22,25 +24,35 @@ const MAX_RINGS = 80;
 interface Mark {
   x: number;
   y: number;
+  side: Side;
   colour: Colour;
   added: boolean;
+  /** The number of the problem in the list of the comment. */
+  number?: number;
 }
 
-function marksOf(data: BoardPageData, side: Side): Mark[] {
-  const marks: Mark[] = [];
-  for (const group of data.groups) {
-    if (group.level === "note") continue;
-    const colour = group.level === "block" ? BLOCK : LOOK;
-    for (const place of group.places) {
-      if (place.change === "fixed" || place.x === undefined || place.y === undefined) continue;
-      if (sideOf(place) !== side) continue;
-      marks.push({ x: place.x, y: place.y, colour, added: place.change === "new" });
-    }
-  }
-  // Blocking places are drawn last, so that they stay on top where rings overlap.
-  return marks
-    .slice(0, MAX_RINGS)
-    .sort((left, right) => Number(left.colour === BLOCK) - Number(right.colour === BLOCK));
+function marksOfGroups(groups: readonly BoardPageGroup[], colour: Colour, numbered: boolean): Mark[] {
+  return groups.flatMap((group, index) =>
+    group.places.flatMap((place) => {
+      if (place.change === "fixed" || place.x === undefined || place.y === undefined) return [];
+      const mark = { x: place.x, y: place.y, side: sideOf(place), colour, added: place.change === "new" };
+      return [numbered && index < SHOWN_PROBLEMS ? { ...mark, number: index + 1 } : mark];
+    }),
+  );
+}
+
+/** What blocks an order; when nothing on the board does, what to look at. */
+function marksOf(data: BoardPageData): Mark[] {
+  const blocking = marksOfGroups(blockingGroups(data), BLOCK, true);
+  const marks =
+    blocking.length > 0
+      ? blocking
+      : marksOfGroups(
+          data.groups.filter((group) => group.level === "look"),
+          LOOK,
+          false,
+        );
+  return marks.slice(0, MAX_RINGS);
 }
 
 function sideOf(place: BoardPagePlace): Side {
@@ -72,10 +84,15 @@ function sidePicture(data: BoardPageData, side: Side, box: Box, marks: readonly 
       });
     }
   }
-  for (const mark of marks) {
+  const drawn = marks.map((mark) => {
     // The back is seen from behind: left and right are swapped around the middle of the board.
     const seen = side === "back" ? 2 * box[0] + box[2] - mark.x : mark.x;
-    ring(target, (seen - view[0]) * scale, (mark.y - view[1]) * scale, mark);
+    return { mark, x: (seen - view[0]) * scale, y: (mark.y - view[1]) * scale };
+  });
+  for (const { mark, x, y } of drawn) ring(target, x, y, mark);
+  // The numbers go over all rings, the first of the list on top.
+  for (const { mark, x, y } of drawn.toReversed()) {
+    if (mark.number !== undefined) badge(target, x + 16, y - 18, mark.number, mark.colour);
   }
   return target;
 }
@@ -117,6 +134,34 @@ function ring(image: RgbaImage, x: number, y: number, mark: Mark): void {
   }
 }
 
+/** The digits of the list numbers, three points wide and five high. */
+const DIGITS = [".#.##..#..#.###", "##...#.#.#..###", "##...#.#...###.", "#.##.####..#..#", "####..##...###."] as const;
+const BADGE_RADIUS = 12;
+const DOT = 3;
+
+function badge(image: RgbaImage, x: number, y: number, number: number, colour: Colour): void {
+  const cx = Math.min(image.width - BADGE_RADIUS - 2, Math.max(BADGE_RADIUS + 2, x));
+  const cy = Math.min(image.height - BADGE_RADIUS - 2, Math.max(BADGE_RADIUS + 2, y));
+  // A ring as thick as its radius is a disc.
+  circle(image, cx, cy, (BADGE_RADIUS + 2) / 2, BADGE_RADIUS + 2, HALO);
+  circle(image, cx, cy, BADGE_RADIUS / 2, BADGE_RADIUS, colour);
+  const digit = DIGITS[number - 1] ?? "";
+  for (const [index, point] of [...digit].entries()) {
+    if (point !== "#") continue;
+    const left = Math.round(cx - 1.5 * DOT) + (index % 3) * DOT;
+    const top = Math.round(cy - 2.5 * DOT) + Math.floor(index / 3) * DOT;
+    square(image, left, top, DOT, HALO);
+  }
+}
+
+function square(image: RgbaImage, left: number, top: number, size: number, colour: Colour): void {
+  for (let y = Math.max(0, top); y < Math.min(image.height, top + size); y += 1) {
+    for (let x = Math.max(0, left); x < Math.min(image.width, left + size); x += 1) {
+      image.data.set(colour, (y * image.width + x) * 4);
+    }
+  }
+}
+
 function circle(image: RgbaImage, cx: number, cy: number, radius: number, thickness: number, colour: Colour): void {
   const reach = radius + thickness;
   for (let y = Math.floor(cy - reach); y <= cy + reach; y += 1) {
@@ -151,9 +196,10 @@ function beside(left: RgbaImage, right: RgbaImage): RgbaImage {
 export function commentPicture(data: BoardPageData): Buffer | undefined {
   const box = data.box;
   if (!box || box[2] <= 0 || box[3] <= 0) return undefined;
-  const front = sidePicture(data, "front", box, marksOf(data, "front"));
+  const marks = marksOf(data);
+  const onSide = (side: Side) => marks.filter((mark) => mark.side === side);
+  const front = sidePicture(data, "front", box, onSide("front"));
   if (!front) return undefined;
-  const backMarks = marksOf(data, "back");
-  const back = backMarks.length > 0 ? sidePicture(data, "back", box, backMarks) : undefined;
+  const back = onSide("back").length > 0 ? sidePicture(data, "back", box, onSide("back")) : undefined;
   return encodePng(back ? beside(front, back) : front);
 }

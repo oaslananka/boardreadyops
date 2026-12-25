@@ -7,7 +7,7 @@ import { globFiles } from "../../util/glob.js";
 import { normalizeRelative } from "../../util/path.js";
 import { vendorOutputPatterns } from "../../vendor/outputs.js";
 import { resolveVendorProfile } from "../../vendor/profiles.js";
-import { configFor, configuredSeverity, finding, rule, shouldRun } from "../helpers.js";
+import { configFor, configuredSeverity, finding, nothingToCheck, rule, shouldRun } from "../helpers.js";
 import { projectScopedOutputFiles } from "../output-scope.js";
 
 interface OutputInspection {
@@ -48,7 +48,7 @@ export const outputsPresentRule = {
       }
       const inspections = await inspectRequiredOutputs(context);
       if (inspections.length === 0) {
-        return [];
+        return nothingToCheck(context, "The settings require no manufacturing files");
       }
       const output = [];
       for (const inspection of inspections) {

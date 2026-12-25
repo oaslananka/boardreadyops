@@ -70,6 +70,11 @@ function findingLevel(finding: Finding, blockFrom: Severity): Level {
 
 type GroupText = Pick<BoardPageGroup, "title" | "why" | "steps" | "link">;
 
+/** Title and steps of the findings of one rule, as the report words them. */
+export function problemText(ruleId: string, findings: readonly Finding[]): GroupText {
+  return groupText(ruleId, findings, listRules().find((rule) => rule.meta.id === ruleId)?.meta);
+}
+
 function groupText(ruleId: string, findings: readonly Finding[], rule: RuleMetadata | undefined): GroupText {
   const first = findings.at(0);
   const fix = first?.fix;

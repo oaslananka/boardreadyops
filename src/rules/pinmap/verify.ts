@@ -2,7 +2,7 @@ import path from "node:path";
 import { RULE_CLASSIFICATIONS } from "../../core/rule-registry.js";
 import { parseSchematic } from "../../kicad/schematic.js";
 import { loadPinmap } from "../../pinmap/loader.js";
-import { configuredSeverity, finding, rule, shouldRun } from "../helpers.js";
+import { configuredSeverity, finding, nothingToCheck, rule, shouldRun } from "../helpers.js";
 import { resolvePinmap, schematicNetGraph } from "./shared.js";
 
 export const pinmapVerifyRule = rule(
@@ -24,7 +24,7 @@ export const pinmapVerifyRule = rule(
     }
     const pinmapPath = resolvePinmap(context);
     if (!pinmapPath) {
-      return [];
+      return nothingToCheck(context, "No pin map is set up");
     }
     const loaded = await loadPinmap(pinmapPath);
     const output = loaded.errors.map((error) =>
@@ -101,7 +101,7 @@ export const pinmapCollisionRule = rule(
     }
     const pinmapPath = resolvePinmap(context);
     if (!pinmapPath) {
-      return [];
+      return nothingToCheck(context, "No pin map is set up");
     }
     const loaded = await loadPinmap(pinmapPath);
     const seenPins = new Set<string>();
@@ -148,7 +148,7 @@ export const pinmapUnmappedPinRule = rule(
     }
     const pinmapPath = resolvePinmap(context);
     if (!pinmapPath) {
-      return [];
+      return nothingToCheck(context, "No pin map is set up");
     }
     const loaded = await loadPinmap(pinmapPath);
     const mapped = new Set((loaded.document?.pins ?? []).map((entry) => `${entry.designator}.${entry.pin}`));

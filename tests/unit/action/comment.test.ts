@@ -28,7 +28,7 @@ vi.mock("@actions/github", () => ({
 vi.mock("node:timers/promises", () => ({ setTimeout: async () => undefined }));
 vi.mock("../../../src/action/previous-result.js", () => ({ loadPreviousRunResult: mocks.loadPreviousRunResult }));
 
-import { upsertPullRequestComment } from "../../../src/action/comment.js";
+import { jobSummary, upsertPullRequestComment } from "../../../src/action/comment.js";
 import { boardPageData } from "../../../src/report/board/data.js";
 
 const MARKER = "<!-- boardreadyops:sticky:v1 -->";
@@ -139,5 +139,29 @@ describe("comment on a pull request", () => {
     mocks.context.payload = {};
     await write();
     expect(mocks.listComments).not.toHaveBeenCalled();
+  });
+});
+
+describe("the summary of the workflow run", () => {
+  it("says what the comment says", () => {
+    const summary = jobSummary(result, {
+      artifactName: "boardreadyops",
+      format: "review",
+      data: boardPageData({ result }),
+      reportUrl,
+    });
+
+    expect(summary).toContain("### Nothing found that blocks an order");
+    expect(summary).toContain(`[Open the board report](${reportUrl})`);
+  });
+
+  it("holds the full report when the comment is asked to", () => {
+    const summary = jobSummary(result, {
+      artifactName: "boardreadyops",
+      format: "report",
+      data: boardPageData({ result }),
+    });
+
+    expect(summary).toContain("| ---: |");
   });
 });

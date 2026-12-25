@@ -3,7 +3,7 @@ import type { Level } from "../words.js";
 import type { Side } from "./geometry.js";
 
 export type Tab = "problems" | "parts" | "checks";
-type View = "photo" | "layers";
+type View = "photo" | "layers" | "before";
 
 /** What is chosen and shown. The drawing and the panel read it; only main.ts changes the selection. */
 export interface PageState {

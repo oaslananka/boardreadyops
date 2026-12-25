@@ -2,7 +2,7 @@ import path from "node:path";
 import type { RuleContext } from "../../core/context.js";
 import { RULE_CLASSIFICATIONS } from "../../core/rule-registry.js";
 import { loadStm32CubeMxContract, stm32CubeMxAdapter } from "../../firmware/stm32cubemx.js";
-import { configFor, rule, shouldRun } from "../helpers.js";
+import { configFor, nothingToCheck, rule, shouldRun } from "../helpers.js";
 import { runFirmwareContractRule } from "./shared.js";
 
 const ruleId = "firmware.stm32cubemx-pin-contract";
@@ -32,7 +32,7 @@ export const stm32CubeMxPinContractRule = rule(
     }
     const iocPath = resolveContract(context);
     if (!iocPath) {
-      return [];
+      return nothingToCheck(context, "No STM32CubeMX project file (.ioc) is set up");
     }
     const ruleConfig = configFor(context, ruleId);
     const configuredMcuDesignator = context.config.firmware?.stm32cubemx?.mcuDesignator;

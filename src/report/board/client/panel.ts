@@ -9,6 +9,7 @@ import {
   placeWhere,
   sourceLine,
 } from "../words.js";
+import { accept } from "./accept.js";
 import { button, el, find, findAll } from "./dom.js";
 import { levelIcon } from "./icon.js";
 import { type ListedPlace, listedPlaces, type PageState, type Tab } from "./state.js";
@@ -189,6 +190,8 @@ export class Panel {
     if (places.length > 1) detail.append(this.#walk(position + 1, places.length));
     detail.append(el("div", { class: "places" }, ...places.map((entry) => this.#place(entry))));
     const chosen = group === this.#state.group ? group.places.at(this.#state.place) : undefined;
+    const intended = chosen && accept(group, chosen, this.#data.unconfigured === true);
+    if (intended) detail.append(intended);
     if (chosen && chosen.facts.length > 0) {
       detail.append(
         el("details", {}, el("summary", { "data-key": "facts" }, "All details of this place"), table(chosen.facts)),

@@ -125,6 +125,8 @@ export const en = {
   "report.releaseMode.title": "Release Mode",
   "report.ruleProfile.firstRunNotice":
     "No configuration file found. Missing part numbers and release files are listed as next steps and do not block. Add boardreadyops.yml (`boardreadyops init`) for the strict checks.",
+  "report.ruleProfile.firstRunChosenNotice":
+    "The settings keep the first-run checks: missing part numbers and release files are listed as next steps and do not block. Remove `ruleProfile: first-run` from boardreadyops.yml for the strict checks.",
   "report.releaseMode.prototype":
     "Controlled risk is allowed. Missing recommended outputs and expired waivers are advisory.",
   "report.releaseMode.pilot": "Stricter review applies. Missing recommended outputs are advisory but flagged.",

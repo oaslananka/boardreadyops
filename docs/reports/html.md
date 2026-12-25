@@ -16,10 +16,17 @@ report:
 - **The board** on a millimetre grid between two rulers, from the front and the back, as a photo or as layers. Choose a problem and the board moves to that place and measures it from the front left corner.
 - **Problems**, grouped by check. Each group explains why it matters, how to fix it in KiCad, and every place where it occurs. Levels can be closed, and the list can be limited to the side that is shown.
 - **New and fixed**, when the report is compared with an earlier result. The [GitHub Action](../action.md#pull-request-comments) does this for a pull request: choose New or Fixed to see only those places on the board.
+- **Before**, when a pull request changed the board file: the photo of the board on the base branch, in the same place and at the same scale. Press B to flip between before and after. The [GitHub Action](../action.md#board-report) does this; it needs KiCad on the runner and `contents: read`.
 - **Parts**, with a search by reference, value, footprint or part number.
 - **Checks**: what ran, what did not run and why, the limit and policy of the run, release readiness, waivers, changes since the previous release, and links to other report files of the same run.
 
 A finding needs a position to get a marker. Findings about parts are placed at the part; findings about schematics and files are in the list only.
+
+## Accepting a finding
+
+A chosen place that blocks or should be looked at has **This is intentional**. Give a reason and a name, and the page shows the lines that accept exactly this place: a [waiver](../configuration.md) with the fingerprint of the finding. Add them to `boardreadyops.yml`. The next run lists the place as accepted, and it no longer blocks. When the finding changes, for example because the item moved, the waiver no longer matches and the finding comes back.
+
+In a project without a settings file the lines make one with `ruleProfile: first-run`, so that accepting one place does not switch on the strict checks. The page changes no file itself.
 
 ## What is needed for the drawing
 
@@ -50,6 +57,7 @@ report:
 | J, K | Next and previous place |
 | F | Turn the board over |
 | L | Photo or layers |
+| B | Before and after the change |
 | +, -, 0 | Zoom in, zoom out, whole board |
 | / | Find a part |
 | Esc | Clear the selection |

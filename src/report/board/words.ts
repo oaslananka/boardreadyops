@@ -17,6 +17,24 @@ export function openPlaces(group: BoardPageGroup): BoardPagePlace[] {
   return group.places.filter((place) => place.change !== "fixed");
 }
 
+/** How many problems the comment lists in full, and so how far the rings in its picture are numbered. */
+export const SHOWN_PROBLEMS = 5;
+
+/** The problems that block an order, in the order the comment lists them: new ones first. */
+export function blockingGroups(data: Pick<BoardPageData, "groups">): BoardPageGroup[] {
+  const hasNew = (group: BoardPageGroup) => group.places.some((place) => place.change === "new");
+  return data.groups
+    .filter((group) => group.level === "block" && openPlaces(group).length > 0)
+    .sort((left, right) => Number(hasNew(right)) - Number(hasNew(left)));
+}
+
+const FINDING_THE_PLACE = /Rules Checker and click the violation/u;
+
+/** The step that changes the design. KiCad help starts with how to find the place, which the reader already has. */
+export function fixStep(steps: readonly string[]): string | undefined {
+  return steps.find((step) => !FINDING_THE_PLACE.test(step)) ?? steps.at(0);
+}
+
 export type ChangeCounts = Record<NonNullable<BoardPagePlace["change"]>, number>;
 
 /** How many places are new, fixed and the same as in the earlier result. */
@@ -35,7 +53,7 @@ export interface Answer {
 
 /** The first thing on the page: can this board be ordered? */
 export function answer(data: BoardPageData, hasBoard: boolean): Answer {
-  const blocking = data.groups.filter((group) => group.level === "block" && openPlaces(group).length > 0);
+  const blocking = blockingGroups(data);
   const missing = data.missing.length > 0 ? `Could not be checked: ${data.missing.join(", ")}.` : "";
   if (blocking.length > 0) {
     const places = blocking.reduce((sum, group) => sum + openPlaces(group).length, 0);

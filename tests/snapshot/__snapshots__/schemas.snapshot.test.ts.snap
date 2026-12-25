@@ -1269,6 +1269,12 @@ exports[`public schema shape snapshots > keeps the public contract shape of ever
         },
         "type": "object",
       },
+      "ruleProfile": {
+        "enum": [
+          "first-run",
+          "standard",
+        ],
+      },
       "rules": {
         "additionalProperties": {
           "oneOf": [

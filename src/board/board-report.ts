@@ -28,8 +28,19 @@ export interface BoardReportOptions {
   changes?: FabricationDiff | undefined;
   /** An earlier result, to show what is new and what is fixed. */
   base?: EarlierResult | undefined;
+  /** The board as it was before the change, to flip between the two. */
+  before?: EarlierBoard | undefined;
   /** Called before the board is drawn, which takes several seconds. */
   onDraw?: (() => void) | undefined;
+}
+
+export interface EarlierBoard {
+  /** Where it comes from, for example "commit 1a2b3c4". */
+  name: string;
+  /** The board file, anywhere on disk. */
+  file: string;
+  /** Text variables of the project, so that its own 3D models are found although the file lies elsewhere. */
+  variables?: Readonly<Record<string, string>>;
 }
 
 /** Draws the board of the run and returns the report as one HTML file, with the data that it shows. */
@@ -38,7 +49,9 @@ export async function createBoardReport(
   options: BoardReportOptions,
 ): Promise<{ data: BoardPageData; page: string }> {
   const project = projectToDraw(result);
-  const data = pageData(result, project ? await drawBoard(project, options) : undefined, options);
+  const board = project ? await drawBoard(project, options) : undefined;
+  const before = board && options.before ? await drawBefore(options.before, options) : undefined;
+  const data = pageData(result, board && before ? { ...board, before } : board, options);
   return { data, page: boardPageHtml(data) };
 }
 
@@ -84,6 +97,23 @@ export async function drawBoard(
     layers: layers(images, plan),
     reasons: images.reasons,
   };
+}
+
+/** Only the photos: they are what a person compares. */
+async function drawBefore(before: EarlierBoard, options: BoardReportOptions): Promise<DrawnBoard["before"]> {
+  const plan = await readBoardPlan(before.file);
+  if (!plan) return undefined;
+  const images = await timed("draw the board before the change", () =>
+    drawBoardImages(before.file, {
+      only: "photos",
+      ...(before.variables ? { variables: before.variables } : {}),
+      ...(options.kicadCli ? { kicadCli: options.kicadCli } : {}),
+      ...(options.signal ? { signal: options.signal } : {}),
+    }),
+  );
+  options.signal?.throwIfAborted();
+  const drawn = photos(images, plan);
+  return drawn.front || drawn.back ? { name: before.name, photos: drawn } : undefined;
 }
 
 /** The board with the name of the project; KiCad opens the same one. */
