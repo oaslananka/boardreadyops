@@ -27,7 +27,9 @@ The board lies on a millimetre grid between two rulers, like on a measuring benc
 - A level can be closed: its list and its markers disappear. "Good to know" starts closed when the report also lists something to fix or to look at. The list can be limited to the visible side.
 - A report that was compared with an earlier result starts the list with a choice: all, new, fixed. It limits the list and the markers together. A fixed place keeps the shape of its level but is only an outline, and says "Fixed" in words. Numbers count what is still a problem. Without a comparison the choice is not there.
 - If a check that should have run could not run and nothing blocks an order, the answer is "Not fully checked" in the neutral colour. Green needs a complete run.
-- Keys: J and K next and previous place, F other side, L photo or layers, + - 0 zoom, / find a part, Escape clears.
+- A chosen place that blocks or should be looked at can be marked “This is intentional”. The page writes no file: it gives the settings lines that accept exactly this place, and only after a reason and a name. Without a settings file the lines keep the first-run checks, so that accepting one place does not make others stricter.
+- A report of a change to the board also has the photo from before, placed in the same millimetres, so B flips between the two and only what changed moves. The stage says "Before this change" with the commit while it shows it. Markers stay where they are.
+- Keys: J and K next and previous place, F other side, L photo or layers, B before and after, + - 0 zoom, / find a part, Escape clears.
 - The list is the accessible way to every place; markers are hidden from screen readers. A live region says what was selected.
 - With `run --watch` the header says in words what happens: follows your saves, checking, drawing, failed, no connection, stopped. A new result keeps the camera, the side, the layers, the open lists and the selected place. The old photo stays until the new one is there.
 - `prefers-reduced-motion` removes all movement. Printing gives the board and the full list on white.

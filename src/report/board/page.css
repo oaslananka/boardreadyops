@@ -102,6 +102,8 @@ ol {
   line-height: 1.3;
 }
 .facts {
+  flex: 1 1 0;
+  min-width: 0;
   display: flex;
   flex-wrap: wrap;
   gap: 2px 18px;
@@ -370,6 +372,18 @@ ol {
 .tools > * {
   pointer-events: auto;
 }
+.before-tag {
+  position: absolute;
+  left: calc(var(--r) + 12px);
+  top: calc(var(--r) + 12px);
+  margin: 0;
+  padding: 5px 10px;
+  border-radius: 7px;
+  background: var(--mask);
+  color: var(--on-mask);
+  font-weight: 500;
+  pointer-events: none;
+}
 .seg {
   display: flex;
   background: var(--panel);
@@ -399,16 +413,19 @@ ol {
 .zoom {
   margin-left: auto;
 }
+/* One row between the ruler and the board, so that it covers neither the board nor a marker. */
 .legend {
   position: absolute;
+  left: calc(var(--r) + 12px);
   right: 12px;
-  top: calc(var(--r) + 12px);
+  top: calc(var(--r) + 4px);
+  width: fit-content;
+  margin-inline: auto 0;
   max-height: calc(100% - var(--r) - 84px);
   overflow: auto;
   display: flex;
-  flex-direction: column;
-  padding: 6px;
-  min-width: 150px;
+  flex-wrap: wrap;
+  padding: 2px;
 }
 .legend label {
   display: flex;
@@ -615,6 +632,43 @@ ol {
 }
 .detail dd {
   overflow-wrap: anywhere;
+}
+.accept p {
+  margin-top: 8px;
+}
+.accept label {
+  display: block;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.accept input {
+  display: block;
+  width: 100%;
+  margin-top: 3px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--raise);
+  color: var(--ink);
+}
+.accept pre {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--raise);
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.accept .btn:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.accept .after {
+  font-size: 13px;
+  color: var(--muted);
 }
 .walk {
   display: flex;

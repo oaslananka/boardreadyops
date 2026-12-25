@@ -262,6 +262,117 @@ describe("board report page", () => {
     expect(pressed('[data-view="layers"]')).toBe(true);
   });
 
+  it("flips between the board now and the board before the change", () => {
+    const rect: [number, number, number, number] = [90, 45, 80, 45];
+    open(
+      sampleData({
+        before: { name: "commit 1a2b3c4", photos: { front: { src: "data:image/png;base64,CCCC", rect } } },
+      }),
+    );
+    const picture = () => get(".face img").getAttribute("src");
+    expect(get(".before-tag").hidden).toBe(true);
+
+    click('[data-view="before"]');
+    expect(picture()).toBe("data:image/png;base64,CCCC");
+    expect(get(".before-tag").textContent).toBe("Before this change: commit 1a2b3c4");
+    expect(get('[data-view="before"]').getAttribute("aria-pressed")).toBe("true");
+
+    press("b");
+    expect(picture()).toBe("data:image/png;base64,AAAA");
+    expect(get(".before-tag").hidden).toBe(true);
+    press("b");
+    expect(picture()).toBe("data:image/png;base64,CCCC");
+
+    // The back side has no earlier picture, so the board of now is shown there.
+    click('[data-side="back"]');
+    expect(picture()).toBe("data:image/png;base64,BBBB");
+    expect(get('[data-view="before"]').hidden).toBe(true);
+    expect(get(".before-tag").hidden).toBe(true);
+  });
+
+  it("offers no earlier picture when the report compares with none", () => {
+    open();
+    expect(get('[data-view="before"]').hidden).toBe(true);
+    expect(all("[data-before]").every((entry) => entry.hidden)).toBe(true);
+    press("b");
+    expect(get(".face img").getAttribute("src")).toBe("data:image/png;base64,AAAA");
+  });
+
+  describe("a place that is meant to be so", () => {
+    const marked = (level: "block" | "note" = "block", rest: Partial<BoardPageData> = {}) => {
+      const facts: [string, string][] = [["Fingerprint", "abc123"]];
+      const places = [place("Track too close", { x: 110, y: 60, side: "front", facts })];
+      return sampleData({ groups: [group("drc.clearance", level, places)], ...rest });
+    };
+    const type = (key: string, value: string) => {
+      const input = get(`[data-key="${key}"]`) as HTMLInputElement;
+      input.value = value;
+      input.dispatchEvent(new Event("input"));
+    };
+    const lines = () => get('[data-key="waiver lines"]');
+    const copy = () => get('[data-key="copy waiver"]') as HTMLButtonElement;
+    const writes = (writeText: (text: string) => Promise<void>) => {
+      vi.stubGlobal("navigator", { clipboard: { writeText } });
+    };
+
+    it("gets its settings lines only after a reason and a name", async () => {
+      const written = vi.fn().mockResolvedValue(undefined);
+      writes(written);
+      open(marked());
+      click(".group > button");
+      expect(copy().disabled).toBe(true);
+      expect(lines().hidden).toBe(true);
+
+      type("waiver reason", "Checked with the fab");
+      expect(copy().disabled).toBe(true);
+      type("waiver owner", "Ada");
+      expect(lines().textContent).toBe(
+        'waivers:\n  - rule: "drc.clearance"\n    fingerprint: "abc123"\n    owner: "Ada"\n    reason: "Checked with the fab"\n',
+      );
+      copy().click();
+      await vi.waitFor(() => expect(get(".accept [role=status]").textContent).toBe("Copied"));
+      expect(written).toHaveBeenCalledWith(lines().textContent);
+    });
+
+    it("keeps what was typed when the list is built again", () => {
+      open(marked("block", { unconfigured: true }));
+      click(".group > button");
+      const box = get(".accept") as HTMLDetailsElement;
+      box.open = true;
+      box.dispatchEvent(new Event("toggle"));
+      type("waiver reason", "Meant so");
+      type("waiver owner", "Ada");
+      // Closing the level throws the list away; opening it again builds it anew.
+      click('[data-key="level block"]');
+      click('[data-key="level block"]');
+      click(".group > button");
+      expect((get('[data-key="waiver reason"]') as HTMLInputElement).value).toBe("Meant so");
+      expect(lines().textContent).toContain("ruleProfile: first-run");
+    });
+
+    it("selects the lines when the page may not use the clipboard", async () => {
+      writes(() => Promise.reject(new Error("denied")));
+      open(marked());
+      click(".group > button");
+      type("waiver reason", "Meant so");
+      type("waiver owner", "Ada");
+      copy().click();
+      await vi.waitFor(() =>
+        expect(get(".accept [role=status]").textContent).toBe("Selected. Copy it with the keyboard."),
+      );
+    });
+
+    it("is not offered for a note or without a fingerprint", () => {
+      open(marked("note"));
+      click(".group > button");
+      expect(document.querySelector(".accept")).toBeNull();
+      document.body.innerHTML = "";
+      open();
+      click(".group > button");
+      expect(document.querySelector(".accept")).toBeNull();
+    });
+  });
+
   it("finds a part and goes to it", () => {
     open();
     press("/");

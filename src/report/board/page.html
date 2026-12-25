@@ -18,6 +18,7 @@
   <span class="tag tx" aria-hidden="true" hidden></span>
   <span class="tag ty" aria-hidden="true" hidden></span>
   <fieldset class="seg legend" hidden><legend class="vh">Layers</legend></fieldset>
+  <p class="before-tag" hidden></p>
   <div class="tools">
     <fieldset class="seg"><legend class="vh">Side</legend>
       <button type="button" data-side="front">Front</button>
@@ -26,6 +27,7 @@
     <fieldset class="seg view"><legend class="vh">View</legend>
       <button type="button" data-view="photo">Photo</button>
       <button type="button" data-view="layers">Layers</button>
+      <button type="button" data-view="before" hidden>Before</button>
     </fieldset>
     <fieldset class="seg zoom"><legend class="vh">Zoom</legend>
       <button type="button" data-zoom="out" aria-label="Zoom out">−</button>
@@ -61,6 +63,8 @@
     <dd>Turn the board over</dd>
     <dt>L</dt>
     <dd>Photo or layers</dd>
+    <dt data-before hidden>B</dt>
+    <dd data-before hidden>Before and after the change</dd>
     <dt>+, −, 0</dt>
     <dd>Zoom in, out, fit</dd>
     <dt>/</dt>

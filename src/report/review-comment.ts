@@ -1,10 +1,22 @@
 import type { FabricationBomDiff } from "../core/diff/fabrication.js";
 import type { HardwareImpactBaselineReason } from "../core/diff/hardware-impact.js";
 import type { RunResult } from "../core/result.js";
-import { type Locale, t } from "../i18n/t.js";
+import type { Locale } from "../i18n/t.js";
 import { missingByReason } from "./board/missing-checks.js";
 import type { BoardPageData, BoardPageGroup, BoardPagePlace } from "./board/types.js";
-import { answer, changeCounts, type Level, openPlaces, placeWhere, plural, sourceLine } from "./board/words.js";
+import {
+  answer,
+  blockingGroups,
+  changeCounts,
+  fixStep,
+  type Level,
+  openPlaces,
+  placeWhere,
+  plural,
+  SHOWN_PROBLEMS,
+  sourceLine,
+} from "./board/words.js";
+import { firstRunNotice } from "./first-run-notice.js";
 import { stickyMarker } from "./markdown.js";
 
 /** The result of the branch that a pull request changes, or why there is none. */
@@ -30,7 +42,6 @@ export interface ReviewComment {
   locale?: Locale | undefined;
 }
 
-const SHOWN_PROBLEMS = 5;
 const FOLDED_LINES = 30;
 const FIXED_LINES = 10;
 const REASON_LINES = 5;
@@ -40,13 +51,11 @@ const SHORT_SHA = 7;
 /** The comment on a pull request: can this board be ordered, what changed, what to fix first, where to see it. */
 export function formatReviewComment(comment: ReviewComment): string {
   const { result, data } = comment;
-  const blocking = data.groups
-    .filter((group) => group.level === "block" && openPlaces(group).length > 0)
-    .sort((left, right) => Number(hasNew(right)) - Number(hasNew(left)));
+  const blocking = blockingGroups(data);
   const paragraphs = [
     `${stickyMarker}\n### ${headline(comment)}`,
     picture(comment),
-    result.ruleProfile?.id === "first-run" ? t("report.ruleProfile.firstRunNotice", {}, comment.locale ?? "en") : "",
+    firstRunNotice(result, comment.locale) ?? "",
     [comparisonLine(comment), ...notCompared(data), alsoChanged(result, comment.parts)].filter(Boolean).join("\n"),
     blocking
       .slice(0, SHOWN_PROBLEMS)
@@ -93,13 +102,20 @@ function notCompared(data: BoardPageData): string[] {
 
 function picture({ pictureUrl, reportUrl, data }: ReviewComment): string {
   if (!pictureUrl) return "";
-  const rings = data.groups.some((group) => group.level !== "note" && openPlaces(group).length > 0)
-    ? "Red rings are to fix, amber rings to look at. Two rings mean new in this change."
-    : "";
+  const rings = ringWords(data);
   const image = `![The board with its problems ringed](${pictureUrl})`;
   return [reportUrl ? `[${image}](${reportUrl})` : image, rings ? `<sub>${rings}</sub>` : ""]
     .filter(Boolean)
     .join("\n");
+}
+
+/** The picture rings what blocks an order; only when nothing does, what to look at. */
+function ringWords(data: BoardPageData): string {
+  const drawn = (level: Level) =>
+    data.groups.some((group) => group.level === level && openPlaces(group).some((place) => place.x !== undefined));
+  const two = "Two rings mean new in this change.";
+  if (drawn("block")) return `Each red ring has the number of its problem in the list below. ${two}`;
+  return drawn("look") ? `Amber rings are to look at. ${two}` : "";
 }
 
 const PART_LINES = 15;
@@ -132,21 +148,17 @@ function alsoChanged({ hardwareImpact: impact }: RunResult, parts: FabricationBo
   return changed.length > 0 ? `Also changed: ${changed.join(", ")}.` : "";
 }
 
-function hasNew(group: BoardPageGroup): boolean {
-  return group.places.some((place) => place.change === "new");
-}
-
 /** One problem with its place and the first thing to do. The backslashes keep it one list item with three lines. */
 function problem(group: BoardPageGroup, number: number, data: BoardPageData): string {
   const places = openPlaces(group);
   const added = places.filter((place) => place.change === "new");
   const count = [plural(places.length, "place"), added.length > 0 ? `${added.length} new` : ""];
   const shown = added.at(0) ?? places.at(0);
-  const step = group.steps.at(0);
+  const step = fixStep(group.steps);
   return [
     `${number}. **${plain(group.title)}** in ${count.filter(Boolean).join(", ")}`,
     shown ? placeLine(shown, data) : "",
-    step ? `First step: ${plain(step)}` : "",
+    step ? `To fix: ${plain(step)}` : "",
   ]
     .filter(Boolean)
     .join("\\\n   ");

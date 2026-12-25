@@ -31,7 +31,7 @@ update channel. Select a newer reviewed full release tag or commit SHA to upgrad
 | `path` | `.` | Directory to scan. |
 | `project` | `` | Explicit .kicad_pro path. If omitted, all discovered projects are scanned. |
 | `config` | `boardreadyops.yml` | Path to boardreadyops.yml. If the default file is absent, the first-run default profile is used. |
-| `mode` | `warn` | warn or enforce |
+| `mode` | `warn` | warn or enforce. It does not decide whether the job fails: fail-on does, and a check that could not run fails the job in both modes. To report without failing, set fail-on to never. |
 | `release-mode` | `` | Manufacturing release context. One of prototype, pilot, production. Empty disables release mode behavior. |
 | `safe-mode` | `false` | Disable repository plugins, notifier dispatch, and trusted GitHub write operations for restricted execution. |
 | `require-kicad` | `false` | Fail when kicad-cli is not available. |
@@ -93,7 +93,7 @@ With `comment-pr`, which is on by default, the Action writes one comment on the 
 
 1. Can this board be ordered, or how many problems are there to fix first?
 2. What changed: how many findings are new, fixed and unchanged.
-3. What to fix first: up to five problems that block an order, with a place and the first step. New ones come first. Everything else is folded.
+3. What to fix first: up to five problems that block an order, with a place and what to change. New ones come first. Everything else is folded.
 4. Where to see it: a link to the board report.
 
 `comment-format: report` writes the full Markdown report instead. The comment needs `pull-requests: write`. If it cannot be written, the Action warns and its result stays the same.
@@ -106,6 +106,7 @@ The Action writes the [HTML report](reports/html.md) to `html` and uploads it as
 - An artifact takes the name of its file, and a name can be used once per workflow run. In a matrix, give each job its own file, for example `html: report-${{ matrix.board }}.html`. When the report cannot be uploaded on its own, it goes into the archive with the other reports.
 - With `upload-artifacts: "false"` nothing is uploaded and the comment has no link to the report. The path is in the output `html-path`.
 - An empty `html` switches the report off.
+- When a pull request changed the board file, the report also has a photo of the board on the base branch, under **Before** (key B). The Action reads that one file through the GitHub API with `contents: read` and changes nothing in the checkout. The page grows by two photos.
 
 ### What is new and what is fixed
 
@@ -145,7 +146,7 @@ their informed consent. A published SVG is not a DRC/ERC or manufacturing pass.
 
 ### A picture of the board in the comment
 
-`comment-picture: true` shows the board in the comment with a ring around each problem: red to fix, amber to look at, two rings for a problem that is new in this change. A comment can only show a picture that has an address, so the Action commits it to the `boardreadyops-pictures` branch of your repository. Nothing leaves GitHub, and in a private repository only people who can read it see the picture. It needs version 1.78.0 or later, and the job needs `contents: write`:
+`comment-picture: true` shows the board in the comment with a red ring around each problem that blocks an order, numbered like the list of the comment. When nothing blocks, amber rings show what to look at. Two rings mean a problem that is new in this change. A comment can only show a picture that has an address, so the Action commits it to the `boardreadyops-pictures` branch of your repository. Nothing leaves GitHub, and in a private repository only people who can read it see the picture. It needs version 1.78.0 or later, and the job needs `contents: write`:
 
 ```yaml
 permissions:

@@ -364,6 +364,12 @@ describe("board page board and parts", () => {
     ]);
   });
 
+  it("lists the parts by reference, numbers in their order", () => {
+    const components = [{ reference: "U8" }, { reference: "R10, R2" }, { reference: "C1" }];
+    const data = boardPageData({ result: run([], { boms: [{ project: PROJECT, components }] }), board: BOARD });
+    expect(data.parts.map((part) => part.ref)).toEqual(["C1", "R2", "R10", "U8"]);
+  });
+
   it("takes the parts from the board when there is no parts list", () => {
     expect(boardPageData({ result: run([]), board: BOARD }).parts).toEqual([
       { ref: "J3", value: "", fp: "USB_C", mpn: "", dnp: false, x: 4, y: 5, side: "back" },

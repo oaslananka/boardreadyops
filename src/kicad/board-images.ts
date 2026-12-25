@@ -72,6 +72,8 @@ export interface BoardImagesOptions {
   signal?: AbortSignal;
   /** Only one kind of picture. The photos take several times as long as the layers. */
   only?: "layers" | "photos";
+  /** Text variables for the photos, for example where the 3D models of a project are. */
+  variables?: Readonly<Record<string, string>>;
   /** Total time budget for every kicad-cli invocation combined. */
   timeoutMs?: number;
 }
@@ -169,6 +171,7 @@ export async function drawBoardImages(boardFile: string, options: BoardImagesOpt
       tempDir,
       canRender,
       canExport: options.only !== "photos",
+      variables: options.variables ?? {},
       reasons,
       runner,
     });
@@ -183,6 +186,7 @@ interface DrawContext {
   tempDir: string;
   canRender: boolean;
   canExport: boolean;
+  variables: Readonly<Record<string, string>>;
   reasons: string[];
   runner: Runner;
 }
@@ -215,6 +219,7 @@ async function drawWithTempDir(context: DrawContext): Promise<BoardImages> {
           boardFile,
           boardText: boardRead.value,
           root: parsed.model.root,
+          variables: context.variables,
           bounds,
           runner,
           tempDir,
@@ -456,6 +461,7 @@ interface RenderPhotoRequest {
   boardFile: string;
   output: string;
   side: "top" | "bottom";
+  variables?: Readonly<Record<string, string>>;
   runner: Runner;
   label: string;
 }
@@ -481,6 +487,7 @@ async function renderPhoto(request: RenderPhotoRequest): Promise<PhotoRenderOutc
     "transparent",
     "--quality",
     PHOTO_QUALITY,
+    ...Object.entries(request.variables ?? {}).flatMap(([name, value]) => ["--define-var", `${name}=${value}`]),
     request.boardFile,
   ];
   const result = await request.runner.run(args);
@@ -499,6 +506,7 @@ interface PhotoContext {
   boardFile: string;
   boardText: string;
   root: SexprListNode | undefined;
+  variables: Readonly<Record<string, string>>;
   bounds: PcbOutlineBounds | undefined;
   runner: Runner;
   tempDir: string;
@@ -515,6 +523,7 @@ async function renderPhotos(context: PhotoContext): Promise<{ front?: BoardPhoto
       boardFile,
       output: frontPng,
       side: "top",
+      variables: context.variables,
       runner,
       label: "front",
     }),
@@ -522,6 +531,7 @@ async function renderPhotos(context: PhotoContext): Promise<{ front?: BoardPhoto
       boardFile,
       output: backPng,
       side: "bottom",
+      variables: context.variables,
       runner,
       label: "back",
     }),

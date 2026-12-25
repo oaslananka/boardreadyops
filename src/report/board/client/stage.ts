@@ -93,8 +93,8 @@ export class Stage {
   }
 
   #drawFace(): void {
-    const photo = this.#data.photos[this.#state.side];
-    if (this.#state.view === "photo" && photo) {
+    const photo = this.#photo(this.#state.view);
+    if (photo) {
       const [x, y, width, height] = photo.rect;
       const picture = el("img", { src: photo.src, alt: "" });
       picture.style.left = `${(x - this.#area.region[0]) * LAYOUT_SCALE}px`;
@@ -120,8 +120,12 @@ export class Stage {
     }
     for (const choice of findAll("[data-view]")) {
       choice.setAttribute("aria-pressed", String(choice.dataset.view === view));
-      choice.hidden = !this.canShow(choice.dataset.view === "photo" ? "photo" : "layers");
+      choice.hidden = !this.canShow(viewOf(choice.dataset.view));
     }
+    const { before } = this.#data;
+    const tag = find(".before-tag");
+    tag.hidden = view !== "before";
+    tag.textContent = before ? `Before this change: ${before.name}` : "";
     // Without any photo there is nothing to choose.
     find(".view").hidden = !this.#data.photos.front && !this.#data.photos.back;
     const legend = find(".legend");
@@ -144,7 +148,14 @@ export class Stage {
 
   /** Whether there is a picture of this kind for the visible side. */
   canShow(view: PageState["view"]): boolean {
-    return view === "photo" ? this.#data.photos[this.#state.side] !== undefined : true;
+    return view === "layers" || this.#photo(view) !== undefined;
+  }
+
+  /** The photo of the visible side that this view shows, if it shows one. */
+  #photo(view: PageState["view"]): BoardPageData["photos"]["front"] {
+    if (view === "layers") return undefined;
+    const photos = view === "before" ? this.#data.before?.photos : this.#data.photos;
+    return photos?.[this.#state.side];
   }
 
   drawPins(): void {
@@ -296,6 +307,8 @@ export class Stage {
     this.stop();
     this.#camera = turned(camera, this.#frame, this.#area.box);
     this.#state.side = side;
+    // A side without an earlier picture shows the board of now.
+    if (this.#state.view === "before" && !this.canShow("before")) this.#state.view = "photo";
     if (!this.canShow(this.#state.view)) this.#state.view = "layers";
     this.draw();
     if (this.#calm.matches) return;
@@ -319,6 +332,10 @@ export class Stage {
     const seen = { x: seenX(point.x, this.#state.side, box), y: point.y };
     this.#fly(centreOn(seen, limitScale(near, this.#frame, box), this.#frame));
   }
+}
+
+export function viewOf(name: string | undefined): PageState["view"] {
+  return name === "photo" || name === "before" ? name : "layers";
 }
 
 function isMain(tick: Tick): boolean {

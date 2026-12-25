@@ -24,8 +24,12 @@ export interface BoardPageData {
   outline: string;
   /** Data URL of the picture and the rectangle in mm that it covers. For the back, x is measured in the mirrored view. */
   photos: Partial<Record<"front" | "back", { src: string; rect: [number, number, number, number] }>>;
+  /** The board as it was before the change, placed in the same millimetres. Absent when the board did not change. */
+  before?: { name: string; photos: BoardPageData["photos"] };
   /** Sanitised SVG text by layer name with an underscore, for example F_Cu, In1_Cu, B_Silkscreen, Edge_Cuts. viewBox equals region. */
   layers: Record<string, string>;
+  /** The project has no settings file yet. */
+  unconfigured?: boolean;
   /** The earlier result that this one is compared with, for example "commit 1a2b3c4". Only then places have a change. */
   compared?: string;
   /** Sorted: level first, then number of places. */

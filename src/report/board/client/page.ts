@@ -5,7 +5,7 @@ import type { Camera, Side } from "./geometry.js";
 import { listenToPointers } from "./input.js";
 import { Layers } from "./layers.js";
 import { Panel } from "./panel.js";
-import { type BoardArea, Stage } from "./stage.js";
+import { type BoardArea, Stage, viewOf } from "./stage.js";
 import { firstState, keptState, type ListedPlace, listedPlaces, type PageState, type Tab } from "./state.js";
 
 const ZOOM_STEP = 1.6;
@@ -95,6 +95,8 @@ export class Page {
   #fillHeader(): void {
     const hasBoard = this.#stage !== undefined;
     document.body.classList.toggle("no-board", !hasBoard);
+    // A key that does nothing in this report is not offered.
+    for (const entry of findAll("[data-before]")) entry.hidden = !this.#data.before;
     find("h1").textContent = this.#data.project;
     find(".facts").replaceChildren(...boardFacts(this.#data).map((fact) => el("span", {}, fact)));
     const { tone, title, text } = answer(this.#data, hasBoard);
@@ -188,7 +190,7 @@ export class Page {
     }
     for (const control of findAll("[data-view]")) {
       control.addEventListener("click", () => {
-        this.#look(control.dataset.view === "photo" ? "photo" : "layers");
+        this.#look(viewOf(control.dataset.view));
       });
     }
     for (const control of findAll("[data-zoom]")) {
@@ -255,6 +257,12 @@ export class Page {
         "f",
         () => {
           this.#turn(this.#state.side === "front" ? "back" : "front");
+        },
+      ],
+      [
+        "b",
+        () => {
+          this.#look(this.#state.view === "before" ? "photo" : "before");
         },
       ],
       [

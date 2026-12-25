@@ -55,7 +55,7 @@ describe("pull request comment", () => {
     expect(body).toContain("Compared with aaaaaaa: 1 new, 1 fixed, 1 unchanged.");
     expect(body.indexOf("1 new, 1 fixed")).toBeLessThan(body.indexOf("**Clearance is too small**"));
     expect(body).toContain(
-      "1. **Clearance is too small** in 2 places, 1 new\\\n   new, main.kicad&#95;pcb\\\n   First step: Move the track.",
+      "1. **Clearance is too small** in 2 places, 1 new\\\n   new, main.kicad&#95;pcb\\\n   To fix: Move the track.",
     );
     expect(body).toContain("<summary>1 fixed</summary>\n\n- Clearance is too small: gone, main.kicad&#95;pcb");
   });
@@ -222,11 +222,25 @@ describe("pull request comment with a picture, parts and an order package", () =
   const PICTURE = "https://github.com/o/r/blob/abc/pull-1.png?raw=true";
 
   it("puts the picture under the answer and links it to the report", () => {
-    const body = comment(run([finding("one")]), undefined, { pictureUrl: PICTURE, reportUrl: "https://x/report" });
+    const placed = finding("one", { location: { boardCoordinates: { x: 10, y: 10, units: "mm" } } });
+    const body = comment(run([placed]), undefined, { pictureUrl: PICTURE, reportUrl: "https://x/report" });
     expect(lines(body).slice(2, 4)).toEqual([
       `[![The board with its problems ringed](${PICTURE})](https://x/report)`,
-      "<sub>Red rings are to fix, amber rings to look at. Two rings mean new in this change.</sub>",
+      "<sub>Each red ring has the number of its problem in the list below. Two rings mean new in this change.</sub>",
     ]);
+  });
+
+  it("shows the step that changes the design, not the one that finds the place", () => {
+    const fix = {
+      description: "Clearance is too small. It can short.",
+      steps: [
+        "In PCB Editor, select Inspect → Design Rules Checker and click the violation to highlight it.",
+        "Move the copper.",
+      ],
+    };
+    const body = comment(run([finding("one", { fix })]));
+    expect(body).toContain("To fix: Move the copper.");
+    expect(body).not.toContain("click the violation");
   });
 
   it("lists the parts that changed, as plain text", () => {

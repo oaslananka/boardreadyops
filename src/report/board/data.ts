@@ -19,7 +19,7 @@ interface DrawnPart extends PartPosition {
 }
 
 type Drawing = Pick<BoardPageData, "outline" | "photos" | "layers"> &
-  Partial<Pick<BoardPageData, "revision" | "kicad" | "copper" | "box" | "region">>;
+  Partial<Pick<BoardPageData, "revision" | "kicad" | "copper" | "box" | "region" | "before">>;
 
 /** The board that the page shows, read and drawn by the caller. */
 export interface DrawnBoard extends Drawing {
@@ -73,6 +73,7 @@ export function boardPageData(input: BoardPageInput): BoardPageData {
     project: projectName(project),
     checked: utcMinutes(result.generatedAt),
     tool: result.tool.version,
+    ...(result.ruleProfile?.name === "First-run default" ? { unconfigured: true } : {}),
     ...drawing(board),
     ...(comparison ? { compared: comparison.name } : {}),
     groups,
@@ -93,7 +94,7 @@ export function boardPageData(input: BoardPageInput): BoardPageData {
 
 function drawing(board: DrawnBoard | undefined): Drawing & Pick<Partial<BoardPageData>, "size"> {
   if (!board) return { outline: "", photos: {}, layers: {} };
-  const { revision, kicad, copper, box, region, outline, photos, layers } = board;
+  const { revision, kicad, copper, box, region, outline, photos, layers, before } = board;
   return {
     outline,
     photos,
@@ -103,6 +104,7 @@ function drawing(board: DrawnBoard | undefined): Drawing & Pick<Partial<BoardPag
     ...(copper ? { copper } : {}),
     ...(box ? { box, size: [box[2], box[3]] } : {}),
     ...(region ? { region } : {}),
+    ...(before ? { before } : {}),
   };
 }
 
@@ -148,17 +150,20 @@ interface CheckLists {
 function checkLists(input: BoardPageInput): CheckLists {
   const missing = missingChecks(input.result);
   const missingNames = [...new Set(missing.map((entry) => checkName(entry.ruleId)))];
-  const states = new Map<string, RuleCheck["state"]>();
+  // Over several projects a check counts as done when it judged something in one of them.
+  const states = new Map<string, RuleCheck>();
   for (const check of input.checks ?? []) {
-    if (states.get(check.ruleId) !== "ran") states.set(check.ruleId, check.state);
+    const known = states.get(check.ruleId)?.state;
+    if (known === "ran" || (known === "no-input" && check.state !== "ran")) continue;
+    states.set(check.ruleId, check);
   }
   const counts = resultCounts(input.result.findings);
   const lists: CheckLists = { checked: [], notChecked: missingRows(missing), missing: missingNames };
-  for (const [ruleId, state] of states) {
+  for (const [ruleId, { state, reason }] of states) {
     const name = checkName(ruleId);
     if (missingNames.includes(name)) continue;
     if (state === "ran") lists.checked.push([name, resultText(counts.get(ruleId) ?? 0)]);
-    else lists.notChecked.push([name, INACTIVE.get(state) ?? state]);
+    else lists.notChecked.push([name, reason ?? INACTIVE.get(state) ?? state]);
   }
   return lists;
 }
@@ -202,10 +207,13 @@ function drawingNotes({ result, board }: BoardPageInput): BoardPageData["evidenc
 
 function partList(bom: ProjectBom | undefined, drawn: readonly DrawnPart[]): BoardPagePart[] {
   const byRef = new Map(drawn.map((part) => [part.ref, part]));
-  if (!bom || bom.components.length === 0) return drawn.map((part) => pagePart(part.ref, undefined, part));
-  return bom.components.flatMap((component) =>
-    splitRefs(component.reference).map((ref) => pagePart(ref, component, byRef.get(ref))),
-  );
+  const parts =
+    !bom || bom.components.length === 0
+      ? drawn.map((part) => pagePart(part.ref, undefined, part))
+      : bom.components.flatMap((component) =>
+          splitRefs(component.reference).map((ref) => pagePart(ref, component, byRef.get(ref))),
+        );
+  return parts.sort((a, b) => a.ref.localeCompare(b.ref, "en", { numeric: true }));
 }
 
 function pagePart(
