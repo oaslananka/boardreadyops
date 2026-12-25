@@ -1073,14 +1073,14 @@ var require_util = __commonJS({
         }
         const port = url4.port != null ? url4.port : url4.protocol === "https:" ? 443 : 80;
         let origin = url4.origin != null ? url4.origin : `${url4.protocol || ""}//${url4.hostname || ""}:${port}`;
-        let path72 = url4.path != null ? url4.path : `${url4.pathname || ""}${url4.search || ""}`;
+        let path73 = url4.path != null ? url4.path : `${url4.pathname || ""}${url4.search || ""}`;
         if (origin[origin.length - 1] === "/") {
           origin = origin.slice(0, origin.length - 1);
         }
-        if (path72 && path72[0] !== "/") {
-          path72 = `/${path72}`;
+        if (path73 && path73[0] !== "/") {
+          path73 = `/${path73}`;
         }
-        return new URL(`${origin}${path72}`);
+        return new URL(`${origin}${path73}`);
       }
       if (!isHttpOrHttpsPrefixed(url4.origin || url4.protocol)) {
         throw new InvalidArgumentError("Invalid URL protocol: the URL must start with `http:` or `https:`.");
@@ -1531,39 +1531,39 @@ var require_diagnostics = __commonJS({
       });
       diagnosticsChannel.channel("undici:client:sendHeaders").subscribe((evt) => {
         const {
-          request: { method, path: path72, origin }
+          request: { method, path: path73, origin }
         } = evt;
-        debuglog("sending request to %s %s/%s", method, origin, path72);
+        debuglog("sending request to %s %s/%s", method, origin, path73);
       });
       diagnosticsChannel.channel("undici:request:headers").subscribe((evt) => {
         const {
-          request: { method, path: path72, origin },
+          request: { method, path: path73, origin },
           response: { statusCode }
         } = evt;
         debuglog(
           "received response to %s %s/%s - HTTP %d",
           method,
           origin,
-          path72,
+          path73,
           statusCode
         );
       });
       diagnosticsChannel.channel("undici:request:trailers").subscribe((evt) => {
         const {
-          request: { method, path: path72, origin }
+          request: { method, path: path73, origin }
         } = evt;
-        debuglog("trailers received from %s %s/%s", method, origin, path72);
+        debuglog("trailers received from %s %s/%s", method, origin, path73);
       });
       diagnosticsChannel.channel("undici:request:error").subscribe((evt) => {
         const {
-          request: { method, path: path72, origin },
+          request: { method, path: path73, origin },
           error: error124
         } = evt;
         debuglog(
           "request to %s %s/%s errored - %s",
           method,
           origin,
-          path72,
+          path73,
           error124.message
         );
       });
@@ -1612,9 +1612,9 @@ var require_diagnostics = __commonJS({
         });
         diagnosticsChannel.channel("undici:client:sendHeaders").subscribe((evt) => {
           const {
-            request: { method, path: path72, origin }
+            request: { method, path: path73, origin }
           } = evt;
-          debuglog("sending request to %s %s/%s", method, origin, path72);
+          debuglog("sending request to %s %s/%s", method, origin, path73);
         });
       }
       diagnosticsChannel.channel("undici:websocket:open").subscribe((evt) => {
@@ -1677,7 +1677,7 @@ var require_request = __commonJS({
     var kHandler = /* @__PURE__ */ Symbol("handler");
     var Request = class {
       constructor(origin, {
-        path: path72,
+        path: path73,
         method,
         body: body2,
         headers,
@@ -1692,11 +1692,11 @@ var require_request = __commonJS({
         expectContinue,
         servername
       }, handler2) {
-        if (typeof path72 !== "string") {
+        if (typeof path73 !== "string") {
           throw new InvalidArgumentError("path must be a string");
-        } else if (path72[0] !== "/" && !(path72.startsWith("http://") || path72.startsWith("https://")) && method !== "CONNECT") {
+        } else if (path73[0] !== "/" && !(path73.startsWith("http://") || path73.startsWith("https://")) && method !== "CONNECT") {
           throw new InvalidArgumentError("path must be an absolute URL or start with a slash");
-        } else if (invalidPathRegex.test(path72)) {
+        } else if (invalidPathRegex.test(path73)) {
           throw new InvalidArgumentError("invalid request path");
         }
         if (typeof method !== "string") {
@@ -1762,7 +1762,7 @@ var require_request = __commonJS({
         this.completed = false;
         this.aborted = false;
         this.upgrade = upgrade || null;
-        this.path = query ? buildURL(path72, query) : path72;
+        this.path = query ? buildURL(path73, query) : path73;
         this.origin = origin;
         this.idempotent = idempotent == null ? method === "HEAD" || method === "GET" : idempotent;
         this.blocking = blocking == null ? false : blocking;
@@ -3378,8 +3378,8 @@ var require_data_url = __commonJS({
       return input3.slice(start, position.position);
     }
     function stringPercentDecode(input3) {
-      const bytes = encoder.encode(input3);
-      return percentDecode(bytes);
+      const bytes2 = encoder.encode(input3);
+      return percentDecode(bytes2);
     }
     function isHexCharByte(byte) {
       return byte >= 48 && byte <= 57 || byte >= 65 && byte <= 70 || byte >= 97 && byte <= 102;
@@ -4362,7 +4362,7 @@ var require_util2 = __commonJS({
         return false;
       }
     }
-    function bytesMatch(bytes, metadataList) {
+    function bytesMatch(bytes2, metadataList) {
       if (crypto8 === void 0) {
         return true;
       }
@@ -4378,7 +4378,7 @@ var require_util2 = __commonJS({
       for (const item of metadata2) {
         const algorithm = item.algo;
         const expectedValue = item.hash;
-        let actualValue = crypto8.createHash(algorithm).update(bytes).digest("base64");
+        let actualValue = crypto8.createHash(algorithm).update(bytes2).digest("base64");
         if (actualValue[actualValue.length - 1] === "=") {
           if (actualValue[actualValue.length - 2] === "=") {
             actualValue = actualValue.slice(0, -2);
@@ -4656,17 +4656,17 @@ var require_util2 = __commonJS({
       return input3;
     }
     async function readAllBytes(reader) {
-      const bytes = [];
+      const bytes2 = [];
       let byteLength = 0;
       while (true) {
         const { done, value: chunk2 } = await reader.read();
         if (done) {
-          return Buffer.concat(bytes, byteLength);
+          return Buffer.concat(bytes2, byteLength);
         }
         if (!isUint8Array(chunk2)) {
           throw new TypeError("Received non-Uint8Array chunk");
         }
-        bytes.push(chunk2);
+        bytes2.push(chunk2);
         byteLength += chunk2.length;
       }
     }
@@ -5620,19 +5620,19 @@ Content-Type: ${value.type || "application/octet-stream"}\r
     function bodyMixinMethods(instance) {
       const methods = {
         blob() {
-          return consumeBody(this, (bytes) => {
+          return consumeBody(this, (bytes2) => {
             let mimeType = bodyMimeType(this);
             if (mimeType === null) {
               mimeType = "";
             } else if (mimeType) {
               mimeType = serializeAMimeType(mimeType);
             }
-            return new Blob2([bytes], { type: mimeType });
+            return new Blob2([bytes2], { type: mimeType });
           }, instance);
         },
         arrayBuffer() {
-          return consumeBody(this, (bytes) => {
-            return new Uint8Array(bytes).buffer;
+          return consumeBody(this, (bytes2) => {
+            return new Uint8Array(bytes2).buffer;
           }, instance);
         },
         text() {
@@ -5671,8 +5671,8 @@ Content-Type: ${value.type || "application/octet-stream"}\r
           }, instance);
         },
         bytes() {
-          return consumeBody(this, (bytes) => {
-            return new Uint8Array(bytes);
+          return consumeBody(this, (bytes2) => {
+            return new Uint8Array(bytes2);
           }, instance);
         }
       };
@@ -5707,8 +5707,8 @@ Content-Type: ${value.type || "application/octet-stream"}\r
       const body2 = object3[kState].body;
       return body2 != null && (body2.stream.locked || util3.isDisturbed(body2.stream));
     }
-    function parseJSONFromBytes(bytes) {
-      return JSON.parse(utf8DecodeBytes(bytes));
+    function parseJSONFromBytes(bytes2) {
+      return JSON.parse(utf8DecodeBytes(bytes2));
     }
     function bodyMimeType(requestOrResponse) {
       const headers = requestOrResponse[kState].headersList;
@@ -6455,7 +6455,7 @@ var require_client_h1 = __commonJS({
       return method !== "GET" && method !== "HEAD" && method !== "OPTIONS" && method !== "TRACE" && method !== "CONNECT";
     }
     function writeH1(client2, request2) {
-      const { method, path: path72, host, upgrade, blocking, reset } = request2;
+      const { method, path: path73, host, upgrade, blocking, reset } = request2;
       let { body: body2, headers, contentLength: contentLength2 } = request2;
       const expectsPayload = method === "PUT" || method === "POST" || method === "PATCH" || method === "QUERY" || method === "PROPFIND" || method === "PROPPATCH";
       if (util3.isFormDataLike(body2)) {
@@ -6536,7 +6536,7 @@ var require_client_h1 = __commonJS({
       if (blocking) {
         socket[kBlocking] = true;
       }
-      let header = `${method} ${path72} HTTP/1.1\r
+      let header = `${method} ${path73} HTTP/1.1\r
 `;
       if (typeof host === "string") {
         header += `host: ${host}\r
@@ -7065,7 +7065,7 @@ var require_client_h2 = __commonJS({
     }
     function writeH2(client2, request2) {
       const session = client2[kHTTP2Session];
-      const { method, path: path72, host, upgrade, expectContinue, signal, headers: reqHeaders } = request2;
+      const { method, path: path73, host, upgrade, expectContinue, signal, headers: reqHeaders } = request2;
       let { body: body2 } = request2;
       if (upgrade) {
         util3.errorRequest(client2, request2, new Error("Upgrade not supported for H2"));
@@ -7162,7 +7162,7 @@ var require_client_h2 = __commonJS({
         });
         return true;
       }
-      headers[HTTP2_HEADER_PATH] = path72;
+      headers[HTTP2_HEADER_PATH] = path73;
       headers[HTTP2_HEADER_SCHEME] = "https";
       const expectsPayload = method === "PUT" || method === "POST" || method === "PATCH";
       if (body2 && typeof body2.read === "function") {
@@ -7515,9 +7515,9 @@ var require_redirect_handler = __commonJS({
           return this.handler.onHeaders(statusCode, headers, resume, statusText);
         }
         const { origin, pathname, search } = util3.parseURL(new URL(this.location, this.opts.origin && new URL(this.opts.path, this.opts.origin)));
-        const path72 = search ? `${pathname}${search}` : pathname;
+        const path73 = search ? `${pathname}${search}` : pathname;
         this.opts.headers = cleanRequestHeaders(this.opts.headers, statusCode === 303, this.opts.origin !== origin);
-        this.opts.path = path72;
+        this.opts.path = path73;
         this.opts.origin = origin;
         this.opts.maxRedirections = 0;
         this.opts.query = null;
@@ -8756,10 +8756,10 @@ var require_proxy_agent = __commonJS({
         };
         const {
           origin,
-          path: path72 = "/",
+          path: path73 = "/",
           headers = {}
         } = opts;
-        opts.path = origin + path72;
+        opts.path = origin + path73;
         if (!("host" in headers) && !("Host" in headers)) {
           const { host } = new URL2(origin);
           headers.host = host;
@@ -10731,20 +10731,20 @@ var require_mock_utils = __commonJS({
       }
       return true;
     }
-    function safeUrl(path72) {
-      if (typeof path72 !== "string") {
-        return path72;
+    function safeUrl(path73) {
+      if (typeof path73 !== "string") {
+        return path73;
       }
-      const pathSegments = path72.split("?");
+      const pathSegments = path73.split("?");
       if (pathSegments.length !== 2) {
-        return path72;
+        return path73;
       }
       const qp = new URLSearchParams(pathSegments.pop());
       qp.sort();
       return [...pathSegments, qp.toString()].join("?");
     }
-    function matchKey(mockDispatch2, { path: path72, method, body: body2, headers }) {
-      const pathMatch = matchValue(mockDispatch2.path, path72);
+    function matchKey(mockDispatch2, { path: path73, method, body: body2, headers }) {
+      const pathMatch = matchValue(mockDispatch2.path, path73);
       const methodMatch = matchValue(mockDispatch2.method, method);
       const bodyMatch = typeof mockDispatch2.body !== "undefined" ? matchValue(mockDispatch2.body, body2) : true;
       const headersMatch = matchHeaders(mockDispatch2, headers);
@@ -10766,7 +10766,7 @@ var require_mock_utils = __commonJS({
     function getMockDispatch(mockDispatches, key) {
       const basePath = key.query ? buildURL(key.path, key.query) : key.path;
       const resolvedPath = typeof basePath === "string" ? safeUrl(basePath) : basePath;
-      let matchedMockDispatches = mockDispatches.filter(({ consumed }) => !consumed).filter(({ path: path72 }) => matchValue(safeUrl(path72), resolvedPath));
+      let matchedMockDispatches = mockDispatches.filter(({ consumed }) => !consumed).filter(({ path: path73 }) => matchValue(safeUrl(path73), resolvedPath));
       if (matchedMockDispatches.length === 0) {
         throw new MockNotMatchedError(`Mock dispatch not matched for path '${resolvedPath}'`);
       }
@@ -10804,9 +10804,9 @@ var require_mock_utils = __commonJS({
       }
     }
     function buildKey(opts) {
-      const { path: path72, method, body: body2, headers, query } = opts;
+      const { path: path73, method, body: body2, headers, query } = opts;
       return {
-        path: path72,
+        path: path73,
         method,
         body: body2,
         headers,
@@ -11269,10 +11269,10 @@ var require_pending_interceptors_formatter = __commonJS({
       }
       format(pendingInterceptors) {
         const withPrettyHeaders = pendingInterceptors.map(
-          ({ method, path: path72, data: { statusCode }, persist, times, timesInvoked, origin }) => ({
+          ({ method, path: path73, data: { statusCode }, persist, times, timesInvoked, origin }) => ({
             Method: method,
             Origin: origin,
-            Path: path72,
+            Path: path73,
             "Status code": statusCode,
             Persistent: persist ? PERSISTENT : NOT_PERSISTENT,
             Invocations: timesInvoked,
@@ -11950,7 +11950,7 @@ var require_headers = __commonJS({
       while (j > i && isHTTPWhiteSpaceCharCode(potentialValue.charCodeAt(i))) ++i;
       return i === 0 && j === potentialValue.length ? potentialValue : potentialValue.substring(i, j);
     }
-    function fill(headers, object3) {
+    function fill2(headers, object3) {
       if (Array.isArray(object3)) {
         for (let i = 0; i < object3.length; ++i) {
           const header = object3[i];
@@ -12175,7 +12175,7 @@ var require_headers = __commonJS({
         this.#guard = "none";
         if (init !== void 0) {
           init = webidl.converters.HeadersInit(init, "Headers contructor", "init");
-          fill(this, init);
+          fill2(this, init);
         }
       }
       // https://fetch.spec.whatwg.org/#dom-headers-append
@@ -12355,7 +12355,7 @@ var require_headers = __commonJS({
       });
     };
     module2.exports = {
-      fill,
+      fill: fill2,
       // for test.
       compareHeaderName,
       Headers: Headers2,
@@ -12372,7 +12372,7 @@ var require_headers = __commonJS({
 var require_response = __commonJS({
   "node_modules/undici/lib/web/fetch/response.js"(exports2, module2) {
     "use strict";
-    var { Headers: Headers2, HeadersList, fill, getHeadersGuard, setHeadersGuard, setHeadersList } = require_headers();
+    var { Headers: Headers2, HeadersList, fill: fill2, getHeadersGuard, setHeadersGuard, setHeadersList } = require_headers();
     var { extractBody, cloneBody, mixinBody, hasFinalizationRegistry, streamRegistry, bodyUnusable } = require_body();
     var util3 = require_util();
     var nodeUtil = require("node:util");
@@ -12411,10 +12411,10 @@ var require_response = __commonJS({
         if (init !== null) {
           init = webidl.converters.ResponseInit(init);
         }
-        const bytes = textEncoder.encode(
+        const bytes2 = textEncoder.encode(
           serializeJavascriptValueToJSONString(data)
         );
-        const body2 = extractBody(bytes);
+        const body2 = extractBody(bytes2);
         const responseObject = fromInnerResponse(makeResponse({}), "response");
         initializeResponse(responseObject, init, { body: body2[0], type: "application/json" });
         return responseObject;
@@ -12676,7 +12676,7 @@ var require_response = __commonJS({
         response[kState].statusText = init.statusText;
       }
       if ("headers" in init && init.headers != null) {
-        fill(response[kHeaders], init.headers);
+        fill2(response[kHeaders], init.headers);
       }
       if (body2) {
         if (nullBodyStatus.includes(response.status)) {
@@ -13871,12 +13871,12 @@ var require_fetch = __commonJS({
           processBodyError(response.error);
           return;
         }
-        const processBody = (bytes) => {
-          if (!bytesMatch(bytes, request2.integrity)) {
+        const processBody = (bytes2) => {
+          if (!bytesMatch(bytes2, request2.integrity)) {
             processBodyError("integrity mismatch");
             return;
           }
-          response.body = safelyExtractBody(bytes)[0];
+          response.body = safelyExtractBody(bytes2)[0];
           fetchFinale(fetchParams, response);
         };
         await fullyReadBody(response.body, processBody, processBodyError);
@@ -14289,12 +14289,12 @@ var require_fetch = __commonJS({
       if (request2.body == null && fetchParams.processRequestEndOfBody) {
         queueMicrotask(() => fetchParams.processRequestEndOfBody());
       } else if (request2.body != null) {
-        const processBodyChunk = async function* (bytes) {
+        const processBodyChunk = async function* (bytes2) {
           if (isCancelled(fetchParams)) {
             return;
           }
-          yield bytes;
-          fetchParams.processRequestBodyChunkLength?.(bytes.byteLength);
+          yield bytes2;
+          fetchParams.processRequestBodyChunkLength?.(bytes2.byteLength);
         };
         const processEndOfBody = () => {
           if (isCancelled(fetchParams)) {
@@ -14316,8 +14316,8 @@ var require_fetch = __commonJS({
         };
         requestBody = (async function* () {
           try {
-            for await (const bytes of request2.body.stream) {
-              yield* processBodyChunk(bytes);
+            for await (const bytes2 of request2.body.stream) {
+              yield* processBodyChunk(bytes2);
             }
             processEndOfBody();
           } catch (err) {
@@ -14369,33 +14369,33 @@ var require_fetch = __commonJS({
       }
       fetchParams.controller.resume = async () => {
         while (true) {
-          let bytes;
+          let bytes2;
           let isFailure;
           try {
             const { done, value } = await fetchParams.controller.next();
             if (isAborted(fetchParams)) {
               break;
             }
-            bytes = done ? void 0 : value;
+            bytes2 = done ? void 0 : value;
           } catch (err) {
             if (fetchParams.controller.ended && !timingInfo.encodedBodySize) {
-              bytes = void 0;
+              bytes2 = void 0;
             } else {
-              bytes = err;
+              bytes2 = err;
               isFailure = true;
             }
           }
-          if (bytes === void 0) {
+          if (bytes2 === void 0) {
             readableStreamClose(fetchParams.controller.controller);
             finalizeResponse(fetchParams, response);
             return;
           }
-          timingInfo.decodedBodySize += bytes?.byteLength ?? 0;
+          timingInfo.decodedBodySize += bytes2?.byteLength ?? 0;
           if (isFailure) {
-            fetchParams.controller.terminate(bytes);
+            fetchParams.controller.terminate(bytes2);
             return;
           }
-          const buffer2 = new Uint8Array(bytes);
+          const buffer2 = new Uint8Array(bytes2);
           if (buffer2.byteLength) {
             fetchParams.controller.controller.enqueue(buffer2);
           }
@@ -14521,9 +14521,9 @@ var require_fetch = __commonJS({
               if (fetchParams.controller.dump) {
                 return;
               }
-              const bytes = chunk2;
-              timingInfo.encodedBodySize += bytes.byteLength;
-              return this.body.push(bytes);
+              const bytes2 = chunk2;
+              timingInfo.encodedBodySize += bytes2.byteLength;
+              return this.body.push(bytes2);
             },
             onComplete() {
               if (this.abort) {
@@ -14969,7 +14969,7 @@ var require_util4 = __commonJS({
       fr[kError] = null;
       const stream4 = blob.stream();
       const reader = stream4.getReader();
-      const bytes = [];
+      const bytes2 = [];
       let chunkPromise = reader.read();
       let isFirstChunk = true;
       (async () => {
@@ -14983,7 +14983,7 @@ var require_util4 = __commonJS({
             }
             isFirstChunk = false;
             if (!done && types.isUint8Array(value)) {
-              bytes.push(value);
+              bytes2.push(value);
               if ((fr[kLastProgressEventFired] === void 0 || Date.now() - fr[kLastProgressEventFired] >= 50) && !fr[kAborted]) {
                 fr[kLastProgressEventFired] = Date.now();
                 queueMicrotask(() => {
@@ -14995,7 +14995,7 @@ var require_util4 = __commonJS({
               queueMicrotask(() => {
                 fr[kState] = "done";
                 try {
-                  const result = packageData(bytes, type, blob.type, encodingName);
+                  const result = packageData(bytes2, type, blob.type, encodingName);
                   if (fr[kAborted]) {
                     return;
                   }
@@ -15035,7 +15035,7 @@ var require_util4 = __commonJS({
       });
       reader.dispatchEvent(event);
     }
-    function packageData(bytes, type, mimeType, encodingName) {
+    function packageData(bytes2, type, mimeType, encodingName) {
       switch (type) {
         case "DataURL": {
           let dataURL = "data:";
@@ -15045,7 +15045,7 @@ var require_util4 = __commonJS({
           }
           dataURL += ";base64,";
           const decoder = new StringDecoder("latin1");
-          for (const chunk2 of bytes) {
+          for (const chunk2 of bytes2) {
             dataURL += btoa2(decoder.write(chunk2));
           }
           dataURL += btoa2(decoder.end());
@@ -15065,16 +15065,16 @@ var require_util4 = __commonJS({
           if (encoding === "failure") {
             encoding = "UTF-8";
           }
-          return decode5(bytes, encoding);
+          return decode5(bytes2, encoding);
         }
         case "ArrayBuffer": {
-          const sequence = combineByteSequences(bytes);
+          const sequence = combineByteSequences(bytes2);
           return sequence.buffer;
         }
         case "BinaryString": {
           let binaryString = "";
           const decoder = new StringDecoder("latin1");
-          for (const chunk2 of bytes) {
+          for (const chunk2 of bytes2) {
             binaryString += decoder.write(chunk2);
           }
           binaryString += decoder.end();
@@ -15083,14 +15083,14 @@ var require_util4 = __commonJS({
       }
     }
     function decode5(ioQueue, encoding) {
-      const bytes = combineByteSequences(ioQueue);
-      const BOMEncoding = BOMSniffing(bytes);
+      const bytes2 = combineByteSequences(ioQueue);
+      const BOMEncoding = BOMSniffing(bytes2);
       let slice = 0;
       if (BOMEncoding !== null) {
         encoding = BOMEncoding;
         slice = BOMEncoding === "UTF-8" ? 3 : 2;
       }
-      const sliced = bytes.slice(slice);
+      const sliced = bytes2.slice(slice);
       return new TextDecoder(encoding).decode(sliced);
     }
     function BOMSniffing(ioQueue) {
@@ -15643,9 +15643,9 @@ var require_cache = __commonJS({
           // 16.
         };
         operations.push(operation);
-        const bytes = await bodyReadPromise.promise;
+        const bytes2 = await bodyReadPromise.promise;
         if (clonedResponse.body != null) {
-          clonedResponse.body.source = bytes;
+          clonedResponse.body.source = bytes2;
         }
         const cacheJobPromise = createDeferredPromise();
         let errorData = null;
@@ -16151,9 +16151,9 @@ var require_util6 = __commonJS({
         }
       }
     }
-    function validateCookiePath(path72) {
-      for (let i = 0; i < path72.length; ++i) {
-        const code = path72.charCodeAt(i);
+    function validateCookiePath(path73) {
+      for (let i = 0; i < path73.length; ++i) {
+        const code = path73.charCodeAt(i);
         if (code < 32 || // exclude CTLs (0-31)
         code > 126 || // exclude DEL and non-ascii
         code === 59) {
@@ -19073,11 +19073,11 @@ var require_undici = __commonJS({
           if (typeof opts.path !== "string") {
             throw new InvalidArgumentError("invalid opts.path");
           }
-          let path72 = opts.path;
+          let path73 = opts.path;
           if (!opts.path.startsWith("/")) {
-            path72 = `/${path72}`;
+            path73 = `/${path73}`;
           }
-          url4 = new URL(util3.parseOrigin(url4).origin + path72);
+          url4 = new URL(util3.parseOrigin(url4).origin + path73);
         } else {
           if (!opts) {
             opts = typeof url4 === "object" ? url4 : {};
@@ -22449,8 +22449,8 @@ var require_utils2 = __commonJS({
       }
       return ind;
     }
-    function removeDotSegments(path72) {
-      let input3 = path72;
+    function removeDotSegments(path73) {
+      let input3 = path73;
       const output3 = [];
       let nextSlash = -1;
       let len = 0;
@@ -22524,11 +22524,11 @@ var require_utils2 = __commonJS({
       }
       return output3.join("");
     }
-    function removeDotSegmentsRelative(path72) {
-      if (path72 === "" || path72[0] === "/") {
-        return removeDotSegments(path72);
+    function removeDotSegmentsRelative(path73) {
+      if (path73 === "" || path73[0] === "/") {
+        return removeDotSegments(path73);
       }
-      const segments = path72.split("/");
+      const segments = path73.split("/");
       const last = segments.length - 1;
       const output3 = [];
       let trailingDirectory = false;
@@ -22891,8 +22891,8 @@ var require_schemes = __commonJS({
       }
       if (wsComponent.resourceName) {
         const queryIndex = wsComponent.resourceName.indexOf("?");
-        const path72 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
-        wsComponent.path = path72 && path72 !== "/" ? path72 : void 0;
+        const path73 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
+        wsComponent.path = path73 && path73 !== "/" ? path73 : void 0;
         wsComponent.query = queryIndex === -1 ? void 0 : wsComponent.resourceName.slice(queryIndex + 1);
         wsComponent.resourceName = void 0;
       }
@@ -27253,12 +27253,12 @@ var require_dist = __commonJS({
         throw new Error(`Unknown format "${name}"`);
       return f;
     };
-    function addFormats2(ajv3, list, fs35, exportName) {
+    function addFormats2(ajv3, list, fs36, exportName) {
       var _a5;
       var _b;
       (_a5 = (_b = ajv3.opts.code).formats) !== null && _a5 !== void 0 ? _a5 : _b.formats = (0, codegen_1._)`require("ajv-formats/dist/formats").${exportName}`;
       for (const f of list)
-        ajv3.addFormat(f, fs35[f]);
+        ajv3.addFormat(f, fs36[f]);
     }
     module2.exports = exports2 = formatsPlugin;
     Object.defineProperty(exports2, "__esModule", { value: true });
@@ -27270,9 +27270,9 @@ var require_dist = __commonJS({
 var require_resolve_from = __commonJS({
   "node_modules/resolve-from/index.js"(exports2, module2) {
     "use strict";
-    var path72 = require("path");
+    var path73 = require("path");
     var Module = require("module");
-    var fs35 = require("fs");
+    var fs36 = require("fs");
     var resolveFrom = (fromDir, moduleId, silent) => {
       if (typeof fromDir !== "string") {
         throw new TypeError(`Expected \`fromDir\` to be of type \`string\`, got \`${typeof fromDir}\``);
@@ -27281,17 +27281,17 @@ var require_resolve_from = __commonJS({
         throw new TypeError(`Expected \`moduleId\` to be of type \`string\`, got \`${typeof moduleId}\``);
       }
       try {
-        fromDir = fs35.realpathSync(fromDir);
+        fromDir = fs36.realpathSync(fromDir);
       } catch (err) {
         if (err.code === "ENOENT") {
-          fromDir = path72.resolve(fromDir);
+          fromDir = path73.resolve(fromDir);
         } else if (silent) {
           return null;
         } else {
           throw err;
         }
       }
-      const fromFile = path72.join(fromDir, "noop.js");
+      const fromFile = path73.join(fromDir, "noop.js");
       const resolveFileName = () => Module._resolveFilename(moduleId, {
         id: fromFile,
         filename: fromFile,
@@ -27363,7 +27363,7 @@ var require_parent_module = __commonJS({
 var require_import_fresh = __commonJS({
   "node_modules/import-fresh/index.js"(exports2, module2) {
     "use strict";
-    var path72 = require("path");
+    var path73 = require("path");
     var resolveFrom = require_resolve_from();
     var parentModule = require_parent_module();
     module2.exports = (moduleId) => {
@@ -27371,7 +27371,7 @@ var require_import_fresh = __commonJS({
         throw new TypeError("Expected a string");
       }
       const parentPath = parentModule(__filename);
-      const cwd = parentPath ? path72.dirname(parentPath) : __dirname;
+      const cwd = parentPath ? path73.dirname(parentPath) : __dirname;
       const filePath = resolveFrom(cwd, moduleId);
       const oldModule = require.cache[filePath];
       if (oldModule && oldModule.parent) {
@@ -31307,7 +31307,7 @@ ${error124.message}`;
         return typescript.sys.fileExists(fileName);
       });
       if (filePath !== void 0) {
-        const { config: config3, error: error124 } = typescript.readConfigFile(filePath, (path72) => typescript.sys.readFile(path72));
+        const { config: config3, error: error124 } = typescript.readConfigFile(filePath, (path73) => typescript.sys.readFile(path73));
         if (error124) {
           throw new Error(`Error in ${filePath}: ${error124.messageText.toString()}`);
         }
@@ -31430,42 +31430,42 @@ var require_defaults2 = __commonJS({
 var require_env_paths = __commonJS({
   "node_modules/env-paths/index.js"(exports2, module2) {
     "use strict";
-    var path72 = require("path");
+    var path73 = require("path");
     var os13 = require("os");
     var homedir = os13.homedir();
     var tmpdir = os13.tmpdir();
     var { env } = process;
     var macos = (name) => {
-      const library = path72.join(homedir, "Library");
+      const library = path73.join(homedir, "Library");
       return {
-        data: path72.join(library, "Application Support", name),
-        config: path72.join(library, "Preferences", name),
-        cache: path72.join(library, "Caches", name),
-        log: path72.join(library, "Logs", name),
-        temp: path72.join(tmpdir, name)
+        data: path73.join(library, "Application Support", name),
+        config: path73.join(library, "Preferences", name),
+        cache: path73.join(library, "Caches", name),
+        log: path73.join(library, "Logs", name),
+        temp: path73.join(tmpdir, name)
       };
     };
     var windows = (name) => {
-      const appData = env.APPDATA || path72.join(homedir, "AppData", "Roaming");
-      const localAppData = env.LOCALAPPDATA || path72.join(homedir, "AppData", "Local");
+      const appData = env.APPDATA || path73.join(homedir, "AppData", "Roaming");
+      const localAppData = env.LOCALAPPDATA || path73.join(homedir, "AppData", "Local");
       return {
         // Data/config/cache/log are invented by me as Windows isn't opinionated about this
-        data: path72.join(localAppData, name, "Data"),
-        config: path72.join(appData, name, "Config"),
-        cache: path72.join(localAppData, name, "Cache"),
-        log: path72.join(localAppData, name, "Log"),
-        temp: path72.join(tmpdir, name)
+        data: path73.join(localAppData, name, "Data"),
+        config: path73.join(appData, name, "Config"),
+        cache: path73.join(localAppData, name, "Cache"),
+        log: path73.join(localAppData, name, "Log"),
+        temp: path73.join(tmpdir, name)
       };
     };
     var linux = (name) => {
-      const username = path72.basename(homedir);
+      const username = path73.basename(homedir);
       return {
-        data: path72.join(env.XDG_DATA_HOME || path72.join(homedir, ".local", "share"), name),
-        config: path72.join(env.XDG_CONFIG_HOME || path72.join(homedir, ".config"), name),
-        cache: path72.join(env.XDG_CACHE_HOME || path72.join(homedir, ".cache"), name),
+        data: path73.join(env.XDG_DATA_HOME || path73.join(homedir, ".local", "share"), name),
+        config: path73.join(env.XDG_CONFIG_HOME || path73.join(homedir, ".config"), name),
+        cache: path73.join(env.XDG_CACHE_HOME || path73.join(homedir, ".cache"), name),
         // https://wiki.debian.org/XDGBaseDirectorySpecification#state
-        log: path72.join(env.XDG_STATE_HOME || path72.join(homedir, ".local", "state"), name),
-        temp: path72.join(tmpdir, username, name)
+        log: path73.join(env.XDG_STATE_HOME || path73.join(homedir, ".local", "state"), name),
+        temp: path73.join(tmpdir, username, name)
       };
     };
     var envPaths = (name, options) => {
@@ -31546,11 +31546,11 @@ var require_util10 = __commonJS({
       map3.set(key, result);
       return result;
     }
-    function getPropertyByPath(source, path72) {
-      if (typeof path72 === "string" && Object.prototype.hasOwnProperty.call(source, path72)) {
-        return source[path72];
+    function getPropertyByPath(source, path73) {
+      if (typeof path73 === "string" && Object.prototype.hasOwnProperty.call(source, path73)) {
+        return source[path73];
       }
-      const parsedPath = typeof path72 === "string" ? path72.split(".") : path72;
+      const parsedPath = typeof path73 === "string" ? path73.split(".") : path73;
       return parsedPath.reduce((previous, key) => {
         if (previous === void 0) {
           return previous;
@@ -31561,9 +31561,9 @@ var require_util10 = __commonJS({
     function removeUndefinedValuesFromObject(options) {
       return Object.fromEntries(Object.entries(options).filter(([, value]) => value !== void 0));
     }
-    async function isDirectory2(path72) {
+    async function isDirectory2(path73) {
       try {
-        const stat3 = await fs_1.promises.stat(path72);
+        const stat3 = await fs_1.promises.stat(path73);
         return stat3.isDirectory();
       } catch (e) {
         if (e.code === "ENOENT") {
@@ -31572,9 +31572,9 @@ var require_util10 = __commonJS({
         throw e;
       }
     }
-    function isDirectorySync(path72) {
+    function isDirectorySync(path73) {
       try {
-        const stat3 = fs_1.default.statSync(path72);
+        const stat3 = fs_1.default.statSync(path73);
         return stat3.isDirectory();
       } catch (e) {
         if (e.code === "ENOENT") {
@@ -31672,7 +31672,7 @@ var require_ExplorerBase = __commonJS({
           const idx = importStack.indexOf(fullPath);
           if (idx !== -1) {
             throw new Error(`Circular import detected:
-${[...importStack, fullPath].map((path72, i) => `${i + 1}. ${path72}`).join("\n")} (same as ${idx + 1}.)`);
+${[...importStack, fullPath].map((path73, i) => `${i + 1}. ${path73}`).join("\n")} (same as ${idx + 1}.)`);
           }
         }
       }
@@ -31859,9 +31859,9 @@ var require_Explorer = __commonJS({
           throw error124;
         }
       }
-      async #fileExists(path72) {
+      async #fileExists(path73) {
         try {
-          await promises_1.default.stat(path72);
+          await promises_1.default.stat(path73);
           return true;
         } catch (e) {
           return false;
@@ -32021,9 +32021,9 @@ var require_ExplorerSync = __commonJS({
           throw error124;
         }
       }
-      #fileExists(path72) {
+      #fileExists(path73) {
         try {
-          fs_1.default.statSync(path72);
+          fs_1.default.statSync(path73);
           return true;
         } catch (e) {
           return false;
@@ -32149,7 +32149,7 @@ var require_dist2 = __commonJS({
       };
     }
     function getResolvedSearchPlaces(moduleName, toolDefinedSearchPlaces, userConfiguredOptions) {
-      const userConfiguredSearchPlaces = userConfiguredOptions.searchPlaces?.map((path72) => path72.replace("{name}", moduleName));
+      const userConfiguredSearchPlaces = userConfiguredOptions.searchPlaces?.map((path73) => path73.replace("{name}", moduleName));
       if (userConfiguredOptions.mergeSearchPlaces) {
         return [...userConfiguredSearchPlaces ?? [], ...toolDefinedSearchPlaces];
       }
@@ -32499,8 +32499,8 @@ var require_utils3 = __commonJS({
       }
       return output3;
     };
-    exports2.basename = (path72, { windows } = {}) => {
-      const segs = path72.split(windows ? /[\\/]/ : "/");
+    exports2.basename = (path73, { windows } = {}) => {
+      const segs = path73.split(windows ? /[\\/]/ : "/");
       const last = segs[segs.length - 1];
       if (last === "") {
         return segs[segs.length - 2];
@@ -34973,7 +34973,7 @@ var require_base64 = __commonJS({
         es -= 2;
       else if (base64Str[base64Str.length - 1] == "=")
         es -= 1;
-      let bytes = new Uint8Array(es), bytePos = 0, groupPos = 0, b, p = 0;
+      let bytes2 = new Uint8Array(es), bytePos = 0, groupPos = 0, b, p = 0;
       for (let i = 0; i < base64Str.length; i++) {
         b = decTable[base64Str.charCodeAt(i)];
         if (b === void 0) {
@@ -34997,30 +34997,30 @@ var require_base64 = __commonJS({
             groupPos = 1;
             break;
           case 1:
-            bytes[bytePos++] = p << 2 | (b & 48) >> 4;
+            bytes2[bytePos++] = p << 2 | (b & 48) >> 4;
             p = b;
             groupPos = 2;
             break;
           case 2:
-            bytes[bytePos++] = (p & 15) << 4 | (b & 60) >> 2;
+            bytes2[bytePos++] = (p & 15) << 4 | (b & 60) >> 2;
             p = b;
             groupPos = 3;
             break;
           case 3:
-            bytes[bytePos++] = (p & 3) << 6 | b;
+            bytes2[bytePos++] = (p & 3) << 6 | b;
             groupPos = 0;
             break;
         }
       }
       if (groupPos == 1)
         throw Error(`invalid base64 string.`);
-      return bytes.subarray(0, bytePos);
+      return bytes2.subarray(0, bytePos);
     }
     exports2.base64decode = base64decode;
-    function base64encode2(bytes) {
+    function base64encode2(bytes2) {
       let base645 = "", groupPos = 0, b, p = 0;
-      for (let i = 0; i < bytes.length; i++) {
-        b = bytes[i];
+      for (let i = 0; i < bytes2.length; i++) {
+        b = bytes2[i];
         switch (groupPos) {
           case 0:
             base645 += encTable[b >> 2];
@@ -35058,23 +35058,23 @@ var require_protobufjs_utf8 = __commonJS({
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.utf8read = void 0;
     var fromCharCodes = (chunk2) => String.fromCharCode.apply(String, chunk2);
-    function utf8read(bytes) {
-      if (bytes.length < 1)
+    function utf8read(bytes2) {
+      if (bytes2.length < 1)
         return "";
       let pos = 0, parts = [], chunk2 = [], i = 0, t2;
-      let len = bytes.length;
+      let len = bytes2.length;
       while (pos < len) {
-        t2 = bytes[pos++];
+        t2 = bytes2[pos++];
         if (t2 < 128)
           chunk2[i++] = t2;
         else if (t2 > 191 && t2 < 224)
-          chunk2[i++] = (t2 & 31) << 6 | bytes[pos++] & 63;
+          chunk2[i++] = (t2 & 31) << 6 | bytes2[pos++] & 63;
         else if (t2 > 239 && t2 < 365) {
-          t2 = ((t2 & 7) << 18 | (bytes[pos++] & 63) << 12 | (bytes[pos++] & 63) << 6 | bytes[pos++] & 63) - 65536;
+          t2 = ((t2 & 7) << 18 | (bytes2[pos++] & 63) << 12 | (bytes2[pos++] & 63) << 6 | bytes2[pos++] & 63) - 65536;
           chunk2[i++] = 55296 + (t2 >> 10);
           chunk2[i++] = 56320 + (t2 & 1023);
         } else
-          chunk2[i++] = (t2 & 15) << 12 | (bytes[pos++] & 63) << 6 | bytes[pos++] & 63;
+          chunk2[i++] = (t2 & 15) << 12 | (bytes2[pos++] & 63) << 6 | bytes2[pos++] & 63;
         if (i > 8191) {
           parts.push(fromCharCodes(chunk2));
           i = 0;
@@ -35169,19 +35169,19 @@ var require_goog_varint = __commonJS({
       throw new Error("invalid varint");
     }
     exports2.varint64read = varint64read;
-    function varint64write(lo, hi, bytes) {
+    function varint64write(lo, hi, bytes2) {
       for (let i = 0; i < 28; i = i + 7) {
         const shift = lo >>> i;
         const hasNext = !(shift >>> 7 == 0 && hi == 0);
         const byte = (hasNext ? shift | 128 : shift) & 255;
-        bytes.push(byte);
+        bytes2.push(byte);
         if (!hasNext) {
           return;
         }
       }
       const splitBits = lo >>> 28 & 15 | (hi & 7) << 4;
       const hasMoreBits = !(hi >> 3 == 0);
-      bytes.push((hasMoreBits ? splitBits | 128 : splitBits) & 255);
+      bytes2.push((hasMoreBits ? splitBits | 128 : splitBits) & 255);
       if (!hasMoreBits) {
         return;
       }
@@ -35189,12 +35189,12 @@ var require_goog_varint = __commonJS({
         const shift = hi >>> i;
         const hasNext = !(shift >>> 7 == 0);
         const byte = (hasNext ? shift | 128 : shift) & 255;
-        bytes.push(byte);
+        bytes2.push(byte);
         if (!hasNext) {
           return;
         }
       }
-      bytes.push(hi >>> 31 & 1);
+      bytes2.push(hi >>> 31 & 1);
     }
     exports2.varint64write = varint64write;
     var TWO_PWR_32_DBL = (1 << 16) * (1 << 16);
@@ -35264,19 +35264,19 @@ var require_goog_varint = __commonJS({
       );
     }
     exports2.int64toString = int64toString;
-    function varint32write(value, bytes) {
+    function varint32write(value, bytes2) {
       if (value >= 0) {
         while (value > 127) {
-          bytes.push(value & 127 | 128);
+          bytes2.push(value & 127 | 128);
           value = value >>> 7;
         }
-        bytes.push(value);
+        bytes2.push(value);
       } else {
         for (let i = 0; i < 9; i++) {
-          bytes.push(value & 127 | 128);
+          bytes2.push(value & 127 | 128);
           value = value >> 7;
         }
-        bytes.push(1);
+        bytes2.push(1);
       }
     }
     exports2.varint32write = varint32write;
@@ -35547,7 +35547,7 @@ var require_binary_reader = __commonJS({
     var goog_varint_1 = require_goog_varint();
     var defaultsRead = {
       readUnknownField: true,
-      readerFactory: (bytes) => new BinaryReader(bytes)
+      readerFactory: (bytes2) => new BinaryReader(bytes2)
     };
     function binaryReadOptions(options) {
       return options ? Object.assign(Object.assign({}, defaultsRead), options) : defaultsRead;
@@ -35792,14 +35792,14 @@ var require_binary_writer = __commonJS({
         let len = 0;
         for (let i = 0; i < this.chunks.length; i++)
           len += this.chunks[i].length;
-        let bytes = new Uint8Array(len);
+        let bytes2 = new Uint8Array(len);
         let offset = 0;
         for (let i = 0; i < this.chunks.length; i++) {
-          bytes.set(this.chunks[i], offset);
+          bytes2.set(this.chunks[i], offset);
           offset += this.chunks[i].length;
         }
         this.chunks = [];
-        return bytes;
+        return bytes2;
       }
       /**
        * Start a new fork for length-delimited data like a message
@@ -41993,11 +41993,11 @@ var require_commonjs6 = __commonJS({
       return mm3;
     };
     var defaultPlatform = typeof process === "object" && process ? process.env?.__MINIMATCH_TESTING_PLATFORM__ || process.platform : "posix";
-    var path72 = {
+    var path73 = {
       win32: { sep: "\\" },
       posix: { sep: "/" }
     };
-    exports2.sep = defaultPlatform === "win32" ? path72.win32.sep : path72.posix.sep;
+    exports2.sep = defaultPlatform === "win32" ? path73.win32.sep : path73.posix.sep;
     exports2.minimatch.sep = exports2.sep;
     exports2.GLOBSTAR = /* @__PURE__ */ Symbol("globstar **");
     exports2.minimatch.GLOBSTAR = exports2.GLOBSTAR;
@@ -43293,13 +43293,13 @@ var require_dist7 = __commonJS({
       value: mod,
       enumerable: true
     }) : target, mod));
-    var fs35 = __toESM2(require("fs"));
+    var fs36 = __toESM2(require("fs"));
     var events = __toESM2(require("events"));
     var minimatch = __toESM2(require_commonjs6());
-    var path72 = __toESM2(require("path"));
+    var path73 = __toESM2(require("path"));
     function readdir2(dir, strict) {
       return new Promise((resolve$1, reject) => {
-        fs35.readdir(dir, { withFileTypes: true }, (err, files) => {
+        fs36.readdir(dir, { withFileTypes: true }, (err, files) => {
           if (err) switch (err.code) {
             case "ENOTDIR":
               if (strict) reject(err);
@@ -43322,7 +43322,7 @@ var require_dist7 = __commonJS({
     }
     function getStat(file3, followSymlinks) {
       return new Promise((resolve$1) => {
-        const statFunc = followSymlinks ? fs35.stat : fs35.lstat;
+        const statFunc = followSymlinks ? fs36.stat : fs36.lstat;
         statFunc(file3, (err, stats) => {
           if (err) switch (err.code) {
             case "ENOENT":
@@ -43418,7 +43418,7 @@ var require_dist7 = __commonJS({
           const skipPatterns = Array.isArray(this.options.skip) ? this.options.skip : [this.options.skip];
           this.skipMatchers = skipPatterns.map((skip) => new minimatch.Minimatch(skip, { dot: true }));
         }
-        this.iterator = explore((0, path72.resolve)(cwd || "."), this.options.follow, this.options.stat, this._shouldSkipDirectory.bind(this));
+        this.iterator = explore((0, path73.resolve)(cwd || "."), this.options.follow, this.options.stat, this._shouldSkipDirectory.bind(this));
         this.paused = false;
         this.inactive = false;
         this.aborted = false;
@@ -45376,54 +45376,54 @@ var require_polyfills = __commonJS({
     }
     var chdir;
     module2.exports = patch;
-    function patch(fs35) {
+    function patch(fs36) {
       if (constants3.hasOwnProperty("O_SYMLINK") && process.version.match(/^v0\.6\.[0-2]|^v0\.5\./)) {
-        patchLchmod(fs35);
+        patchLchmod(fs36);
       }
-      if (!fs35.lutimes) {
-        patchLutimes(fs35);
+      if (!fs36.lutimes) {
+        patchLutimes(fs36);
       }
-      fs35.chown = chownFix(fs35.chown);
-      fs35.fchown = chownFix(fs35.fchown);
-      fs35.lchown = chownFix(fs35.lchown);
-      fs35.chmod = chmodFix(fs35.chmod);
-      fs35.fchmod = chmodFix(fs35.fchmod);
-      fs35.lchmod = chmodFix(fs35.lchmod);
-      fs35.chownSync = chownFixSync(fs35.chownSync);
-      fs35.fchownSync = chownFixSync(fs35.fchownSync);
-      fs35.lchownSync = chownFixSync(fs35.lchownSync);
-      fs35.chmodSync = chmodFixSync(fs35.chmodSync);
-      fs35.fchmodSync = chmodFixSync(fs35.fchmodSync);
-      fs35.lchmodSync = chmodFixSync(fs35.lchmodSync);
-      fs35.stat = statFix(fs35.stat);
-      fs35.fstat = statFix(fs35.fstat);
-      fs35.lstat = statFix(fs35.lstat);
-      fs35.statSync = statFixSync(fs35.statSync);
-      fs35.fstatSync = statFixSync(fs35.fstatSync);
-      fs35.lstatSync = statFixSync(fs35.lstatSync);
-      if (fs35.chmod && !fs35.lchmod) {
-        fs35.lchmod = function(path72, mode, cb) {
+      fs36.chown = chownFix(fs36.chown);
+      fs36.fchown = chownFix(fs36.fchown);
+      fs36.lchown = chownFix(fs36.lchown);
+      fs36.chmod = chmodFix(fs36.chmod);
+      fs36.fchmod = chmodFix(fs36.fchmod);
+      fs36.lchmod = chmodFix(fs36.lchmod);
+      fs36.chownSync = chownFixSync(fs36.chownSync);
+      fs36.fchownSync = chownFixSync(fs36.fchownSync);
+      fs36.lchownSync = chownFixSync(fs36.lchownSync);
+      fs36.chmodSync = chmodFixSync(fs36.chmodSync);
+      fs36.fchmodSync = chmodFixSync(fs36.fchmodSync);
+      fs36.lchmodSync = chmodFixSync(fs36.lchmodSync);
+      fs36.stat = statFix(fs36.stat);
+      fs36.fstat = statFix(fs36.fstat);
+      fs36.lstat = statFix(fs36.lstat);
+      fs36.statSync = statFixSync(fs36.statSync);
+      fs36.fstatSync = statFixSync(fs36.fstatSync);
+      fs36.lstatSync = statFixSync(fs36.lstatSync);
+      if (fs36.chmod && !fs36.lchmod) {
+        fs36.lchmod = function(path73, mode, cb) {
           if (cb) process.nextTick(cb);
         };
-        fs35.lchmodSync = function() {
+        fs36.lchmodSync = function() {
         };
       }
-      if (fs35.chown && !fs35.lchown) {
-        fs35.lchown = function(path72, uid, gid, cb) {
+      if (fs36.chown && !fs36.lchown) {
+        fs36.lchown = function(path73, uid, gid, cb) {
           if (cb) process.nextTick(cb);
         };
-        fs35.lchownSync = function() {
+        fs36.lchownSync = function() {
         };
       }
       if (platform2 === "win32") {
-        fs35.rename = typeof fs35.rename !== "function" ? fs35.rename : (function(fs$rename) {
+        fs36.rename = typeof fs36.rename !== "function" ? fs36.rename : (function(fs$rename) {
           function rename2(from, to, cb) {
             var start = Date.now();
             var backoff = 0;
             fs$rename(from, to, function CB(er) {
               if (er && (er.code === "EACCES" || er.code === "EPERM" || er.code === "EBUSY") && Date.now() - start < 6e4) {
                 setTimeout(function() {
-                  fs35.stat(to, function(stater, st) {
+                  fs36.stat(to, function(stater, st) {
                     if (stater && stater.code === "ENOENT")
                       fs$rename(from, to, CB);
                     else
@@ -45439,9 +45439,9 @@ var require_polyfills = __commonJS({
           }
           if (Object.setPrototypeOf) Object.setPrototypeOf(rename2, fs$rename);
           return rename2;
-        })(fs35.rename);
+        })(fs36.rename);
       }
-      fs35.read = typeof fs35.read !== "function" ? fs35.read : (function(fs$read) {
+      fs36.read = typeof fs36.read !== "function" ? fs36.read : (function(fs$read) {
         function read(fd, buffer2, offset, length, position, callback_) {
           var callback;
           if (callback_ && typeof callback_ === "function") {
@@ -45449,22 +45449,22 @@ var require_polyfills = __commonJS({
             callback = function(er, _2, __) {
               if (er && er.code === "EAGAIN" && eagCounter < 10) {
                 eagCounter++;
-                return fs$read.call(fs35, fd, buffer2, offset, length, position, callback);
+                return fs$read.call(fs36, fd, buffer2, offset, length, position, callback);
               }
               callback_.apply(this, arguments);
             };
           }
-          return fs$read.call(fs35, fd, buffer2, offset, length, position, callback);
+          return fs$read.call(fs36, fd, buffer2, offset, length, position, callback);
         }
         if (Object.setPrototypeOf) Object.setPrototypeOf(read, fs$read);
         return read;
-      })(fs35.read);
-      fs35.readSync = typeof fs35.readSync !== "function" ? fs35.readSync : /* @__PURE__ */ (function(fs$readSync) {
+      })(fs36.read);
+      fs36.readSync = typeof fs36.readSync !== "function" ? fs36.readSync : /* @__PURE__ */ (function(fs$readSync) {
         return function(fd, buffer2, offset, length, position) {
           var eagCounter = 0;
           while (true) {
             try {
-              return fs$readSync.call(fs35, fd, buffer2, offset, length, position);
+              return fs$readSync.call(fs36, fd, buffer2, offset, length, position);
             } catch (er) {
               if (er.code === "EAGAIN" && eagCounter < 10) {
                 eagCounter++;
@@ -45474,11 +45474,11 @@ var require_polyfills = __commonJS({
             }
           }
         };
-      })(fs35.readSync);
-      function patchLchmod(fs36) {
-        fs36.lchmod = function(path72, mode, callback) {
-          fs36.open(
-            path72,
+      })(fs36.readSync);
+      function patchLchmod(fs37) {
+        fs37.lchmod = function(path73, mode, callback) {
+          fs37.open(
+            path73,
             constants3.O_WRONLY | constants3.O_SYMLINK,
             mode,
             function(err, fd) {
@@ -45486,80 +45486,80 @@ var require_polyfills = __commonJS({
                 if (callback) callback(err);
                 return;
               }
-              fs36.fchmod(fd, mode, function(err2) {
-                fs36.close(fd, function(err22) {
+              fs37.fchmod(fd, mode, function(err2) {
+                fs37.close(fd, function(err22) {
                   if (callback) callback(err2 || err22);
                 });
               });
             }
           );
         };
-        fs36.lchmodSync = function(path72, mode) {
-          var fd = fs36.openSync(path72, constants3.O_WRONLY | constants3.O_SYMLINK, mode);
+        fs37.lchmodSync = function(path73, mode) {
+          var fd = fs37.openSync(path73, constants3.O_WRONLY | constants3.O_SYMLINK, mode);
           var threw = true;
           var ret;
           try {
-            ret = fs36.fchmodSync(fd, mode);
+            ret = fs37.fchmodSync(fd, mode);
             threw = false;
           } finally {
             if (threw) {
               try {
-                fs36.closeSync(fd);
+                fs37.closeSync(fd);
               } catch (er) {
               }
             } else {
-              fs36.closeSync(fd);
+              fs37.closeSync(fd);
             }
           }
           return ret;
         };
       }
-      function patchLutimes(fs36) {
-        if (constants3.hasOwnProperty("O_SYMLINK") && fs36.futimes) {
-          fs36.lutimes = function(path72, at2, mt, cb) {
-            fs36.open(path72, constants3.O_SYMLINK, function(er, fd) {
+      function patchLutimes(fs37) {
+        if (constants3.hasOwnProperty("O_SYMLINK") && fs37.futimes) {
+          fs37.lutimes = function(path73, at2, mt, cb) {
+            fs37.open(path73, constants3.O_SYMLINK, function(er, fd) {
               if (er) {
                 if (cb) cb(er);
                 return;
               }
-              fs36.futimes(fd, at2, mt, function(er2) {
-                fs36.close(fd, function(er22) {
+              fs37.futimes(fd, at2, mt, function(er2) {
+                fs37.close(fd, function(er22) {
                   if (cb) cb(er2 || er22);
                 });
               });
             });
           };
-          fs36.lutimesSync = function(path72, at2, mt) {
-            var fd = fs36.openSync(path72, constants3.O_SYMLINK);
+          fs37.lutimesSync = function(path73, at2, mt) {
+            var fd = fs37.openSync(path73, constants3.O_SYMLINK);
             var ret;
             var threw = true;
             try {
-              ret = fs36.futimesSync(fd, at2, mt);
+              ret = fs37.futimesSync(fd, at2, mt);
               threw = false;
             } finally {
               if (threw) {
                 try {
-                  fs36.closeSync(fd);
+                  fs37.closeSync(fd);
                 } catch (er) {
                 }
               } else {
-                fs36.closeSync(fd);
+                fs37.closeSync(fd);
               }
             }
             return ret;
           };
-        } else if (fs36.futimes) {
-          fs36.lutimes = function(_a5, _b, _c, cb) {
+        } else if (fs37.futimes) {
+          fs37.lutimes = function(_a5, _b, _c, cb) {
             if (cb) process.nextTick(cb);
           };
-          fs36.lutimesSync = function() {
+          fs37.lutimesSync = function() {
           };
         }
       }
       function chmodFix(orig) {
         if (!orig) return orig;
         return function(target, mode, cb) {
-          return orig.call(fs35, target, mode, function(er) {
+          return orig.call(fs36, target, mode, function(er) {
             if (chownErOk(er)) er = null;
             if (cb) cb.apply(this, arguments);
           });
@@ -45569,7 +45569,7 @@ var require_polyfills = __commonJS({
         if (!orig) return orig;
         return function(target, mode) {
           try {
-            return orig.call(fs35, target, mode);
+            return orig.call(fs36, target, mode);
           } catch (er) {
             if (!chownErOk(er)) throw er;
           }
@@ -45578,7 +45578,7 @@ var require_polyfills = __commonJS({
       function chownFix(orig) {
         if (!orig) return orig;
         return function(target, uid, gid, cb) {
-          return orig.call(fs35, target, uid, gid, function(er) {
+          return orig.call(fs36, target, uid, gid, function(er) {
             if (chownErOk(er)) er = null;
             if (cb) cb.apply(this, arguments);
           });
@@ -45588,7 +45588,7 @@ var require_polyfills = __commonJS({
         if (!orig) return orig;
         return function(target, uid, gid) {
           try {
-            return orig.call(fs35, target, uid, gid);
+            return orig.call(fs36, target, uid, gid);
           } catch (er) {
             if (!chownErOk(er)) throw er;
           }
@@ -45608,13 +45608,13 @@ var require_polyfills = __commonJS({
             }
             if (cb) cb.apply(this, arguments);
           }
-          return options ? orig.call(fs35, target, options, callback) : orig.call(fs35, target, callback);
+          return options ? orig.call(fs36, target, options, callback) : orig.call(fs36, target, callback);
         };
       }
       function statFixSync(orig) {
         if (!orig) return orig;
         return function(target, options) {
-          var stats = options ? orig.call(fs35, target, options) : orig.call(fs35, target);
+          var stats = options ? orig.call(fs36, target, options) : orig.call(fs36, target);
           if (stats) {
             if (stats.uid < 0) stats.uid += 4294967296;
             if (stats.gid < 0) stats.gid += 4294967296;
@@ -45643,16 +45643,16 @@ var require_legacy_streams = __commonJS({
   "node_modules/graceful-fs/legacy-streams.js"(exports2, module2) {
     var Stream = require("stream").Stream;
     module2.exports = legacy;
-    function legacy(fs35) {
+    function legacy(fs36) {
       return {
         ReadStream,
         WriteStream
       };
-      function ReadStream(path72, options) {
-        if (!(this instanceof ReadStream)) return new ReadStream(path72, options);
+      function ReadStream(path73, options) {
+        if (!(this instanceof ReadStream)) return new ReadStream(path73, options);
         Stream.call(this);
         var self2 = this;
-        this.path = path72;
+        this.path = path73;
         this.fd = null;
         this.readable = true;
         this.paused = false;
@@ -45686,7 +45686,7 @@ var require_legacy_streams = __commonJS({
           });
           return;
         }
-        fs35.open(this.path, this.flags, this.mode, function(err, fd) {
+        fs36.open(this.path, this.flags, this.mode, function(err, fd) {
           if (err) {
             self2.emit("error", err);
             self2.readable = false;
@@ -45697,10 +45697,10 @@ var require_legacy_streams = __commonJS({
           self2._read();
         });
       }
-      function WriteStream(path72, options) {
-        if (!(this instanceof WriteStream)) return new WriteStream(path72, options);
+      function WriteStream(path73, options) {
+        if (!(this instanceof WriteStream)) return new WriteStream(path73, options);
         Stream.call(this);
-        this.path = path72;
+        this.path = path73;
         this.fd = null;
         this.writable = true;
         this.flags = "w";
@@ -45725,7 +45725,7 @@ var require_legacy_streams = __commonJS({
         this.busy = false;
         this._queue = [];
         if (this.fd === null) {
-          this._open = fs35.open;
+          this._open = fs36.open;
           this._queue.push([this._open, this.path, this.flags, this.mode, void 0]);
           this.flush();
         }
@@ -45760,7 +45760,7 @@ var require_clone = __commonJS({
 // node_modules/graceful-fs/graceful-fs.js
 var require_graceful_fs = __commonJS({
   "node_modules/graceful-fs/graceful-fs.js"(exports2, module2) {
-    var fs35 = require("fs");
+    var fs36 = require("fs");
     var polyfills = require_polyfills();
     var legacy = require_legacy_streams();
     var clone3 = require_clone();
@@ -45792,12 +45792,12 @@ var require_graceful_fs = __commonJS({
         m = "GFS4: " + m.split(/\n/).join("\nGFS4: ");
         console.error(m);
       };
-    if (!fs35[gracefulQueue]) {
+    if (!fs36[gracefulQueue]) {
       queue = global[gracefulQueue] || [];
-      publishQueue(fs35, queue);
-      fs35.close = (function(fs$close) {
+      publishQueue(fs36, queue);
+      fs36.close = (function(fs$close) {
         function close(fd, cb) {
-          return fs$close.call(fs35, fd, function(err) {
+          return fs$close.call(fs36, fd, function(err) {
             if (!err) {
               resetQueue();
             }
@@ -45809,48 +45809,48 @@ var require_graceful_fs = __commonJS({
           value: fs$close
         });
         return close;
-      })(fs35.close);
-      fs35.closeSync = (function(fs$closeSync) {
+      })(fs36.close);
+      fs36.closeSync = (function(fs$closeSync) {
         function closeSync(fd) {
-          fs$closeSync.apply(fs35, arguments);
+          fs$closeSync.apply(fs36, arguments);
           resetQueue();
         }
         Object.defineProperty(closeSync, previousSymbol, {
           value: fs$closeSync
         });
         return closeSync;
-      })(fs35.closeSync);
+      })(fs36.closeSync);
       if (/\bgfs4\b/i.test(process.env.NODE_DEBUG || "")) {
         process.on("exit", function() {
-          debug2(fs35[gracefulQueue]);
-          require("assert").equal(fs35[gracefulQueue].length, 0);
+          debug2(fs36[gracefulQueue]);
+          require("assert").equal(fs36[gracefulQueue].length, 0);
         });
       }
     }
     var queue;
     if (!global[gracefulQueue]) {
-      publishQueue(global, fs35[gracefulQueue]);
+      publishQueue(global, fs36[gracefulQueue]);
     }
-    module2.exports = patch(clone3(fs35));
-    if (process.env.TEST_GRACEFUL_FS_GLOBAL_PATCH && !fs35.__patched) {
-      module2.exports = patch(fs35);
-      fs35.__patched = true;
+    module2.exports = patch(clone3(fs36));
+    if (process.env.TEST_GRACEFUL_FS_GLOBAL_PATCH && !fs36.__patched) {
+      module2.exports = patch(fs36);
+      fs36.__patched = true;
     }
-    function patch(fs36) {
-      polyfills(fs36);
-      fs36.gracefulify = patch;
-      fs36.createReadStream = createReadStream5;
-      fs36.createWriteStream = createWriteStream2;
-      var fs$readFile = fs36.readFile;
-      fs36.readFile = readFile2;
-      function readFile2(path72, options, cb) {
+    function patch(fs37) {
+      polyfills(fs37);
+      fs37.gracefulify = patch;
+      fs37.createReadStream = createReadStream5;
+      fs37.createWriteStream = createWriteStream2;
+      var fs$readFile = fs37.readFile;
+      fs37.readFile = readFile2;
+      function readFile2(path73, options, cb) {
         if (typeof options === "function")
           cb = options, options = null;
-        return go$readFile(path72, options, cb);
-        function go$readFile(path73, options2, cb2, startTime) {
-          return fs$readFile(path73, options2, function(err) {
+        return go$readFile(path73, options, cb);
+        function go$readFile(path74, options2, cb2, startTime) {
+          return fs$readFile(path74, options2, function(err) {
             if (err && (err.code === "EMFILE" || err.code === "ENFILE"))
-              enqueue([go$readFile, [path73, options2, cb2], err, startTime || Date.now(), Date.now()]);
+              enqueue([go$readFile, [path74, options2, cb2], err, startTime || Date.now(), Date.now()]);
             else {
               if (typeof cb2 === "function")
                 cb2.apply(this, arguments);
@@ -45858,16 +45858,16 @@ var require_graceful_fs = __commonJS({
           });
         }
       }
-      var fs$writeFile = fs36.writeFile;
-      fs36.writeFile = writeFile2;
-      function writeFile2(path72, data, options, cb) {
+      var fs$writeFile = fs37.writeFile;
+      fs37.writeFile = writeFile2;
+      function writeFile2(path73, data, options, cb) {
         if (typeof options === "function")
           cb = options, options = null;
-        return go$writeFile(path72, data, options, cb);
-        function go$writeFile(path73, data2, options2, cb2, startTime) {
-          return fs$writeFile(path73, data2, options2, function(err) {
+        return go$writeFile(path73, data, options, cb);
+        function go$writeFile(path74, data2, options2, cb2, startTime) {
+          return fs$writeFile(path74, data2, options2, function(err) {
             if (err && (err.code === "EMFILE" || err.code === "ENFILE"))
-              enqueue([go$writeFile, [path73, data2, options2, cb2], err, startTime || Date.now(), Date.now()]);
+              enqueue([go$writeFile, [path74, data2, options2, cb2], err, startTime || Date.now(), Date.now()]);
             else {
               if (typeof cb2 === "function")
                 cb2.apply(this, arguments);
@@ -45875,17 +45875,17 @@ var require_graceful_fs = __commonJS({
           });
         }
       }
-      var fs$appendFile = fs36.appendFile;
+      var fs$appendFile = fs37.appendFile;
       if (fs$appendFile)
-        fs36.appendFile = appendFile2;
-      function appendFile2(path72, data, options, cb) {
+        fs37.appendFile = appendFile2;
+      function appendFile2(path73, data, options, cb) {
         if (typeof options === "function")
           cb = options, options = null;
-        return go$appendFile(path72, data, options, cb);
-        function go$appendFile(path73, data2, options2, cb2, startTime) {
-          return fs$appendFile(path73, data2, options2, function(err) {
+        return go$appendFile(path73, data, options, cb);
+        function go$appendFile(path74, data2, options2, cb2, startTime) {
+          return fs$appendFile(path74, data2, options2, function(err) {
             if (err && (err.code === "EMFILE" || err.code === "ENFILE"))
-              enqueue([go$appendFile, [path73, data2, options2, cb2], err, startTime || Date.now(), Date.now()]);
+              enqueue([go$appendFile, [path74, data2, options2, cb2], err, startTime || Date.now(), Date.now()]);
             else {
               if (typeof cb2 === "function")
                 cb2.apply(this, arguments);
@@ -45893,9 +45893,9 @@ var require_graceful_fs = __commonJS({
           });
         }
       }
-      var fs$copyFile = fs36.copyFile;
+      var fs$copyFile = fs37.copyFile;
       if (fs$copyFile)
-        fs36.copyFile = copyFile2;
+        fs37.copyFile = copyFile2;
       function copyFile2(src, dest, flags, cb) {
         if (typeof flags === "function") {
           cb = flags;
@@ -45913,34 +45913,34 @@ var require_graceful_fs = __commonJS({
           });
         }
       }
-      var fs$readdir = fs36.readdir;
-      fs36.readdir = readdir2;
+      var fs$readdir = fs37.readdir;
+      fs37.readdir = readdir2;
       var noReaddirOptionVersions = /^v[0-5]\./;
-      function readdir2(path72, options, cb) {
+      function readdir2(path73, options, cb) {
         if (typeof options === "function")
           cb = options, options = null;
-        var go$readdir = noReaddirOptionVersions.test(process.version) ? function go$readdir2(path73, options2, cb2, startTime) {
-          return fs$readdir(path73, fs$readdirCallback(
-            path73,
+        var go$readdir = noReaddirOptionVersions.test(process.version) ? function go$readdir2(path74, options2, cb2, startTime) {
+          return fs$readdir(path74, fs$readdirCallback(
+            path74,
             options2,
             cb2,
             startTime
           ));
-        } : function go$readdir2(path73, options2, cb2, startTime) {
-          return fs$readdir(path73, options2, fs$readdirCallback(
-            path73,
+        } : function go$readdir2(path74, options2, cb2, startTime) {
+          return fs$readdir(path74, options2, fs$readdirCallback(
+            path74,
             options2,
             cb2,
             startTime
           ));
         };
-        return go$readdir(path72, options, cb);
-        function fs$readdirCallback(path73, options2, cb2, startTime) {
+        return go$readdir(path73, options, cb);
+        function fs$readdirCallback(path74, options2, cb2, startTime) {
           return function(err, files) {
             if (err && (err.code === "EMFILE" || err.code === "ENFILE"))
               enqueue([
                 go$readdir,
-                [path73, options2, cb2],
+                [path74, options2, cb2],
                 err,
                 startTime || Date.now(),
                 Date.now()
@@ -45955,21 +45955,21 @@ var require_graceful_fs = __commonJS({
         }
       }
       if (process.version.substr(0, 4) === "v0.8") {
-        var legStreams = legacy(fs36);
+        var legStreams = legacy(fs37);
         ReadStream = legStreams.ReadStream;
         WriteStream = legStreams.WriteStream;
       }
-      var fs$ReadStream = fs36.ReadStream;
+      var fs$ReadStream = fs37.ReadStream;
       if (fs$ReadStream) {
         ReadStream.prototype = Object.create(fs$ReadStream.prototype);
         ReadStream.prototype.open = ReadStream$open;
       }
-      var fs$WriteStream = fs36.WriteStream;
+      var fs$WriteStream = fs37.WriteStream;
       if (fs$WriteStream) {
         WriteStream.prototype = Object.create(fs$WriteStream.prototype);
         WriteStream.prototype.open = WriteStream$open;
       }
-      Object.defineProperty(fs36, "ReadStream", {
+      Object.defineProperty(fs37, "ReadStream", {
         get: function() {
           return ReadStream;
         },
@@ -45979,7 +45979,7 @@ var require_graceful_fs = __commonJS({
         enumerable: true,
         configurable: true
       });
-      Object.defineProperty(fs36, "WriteStream", {
+      Object.defineProperty(fs37, "WriteStream", {
         get: function() {
           return WriteStream;
         },
@@ -45990,7 +45990,7 @@ var require_graceful_fs = __commonJS({
         configurable: true
       });
       var FileReadStream = ReadStream;
-      Object.defineProperty(fs36, "FileReadStream", {
+      Object.defineProperty(fs37, "FileReadStream", {
         get: function() {
           return FileReadStream;
         },
@@ -46001,7 +46001,7 @@ var require_graceful_fs = __commonJS({
         configurable: true
       });
       var FileWriteStream = WriteStream;
-      Object.defineProperty(fs36, "FileWriteStream", {
+      Object.defineProperty(fs37, "FileWriteStream", {
         get: function() {
           return FileWriteStream;
         },
@@ -46011,7 +46011,7 @@ var require_graceful_fs = __commonJS({
         enumerable: true,
         configurable: true
       });
-      function ReadStream(path72, options) {
+      function ReadStream(path73, options) {
         if (this instanceof ReadStream)
           return fs$ReadStream.apply(this, arguments), this;
         else
@@ -46031,7 +46031,7 @@ var require_graceful_fs = __commonJS({
           }
         });
       }
-      function WriteStream(path72, options) {
+      function WriteStream(path73, options) {
         if (this instanceof WriteStream)
           return fs$WriteStream.apply(this, arguments), this;
         else
@@ -46049,22 +46049,22 @@ var require_graceful_fs = __commonJS({
           }
         });
       }
-      function createReadStream5(path72, options) {
-        return new fs36.ReadStream(path72, options);
+      function createReadStream5(path73, options) {
+        return new fs37.ReadStream(path73, options);
       }
-      function createWriteStream2(path72, options) {
-        return new fs36.WriteStream(path72, options);
+      function createWriteStream2(path73, options) {
+        return new fs37.WriteStream(path73, options);
       }
-      var fs$open = fs36.open;
-      fs36.open = open4;
-      function open4(path72, flags, mode, cb) {
+      var fs$open = fs37.open;
+      fs37.open = open4;
+      function open4(path73, flags, mode, cb) {
         if (typeof mode === "function")
           cb = mode, mode = null;
-        return go$open(path72, flags, mode, cb);
-        function go$open(path73, flags2, mode2, cb2, startTime) {
-          return fs$open(path73, flags2, mode2, function(err, fd) {
+        return go$open(path73, flags, mode, cb);
+        function go$open(path74, flags2, mode2, cb2, startTime) {
+          return fs$open(path74, flags2, mode2, function(err, fd) {
             if (err && (err.code === "EMFILE" || err.code === "ENFILE"))
-              enqueue([go$open, [path73, flags2, mode2, cb2], err, startTime || Date.now(), Date.now()]);
+              enqueue([go$open, [path74, flags2, mode2, cb2], err, startTime || Date.now(), Date.now()]);
             else {
               if (typeof cb2 === "function")
                 cb2.apply(this, arguments);
@@ -46072,20 +46072,20 @@ var require_graceful_fs = __commonJS({
           });
         }
       }
-      return fs36;
+      return fs37;
     }
     function enqueue(elem) {
       debug2("ENQUEUE", elem[0].name, elem[1]);
-      fs35[gracefulQueue].push(elem);
+      fs36[gracefulQueue].push(elem);
       retry2();
     }
     var retryTimer;
     function resetQueue() {
       var now = Date.now();
-      for (var i = 0; i < fs35[gracefulQueue].length; ++i) {
-        if (fs35[gracefulQueue][i].length > 2) {
-          fs35[gracefulQueue][i][3] = now;
-          fs35[gracefulQueue][i][4] = now;
+      for (var i = 0; i < fs36[gracefulQueue].length; ++i) {
+        if (fs36[gracefulQueue][i].length > 2) {
+          fs36[gracefulQueue][i][3] = now;
+          fs36[gracefulQueue][i][4] = now;
         }
       }
       retry2();
@@ -46093,9 +46093,9 @@ var require_graceful_fs = __commonJS({
     function retry2() {
       clearTimeout(retryTimer);
       retryTimer = void 0;
-      if (fs35[gracefulQueue].length === 0)
+      if (fs36[gracefulQueue].length === 0)
         return;
-      var elem = fs35[gracefulQueue].shift();
+      var elem = fs36[gracefulQueue].shift();
       var fn = elem[0];
       var args = elem[1];
       var err = elem[2];
@@ -46117,7 +46117,7 @@ var require_graceful_fs = __commonJS({
           debug2("RETRY", fn.name, args);
           fn.apply(null, args.concat([startTime]));
         } else {
-          fs35[gracefulQueue].push(elem);
+          fs36[gracefulQueue].push(elem);
         }
       }
       if (retryTimer === void 0) {
@@ -46228,16 +46228,16 @@ var require_safe_buffer = __commonJS({
       }
       return Buffer3(arg, encodingOrOffset, length);
     };
-    SafeBuffer.alloc = function(size, fill, encoding) {
+    SafeBuffer.alloc = function(size, fill2, encoding) {
       if (typeof size !== "number") {
         throw new TypeError("Argument must be a number");
       }
       var buf = Buffer3(size);
-      if (fill !== void 0) {
+      if (fill2 !== void 0) {
         if (typeof encoding === "string") {
-          buf.fill(fill, encoding);
+          buf.fill(fill2, encoding);
         } else {
-          buf.fill(fill);
+          buf.fill(fill2);
         }
       } else {
         buf.fill(0);
@@ -48169,22 +48169,22 @@ var require_lazystream = __commonJS({
 // node_modules/normalize-path/index.js
 var require_normalize_path = __commonJS({
   "node_modules/normalize-path/index.js"(exports2, module2) {
-    module2.exports = function(path72, stripTrailing) {
-      if (typeof path72 !== "string") {
+    module2.exports = function(path73, stripTrailing) {
+      if (typeof path73 !== "string") {
         throw new TypeError("expected path to be a string");
       }
-      if (path72 === "\\" || path72 === "/") return "/";
-      var len = path72.length;
-      if (len <= 1) return path72;
+      if (path73 === "\\" || path73 === "/") return "/";
+      var len = path73.length;
+      if (len <= 1) return path73;
       var prefix2 = "";
-      if (len > 4 && path72[3] === "\\") {
-        var ch = path72[2];
-        if ((ch === "?" || ch === ".") && path72.slice(0, 2) === "\\\\") {
-          path72 = path72.slice(2);
+      if (len > 4 && path73[3] === "\\") {
+        var ch = path73[2];
+        if ((ch === "?" || ch === ".") && path73.slice(0, 2) === "\\\\") {
+          path73 = path73.slice(2);
           prefix2 = "//";
         }
       }
-      var segs = path72.split(/[/\\]+/);
+      var segs = path73.split(/[/\\]+/);
       if (stripTrailing !== false && segs[segs.length - 1] === "") {
         segs.pop();
       }
@@ -51573,16 +51573,16 @@ var require_safe_buffer2 = __commonJS({
       }
       return Buffer3(arg, encodingOrOffset, length);
     };
-    SafeBuffer.alloc = function(size, fill, encoding) {
+    SafeBuffer.alloc = function(size, fill2, encoding) {
       if (typeof size !== "number") {
         throw new TypeError("Argument must be a number");
       }
       var buf = Buffer3(size);
-      if (fill !== void 0) {
+      if (fill2 !== void 0) {
         if (typeof encoding === "string") {
-          buf.fill(fill, encoding);
+          buf.fill(fill2, encoding);
         } else {
-          buf.fill(fill);
+          buf.fill(fill2);
         }
       } else {
         buf.fill(0);
@@ -59705,7 +59705,7 @@ var require_index_min = __commonJS({
     exports2.glob = exports2.sync = exports2.iterate = exports2.iterateSync = exports2.stream = exports2.streamSync = exports2.Ignore = exports2.hasMagic = exports2.Glob = exports2.unescape = exports2.escape = void 0;
     exports2.globStreamSync = Tt;
     exports2.globStream = us;
-    exports2.globSync = fs35;
+    exports2.globSync = fs36;
     exports2.globIterateSync = Ft;
     exports2.globIterate = ds;
     var Si = Y();
@@ -59736,7 +59736,7 @@ var require_index_min = __commonJS({
     function us(r, t2 = {}) {
       return new nt.Glob(r, t2).stream();
     }
-    function fs35(r, t2 = {}) {
+    function fs36(r, t2 = {}) {
       return new nt.Glob(r, t2).walkSync();
     }
     async function vi(r, t2 = {}) {
@@ -59752,8 +59752,8 @@ var require_index_min = __commonJS({
     exports2.stream = Object.assign(us, { sync: Tt });
     exports2.iterateSync = Ft;
     exports2.iterate = Object.assign(ds, { sync: Ft });
-    exports2.sync = Object.assign(fs35, { stream: Tt, iterate: Ft });
-    exports2.glob = Object.assign(vi, { glob: vi, globSync: fs35, sync: exports2.sync, globStream: us, stream: exports2.stream, globStreamSync: Tt, streamSync: exports2.streamSync, globIterate: ds, iterate: exports2.iterate, globIterateSync: Ft, iterateSync: exports2.iterateSync, Glob: nt.Glob, hasMagic: Sr.hasMagic, escape: Si.escape, unescape: Si.unescape });
+    exports2.sync = Object.assign(fs36, { stream: Tt, iterate: Ft });
+    exports2.glob = Object.assign(vi, { glob: vi, globSync: fs36, sync: exports2.sync, globStream: us, stream: exports2.stream, globStreamSync: Tt, streamSync: exports2.streamSync, globIterate: ds, iterate: exports2.iterate, globIterateSync: Ft, iterateSync: exports2.iterateSync, Glob: nt.Glob, hasMagic: Sr.hasMagic, escape: Si.escape, unescape: Si.unescape });
     exports2.glob.glob = exports2.glob;
   }
 });
@@ -59761,8 +59761,8 @@ var require_index_min = __commonJS({
 // node_modules/archiver-utils/file.js
 var require_file2 = __commonJS({
   "node_modules/archiver-utils/file.js"(exports2, module2) {
-    var fs35 = require_graceful_fs();
-    var path72 = require("path");
+    var fs36 = require_graceful_fs();
+    var path73 = require("path");
     var flatten = require_flatten();
     var difference = require_difference();
     var union3 = require_union();
@@ -59787,8 +59787,8 @@ var require_file2 = __commonJS({
       return result;
     };
     file3.exists = function() {
-      var filepath = path72.join.apply(path72, arguments);
-      return fs35.existsSync(filepath);
+      var filepath = path73.join.apply(path73, arguments);
+      return fs36.existsSync(filepath);
     };
     file3.expand = function(...args) {
       var options = isPlainObject6(args[0]) ? args.shift() : {};
@@ -59801,12 +59801,12 @@ var require_file2 = __commonJS({
       });
       if (options.filter) {
         matches = matches.filter(function(filepath) {
-          filepath = path72.join(options.cwd || "", filepath);
+          filepath = path73.join(options.cwd || "", filepath);
           try {
             if (typeof options.filter === "function") {
               return options.filter(filepath);
             } else {
-              return fs35.statSync(filepath)[options.filter]();
+              return fs36.statSync(filepath)[options.filter]();
             }
           } catch (e) {
             return false;
@@ -59818,7 +59818,7 @@ var require_file2 = __commonJS({
     file3.expandMapping = function(patterns, destBase, options) {
       options = Object.assign({
         rename: function(destBase2, destPath) {
-          return path72.join(destBase2 || "", destPath);
+          return path73.join(destBase2 || "", destPath);
         }
       }, options);
       var files = [];
@@ -59826,14 +59826,14 @@ var require_file2 = __commonJS({
       file3.expand(options, patterns).forEach(function(src) {
         var destPath = src;
         if (options.flatten) {
-          destPath = path72.basename(destPath);
+          destPath = path73.basename(destPath);
         }
         if (options.ext) {
           destPath = destPath.replace(/(\.[^\/]*)?$/, options.ext);
         }
         var dest = options.rename(destBase, destPath, options);
         if (options.cwd) {
-          src = path72.join(options.cwd, src);
+          src = path73.join(options.cwd, src);
         }
         dest = dest.replace(pathSeparatorRe, "/");
         src = src.replace(pathSeparatorRe, "/");
@@ -59914,8 +59914,8 @@ var require_file2 = __commonJS({
 // node_modules/archiver-utils/index.js
 var require_archiver_utils = __commonJS({
   "node_modules/archiver-utils/index.js"(exports2, module2) {
-    var fs35 = require_graceful_fs();
-    var path72 = require("path");
+    var fs36 = require_graceful_fs();
+    var path73 = require("path");
     var isStream = require_is_stream();
     var lazystream = require_lazystream();
     var normalizePath3 = require_normalize_path();
@@ -59963,7 +59963,7 @@ var require_archiver_utils = __commonJS({
     };
     utils.lazyReadStream = function(filepath) {
       return new lazystream.Readable(function() {
-        return fs35.createReadStream(filepath);
+        return fs36.createReadStream(filepath);
       });
     };
     utils.normalizeInputSource = function(source) {
@@ -59991,7 +59991,7 @@ var require_archiver_utils = __commonJS({
         callback = base;
         base = dirpath;
       }
-      fs35.readdir(dirpath, function(err, list) {
+      fs36.readdir(dirpath, function(err, list) {
         var i = 0;
         var file3;
         var filepath;
@@ -60003,11 +60003,11 @@ var require_archiver_utils = __commonJS({
           if (!file3) {
             return callback(null, results);
           }
-          filepath = path72.join(dirpath, file3);
-          fs35.stat(filepath, function(err2, stats) {
+          filepath = path73.join(dirpath, file3);
+          fs36.stat(filepath, function(err2, stats) {
             results.push({
               path: filepath,
-              relative: path72.relative(base, filepath).replace(/\\/g, "/"),
+              relative: path73.relative(base, filepath).replace(/\\/g, "/"),
               stats
             });
             if (stats && stats.isDirectory()) {
@@ -60066,10 +60066,10 @@ var require_error = __commonJS({
 // node_modules/archiver/lib/core.js
 var require_core5 = __commonJS({
   "node_modules/archiver/lib/core.js"(exports2, module2) {
-    var fs35 = require("fs");
+    var fs36 = require("fs");
     var glob = require_dist7();
     var async = require_async();
-    var path72 = require("path");
+    var path73 = require("path");
     var util3 = require_archiver_utils();
     var inherits = require("util").inherits;
     var ArchiverError = require_error();
@@ -60130,7 +60130,7 @@ var require_core5 = __commonJS({
       data.sourcePath = filepath;
       task.data = data;
       this._entriesCount++;
-      if (data.stats && data.stats instanceof fs35.Stats) {
+      if (data.stats && data.stats instanceof fs36.Stats) {
         task = this._updateQueueTaskWithStats(task, data.stats);
         if (task) {
           if (data.stats.size) {
@@ -60301,7 +60301,7 @@ var require_core5 = __commonJS({
         callback();
         return;
       }
-      fs35.lstat(task.filepath, function(err, stats) {
+      fs36.lstat(task.filepath, function(err, stats) {
         if (this._state.aborted) {
           setImmediate(callback);
           return;
@@ -60344,10 +60344,10 @@ var require_core5 = __commonJS({
         task.data.sourceType = "buffer";
         task.source = Buffer.concat([]);
       } else if (stats.isSymbolicLink() && this._moduleSupports("symlink")) {
-        var linkPath = fs35.readlinkSync(task.filepath);
-        var dirName = path72.dirname(task.filepath);
+        var linkPath = fs36.readlinkSync(task.filepath);
+        var dirName = path73.dirname(task.filepath);
         task.data.type = "symlink";
-        task.data.linkname = path72.relative(dirName, path72.resolve(dirName, linkPath));
+        task.data.linkname = path73.relative(dirName, path73.resolve(dirName, linkPath));
         task.data.sourceType = "buffer";
         task.source = Buffer.concat([]);
       } else {
@@ -61896,8 +61896,8 @@ var require_b4a = __commonJS({
     function isEncoding(encoding) {
       return Buffer.isEncoding(encoding);
     }
-    function alloc(size, fill2, encoding) {
-      return Buffer.alloc(size, fill2, encoding);
+    function alloc(size, fill3, encoding) {
+      return Buffer.alloc(size, fill3, encoding);
     }
     function allocUnsafe(size) {
       return Buffer.allocUnsafe(size);
@@ -61920,7 +61920,7 @@ var require_b4a = __commonJS({
     function equals(a, b) {
       return toBuffer(a).equals(b);
     }
-    function fill(buffer2, value, offset, end, encoding) {
+    function fill2(buffer2, value, offset, end, encoding) {
       return toBuffer(buffer2).fill(value, offset, end, encoding);
     }
     function from(value, encodingOrOffset, length) {
@@ -62013,7 +62013,7 @@ var require_b4a = __commonJS({
       concat: concat2,
       copy,
       equals,
-      fill,
+      fill: fill2,
       from,
       includes,
       indexOf,
@@ -64748,7 +64748,7 @@ var require_traverse = __commonJS({
       })(this.value);
     };
     function walk(root, cb, immutable) {
-      var path72 = [];
+      var path73 = [];
       var parents = [];
       var alive = true;
       return (function walker(node_) {
@@ -64757,11 +64757,11 @@ var require_traverse = __commonJS({
         var state3 = {
           node: node3,
           node_,
-          path: [].concat(path72),
+          path: [].concat(path73),
           parent: parents.slice(-1)[0],
-          key: path72.slice(-1)[0],
-          isRoot: path72.length === 0,
-          level: path72.length,
+          key: path73.slice(-1)[0],
+          isRoot: path73.length === 0,
+          level: path73.length,
           circular: null,
           update: function(x) {
             if (!state3.isRoot) {
@@ -64816,7 +64816,7 @@ var require_traverse = __commonJS({
           parents.push(state3);
           var keys = Object.keys(state3.node);
           keys.forEach(function(key, i2) {
-            path72.push(key);
+            path73.push(key);
             if (modifiers.pre) modifiers.pre.call(state3, state3.node[key], key);
             var child = walker(state3.node[key]);
             if (immutable && Object.hasOwnProperty.call(state3.node, key)) {
@@ -64825,7 +64825,7 @@ var require_traverse = __commonJS({
             child.isLast = i2 == keys.length - 1;
             child.isFirst = i2 == 0;
             if (modifiers.post) modifiers.post.call(state3, child);
-            path72.pop();
+            path73.pop();
           });
           parents.pop();
         }
@@ -65038,7 +65038,7 @@ var require_buffers = __commonJS({
         this.length += reps[i].length;
       }
       var removed = new Buffers();
-      var bytes = 0;
+      var bytes2 = 0;
       var startBytes = 0;
       for (var ii = 0; ii < buffers.length && startBytes + buffers[ii].length < index; ii++) {
         startBytes += buffers[ii].length;
@@ -65253,9 +65253,9 @@ var require_binary2 = __commonJS({
     exports2.stream = function(input3) {
       if (input3) return exports2.apply(null, arguments);
       var pending = null;
-      function getBytes(bytes, cb, skip) {
+      function getBytes(bytes2, cb, skip) {
         pending = {
-          bytes,
+          bytes: bytes2,
           skip,
           cb: function(buf) {
             pending = null;
@@ -65273,19 +65273,19 @@ var require_binary2 = __commonJS({
         if (typeof pending === "function") {
           pending();
         } else {
-          var bytes = offset + pending.bytes;
-          if (buffers.length >= bytes) {
+          var bytes2 = offset + pending.bytes;
+          if (buffers.length >= bytes2) {
             var buf;
             if (offset == null) {
-              buf = buffers.splice(0, bytes);
+              buf = buffers.splice(0, bytes2);
               if (!pending.skip) {
                 buf = buf.slice();
               }
             } else {
               if (!pending.skip) {
-                buf = buffers.slice(offset, bytes);
+                buf = buffers.slice(offset, bytes2);
               }
-              offset = bytes;
+              offset = bytes2;
             }
             if (pending.skip) {
               pending.cb();
@@ -65299,9 +65299,9 @@ var require_binary2 = __commonJS({
         function next() {
           if (!done) saw.next();
         }
-        var self2 = words(function(bytes, cb) {
+        var self2 = words(function(bytes2, cb) {
           return function(name) {
-            getBytes(bytes, function(buf) {
+            getBytes(bytes2, function(buf) {
               vars.set(name, cb(buf));
               next();
             });
@@ -65339,20 +65339,20 @@ var require_binary2 = __commonJS({
             }.bind(this));
           }, vars.store);
         };
-        self2.buffer = function(name, bytes) {
-          if (typeof bytes === "string") {
-            bytes = vars.get(bytes);
+        self2.buffer = function(name, bytes2) {
+          if (typeof bytes2 === "string") {
+            bytes2 = vars.get(bytes2);
           }
-          getBytes(bytes, function(buf) {
+          getBytes(bytes2, function(buf) {
             vars.set(name, buf);
             next();
           });
         };
-        self2.skip = function(bytes) {
-          if (typeof bytes === "string") {
-            bytes = vars.get(bytes);
+        self2.skip = function(bytes2) {
+          if (typeof bytes2 === "string") {
+            bytes2 = vars.get(bytes2);
           }
-          getBytes(bytes, function() {
+          getBytes(bytes2, function() {
             next();
           });
         };
@@ -65421,11 +65421,11 @@ var require_binary2 = __commonJS({
       return stream4;
     };
     exports2.parse = function parse10(buffer2) {
-      var self2 = words(function(bytes, cb) {
+      var self2 = words(function(bytes2, cb) {
         return function(name) {
-          if (offset + bytes <= buffer2.length) {
-            var buf = buffer2.slice(offset, offset + bytes);
-            offset += bytes;
+          if (offset + bytes2 <= buffer2.length) {
+            var buf = buffer2.slice(offset, offset + bytes2);
+            offset += bytes2;
             vars.set(name, cb(buf));
           } else {
             vars.set(name, null);
@@ -65469,11 +65469,11 @@ var require_binary2 = __commonJS({
         vars.set(name, buf);
         return self2;
       };
-      self2.skip = function(bytes) {
-        if (typeof bytes === "string") {
-          bytes = vars.get(bytes);
+      self2.skip = function(bytes2) {
+        if (typeof bytes2 === "string") {
+          bytes2 = vars.get(bytes2);
         }
-        offset += bytes;
+        offset += bytes2;
         return self2;
       };
       self2.scan = function(name, search) {
@@ -65506,42 +65506,42 @@ var require_binary2 = __commonJS({
       };
       return self2;
     };
-    function decodeLEu(bytes) {
+    function decodeLEu(bytes2) {
       var acc = 0;
-      for (var i = 0; i < bytes.length; i++) {
-        acc += Math.pow(256, i) * bytes[i];
+      for (var i = 0; i < bytes2.length; i++) {
+        acc += Math.pow(256, i) * bytes2[i];
       }
       return acc;
     }
-    function decodeBEu(bytes) {
+    function decodeBEu(bytes2) {
       var acc = 0;
-      for (var i = 0; i < bytes.length; i++) {
-        acc += Math.pow(256, bytes.length - i - 1) * bytes[i];
+      for (var i = 0; i < bytes2.length; i++) {
+        acc += Math.pow(256, bytes2.length - i - 1) * bytes2[i];
       }
       return acc;
     }
-    function decodeBEs(bytes) {
-      var val = decodeBEu(bytes);
-      if ((bytes[0] & 128) == 128) {
-        val -= Math.pow(256, bytes.length);
+    function decodeBEs(bytes2) {
+      var val = decodeBEu(bytes2);
+      if ((bytes2[0] & 128) == 128) {
+        val -= Math.pow(256, bytes2.length);
       }
       return val;
     }
-    function decodeLEs(bytes) {
-      var val = decodeLEu(bytes);
-      if ((bytes[bytes.length - 1] & 128) == 128) {
-        val -= Math.pow(256, bytes.length);
+    function decodeLEs(bytes2) {
+      var val = decodeLEu(bytes2);
+      if ((bytes2[bytes2.length - 1] & 128) == 128) {
+        val -= Math.pow(256, bytes2.length);
       }
       return val;
     }
     function words(decode5) {
       var self2 = {};
-      [1, 2, 4, 8].forEach(function(bytes) {
-        var bits = bytes * 8;
-        self2["word" + bits + "le"] = self2["word" + bits + "lu"] = decode5(bytes, decodeLEu);
-        self2["word" + bits + "ls"] = decode5(bytes, decodeLEs);
-        self2["word" + bits + "be"] = self2["word" + bits + "bu"] = decode5(bytes, decodeBEu);
-        self2["word" + bits + "bs"] = decode5(bytes, decodeBEs);
+      [1, 2, 4, 8].forEach(function(bytes2) {
+        var bits = bytes2 * 8;
+        self2["word" + bits + "le"] = self2["word" + bits + "lu"] = decode5(bytes2, decodeLEu);
+        self2["word" + bits + "ls"] = decode5(bytes2, decodeLEs);
+        self2["word" + bits + "be"] = self2["word" + bits + "bu"] = decode5(bytes2, decodeBEu);
+        self2["word" + bits + "bs"] = decode5(bytes2, decodeBEs);
       });
       self2.word8 = self2.word8u = self2.word8be;
       self2.word8s = self2.word8bs;
@@ -65846,11 +65846,11 @@ var require_unzip_stream = __commonJS({
           return requiredLength;
         case states.CENTRAL_DIRECTORY_FILE_HEADER_SUFFIX:
           var isUtf8 = (this.parsedEntity.flags & 2048) !== 0;
-          var path72 = this._decodeString(chunk2.slice(0, this.parsedEntity.fileNameLength), isUtf8);
+          var path73 = this._decodeString(chunk2.slice(0, this.parsedEntity.fileNameLength), isUtf8);
           var extraDataBuffer = chunk2.slice(this.parsedEntity.fileNameLength, this.parsedEntity.fileNameLength + this.parsedEntity.extraFieldLength);
           var extra = this._readExtraFields(extraDataBuffer);
           if (extra && extra.parsed && extra.parsed.path && !isUtf8) {
-            path72 = extra.parsed.path;
+            path73 = extra.parsed.path;
           }
           this.parsedEntity.extra = extra.parsed;
           var isUnix = (this.parsedEntity.versionMadeBy & 65280) >> 8 === 3;
@@ -65862,7 +65862,7 @@ var require_unzip_stream = __commonJS({
           }
           if (this.options.debug) {
             const debugObj2 = Object.assign({}, this.parsedEntity, {
-              path: path72,
+              path: path73,
               flags: "0x" + this.parsedEntity.flags.toString(16),
               unixAttrs: unixAttrs && "0" + unixAttrs.toString(8),
               isSymlink,
@@ -66299,8 +66299,8 @@ var require_parser_stream = __commonJS({
 // node_modules/mkdirp/index.js
 var require_mkdirp = __commonJS({
   "node_modules/mkdirp/index.js"(exports2, module2) {
-    var path72 = require("path");
-    var fs35 = require("fs");
+    var path73 = require("path");
+    var fs36 = require("fs");
     var _0777 = parseInt("0777", 8);
     module2.exports = mkdirP.mkdirp = mkdirP.mkdirP = mkdirP;
     function mkdirP(p, opts, f, made) {
@@ -66311,7 +66311,7 @@ var require_mkdirp = __commonJS({
         opts = { mode: opts };
       }
       var mode = opts.mode;
-      var xfs = opts.fs || fs35;
+      var xfs = opts.fs || fs36;
       if (mode === void 0) {
         mode = _0777;
       }
@@ -66319,7 +66319,7 @@ var require_mkdirp = __commonJS({
       var cb = f || /* istanbul ignore next */
       function() {
       };
-      p = path72.resolve(p);
+      p = path73.resolve(p);
       xfs.mkdir(p, mode, function(er) {
         if (!er) {
           made = made || p;
@@ -66327,8 +66327,8 @@ var require_mkdirp = __commonJS({
         }
         switch (er.code) {
           case "ENOENT":
-            if (path72.dirname(p) === p) return cb(er);
-            mkdirP(path72.dirname(p), opts, function(er2, made2) {
+            if (path73.dirname(p) === p) return cb(er);
+            mkdirP(path73.dirname(p), opts, function(er2, made2) {
               if (er2) cb(er2, made2);
               else mkdirP(p, opts, cb, made2);
             });
@@ -66350,19 +66350,19 @@ var require_mkdirp = __commonJS({
         opts = { mode: opts };
       }
       var mode = opts.mode;
-      var xfs = opts.fs || fs35;
+      var xfs = opts.fs || fs36;
       if (mode === void 0) {
         mode = _0777;
       }
       if (!made) made = null;
-      p = path72.resolve(p);
+      p = path73.resolve(p);
       try {
         xfs.mkdirSync(p, mode);
         made = made || p;
       } catch (err0) {
         switch (err0.code) {
           case "ENOENT":
-            made = sync(path72.dirname(p), opts, made);
+            made = sync(path73.dirname(p), opts, made);
             sync(p, opts, made);
             break;
           // In the case of any other error, just see if there's a dir
@@ -66387,8 +66387,8 @@ var require_mkdirp = __commonJS({
 // node_modules/unzip-stream/lib/extract.js
 var require_extract2 = __commonJS({
   "node_modules/unzip-stream/lib/extract.js"(exports2, module2) {
-    var fs35 = require("fs");
-    var path72 = require("path");
+    var fs36 = require("fs");
+    var path73 = require("path");
     var util3 = require("util");
     var mkdirp = require_mkdirp();
     var Transform3 = require("stream").Transform;
@@ -66430,11 +66430,11 @@ var require_extract2 = __commonJS({
     };
     Extract.prototype._processEntry = function(entry) {
       var self2 = this;
-      var destPath = path72.join(this.opts.path, entry.path);
-      var directory = entry.isDirectory ? destPath : path72.dirname(destPath);
+      var destPath = path73.join(this.opts.path, entry.path);
+      var directory = entry.isDirectory ? destPath : path73.dirname(destPath);
       this.unfinishedEntries++;
       var writeFileFn = function() {
-        var pipedStream = fs35.createWriteStream(destPath);
+        var pipedStream = fs36.createWriteStream(destPath);
         pipedStream.on("close", function() {
           self2.unfinishedEntries--;
           self2._notifyAwaiter();
@@ -67802,8 +67802,8 @@ __export(index_exports, {
   runAction: () => runAction
 });
 module.exports = __toCommonJS(index_exports);
-var import_promises31 = __toESM(require("node:fs/promises"), 1);
-var import_node_path70 = __toESM(require("node:path"), 1);
+var import_promises32 = __toESM(require("node:fs/promises"), 1);
+var import_node_path71 = __toESM(require("node:path"), 1);
 
 // node_modules/@actions/core/lib/command.js
 var os = __toESM(require("os"), 1);
@@ -72489,6 +72489,10 @@ var config_schema_default = {
       enum: ["prototype", "pilot", "production"],
       description: "Manufacturing release context that controls severity thresholds, required artifacts, and waiver behavior."
     },
+    ruleProfile: {
+      enum: ["first-run", "standard"],
+      description: "Keeps the checks of a project without settings (first-run) or names the strict ones (standard, the default with a settings file). A release mode always means standard."
+    },
     plugins: {
       type: "array",
       items: {
@@ -73229,8 +73233,8 @@ async function readTextFile(file3) {
   const text = await import_promises.default.readFile(file3, "utf8");
   return text.codePointAt(0) === 65279 ? text.slice(1) : text;
 }
-function withinLimit(value, bytes, maxBytes) {
-  return bytes > maxBytes ? { status: "tooLarge", bytes } : { status: "ok", value, bytes };
+function withinLimit(value, bytes2, maxBytes) {
+  return bytes2 > maxBytes ? { status: "tooLarge", bytes: bytes2 } : { status: "ok", value, bytes: bytes2 };
 }
 async function readTextFileLimited(file3, maxBytes) {
   const read = await readBinaryFileLimited(file3, maxBytes);
@@ -73413,6 +73417,10 @@ function enabled(context5, id) {
 }
 function filtered(context5, id) {
   return context5.options.rules.length === 0 || context5.options.rules.includes(id);
+}
+function nothingToCheck(context5, reason) {
+  context5.nothingToCheck?.(reason);
+  return [];
 }
 function shouldRun(context5, id) {
   return enabled(context5, id) && filtered(context5, id);
@@ -74063,13 +74071,13 @@ function parseTransformPlacement(node3) {
   const scaleNodes = directChildLists(node3, "scale");
   if (node3.children.length !== 1 + translateNodes.length + rotateNodes.length + scaleNodes.length) return void 0;
   const translate2 = exactlyOne(translateNodes);
-  const rotate2 = exactlyOne(rotateNodes);
+  const rotate3 = exactlyOne(rotateNodes);
   const scale = exactlyOne(scaleNodes);
-  if (translate2.kind !== "one" || scale.kind !== "one" || rotate2.kind === "many") return void 0;
+  if (translate2.kind !== "one" || scale.kind !== "one" || rotate3.kind === "many") return void 0;
   const translatePair = parseScalarPair(translate2.value);
   if (!translatePair || !isUnitScale(scale.value)) return void 0;
-  if (rotate2.kind === "zero") return { x: translatePair[0], y: translatePair[1] };
-  const rotation = parseRotation(rotate2.value);
+  if (rotate3.kind === "zero") return { x: translatePair[0], y: translatePair[1] };
+  const rotation = parseRotation(rotate3.value);
   return rotation === void 0 ? void 0 : { x: translatePair[0], y: translatePair[1], rotation };
 }
 function verifiedFootprintPlacement(footprint) {
@@ -74122,20 +74130,20 @@ function reversed(primitive) {
 }
 function joinPrimitives(primitives) {
   const rest = [...primitives];
-  let path72 = "";
+  let path73 = "";
   for (let first = rest.shift(); first; first = rest.shift()) {
     const [start, firstEnd] = ends(first);
     let end = firstEnd;
-    path72 += `M${at(start)}${segment(first)}`;
+    path73 += `M${at(start)}${segment(first)}`;
     while (!near(end, start)) {
       const next = takeNext(rest, end);
       if (!next) return void 0;
-      path72 += segment(next);
+      path73 += segment(next);
       end = ends(next)[1];
     }
-    path72 += "Z";
+    path73 += "Z";
   }
-  return path72;
+  return path73;
 }
 function takeNext(rest, from) {
   const index = rest.findIndex((primitive) => ends(primitive).some((end) => near(end, from)));
@@ -74252,18 +74260,18 @@ function legacyArc(centre, first, angle) {
   return { kind: "arc", start: first, mid: turned(angle / 2), end: turned(angle) };
 }
 function polyPrimitive(list) {
-  for (const points of polygonPointSets(list)) {
-    if (points.length >= 3) return { kind: "poly", points };
+  for (const points2 of polygonPointSets(list)) {
+    if (points2.length >= 3) return { kind: "poly", points: points2 };
   }
   return void 0;
 }
 function curvePrimitive(list) {
-  const points = polygonPointSets(list).at(0);
-  if (points?.length !== 4) return void 0;
-  const p0 = points.at(0);
-  const p1 = points.at(1);
-  const p2 = points.at(2);
-  const p3 = points.at(3);
+  const points2 = polygonPointSets(list).at(0);
+  if (points2?.length !== 4) return void 0;
+  const p0 = points2.at(0);
+  const p1 = points2.at(1);
+  const p2 = points2.at(2);
+  const p3 = points2.at(3);
   if (!p0 || !p1 || !p2 || !p3) return void 0;
   return { kind: "curve", p0, p1, p2, p3 };
 }
@@ -74289,55 +74297,55 @@ function outlineBounds(primitives) {
   let minY = Number.POSITIVE_INFINITY;
   let maxX = Number.NEGATIVE_INFINITY;
   let maxY = Number.NEGATIVE_INFINITY;
-  const add = (point) => {
+  const add2 = (point) => {
     if (point.x < minX) minX = point.x;
     if (point.y < minY) minY = point.y;
     if (point.x > maxX) maxX = point.x;
     if (point.y > maxY) maxY = point.y;
   };
   for (const primitive of primitives) {
-    addPrimitiveBounds(primitive, add);
+    addPrimitiveBounds(primitive, add2);
   }
   if (!Number.isFinite(minX) || maxX <= minX || maxY <= minY) return void 0;
   return { minX, minY, maxX, maxY };
 }
-function addPrimitiveBounds(primitive, add) {
+function addPrimitiveBounds(primitive, add2) {
   if (primitive.kind === "line" || primitive.kind === "rect") {
-    add(primitive.start);
-    add(primitive.end);
+    add2(primitive.start);
+    add2(primitive.end);
     return;
   }
   if (primitive.kind === "circle") {
-    add({ x: primitive.center.x - primitive.radius, y: primitive.center.y - primitive.radius });
-    add({ x: primitive.center.x + primitive.radius, y: primitive.center.y + primitive.radius });
+    add2({ x: primitive.center.x - primitive.radius, y: primitive.center.y - primitive.radius });
+    add2({ x: primitive.center.x + primitive.radius, y: primitive.center.y + primitive.radius });
     return;
   }
   if (primitive.kind === "arc") {
-    addArcBounds(primitive, add);
+    addArcBounds(primitive, add2);
     return;
   }
   if (primitive.kind === "poly") {
-    for (const point of primitive.points) add(point);
+    for (const point of primitive.points) add2(point);
     return;
   }
-  for (const point of cubicBounds(primitive.p0, primitive.p1, primitive.p2, primitive.p3)) add(point);
+  for (const point of cubicBounds(primitive.p0, primitive.p1, primitive.p2, primitive.p3)) add2(point);
 }
-function addArcBounds(arc, add) {
+function addArcBounds(arc, add2) {
   const info2 = arcInfo(arc);
   if (!info2) {
-    add(arc.start);
-    add(arc.mid);
-    add(arc.end);
+    add2(arc.start);
+    add2(arc.mid);
+    add2(arc.end);
     return;
   }
-  add(arc.start);
-  add(arc.end);
+  add2(arc.start);
+  add2(arc.end);
   const base = Math.atan2(arc.start.y - info2.center.y, arc.start.x - info2.center.x);
   const candidates = cardinalPoints(info2.center, info2.radius);
   for (const candidate of candidates) {
     const angle = Math.atan2(candidate.y - info2.center.y, candidate.x - info2.center.x);
     const delta = info2.sweep === 1 ? positiveModulo(angle - base) : positiveModulo(base - angle);
-    if (delta <= info2.span + 1e-9) add(candidate);
+    if (delta <= info2.span + 1e-9) add2(candidate);
   }
 }
 function cardinalPoints(center, radius) {
@@ -74410,6 +74418,253 @@ function cubicExtrema(p0, p1, p2, p3) {
 function cubicAt(p0, p1, p2, p3, t2) {
   const inv = 1 - t2;
   return inv * inv * inv * p0 + 3 * inv * inv * t2 * p1 + 3 * inv * t2 * t2 * p2 + t2 * t2 * t2 * p3;
+}
+
+// src/kicad/copper-coverage.ts
+var CIRCLE_SIDES = 32;
+var CIRCLE_SCALE = Math.sqrt(2 * Math.PI / (CIRCLE_SIDES * Math.sin(2 * Math.PI / CIRCLE_SIDES)));
+var SMALLEST_CELL_MM = 0.025;
+var CELLS = 1e6;
+function copperAreas(model, layers2) {
+  const board = { layers: [...layers2], copper: /* @__PURE__ */ new Map(), holes: [] };
+  collectZones(model, board);
+  collectTracks(model, board);
+  collectVias(model, board);
+  collectPads(model, board);
+  return paint(board);
+}
+function add(board, layer, shape) {
+  const shapes = board.copper.get(layer);
+  if (shapes) shapes.push(shape);
+  else board.copper.set(layer, [shape]);
+}
+function copperLayersOf(list, board) {
+  const several = directChildLists(list, "layers")[0];
+  const names = several ? several.children.slice(1).map((_2, index) => listValue(several, index + 1) ?? "") : [listChildValue(list, "layer") ?? ""];
+  return names.flatMap((name) => {
+    if (name === "*.Cu") return board.layers;
+    if (name === "F&B.Cu") return ["F.Cu", "B.Cu"];
+    return board.layers.includes(name) || name.endsWith(".Cu") ? [name] : [];
+  });
+}
+function collectZones(model, board) {
+  for (const zone of findKiCadLists(model, "zone")) {
+    for (const polygon of findKiCadLists(zone, "filled_polygon")) {
+      const rings = findKiCadLists(polygon, "pts").map(points).filter((ring2) => ring2.length >= 3);
+      if (rings.length === 0) continue;
+      for (const layer of copperLayersOf(listChildValue(polygon, "layer") ? polygon : zone, board)) {
+        add(board, layer, rings);
+      }
+    }
+  }
+}
+function collectTracks(model, board) {
+  for (const head of ["segment", "arc", "gr_line"]) {
+    for (const track of findKiCadLists(model, head)) {
+      const stroke = directChildLists(track, "stroke")[0];
+      const width = numberAt(directChildLists(stroke ?? track, "width")[0], 1);
+      const start = pointOf(track, "start");
+      const end = pointOf(track, "end");
+      if (!width || !start || !end) continue;
+      const mid = pointOf(track, "mid");
+      const path73 = mid ? [start, mid, end] : [start, end];
+      for (const layer of copperLayersOf(track, board)) {
+        for (let index = 1; index < path73.length; index += 1) {
+          add(board, layer, [capsule(path73[index - 1], path73[index], width / 2)]);
+        }
+      }
+    }
+  }
+  for (const polygon of findKiCadLists(model, "gr_poly")) {
+    const ring2 = points(directChildLists(polygon, "pts")[0] ?? polygon);
+    if (ring2.length < 3) continue;
+    for (const layer of copperLayersOf(polygon, board)) add(board, layer, [ring2]);
+  }
+}
+function collectVias(model, board) {
+  for (const via of findKiCadLists(model, "via")) {
+    const at2 = pointOf(via, "at");
+    const size = numberAt(directChildLists(via, "size")[0], 1);
+    if (!at2 || !size) continue;
+    for (const layer of viaLayers(via, board)) add(board, layer, [capsule(at2, at2, size / 2)]);
+    const drill = numberAt(directChildLists(via, "drill")[0], 1);
+    if (drill) board.holes.push([capsule(at2, at2, drill / 2)]);
+  }
+}
+function viaLayers(via, board) {
+  const ends2 = copperLayersOf(via, board);
+  const positions = ends2.map((layer) => board.layers.indexOf(layer)).filter((index) => index >= 0);
+  if (positions.length < 2) return ends2;
+  return board.layers.slice(Math.min(...positions), Math.max(...positions) + 1);
+}
+function collectPads(model, board) {
+  for (const footprint of findKiCadLists(model, "footprint")) {
+    const at2 = directChildLists(footprint, "at")[0];
+    const origin = { x: numberAt(at2, 1) ?? 0, y: numberAt(at2, 2) ?? 0 };
+    const turn = numberAt(at2, 3) ?? 0;
+    for (const pad of directChildLists(footprint, "pad")) addPad(pad, origin, turn, board);
+  }
+}
+function addPad(pad, origin, turn, board) {
+  const at2 = directChildLists(pad, "at")[0];
+  const size = directChildLists(pad, "size")[0];
+  const width = numberAt(size, 1);
+  const height = numberAt(size, 2);
+  if (!width || !height) return;
+  const offset = rotate2({ x: numberAt(at2, 1) ?? 0, y: numberAt(at2, 2) ?? 0 }, turn);
+  const center = { x: origin.x + offset.x, y: origin.y + offset.y };
+  const angle = numberAt(at2, 3) ?? 0;
+  const place = (point) => {
+    const turned = rotate2(point, angle);
+    return { x: center.x + turned.x, y: center.y + turned.y };
+  };
+  addHole(pad, place, board);
+  if (listValue(pad, 2) === "np_thru_hole") return;
+  const outline = padOutline(pad, width, height).map(place);
+  for (const layer of copperLayersOf(pad, board)) add(board, layer, [outline]);
+}
+function addHole(pad, place, board) {
+  const drill = directChildLists(pad, "drill")[0];
+  if (!drill) return;
+  const oval = listValue(drill, 1) === "oval";
+  const width = numberAt(drill, oval ? 2 : 1);
+  if (!width) return;
+  const height = (oval ? numberAt(drill, 3) : void 0) ?? width;
+  board.holes.push([stadium(width, height).map(place)]);
+}
+function padOutline(pad, width, height) {
+  const shape = listValue(pad, 3);
+  if (shape === "circle" || shape === "oval") return stadium(width, height);
+  const ratio = numberAt(directChildLists(pad, "roundrect_rratio")[0], 1) ?? 0;
+  const radius = shape === "roundrect" ? ratio * Math.min(width, height) : 0;
+  return roundedRectangle(width, height, radius);
+}
+function stadium(width, height) {
+  const radius = Math.min(width, height) / 2;
+  const reach = (Math.max(width, height) - Math.min(width, height)) / 2;
+  const along = width >= height ? { x: reach, y: 0 } : { x: 0, y: reach };
+  return capsule({ x: -along.x, y: -along.y }, along, radius);
+}
+function roundedRectangle(width, height, radius) {
+  const x = width / 2;
+  const y = height / 2;
+  if (radius <= 0) {
+    return [
+      { x: -x, y: -y },
+      { x, y: -y },
+      { x, y },
+      { x: -x, y }
+    ];
+  }
+  const corners = [
+    [x - radius, y - radius, 0],
+    [-x + radius, y - radius, 90],
+    [-x + radius, -y + radius, 180],
+    [x - radius, -y + radius, 270]
+  ];
+  return corners.flatMap(
+    ([cx, cy, from]) => Array.from({ length: CIRCLE_SIDES / 4 + 1 }, (_2, step) => {
+      const angle = (from + step * 360 / CIRCLE_SIDES) * Math.PI / 180;
+      return { x: cx + radius * Math.cos(angle), y: cy + radius * Math.sin(angle) };
+    })
+  );
+}
+function capsule(from, to, radius) {
+  const scaled = radius * CIRCLE_SCALE;
+  const direction = Math.atan2(to.y - from.y, to.x - from.x);
+  const half = CIRCLE_SIDES / 2;
+  const end = (center, start) => Array.from({ length: half + 1 }, (_2, step) => {
+    const angle = start + step * Math.PI / half;
+    return { x: center.x + scaled * Math.cos(angle), y: center.y + scaled * Math.sin(angle) };
+  });
+  return [...end(to, direction - Math.PI / 2), ...end(from, direction + Math.PI / 2)];
+}
+function rotate2(point, degrees) {
+  const angle = degrees * Math.PI / 180;
+  return {
+    x: point.x * Math.cos(angle) + point.y * Math.sin(angle),
+    y: -point.x * Math.sin(angle) + point.y * Math.cos(angle)
+  };
+}
+function paint(board) {
+  const grid = gridFor([...board.copper.values()].flat());
+  const areas = /* @__PURE__ */ new Map();
+  if (!grid) return areas;
+  const cells = new Uint8Array(grid.columns * grid.rows);
+  for (const [layer, shapes] of board.copper) {
+    cells.fill(0);
+    for (const shape of shapes) fill(cells, grid, shape, 1);
+    for (const hole of board.holes) fill(cells, grid, hole, 0);
+    let painted = 0;
+    for (const value of cells) painted += value;
+    if (painted > 0) areas.set(layer, painted * grid.cell * grid.cell);
+  }
+  return areas;
+}
+function gridFor(shapes) {
+  let left = Number.POSITIVE_INFINITY;
+  let top = Number.POSITIVE_INFINITY;
+  let right = Number.NEGATIVE_INFINITY;
+  let bottom = Number.NEGATIVE_INFINITY;
+  for (const shape of shapes) {
+    for (const point of shape[0] ?? []) {
+      left = Math.min(left, point.x);
+      right = Math.max(right, point.x);
+      top = Math.min(top, point.y);
+      bottom = Math.max(bottom, point.y);
+    }
+  }
+  if (!(right > left && bottom > top)) return void 0;
+  const cell = Math.max(SMALLEST_CELL_MM, Math.sqrt((right - left) * (bottom - top) / CELLS));
+  return { left, top, cell, columns: Math.ceil((right - left) / cell), rows: Math.ceil((bottom - top) / cell) };
+}
+function fill(cells, grid, shape, value) {
+  const crossings = /* @__PURE__ */ new Map();
+  for (const ring2 of shape) {
+    for (let index = 0; index < ring2.length; index += 1) {
+      cross(crossings, grid, ring2[index], ring2[(index + 1) % ring2.length]);
+    }
+  }
+  const column = (x) => Math.min(grid.columns, Math.max(0, Math.ceil((x - grid.left) / grid.cell - 0.5)));
+  for (const [row, found] of crossings) {
+    found.sort((a, b) => a - b);
+    for (let index = 0; index + 1 < found.length; index += 2) {
+      const start = row * grid.columns;
+      cells.fill(value, start + column(found[index]), start + column(found[index + 1]));
+    }
+  }
+}
+function cross(crossings, grid, a, b) {
+  if (a.y === b.y) return;
+  const [low, high] = a.y < b.y ? [a, b] : [b, a];
+  const first = Math.max(0, Math.ceil((low.y - grid.top) / grid.cell - 0.5));
+  const end = Math.min(grid.rows, Math.ceil((high.y - grid.top) / grid.cell - 0.5));
+  for (let row = first; row < end; row += 1) {
+    const y = grid.top + (row + 0.5) * grid.cell;
+    const x = low.x + (y - low.y) / (high.y - low.y) * (high.x - low.x);
+    const found = crossings.get(row);
+    if (found) found.push(x);
+    else crossings.set(row, [x]);
+  }
+}
+function points(list) {
+  return list.children.flatMap((child) => {
+    if (child.kind !== "list" || listHead(child) !== "xy") return [];
+    const x = numberAt(child, 1);
+    const y = numberAt(child, 2);
+    return x === void 0 || y === void 0 ? [] : [{ x, y }];
+  });
+}
+function pointOf(list, head) {
+  const child = directChildLists(list, head)[0];
+  const x = numberAt(child, 1);
+  const y = numberAt(child, 2);
+  return x === void 0 || y === void 0 ? void 0 : { x, y };
+}
+function numberAt(list, index) {
+  if (!list) return void 0;
+  const value = Number(listValue(list, index));
+  return Number.isFinite(value) ? value : void 0;
 }
 
 // src/kicad/parsers/project-files.ts
@@ -74569,6 +74824,7 @@ function parsePcb(file3) {
 function describePcb(model) {
   const copperLayerNames = copperLayers(model);
   const outlineBounds2 = rectangularOutlineBounds(model) ?? roundedRectangleOutlineBounds(model);
+  let areas;
   return {
     footprints: footprints(model),
     revision: revision(model),
@@ -74576,7 +74832,11 @@ function describePcb(model) {
     layerNames: layerNames(model),
     copperLayers: copperLayerNames,
     plotCopperLayers: pcbPlotLayers(model),
-    copperAreas: copperAreas(model),
+    // Painting the copper costs more than the rest of this together, and only one check needs it.
+    get copperAreas() {
+      areas ??= copperAreas(model, copperLayerNames);
+      return areas;
+    },
     boardArea: boardArea(model),
     ...outlineBounds2 ? { outlineBounds: outlineBounds2 } : {},
     outlineClosed: isOutlineClosed(model),
@@ -74663,22 +74923,6 @@ function copperLayers(model) {
       findKiCadLists(model, "layer").map((layer) => listValue(layer) ?? "").filter((layer) => layer.endsWith(".Cu"))
     )
   ];
-}
-function copperAreas(model) {
-  const areas = /* @__PURE__ */ new Map();
-  for (const zone of findKiCadLists(model, "zone")) {
-    const layer = layerName(zone);
-    if (!layer) {
-      continue;
-    }
-    for (const polygon of findKiCadLists(zone, "filled_polygon")) {
-      const area = polygonAreaFromList(polygon);
-      if (area > 0) {
-        areas.set(layer, (areas.get(layer) ?? 0) + area);
-      }
-    }
-  }
-  return areas;
 }
 function rectangularOutlineBounds(model) {
   const rectangles = edgePrimitiveLists(model, "gr_rect");
@@ -74828,15 +75072,6 @@ function pointFromList(list) {
 function layerName(list) {
   return listChildValue(list, "layer");
 }
-function polygonAreaFromList(list) {
-  const pointSets = findKiCadLists(list, "pts").map(pointsFromList).filter((points) => points.length >= 3);
-  if (pointSets.length === 0) {
-    return 0;
-  }
-  const outer = pointSets[0];
-  const holes = pointSets.slice(1);
-  return Math.max(0, polygonArea(outer) - holes.reduce((sum, points) => sum + polygonArea(points), 0));
-}
 function orderedLoopArea(segments) {
   if (segments.length < 3) {
     return void 0;
@@ -74845,17 +75080,17 @@ function orderedLoopArea(segments) {
   const areas = [];
   while (unused.length > 0) {
     const first = unused.shift();
-    const points = [first.start, first.end];
-    while (!samePoint(points[0], points.at(-1))) {
-      const tail = points.at(-1);
+    const points2 = [first.start, first.end];
+    while (!samePoint(points2[0], points2.at(-1))) {
+      const tail = points2.at(-1);
       const nextIndex = unused.findIndex((segment3) => samePoint(segment3.start, tail) || samePoint(segment3.end, tail));
       if (nextIndex === -1) {
         return void 0;
       }
       const [next] = unused.splice(nextIndex, 1);
-      points.push(samePoint(next.start, tail) ? next.end : next.start);
+      points2.push(samePoint(next.start, tail) ? next.end : next.start);
     }
-    areas.push(polygonArea(points.slice(0, -1)));
+    areas.push(polygonArea(points2.slice(0, -1)));
   }
   const [outer, ...holes] = areas.toSorted((left, right) => right - left);
   if (!outer) {
@@ -74869,13 +75104,10 @@ function samePoint(left, right) {
 function distance(left, right) {
   return Math.hypot(left.x - right.x, left.y - right.y);
 }
-function pointsFromList(list) {
-  return directChildLists(list, "xy").map(pointFromList).filter((point) => Boolean(point));
-}
-function polygonArea(points) {
+function polygonArea(points2) {
   let sum = 0;
-  for (const [index, point] of points.entries()) {
-    const next = points[(index + 1) % points.length];
+  for (const [index, point] of points2.entries()) {
+    const next = points2[(index + 1) % points2.length];
     if (next) {
       sum += point.x * next.y - next.x * point.y;
     }
@@ -75284,6 +75516,7 @@ var complianceRule = rule(
     }
     const requireCompliance = config3.require === true;
     const { bomRows } = await loadBomContext(context5);
+    if (bomRows.length === 0) return nothingToCheck(context5, "No parts list file (BOM) was found");
     const output3 = [];
     for (const row of bomRows) {
       if (row.dnp) {
@@ -75343,6 +75576,7 @@ var dnpConsistencyRule = rule(
       return [];
     }
     const { bomRows, pcbFootprints } = await loadBomContext(context5);
+    if (bomRows.length === 0) return nothingToCheck(context5, "No parts list file (BOM) was found");
     return bomRows.filter(
       (row) => pcbFootprints.has(row.reference) && Boolean(row.dnp) !== Boolean(pcbFootprints.get(row.reference)?.dnp)
     ).map(
@@ -75382,6 +75616,10 @@ var eolDetectionRule = rule(
       return [];
     }
     const { bomRows } = await loadBomContext(context5);
+    if (bomRows.length === 0) return nothingToCheck(context5, "No parts list file (BOM) was found");
+    if (!bomRows.some((row) => !row.dnp && row.lifecycle?.trim())) {
+      return nothingToCheck(context5, "The parts list has no lifecycle data");
+    }
     return bomRows.filter((row) => !row.dnp && /(eol|obsolete|not recommended|nrnd)/i.test(row.lifecycle ?? "")).map(
       (row) => finding(context5, {
         ruleId: "bom.eol-detection",
@@ -75415,6 +75653,8 @@ var footprintMismatchRule = rule(
       return [];
     }
     const { bomRows, pcbFootprints } = await loadBomContext(context5);
+    if (bomRows.length === 0) return nothingToCheck(context5, "No parts list file (BOM) was found");
+    if (!bomRows.some((row) => row.footprint)) return nothingToCheck(context5, "The parts list names no footprints");
     return bomRows.filter(
       (row) => row.footprint && pcbFootprints.has(row.reference) && pcbFootprints.get(row.reference)?.footprint !== row.footprint
     ).map(
@@ -75454,6 +75694,7 @@ var identityConflictsRule = rule(
       return [];
     }
     const { bomRows, schematicRows } = await loadBomContext(context5, true);
+    if (bomRows.length === 0) return nothingToCheck(context5, "No parts list file (BOM) was found");
     return [
       ...checkBomInternalConflicts(context5, bomRows),
       ...checkBomSchematicConflicts(context5, bomRows, schematicRows)
@@ -75579,6 +75820,10 @@ var lifecycleRule = rule(
     const { bomRows, schematicRows } = await loadBomContext(context5);
     const rows = bomRows.length > 0 ? bomRows : schematicRows;
     const database = await loadLifecycleDatabase(context5.root, configFor(context5, "bom.lifecycle").db);
+    if (rows.length === 0) return nothingToCheck(context5, "No parts were found");
+    if (!rows.some((row) => !row.dnp && (row.lifecycle?.trim() || database.has(row.mpn ?? "")))) {
+      return nothingToCheck(context5, "No part has lifecycle data: no lifecycle column and no lifecycle database");
+    }
     return rows.flatMap((row) => lifecycleFindings(row, database.get(row.mpn ?? ""), context5));
   }
 );
@@ -75646,6 +75891,7 @@ var missingMpnRule = rule(
     const config3 = configFor(context5, "bom.missing-mpn");
     const { bomRows, schematicRows } = await loadBomContext(context5);
     const rows = bomRows.length > 0 ? bomRows : schematicRows;
+    if (rows.length === 0) return nothingToCheck(context5, "No parts were found");
     return rows.filter((row) => !row.dnp && !refIgnored(row.reference, config3["ignore-refs"]) && !row.mpn).map(
       (row) => finding(context5, {
         ruleId: "bom.missing-mpn",
@@ -75765,7 +76011,7 @@ var bomRiskScoreRule = rule(
     }
     const { bomRows } = await loadBomContext(context5);
     if (bomRows.length === 0) {
-      return [];
+      return nothingToCheck(context5, "No parts list file (BOM) was found");
     }
     const config3 = configFor(context5, "bom.risk-score");
     const weights = parseWeights(config3);
@@ -75864,6 +76110,10 @@ var singleSourceRule = rule(
       return [];
     }
     const { bomRows } = await loadBomContext(context5);
+    if (bomRows.length === 0) return nothingToCheck(context5, "No parts list file (BOM) was found");
+    if (!bomRows.some((row) => (row.suppliers?.length ?? 0) > 0)) {
+      return nothingToCheck(context5, "The parts list names no suppliers");
+    }
     const alternatesMap = buildAlternatesMap(context5.config.bom?.alternates ?? []);
     return bomRows.filter(
       (row) => !row.dnp && row.mpn && row.suppliers?.length === 1 && !hasApprovedAlternates(row.mpn, alternatesMap)
@@ -75903,7 +76153,7 @@ var unknownLifecycleRule = rule(
     }
     const { bomRows } = await loadBomContext(context5);
     if (bomRows.length === 0) {
-      return [];
+      return nothingToCheck(context5, "No parts list file (BOM) was found");
     }
     const database = await loadLifecycleDb(context5.root, configFor(context5, "bom.unknown-lifecycle").db);
     const severity = configuredSeverity(context5, "bom.unknown-lifecycle", "info");
@@ -75979,7 +76229,7 @@ async function checkProjectVariants(context5, project) {
     configuredVariants = [{ name: context5.options.variant, bom: context5.options.bom }];
   }
   if (configuredVariants.length === 0) {
-    return [];
+    return nothingToCheck(context5, "No variants are set up");
   }
   const parsedVariants = parseVariants(await readDesignFile(import_node_path13.default.resolve(context5.root, project.projectFile)) ?? "");
   for (const configuredVariant of configuredVariants) {
@@ -76059,8 +76309,8 @@ var import_node_path15 = __toESM(require("node:path"), 1);
 var copperBalanceRule = rule(
   {
     id: "design.copper-balance",
-    title: "PCB copper coverage is below the configured balance threshold",
-    description: "Checks filled copper coverage on PCB layers against the configured minimum.",
+    title: "A board layer has very little copper",
+    description: "Measures the copper on every copper layer (filled zones, tracks, vias and pads) against the minimum coverage.",
     rationale: "Low copper coverage can flag process and board-quality risks before release.",
     defaultSeverity: "low",
     appliesTo: ["pcb"],
@@ -76088,12 +76338,12 @@ async function checkBoardCopperBalance(context5, board, minimum) {
   const output3 = [];
   const parsed = await parsePcb(import_node_path15.default.resolve(context5.root, board));
   if (!parsed.boardArea || parsed.boardArea <= 0) {
-    return [];
+    return nothingToCheck(context5, "The area of the board outline could not be measured");
   }
   const layers2 = parsed.copperLayers.length > 0 ? parsed.copperLayers : [...parsed.copperAreas.keys()];
   for (const layer of layers2) {
     const area = parsed.copperAreas.get(layer) ?? 0;
-    const coveragePercent = area / parsed.boardArea * 100;
+    const coveragePercent = Math.min(100, area / parsed.boardArea * 100);
     if (coveragePercent < minimum) {
       output3.push(
         finding(context5, {
@@ -77173,10 +77423,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema) {
   return mergeDefs(schema._zod.def);
 }
-function getElementAtPath(obj, path72) {
-  if (!path72)
+function getElementAtPath(obj, path73) {
+  if (!path73)
     return obj;
-  return path72.reduce((acc, key) => acc?.[key], obj);
+  return path73.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -77516,11 +77766,11 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path72, issues) {
+function prefixIssues(path73, issues) {
   return issues.map((iss) => {
     var _a5;
     (_a5 = iss).path ?? (_a5.path = []);
-    iss.path.unshift(path72);
+    iss.path.unshift(path73);
     return iss;
   });
 }
@@ -77639,16 +77889,16 @@ function cleanEnum(obj) {
 }
 function base64ToUint8Array(base645) {
   const binaryString = atob(base645);
-  const bytes = new Uint8Array(binaryString.length);
+  const bytes2 = new Uint8Array(binaryString.length);
   for (let i = 0; i < binaryString.length; i++) {
-    bytes[i] = binaryString.charCodeAt(i);
+    bytes2[i] = binaryString.charCodeAt(i);
   }
-  return bytes;
+  return bytes2;
 }
-function uint8ArrayToBase64(bytes) {
+function uint8ArrayToBase64(bytes2) {
   let binaryString = "";
-  for (let i = 0; i < bytes.length; i++) {
-    binaryString += String.fromCharCode(bytes[i]);
+  for (let i = 0; i < bytes2.length; i++) {
+    binaryString += String.fromCharCode(bytes2[i]);
   }
   return btoa(binaryString);
 }
@@ -77657,22 +77907,22 @@ function base64urlToUint8Array(base64url5) {
   const padding = "=".repeat((4 - base645.length % 4) % 4);
   return base64ToUint8Array(base645 + padding);
 }
-function uint8ArrayToBase64url(bytes) {
-  return uint8ArrayToBase64(bytes).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
+function uint8ArrayToBase64url(bytes2) {
+  return uint8ArrayToBase64(bytes2).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
 }
 function hexToUint8Array(hex5) {
   const cleanHex = hex5.replace(/^0x/, "");
   if (cleanHex.length % 2 !== 0) {
     throw new Error("Invalid hex string length");
   }
-  const bytes = new Uint8Array(cleanHex.length / 2);
+  const bytes2 = new Uint8Array(cleanHex.length / 2);
   for (let i = 0; i < cleanHex.length; i += 2) {
-    bytes[i / 2] = Number.parseInt(cleanHex.slice(i, i + 2), 16);
+    bytes2[i / 2] = Number.parseInt(cleanHex.slice(i, i + 2), 16);
   }
-  return bytes;
+  return bytes2;
 }
-function uint8ArrayToHex(bytes) {
-  return Array.from(bytes).map((b) => b.toString(16).padStart(2, "0")).join("");
+function uint8ArrayToHex(bytes2) {
+  return Array.from(bytes2).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 var Class = class {
   constructor(..._args) {
@@ -77982,16 +78232,16 @@ function flattenError(error124, mapper = (issue4) => issue4.message) {
 }
 function formatError2(error124, mapper = (issue4) => issue4.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error125, path72 = []) => {
+  const processError = (error125, path73 = []) => {
     for (const issue4 of error125.issues) {
       if (issue4.code === "invalid_union" && issue4.errors.length) {
-        issue4.errors.map((issues) => processError({ issues }, [...path72, ...issue4.path]));
+        issue4.errors.map((issues) => processError({ issues }, [...path73, ...issue4.path]));
       } else if (issue4.code === "invalid_key") {
-        processError({ issues: issue4.issues }, [...path72, ...issue4.path]);
+        processError({ issues: issue4.issues }, [...path73, ...issue4.path]);
       } else if (issue4.code === "invalid_element") {
-        processError({ issues: issue4.issues }, [...path72, ...issue4.path]);
+        processError({ issues: issue4.issues }, [...path73, ...issue4.path]);
       } else {
-        const fullpath = [...path72, ...issue4.path];
+        const fullpath = [...path73, ...issue4.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue4));
         } else {
@@ -78030,17 +78280,17 @@ function formatError2(error124, mapper = (issue4) => issue4.message) {
 }
 function treeifyError(error124, mapper = (issue4) => issue4.message) {
   const result = { errors: [] };
-  const processError = (error125, path72 = []) => {
+  const processError = (error125, path73 = []) => {
     var _a5;
     for (const issue4 of error125.issues) {
       if (issue4.code === "invalid_union" && issue4.errors.length) {
-        issue4.errors.map((issues) => processError({ issues }, [...path72, ...issue4.path]));
+        issue4.errors.map((issues) => processError({ issues }, [...path73, ...issue4.path]));
       } else if (issue4.code === "invalid_key") {
-        processError({ issues: issue4.issues }, [...path72, ...issue4.path]);
+        processError({ issues: issue4.issues }, [...path73, ...issue4.path]);
       } else if (issue4.code === "invalid_element") {
-        processError({ issues: issue4.issues }, [...path72, ...issue4.path]);
+        processError({ issues: issue4.issues }, [...path73, ...issue4.path]);
       } else {
-        const fullpath = [...path72, ...issue4.path];
+        const fullpath = [...path73, ...issue4.path];
         if (fullpath.length === 0) {
           result.errors.push(mapper(issue4));
           continue;
@@ -78079,8 +78329,8 @@ function treeifyError(error124, mapper = (issue4) => issue4.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path72 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path72) {
+  const path73 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path73) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -95218,13 +95468,13 @@ function resolveRef(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path72 = ref.slice(1).split("/").filter(Boolean);
-  if (path72.length === 0) {
+  const path73 = ref.slice(1).split("/").filter(Boolean);
+  if (path73.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path72[0] === defsKey) {
-    const key = path72[1] === void 0 ? void 0 : decodeJSONPointerSegment(path72[1]);
+  if (path73[0] === defsKey) {
+    const key = path73[1] === void 0 ? void 0 : decodeJSONPointerSegment(path73[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -98405,7 +98655,7 @@ function makeFirmwareContractHandler(ruleId6, adapter, resolveContractPath) {
     }
     const contractPath = resolveContractPath(context5);
     if (!contractPath) {
-      return [];
+      return nothingToCheck(context5, `No ${adapter.label} pin file is set up`);
     }
     return runFirmwareContractRule(context5, { ruleId: ruleId6, adapter, contractPath });
   };
@@ -98414,7 +98664,7 @@ async function runFirmwareContractRule(context5, options) {
   const { ruleId: ruleId6, adapter, contractPath } = options;
   const pinmapPath = resolvePinmap(context5);
   if (!pinmapPath) {
-    return [];
+    return nothingToCheck(context5, "No pin map is set up");
   }
   const severity = configuredSeverity(context5, ruleId6, "high");
   const [contract, pinmap] = await Promise.all([adapter.load(contractPath), loadPinmap(pinmapPath)]);
@@ -98529,7 +98779,7 @@ var arduinoPinContractRule = rule(
     }
     const contractPath = resolveArduinoContract(context5);
     if (!contractPath) {
-      return [];
+      return nothingToCheck(context5, `No ${arduinoAdapter.label} pin file is set up`);
     }
     return runFirmwareContractRule(context5, { ruleId, adapter: arduinoAdapter, contractPath });
   }
@@ -98655,10 +98905,10 @@ function dependencyFrom(key, value, warnings) {
   const table = value;
   const versionSpec = stringField(table.version);
   const git = stringField(table.git);
-  const path72 = stringField(table.path);
+  const path73 = stringField(table.path);
   const overridePath = stringField(table.override_path);
   if (git) {
-    const subPath = path72;
+    const subPath = path73;
     return {
       declaredName: key,
       source: subPath === void 0 ? { kind: "git", url: git } : { kind: "git", url: git, path: subPath },
@@ -98670,8 +98920,8 @@ function dependencyFrom(key, value, warnings) {
     warnings.push(`Dependency "${key}" is overridden by local source at "${overridePath}".`);
     return { declaredName: key, source: { kind: "local", path: overridePath }, versionSpec, pinned: false };
   }
-  if (path72) {
-    return { declaredName: key, source: { kind: "local", path: path72 }, versionSpec, pinned: false };
+  if (path73) {
+    return { declaredName: key, source: { kind: "local", path: path73 }, versionSpec, pinned: false };
   }
   return {
     declaredName: key,
@@ -98680,7 +98930,7 @@ function dependencyFrom(key, value, warnings) {
     pinned: isPinned(versionSpec)
   };
 }
-function parseIdfManifest(content, path72) {
+function parseIdfManifest(content, path73) {
   const warnings = [];
   let document2;
   try {
@@ -98689,12 +98939,12 @@ function parseIdfManifest(content, path72) {
     return {
       dependencies: [],
       warnings: [
-        `${path72 ?? "idf_component.yml"} is not valid YAML: ${error124 instanceof Error ? error124.message : "unknown"}`
+        `${path73 ?? "idf_component.yml"} is not valid YAML: ${error124 instanceof Error ? error124.message : "unknown"}`
       ]
     };
   }
   if (typeof document2 !== "object" || document2 === null || Array.isArray(document2)) {
-    return { dependencies: [], warnings: [`${path72 ?? "idf_component.yml"} does not contain a mapping.`] };
+    return { dependencies: [], warnings: [`${path73 ?? "idf_component.yml"} does not contain a mapping.`] };
   }
   const root = document2;
   const raw = root.dependencies;
@@ -98709,7 +98959,7 @@ function parseIdfManifest(content, path72) {
   if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
     return {
       dependencies: [],
-      warnings: [`${path72 ?? "idf_component.yml"} has a "dependencies" key that is not a mapping.`]
+      warnings: [`${path73 ?? "idf_component.yml"} has a "dependencies" key that is not a mapping.`]
     };
   }
   const dependencies = [];
@@ -98746,7 +98996,7 @@ var dependencyIdentificationRule = rule(
     }
     const manifests = await globFiles(context5.root, ["**/idf_component.yml"]);
     if (manifests.length === 0) {
-      return [];
+      return nothingToCheck(context5, "No ESP-IDF component file (idf_component.yml) was found");
     }
     const output3 = [];
     for (const file3 of manifests) {
@@ -98985,7 +99235,7 @@ var stm32CubeMxPinContractRule = rule(
     }
     const iocPath = resolveContract2(context5);
     if (!iocPath) {
-      return [];
+      return nothingToCheck(context5, "No STM32CubeMX project file (.ioc) is set up");
     }
     const ruleConfig2 = configFor(context5, ruleId4);
     const configuredMcuDesignator = context5.config.firmware?.stm32cubemx?.mcuDesignator;
@@ -99052,8 +99302,8 @@ var import_node_path32 = __toESM(require("node:path"), 1);
 var assumedMetricFormat = { integerDigits: 3, decimalDigits: 3 };
 var assumedInchFormat = { integerDigits: 2, decimalDigits: 4 };
 var inchToMm = 25.4;
-function warning2(code, message, path72) {
-  return path72 === void 0 ? { code, message } : { code, message, path: path72 };
+function warning2(code, message, path73) {
+  return path73 === void 0 ? { code, message } : { code, message, path: path73 };
 }
 function attributeBody(line) {
   const match = /^;\s*#@!\s*(.+)$/u.exec(line.trim());
@@ -99078,7 +99328,7 @@ function coordinateValue(raw, format) {
   const parsed = Number.parseFloat(`${integerPart}.${decimalPart || "0"}`);
   return negative ? -parsed : parsed;
 }
-function parseHeaderLine(line, state3, warnings, path72) {
+function parseHeaderLine(line, state3, warnings, path73) {
   const trimmed = line.trim();
   const attribute = attributeBody(trimmed);
   if (attribute) {
@@ -99115,14 +99365,14 @@ function parseHeaderLine(line, state3, warnings, path72) {
           state3.decimalDigits = mask[2].length;
         } else if (modifier !== "000.000") {
           warnings.push(
-            warning2("excellon.unknown-unit-modifier", `Ignored an unrecognised unit modifier: ${modifier}.`, path72)
+            warning2("excellon.unknown-unit-modifier", `Ignored an unrecognised unit modifier: ${modifier}.`, path73)
           );
         }
       }
     }
   }
 }
-function parseExcellon(content, path72) {
+function parseExcellon(content, path73) {
   const warnings = [];
   const state3 = {
     units: void 0,
@@ -99156,7 +99406,7 @@ function parseExcellon(content, path72) {
         warning2(
           "excellon.assumed-coordinate-format",
           `No coordinate format declared; assumed ${format.integerDigits}.${format.decimalDigits} for ${units}. Coordinates from this file are an assumption, not a measurement.`,
-          path72
+          path73
         )
       );
     }
@@ -99187,7 +99437,7 @@ function parseExcellon(content, path72) {
       const diameterMm = (state3.units ?? "mm") === "inch" ? rawDiameter * inchToMm : rawDiameter;
       if (!Number.isFinite(diameterMm) || diameterMm <= 0) {
         warnings.push(
-          warning2("excellon.invalid-tool-diameter", `Tool T${code} declares a diameter that is not usable.`, path72)
+          warning2("excellon.invalid-tool-diameter", `Tool T${code} declares a diameter that is not usable.`, path73)
         );
       } else {
         toolsByCode.set(code, { code, diameterMm, plated: pendingToolPlated ?? state3.filePlated });
@@ -99196,7 +99446,7 @@ function parseExcellon(content, path72) {
       continue;
     }
     if (inHeader && !bodyStarted) {
-      parseHeaderLine(trimmed, state3, warnings, path72);
+      parseHeaderLine(trimmed, state3, warnings, path73);
       continue;
     }
     const toolSelect = /^T(\d+)\s*$/u.exec(trimmed);
@@ -99207,7 +99457,7 @@ function parseExcellon(content, path72) {
           warning2(
             "excellon.undefined-tool",
             `The body selects tool T${toolSelect[1]}, which the header never defines. Its holes are not counted.`,
-            path72
+            path73
           )
         );
       }
@@ -99216,7 +99466,7 @@ function parseExcellon(content, path72) {
     const coordinate = /^(?:G0[05]\s*)?X([+-]?[\d.]+)Y([+-]?[\d.]+)(.*)$/u.exec(trimmed);
     if (!coordinate?.[1] || !coordinate[2]) continue;
     if (!currentTool) {
-      warnings.push(warning2("excellon.hole-before-tool", "A coordinate appears before any tool is selected.", path72));
+      warnings.push(warning2("excellon.hole-before-tool", "A coordinate appears before any tool is selected.", path73));
       continue;
     }
     const active = resolvedFormat();
@@ -99235,19 +99485,19 @@ function parseExcellon(content, path72) {
       warning2(
         "excellon.assumed-plating",
         "Nothing in this file states whether its holes are plated; treated as plated. A rule must not block a release on this.",
-        path72
+        path73
       )
     );
   }
   if (state3.units === void 0) {
-    warnings.push(warning2("excellon.assumed-units", "No METRIC or INCH declaration; assumed millimetres.", path72));
+    warnings.push(warning2("excellon.assumed-units", "No METRIC or INCH declaration; assumed millimetres.", path73));
   }
   if (slotCount > 0) {
     warnings.push(
       warning2(
         "excellon.slots-collapsed",
         `${slotCount} slot(s) recorded at their start point only; slot length is not represented.`,
-        path72
+        path73
       )
     );
   }
@@ -99334,13 +99584,13 @@ function applyApertureBlockWord(ledger, compact) {
   if (ledger.block !== void 0) ledger.block.selected = code;
   referenceBlockAperture(ledger, code);
 }
-function readApertureEvidence(ledger, scale, path72) {
+function readApertureEvidence(ledger, scale, path73) {
   return {
     apertures: [...ledger.file].map(([code, definition]) => inMillimetres(code, definition, scale)),
     warnings: [
-      ...definitionWarnings(ledger, path72),
-      ...undefinedApertureWarnings(ledger, path72),
-      ...placementWarnings(ledger, path72)
+      ...definitionWarnings(ledger, path73),
+      ...undefinedApertureWarnings(ledger, path73),
+      ...placementWarnings(ledger, path73)
     ]
   };
 }
@@ -99586,13 +99836,13 @@ function inMillimetres(code, definition, scale) {
 function holeInMillimetres(hole, scale) {
   return hole === void 0 ? void 0 : { kind: "diameter", diameterMm: hole.diameter * scale };
 }
-function definitionWarnings(ledger, path72) {
+function definitionWarnings(ledger, path73) {
   const shown = ledger.problems.slice(0, maxDefinitionWarnings);
   const warnings = shown.map(
     (problem2) => warning3(
       problem2.kind === "malformed" ? "gerber.malformed-aperture-definition" : "gerber.unsupported-aperture-definition",
       `${problemSubject(problem2)}, but ${problem2.detail}; ${problem2.kind === "malformed" ? "nothing is read from that definition." : "its shape is not read from this file. The numbers are the file's own, in whatever units it declares."}`,
-      path72
+      path73
     )
   );
   const rest = ledger.problems.length - shown.length;
@@ -99601,7 +99851,7 @@ function definitionWarnings(ledger, path72) {
       warning3(
         "gerber.unreadable-aperture-definition",
         `There ${rest === 1 ? "is 1 further definition" : `are ${rest} further definitions`} this reader could not use, which ${rest === 1 ? "is" : "are"} not listed here.`,
-        path72
+        path73
       )
     );
   }
@@ -99612,14 +99862,14 @@ function problemSubject(problem2) {
   const block = problem2.blockCode === void 0 ? "An unnamed aperture block" : `Aperture block D${problem2.blockCode}`;
   return `${block} defines aperture D${problem2.code}`;
 }
-function undefinedApertureWarnings(ledger, path72) {
+function undefinedApertureWarnings(ledger, path73) {
   const warnings = [];
   if (ledger.undefinedInFileScope.length > 0) {
     warnings.push(
       warning3(
         "gerber.undefined-aperture",
         `The file selects ${listApertureCodes(ledger.undefinedInFileScope.map((code) => ({ code })))}, which it never defines; what is plotted with it cannot be read from this file.`,
-        path72
+        path73
       )
     );
   }
@@ -99633,20 +99883,20 @@ function undefinedApertureWarnings(ledger, path72) {
             qualifier: entry.blockCode === void 0 ? void 0 : `(in block D${entry.blockCode})`
           }))
         )}, which the block never defines; what those blocks draw cannot be read from this file.`,
-        path72
+        path73
       )
     );
   }
   return warnings;
 }
-function placementWarnings(ledger, path72) {
+function placementWarnings(ledger, path73) {
   if (ledger.placements.count === 0) return [];
   const codes = listApertureCodes(ledger.placements.codes.map((code) => ({ code })));
   return [
     warning3(
       "gerber.unmodelled-aperture-block",
       `Aperture block ${codes} is placed ${ledger.placements.count === 1 ? "once" : `${ledger.placements.count} times`}. A block's own shape is not modelled, so each placement contributes its flash point only and the geometry read from this file is incomplete.`,
-      path72
+      path73
     )
   ];
 }
@@ -99655,8 +99905,8 @@ function listApertureCodes(codes) {
   const rest = codes.length - maxListedApertureCodes;
   return rest > 0 ? `${shown} and ${rest} more` : shown;
 }
-function warning3(code, message, path72) {
-  return path72 === void 0 ? { code, message } : { code, message, path: path72 };
+function warning3(code, message, path73) {
+  return path73 === void 0 ? { code, message } : { code, message, path: path73 };
 }
 
 // src/multicad/gerber-geometry.ts
@@ -99914,7 +100164,7 @@ function recordUnterminated(evidence, body2) {
   if (evidence.count === 0) evidence.excerpt = boundedExcerpt(body2);
   evidence.count += 1;
 }
-function unterminatedWarnings(unterminated, path72) {
+function unterminatedWarnings(unterminated, path73) {
   const warnings = [];
   const extended3 = unterminated.extended;
   if (extended3.count > 0) {
@@ -99922,7 +100172,7 @@ function unterminatedWarnings(unterminated, path72) {
       warning4(
         "gerber.unterminated-extended-command",
         `An extended command is not closed by "%". There ${extended3.count === 1 ? "is 1" : `are ${extended3.count}`} of them, the first reading "${extended3.excerpt}". The commands after it are still read, but this file's structure is not verified.`,
-        path72
+        path73
       )
     );
   }
@@ -99932,7 +100182,7 @@ function unterminatedWarnings(unterminated, path72) {
       warning4(
         "gerber.unterminated-word-command",
         `A command is not terminated by "*". There ${word.count === 1 ? "is 1" : `are ${word.count}`} of them, the first reading "${word.excerpt}". The commands after it are still read, but this file's structure is not verified.`,
-        path72
+        path73
       )
     );
   }
@@ -99966,8 +100216,8 @@ function samePoint2(a, b) {
   return Math.abs(a.x - b.x) <= closureToleranceMm && Math.abs(a.y - b.y) <= closureToleranceMm;
 }
 var plottedOperation = /^(?:G\d+)?(?:X([+-]?\d+))?(?:Y([+-]?\d+))?(?:I[+-]?\d+)?(?:J[+-]?\d+)?D(0?[123])$/u;
-function warning4(code, message, path72) {
-  return path72 === void 0 ? { code, message } : { code, message, path: path72 };
+function warning4(code, message, path73) {
+  return path73 === void 0 ? { code, message } : { code, message, path: path73 };
 }
 function snapshotFileState(state3, apertures) {
   return {
@@ -100057,7 +100307,7 @@ function readFileState(commands, unterminated) {
   }
   return snapshotFileState(state3, apertures);
 }
-function parseGerber(content, path72) {
+function parseGerber(content, path73) {
   const commands = tokenizeGerber(content);
   const unterminated = {
     extended: { count: 0, excerpt: void 0 },
@@ -100076,14 +100326,14 @@ function parseGerber(content, path72) {
   const identity = state3.fileFunction ? identityFromFileFunction(state3.fileFunction) : void 0;
   const warnings = [];
   if (units === void 0) {
-    warnings.push(warning4("gerber.assumed-units", "No %MO% units declaration; assumed millimetres.", path72));
+    warnings.push(warning4("gerber.assumed-units", "No %MO% units declaration; assumed millimetres.", path73));
   }
   if (!declaredFormat) {
     warnings.push(
       warning4(
         "gerber.assumed-coordinate-format",
         "No %FS% format specification; assumed 3.5 with leading zeros omitted. Coordinates from this file are an assumption, not a measurement.",
-        path72
+        path73
       )
     );
   }
@@ -100092,7 +100342,7 @@ function parseGerber(content, path72) {
       warning4(
         "gerber.incremental-coordinates",
         "This file uses incremental coordinates, which are not interpreted; no geometry was read from it.",
-        path72
+        path73
       )
     );
   }
@@ -100101,13 +100351,13 @@ function parseGerber(content, path72) {
       warning4(
         "gerber.unmodelled-file-function",
         `The file declares TF.FileFunction "${state3.fileFunction}", which is not a stackup layer; its role comes from the filename.`,
-        path72
+        path73
       )
     );
   }
-  warnings.push(...unterminatedWarnings(unterminated, path72));
+  warnings.push(...unterminatedWarnings(unterminated, path73));
   const scale = units === "inch" ? inchToMm2 : 1;
-  const apertureEvidence = readApertureEvidence(state3.apertures, scale, path72);
+  const apertureEvidence = readApertureEvidence(state3.apertures, scale, path73);
   warnings.push(...apertureEvidence.warnings);
   const collector = createGerberGeometryCollector({
     apertures: apertureEvidence.apertures,
@@ -101054,7 +101304,7 @@ var boardEdgeClearanceRule = rule(
   async (context5) => {
     if (!shouldRun(context5, "manufacturing.board-edge-clearance")) return [];
     const files = await projectScopedOutputFiles(context5.root, context5.projects, DEFAULT_GERBER_PATTERNS);
-    if (files.length === 0) return [];
+    if (files.length === 0) return nothingToCheck(context5, "No Gerber files were found");
     const parsedFiles = await parseLayers(context5.root, files);
     const limits = resolveLimit(context5);
     const { profile, assurance, minClearanceMm, limitSource, configured } = limits;
@@ -101318,8 +101568,8 @@ function isModelledAperture(aperture) {
 }
 function flashedApertureClearance(aperture, at2, outlineSegments) {
   const core = apertureCore(aperture);
-  const points = core.points.map((point) => translate(point, at2));
-  return Math.max(0, distanceFromCoreToOutline(points, outlineSegments) - core.roundRadiusMm);
+  const points2 = core.points.map((point) => translate(point, at2));
+  return Math.max(0, distanceFromCoreToOutline(points2, outlineSegments) - core.roundRadiusMm);
 }
 function sweptApertureClearance(aperture, from, to, outlineSegments) {
   const core = apertureCore(aperture);
@@ -101380,24 +101630,24 @@ function apertureCore(aperture) {
     roundRadiusMm: 0
   };
 }
-function distanceFromCoreToOutline(points, outlineSegments) {
-  if (points.length === 0 || outlineSegments.length === 0) return Number.POSITIVE_INFINITY;
+function distanceFromCoreToOutline(points2, outlineSegments) {
+  if (points2.length === 0 || outlineSegments.length === 0) return Number.POSITIVE_INFINITY;
   let minimum = Number.POSITIVE_INFINITY;
   for (const outline of outlineSegments) {
-    minimum = Math.min(minimum, distanceFromCoreToSegment(points, outline));
+    minimum = Math.min(minimum, distanceFromCoreToSegment(points2, outline));
     if (minimum === 0) return 0;
   }
   return minimum;
 }
-function distanceFromCoreToSegment(points, target) {
-  if (points.length === 1) return pointToSegmentDistanceMm(points[0], target);
-  if (points.length === 2)
-    return segmentToSegmentDistanceMm(segment2(points[0], points[1]), target);
-  if (pointInPolygon(target.from, points) || pointInPolygon(target.to, points)) return 0;
+function distanceFromCoreToSegment(points2, target) {
+  if (points2.length === 1) return pointToSegmentDistanceMm(points2[0], target);
+  if (points2.length === 2)
+    return segmentToSegmentDistanceMm(segment2(points2[0], points2[1]), target);
+  if (pointInPolygon(target.from, points2) || pointInPolygon(target.to, points2)) return 0;
   let minimum = Number.POSITIVE_INFINITY;
-  for (let index = 0; index < points.length; index += 1) {
-    const from = points[index];
-    const to = points[(index + 1) % points.length];
+  for (let index = 0; index < points2.length; index += 1) {
+    const from = points2[index];
+    const to = points2[(index + 1) % points2.length];
     minimum = Math.min(minimum, segmentToSegmentDistanceMm(segment2(from, to), target));
     if (minimum === 0) return 0;
   }
@@ -101490,18 +101740,18 @@ function pointInPolygon(point, polygon) {
   return inside;
 }
 function pointOnSegment(point, edge) {
-  const cross2 = (edge.to.x - edge.from.x) * (point.y - edge.from.y) - (edge.to.y - edge.from.y) * (point.x - edge.from.x);
-  if (Math.abs(cross2) > pointToleranceMm) return false;
+  const cross3 = (edge.to.x - edge.from.x) * (point.y - edge.from.y) - (edge.to.y - edge.from.y) * (point.x - edge.from.x);
+  if (Math.abs(cross3) > pointToleranceMm) return false;
   return point.x >= Math.min(edge.from.x, edge.to.x) - pointToleranceMm && point.x <= Math.max(edge.from.x, edge.to.x) + pointToleranceMm && point.y >= Math.min(edge.from.y, edge.to.y) - pointToleranceMm && point.y <= Math.max(edge.from.y, edge.to.y) + pointToleranceMm;
 }
-function convexHull(points) {
-  const unique = [...new Map(points.map((point) => [`${point.x},${point.y}`, point])).values()].sort(
+function convexHull(points2) {
+  const unique = [...new Map(points2.map((point) => [`${point.x},${point.y}`, point])).values()].sort(
     (left, right) => left.x - right.x || left.y - right.y
   );
   if (unique.length <= 2) return unique;
   const lower = [];
   for (const point of unique) {
-    while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], point) <= 0) {
+    while (lower.length >= 2 && cross2(lower[lower.length - 2], lower[lower.length - 1], point) <= 0) {
       lower.pop();
     }
     lower.push(point);
@@ -101509,7 +101759,7 @@ function convexHull(points) {
   const upper = [];
   for (let index = unique.length - 1; index >= 0; index -= 1) {
     const point = unique[index];
-    while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], point) <= 0) {
+    while (upper.length >= 2 && cross2(upper[upper.length - 2], upper[upper.length - 1], point) <= 0) {
       upper.pop();
     }
     upper.push(point);
@@ -101518,7 +101768,7 @@ function convexHull(points) {
   upper.pop();
   return [...lower, ...upper];
 }
-function cross(origin, first, second) {
+function cross2(origin, first, second) {
   return (first.x - origin.x) * (second.y - origin.y) - (first.y - origin.y) * (second.x - origin.x);
 }
 function translate(point, offset) {
@@ -101579,7 +101829,7 @@ var drillCoverageRule = rule(
     }
     const drillFiles = await projectScopedOutputFiles(context5.root, context5.projects, ["**/*.drl"]);
     if (drillFiles.length === 0) {
-      return [];
+      return nothingToCheck(context5, "No drill file was found");
     }
     const diameters = [];
     for (const file3 of drillFiles) {
@@ -101819,6 +102069,9 @@ var jobsetOutputsRule = rule(
     if (!shouldRun(context5, "manufacturing.jobset-outputs")) {
       return [];
     }
+    if (context5.projects.every((project) => project.jobsetFiles.length === 0)) {
+      return nothingToCheck(context5, "The project has no KiCad jobset file");
+    }
     const output3 = [];
     for (const project of context5.projects) {
       for (const jobset of project.jobsetFiles) {
@@ -101866,10 +102119,12 @@ var layerStackupRule = rule(
     }
     const expected = configFor(context5, "manufacturing.layer-stackup")["expected-layers"];
     const output3 = [];
+    let stackups = 0;
     for (const project of context5.projects) {
       for (const board of project.boardFiles) {
         const parsed = await parsePcb(import_node_path37.default.resolve(context5.root, board));
         const expectedLayers = typeof expected === "number" ? expected : parsed.copperLayerCount;
+        if (parsed.stackupLayerCount !== void 0) stackups += 1;
         if (parsed.stackupLayerCount !== void 0 && parsed.stackupLayerCount !== expectedLayers) {
           output3.push(
             finding(context5, {
@@ -101884,6 +102139,7 @@ var layerStackupRule = rule(
         }
       }
     }
+    if (stackups === 0) return nothingToCheck(context5, "The board file has no stackup");
     return output3;
   }
 );
@@ -101908,7 +102164,7 @@ var maskCoverageRule = rule(
     }
     const files = await projectScopedOutputFiles(context5.root, context5.projects, DEFAULT_GERBER_PATTERNS);
     if (files.length === 0) {
-      return [];
+      return nothingToCheck(context5, "No Gerber files were found");
     }
     const { entries, stackup } = await loadGerberStackup(context5.root, files);
     const output3 = [];
@@ -102028,7 +102284,7 @@ var outputsPresentRule = {
       }
       const inspections = await inspectRequiredOutputs(context5);
       if (inspections.length === 0) {
-        return [];
+        return nothingToCheck(context5, "The settings require no manufacturing files");
       }
       const output3 = [];
       for (const inspection of inspections) {
@@ -102241,7 +102497,7 @@ var packageCompletenessRule = rule(
     }
     const present = resolved.filter((category) => category.found);
     if (present.length === 0 && !isProduction) {
-      return [];
+      return nothingToCheck(context5, "No manufacturing files were found");
     }
     const completenessScore = Math.round(present.length / resolved.length * 100);
     return missing.map(
@@ -102305,7 +102561,7 @@ var panelSanityRule = rule(
     }
     const config3 = configFor(context5, "manufacturing.panel-sanity");
     if (config3.panelized !== true) {
-      return [];
+      return nothingToCheck(context5, "The settings do not call this board a panel");
     }
     return [
       finding(context5, {
@@ -102341,13 +102597,13 @@ var pasteCoverageRule = rule(
     }
     const files = await projectScopedOutputFiles(context5.root, context5.projects, DEFAULT_GERBER_PATTERNS);
     if (files.length === 0) {
-      return [];
+      return nothingToCheck(context5, "No Gerber files were found");
     }
     const boards = await parsedBoards(context5);
     const footprints2 = boards.flatMap((board) => board.footprints);
     const inScope = sides.map((side) => ({ side, evidence: sideAssembly(footprints2, side) })).filter(({ evidence }) => evidence.smd.length > 0 || evidence.unknown.length > 0);
     if (inScope.length === 0) {
-      return [];
+      return nothingToCheck(context5, "No side has surface-mount parts to stencil");
     }
     const { entries, stackup } = await loadGerberStackup(context5.root, files);
     const identity = stackup.identity;
@@ -102805,11 +103061,11 @@ var pinmapNetLabelRule = rule(
     if (!shouldRun(context5, "pinmap.net-label")) {
       return [];
     }
-    if (shouldRun(context5, "pinmap.verify")) {
-      return [];
-    }
     const pinmapPath = resolvePinmap(context5);
     if (!pinmapPath) {
+      return nothingToCheck(context5, "No pin map is set up");
+    }
+    if (shouldRun(context5, "pinmap.verify")) {
       return [];
     }
     const loaded = await loadPinmap(pinmapPath);
@@ -102849,7 +103105,7 @@ var pinmapVerifyRule = rule(
     }
     const pinmapPath = resolvePinmap(context5);
     if (!pinmapPath) {
-      return [];
+      return nothingToCheck(context5, "No pin map is set up");
     }
     const loaded = await loadPinmap(pinmapPath);
     const output3 = loaded.errors.map(
@@ -102925,7 +103181,7 @@ var pinmapCollisionRule = rule(
     }
     const pinmapPath = resolvePinmap(context5);
     if (!pinmapPath) {
-      return [];
+      return nothingToCheck(context5, "No pin map is set up");
     }
     const loaded = await loadPinmap(pinmapPath);
     const seenPins = /* @__PURE__ */ new Set();
@@ -102971,7 +103227,7 @@ var pinmapUnmappedPinRule = rule(
     }
     const pinmapPath = resolvePinmap(context5);
     if (!pinmapPath) {
-      return [];
+      return nothingToCheck(context5, "No pin map is set up");
     }
     const loaded = await loadPinmap(pinmapPath);
     const mapped = new Set((loaded.document?.pins ?? []).map((entry) => `${entry.designator}.${entry.pin}`));
@@ -103410,7 +103666,7 @@ var artifactProvenanceRule = rule(
     }
     const artifactFiles2 = await projectScopedOutputFiles(context5.root, context5.projects, gerberPatterns);
     if (artifactFiles2.length === 0) {
-      return [];
+      return nothingToCheck(context5, "No Gerber files were found");
     }
     const config3 = configFor(context5, "release.artifact-provenance");
     const configuredPath = typeof config3["manifest-path"] === "string" ? config3["manifest-path"] : void 0;
@@ -103621,7 +103877,7 @@ var tagMatchesRevisionRule = rule(
     }
     const tag = process.env.GITHUB_REF_TYPE === "tag" ? process.env.GITHUB_REF_NAME : void 0;
     if (!tag) {
-      return [];
+      return nothingToCheck(context5, "This run is not for a Git tag");
     }
     const output3 = [];
     for (const project of context5.projects) {
@@ -104702,6 +104958,7 @@ var firstRunProfile = {
   configure: configureFirstRunProfile,
   transformFindings: transformFirstRunFindings
 };
+var chosenFirstRunProfile = { ...firstRunProfile, name: "First-run (chosen in settings)" };
 var profiles2 = /* @__PURE__ */ new Map([
   ["standard", standardProfile],
   ["first-run", firstRunProfile]
@@ -104710,10 +104967,13 @@ function resolveRuleProfile(input3) {
   if (input3.override !== void 0) {
     return getRuleProfile(input3.override);
   }
-  if (!input3.configured && !input3.explicitReleaseMode) {
-    return firstRunProfile;
+  if (input3.explicitReleaseMode) {
+    return standardProfile;
   }
-  return standardProfile;
+  if (input3.chosen !== void 0) {
+    return input3.chosen === "first-run" ? chosenFirstRunProfile : standardProfile;
+  }
+  return input3.configured ? standardProfile : firstRunProfile;
 }
 function ruleProfileMetadata(profile) {
   return { id: profile.id, name: profile.name };
@@ -104985,14 +105245,29 @@ async function runRule(context5, job, logger7, signal) {
   });
   logger7.debug("pipeline.rule.start", { rule: rule2.meta.id, project: project.projectFile });
   try {
-    const findings = await withTimeout(rule2, context5, job.timeoutMs);
+    let reason;
+    const watched = {
+      ...context5,
+      nothingToCheck: (value) => {
+        reason ??= value;
+      }
+    };
+    const findings = await withTimeout(rule2, watched, job.timeoutMs);
     logger7.debug("pipeline.rule.finish", facts());
-    return { job, findings, state: "ran" };
+    if (findings.length > 0) return { job, findings, state: "ran" };
+    reason ??= missingDesignFile(rule2, project);
+    return { job, findings, state: "ran", ...reason ? { nothingToCheck: reason } : {} };
   } catch (error124) {
     if (signal.aborted || error124 instanceof UnsafeConfigPatternError) throw error124;
     logger7.error("pipeline.rule.error", { ...facts(), error: error124 });
     return { job, findings: [], state: "failed", error: error124 };
   }
+}
+function missingDesignFile({ meta: meta5 }, project) {
+  const only = (kind) => meta5.appliesTo.every((entry) => entry === kind);
+  if (only("pcb") && project.boardFiles.length === 0) return "No board file was found";
+  if (only("schematic") && project.schematicFiles.length === 0) return "No schematic was found";
+  return void 0;
 }
 function uncheckedFinding({ rule: rule2, project }, reason) {
   return createFinding({
@@ -105247,8 +105522,9 @@ async function initializePipelineContext(input3, logger7) {
   const loaded = await loadConfig(root, input3.config);
   const ruleProfile = resolveRuleProfile({
     configured: loaded.path !== void 0,
-    explicitReleaseMode: input3.releaseMode !== void 0,
-    override: input3.ruleProfileOverride
+    explicitReleaseMode: (input3.releaseMode ?? loaded.config.releaseMode) !== void 0,
+    override: input3.ruleProfileOverride,
+    chosen: loaded.config.ruleProfile
   });
   const loadedConfig = applyRuleProfileConfig({ ...defaultConfig(), ...loaded.config }, ruleProfile);
   const gate = input3.gate ? loadedConfig.gates?.[input3.gate] : void 0;
@@ -105312,7 +105588,7 @@ async function validatePhase(ctx, loadedWithPluginErrors, projects) {
   for (const project of projects) {
     reportInactiveRules(ctx.options, configForProject(ctx.root, ctx.config, project), project);
   }
-  for (const { job, findings: found, state: state3, error: error124 } of outcomes) {
+  for (const { job, findings: found, state: state3, error: error124, nothingToCheck: nothingToCheck2 } of outcomes) {
     findings.push(...found);
     const { rule: rule2, project, context: context5 } = job;
     if (state3 === "failed") {
@@ -105322,7 +105598,11 @@ async function validatePhase(ctx, loadedWithPluginErrors, projects) {
         message: sanitizeRuleErrorMessage(error124, ctx.root)
       });
     } else if (state3 === "ran" && inactiveState(ctx.options, context5.config, rule2) === void 0) {
-      ctx.options.onCheck?.({ ruleId: rule2.meta.id, project: project.projectFile, state: "ran" });
+      ctx.options.onCheck?.({
+        ruleId: rule2.meta.id,
+        project: project.projectFile,
+        ...nothingToCheck2 ? { state: "no-input", reason: nothingToCheck2 } : { state: "ran" }
+      });
     }
   }
   return findings;
@@ -105837,16 +106117,325 @@ function projectShapeFindings(projects) {
   return findings;
 }
 
+// src/report/board/check-names.ts
+var CHECK_NAMES = /* @__PURE__ */ new Map([
+  ["bom.compliance", "RoHS and REACH data"],
+  ["bom.dnp-consistency", "Parts that are not fitted"],
+  ["bom.eol-detection", "Discontinued parts"],
+  ["bom.evidence", "Parts list"],
+  ["bom.footprint-mismatch", "Footprints in the parts list"],
+  ["bom.identity-conflicts", "Conflicting part data"],
+  ["bom.lifecycle", "Lifecycle of parts"],
+  ["bom.missing-mpn", "Manufacturer part numbers"],
+  ["bom.risk-score", "Supply risk of parts"],
+  ["bom.single-source", "Parts with one supplier"],
+  ["bom.unknown-lifecycle", "Parts with unknown lifecycle"],
+  ["bom.variant-consistency", "Variants in the parts list"],
+  ["design.board-outline", "Board outline"],
+  ["design.copper-balance", "Copper balance"],
+  ["design.unique-references", "Reference designators"],
+  ["drc.kicad", "KiCad design rules"],
+  ["erc.kicad", "KiCad electrical rules"],
+  ["firmware.arduino-pin-contract", "Arduino pins"],
+  ["firmware.dependency-identification", "Firmware dependencies"],
+  ["firmware.esp-idf-pin-contract", "ESP-IDF pins"],
+  ["firmware.platformio-pin-contract", "PlatformIO pins"],
+  ["firmware.stm32cubemx-pin-contract", "STM32CubeMX pins"],
+  ["firmware.zephyr-pin-contract", "Zephyr pins"],
+  ["manufacturing.assembly-sides", "Assembly sides"],
+  ["manufacturing.board-edge-clearance", "Copper at the board edge"],
+  ["manufacturing.dfm-pin1-markers", "Pin 1 markers"],
+  ["manufacturing.dfm-polarity-markers", "Polarity markers"],
+  ["manufacturing.dfm-silkscreen-over-pad", "Silkscreen on pads"],
+  ["manufacturing.drill-coverage", "Drill file"],
+  ["manufacturing.fab-notes", "Fabrication notes"],
+  ["manufacturing.fiducials", "Fiducials"],
+  ["manufacturing.jobset-outputs", "KiCad jobset files"],
+  ["manufacturing.layer-stackup", "Layer stackup"],
+  ["manufacturing.mask-coverage", "Solder mask files"],
+  ["manufacturing.outputs-present", "Manufacturing files"],
+  ["manufacturing.package-completeness", "Release package"],
+  ["manufacturing.panel-sanity", "Panel files"],
+  ["manufacturing.paste-coverage", "Solder paste files"],
+  ["manufacturing.position-coverage", "Placement file"],
+  ["manufacturing.test-points", "Test points"],
+  ["manufacturing.tooling-holes", "Tooling holes"],
+  ["pinmap.collision", "Duplicate pins in the pin map"],
+  ["pinmap.net-label", "Net labels in the pin map"],
+  ["pinmap.unmapped-pin", "Pins missing from the pin map"],
+  ["pinmap.verify", "Nets in the pin map"],
+  ["release.artifact-provenance", "Origin of the manufacturing files"],
+  ["release.changelog-present", "Changelog"],
+  ["release.revision-set", "Board revision"],
+  ["release.tag-matches-revision", "Git tag and revision"],
+  ["release.version-format", "Revision format"]
+]);
+function checkName(ruleId6) {
+  return CHECK_NAMES.get(ruleId6) ?? readableId(ruleId6);
+}
+function readableId(ruleId6) {
+  const words = ruleId6.slice(ruleId6.lastIndexOf(".") + 1).replaceAll(/[-_]/gu, " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+// src/report/board/words.ts
+function plural2(count, word) {
+  return `${count} ${word}${count === 1 ? "" : "s"}`;
+}
+function openPlaces(group) {
+  return group.places.filter((place) => place.change !== "fixed");
+}
+var SHOWN_PROBLEMS = 5;
+function blockingGroups(data) {
+  const hasNew = (group) => group.places.some((place) => place.change === "new");
+  return data.groups.filter((group) => group.level === "block" && openPlaces(group).length > 0).sort((left, right) => Number(hasNew(right)) - Number(hasNew(left)));
+}
+var FINDING_THE_PLACE = /Rules Checker and click the violation/u;
+function fixStep(steps) {
+  return steps.find((step) => !FINDING_THE_PLACE.test(step)) ?? steps.at(0);
+}
+function changeCounts(data) {
+  const places = data.groups.flatMap((group) => group.places);
+  const count = (change) => places.filter((place) => place.change === change).length;
+  return { new: count("new"), fixed: count("fixed"), unchanged: count("unchanged") };
+}
+function answer(data, hasBoard) {
+  const blocking = blockingGroups(data);
+  const missing = data.missing.length > 0 ? `Could not be checked: ${data.missing.join(", ")}.` : "";
+  if (blocking.length > 0) {
+    const places = blocking.reduce((sum, group) => sum + openPlaces(group).length, 0);
+    const onBoard = hasBoard && blocking.some((group) => openPlaces(group).some((place) => place.x !== void 0));
+    const next = onBoard ? "Choose one to see it on the board." : "Choose one for the details.";
+    return {
+      tone: "block",
+      title: `${plural2(blocking.length, "problem")} to fix before you order`,
+      text: [`${blocking.length === 1 ? "It appears" : "They appear"} in ${plural2(places, "place")}. ${next}`, missing].filter(Boolean).join(" ")
+    };
+  }
+  if (missing) {
+    return {
+      tone: "open",
+      title: "Not fully checked",
+      text: `${missing} The other checks found nothing that blocks an order.`
+    };
+  }
+  return { tone: "clear", title: "Nothing found that blocks an order", text: coverage(data) };
+}
+function coverage(data) {
+  const ran = data.checked_list.length;
+  const left = data.not_checked.length;
+  if (ran === 0) return "The Checks tab shows what was covered.";
+  if (left === 0) return `${plural2(ran, "check")} ran.`;
+  return `${plural2(ran, "check")} ran, ${left} did not. The Checks tab says which.`;
+}
+function sourceLine(data) {
+  const tools = [data.kicad ? `KiCad ${data.kicad}` : "", `BoardReadyOps ${data.tool}`].filter(Boolean).join(" and ");
+  return `Made with ${tools}. This report does not replace the manufacturer's own check.`;
+}
+var SIDES = { front: "Front", back: "Back", both: "Both sides" };
+function placeWhere(place, box) {
+  if (place.x === void 0 || place.y === void 0) {
+    const source = place.sheet === void 0 ? place.file : sheetWords(place.sheet);
+    return [source, place.value].filter(Boolean).join(", ");
+  }
+  const [left, top] = box ?? [0, 0];
+  const position = `${(place.x - left).toFixed(2)} \xD7 ${(place.y - top).toFixed(2)} mm`;
+  return [layerWords(place), position, place.value].filter(Boolean).join(", ");
+}
+function sheetWords(sheet) {
+  return `Schematic sheet ${sheet === "/" ? "(main)" : sheet}`;
+}
+function layerWords(place) {
+  const { layer } = place;
+  if (layer === "Edge.Cuts") return "Board edge";
+  if (layer && !/^[FB]\./u.test(layer)) return layer.replace(/\.Cu$/u, " copper");
+  return SIDES[place.side ?? "both"];
+}
+
+// src/report/board/data-findings.ts
+var LEVEL_ORDER = { block: 0, look: 1, note: 2 };
+var GENERIC_FIX = /^Resolve the \S+ finding before fabrication\.$/u;
+function findingGroups(findings, placement) {
+  const rules = new Map(listRules().map((rule2) => [rule2.meta.id, rule2.meta]));
+  const byKey = /* @__PURE__ */ new Map();
+  for (const finding2 of findings) {
+    const level = findingLevel(finding2, placement.blockFrom);
+    const key = `${level} ${finding2.ruleId}`;
+    const group = byKey.get(key) ?? { level, ruleId: finding2.ruleId, findings: [] };
+    group.findings.push(finding2);
+    byKey.set(key, group);
+  }
+  return [...byKey.values()].map((group) => ({
+    key: group.ruleId,
+    level: group.level,
+    ...groupText(group.ruleId, group.findings, rules.get(group.ruleId)),
+    places: openFirst(group.findings.map((finding2) => findingPlace(finding2, placement)))
+  })).sort(
+    (a, b) => LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level] || openPlaces(b).length - openPlaces(a).length || compareCodePoints(a.key, b.key)
+  );
+}
+function openFirst(places) {
+  return places.toSorted((a, b) => Number(a.change === "fixed") - Number(b.change === "fixed"));
+}
+function findingLevel(finding2, blockFrom) {
+  if (finding2.suppressed) return "note";
+  const rank = severityRankValue(finding2.severity);
+  if (rank >= severityRankValue(blockFrom)) return "block";
+  return rank >= severityRankValue("medium") ? "look" : "note";
+}
+function problemText(ruleId6, findings) {
+  return groupText(ruleId6, findings, listRules().find((rule2) => rule2.meta.id === ruleId6)?.meta);
+}
+function groupText(ruleId6, findings, rule2) {
+  const first = findings.at(0);
+  const fix = first?.fix;
+  const reference = [...first?.references ?? [], ...fix?.references ?? []].find(
+    (url4) => url4.startsWith("https://")
+  );
+  const link2 = reference ? { link: reference } : {};
+  if (rule2) {
+    const generic = fix === void 0 || GENERIC_FIX.test(fix.description);
+    return { title: rule2.title, why: rule2.rationale, steps: generic ? [] : [...fix.steps ?? []], ...link2 };
+  }
+  const explained = fix?.steps && fix.steps.length > 0 ? splitExplanation(fix.description) : void 0;
+  if (explained) return { title: explained.title, why: explained.why, steps: [...fix?.steps ?? []], ...link2 };
+  const sameMessage = new Set(findings.map((finding2) => finding2.message)).size === 1;
+  return { title: sameMessage && first ? first.message : readableId(ruleId6), why: "", steps: [], ...link2 };
+}
+function splitExplanation(description) {
+  const open4 = description.indexOf(" (");
+  const stop = description.indexOf(". ");
+  const close = open4 < 0 || stop >= 0 && stop < open4 ? -1 : description.indexOf("). ", open4);
+  if (close >= 0) {
+    return {
+      title: description.slice(0, open4),
+      values: description.slice(open4 + 2, close),
+      why: description.slice(close + 3)
+    };
+  }
+  return stop < 0 ? void 0 : { title: description.slice(0, stop), why: description.slice(stop + 2) };
+}
+function findingPlace(finding2, placement) {
+  const value = measuredValue(finding2);
+  const onOtherBoard = placement.severalProjects && finding2.project !== placement.project;
+  const position = onOtherBoard ? void 0 : boardPosition(finding2, placement.parts);
+  const sheet = finding2.location?.sheet;
+  const change = placement.changeOf?.(finding2);
+  return {
+    text: `${placeText(finding2)}${placeNote(finding2)}`,
+    ...change === void 0 ? {} : { change },
+    ...position,
+    ...sheet === void 0 ? {} : { sheet },
+    ...value === void 0 ? {} : { value },
+    ...position || sheet !== void 0 || aboutWholeFolder(finding2) ? {} : { file: finding2.resource.path },
+    facts: placeFacts(finding2)
+  };
+}
+function measuredValue(finding2) {
+  const values = splitExplanation(finding2.fix?.description ?? "")?.values;
+  return values?.startsWith("required ") ? values.split(", nets ").at(0)?.split(", reference ").at(0) : void 0;
+}
+function boardPosition(finding2, parts) {
+  const board = finding2.location?.boardCoordinates;
+  const items = finding2.affectedItems ?? [];
+  if (board?.units === "mm") {
+    const item = items.find((entry) => entry.x === board.x && entry.y === board.y);
+    return {
+      x: board.x,
+      y: board.y,
+      side: itemSide(item, board.layer, parts),
+      ...board.layer === void 0 ? {} : { layer: board.layer }
+    };
+  }
+  const reference = items.find((entry) => entry.reference !== void 0)?.reference ?? detailReference(finding2);
+  return reference === void 0 ? void 0 : parts.get(reference);
+}
+function detailReference(finding2) {
+  const reference = finding2.details?.reference;
+  return typeof reference === "string" ? reference : void 0;
+}
+function itemSide(item, layer, parts) {
+  const layers2 = item?.layers ?? (layer === void 0 ? [] : [layer]);
+  const sides2 = new Set(layers2.map(layerSide));
+  if (sides2.size === 1) return layers2.map(layerSide)[0] ?? "both";
+  if (sides2.size === 0 && item?.kind === "footprint" && item.reference !== void 0) {
+    return parts.get(item.reference)?.side ?? "both";
+  }
+  return "both";
+}
+function layerSide(layer) {
+  if (layer.startsWith("F.")) return "front";
+  return layer.startsWith("B.") ? "back" : "both";
+}
+var MAX_NAMED_ITEMS = 2;
+function placeNote(finding2) {
+  if (finding2.suppressed) return " (accepted for this project)";
+  return isExcludedInKicad(finding2) && itemDescriptions(finding2.details?.items).length > 0 ? " (excluded in KiCad)" : "";
+}
+function placeText(finding2) {
+  const items = itemDescriptions(finding2.details?.items);
+  if (items.length === 0) return finding2.message;
+  const named = items.slice(0, MAX_NAMED_ITEMS).map(shortItem);
+  const more = items.length - named.length;
+  if (more > 0) named.push(`${more} more`);
+  return named.join(" and ");
+}
+function itemDescriptions(value) {
+  if (!Array.isArray(value)) return [];
+  const descriptions = value.map(
+    (entry) => typeof entry === "object" && entry !== null && "description" in entry ? entry.description : void 0
+  );
+  const texts = descriptions.filter((entry) => typeof entry === "string" && entry !== "");
+  return [...texts.filter((text) => !isBoardEdge(text)), ...texts.filter(isBoardEdge)];
+}
+function isBoardEdge(text) {
+  return text.includes(" on Edge.Cuts");
+}
+function shortItem(text) {
+  if (isBoardEdge(text)) return "the board edge";
+  const length = text.lastIndexOf(", length ");
+  const item = length < 0 ? text : text.slice(0, length);
+  const layer = item.lastIndexOf(" on ");
+  return layer < 0 ? item : item.slice(0, layer);
+}
+function placeFacts(finding2) {
+  const facts = [
+    ["Severity", finding2.severity],
+    ["Message", finding2.message],
+    ["Project", finding2.project],
+    ["File", aboutWholeFolder(finding2) ? void 0 : fileWithLine(finding2)],
+    ["Confidence", finding2.confidence],
+    ["Fingerprint", finding2.fingerprint],
+    ...Object.entries(finding2.details ?? {}).map(([name, value]) => [name, detailText(value)])
+  ];
+  return facts.filter((fact) => fact[1] !== void 0 && fact[1] !== "");
+}
+function aboutWholeFolder(finding2) {
+  return finding2.resource.path === ".";
+}
+function fileWithLine(finding2) {
+  const region = finding2.location?.region;
+  if (region) return `${finding2.resource.path}, lines ${region.startLine} to ${region.endLine}`;
+  const { line, column } = finding2.location ?? {};
+  if (line === void 0) return finding2.resource.path;
+  const place = `${finding2.resource.path}, line ${line}`;
+  return column === void 0 ? place : `${place}, column ${column}`;
+}
+function detailText(value) {
+  if (value === void 0) return "";
+  return typeof value === "string" ? value : JSON.stringify(value);
+}
+
 // src/report/annotations.ts
-function formatAnnotation(finding2) {
+function formatAnnotation(finding2, title = finding2.ruleId, message = finding2.message) {
   const command = severityToAnnotationCommand(finding2.severity);
   const params = [
     `file=${escapeProperty2(finding2.resource.path)}`,
     finding2.location?.line ? `line=${finding2.location.line}` : void 0,
     finding2.location?.column ? `col=${finding2.location.column}` : void 0,
-    `title=${escapeProperty2(finding2.ruleId)}`
+    `title=${escapeProperty2(title)}`
   ].filter(Boolean);
-  return `::${command} ${params.join(",")}::${escapeData2(finding2.message)}`;
+  return `::${command} ${params.join(",")}::${escapeData2(message)}`;
 }
 function severityToAnnotationCommand(severity) {
   if (severity === "critical" || severity === "high") {
@@ -105858,10 +106447,27 @@ function severityToAnnotationCommand(severity) {
   return "notice";
 }
 function emitAnnotations(findings, stream4 = process.stdout) {
+  const groups = /* @__PURE__ */ new Map();
   for (const finding2 of findings) {
-    stream4.write(`${formatAnnotation(finding2)}
-`);
+    if (finding2.suppressed) continue;
+    const key = [severityToAnnotationCommand(finding2.severity), finding2.ruleId, finding2.resource.path].join("\0");
+    const group = groups.get(key);
+    if (group) group.push(finding2);
+    else groups.set(key, [finding2]);
   }
+  for (const group of groups.values()) {
+    const [first] = group;
+    const { title, steps } = problemText(first.ruleId, group);
+    stream4.write(
+      `${formatAnnotation(first, title, annotationMessage(first.message, group.length - 1, fixStep(steps)))}
+`
+    );
+  }
+}
+function annotationMessage(message, others, step) {
+  if (others === 0 && !step) return message;
+  const more = others > 0 ? `There ${others === 1 ? "is 1 more" : `are ${others} more`} like this.` : "";
+  return [`${message.replace(/[.\s]+$/u, "")}.`, more, step ? `To fix: ${step}` : ""].filter(Boolean).join(" ");
 }
 function escapeData2(value) {
   return value.replaceAll("%", "%25").replaceAll("\r", "%0D").replaceAll("\n", "%0A");
@@ -106702,6 +107308,7 @@ var en = {
   "report.notChecked": "Not checked",
   "report.releaseMode.title": "Release Mode",
   "report.ruleProfile.firstRunNotice": "No configuration file found. Missing part numbers and release files are listed as next steps and do not block. Add boardreadyops.yml (`boardreadyops init`) for the strict checks.",
+  "report.ruleProfile.firstRunChosenNotice": "The settings keep the first-run checks: missing part numbers and release files are listed as next steps and do not block. Remove `ruleProfile: first-run` from boardreadyops.yml for the strict checks.",
   "report.releaseMode.prototype": "Controlled risk is allowed. Missing recommended outputs and expired waivers are advisory.",
   "report.releaseMode.pilot": "Stricter review applies. Missing recommended outputs are advisory but flagged.",
   "report.releaseMode.production": "Strict mode. Missing recommended outputs and expired waivers block the release.",
@@ -106818,6 +107425,12 @@ function reportCoordinateWithUnits(value, units) {
   return `${reportCoordinate(value)}${units}`;
 }
 
+// src/report/first-run-notice.ts
+function firstRunNotice(result, locale = "en") {
+  if (result.ruleProfile?.id !== "first-run") return void 0;
+  return result.ruleProfile.name === "First-run default" ? t("report.ruleProfile.firstRunNotice", {}, locale) : t("report.ruleProfile.firstRunChosenNotice", {}, locale);
+}
+
 // src/report/templates/pr-comment.mustache
 var pr_comment_default = "<!-- boardreadyops:sticky:v1 -->\n{{> summary}}\n{{#hasReleaseMode}}\n\n> **{{labels.releaseModeTitle}}:** {{releaseModeView.badge}} \u2014 {{releaseModeView.description}}\n{{/hasReleaseMode}}\n{{#hasFirstRunNotice}}\n\n> {{{firstRunNotice}}}\n{{/hasFirstRunNotice}}\n\n{{#hasNotChecked}}\n## {{labels.notChecked}}\n\n{{#notChecked}}\n- `{{ruleId}}` ({{project}}): {{message}}\n{{/notChecked}}\n\n{{/hasNotChecked}}\n{{#hasFindings}}\n## {{labels.topFindings}}\n\n{{#topFindings}}\n- **{{severity}}** `{{ruleId}}` in `{{report.location}}` (`{{report.stableId}}`): {{message}}\n{{/topFindings}}\n{{/hasFindings}}\n{{^hasFindings}}\n{{labels.noFindings}}\n{{/hasFindings}}\n{{#hasFixes}}\n\n## {{labels.fix}}\n\n{{#fixFindings}}\n- `{{ruleId}}` in `{{report.location}}` (`{{report.stableId}}`): {{fix.description}}\n{{#fix.steps}}\n  1. {{.}}\n{{/fix.steps}}\n{{/fixFindings}}\n{{/hasFixes}}\n\n{{#hasHardwareImpact}}\n\n## Hardware Change Impact\n\n- Base commit: `{{hardwareImpact.baseSha}}`\n- Candidate commit: `{{hardwareImpact.candidateSha}}`\n{{#hardwareImpact.baselineAvailable}}\n\n### Observed changes\n\n{{#hardwareImpact.conclusionChanged}}\n- Release conclusion: {{hardwareImpact.previousConclusion}} \u2192 {{hardwareImpact.currentConclusion}}\n{{/hardwareImpact.conclusionChanged}}\n- Readiness score: {{hardwareImpact.previousScore}} \u2192 {{hardwareImpact.currentScore}} ({{hardwareImpact.scoreDelta}})\n- Findings: {{hardwareImpact.findings.added}} added, {{hardwareImpact.findings.resolved}} resolved ({{hardwareImpact.findings.addedBlocking}} new blockers, {{hardwareImpact.findings.resolvedBlocking}} resolved blockers)\n{{#hardwareImpact.hasSeverityChanges}}\n- Severity changes: {{hardwareImpact.severityWorsened}} worsened, {{hardwareImpact.severityImproved}} improved\n{{/hardwareImpact.hasSeverityChanges}}\n- BOM: {{hardwareImpact.bom.added}} added, {{hardwareImpact.bom.removed}} removed, {{hardwareImpact.bom.changed}} changed\n- Manufacturing outputs: {{hardwareImpact.manufacturing.outputsAdded}} added, {{hardwareImpact.manufacturing.outputsRemoved}} removed, {{hardwareImpact.manufacturing.outputsChanged}} changed\n\n### Derived impact\n\n- Risk direction: {{hardwareImpact.riskDirection}}\n- Material change: {{hardwareImpact.materialChange}}\n- Affected domains: {{hardwareImpact.affectedDomains}}\n\n_This is a deterministic PR impact summary, not fabrication authorization._\n{{/hardwareImpact.baselineAvailable}}\n{{^hardwareImpact.baselineAvailable}}\n\n**Exact-base comparison unavailable.** A trustworthy material-change or risk delta cannot be inferred without an eligible baseline.\n{{/hardwareImpact.baselineAvailable}}\n{{/hasHardwareImpact}}\n{{#hasFabricationDiff}}\n## {{labels.fabricationChanges}}\n\n### {{labels.bom}}\n{{#fabrication.bom.hasRows}}\n| {{labels.ref}} | {{labels.previous}} | {{labels.current}} | {{labels.status}} |\n| --- | --- | --- | --- |\n{{#fabrication.bom.rows}}\n| {{reference}} | {{previous}} | {{current}} | {{status}} |\n{{/fabrication.bom.rows}}\n{{#fabrication.bom.truncated}}\n_{{labels.bomDiffTruncated}}_\n{{/fabrication.bom.truncated}}\n{{/fabrication.bom.hasRows}}\n{{^fabrication.bom.hasRows}}\n{{labels.noBomChanges}}\n{{/fabrication.bom.hasRows}}\n\n### {{labels.manufacturingOutputs}}\n{{#fabrication.outputs}}\n- {{kind}}: {{status}}{{#summary}} ({{summary}}){{/summary}}\n{{/fabrication.outputs}}\n\n{{#fabrication.findings.hasAdded}}\n### {{labels.newFindings}}\n{{#fabrication.findings.added}}\n- **{{severity}}** `{{ruleId}}` in `{{report.location}}` (`{{report.stableId}}`): {{message}}\n{{/fabrication.findings.added}}\n{{#fabrication.findings.addedTruncated}}\n_{{fabrication.findings.addedRemainingLabel}}_\n{{/fabrication.findings.addedTruncated}}\n{{/fabrication.findings.hasAdded}}\n{{/hasFabricationDiff}}\n\n{{#hasEvidence}}\n\n## {{labels.evidenceTitle}}\n\n{{evidence.exact}} {{labels.evidenceMeasured}}, {{evidence.heuristic}} {{labels.evidenceInferred}}.\n\n{{#evidence.hasBlockingOnInference}}\n{{labels.evidenceBlocking}}\n\n{{#evidence.blockingOnInference}}\n- `{{.}}`\n{{/evidence.blockingOnInference}}\n{{/evidence.hasBlockingOnInference}}\n{{/hasEvidence}}\n{{#hasBomRisk}}\n\n## {{labels.bomRiskTitle}}\n\nOverall risk score: **{{bomRisk.overallRiskScore}}/100** ({{bomRisk.overallRiskLevel}}) \u2014 {{bomRisk.totalComponents}} component(s) evaluated, {{bomRisk.atRiskCount}} {{labels.bomRiskComponents}}.\n\n| Component | Risk Score | Risk Level | Factors |\n| --- | ---: | --- | --- |\n{{#bomRisk.atRiskComponents}}\n| `{{reference}}` | {{riskScore}} | {{riskLevel}} | {{factorsSummary}} |\n{{/bomRisk.atRiskComponents}}\n{{/hasBomRisk}}\n{{#hasPlugins}}\n## {{labels.plugins}}\n\n{{#plugins}}\n- `{{name}}` {{version}} from `{{specifier}}` \u2014 permissions: {{permissionsSummary}}\n{{/plugins}}\n\n{{/hasPlugins}}{{#hasArtifacts}}\n## {{labels.artifacts}}\n\n{{#artifacts}}\n- [{{label}}]({{{url}}})\n{{/artifacts}}\n{{/hasArtifacts}}\n";
 
@@ -106838,7 +107451,7 @@ function formatMarkdown(result, artifacts = [], fabrication, locale = "en") {
   const hardwareImpactView = result.hardwareImpact ? formatHardwareImpact(result.hardwareImpact) : void 0;
   const evidenceView = result.evidence && result.evidence.exact + result.evidence.heuristic + result.evidence.unclassified > 0 ? { ...result.evidence, hasBlockingOnInference: result.evidence.blockingOnInference.length > 0 } : void 0;
   const releaseModeView = result.releaseMode ? formatReleaseMode(result.releaseMode, locale) : void 0;
-  const firstRunNotice = result.ruleProfile?.id === "first-run" ? t("report.ruleProfile.firstRunNotice", {}, locale) : void 0;
+  const notice = firstRunNotice(result, locale);
   const notChecked2 = result.notChecked ?? [];
   return mustache_default.render(
     pr_comment_default,
@@ -106862,8 +107475,8 @@ function formatMarkdown(result, artifacts = [], fabrication, locale = "en") {
       bomRisk: bomRiskView,
       hasReleaseMode: Boolean(releaseModeView),
       releaseModeView,
-      hasFirstRunNotice: Boolean(firstRunNotice),
-      firstRunNotice,
+      hasFirstRunNotice: Boolean(notice),
+      firstRunNotice: notice,
       hasNotChecked: notChecked2.length > 0,
       notChecked: notChecked2,
       labels: markdownLabels(locale)
@@ -107836,6 +108449,7 @@ async function drawBoardImages(boardFile, options = {}) {
       tempDir,
       canRender,
       canExport: options.only !== "photos",
+      variables: options.variables ?? {},
       reasons,
       runner
     });
@@ -107866,6 +108480,7 @@ async function drawWithTempDir(context5) {
       boardFile,
       boardText: boardRead.value,
       root: parsed.model.root,
+      variables: context5.variables,
       bounds,
       runner,
       tempDir,
@@ -108046,6 +108661,7 @@ async function renderPhoto(request2) {
     "transparent",
     "--quality",
     PHOTO_QUALITY,
+    ...Object.entries(request2.variables ?? {}).flatMap(([name, value]) => ["--define-var", `${name}=${value}`]),
     request2.boardFile
   ];
   const result = await request2.runner.run(args);
@@ -108068,6 +108684,7 @@ async function renderPhotos(context5) {
       boardFile,
       output: frontPng,
       side: "top",
+      variables: context5.variables,
       runner,
       label: "front"
     }),
@@ -108075,6 +108692,7 @@ async function renderPhotos(context5) {
       boardFile,
       output: backPng,
       side: "bottom",
+      variables: context5.variables,
       runner,
       label: "back"
     }),
@@ -108207,8 +108825,8 @@ function emptyBoardImages(reasons) {
     toPicture: () => void 0
   };
 }
-function boardTooLargeReason(bytes) {
-  return `board file too large (${Math.round(bytes / BYTES_PER_MB)} MB, limit ${Math.round(MAX_BOARD_BYTES / BYTES_PER_MB)} MB)`;
+function boardTooLargeReason(bytes2) {
+  return `board file too large (${Math.round(bytes2 / BYTES_PER_MB)} MB, limit ${Math.round(MAX_BOARD_BYTES / BYTES_PER_MB)} MB)`;
 }
 function declaredLayers(model) {
   const declared = /* @__PURE__ */ new Map();
@@ -108254,67 +108872,6 @@ function plannedPart(footprint) {
   return [{ ref: reference, fp: footprint.footprint, dnp: footprint.dnp, x: at2.x, y: at2.y, side }];
 }
 
-// src/report/board/check-names.ts
-var CHECK_NAMES = /* @__PURE__ */ new Map([
-  ["bom.compliance", "RoHS and REACH data"],
-  ["bom.dnp-consistency", "Parts that are not fitted"],
-  ["bom.eol-detection", "Discontinued parts"],
-  ["bom.evidence", "Parts list"],
-  ["bom.footprint-mismatch", "Footprints in the parts list"],
-  ["bom.identity-conflicts", "Conflicting part data"],
-  ["bom.lifecycle", "Lifecycle of parts"],
-  ["bom.missing-mpn", "Manufacturer part numbers"],
-  ["bom.risk-score", "Supply risk of parts"],
-  ["bom.single-source", "Parts with one supplier"],
-  ["bom.unknown-lifecycle", "Parts with unknown lifecycle"],
-  ["bom.variant-consistency", "Variants in the parts list"],
-  ["design.board-outline", "Board outline"],
-  ["design.copper-balance", "Copper balance"],
-  ["design.unique-references", "Reference designators"],
-  ["drc.kicad", "KiCad design rules"],
-  ["erc.kicad", "KiCad electrical rules"],
-  ["firmware.arduino-pin-contract", "Arduino pins"],
-  ["firmware.dependency-identification", "Firmware dependencies"],
-  ["firmware.esp-idf-pin-contract", "ESP-IDF pins"],
-  ["firmware.platformio-pin-contract", "PlatformIO pins"],
-  ["firmware.stm32cubemx-pin-contract", "STM32CubeMX pins"],
-  ["firmware.zephyr-pin-contract", "Zephyr pins"],
-  ["manufacturing.assembly-sides", "Assembly sides"],
-  ["manufacturing.board-edge-clearance", "Copper at the board edge"],
-  ["manufacturing.dfm-pin1-markers", "Pin 1 markers"],
-  ["manufacturing.dfm-polarity-markers", "Polarity markers"],
-  ["manufacturing.dfm-silkscreen-over-pad", "Silkscreen on pads"],
-  ["manufacturing.drill-coverage", "Drill file"],
-  ["manufacturing.fab-notes", "Fabrication notes"],
-  ["manufacturing.fiducials", "Fiducials"],
-  ["manufacturing.jobset-outputs", "KiCad jobset files"],
-  ["manufacturing.layer-stackup", "Layer stackup"],
-  ["manufacturing.mask-coverage", "Solder mask files"],
-  ["manufacturing.outputs-present", "Manufacturing files"],
-  ["manufacturing.package-completeness", "Release package"],
-  ["manufacturing.panel-sanity", "Panel files"],
-  ["manufacturing.paste-coverage", "Solder paste files"],
-  ["manufacturing.position-coverage", "Placement file"],
-  ["manufacturing.test-points", "Test points"],
-  ["manufacturing.tooling-holes", "Tooling holes"],
-  ["pinmap.collision", "Duplicate pins in the pin map"],
-  ["pinmap.net-label", "Net labels in the pin map"],
-  ["pinmap.unmapped-pin", "Pins missing from the pin map"],
-  ["pinmap.verify", "Nets in the pin map"],
-  ["release.artifact-provenance", "Origin of the manufacturing files"],
-  ["release.changelog-present", "Changelog"],
-  ["release.revision-set", "Board revision"],
-  ["release.tag-matches-revision", "Git tag and revision"],
-  ["release.version-format", "Revision format"]
-]);
-function checkName(ruleId6) {
-  return CHECK_NAMES.get(ruleId6) ?? readableId(ruleId6);
-}
-function readableId(ruleId6) {
-  const words = ruleId6.slice(ruleId6.lastIndexOf(".") + 1).replaceAll(/[-_]/gu, " ");
-  return words.charAt(0).toUpperCase() + words.slice(1);
-}
-
 // src/report/board/missing-checks.ts
 var UNAVAILABLE = ".kicad-cli-unavailable";
 function isNotCheckedNote(finding2) {
@@ -108344,71 +108901,6 @@ function missingByReason(result) {
 function ruleFinder() {
   const rules = new Set(listRules().map((rule2) => rule2.meta.id));
   return ({ ruleId: ruleId6 }) => rules.has(ruleId6) ? ruleId6 : `${ruleId6.split(".").at(0)}.kicad`;
-}
-
-// src/report/board/words.ts
-function plural2(count, word) {
-  return `${count} ${word}${count === 1 ? "" : "s"}`;
-}
-function openPlaces(group) {
-  return group.places.filter((place) => place.change !== "fixed");
-}
-function changeCounts(data) {
-  const places = data.groups.flatMap((group) => group.places);
-  const count = (change) => places.filter((place) => place.change === change).length;
-  return { new: count("new"), fixed: count("fixed"), unchanged: count("unchanged") };
-}
-function answer(data, hasBoard) {
-  const blocking = data.groups.filter((group) => group.level === "block" && openPlaces(group).length > 0);
-  const missing = data.missing.length > 0 ? `Could not be checked: ${data.missing.join(", ")}.` : "";
-  if (blocking.length > 0) {
-    const places = blocking.reduce((sum, group) => sum + openPlaces(group).length, 0);
-    const onBoard = hasBoard && blocking.some((group) => openPlaces(group).some((place) => place.x !== void 0));
-    const next = onBoard ? "Choose one to see it on the board." : "Choose one for the details.";
-    return {
-      tone: "block",
-      title: `${plural2(blocking.length, "problem")} to fix before you order`,
-      text: [`${blocking.length === 1 ? "It appears" : "They appear"} in ${plural2(places, "place")}. ${next}`, missing].filter(Boolean).join(" ")
-    };
-  }
-  if (missing) {
-    return {
-      tone: "open",
-      title: "Not fully checked",
-      text: `${missing} The other checks found nothing that blocks an order.`
-    };
-  }
-  return { tone: "clear", title: "Nothing found that blocks an order", text: coverage(data) };
-}
-function coverage(data) {
-  const ran = data.checked_list.length;
-  const left = data.not_checked.length;
-  if (ran === 0) return "The Checks tab shows what was covered.";
-  if (left === 0) return `${plural2(ran, "check")} ran.`;
-  return `${plural2(ran, "check")} ran, ${left} did not. The Checks tab says which.`;
-}
-function sourceLine(data) {
-  const tools = [data.kicad ? `KiCad ${data.kicad}` : "", `BoardReadyOps ${data.tool}`].filter(Boolean).join(" and ");
-  return `Made with ${tools}. This report does not replace the manufacturer's own check.`;
-}
-var SIDES = { front: "Front", back: "Back", both: "Both sides" };
-function placeWhere(place, box) {
-  if (place.x === void 0 || place.y === void 0) {
-    const source = place.sheet === void 0 ? place.file : sheetWords(place.sheet);
-    return [source, place.value].filter(Boolean).join(", ");
-  }
-  const [left, top] = box ?? [0, 0];
-  const position = `${(place.x - left).toFixed(2)} \xD7 ${(place.y - top).toFixed(2)} mm`;
-  return [layerWords(place), position, place.value].filter(Boolean).join(", ");
-}
-function sheetWords(sheet) {
-  return `Schematic sheet ${sheet === "/" ? "(main)" : sheet}`;
-}
-function layerWords(place) {
-  const { layer } = place;
-  if (layer === "Edge.Cuts") return "Board edge";
-  if (layer && !/^[FB]\./u.test(layer)) return layer.replace(/\.Cu$/u, " copper");
-  return SIDES[place.side ?? "both"];
 }
 
 // src/report/board/comparison.ts
@@ -108507,7 +108999,8 @@ function runRows(result) {
     rows.push(["Release policy", result.policy.status === "fail" ? "Not met" : "Met"]);
     for (const rule2 of result.policy.rules) rows.push([`Policy ${rule2.id}`, rule2.message]);
   }
-  if (result.ruleProfile?.id === "first-run") rows.push(["Settings", t("report.ruleProfile.firstRunNotice")]);
+  const notice = firstRunNotice(result);
+  if (notice) rows.push(["Settings", notice]);
   return rows;
 }
 function severityText(findings) {
@@ -108593,177 +109086,6 @@ function partRows(bom) {
   return bom.truncated ? [...rows, ["More", "Further parts changed; the list is shortened"]] : rows;
 }
 
-// src/report/board/data-findings.ts
-var LEVEL_ORDER = { block: 0, look: 1, note: 2 };
-var GENERIC_FIX = /^Resolve the \S+ finding before fabrication\.$/u;
-function findingGroups(findings, placement) {
-  const rules = new Map(listRules().map((rule2) => [rule2.meta.id, rule2.meta]));
-  const byKey = /* @__PURE__ */ new Map();
-  for (const finding2 of findings) {
-    const level = findingLevel(finding2, placement.blockFrom);
-    const key = `${level} ${finding2.ruleId}`;
-    const group = byKey.get(key) ?? { level, ruleId: finding2.ruleId, findings: [] };
-    group.findings.push(finding2);
-    byKey.set(key, group);
-  }
-  return [...byKey.values()].map((group) => ({
-    key: group.ruleId,
-    level: group.level,
-    ...groupText(group.ruleId, group.findings, rules.get(group.ruleId)),
-    places: openFirst(group.findings.map((finding2) => findingPlace(finding2, placement)))
-  })).sort(
-    (a, b) => LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level] || openPlaces(b).length - openPlaces(a).length || compareCodePoints(a.key, b.key)
-  );
-}
-function openFirst(places) {
-  return places.toSorted((a, b) => Number(a.change === "fixed") - Number(b.change === "fixed"));
-}
-function findingLevel(finding2, blockFrom) {
-  if (finding2.suppressed) return "note";
-  const rank = severityRankValue(finding2.severity);
-  if (rank >= severityRankValue(blockFrom)) return "block";
-  return rank >= severityRankValue("medium") ? "look" : "note";
-}
-function groupText(ruleId6, findings, rule2) {
-  const first = findings.at(0);
-  const fix = first?.fix;
-  const reference = [...first?.references ?? [], ...fix?.references ?? []].find(
-    (url4) => url4.startsWith("https://")
-  );
-  const link2 = reference ? { link: reference } : {};
-  if (rule2) {
-    const generic = fix === void 0 || GENERIC_FIX.test(fix.description);
-    return { title: rule2.title, why: rule2.rationale, steps: generic ? [] : [...fix.steps ?? []], ...link2 };
-  }
-  const explained = fix?.steps && fix.steps.length > 0 ? splitExplanation(fix.description) : void 0;
-  if (explained) return { title: explained.title, why: explained.why, steps: [...fix?.steps ?? []], ...link2 };
-  const sameMessage = new Set(findings.map((finding2) => finding2.message)).size === 1;
-  return { title: sameMessage && first ? first.message : readableId(ruleId6), why: "", steps: [], ...link2 };
-}
-function splitExplanation(description) {
-  const open4 = description.indexOf(" (");
-  const stop = description.indexOf(". ");
-  const close = open4 < 0 || stop >= 0 && stop < open4 ? -1 : description.indexOf("). ", open4);
-  if (close >= 0) {
-    return {
-      title: description.slice(0, open4),
-      values: description.slice(open4 + 2, close),
-      why: description.slice(close + 3)
-    };
-  }
-  return stop < 0 ? void 0 : { title: description.slice(0, stop), why: description.slice(stop + 2) };
-}
-function findingPlace(finding2, placement) {
-  const value = measuredValue(finding2);
-  const onOtherBoard = placement.severalProjects && finding2.project !== placement.project;
-  const position = onOtherBoard ? void 0 : boardPosition(finding2, placement.parts);
-  const sheet = finding2.location?.sheet;
-  const change = placement.changeOf?.(finding2);
-  return {
-    text: `${placeText(finding2)}${placeNote(finding2)}`,
-    ...change === void 0 ? {} : { change },
-    ...position,
-    ...sheet === void 0 ? {} : { sheet },
-    ...value === void 0 ? {} : { value },
-    ...position || sheet !== void 0 || aboutWholeFolder(finding2) ? {} : { file: finding2.resource.path },
-    facts: placeFacts(finding2)
-  };
-}
-function measuredValue(finding2) {
-  const values = splitExplanation(finding2.fix?.description ?? "")?.values;
-  return values?.startsWith("required ") ? values.split(", nets ").at(0)?.split(", reference ").at(0) : void 0;
-}
-function boardPosition(finding2, parts) {
-  const board = finding2.location?.boardCoordinates;
-  const items = finding2.affectedItems ?? [];
-  if (board?.units === "mm") {
-    const item = items.find((entry) => entry.x === board.x && entry.y === board.y);
-    return {
-      x: board.x,
-      y: board.y,
-      side: itemSide(item, board.layer, parts),
-      ...board.layer === void 0 ? {} : { layer: board.layer }
-    };
-  }
-  const reference = items.find((entry) => entry.reference !== void 0)?.reference ?? detailReference(finding2);
-  return reference === void 0 ? void 0 : parts.get(reference);
-}
-function detailReference(finding2) {
-  const reference = finding2.details?.reference;
-  return typeof reference === "string" ? reference : void 0;
-}
-function itemSide(item, layer, parts) {
-  const layers2 = item?.layers ?? (layer === void 0 ? [] : [layer]);
-  const sides2 = new Set(layers2.map(layerSide));
-  if (sides2.size === 1) return layers2.map(layerSide)[0] ?? "both";
-  if (sides2.size === 0 && item?.kind === "footprint" && item.reference !== void 0) {
-    return parts.get(item.reference)?.side ?? "both";
-  }
-  return "both";
-}
-function layerSide(layer) {
-  if (layer.startsWith("F.")) return "front";
-  return layer.startsWith("B.") ? "back" : "both";
-}
-var MAX_NAMED_ITEMS = 2;
-function placeNote(finding2) {
-  if (finding2.suppressed) return " (accepted for this project)";
-  return isExcludedInKicad(finding2) && itemDescriptions(finding2.details?.items).length > 0 ? " (excluded in KiCad)" : "";
-}
-function placeText(finding2) {
-  const items = itemDescriptions(finding2.details?.items);
-  if (items.length === 0) return finding2.message;
-  const named = items.slice(0, MAX_NAMED_ITEMS).map(shortItem);
-  const more = items.length - named.length;
-  if (more > 0) named.push(`${more} more`);
-  return named.join(" and ");
-}
-function itemDescriptions(value) {
-  if (!Array.isArray(value)) return [];
-  const descriptions = value.map(
-    (entry) => typeof entry === "object" && entry !== null && "description" in entry ? entry.description : void 0
-  );
-  const texts = descriptions.filter((entry) => typeof entry === "string" && entry !== "");
-  return [...texts.filter((text) => !isBoardEdge(text)), ...texts.filter(isBoardEdge)];
-}
-function isBoardEdge(text) {
-  return text.includes(" on Edge.Cuts");
-}
-function shortItem(text) {
-  if (isBoardEdge(text)) return "the board edge";
-  const length = text.lastIndexOf(", length ");
-  const item = length < 0 ? text : text.slice(0, length);
-  const layer = item.lastIndexOf(" on ");
-  return layer < 0 ? item : item.slice(0, layer);
-}
-function placeFacts(finding2) {
-  const facts = [
-    ["Severity", finding2.severity],
-    ["Message", finding2.message],
-    ["Project", finding2.project],
-    ["File", aboutWholeFolder(finding2) ? void 0 : fileWithLine(finding2)],
-    ["Confidence", finding2.confidence],
-    ["Fingerprint", finding2.fingerprint],
-    ...Object.entries(finding2.details ?? {}).map(([name, value]) => [name, detailText(value)])
-  ];
-  return facts.filter((fact) => fact[1] !== void 0 && fact[1] !== "");
-}
-function aboutWholeFolder(finding2) {
-  return finding2.resource.path === ".";
-}
-function fileWithLine(finding2) {
-  const region = finding2.location?.region;
-  if (region) return `${finding2.resource.path}, lines ${region.startLine} to ${region.endLine}`;
-  const { line, column } = finding2.location ?? {};
-  if (line === void 0) return finding2.resource.path;
-  const place = `${finding2.resource.path}, line ${line}`;
-  return column === void 0 ? place : `${place}, column ${column}`;
-}
-function detailText(value) {
-  if (value === void 0) return "";
-  return typeof value === "string" ? value : JSON.stringify(value);
-}
-
 // src/report/board/data.ts
 function projectToDraw(result) {
   const positions = /* @__PURE__ */ new Map();
@@ -108794,6 +109116,7 @@ function boardPageData(input3) {
     project: projectName(project),
     checked: utcMinutes(result.generatedAt),
     tool: result.tool.version,
+    ...result.ruleProfile?.name === "First-run default" ? { unconfigured: true } : {},
     ...drawing(board),
     ...comparison2 ? { compared: comparison2.name } : {},
     groups,
@@ -108813,7 +109136,7 @@ function boardPageData(input3) {
 }
 function drawing(board) {
   if (!board) return { outline: "", photos: {}, layers: {} };
-  const { revision: revision2, kicad, copper, box, region, outline, photos: photos2, layers: layers2 } = board;
+  const { revision: revision2, kicad, copper, box, region, outline, photos: photos2, layers: layers2, before } = board;
   return {
     outline,
     photos: photos2,
@@ -108822,7 +109145,8 @@ function drawing(board) {
     ...kicad ? { kicad } : {},
     ...copper ? { copper } : {},
     ...box ? { box, size: [box[2], box[3]] } : {},
-    ...region ? { region } : {}
+    ...region ? { region } : {},
+    ...before ? { before } : {}
   };
 }
 function projectName(projectFile) {
@@ -108857,15 +109181,17 @@ function checkLists(input3) {
   const missingNames = [...new Set(missing.map((entry) => checkName(entry.ruleId)))];
   const states = /* @__PURE__ */ new Map();
   for (const check3 of input3.checks ?? []) {
-    if (states.get(check3.ruleId) !== "ran") states.set(check3.ruleId, check3.state);
+    const known = states.get(check3.ruleId)?.state;
+    if (known === "ran" || known === "no-input" && check3.state !== "ran") continue;
+    states.set(check3.ruleId, check3);
   }
   const counts = resultCounts(input3.result.findings);
   const lists = { checked: [], notChecked: missingRows(missing), missing: missingNames };
-  for (const [ruleId6, state3] of states) {
+  for (const [ruleId6, { state: state3, reason }] of states) {
     const name = checkName(ruleId6);
     if (missingNames.includes(name)) continue;
     if (state3 === "ran") lists.checked.push([name, resultText(counts.get(ruleId6) ?? 0)]);
-    else lists.notChecked.push([name, INACTIVE.get(state3) ?? state3]);
+    else lists.notChecked.push([name, reason ?? INACTIVE.get(state3) ?? state3]);
   }
   return lists;
 }
@@ -108902,10 +109228,10 @@ function drawingNotes({ result, board }) {
 }
 function partList(bom, drawn) {
   const byRef = new Map(drawn.map((part) => [part.ref, part]));
-  if (!bom || bom.components.length === 0) return drawn.map((part) => pagePart(part.ref, void 0, part));
-  return bom.components.flatMap(
+  const parts = !bom || bom.components.length === 0 ? drawn.map((part) => pagePart(part.ref, void 0, part)) : bom.components.flatMap(
     (component) => splitRefs(component.reference).map((ref) => pagePart(ref, component, byRef.get(ref)))
   );
+  return parts.sort((a, b) => a.ref.localeCompare(b.ref, "en", { numeric: true }));
 }
 function pagePart(ref, component, drawn) {
   return {
@@ -108925,14 +109251,14 @@ function footprintName(footprint) {
 var import_node_crypto6 = require("node:crypto");
 
 // page:virtual:board-report-page
-var page_default = '<header class="top">\n  <h1>Board report</h1>\n  <div class="facts"></div>\n  <a class="by" href="https://boardreadyops.com" rel="noreferrer" target="_blank">Made with BoardReadyOps</a>\n  <div class="end">\n    <button class="plain keys" type="button">Keys</button>\n    <button class="plain theme" type="button">Light or dark</button>\n  </div>\n</header>\n<section class="stage" aria-label="Board drawing">\n  <svg class="grid" aria-hidden="true"></svg>\n  <div class="world"><div class="face"></div></div>\n  <svg class="marks" aria-hidden="true"></svg>\n  <div class="pins"></div>\n  <div class="ruler x" aria-hidden="true"></div>\n  <div class="ruler y" aria-hidden="true"></div>\n  <div class="corner" aria-hidden="true">mm</div>\n  <span class="tag tx" aria-hidden="true" hidden></span>\n  <span class="tag ty" aria-hidden="true" hidden></span>\n  <fieldset class="seg legend" hidden><legend class="vh">Layers</legend></fieldset>\n  <div class="tools">\n    <fieldset class="seg"><legend class="vh">Side</legend>\n      <button type="button" data-side="front">Front</button>\n      <button type="button" data-side="back">Back</button>\n    </fieldset>\n    <fieldset class="seg view"><legend class="vh">View</legend>\n      <button type="button" data-view="photo">Photo</button>\n      <button type="button" data-view="layers">Layers</button>\n    </fieldset>\n    <fieldset class="seg zoom"><legend class="vh">Zoom</legend>\n      <button type="button" data-zoom="out" aria-label="Zoom out">\u2212</button>\n      <button type="button" data-zoom="fit">Fit</button>\n      <button type="button" data-zoom="in" aria-label="Zoom in">+</button>\n    </fieldset>\n  </div>\n</section>\n<main class="panel">\n  <div class="answer">\n    <h2>This report needs JavaScript</h2>\n    <p>Turn on JavaScript for this file to see the results.</p>\n  </div>\n  <div class="tabs" role="tablist" aria-label="Report">\n    <button type="button" role="tab" id="tab-problems" data-tab="problems" aria-controls="list">Problems</button>\n    <button type="button" role="tab" id="tab-parts" data-tab="parts" aria-controls="list">Parts</button>\n    <button type="button" role="tab" id="tab-checks" data-tab="checks" aria-controls="list">Checks</button>\n  </div>\n  <div class="body">\n    <div class="find" hidden>\n      <input type="search" aria-label="Find a part" placeholder="Reference, value or footprint">\n    </div>\n    <div id="list" role="tabpanel" tabindex="-1"></div>\n  </div>\n</main>\n<p id="say" class="vh" aria-live="polite"></p>\n<dialog aria-labelledby="keys-title">\n  <h2 id="keys-title">Keys</h2>\n  <dl>\n    <dt>J, K</dt>\n    <dd>Next and previous place</dd>\n    <dt>F</dt>\n    <dd>Turn the board over</dd>\n    <dt>L</dt>\n    <dd>Photo or layers</dd>\n    <dt>+, \u2212, 0</dt>\n    <dd>Zoom in, out, fit</dd>\n    <dt>/</dt>\n    <dd>Find a part</dd>\n    <dt>Esc</dt>\n    <dd>Clear the selection</dd>\n  </dl>\n  <form method="dialog"><button type="submit" class="btn">Close</button></form>\n</dialog>\n';
+var page_default = '<header class="top">\n  <h1>Board report</h1>\n  <div class="facts"></div>\n  <a class="by" href="https://boardreadyops.com" rel="noreferrer" target="_blank">Made with BoardReadyOps</a>\n  <div class="end">\n    <button class="plain keys" type="button">Keys</button>\n    <button class="plain theme" type="button">Light or dark</button>\n  </div>\n</header>\n<section class="stage" aria-label="Board drawing">\n  <svg class="grid" aria-hidden="true"></svg>\n  <div class="world"><div class="face"></div></div>\n  <svg class="marks" aria-hidden="true"></svg>\n  <div class="pins"></div>\n  <div class="ruler x" aria-hidden="true"></div>\n  <div class="ruler y" aria-hidden="true"></div>\n  <div class="corner" aria-hidden="true">mm</div>\n  <span class="tag tx" aria-hidden="true" hidden></span>\n  <span class="tag ty" aria-hidden="true" hidden></span>\n  <fieldset class="seg legend" hidden><legend class="vh">Layers</legend></fieldset>\n  <p class="before-tag" hidden></p>\n  <div class="tools">\n    <fieldset class="seg"><legend class="vh">Side</legend>\n      <button type="button" data-side="front">Front</button>\n      <button type="button" data-side="back">Back</button>\n    </fieldset>\n    <fieldset class="seg view"><legend class="vh">View</legend>\n      <button type="button" data-view="photo">Photo</button>\n      <button type="button" data-view="layers">Layers</button>\n      <button type="button" data-view="before" hidden>Before</button>\n    </fieldset>\n    <fieldset class="seg zoom"><legend class="vh">Zoom</legend>\n      <button type="button" data-zoom="out" aria-label="Zoom out">\u2212</button>\n      <button type="button" data-zoom="fit">Fit</button>\n      <button type="button" data-zoom="in" aria-label="Zoom in">+</button>\n    </fieldset>\n  </div>\n</section>\n<main class="panel">\n  <div class="answer">\n    <h2>This report needs JavaScript</h2>\n    <p>Turn on JavaScript for this file to see the results.</p>\n  </div>\n  <div class="tabs" role="tablist" aria-label="Report">\n    <button type="button" role="tab" id="tab-problems" data-tab="problems" aria-controls="list">Problems</button>\n    <button type="button" role="tab" id="tab-parts" data-tab="parts" aria-controls="list">Parts</button>\n    <button type="button" role="tab" id="tab-checks" data-tab="checks" aria-controls="list">Checks</button>\n  </div>\n  <div class="body">\n    <div class="find" hidden>\n      <input type="search" aria-label="Find a part" placeholder="Reference, value or footprint">\n    </div>\n    <div id="list" role="tabpanel" tabindex="-1"></div>\n  </div>\n</main>\n<p id="say" class="vh" aria-live="polite"></p>\n<dialog aria-labelledby="keys-title">\n  <h2 id="keys-title">Keys</h2>\n  <dl>\n    <dt>J, K</dt>\n    <dd>Next and previous place</dd>\n    <dt>F</dt>\n    <dd>Turn the board over</dd>\n    <dt>L</dt>\n    <dd>Photo or layers</dd>\n    <dt data-before hidden>B</dt>\n    <dd data-before hidden>Before and after the change</dd>\n    <dt>+, \u2212, 0</dt>\n    <dd>Zoom in, out, fit</dd>\n    <dt>/</dt>\n    <dd>Find a part</dd>\n    <dt>Esc</dt>\n    <dd>Clear the selection</dd>\n  </dl>\n  <form method="dialog"><button type="submit" class="btn">Close</button></form>\n</dialog>\n';
 var barlow_latin_400_default = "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";
 var barlow_latin_ext_400_default = "d09GMgABAAAAADe8ABEAAAAAhxwAADdXAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGoIoG5seHCgGYACFNAiBIAmcFREICoGqcIGVKQuDVgABNgIkA4coBCAFg0oHjiwMgVYbVXk1bJvWxKA7EMmg/qeS2QgbNg5AzKKhKIKNAwSsHJD8/6ckJyKTsAmhVW03/SEiy7TjIaTjpATR7OLndE+hY6u83mkaiHxg0yWytvnS8RY3c19wXU27qqpKpSWY93n30Rxp1mfnOYWBywj0LaMFMWHMMoNcGxNquEzyIiqraLK7/HaMTwladcRFRSfkeCYT3vobwf2IgZuYb7btf27yO+8IjX2Sy/MfdvCe+3Y/qLhLxwpSBaLLpILqTFp2YGdUdBXvG+K3+XfvHfDemYgzEhXFJlJEJRRQdKKi07m5MHvxv7l03a7yb26ti/zRi9RFhvpfusr3fv9uaXqIV+vd2dPQAoN0gJOZKnfkID7IEiMcJaGj1HU80h/sbf/SpAA7jzjhhFIONYwHJh2Yy/VFJ4ojG65dsjM3b9ULLGD/qW3/BxQTozAKnQQLneHJ6/sjevnXq7/YVfQ/gEDA+ene4L1OZAXyrU3P1FP3Zbmu7YpUxY+QcxkPqm0ty4ZQBYupTzF0g4LG/h/yPSfaw5Ko7fULyDrFYf+/1mdV3Xvfa1gglhyaMxlUHYJRfd6nTruolbPLLlEK5fcuZtn0FCDUjKIzaJvKGyB48vROU6YrA0+vLQ0WFZACo0z43m6ADBvSUcLnC2mCkm/tonZR5m1Xfa0ZVbbGenYKCNjy97O8bPGDaypkUyVaIYEPyNiO3U1d1RFKwPhjXSCS/wbPqUxpYhH9t4Xb0Ptp6oiGvlJw/XubVun7DYZFeYm1iEHi8XK23j0AyC7q/q9b3V+/W5Za0liSzRqUBizLHrBn9tySvWUPghaAvAfoswY9C17P0hxyRDkQ58DpRRdemm+QJJdGBFG//GZ3ty+luRSEygiHxAnK/w2EvSalB1mmoJAXouOMRCH8CQca9a0DvndbvXcn5ZMwtIjFwQym5IT/76fNbnLyKD3zKLp0R7cI+Z1NK1coShUSI3ZQOygQFmfwx9C3D67apD0ziBJ8enOb+Tk/K6cVMsTjKMYYIYRiDlNf+U76Mbbqcd2vtkFKJWpAdO/+51AAuwCYj4Ccdx7hoksIN/Qh3HYbRAjFQIEwO5AjNojDFeTOE+TNB8QVAAoUCAoWBoogAIlIQDJykJIaFCsOpGUEJUoGDZYBypQHGikfVKgEVKYMVKkBNMZPoCYtoHaTQVN1gKabDpppLmi+haDFloFWWAFaZTWo03rQRptAWxwAHdINOuok6LSzoPPOI110CemGPqTbbiNBwFxKdYj9D0y2Ap931FAF7CGAHmBAJEbgoKUdmReeXVcFpBFdPbuCyLKmUgrCck7U1QWkTz0wzrI6og3GLACCAuWRg+LZYuDx4caJLRhb4gxwesFbwC61B9gTI+GAg+EJzzMfYQIzvz3I5+Qz8gF5K/4K0LbPF3t69QWiXBHOhwQxwm2LCVrbWGCfZAJ2CXnogJkDxaASRapPM7PtWRAzlTdfeol9ynGF+IWTIM6N4x7Pmbz2DIpBEA+Z8HrM9/Gj/zVUhT3lI+7PzbkaPz9/MTunTz0xR2Yfk12nvTpbZt2snMXi3H2nz6SKlnGct250uAIVwcgQw4PZ0Ji2osHIRBU6pK4kVwEtZcLIQh3hER+vG3JCthVMBCqcyK/k/dwvGR7kY/Iu2Sv9vfaD5rKjdqg+1aGg8VXI/8g/xupE/Ax5jMghf1dQ1Sk7yE1kJ6sVBj2NLycXrvbsc7mj3wQqZ3iQJjaGSA0pIwUkj2RDehL9RSaXEgPREBWRTo0kg0l/Er0qXEjHUnxcRJYh+utzvT3suQ/bW+btsudxLK970X+O85T+5qlxeqg1qkllsT5pL9Zxu/2tbkqzA3fdfeTb8g0/rnap853pFNm2Uf5T22C9raqSGs1fjwb15muMmxXrh+5PT+sExcO6e+NIOpD+xaS1qWIXYgGSyh6Konyl0FbIhjg3YUf8Mu878MaCNlE8xvKtnm8MxMeBb14j3+Ss0cBPG9JRMLOtqGZxMLhMF3JTvR2RDZCVxqzTErYAOEaJSpfDMqkbFag1gtNKsYgc6FwmioJFkIEB0IadsB/4dL80xTfsqYb8MMEc+DzvBxxYMACghm7Y0iAJDDSpL014tvON12Qzh9eZnnrajYYdBLiAPCDi8dSrwGh8LuKH2jAAurF6hvBVpk/AF0UE3GdDCX0oAchVEBZLC4rMYZ3EFLphy/WlONHWYvJ9Y+CYyqJ9WPv1RKyKBuvopLhtQ/bUllCHFrgxzkxdD1ACJTmT023n4RhO5PcCgBJ0HAaAoMA44IQzbrjjDZcAAgklHAkKYjBiJhUL2QxnJIUUU0IlNTTQyFh+ppmZzHXRdnWhDqQGyf9ECAoF8QAbwT4ZOOIN5qvjIwop425R9zPWUe2fbiNQiKqBEQFgBPJjsmC2Rpevv/nR4Kz+wm1/uri0B9o/KL56vkd4t5DXvmls6B/e61/pgf7iojc7QiW7W6541Zn9rac+FPDi19+99cnC8STdCDHSKKPlK1SkxBhNZpptvgUWWmKpZcPWiVNrrevmTrv8Yrc9uux1yGFHdDvqmONOOOkSghs1NUZ3CTsqEYZtr6C8v+3Eqi0jtSUiypRHpdp2zCZt5HwbSyzD0GkdykAi7eSg7QqWPUHqCspeyV4CgRLTJXqPEZyVJRQS1MRBmBm02dL9KqEp6VqkDAMmMFF+2YKwW2QCJgyYsGTpZ8S9rOy0/7x+Tr95nIB+r9dx/znUoD3zzn3vz7P+u/0ZePYqMH73xVtP+qojG9RSxz+lvum5m+s65WrIfzzZ6G66VvrqXbtNcmJmH9/1Qd742Mtn9kCn1/yNP80O949sx+5lPNvpZidz/L+u3/qbI/p88dsa/7rkz2sud9Se9pk7/tT/9cvvoGK+6PX+8xyu0z1lfLetHvtW/RdCgIGJhYLZsNunVvvS84OFCBVGREyyz1ytFEVF3V0dvXgJDIwSJTFLli1HrmHyVKpSrUatWQj8fXZu88EGZPffU3VRI2fn7q88ef6X9F5JhdiOoCT3zaCc8XYIpuxNuGVBQmILBQUFJavTcYDCAbvvsW12sO93Wdu5Dj0Oxu57bJ8D7AO09LaGI7aVV5DoXOgSJDoeSQZRY2U4hgn+nkXHiArSISE5WxByZfiGJctfwmbxTfo/tJkgQb1O5AEY/5Vher8F4VwYQN1lNuCwOJkziY+y9WYYveBmYJZ3+fiXLgecALbcyMenBIwn+8IF7wWQf6pnujISKTKklyPBUIGq8/P/dBoMXoAFuDrDSViEUSQ2pqQkLS2Zk/lZm935JxfzII/yJK8yQHjqa4gKc2q+Pf7q7/YVkoikyYDP5NkX7mbu+vBIeHTBcakpbBvAlYmIJFHRJCmpsZ68cGd+yd/ErapgLyAHkqreNnv7JrM/uFeI0cRp5ymT35VLE9+5u3Yn70rAlAeYLOv+/50JT74T1T/3xwf/vwb+Pwrg88duB992uu14qwfA1/oX6ScbbNOlx1/OuwyQnRKcUOiU2QzIdowcWV59eXzmn2U0hpGoo4/XVjG7/xjNRhFHZdjKuagxSDVXtTgqeRjH3Riexsu2k48W3poEmMzPRO38TcI1QaAOOXYJNlOo2ULMMkeYuSLMN9QvIi0gsJDEMouJLSWzSq7d5FZT6hRtPZV1oqw1zB5xNom1kdEB8XbQ2sJgP73tEuyT5LDBjkqV6bQhzspyhsgSOtswjTJclzx7OatyXp9k3RIdYnZEmuMsjkl3QoaTyFp95vRM51+FViYhjAyxb6BaoA7uLxy9UEiVgsnIxXoAB9abUS50n2vPwMC/Pp3WMyxHxvud0ZLm5En0aRybyPsDFKT3uIefkbVthm9pU7qnr4jnwzBNQL3Qdec9GIFTHfUgMIUKgk6xWSFQr77CQNpts3LmSBhSpaQUiqwMQ+kNE+HXLSFnCIe5RW+3ehkaYgpM9S95hMO+sHq0d0kQauirsjxMQcGDuGF9Q4bmCpphgjqjV+agoU+0o05a4a2I5p/9UGY5XoxxR9Fj3Oa/4kCm614oD27b7Ghx2Eqmbb2ZFLTklqHTGQURlvxLxfC2jWxK97q8gmdJ9Xfyfp8IG7ARTFZGcoiT4wI8iuB2CuY10zlhov3ERT4opUXRAxzYVJm12WCYuQD7ENKgBquwkLGgnlsh4CwSWCC04Lw3WFS4GjpXPESqBFUQDHpkyx2BdubGFuMFtuvdjlO6zt93EmVp1NG8FtPM5blFNW/C0UP0zH1rfNvZUEUAMhz0EFtD2DZjQQWsp8lItQnrGEE3JzKQHXcpcHGgqRIurRwVhhdOo2ZzHn1mLnEc7nrvgazbm6wcpzhDrY2hnmTcxaW0GncQWWUmnW2OtBbDOGSNxCxKnkWI7iRB3hYK9FCj387PpGFsFr1Tb3d9RRFFho74Gm2pKCGbQoki3zFRLzELZtAJ8oiXXAZlpULNbFEONNVdXFJmku5zlUoX6BYreP81Fm1Gdp18X7dUqE5Yi++/fAk5n8XqsWsoqAy/mRXRBZaBctixUuKhFP8jpTngmgrGV3/RYRBtJ7rXKrql1PU66htajgREPfB7W6PIKSVSjRwW640dt1mAqo4gwUFPkW+jruNIgWBfIxULMqZggbxhbYVZTe2WYLnf2jhak5mhUGOYtWm6PIpSmwjexPY1q2igoD6Q0BQILUGgLRgYExQiwcK44OAzIYAJIYRJIdM4C7XGsLji/deoUsOv2FGe+s9hlDakQeX50r70OygdHKEYh0Z1pV362aUimSIdco8oiYmSLlHSI0r6RMmAKBkSJdNEyQzR5AKkCV5YzEy0Chlqiw/d28qCBQ8OLgEwI5vdalCWITIV27ZqXtIs33sivzMArGifW0th7Mj/irHcLVZWx/G+KcpXddQHsuQa5MnuG9ZxBC3kSG5BGPsxlkZEYwcAcPZCl8qarKo7KBuQRqYqfDeB07xUsYn6XFOxhR+Epjoy5zaKpLUbUscEiGNnytvu9YltqSxx3UHwnBb6LZHV03dd5g5Ag+ZrSH1H3C2XXOqR5WCjWzCRptt6VLEbkZpnEKf6KBLC5wAz59Fd3FY9qU6k8sktC7Cb9pQuporpJKVCRBSg0KeVqCGUqVUsc5vURii72p9gLyddPKtMtMk6yUsuJzwn5SvsKWmlSVq/IqamP1kkbj0fOTETaN6I4MwIHVZ7yJtkFXvmYGJEbUYxbZbuS/fDeBJzQlQwdWTgYBkPpBlbUU/1JNbSqHfGF7/szVaskHNlwNtKRrNk3oDXHeY3v+9/uJsAbeZPl52cx/bZOXYERakhlWPLTcaZm1uUxuqyJCsDYNzj6nM3W/gJfa+pbvMp2Amhbc/AbnSdhYbZKnZb+Bk41ixNwXkYjRC1svFjmdyzdnz6o7NKI7Uuyci+QPEjHtZdwn79LzENZKoWzWU3bXTJ+ZCJetsrXDZiZ2AYdqUoS9TrU1fI0AO5tuqx7/RIcvOUVbbRPSs3U25RwEaIzdq8w9j2GZJNoTFWqWXSxaXBnBReHSK5jv3dRy8UwiOiSSoUskkZEIFq0gqFbn8D2xCMA2bI6ijskHNCCDfkdRR+rEAumMPZKCoUsSkZEElqygpFbrvYG5OU86Gqo6hjN2gi2lDXUfTxTVHgWXHPJl4GT8ec4Vpo/moY3cvbB5Fp1VDWDckGbGphnMlWGtlJ43uEP8lBGjlKs059MoJzLdxPcpGOXxEifkOIyF06/kCI+BMhIq/ST97S5x+EiH8RIvKTPv8jRJzya4Qo+Qb/2Tr3seO2ex0aPorqnTcLA8I+5mC2BR2wP+RVWgCCPaAI4EeAfABwG7D4AcDSHwCzlgPGo4E1X5BGe6uuNWYSy8xuEE1cp4EqX0AKjBpZupgRwBWCInm4/OfGqIeCyzgioIKdQaPc0M9RazC+cR43hmj/wu3fnQlUpHcO86dJAHzspzYbrBaIRLojX/YTfuRerp2bLRQujfEbt/f8ws9dGbZtqNv1Tn7joWq0libZeh7q2ll+JR6cD2TjqHhc7Bc354JssTzzy9hPlpU/d2/b7fLuutkMjy82d9i2Pte4d6Ccq7a28f601l1FgycKHLzUlOatB1valPzJTjBqfbCP3NBRcg1ToB3IYBAXKrQfaG6HGEM8AgTy5UEF1xAHMHG2oWHcoxWaoBkaMxpQloaL8Ri2mXUYmwnSiJM40jlnjxumSBot7C6RjtaQ4LJSQ4KhAOM5NGIF/NJZqOQuRlAASqHtMANVzZRCWt4gYIQroQHk3wJjlXb8ijgEiawQUUg0VaZDwWkXWj63JJo50J7QjvxkOq/f6oysAnDBAOLdwvRLSbghzRBt+wXSmHhwQ8toSGGjIaaZT7wAXIN4yCfy+Z5Il5mQOg/SprVjJhSa93iwOTmQe8jtWH5vohGSpRE3bk4j6nxxnTEs1wuGOshaE0k36yPEzdkk1XAgHUlwMyMc2nMcyUgaEYtfwzbblcHTMFug3KMbYwJVh157v4AwIyQkvhDxhQjZxwE4kQEZ4S5otmBgfOxAsriEaZKIUoe9dhnfkUvK7UoZ+qeq+MuKGRaYlKXRwpC6y5jTm7JzJIorVDcD8jjVUR3laKdgSoeXih5Jbuu2Y9QJKzrsgmidF5GDbQmX+LLKToVHfaW/7hCqSB+h5KvS6FMdZPS8MLvps8Iq7o7iHbae8UilY4SMmIA9TFZkWgmW35NwaHi04bicYWLPB4tgx4ewVPiKpFzSQuPpHWKiPB9sjEGC49gcpEBhkddQoUkaLSANiQrEeCTunu44bubIv17GrmeAMxkPQwQb2lJ/LGtQqG88KGzNsRJg9LYwq1VeTUzUfYFVY+sYmOB94oJgpyCBEV0M0Eyzi/p4GcQOa7XdVkgA+CYlKC1zdbtACSC4VDubsOC6JLc49lTAgnv3yEe0ht/HJVSNaogqX9naRuYoqABUektXQ3Tdcn5fOOQFjlXRK2zJLy246GaD60cinCvaolBJH2+DqPa7QRgsqUEegJnbcuor0wjZN3NxVQvmY7/Ev1l6GK/kz8uLQb/lSSx+6RRrBUG7p+gc29MqtjzHW2rVzz66NhYu4G1EkkRmetZ/E+xEn+Y1RkhG7F8JoE5KlO3y1Dl8oqX7pI3/WtOlUg5RRsu2/AMKBG/DK+u/ZRdbjFzwr4wvJ8stvgIU8TeiRMuU7vJzmwQ3p4nyepEBLBp1//YFw27kAYzcnkMXmeefrCkXlYLKLoy6TiYpAuySqDxtC9IOMoahhNrHsaPyl6ReHLc/aSSxo0PO0/Z22ZRXECOkN/06PPG+2WOlgIBS6MO1yiFC0t8az/fjNVmnuHE37mc5z2rZycjqMbXSDRq+X/WPBfbcGTckLfLxqT/HzUTJuspIY3Bi/hxPm7i0/wbhE1Sc7HyQn7mr+56HMlqHPDNHwohYTk+VL1g/0dDQ6Tm9NWDyCSup1Xt/zqbHsv5/2F6XxEuWr1WFyx71OH8OlBeJPFIst3e6V4+jesfIF64Bjrncp9qgWyjZOMkwtZHQuCUic15pcxHGS7cIEIW/kFEtH2ZJiMur+L2loYEYszBGZWXbB4VwpBHjlbJ39XwaTUu1MeDBoq1fHrHhxe3c8vtw9wlJOR3HqomF8l5VRqVUu21IbCfOXTfiWOtOhNoqBvtXbFsH607viDHHQiPXfVnXOu6wAAqYAdHpKmV/3gYVzP2cIluBjDFGvwqiJxQncGQLcvQpWuWb5bI6OzL2kGc/+mm0Tg342mqPWSxqgLq+P2xW4HpNMzMMgc8WsNjwAanyy7KJl+M5QGPSiGdMxvtkkwKT3bpIa2Vw3pIepeHXtXXCPgqYXh9ps4mFyDLS1XGAr5BwYte3dAjHYOHoyRn3f4uBre7MLQ+vOm4CNtD9+D2XJvfwrTpaV4e4BjO6X+Th5tpawg9Fhg7Iz5kmSc3sACg6KJv3lmKIpjnwAA02D4e2o4CGvQ1Yc3a/9UM9F18NV6iTd+aaApwpkl5gtL0a9c0AO5pUU40DVurkS/ukQw5ntr2ujX75WkKtLOonE7qcsjgh2dkgxUG2l6DOR7n9G/Jbzq/fum8VX94fQUHfeFWM/8eYHWVOiFGb4qMiMkInljkHYsyFM4vY7M9DZL7nD5oJMowklmPzablNaO+WhxdP8/u2kCxannHWnyAIf9i+BKK4pXCKop5TpXJVgY6jVeW/jNpgKJWpRmkYmcgf06Qxx5qUlJNpcDOQSlOtRoLGlgKbo8G4QU2Vj0Ue3oLx8/yG4hxVTkNx/vO/0S5tslnD15rNul0IKcM/dS9vDeN4hCQYczGWIBQ8G537B2nytaKxszC2xRahX2JbTQzl34xryPyUgYBQIOAbrxk6e7BwtocWOQT3fdxPOLGxyN6l9Ru3Lq2j5Gi0sAsPOuDq8udEiI7yWeVi6vm+d5PsiX+6sAjRPCfcJWS6yknmaOkg7rfWEDshzXYiDnyZt/45q1Suytc6m7NtQpksamSMHYNkoq0+OwMVy800J2al6nMRWiBjmxcxbi9vGVuupCjqWTeWsOQSTfE4rRmToiBL4FctwNyJBb/EZi8RG38UW8QWY5gSjN+NGsexwxOc6JNS1J2iqG5WkUSRF5s8UyRZZ7UYDZkW3ZOx5iexyjygVh+88gOQQYhgdI6UUjH5kvfOZQ7d4cyiVZTseS5EIK+ATb7KdhAF1TIf9XnGOl/qdMzwEWL8nPBjF5rZiBFQ7o+QeGYpmyw/nHq7060trOkUEzPPUOOLsH49fanFLIM1lBCSIKiZrL9GUaRzd8F0U2IOxiHAtayBCFCVZ4QMFRT0klUepSpJ+J5wUi6NRmPFCFQMZVbn5iaD5NxhyeaDNk6uOXo28SJovowgtyEk5viPHZlVWpZlMI/S2ImcFkkgyaJklmb0Q9ERldGoUhlNqiMSijrAmlCY6YuxCGNP1QhDZkqqRh6gTQ5L8EryTg8XG+TWhmFF1a3FWS4YizF2Ug1NTDOaoxS8wfH+Rk+Td7ZEniS3/pxfJaco9qjyUSOZDJ6HyMHTpc136ihWdf5ggZ+FddS31wyNWGDOYRtqrGlD60fZp5lFQowrEYK6otOp0bEgSaBIbBjboFxUGmtKr011NiypSVZ3GTgIhSPklrouJTY6wq4bh2F8BqFqo6WqEerBk63/+tk1zZnnM1SBF1TxQjwo5BUPXkGgr1FFkRDqR1CuiC7QXydt02vMzTab17Cxd6z5ul5VAMSNflQJP+2e/CZGNo4bxSDZ2rEcihS1J/O30Nem1cU+YpkuLQdXjMnluSNDKOoW//gWgsIy2nVJACThTH83Wk67zfevleZQrrSEkYB6trjSslw+T5CeLaCwWPw7+oS2CwL/juUQzKktBG0WAmRLIqfkTDnP8IM8mJAEUL+LRWAhQ1EpAhwVJgb8ojaFCqmACcBuNJ0NR+UmW7b5+xpC+LFnpfqIjCOMSeaKrFENCAVJpquF+0aGtGWtHTS2OGGwz1+ZKvFghEp1qTJh+F+ievr0NMXvE/lORw4B+T3QPGpxkT5l6Kjc5KHxG+xcdLiCtcf5f3ymnmMVJQn+tJhOehcnmRLLEj9qbQhWuwvBcoucnCAVi3XSFZPjdBNX6qRikUE8FZH0Wpa/a8mTcmOidBr0/dkVSnDZwzS+wYY8o3dvesYh3xEmI1/rM4zNJZ5RHo1C4ZiFe0qCgpec2L9JJGhYuPf30OCcU8M9yrEnxmqEBIxSdQitwStgjagbFB1C6jkXuR/WckUWygX9nzAucTuMEmXoB6cXDUUNyjn5cq0BjNAm+Q4N5VkdNUUpibmjcm0yvtRqxMutPgiRCHmJd+ikEgHNZoScdGmCRRIqdnBpteE6x+93HWnVdNkMWuwWWg7RktS4AP6LUttuqDRDVkiyc0PcNrkE+5AEq87qzL3eGmYjCntcv8WD4zhNgTEXrHiLEa2NFU8ZrPwn9JINK6s2TloUZzaUjpcmJ2g5dbQHo0CrdYrLqcjIEPAtGcJY4XFHkhF4HZIMyfOTbCfig8cRGGeJLszM3zdK6KlfLPUZc6umrbjWdfdc7M2wCjuHZ5hSAwku+0amtiDB4VBauHms53CTLuc624/gQ6NnqMQpdvxDoUAj+2NNfOKKZTq5UPRg/HFa6Op8sC6hiywxTOBiMevTmw/Ghzv6INQcQtBcyDckQlK3gfEA5A1PTVr5BaoVugSZQq9XxBbywXxB+MGjuRG4SS5CKiGg4mmTkCZ2QicvZDGmaIoqzhwYbPa7tfrdWwMDt+KHH7GzbLJhZIo7NSzzVfcuL90TkwuCzsNkGSjywnvzvDIzUoaDbP9/F6K+324blu0g+0JfPEvNVEhaZ7GJpYNJipZT/LYAjn9lPZvcBq4fSlkuE0Vo9XJkLYvjIv2H7XEh/Bz1wVqG7AdHmNqRUX5k4hLxegsmR4oIRqC3t160I/Gw4w+R/P/f8HK6wWKFDPzBsTJGsxBkrhqdCO7MteQNT52Q+xurOJGj6UtJ6RVchkoyFiVGXrekXXPSPLZi+qGX9kzU6up64qUiUS6r08GOGeJw6nYK2QATh2x3JkCP5EcWpzdPcKtZ7B8Qp+z5xYR1e9H15FTLH5xfY0kAIvW/aIxuNGY5OX2c3Zdi+Z3j+Jjrc1v1Jwj+We1jiMAJL47wLX8d5Y62+Pg22sdganIZTkrO+nO4bgJhPH3jUnV/U71bZ8gCpssJkd6k5B/971QMyYXxmuCw5KMoK+BZoC3GQowpv3ihVNrPazucfNFq9KXCNfnmdIU14CafxFiAMemviVBIrvL8996Za/RWRmoLU6zyXyxp5njWKF2Y0C6kxjiOzaBNbi437gQTMztRIqRoufgYrkWIL9wU6X5FK7Lb3ZQoS4xBKMa66gUaQAQNUBvhh9Hw3GuC6LmgRfSwnSuWuYK0F7wKqNu/BMm8q3KFlqDIRGm6Bn+6RcXpFFE6vTImnqL5SVjlksNF51b8ewJjb+97/hh7jco6aOCpKoLoCKacp68wsHiyozlsmx8cwdsPswlr+eZbs9bQCnscK3g0SQX+etlclDHmG4iNfXdzHZU0dWHay8x9YyvbyeUQpJoIYdOR41YPfiUw6i17+LMeEhSW0m6l0yAJy6e50ULataLeH8GKjk84IwHNecCnZBS/ohGSsLSRT8n9RL/iYIzRyA2P3TnsLc9IFi2j+e0LIIKtC/i01Cb0kIerbs3jKFYwVYr5YyFL6lnJdiIciwOMUJuCj+j6ruULaGpSt9w58RCfCrIJVR3m0zKOX25ofLp7CqiguvspXk93GofIYTRfRBEDqWpxQlh8GklZVKWYDFmTOE0R9bdCEQKEVlgCnnzJKSBKuH4S9Nb7e2BC9N5msWtkTEWDMZVKcDTqtv3BKE9HksUsJpl11T5+ZPSjUcjkt/wCR3bsbtdpMr0khIuiG6TWv42GQgw9USBTZAUobFUIZSD0ZgGP5BtFG/iYG1jMgiyeMRT5OxKFMUuVLRQOiYoSZ+UIVOf0CCJ0LMZoVB9mzCU58XfMO5R++8Njijx+f5Lc/2zlx0fu6ZWQiGeniA/QDOJrjGmJYBQphGYxiQL/hIghxvfZJDjsBubFqyLEmiRlctmEEUY2CTqyDWFZsQydXm7OlwU4eAZJsk3yDuyL8RffWa9fsp5V70IGeoJJ81gGfQWHYFIRdFB0hXtPtJwXHV9SUNA9xpU7KyKRzMVI6OoIJGFEPbpgb48YuTS1XEaraJmlnI0ICQqudjA6DSKoTpPRwX6/6/XKRIKiPTGtnOft0xlC47BFVYJSLFuoexEZ0R+58DIiMrbZVuDlVei5K1nhD52yamj3Ew+FrdP0o9lj2EUGIDsxLclPZGZQftE5Yx2Lhlx54i60rcBcBQXupzUJlXOqXDv+3OtgP5nNrr4wpPFLozE8mxv4xN/FK0BXJW/jcOf8i11w27z6OIy9sI1QF3U60Hqwz9X1EXzhskSn77njvQtO7SKSFeQlRgzKg5IcUzC9W218B0lT4fakhmcbsZPu0lOeFIOIT9gx23RxWW6BGUWieKUZYx9Mh7R5ebeF0P3O0QlRYlnAHgP99Yw6DSDRH0y51GK+P1LL/Xh6cPsmYD0J7hfPO31Iv361OI7EoSsc/A/wB4qtAJkFHljsFHN8Nf9z4umxLflzBk/yOwC6u0Tzp8KHFoVXcsEvpFr2KtG1e4KDnJwEWC2nGsbJyQYH5Wb4ebkzTHgl5/1CquRF6RNOJ74LjjbYfNzf+783v2c3vn4jXiNPaLlGiu87ci3CLYObmQLwO2lWeDEPFe6RLoQ/b9UUCi8X0x/bLakQJ0zKTCny7DPF3Ta/kmOKafqkOyM099fS2yhp7HDWNDibZvoY7VzPtpy4NZpotjKZ8EqNCM9Xil9MHynHV9LNye3z2XrB4HaGAlXtdFTxVl8NL8NwgGRtDevMOl3F+IWYcNu9k3n3WUFDaGtKsNekLCFGdwdbCiEmWAy50Yj38uDctBqI53XXn116fP1QUOeXsoGCmYeXIb2SXTXjF5JEqd+sSapQYIcqijGU5L2Zp3qweWw0Gd9ojRxQoz77rBGLfqan7ZxgCkR71NZjKQHg0FrrU3wc25wPX6eT56dtLrhiC+Ti0Mb4jTA01QYumqbMGs0YarBmbI+YkxnL9i/NuO/+yrcqzWs4G5N58eVaZJ4NLEovp7dm/LEpWi7DGq2EVRWi8V5ak2VasoYTKncs0AYH1GmzFTaWzP7V7L7+0hh9tpmpmtZ/lGseqZEKLNurNX2bZvU3bcCzEUs2vZ6GGn4jWzgYXsr38Eoxw/N55xczST1d8jAFhGLrZo71COVLKDiUGNqhUwakEOoQ2FB7vxQ7VD8KtDj3f4sc+VzfrhfhN8BOLowkinQOJNLDaVzCubRXVep+K/9M+Y+oO8Cs57517x9e8//x50/99eiMc02/iC+fv3Hg0y2dHxMAbAFqn+bHchMYv0NmMKN6MO3TfdoSn7GDPKD2aNOeF1fP3tvaIncw48z0z/duIeQ2Ph2n3rOtEgFPl9338szZOm8GdrXn3ibr28T7wdQoZEVruYZ/uaYzXYzgB+aQkPZsHOxYIGtkG6mmBUzqFuYEFoZ4F5JNsurEbUTDvtpxdgtko9yX2cQTGI5zOVAzI3QOBIvTZsD0splWZE/OXofX7GcRQH4fWrp3YJpKb8+0AEwI2UAk3rAZtGdSlDhBGHKdI/d53a4l+UjFZDRPyTV7POfQ7v+W6jnq0656RD6XuZbYqXPdmhqzqPzLSAbknvnPYQHybpvw8Cv7VcA31YVpwmzw3N0P+IOYTBUGLsCNRGYQb9XBhW9zRWu9H7dJYt1rQ0tgB/BUu9axRLI0a8+Xhw5418BJ4/Z5d+ySezpPRr7bu1Ha/wy8OOW+bbeXt4FUnNS0L/vdLumIETInY5kuV5iS938hsDnt8AyArcVkd8fuEiOxqaa2nlJeX6CeykE1v3Md3afMAU9gBfmKXX3wph3DH8jD9uADfY50hFPqiN20LoPBvGJae/ZB5QD16n6r2Lv5nhuv+r7KObNPd9ecWs4H4TJ8edI4mkNuLnsNC7fYgnDRxwwDKUcaPTMQbDxzRh8SGd+sHPyc8PjycJGd+Mu5xR6bTwZByaJV26ZzsxSFjoodHKDjN0hfJJ4ROWEKjI8xQGDsoeAvzn4T/vcegfhWQ4pOfVLGoSy9X1/DTW5bSCgA9p7ALIpjxMKmAGYQWcFTVfSXSWTv4myKkDP0D908SuyV9j4V5TrQCupReYwa2ifOn5+lswoz2VkqkVkc4W59SLMvEuSMR7ePp8DyJtZiMZtgiD7rpeUlJG+3gyQcyKgBgO0R4eGhvYf7RNNVc4vdCgv+ism7fvS1/+A96UoId62qUMDwUAlSioKImU0jEpPfy4RIsV81jKYj8lfPdcTmeSllf/3VUfS3Pq0/ogt1i+GJSM+c0sy9pIEU6TzPoh8ipXAUYrxGwC18WM2nSyVgSguXWsLO3DqzS82Cj7njYWkGD2JoUMpYucGNrRi7+5PXeQfoZubYdIlZqMtlskXjQhsYoQbZzh4aMqWRgMuzG1c4x7k9WNZ7YtdePfIhTMHCBtwp3oLIon5i/Pn1r7sAhAJfbxjDgbSiNFsYgcwII8tT78WYSzG2mHZKKrCjp/Z5I2kiFccbQETKpGkCQHCSesOSN1BGY76a9xcWoJ1OlsOg2iLe3WXnCLDH3dwGN6Zlhye5sS/83CyNx1Uh2Bku5b2JM5bk/SVn7RnrNHMGs+4MivvKIRxuYtL4jPHE85c3PVy9Gg4wY4HFSJU2UJm3Z8M+Wmiqkx67Bq7YwMyk78B3L1kDItT7qSnsY+aai+USc0yTXHTP5owGOYcbXs/KLdxVVolrvxJcx3PQrve89CH9JaSxu/0qH7ynFbykFHoNWZJtYUzGLVLyAveZf6VgB8Axvo5IV8xGgDiYMuXSEVUsxC50nEqvjoFi5CCaRhAe9ME0trb5FF8PVpfsVNljJCUczkszl4DpNWf5fDWrid5Ny/wnS3qkM3ov7ggEPXK2X3z1FutN3wpL/toW4K3OtS/+O/Cj/4syVNiv2s0Lu5B8mYaPQ4ZCCvCHT64TSFZgNjNpRAO4MNk+ZpxrvnrK3X3eTe3copIz3imHZZ1QycOp1r0epOpovZOiCt0kHNTEks+IrpNhAhOV2e/Wa90zZzat2w4opW3EHf/ioHa/MwcI2gPemDeeyLzdpsNPn58I2qdrU6wmEpknQrg+5sQAvEJxVklWa49CAvshuDCOx2AjKZpXWIyppzUwtNrsVlCQgitbTv+U8PBTv/zyrnygTxoNw/wFLY0Ij4p5NFykrCTGwkYiOQugdgToCVEj8O9VABb7VLilYHC7jPz89rNH925SamLNFtOxKhfp8ft6tQAGpucZfl56youFxWMGsIxEc60L/tIsVSao1pKhO2sMomF337NWgaZnvoIRzQnCZAFE6HAW4o0TZxa0KjIXr0wxtGNkLaCrrAQKJ+ykoQWmEVXFbdm6lrWoMTaKPU9dP+ou8CC9fROf4WjZXa0sq/qrs7SGR8wMPRj4aM1+6WalOUaRZNCGDqU57YAmDYk+lYQDA23+ABgYAmYmNOyXUjuQZpJGxLDvCgaZDmhoJgt2qDzqp/Tk3u3L81W0mEtW8hdmqbJE4Z1MYEvJoDOXRzIEBQ25sTWQyNmYN8rGnt14ev/O1UWs51MUWANnAyQDuSBU+0aRKIOJ6ffEMWL0djOCjXCv42AalkIUZjNWPwktkZ4i29OYHbgWZx2TjpKy7vZrNUqpxJQSOHzgPgas2ZkRelZqVU0Wd84Tox4xFNY1mh/XHJWuVBnOR+qEJyXHCA5NVLHGwoyb8Qs0zYkDWdFkpbBGKt7fupRVykSTMKCuk3AQVonPplG3L3T5Vb9kZS1LyRq0IDY1aPOb5J0YZxmw9T579+zJ3ds3LnGEPYnUiWC1VJ8vnjh0djhdfbuw3FxbBMAUQmO5zTrblVmHFTtHz7TKbUTE2ldSlQyrKrGNrPSym+P9Kj+wy793CTmk+3mSgYvFZK9p4n1REfUAJQWOS2MYUdvPAbnzuXqlgRbNnVoLr7Bn5bCGAs878crMfmQheXF0n2ka0QiwpIEjBoUqFN3hSi5qdlufhGC/CRymAEgpruLs8BIaT+I6UmHtC0TBdIWr/t2rD24YqM+X8cShfEbcfrQc+sbBv5xE07d0pkd3IvprvLYjS9655iSsSrGAW0J5/6B5rF5oRLUvD1DvUvwEjY6QZoxhkAaIfUMR2zBN4LzAZB5nwtIdz1rh0HPmOP1VqxnvWU9XcV5W626qprpyNkEHbf2BcEy0nfRd6nrFNVQHUR9ADfCvzjcfDKaH26MWV/bHuJ85wuVxolqeUUWYdZCodjPrcn0vNdOxyJvwgDYFwnayQ+DJYUFfQ+d9D1zUH55JzMpb/V5W65VW4vqwDaQ8JSlCVt8u5ef4SlqVrquzRQuRPigBWwJmlgjp1TCh9XPdopN+KUanqNTNh4BM1+3yMbyrTMmyrqfVCkyyT64uTlNzi3oudiv0/fXZXxTwsIy0c9l+Wfergx3M4DVhd/dZ/vB1aZKKV6RxQh1rhqJwUD8E6KkKDMUHJe7NVzvSxjWPV8Z1YNYWrQOYx8ryVGbl80Ea2+tuoNu01WUaL4HzbgCK0Ov0m5aziuMarqqQh3Wt+w1AGTzbtaomS3guLUT7GUhyQmKF8T2Oha/osExYftms3wv+jgYPoH463PxDQlPBjpVERab4vkhqEqa1FOgTj7SiRdvY3xoxIMuRmiZw6Z8UJdGIdPLyzniX4xQ/odOXeu9GFPZEjuEftNgb1bZ2zbJDMnewuEnfXJqiADjsf3IkvSigpZ2RQrletEoOdx2KIAlkDwF10NdeHMXZye4hPGZG1Pzd/PeoszpNgYf///UEkP/aUxMgPro3xTS2bqFJxEUad2bIBpxxWq2EBawlvmXkwZdRHNi+xaW8AbuJh/nwi/qhY9Nzu8ebWyPapzeuDtF0VAuh72iw9wcVE+w1jDJuId3Ls568SjYyOf0e+1mZqa0USDEoYaTAAU3zcq6fg3Odn16fI8Pxg6Jov7/RTfKClYmgYXjzgc9KYl2McIsYn39XjFnPg2beydiBMNFGpQDZKCUUQPAdsHeGA/ZKrDx3fvab2zujMUDiFwDshQS/KbcJh6XJbeM6MC5KYSMW8bvdmjtIGKrDJB/i324sf0Surx4QL0y+7PFE22XjlE9TpAvk/SUnaEvjHb1forsYKJvzF9vWuOMK0hj5KaWBzTsbDm2bd9dAzzDrrXQ2cORh0GjZRNucwA3G76qsfRuVpkHLxWtK0Q0IGGKEJEvUKaYQSs37rm0k5L08Y28C+ObEd9OxllY0KpphdgBFHP+EUd8dhBFlJ4tm/emXfIP7IimTIBv8HRCxoa+HMeh7z3sOzbl089EvPSYdEa/WSuEm1wmJbbm0nwDxSNgLAlCuh0oF4gGz7tlqe+roisbwmYoS1UxCIRvp5briqNce13eb/VMa9fsuISQQkPOu2Gs+OG6Eg/pHscjHAD6Z9f3B+NHPZh3/7znBDB3VALMQAAK85Ti7CoDWAqDRQT9mPdYrV8+uzuJXtclbJq/bffGiDEf1QqaK2eQRvz3zQkJixsD3fsKj9NtreYPlo1wJyNJT75B++g0uVK9i2rdA3oWbSE9ppm0UYU9xB1mvwqniedqesyoIrBZIBPom+dYGW1SXgsb3IANgIf3jZ10KaPb1R3vWBh0RUzdiL9yVGCKo8MRCKMFyKgPgykWGjH6155hoz/vz6nijDwN9vcEB++DonT2sS0wputrFAaQli7ucQcTrRfkRV7c9HJEfmgqWF3UHZe7vU4H3atQNUz2pJ2opXM/AbWr0ejcK/o/v+Nnnb9yrH8W/mAvpzhObCW4bY92Gf6eR12ZJ7SYv2+HnveNKymI3F9MDoGcyaYO48ukYuUPusRc6CSeXyTsoLO/xrIbILJJNGrfdwGnciPCOFi/luPLsbiLJ/lENhlXb+HsezGoW4M7rIBAEmK0ICY40AO5xPj0KsnXuKIK9Q0eRxKYchXgpO4rBg4UxLVnK7NepwHkaNm8NFUFmvXx1SjXWUFdEqmcVklUbrBiZO5VBMp1RGqvgzLEipCu0WSNTYlkrr6v9ZqtV4RKJJCWkPK+C27MwHs1qx3Vyql5ruRl3MdOLuhrjvfBij3NziQmJKCpmVaEwl6G4RR2nyxTKr4lrNUpe4n1mPa7gVtn1F3XFSovijUYzy4dZpcHLmreuwGiFZAjC6MX2/sT+n/tHIAUIJF5IiCADMkGQH6AhC1KA70loiEFwbKAttIP20AGE+jt95qhVmLZO4X3lrCcoQr/IBAaGRt1NZGximtjMXJjMwjI51v2+4REpSColLRJbWdvYprKT2DukZuoGpE4ci5H10Dlnzl24dOUaFW9oZGySoX4AYfCMCAhIJAqNweLwhJL6wkIiUzJTafSSuyKCyWJzSuHyGswvVSAUibtXmkQqK12uUKpaC5ap0Zal60HfVTXE1KxscwtLK2sbWzt7B0cnZxfXhrpBMNIwLwwnyIb790he7E53kGlTn8zkmsALoiQrqqYbpmU7nC63x+vzNyvXueGLT976PPKaMRjGd/d3tO6nAPehYVc197HTcDoce7fI8fdv8v3OOVPEOD1egH7IagsmSQWqZ8WblSJiKDOTyBtWGiVsljJWmSglPB4ZLyPJfJSoWol6Q6BW09p2kp4sBjaqrvJ2YPWnISfwGZEfysX6wRfK4961ML9a0ZX54FohERLmEYFcIcphKGFZqVjBWU/xV9SYI1An5VrTwr4mPa5ma4suaQpGPwhWGcIliMCYRyXj5txIp+67xyod+xV39YuWoZ8V3peAdas/Z2dxXQH2LGuF3UhtgSNEYRfWXabYwlla0kDotN6CaD3Y+1IkR5WTSomUDsiG/wLRMjmTMm2yiESwY1GT96EQWVYW8yot9ML9pJSxbnrd18te4JWD6U5VUzVXu1pzxEq7vka2Xg/thBvQrgUD2jUpuMvkhONF/7LVdxNkEUxXvjgddypNY3K6bEWesdpePNVaZS07oNLS8VZrlrTqvx6G5Jnftc64a2mtr2qZZZNVNpnlMFPqa6a4ltbStvK2dCttq95XS2Ev53uVcKjisMdYY2I0ckE8UUSju+S2tuEGHk5hq1ruHwrO+expouftjGWSt6zOqsvpqsqa/3J6LB9T3CNDbWCczl86fd+vuMcEUVLIdn/+YQ7gt2PHNL85/HOE8xboI3zzDXn+C1brWHh49MwDHPk3uhMuuL62Ats8XySVE7emMzJpT7Z+ZP5P+219XwME2gAno/jyUcOIv8OAs+85Xz6MX+n/ew72BF3/t4Szdjgbjb8NLtr8L70GHR3/+euLdDRq8u9kzy3pUMasPfboN/7/Jn987572P3p7DsszAAAA";
 var barlow_latin_500_default = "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";
 var barlow_latin_ext_500_default = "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";
 var barlow_latin_600_default = "d09GMgABAAAAAFj0ABEAAAAAz7gAAFiRAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGoE6G64yHIl2BmAAhQ4IgSAJnBURCAqCpBCB+XwLhCIAATYCJAOIQAQgBYNEB4h2DIFWG1K3B8TTDvK4u1Wl0ChMXwqmmzuU20GqvJmnC7gxdMPGwdgZHsr+/09LKjJm00nSrsMBU9Tf6CgiwmF2KSoyTcP2p9Lmcdbe4VpzVr/GPGswBSJMu2DFWumFsfnV5cxagQWiCd7Y5dzqliO3ePh9fEw4jamSJQYSCd8etHBuiCaqO2kn/vy3N1rKy81072dsWNzIBw9ky80/DIUqgRC8gSAiD2PjeJF2A6H4DxmHhMQT9wojrKxseTsBo5Vfk5N60HjcKjB2eYy0Yq048RJBa1WR1TuHjI5QMQiJKCS/BXSA6hWxfOH+tn6ettV7/88M0QYl4ohYqJQFqJjNVqpbGVexkeW1t5Utw/PbTP7nER8WgKAwlQypFhD4pBiNkd9pr9RF327RLiIvXFzNlau4cFF323Xuev7/29K68N7/VdUte4YFxgFAtUFgGepIBtJSb2mgp5co1OklTPLNvBlQuvFmmwU+JqLGYHv3iDdao4k2hkSVJtoSQ6URKjn4UYEXzl6e4KmAWpOqluN/LV12NrSrzhwOjVCtGhd7z/6dCINlEKpKFBFq63zmkk4tafZwP9+RfcKIWnUIDHQJ7gZw5DaXadEVMKv/6Tgf/rf1/2tvwgJERURRLGIr6hiFiTHTznha7n0R8fN33t/PnFdt2lQ/TamHSnkBLAIJTejZGRB0LLQXAW0AnKTYhzrtbpVWcpIiwbZ2/l9rF5hCJXAdkJ29hzpTOjnAJkwiW3eS7RC0rK00bNNDW9/a27LXoKvWMhOyV/KMe5RWdg/+eDASJxHCAE//+7W532zFZFBLe0jyPlLx2imBCG0p2OYHEUQMS8LC6lKJZ6Et5aJKWIFRNkB3ATJcSE9G0AYl//mL+otaXTWSGfqf2/EYC9kcvqDR1K7UBWtTTYIgXdgBq/thyE41rNIGYq0jVFiWdE3Xu3soZI2x/i8mgAUE/P+Xzr7tvSUJpI7QkZ4IHfEPcbHBdEirSWGVwn5K772iqt6rEqUSAiFwNyDoLzD+VjBuLHeoKoluSfCD6Wx7Qmd+ziCb/wGPvyOdAhNy3oUQz37yYtXLWabd7s96Fst9L8d/fq1f5c75ZucrNAaV0ESTpfKz6N2zD5tPeGwkbVwG11AskwiNKGZZNNKJpJ7g+fdvfAgfiIVdaW2J9MD6y+lz1BIKVDxtWttoB8Phb3Tofy1WD4ahy3LJZGw/booefBCUF7Qdgra60G99aOaZnl+FSFgkLNtDrGQYm/Woy+TKbYioRClY65+1vX2l2rkOl8G5ggySbURCI40EaUQeYX6XfaiLDgKRukdoh/llkS0buzJ59dsZJgXSUkkqsIcM5uwVcBkoBoXG5kePS4AJAN2gRggCFAR8NBL47F2LIYZkgiENHjKJg2xSIBcX5JELFSiESlRAVdpBHXSFeukN9TUIGmIINMxIaJQJiEsuIa64Al1zHbrpJvTMM6jR/+AABmgYFACFQBcuQ5B1D8yQjG9qZgOSYwDVzxDFxnsHBYM79XoyoJRADHU8WYM9+/4ohSdYZ5K8IwfB9f9wKewc//iFHFcAQlgLFq1NW1JCKewszAcCI60AaEcvQp07BG06NLX/9r1dW6COqWOPqb9/NxAGMMggh0IUoxQVwIHWVdA6D1onQeswaB0CrT0Qp5G7FYsccBHSaGBA9UKIgXXDEuEcu0zACIDBerEW/xAguBD+wWgD/Bt99sYH5q3VvPKRPge/B1/XOvid+J3wxZYz8FvwdTxmHiVrP1zpm+vRtfAKeJHhvEaFGc57LfbAbauyCa6By+FCS2NwEPaYPRhdqoFlsMAzRg9mwWNhBMZD/5MP5BV5An0hexYe0didvgK6DV2FhuVDKr8BvQ4dxvaG7QgbP8oD0DL8PKU7oZehOTYtTCbvKsbGq9/ZAFV5KZZvkepS8yfuDLKyXE+qgiQQL+VAqdBoIxWhdRbt6d/+6KcX6Jt8lo/yIB/kZi7nXN7BToRXsf/BCzuzO1uzHlvl68/CEq+vy4tJUe3Cq78pBMAMBpJhTYG41SEYRUB8QUI6SaOUuKQL4Euw3qX4pX7S+bU0COTZX+1i9NcD6HYJKQMSFLwhNReBCIImmdxoeJsKNBidyU8lA8bNXQdRHBsGCynU6UaeZA6WggI1Kdr7nlL/B9GeSc5nYQkmUT3AKsCx6PQX4zAI7KDqTJU3oI28YBaQcUUYzIrZUxGgA+AGk88cpMoFiQopJaCJUoBUFXFRnFRlJqyJPkuaa/uzpydpdqZiYnERBogaTSzk4MfjdIOyxO6jREIV3UDdIDuQKC1X2SIUDOSqo1MO8nlAoVAxdgAEUEIPM+KRgFS44UUZmqEF2p3T3mYm2qZ9vV7O6uEFsngksYphYqBuVH0vSAHUWppar+p+BARINFn0dVG1ijYp+HZgXRkZ6U3PCPI5UDocTDe3QxbIDIywwq3Afut7of4BLVGLI0kbxA4E5vr9GAVACLHdsi7F6pZHiQjCALPoIQLqBQjdQlAFKqAa3aAGDRABikZ4kO+TSkAFRpMck3WGvZ63V8/f2dUUU6wnxtr/3kO90fkQ8hdf4Zy8Ph16vuPXKB9buiXtlQolSnru3MQGVutxMiPMr4PRpfzGYprUC6ELwHPeagtC9vRUGOHfU8YQ2Wa7feqdcMppF1xEhGFIiMjIKWhoKBgZSZnFULCIW7Syuj0o53gVTioXAY80QhnyyBSPRCWkqvKovQ7ELdif6K4HsZ4Q9aJYb0r0fRDVzyCMwYZgDX08WWmYEVhjjUONN76JkfhIGwguBjIEZx+JenJOkDpFxmmx9b0fIqULBjTXOkRGA5j7k7xdGarHk0on+sS+NG0Y/k635zMrhHpRv6vBQd1pCxyVvB0DYRpLRLiFW3jU8vMlS5gxZ9O8Nu/Hz22V6exIq2bR58a2xM5p17GSX+b10EbUihmKSneo4hXPzP27ub+DT3fxZx/QKvqYJaByFbly4rwKKZS9ZRWBk5kdhn1Pq70XTpLCn3znV4lYGbwyZcmWI1e+Yd+6WKUq1XzaaNsPt65Rq04nnXXRtSvU08LV9/A/epjhRhivwcfggAjvNtE+A5MPlC+fFBCBjSrVQalWlGlDqbYK6j+JOk+qnoNc7F7iug3iyBkZkjiwUWUWUtrG/kI77KS2Fwaop0IDRU4WSNc1Cq4WDHQqCBaYV/PKRYUb7SiEEIFEymeSAmJJ9HLqpa4YpUSrELEQsOAkqEVCklC4iDQxEkASB/q3nOYRBrR2XNBSCQU6CoCzk/QSLUUTENZ6KqXQIQAIT6/8ux/MTsf6tdsOr2kVM7iTIe+4Bo17zEfIfGUbYWtv6mVbPd8onu2smEsZ6gJ50x6qP+BTWk/RYbU56Gg3BJPIVuxdEXpd+b41ThemKLAeVcAwLE5MwXBjRImnCn6+0msWXJfcFBv4fG8LvZk33zfCTLBrAS43I9vYB+xdGud4NxOtpIchfOpvkx2Wtn6bXS0prVySD9WVul/5q5WNIz1JeAAmQUBf25FgSn5iXHqgOr9Z4ma9ZW+iU4Sw3qZo+uLaVI4aSdURjOWSW2CK5f4HwuE68zNtM3RTMl0XZzeq3dW0ZIwzdjlGIEssrhfPLUSeYiladIM2faId8UqGhJKUxXVk5AjF4joqajoaEkaisHwIkwi66QkkEvFQx0rCTsohZoYCGznpSGDu56psHQoJLVF6GwxqKx8A1BBCrUDJ0pmhFFMVgiCBRhKLhxYKCc0dAQiGYUm5pLYOGcSgmEp6ZYDGUQn73BVeUiO3O3O0tJQqNZLkGTweqxWocR0WXBRICCIrOTYK2SniyIs5pZCoF6XcUCZP8vZBDnmKkOdqMKjPKAce6c5pRnVLevmcE3pU7fDpPAzK27Qn9TdCImLSyp51wsRLYGVj55Ex4v/uY6h9kHOf8GXM78z8zs7v3MD5gY2BzYGtgQt7KNxD0R6K91BiSpUpV1FVw2rUqkunt8666Kpbevbde5a52Tv23E6tDfoQnN8v7CVTv7fep2rcHI3be0lMXYgVjoCQiJgk0kGPqjfIiWKHBjqGVEyspHVl3P9MhBGdiZQo0WJYxCVeNKN9D2XsH15kypItR668KlhOoSLFSpQqU65iXrmTqoW130SHR2pQq06ndEYXXXVL9z49SM+5XvPeW+kzXfdO+qG/AQYaVIN3NiRDt2GGZwQ9cshYM24cv3W2bbnt1I4dsvNav6MattNHXgTn/wdy7zolpj7CgiMgJCImYV/csbcsu8Nl7tSzk9LSbfviZAGHGFjUEwbtD3vozq8csjzjlHma2tOteQywQgyCmaJrPg0WuBFxy20ENTVI3CJ123Ao9AkGzmM2Gu5k4x9ON0vEOAKZ+Bzvx+V1LRJTfduei+EP3XAydsh7MbsgfFR89o16O2CXDVb57RN/MGf9rmkmGGWIfnpoywepTDbFVNNMN8NMs8w2x8+WWmaVNTbZi/TAq6lQP+6532gsFgBt2nkkXxpED6oaf9lHJk/ZEySHU7+1cfJ2ri02a//iS3xvUSkcawARnp+Wd70ob1Ufu+463OoXEuO7u1y4OO6uP8Tq8fTvEKPp86jJ+9xniJj5sq8huDC/dphICZJlJPbHkVMzMouXJH0R7GnStUNFiJMoDftjSAUxMLFw8iz7oyQChQgXy8G9FBBiAfR499m50FfhReTVdaLZpJ7uY33RTpS0olg/iHhf1vVHGA5160WvHvYxdOx/nbaWcKxXvWk3yzg6dVjtYT92YjPWYkVvWvRu3p9gnn/4uUCYgeTLKuqdCwgZpBCABQEFggFncjVDTZJYQsqDPvmpJ390AunWrMi0J+njRIUfzNBPFOQfTJjITTTp6VV+9JOf/eJXv/ndIost2SXPMMtQ043/stwKK62y2hprrTutHE/7j3tgtEPsh0lbNsqZ4FaspqzM9JTQpYs9w4HPWmr1hfGfyjBSUxIbjWhrFMJnHKpSW2Nv5OPaGBl1k+6iveCjNrrfpd8RRz+Dq+9A0Fw/AB2AIooYhQIgKxCgNwL9aAlIm2HpAC61znL+ptJ8Ds+td5cFCdrMGHM52ZzQISUqQnqW6QXaCHW8HLXNJQuDTzjMghNcJ1L8TdJzWwRJmYQPPZ3wlzChpjduhSli0hILyq3sBFsrc4gzeq/Wjtbs6LPseMan6RAYc5t+NRdo2+PjKMDHgFSyDxhVm4Cm9kMhmTJCS0ben6YHurNxG8OPjoo61Mt91CcHRxkqohFvEK/njbyJj+ITeQ+fx/+oC0wBpmC/H9Adz85jUXQV9lRemkIbKpwayGt5w4ZO3i1ePCc7G6pp5/Z1XtE4ajTQp8Hbf+QD/vhmgX/ufr1c2+q6vE58CFtwrW0ugTzLxvssD8IV72WA/9TGbhcccs1zLz30p78cdNt2Dbapn+fLD933wPViBGyXUTy39F/U0uXD8MKZRsjQNFtycE7Vr+Lmke5ff/jPU0dDhYwzrZ4iJee2ut3U/RxL/W419LeI/x772yeXPXHZHlfccNVNn/0aCrwx3xmP/e9tRsF739hgY0jwzCunQ4b1Jjlri8222keIxRETEJGQCxYgUJBQeiEMlCLEiBTFItpdsVIkSpIsTYI+snllypUlR55CFUqVKddSU800V6yjzmrV6aqTe7oYpL8BBhquhxHidPPVv/4PAU457ZgTTjrOFwddV/QiSOWcvmwaNUjQ6d3UC8qmmTEZhZ2vHoX95CkGP9AhUD7JC0Dd3cq0Z3TV+m8sKD80/TRJ7ZooHXzM+OB7CqxeQrlapXjzy3O8TvYURkgfHkk9XsVFKHVDOTLWEhFxkG4BkdzgKhKwVkYVKcSKrcgB7Qm3cGPCdZgjQnCZLnRcdtoHUu6NQclI2Ykt+ctxoa0Wg2O9uWfD7KIsTu7vYdttWeJKLuX8snB7nP2xFj1RZsBnccE8Pcly0JXETIMW/P8WHWL+VViS2Rv2KO55S85157dPzDbpojxfXvUwtzn/Hp8/KTIYjC2ZUmJyTOrzPhH8PwMjpM91g6QebryG5slvaQrTRFBNW4HUKXFIvPXE40i3Z80oycq1TuKlKkPsvJeC1Kq2UUliVqQHPUjqFKcVBaAH8h5bMMbAQoyZY9ycsTY9VSqKppYJYizHxg4hUdUwopNDgkJxgxRGNvDwiVT7fU2R+12HfN72YcvEHfWiVsHwxpNlLHaIsbeKMTDBVwW0jCG+fMKcgGi6SDoekXwWCcZGLpkAJM1WOLzkpTYcLpNhURAL3fAjJVES85Lbcy+t00DK7USGRKGXhPgGyHs4bUrNitbQNszSkHd56gyNlSDnUaNb/EzkrFHaHxBFI1CIMhkn8qzQvcDS1ojVl7ZiGpm29vgDyWBFFU4DJNNcyRxeEubUQ2L4VqhVBRl5pQZZEpe81KVmZYYB6Ts6y0GQJbNY3fOZ/+rqY8qNjG+QG972q7uTqLHOl2utISPb2deyYwFJdcyEqjNG3eX0FNVJJEsCcl7wbLpc8u7SZ2U5qI6svOn4NQwOaLin87QyzYGVMezxKKlSym+fGchJl4TEppCUZkvnMZFB9/Y8s+bQozKmKRsFv6x07bZEIKkXxsokVBPXJlxDrKBpnwj6ILI26fMPsf5IK+rIyL+aoSARMCQKRYmDksSDKQlQlkSoSDGwpDhUpcQVPqQUalIsq3teUJO81RnZlncS6nX/d9tuvev/eTvUMMF0KMv09J+RsUs3rGMNG6jYREUbFR1UdFHRQ0WGii1UbKOmekDjtXCVHWgUdOQoOtWqkZL3HNfqI6KF00br22UAYIAyHZI4J5176VhuNIchGw9lpbfndnviYJSFtNjzb1VDc2SakvGpMfBJ6g0TTIBp9vjtiiTkYKgVoZ8CAI7fZC6PU17Pt8sUaDCQPUEcjGw/QDPUt5qK83QWiTecOjlApqJ+gloniWadSS+nzwfWjkX4I9P2TjZX5oksXn+pshcgdBaqKO8dTZPIkhznTfHVceoZ0KQ5tLPsQk3LonjrIEyC32lZJodX/oTX2ZoZx/JsSV17uzFJpCaxJf1sVpFNloc2j/VNC/AMrVBgbDONn3Sz89DeeZL3RoFwmSz9OGeESfZJfaIcbjIg4gJ08fJQEq9d8EiBYpJ8FkBynRuV9tTBR9MqsrKDDk9cyCAhzdxz/TrGJE7rA2FIKjCyQVNFmJXl24u89zUasUadcMhk8olR0U8VyzcwrASLerpSUdzcPbJdUcsrcx7ucjzV7ShfK8TKawvK/dIF+i2zox6N1rmftFeR9XefcsdsTb/PVzLx630AF8Gs8AguI9W08a+bmebpsiiyZl/BdQy6bxrZ6olIKWNqk8VEQYNa5mjn3yAnO+7S38Du/IwYeDDRh3RhcxuZM9ZX4lZlhNsrsHhlEf3uJOdxKwNFE1V9vDfydd4uaNzaNV9wOrogD+lHZJBDlDPSnuJ6MMHpw0HvCWr0U7Nayn6GM8uB8Jb1ggLcaDxLgRW8cxbgOwVDKIRWUQGx+xOcECQwqah0A5mk7CFALirfQCHdIj8klzZQuYCKU3UIlZpVvYCGe02ZENPaUO0GOul1wQJ6Uf0GBsmLtnmITCk9MYpFyVr/GDk+MTgNkNemjybwMAvANw8AFj1Uirj0F1f+ijWgS9woS9gGALsA9H1VPzz4h0f/8OQfnhUAlwDgGoB+g/rj3X98+I9P//GlAHgHAJ8AUl8i/KVub5ekuF74VnvPizVW1RVbxxtyO1vjnvofbFUOEFa/o4D0ApRRID0ARn4FjPsOaLsKyv9Spv8CDECp6yxCISPpRIQgcMXVkSPvMayGxYnJtxe30420JQbZOYlUesW5lntYfMF+nRx1pkWqkrOAnN0go5nVtYt3uJbUoZ+a22vDkCyXystJGsbzh586K8VkK5EcTIaOSUYqiStQpVXgQ3iVpGzJTM5TeVluX/tKrdxxph211i303dOPp64k7RVDrsoVxZFXVs3w2zXXlw9p2ckEb1A9hnZ60tWZpKpSPt9TQ6Np43R6pqUd1Sk4qr1YjFix0/Fs6aJeXKmr6ZKk5luyqmmqopRHu8d+r1ZZVu3yMaVpa73OtGxXDxb7vZu2HrEKbZC/yFbug6q/TFe5/4akqMXiaGRZagPyGZKiFEA5xHdP0vtv371VOupcUiXDKNSNgapskz4VA0Vzzp5Uc922Ddnqq5Iky2+ttBTTirvsWRtHKqvhFwVNFS6AJATNGQgEat0nCD8hL1CSdRouEKPKBoNVjt1f8zSJzD4cwF7WLmkKSXyMMpFPTmyS2rrXy9X+LRr1toRQhD8p+6PwKCUYenYaC6Qi4dBDIgowStHRT6+aUMLI+YkAqkUCF8BUmq6xP3oDUUSEjHBkPJLGcYQmA24Xb22QBietgNLG0RiCbsLrqVLkJyE9BsCX5wSjPyAzA8nkmkMDB69xnIMMUngPSiKZeShGI5fbsdSFzP2QFxSTPSZxFCK1jRKITRJv69D8r9i/4QhfFi9KJnJ0pnDbxQTjsaoQ4tk6WN14+TEb6awSdDGWz1QdxRQqKePGThTqppxTi1So3EldDq7yQSaDyL1IJ9vPIgSugp0mqDYWjaQmuXYmCYh4NS72Skp1oQQ40M76Wvq9xj07ETnl3RVcY0wmggTR+6MBg+sAIQmT1jqRa6xft8aapTV01ZQ+vuBTC/IN0PIrPj8NU5cNOdVyKOXoysuz4QyK+az87RARNMY8Zt61OlwZqrGAiHc+uhacUImIblRuCs3dNIUiBI62092lX8ry5zXrDQxy7gz/V8/xdBDP/B/w6HNcqK2HjKeqs7WlCi1Paw3IaQO5YaFR6Cqj0lpzdKZCdgnloHT9JlepKJK5Ix/CKnzqSgCVTJS5YIuSsOIOkGoukNcp4xRI5wnIwTqWWl3UOSXrg8OAvKVZFXHQ9ymsgQrU2PatJngya+arCDJMuXU7HzU54DfwYXNR7g7lQ+n+OTTOkCAc0MXYnNs6I83OHnGzC9CBc9HeU8HynJ84oPFV55j0ASwS/V21GBAkGfjmIc0nFPi8rfI8YL53+weP4EywCYlQThZDLkdyKE+MCSTIBjJwMJ4xi0ErEcP258rF7gywgCL9f3fDoNo09BtjQLSckrrdioBNKq5ZExOGlxblzZJWxfc9p/AejAtMDW1hgItWzhotOyktfAXIKIG1JEN0wLCvAaE60dpLS2r0URMlZ00AX7eTeYSb7Yjf1XcP0xIM7lwYJ1qGvY+XTAwlOv6X3KOBxaj+oOndBoa+LRvXLNyb9sQPckC4ZuE28HP5IAOHJbYsOCnqkzkrYFl0E4mvH/A8241BZNchyMIv3PaDAFU+0EvuZeyKCnr3setgTdo38+0AR8r+bpWa4M94mY+AtEK0Bkt4S46nH49BfXPiT5xzSKZbcsBf4hSsL4WBE6SStWB4JeZlzkrkBABojB954E7XNZtq7Ik8ZYqOSJCNdTfpLm5Wv6/R7iSru/d1/6FmoDpyToQb/Rs8twIq+f7tkeYdyEeTpE8dBJGSLsJWAW9hcMakVjT98fxE9jt1YvdK+flQbWLdeBZobylWzIsbkrZXy/JBxQkfVZbnXlLrinKe0yETgTM3g00tDJ64rBAZpwzPd19RMnKeFMb0ZwF4155+Z4ffEMXOZnSzbjAt8zgVBbNx7n8pPKSk+NaDpTd9HxOsqdRekqt2h/1Qxt5enCuIhxvgEnlXJBsmNk0NsW3nq1Bvsrd1JUjrJZEqBVG9WJSpabr72m5uThKxhplh1daNYuXC11my6A2X6TLlTflcAZgnY/ZUbiWrOicLXR4WvVDtUTrPxEYbVW5RffWF8bhEB8HdEDq4TKrsohP6GAHn9FYnu/Rnufpb7XG4plGj6y2Ua2mEVkKCc/3KETRw8Mhq6DKW+Yfbu7ijegat5rNTQCI8JVfOZ8A4WpGLBw+FcJP3FdOehr+Q+pzluAExbY5HqsyoMqUCXaXNRUrvye+3agsm3TlaHpcnk423nDl6HjlzB68xFhxUPYB5xtsmU2Aag8G7wlIKkTBBKEvjSg07k9YBVAL9K4Xxb0EJAEJpWcV2VX39OihDF+mWjyTkjFbjiZwRLDXrEDQXR3OgdLmqFB2d3imL0otTh8syjuXziBwtSKZaCwIvxbnu7qoNUFpLcBxDGuDLLvTXYsKVs8ZaT2YR1iflObIAn8+/Ap6tVB2zqZ8hoUam4yJ/Xjxy79KoRC2psA4WTGAh0fPhlzBxXBE941IInM/L3TOheLiHRzHZmVqqCcux9Fg2wb+35S6w5Blyf3dhzbZcJHF2sajGRFT3xd0/mpZIfnvG4zUV0e3q26LQXh4WnG+jTdxhevd7VdKn/r4DSTsSQfKAR3SWR1adtDxCMSoUEj0BQlVJH+XEpahjRfQmXlppA+2ISF/KXAlhTeBpFl0cZRFb9UGN/kk5CaR7Xpp0nNhj45KJMzi0m1Eff5rbxde+SLWeRRJHkyZK3Im+ya6G1NotaT/GzPiSkoqQ/FHJCuwbu4SV5LJ59IA4OtPPAIzLPpA22lMI/DHKnFXL0OihMoVbvaMVdBEJDU+DBqvrOMZhZc0YQrCxOOE3J5uSNHptbEfeA/bOAQNuiQ7z0vObYDtYX9UHE1ZNooSMj3zIjrEppSTEYj9p1s5Ne9fjjbPUAzf3GuLLCMu1YRTt74JOhL6thoPEflw09dy4GKB9PJT4t1i66dRbNedNndW1fUgaXfJgFqGV8SjGGCNIwxa4CNQuBjhxpft9irn2/xC2uVwkcP4c6rvbubUH7MAPHK+HeAOYzchZjLNiUQrBFj+iUlkoRyuytuhNefHXjXC83hOEKLi06++4DnWk9/S4woilGH2MaGrQYJ96o3EdRQbGeQXaODLW5gpZiQCPn8QQDukkFCV2nCE5UfvJ6Ow7P5xQInLBMyg7Otu52V+SOeciExO28xqcAyH3Ih3a3HIg1LXK0qoqb5NU0V13s+BCdHS27jBMKceBfLZM3apgAa1Q/8Ta+o9yOrC/Hdkr9SzsjMJvlLjQ+gw250rJWW1H+7tIySJoi/BOlBvtPnJf9o7R9NCsVToCM4PmWCeWThsMl/dctu3kKE3/dRHwdY02fzjGc95xfRt0hnV3KXZEE8sWp+5u/Z6ti6QX3nBgLJENXd7xV2NdKxaQrDuunOxt8eCk1K19FRu5au1cwuN5xHxHZdgmq2HoMvCEmj3/ee1h2q8DWKf6YpWURWASuHdZDj4mJt6bDp62q+See4c03Uq5GDEqzbf1lBnxsExGDjxoUxxNutBMUPXixmZZcU3p8pafFLC3d+G8bNxSg1RvrT05bN7NUqzrhRfkoiyiJwLnBdfhjfHS/eu57boezgOixVkauEp3Xo3dB54Aaif72DuQrnUJfvzsGSiKYsQ7sMNZ+FTsekdFPJ+7OICECKs2zFXuLvPxKdcgOdaAmOPDniOyzYmEbiQbymg1E/5jSrafDGpjoVeN4YZITGeugTHn7JblOWm2o/6hgy14KDtPCZ+eZAhmMz5G3NsQnEq6dKdBTA+7VtgHZH0cmrtVWpbktbqInC/XQ50/ecWjJSkXnzvOQ2hLM1xBQUaXg9hc0IjyhuZVo0fhST0CabTGT2JuZhwXQ5TbBxDH9z33qxw6C5ViIY8XdWYTlWN2T0+zlwnwcBmY4tMo2OWJuFzYnXppl9PUcFGO0QfTIlYerjleEBVjaIcAM7aq9teUkibVVC3UsMmlAZ4vPJUFiJ2tn/4juCS3dwYREu1LJQU0qnwInXuzLEBb6ZUQf4wx4pQ7TZKHrXL947StUq/GkYhq/thsGx1DLFP5dc12VtaKXa+82kHz+cg7OtVdOYSKBCKYH0DAkFNtz9G2ga4ZvkpI6jsb2Eq3bo0KzF8bwz/IsxLRnyVySCzMZM+m5g7E3A+k8y3tZjkYECnksszsTJgNvY7s7FpUO2ftgvNr/awFhgA4Bg7fCW/+gAGOgE08cY6dkc/jT8ygUqi7AQZIrrJ4MFAYdqkbwnOnMZgAAw78piEW69RYrr+xi3+W89oYMAlm8NrkSBOhlPVgjxyZicgf7sHBZEoTfwTcIDCxPBgPN+dJSOvJ1sJaDAQAOIWjdwEGYizPveA8uLOYfgwPZzwAjwBsbrciGDEoSe4Nkb/HHPqMZXT4EADFeA98pKjoWmthc/aU2lkN2L+k762/P/3We0p1bWtSRv8GvA3AQtOwWnPRtHD4lyt23T3TcgAuA7Ay50viBLurNfg86GqdYItGJlhczbkAA0k8leIIoS5XGHW8WISX+UNBB4WahEEz3u/CUr7oEafqcdNfEXXTpmJEHky7qhkln6Pip92fjwSpd3aTaIUMxlcDNB6ugFHdV8o07s4Xe1Jhu85e5Ra4B3n5DUZ/a2kEy0xuH/E/d47PvBSAbxRXTyVGQ7+lD+oAkE69VoCxDdgFREc8lYKFlKlZhYaq2B1AaSAtT1CjRIndA5/7Pg+U4LC5F9oxX1npfHG7xSKrSJZOOi+sBs1oD/6CutoWGXJ6bK7GHNIg3A8CcyiQLxdy/p0eD7mdfrfFDcD0Rz2C+OV15kx6efZE36UTBTJ4pywAXrBhQKQj4uk6k6mXOUfQa50ldpodjb7c+SK5Zr/PbkV95sdSvNvHPmdjlxnVZ1wLJayjwfpS8niECIs+SxfSfx/DxBGRVjJ6yWAShUsY8B2icn76ERSAhB1eY0g09hRZtF/fh7AXmnEWJWvI6MwzkBd+Ip98T+/+g4bHDa+uearnz7cCsXDv07V43PvggpR1MCnv16RvyJOc7u7wZ6GcronOaKyX53Tos3BON0+KuRujcc/X3srKcUOD92uP7VYZYbHYASKga0MQfMJPtETxHZ3ALFqtDygXVBgTj3CyMeTuOsyiO1oBKiYAgU+3+TXYCz0MGnxsQ1HR1NHH4ONQg02fs72niWQR1GLA5QiBW+KW6wRceHjJDFhH+6uco3Q1OKztgd/9g7xc26XI4/yp0sGZ+G1iZDIacfydhqYtWJXtRXrRUK3BWON2maob9N6dAIyyBe47BAbf81in/9CwDoARANZ5litkzdUupzUZdK2oNsdFYE7hGr79vl7/yDBP0tWAeYHOC90OV2fop/KGacVjtaB4Pk8x3ls0tnFqxU+hwDJdjvC8b11oxGFHI67flpDd8XNVXbXO5zLw/QBkcFhThqtab6hyBoJ1n0AM3DIBAyJR6lLLwBUA1msPZmcf0q73PiFO0rkrXOzSJOkfnqbAibpG5BmsH78sYJep7XmO8tnN7dGJhpwqFy2oV/YPhZId8/gttxRZvzdu0oKcYqUzz1H5UuskD/sUYHzkLQCCMowHARgEiEW+lP0q6G9ztwVvoTPedYTDLlcfd7x7MnAr6GqL2lGZbzw1v8W+vwdGKI0U+ToyhIfWkuWUekIZ884eOdLEH5Gf3AuTKQ2B0IQr6Y4rcqRuD026um33VTmlerTq6N7pMCnyyU8gLdz9RI6US8RB8+UYnX45VnNqN1Esq5+LxQPPLUgT8eLxEHQGYhn4A/+okfUcGoCKx91aYbVlGxHrUpZQuIwVIjcRUfHtB06V+deYRVJhoISI5n9MY8BoB+V9fm1lDqFWaYjpClT9juTBWhqojtZFo3kdpY3tAKRLH2kk35Qpd9VRPE3wjInxsvRjAYMsG4Bi0xUx7xNx/0JiCxqJdJQRtubIxmiFSAsk/92EgcDycoHRUqHmicXu4mx9YGIew3ujZRRVBwBRgnrluhizckN5r+0oZs+1lCsLRYzJjQrPcwO4BMA4+YSwRGKboGS/9SxXqxIBUGI6z8/Cy/b/5/OhYqa3PowGL9J1MNd//y14COtou9FIXZjlbb4Yznt8yKTbsigvju0wZrx1uf8SsTuP6fs3Gvov1dsTi+dNiisSXAjZVUGFyHIApTGXFoklwbk7bJa5A1apBOvBwSmQclfFKA8GslnZkyJ5xv59p3/m+qN18GGd/4aaopyTwc/qm48EqHcGyLRChkBWeKgoImUzq2daN74CrKMfR9H6MNObFkAhff8XjwQGaVr4YcqnP3mLjugM1x5XBGectRnONnxlRCOXkl3haKQzVPUgGLp39cIquczyHo9Pz/oX+bF1HC1JvgEmzvPTvaJfdh/xUBG+gYTFDPwClpYkXw+T5rnGMlK0yobpbW/bbQvmsEQi1pw+i3nJXJZQKJ2j/ymMO5pKtQHAS6ahVSn+PhMBL/jg5fJvseycvI7AiuY6+3FGoCs/71L6LagVvyqfk0q4AUC6cz4qc8deYB3/SCMAixST537gBghwb0v38oPxzGCK0GIwg6PEqREg7c/pfR79MHp/5oq2ydwPdlKhAsro4bRo0B4kwVra0qi33ZuaeztS9I+zPuRLnKbr4HTIJpBKeIkeokSUtvOU071xR0gsfT4Wm0+oqy0K8X6vtBqrUolqdK4DH14XWlBkrvP3cblby+hH8yschVZeDktfmgDswKkiXRT5NYAaoZ6b87cuBSb4+cBhWUGNsBhXq795Wao+IyQrrH01cUACaM2h7zqGkdqurTmzNggY63xNHeozO/7DZeESyVzaNKss0JtPJL9CKK0qivbb1zNogFxuUhv/Xo0pl1BMAbEZ/J2YD+voSQ9HpgtLTUJDWVysrTVT4Esf73uv6AqxJ8EKAqfnZ1ZgQjw/1hVn+bm+HIgV7M6PixrDJ1cZzNv2lUvF5ScHdLqBfa1S1fArEHkrfnXWz7QCgYiA1/+ah8cLSyH47msp5ylZlnl+MDTAvl8OAhZhittGPJ62/LrI+ztTUr6vzPjEYBSYoWtw5bs/KQjp4vA+19LyFX8mN8zwEgH9uzpdjrlUNiLQjxTJdJHOONP3YSTvQaq3MxbVFUlH9PrhIpk21pPImQxy7VSqEYCM+Nq3tX938XpeniATCWVzlzqsqyami0TyCVf/lk3M49wJF2bEJtgkRSlopDlCXRO6m6abGai5T7zxciw89XWbcQcWTyzaojMdavyloDB6mOZrysuNL6BpYccyO6D+4Nsf3bpooD6i7LxhlEqNNSulYuFn23D443jc9rsisWV217Tnbd6YljYYiLBKQWiQ1TWG0ON/JWWleBPR8WcNttdnBGMfXkvUHamP4mdM4oytoFz8LGhU3epe1bhSXVaN59HlnmhiCNSIDB4Z+aqX948AYjcpZGPZaS8/SWoC/L+twc7CSldSovOrriocPAl9O6ukVE76V10lCZTHyUa786s9gRQMPEvpPKmntXk6llJaH5MVFk7WVDjrZrZNVgIMRAEGzMbvLKaj2dpN96taGlWhXBHQ675MeeKzoynm2AFsyQE/R+FEWekXpQxqE3FTSiQTAFtXodk2nIJlMAWxwaCj/flHRSUj6atb018qjGFlBVe62tpsokpdlq2NnpHv/PK5aw0wirwuDuGhuric0owjlLJ2fC5HWvlH5Su+hBFKLUVeiMFSrWiXyrE8vxpHCIKVX/T2oTJtMF97sLXSjJBp1/d0+q7vGDAJaSCjLZtoeNwwiJJbid7EdxAUUcHJODxtjKe9bAZN7jsEN+ejh7tx8N4fcDAZaaDIG2shPNRYK6fUEoKs10alB7MDhZkxoopEEmKghOz/nRcgKWkWuNC1Skglf/NMxN9Pt5ms0AsCLVxuJ/VtYnoAaLUbtOIqrIJV5R/E3LadyC8sDjXBgmejUUHPPXmasChqtmecrvI/66sKmFXPyKZ6wGBf5VS/mo08jNci7tLB6TfYFST+AzucDI9vKO3GUanh7nWrMzTfXutV7vBiZ5GZeGBdauadZYn9V4nIpK7fxCM6po9w9ocmAMZkGQTpwnzFqvmDSAmabXRF3LpHAAOK29v5YR39B4fxvWx9xOFhwkoZPADsknfGsYkZMzsxQAuyGfyOaJjfEdBRb2VrT/8T1Oo0udmU19XKY/8GdJoEGZvGEzf1klkscm+fIHMmxk5bdRYD+qZrAvAQfIPItN5mTtO0ya2tMyY3cZpn9LYamp4YRcY+arjp3vxNg+rAKWKdwY/MCunHNmaNhfEBAHmRSe0mzvUW+LEFY/qrahUhckk0v3HKF8k2i3yNRjNfyen9frgombZEg9KV26gzlZoLS9v+6eyrcD7NcFuRrlZ/NNIR6T5Do1KrqVTuxJV4oW/pTY3h2QYP7YIOBoGnIhgY9u6iMeC/2eBKKJtvxUrDhCqqpCJnNPcs8s0XBwfk1A5sqP31ewiyoR1WpIEYlAwuxDGgYzcmNRT2b6ja7GuJ7sjt1MOsnhKFKNRaRAEcO38VCFmrF3Izp9fRRYKufhtSX+vLelxgxJ60v/lSjoeW9okviAXV8a/FYZdrKuYORVv9nX9ZdWZTQZ0qx1WjNCaMLGZPL1HmkyuaFJ2wjrYx4ijXbS/fL1ePOetwr/5eK7/W68tZ5+yPP8llEu4DoNYYwiW47x+38gmyx0E5pbHiC8jmXLW90eTPbTEObHeau61+n2FuziZDjnd/UmFzlCv2C9yWg8q5Bn1JRPplqgDpt5rf/lzKOnD5nayMd94cWqHX/DV76ziCaDUZRxzWjaYnTFEb9HIldkmH1mDFYMTl6m/JQaNt/s7GxRrJzV6fZ90ziZp71u5e7dyP9LrSmb2Tm5v7tf5Tr7ZpK/Rt1WUfXyNblXEKAahb8LRBS6YUIQNnfZyLNsDxH2otGT9tS16y/ePna9STpKrnTrXl1ymdvvmUyuT+fb3zU+z83DQZxnS1P1e0MzL7WObh0Xp2pAr9S99T6H9ZEdIv8AFBpPYE0oHAC/9aWPX89bWjJGU53/ul/nK/CE+eWUO0MA/7D/vLF5Taf5I51DfzeiKx2O8Tt4kg5NcCC0XiXf3crLY6vVg4a9G/wBLITJyAddDkD44PLPUz22UdmdUWike70K57lt9X0FxQr/K4mxXKlxQ9f2Hoh2O59d4ZHWsnCgTz44tHC8XC5S+J+UuWicX80UPOdRbm97k4IfSzR0VTFrP/dMN3qOylCr7BWV3bdzS13r3cZa1GjT8IVnkOmryJy1UKu6NS/qbHYz2AjBj0/rDym0w+6dj+jIw3Rv7isd++/IjPvHb10Gyd+MCR/4X8D995R6zJfMdu22j61K2o3O3UQqF/8rdXNFDnm37O5Tw3sz0Ui3aiXc1zxJIFy/ESftbReBNXWB8//L9QzFjubCBGQu497ijq8URDrmXBkCfDK8g8kinMzGToifRMRXwP0WZUND3eBB4YIAqFjwzElDIMqMglwbA9dxY3jcrhjCIiBKthjY3aba6wT89esHJfbpDGgLd2xN8d/9ulr8rFtz9+q1T7VPeaWFSqiUoZFfUcZ/C/2ZPJPXFdQDk5Fk/wbxfggT9ZQoPh5bn4N3dXeySX5CcME4hzOnJex8weo4P7E3qXzt5NrEpEkLX/aEUsxKCk4SMcA6oDIISF0Dcr3S7cKxTd+OSdSu1T3pGiEIVqQTgK73EG/7s1LPbcb/ljh9qtiB1g4JPrji7vv1V2A1BNKDwrEq/9JSbfxeP3jfhVapVX+dli3nED6nDagjat4mt9g8X+nm2FdbQ3xJKvRvLymaOVaczqnXT66tqZrNRqzzEGfVet3RefFWcSpgDw3IZSntKi68/VTw0NQTa7QEaxlEg3CjIXnM+Va1Re6aeHOOyhTV16Q/6Ck+nsN9/7Ra32iJ6uZXP27U8Y9LM2vrkIIcfyzqcyB/PyiEh0UCF7v/XzNAV1lMp7MTX1RIFjNEURr15Fp71WbRA4+CckbmOXbp5kg7U1vh4ZyhP03slVavTLy42ksqoSoLNTjzsN1NjJ68lTg+a1+yyIgzjjmu82J4OsraSKniLU/FEq+zM5xZpFn+5/wudSeTwql/e9wL8NA+mPEErBaJXukQIxK+Z8iwHkTU+ms8wg7usWLhfroDevj6s6f2HogmP3B1HZT7FKQHwk8RN3MSDX/n1i1CyhtEalmSBlviY/vBYwxmYpb9R66ydhJaofF8pkqeMEOXoo9wqb25flVP/GyMq+l79d5PwBzxfL6CySU6sxFlvVH21IH31HV+8gTV+zOl1gDKEmA4oa+eS5/KwjizDQBOtpSZMOIprLGBCxsUrv81VpvXJRmWieL2kcq4MbAQZUD/gkld/YDBMbqrWpav2+yuhME00PN+25vH0PBiIEQO8DeMczAP37C8NchVCTKVQqcznA9/8z7QQQ1mkv0IqxCx5CZyol+snyodHHarH+k9xS1m9LW0iSAPfA2EOByZQkIv/144tWmctPDyk3vdZsjvjuzZ3ne2CJmpFyIipWJ2x3pk+zva/Ik3iqIuvc8+TPOWdu7iOcLuWtrpKLLe4fUb59ZxcSoL5+4W3F7f7+AqFXkcUZ5r2i3XCrsPD04exB/nlO1gvJVIFevfiH4Nc5zx/M3nz6rA3aV3jDGDvc/Kn9txVvX3idGkB23XlbOdI/VS9bjIE85pPpxG4AbgPQQ2X4Q33PPHR9HLvNGPHwYr3k7xg4GOznSr4amdPPYDp8jVHws8DiZjJ6428D8FtBSiZ9XMoKnpcj3tGq7GE5pXzL30TatlOmTaC3bDAeQoqkXSaT+LGFGR+WUQKEILDwQBXj6Kkb5tX7l2BOgUlICRkdv00EA8E4D0ouIYZMbVsgSN/kQRiNrTLcXBkpU5JX1EYSpNN1hpaKP04AYNH8xTzJk15AvkCllFOo02sDvcBzON6bJXlqYBhqQsjwawTYpP4Xrwlzf28RuO7Fp7TgmFeAiwJtZx6Kfzt4rV9NoFMLcOHLH4CUIN77sDz087vCmjlfPL9A6S9GAG+Ys39kN+je75zWb3SCTQY8XDRHD4DhlIDxS7r9vVT+/4l8Lkic4msFQfcY+RrEAxIs68+l4V8zB9Q+nybb6x09ak5ofF73YZCO+uZSxItP8coEvqzSUQ1Ygl2K4vfyzXFnrmPPi/xxbJePXaS2pGNV9QmKXNUjiItoxdDYnqCJktf0zSGPx7Rtm89v38/l5CttcMRrkitbKIOVY/KDgBqfUlHpazJa6j064E9C6lc7AkXsG0fvMdc1G33JviSSByG7khSIzGmZqdQe1ZsAuEsoY74hRy5nMI5PYe+iZt1RbQd9dR+NAYfdmV+4DRgnTfkxVPB/VAxaAUCPq3FSV1O0Oc4K4GDCQPEYmBi6+G54dsDcBsBbaeCtxfLj9adQ8bEyMbG+Zx+dBYATjGrMnPziQZ7jYC4C5pY5w01NRPFg2Yt8XCYtzcjnBiVVexdR8Al3CytSSBtuENYYeFb2R3ENxmCNuRYBa68aMEr+J1TgCtxVxwHegGE0PK25WT9pMuChovBZYGBDiQnCNY0fb4J5iZ/IqARLAWEJ4dHBAIft57CL2ZzCvrWNEy2cQevVo88WJ7cL+tkPjeOjrYZIlDJkvmB6YaFg2kvkMuLkwoGT85EC8ktTknBNHJM9WkFQRq4jkp9kQRi16dHxMgKNm6RpnhV8qAEA0893QNQ/0vXKzDymYl3/AsEC2/MyvYodm/F+Fotx7Hzruv0LbKyQRqnlquLLeuWUBEW+vLclhwiv+VAD1XORqLTn+XN4x/ug5yvgvVxAeMt8Dc7rQ/+VyfKC3iNvrQlyIqCQ9zLKmvwG5QoIzCNdYxH370MROxGxbwGH7+GPEYIfBcIX3e40Sz/JkuAHXggCL/6PNiCetzKat6iSraDWVrdGUYdAL2rOsATNlRoaK1F4bkzMoNGf8RMyEaqFSmWfA5Ssy+MEGs9Sa0bXvP7OwmVo+WJCTRoStnW1OcLaEuYcHwz7vxDBwGefxHUnlybiq+tHjyN3TTxwrBIzfKlcn6xQOsaSxzG/TWe3L5jTaB9LZksonOQ0BE9EWsil5wX6pKerqre02B+pfl7kS/ADEk12pFRhtVco9HGDC01e8hnuekNCw9SSyvW5kjf6dyzH4Q025vgjhqmRfVza1C6h/vBwFveEiPPiCIPevyVw+/3uP7XRvTefCwUyZfOYU++nuNv4WQC0A8DL9BxY7SAAn9U7zPVujx1rs6HKde/WV+Bio8vjqRglXS7kb+GP++Qi/rSwM8VoeWft9vrC+fqwTq2Nlamt5hLFHNcxCdNk0VY+v/u2EW+emBxCp/rMh48s0cL8pKZWp49WyKz6KdqRLP5vsxnTv2o4M3O4R7ndRtxTVb0Xa67ehfO0tOyrqtrVjFXt/S3VksibE0Jn5+eFZs1G8/PzAXRWXv55bWaH8g3NHod+kd5jN5uf2/FNoIdKTnuczr6RtjrtOjv9MQvfPDk4rcdqmsi6XGUwlltsxmSV0WpNGpVls+DySYNVXumXSPxKmdSXK1HI9xafTCnx5/g3rtSmVvovMGqEGTABAAvAQBeKOw7Syv5JW8QEQgDGIkNkZAgZ+wI2P0ce/oq8kVIAWHf9wBotTLOQlZuJtjv7/xTW0Q1RlEwlo8YoXQd/mo7gNOU9HcRoADdMRlc8jqpUUY2amqJKjaZJGVVrZMzSiGNCiSSTDEtbT5yKJ27JKP5RKsstOaWKfU6VsoI3r/GaNt8JUn5guEWaMoEBbTUxmOAqV2kzcUaD2fDPpr/RGvxreBJSRZFbhmEyJUCRxYd5Y9v9L9tqSYghiIT4yKi/+Qo+T4JiMWOSEbdFPGVYKAliyORbCiX7eG6n1RQdHyS3koMwrxBPRIJkVOOj4XF6YZSMyrda/H693p9rINDLe2bXmPT0MWlp5TdxWkqadTq60cZv+42kWnLED/DCn4eW/a3mpr7TLrdQsqx+PBCeL5Vei/PXMCtfUMYBWDzV0iINyjxccnjVaIpu1GjX+yYCEAz4CIAePyRQqGVpagFtZuW8S6qum6WZmSVZnaxk90dXkjLYBSgfDCC0Arrg91xAQHTk4hVGqnKOip/ZFyQEGRyghpMJA9IREW/YHxB9SSH4aoLGfDUj4NVKcd1g8FFU5TipiluqeKCKo9HlEK4Op7pVlh4A78e0My81c0YzdzWvj7EDnuwCXNPJFZ081cmnOrkYD10a7Nsy3hr+S0FUCG47WA5jDuDiSrHvYHA9JRVx7U5wf5fjuCWsTpMclDYh3CZrGhU//OcagOeftjf1vu0XVGU6iGKfNWywhoPWcNKarKMuwC77ZT0aOYBGTqDB2gxT/beAgI7RaxOeleDkS/Eg26L7GkNg368TMixdevwJB+HPOBR/weHmryn8DQfj7zgysMhcnItLzBElfK+Yk375Lc5kGTDWJneBxs+5AhKBX/0rjkturBKR2X7437/donXm/SpDQfRta+jbdvK2sE/e1ux9bdtTFxENQLH9p3XS//XPnnheb9Z370qQDnCETJQ7akOAO34R5bbSEOEOqAjEaWACv4BFAfj9IxYNwusWmR2aozQ3Bl8+b6Dw4Rk6/pXW8Y87a5pFFuOFpXjpp2HvCBi5ETeKuMCLR2wvMByUk2fqR7V1ceCTxpmK9bGVB1WsQ9B/wfHR9AUv+qQO5HGfcl90x5nJtXczeVG1dXHrmXJnzOaFznVo5GFDP/6uutMhVHmA4484+xzn3vdz5UGdD9DsAn6xdo1QCh7RB3YvHgd80JF91d+ZYGbLd2cV7+R/e45tH/rXvFy1B5CtxbWPPXWTjOomBs/d3V4g8VT7vpUbQWLKTjM440CThbVJTbuLNEn309kSlnFZJuuTlmznqKtQ6IurQ0u0txl0RaeLMNm5KFur4LAS7gJNDvnpxIXlUCynkD57IjsxGlDaNwRDTQ/UH86ZnuNdoxtm6U7oXZ7FQ/v76Y5z3q40433OpNRybLl6v4K6ImHjVOqZ93IF732ZkUpafs71XAI46BahuWVzh/5nFgHlByHNcZAcd6U/Riec00WuQuQ78K37BP2A9LPPEi+Sd7q1XtJV8A3SoxCqeygc8gLOcB6CCDHmSJSaZR6nArH9OLViCsSwN5nc7WSLPalj5E3KcbVN8AAJfAFp3Qi2yAm7QKXMSjAmKhx2K/pCee9f9951M5f7GGzPM4J6xksTSxQnFWj0dBWca4RLD0INNUODdJMzALEpal03sGMqEjFxdguOiimiSE66k2pXKZpP1kF+eQ0Z7iFEKmawOQW5bkQyMQWwxnOjUR/qPar2gaNuTW0gkWIPKsRYIKzwISQMAPb4mdo5ZN7HppADaIE1sbnrfC3LAxG2AjHhFovWwknlIcgyoJRy4cw4QMR5Pr/yjrV2Jjj+qDyOxkkLZPWwMQWwOkHiFIbOdBr67nSrIv5omW/J5+e5ULxWBerdk4UroxdQIas4Q4Sncex1g1r1fKxAMLuculbVrIqKG+tJt6J26zeALCn7w2O2VbhI00sGjEyRaXKBSLjjCcPumL6QilVhpeJvjZ3YJSCoVwRlSo+Cwom96zoUyYEta2zbPPJpHKoKSEg9zR0zZtFLlCFGKZtiYoLxW9k1kx53xx59z++wchKPa6salHokxNSMB1idOIya0F3sqBo1bCFlEeyRJBDJ9DWEblnBI7zKcShIqAcoBS4gFVDggcfe5GTrrcLSfGD0RS2mk5lTYE9E2V6aWLtt/yNWsajPNz9CRAnTp68jxZCroyhgT76v0mUIx0Tp9uULhLjYOGUfaWvNgqojc39Zy0pwyXXUfkh+qiplLetmC9gc+CTY/F0sm2XIVv11lrAMVG/YPdng18JqNpc5uTzvM6eEjxLh/vG18XQJS6DaOqFwwMaNEyI4Dh2wayZ82tQvf+5RKG3C6bgzjdwN+P/C/Hk1ni6huQvmAsXbkk93wKE1M3yBLWwZ5vKb2hVFDCIN7wze4TgA/PaycUqGsmMQtJLSzrTtXKocyfI82jYHqJMrzHCYcQOaRlm4VF7RAukoCrP7Jv9l/9xmul2TfKYGg+vcfDo9hPCoE/HrElHg5O1WmgpIAF/SMBgMO23WJSsg7xDAsr03h7z5hQVkFP61GZGOWYwESGKG56WqVYaqv+mwYRYqLjeMu5WjaWWnrWH2MMDhE0hA2vMGzQHmyg0rw5zBB2o3Kk89P4fIEyCaKiJ69DeYycE6RctTc3DVt8xGY4rhqKFN6wZ3SGArB8IgBX89PESEBkgbJ5Da+6WWWLi0I8pxikJwb0nxKAVGprBHRySOrcpGJ+cI3ixRvqeoMHZuJSj7NsD/k7yb09DMTWgjXGlCcFT5JgVtsNHzeRt25a5NQ6iOja5PnXND5tstHalAMtJyP4ru8X92o5Hpy42nbVmaRrGTYYh7qpT7SpRVtkK6jfwaJcchFDlGC2q5yKKcQfgxVnv7FKcUDARgLc3T2dd1+GmePg7QLn/ZozDv9wz+rH9cTqyNlqMMTbpV/fOqXL2ESkDwFnFjQkn35gsYGVEWdB5dx0jELAGpgUPaPsmxMssg+TIWu2GG/bdleJDlt2M0Yo85Cstv3wJvv/X2m9Gn0+P1ERs4z1ykHtWyO66cqKlUsY4Rbogeul4gzUgDMdnJj/AAu0nGK+lQrXqDAJBeVxXgQGK+MJ1As9U9UEgLGKzo7vCbDm0Em5kA5pixTBjQjK4n3FGKXCuQkJBtUtpeGxwA2GH3+em4Xwbno9yk8bB7Qm16inGKhI9WDamDXRYQ52BkSHK5AG0qtkmTDWtjjPHqrsY6E9RjmOpBOOhvTIlqCQo/vHu8v+p2OJAXexlbT6oVDCKHaGKmcZMxAG50rQowzW62v6hzaqjGhiz8HFctnvHmAJxqYGP0yCwoZ1QhTBhE7LNpMj+lZ4LgJvxlFJAHdh3AR4FvCRgtKyYrk8Kc73ACHdg2lJKhzOJ5nnAUppa7RsuI5Lg7oXZU4uGnYDxiC3Svntgci+3+UapXAA+ui4QznfxXKAiFYnS5rn7p1PHj+j7urMk1Qw3g+b58fm6FKFQEZjHwWArdM3raRZLW3778r4bcxCXLQsgekmJA7bBDrLuOIHdDnldktWdNGgPSqeRkM/bcRiW/qxEn2FEy6wJWq9jRmWdpyDnhz8PhSLzIklkgp8hZvRj3F/iqZKqX/KteVor7S18dtoJ5euiLADWzSZ2jDcmI+8WZ9Qbekn6zSzgmN7C8TKVss5pRqALYYtMi/MwnmD9HGreBnkW1XpEDZ1JwNB0RqjiNAn/cC8xqrJQ/OmlbO9dBTauleSGtS5ZDlt09TrsYEYiXb4KJY60kgt37hJczBJcgfFR9dKyzgpfTZoVN6xR84uc6KbpJgvKmr4yjREaPBpFNzFKhSlGlt49F0mqH/fgIPEaPl7dv7m42KzbFxCVD/dz6/lrUcgihUSPkmIQ66eKjorKz2o9wwjh/IJfUxPOml5KMFNTwlm8fQEbDVjCx56Vwi7ZUyhVGTOj9iav1AsqQwFEqa9Q1FEQIUNSeK7kk4Hnw0o41Uv06QEdIiA66IisTQd4mE6Ko3JiOIwuAbp6U1LMnSYAmGi7+EPDThaq3u31ugLmDW4487ni36YnYAdf5nDky0SiR+bKW/WhFrzML7dxvahH5lpMoPb4398jIX5qAOqCj6NIBcsnXHYoIZbEcadGEgPEJhbCxIctx8pw2x9TPUFNzYkTib+5MM2ezx0pisbbbswzo3t2yba73ettzfLQmOlmxM7LlWU2/52sytn1Lnwk0jTC7yCWRDsRORVu5sL2Pd/zoq1w/5W+NXn4BJ50Ybf2zJzPSL25944ZG7Y3n9So4m+WE9d0+03WejcLBp19DT2bXtYNE264bVVEnY678gyElbiwy/WlP3sx42AFU2+AqVUrWRx+FLvD73/78p9/91uXjm/Pj3T5cBtfLrkO1LpNodUSlS6Vvxk8/Pi+4pu7sB+DRvOyLmNrlIl4uVTH6FE1TBylSraGnFKYJbwZAprx9NN//7tfRh7dPD9fHqUMxxkj+sjupfwNGJg8Tl7yStxiNNI37KyQ2Hjta9sTEzVLhg8QyEO8Nk69YUCQqQL7hTid0XeFXgdTmxWpho+3SiGvOhtGo7rzW7QpMsMz2AG27k6DBMADsfVrBeTkefXqQYQ34zrc+vn+4uz6sl8/7vle13GIIzLb+358UIgMrjDlJt36MUQDI1nwyc4KP7GYAQHQnrlJNSmTToy4lx2OIwhoz8zHAVubz7bLfadxU8yeTJ8pIQkqelX6bEniFlDxeA5XtNW1q9FBxkRcgwBPzBIEskfMkBa7Fc9SmqXdQazNFU5u9Vothtw2e7b29nQ6MwWPY4my0qnY76iGDPQBqaB7DhQxzjsiMO4jIKTJyT9MYZpPj3jyHxqOSwjD7VDJAWctWawGTMX7WI2SzK4XKSLWJNqhwq+r0kwTFJKRJ6uwGQoz74OQlJjd5OmvxFvcWxl9pNeCR63NwnIa2UQACz6SCUmKDHb20DoBhi/Bu/vJmw64VgaZ9wcIQtpjiN/j6wnW0PaI7icHSK9uHYRtKfkAtH+I6ohYYRJhIniT/IlQ4qucopQPbeS41Bh9ImKNBXry/Z8hQDzmsWGBWnfGlE0qJut5bmZiBWadZBKiRgFrQwESDPwAQk4jz0GejeH52L1JmahsslH3h1sPmSiFGqF29OCFzL3c34WZ2P+yKbIHHghJ3mQhQK1qmggWimFm2nCRxjEI3zJIbVZD8mYvGWuflVr0tsv+pvcu9e3dJ1g61y5fs2vYLJtj5GAbYxr+yOcZmfuoC9NXk6eGwC2bH/SXaLOKpsqm9y2UqFwqx4GYF8YpPPgyQYXn6PHcbx9a6aa2Il0lYHe9bEkCE+aaDVipj/cBPUEE09lAsMcGEUQeT+QPm2i5Qw8pVG4DzzkAJ9szvBU52t0v/8pHcn8/QeH/l4bu79cEZpGwXLjKDnkvoySuaTAW40Cy3/mkySaDOOfDccNs1olZeaAR0ZXo7Z+/qCq6LRd8F+mr7CvScgAs+P11iPg3NCu20aq8Z8LzgdhKi2uYF+iuP/U4WYN1y3Vr14+d9K6B2ToLrjtWdmP7PyatbVe2FHJtePuZ+AcwUIe6AGOiewWsAUmjftrsns4QepNEXIpVa5V5UZcjWHboOw7uTrwGGHrjv61pxcguQ5lPmQFObgcLNsSBswz+zEtGRBhsARNZVd4DeJ3OgrZR9cstAQOezFfKrpTcTuNzkyos6uqsOAcTNj4uAieY3BY/+jjut+mTC3zFOOtC5DgQYWRokibl8LL4TOwAzzA5XbWR8M0IoPs9PpLUay7A/EQICMYcitF9jUnF9I+QjAPNpq7frPA0ZzXkB7/1/wdbfp5pKsmsrt4fpyGw3nmiJkWCyXM3OwQxTX0NKodXEt/TOURBFf72T7QbYu0Wl1yVF+2oqUSqqgEns2rb7ntfaV0L7PfMogYDEVI7lFWdts5jgeNS5l/cWdr9kHbnC592Tf3Xgsme0VOnHP/rudz59fPvy+HBz2K6dFd7at4ki6U5PAp+8DBHSoJM9GSYuGfBNce/jDOjMtuVkHOQORYx3JLgWusp3vubIqpIh7dtTvvckb84Q/d7jKOpyCZWgAgEKQQDAsUAA1mDKLGFbqGMZEFcq62jFN/Pd4WAknkBNKb+y6xOPLIk67gdX8yFaM4wjAkZy+6RZXq3OaeBgLJB4I167dy/ip8frNrZ0Weh++yqrcfSf8ldktzlpbv1LliiLTOZtkevyLDd5y+kTJ82NQxFVjMtWy6zuAEXk5d6d9jYNJiwge25WfZxNSVPMN00zeiVBsie35FgjdMt3q47tN8ey9slmYcIqZoP4hF17ojQdHJqRnTfHatm+t8R+A1Z9o4X5PvJKyRUIm0r1P0CuQASrdX6+Oa6Xuy4KBpL6Lbc5LsY7x9zxiOXT/XBZEnK/HQAvF1PCJQig+Axj1Txr735493IKZoHnFNbus8M4iPSEyEcRlzIMGfxTkill1HjMyzkEgH1lTAGKvfvb3XZ0pp0esu/sn45Iqed9GuVZHLsnq+LIT0J9SaVjlh6lRi2xaBgtrfAsiUbkWJyh1j2FrTZOMuOxQc0D8C18NRYzdJ9v0qs4knG3lPajegia4DxXofIFnRh6ONTOx/6LS3pR6YaCNcNGCmw4aH4NN99opILCSUVrd3ok0q5HIt4de64jvtYE6/nBWoSzj4NKCvxCnIikQ50mYSRG8IbevNzfdErHQaid7MNWBAS/RP7EsaEsqx2w7UY48FidYwIykmfMQJJFfpaI6UQEw5UsQ1DSb+0GfyvB3O6SXAGItlqgc9Rbl/Z7hxjccK1cnlP2SqojGmZgaMwDux968JN+S4NvjaEkyZW6K8iYTdVR8PIYCpNRHXsevw9Q9RBotqA9M8w/zspfsdHoL/pc/v/M1IRw7Ly+j5vAEXPcwChGFmqo2kaTfF3YUiu2yhnlbe+RDNt+Dk2uNAsLzOQb/WMrnezlrytXmmC61wl5xQzN813LKFkjPhpRyTdb4Als9wGJByPOWzbsmeY190Zgx3U5UuRSDNPcMvIIpcuNEgo/8j+vpadL6KeYHVmScxQ0bWm+EW1HSiQh2bbezFVs5TSjnO7dRbF3tmgRqGPUuhmLaq7J4lPXrdcMi+vFMdy0P3YfLqd1uzaqroo4ZGkceS672/fFJdF2RGwQDzvEL5HM5ZBqcs4htKF2DmsdJErgGyi1ln2UUgfUUq99+gR8+vWnX/3ge7iNW11GdO9QL3yBj5J+udv0UQ7DlYi9I26QAIWskbC5c/e9rHye7bp/NpGIfWZvb4Pgx1e3UXATXHedyysqtmQl35tHqnJB+2p4D1TcKpJxG00nfj3TIsoOjgtEqvdtMPlHZAQuSrgsUGqUepigIioOAUJ871UZoYM47OyeGY5LsI2I4m+fQBQWz2fg/J3zty8fsYfd+fR0MEQ4taE1ftwiWdapjTQaNOlmgaYuohJcCOJENZWMslwds3Vt5ylMen9qNg+SPCper9Vcl6F2XTvuNosP1/Oh1+hu3HUazzmmqmytJrfgbd060KA9TTZvERnkz5rj/pizbXKBjDa/JxJu43tJCFVqjoq2afs4IAcDwIF6YmbaoOwt9mG6Y7god2vFYToURaE19J/z89PdzXb1uJ0OnX4IJGsbHvcp28R7ndxzCj+a+kLFPQrFokVNSb9oQiCx/zMFMuWoI/lfNVvGm6Nd5eSCdXZDDWwZJOGYgefXHogzpMhbxGva1MkopS5OryxlNcp22EWGjaaI33w+9bRmKPLoc1mHy/O+IQfrHg9pGtH/vmQ/Sd7iXgk1JxU2lHZiJoiqpKHnmltvCe3u6Ni37mhlZgNVmxvx3JswDFOb9KCUOIPpLGFlmLsyaIKDvJsngkPKJUVXqWFq6aEGeBEWY5FtWrCesJUhh0gwP66fkEOkUyxrKQI4sBuKmtfzqt2ZyuyqWfrqGmdfj+CvcJk03Pkaa7YTM/X5Us35xwPke9K+dOC7vlPwl5dkaPTO8Qbr+qNCFiCQ459+8WoVzn+cSB8Afrj877f8x+qvEOv//Xgtz5QLQaAjAhDwj+notxoYcEfIn51eXWZ8df/5KjeE7vEcE9Yuxa3jWlraFHf3+eWjQW/uYWZ3CAj5n8PVbUBe8qnbge4AbwS2feqdXMkuemidHazTIrn1jEbZ2jz9hU6wNJepM+Ri8QbG00XX8fiWLV9VCpFFgA8e/0s1W2YZ7PJudJT7WjI5m4GjSr/QilnL4+WHD93hWkK7ph8B4zK/+qce9YVWRcDreUbIkHlcxMvDF6RiKz+ZygwWPI3sNcitkDcbHOn/LZDvWWqVmV6hzeQqj9bJn9j964XxoMnXgl/0CkP7hLYl60QVn3Pogzz9bNb8xRaUKpiQWqWmXnylbGWIblhU6RJLk5iv6Muss8dAZDnsYAXGYQxqA8kYjba/O4lNgNYBmhQISy59mqljpk4OQwREyaFNjmCOa3sBtzbh8GiOQfrKuaBpu5AjjbrHruLknH0J7Vzjb3iawKLi6oX5rKDrPq6cpVNzepy38blUp4bJt+as0VmLh5Fgt75o/sNqOUdaIJvRFvAupoUWIWRkV6aCPT2ZGxDsZ8F5SNOix+nRKKlrYel0rjYo7msqyqfPt/i35ElmWBTRIuD7Ry7mPV7Fx8TW11laJzRPWU5uLfnqbqLKNImFmMHUDogMwyBNs6D9XUK1F7bQY078VDem/p7wbzj4w7L2pMtC/A4Tz5A+apcZkwkyjDqTqSFIL4OwFhEgTErNBm7cYmIwQCddUNgmAvDIkfUcZLThHEJu0TlUkl7lzPY5LD1fknNVdZLLP2Vw3KBI+/GwVQ5UZ4Dupw/atBrovdL7FjfuyqZSgTI5asx7ceOhEjTRWW/d5ZD20klzDcjq4+/74DlYJbFzfS2apimfHK1Op5D5YleDfwcIjuMtm/fcLPUzXLy6VnVjnpOdQype05t1PkG+Vyn21aNUHTdmG5zqVq0PPDfFqBMG3pa66r4ZB6uV1428d6EeeukjW3lt4VQswn9hdTunWHoNaiDfS8wa/KvWenU2mCdSlE6iPRSjs//877BYFnHiHXHUMcclHPN40rsYYqm0UFenzbfRJonweJMkS5HK5YyzujnHzSNNuscy5GW9PfQp97VIvgJ9FXqkSL8b/+7rr1iJUmXOG2SIoYFhsPLgoUJlAFSpNozPcCONMsJio23WxDPTpu+J6VpoaYxxxhurldbaaOuJPdo5pD4EFKAQRSiGX/0mUJBgXynm+vT/a6GgFGUoRwUqo0WPUWrMWKWVHjtO48oos6y48eInSJgocZKkyZKnSGmfN373BxqFUEZrMZYyWeJPU8lwAmSSkGqvI68syqhssVWOv/xtm+122Gm1NQ44iCVOQhqT7CeIzWTfRUvuuRfewgsXZqFlamRHRyiCyDRTzDTDLBOjz6CDBzFmypwla7bsOXLmyl2O2a65YI5cl1x18QNFXhKLkVs1Hd2NHcWFUeKUrlatfjTje03dk0nh2oimo7WlHsFqsdrWma9jmNRS21YGWjnx6y7kTMYI3V3NpT25b0mQjKnDyIkxqmkea+3dd9Kk1n4aF5uk1P6adLGu1pMF+VokrptOKtmEiCAQUQmyaEvEjiGiULEZFTuIiMJE4rUR2IRAYFAxSMsgEGjLYGIQGKSlD3SDdm8bB/R+w5ydnz5+6t9hMWpzdh/ZZluLf485sjCi1w8m53SZCBG8DYKJNntd8X3u2Oc71dCf7zhL/NC3sGi0s4Fc3/iGTJXt5nD8Fnbkya0dTb28sdzq7m632CZbUtSm7snRtcnCN3DIuPJ3/NdPfSH80/6fuNKs8JsvqBt/xfYEdQEvsZ9QuuOvgte855xlP7vVPeR0I544L1kn3WT58cZ/s1vl7OQQEiOGh+M4N2Ks+A8Dxy82v7mWeg1fl2X4VGL9f4+jyMExMr94VcY/4wswJN3fDzeS4UGH0gO98d5wXrBW3Tzy0h95cGf88S8K5f5J+FSUrSM=";
 var barlow_latin_ext_600_default = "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";
-var stdin_default = { script: '"use strict";(()=>{function l(n,e={},...t){let i=document.createElement(n);for(let[s,o]of Object.entries(e))i.setAttribute(s,o);return i.append(...t.filter(s=>s!==void 0)),i}function m(n,e,...t){let i=l("button",{type:"button",...n},...t);return i.addEventListener("click",e),i}function f(n,e={}){let t=document.createElementNS("http://www.w3.org/2000/svg",n);for(let[i,s]of Object.entries(e))t.setAttribute(i,String(s));return t}function h(n){let e=document.querySelector(n);if(!e)throw new Error(`The page has no ${n}`);return e}function g(n){return[...document.querySelectorAll(n)]}var S=[{level:"block",title:"Fix before ordering",shape:"M6 0 12 6 6 12 0 6Z"},{level:"look",title:"Look at these",shape:"M6 .5 12 11.5H0Z"},{level:"note",title:"Good to know",shape:"M6 0A6 6 0 1 1 6 12 6 6 0 0 1 6 0Z"}];function x(n,e){return`${n} ${e}${n===1?"":"s"}`}function R(n){return n.places.filter(e=>e.change!=="fixed")}function G(n){let e=n.groups.flatMap(i=>i.places),t=i=>e.filter(s=>s.change===i).length;return{new:t("new"),fixed:t("fixed"),unchanged:t("unchanged")}}function z(n,e){let t=n.groups.filter(s=>s.level==="block"&&R(s).length>0),i=n.missing.length>0?`Could not be checked: ${n.missing.join(", ")}.`:"";if(t.length>0){let s=t.reduce((a,c)=>a+R(c).length,0),r=e&&t.some(a=>R(a).some(c=>c.x!==void 0))?"Choose one to see it on the board.":"Choose one for the details.";return{tone:"block",title:`${x(t.length,"problem")} to fix before you order`,text:[`${t.length===1?"It appears":"They appear"} in ${x(s,"place")}. ${r}`,i].filter(Boolean).join(" ")}}return i?{tone:"open",title:"Not fully checked",text:`${i} The other checks found nothing that blocks an order.`}:{tone:"clear",title:"Nothing found that blocks an order",text:fe(n)}}function fe(n){let e=n.checked_list.length,t=n.not_checked.length;return e===0?"The Checks tab shows what was covered.":t===0?`${x(e,"check")} ran.`:`${x(e,"check")} ran, ${t} did not. The Checks tab says which.`}function H(n){return[n.size?`${n.size[0].toFixed(1)} \xD7 ${n.size[1].toFixed(1)} mm`:"",n.copper?x(n.copper,"copper layer"):"",n.parts.length>0?x(n.parts.length,"part"):"",n.revision?`Revision ${n.revision}`:"",`Checked ${n.checked}`].filter(Boolean)}function W(n){return`Made with ${[n.kicad?`KiCad ${n.kicad}`:"",`BoardReadyOps ${n.tool}`].filter(Boolean).join(" and ")}. This report does not replace the manufacturer\'s own check.`}function L({change:n}){return n==="new"?"New":n==="fixed"?"Fixed":""}var ge={front:"Front",back:"Back",both:"Both sides"};function K(n,e){if(n.x===void 0||n.y===void 0)return[n.sheet===void 0?n.file:me(n.sheet),n.value].filter(Boolean).join(", ");let[t,i]=e??[0,0],s=`${(n.x-t).toFixed(2)} \xD7 ${(n.y-i).toFixed(2)} mm`;return[ye(n),s,n.value].filter(Boolean).join(", ")}function me(n){return`Schematic sheet ${n==="/"?"(main)":n}`}function ye(n){let{layer:e}=n;return e==="Edge.Cuts"?"Board edge":e&&!/^[FB]\\./u.test(e)?e.replace(/\\.Cu$/u," copper"):ge[n.side??"both"]}function V(n){let e=n.side??"not on the board";return[n.fp,n.mpn||"no part number",n.dnp?"not fitted":"",e].filter(Boolean).join(", ")}function X(n,e){let t=e.trim().toLowerCase();return[n.ref,n.value,n.fp,n.mpn].join(" ").toLowerCase().includes(t)}var xe="button, fieldset";function q(n,e,t){let i=new Map,s=0,o=0,r=(d,u)=>{let p=n.getBoundingClientRect();return{x:d-p.left,y:u-p.top}},a=d=>d.target instanceof Element&&d.target.closest(xe)!==null;n.addEventListener("pointerdown",d=>{a(d)||(e.stop(),i.set(d.pointerId,{x:d.clientX,y:d.clientY}),s=0,n.setPointerCapture(d.pointerId),n.classList.add("drag"))}),n.addEventListener("pointermove",d=>{let u=i.get(d.pointerId);if(!u)return;let p={x:d.clientX,y:d.clientY};i.set(d.pointerId,p);let k=[...i].find(([v])=>v!==d.pointerId)?.[1];if(k){let v=Math.hypot(p.x-k.x,p.y-k.y);o>0&&e.zoom(v/o,r((p.x+k.x)/2,(p.y+k.y)/2)),o=v,s=4;return}s+=Math.abs(p.x-u.x)+Math.abs(p.y-u.y),e.drag(p.x-u.x,p.y-u.y)});let c=d=>{o=0,!(!i.delete(d.pointerId)||i.size>0)&&(n.classList.remove("drag"),d.type==="pointerup"&&s<4&&t())};n.addEventListener("pointerup",c),n.addEventListener("pointercancel",c),n.addEventListener("wheel",d=>{d.preventDefault(),e.stop();let u=d.deltaMode===WheelEvent.DOM_DELTA_PIXEL?.0016:.05;e.zoom(Math.exp(-d.deltaY*u),r(d.clientX,d.clientY))},{passive:!1}),n.addEventListener("dblclick",d=>{a(d)||e.zoom(2.2,r(d.clientX,d.clientY),!0)})}var be=[{key:"Silkscreen",title:"Silkscreen",front:"#f2eda1",back:"#f0c4bb",shown:!0},{key:"Cu",title:"Copper",front:"#c83434",back:"#4d7fc4",shown:!0},{key:"Mask",title:"Solder mask openings",front:"#d864ff",back:"#02d8cb",shown:!1},{key:"Courtyard",title:"Part outlines",front:"#ff6be8",back:"#5be4f7",shown:!1}],U=["#7fc87f","#ce7d2c","#4fcbcb","#db628b","#a7a5c6","#28ccd9"],ke=["Cu","Mask","Courtyard","Silkscreen"],Y="#d9c47a",Pe="#0b1a14",P=class{#i;#n;#e;#t=new Map;constructor(e){this.#i=new Map(Object.entries(e));let t=[...this.#i.keys()].filter(s=>/^In\\d+_Cu$/u.test(s)).map((s,o)=>{let r=U.at(o%U.length)??Y;return{key:s,title:`Inner copper ${o+1}`,front:r,back:r,shown:!1}}),i=be.filter(s=>this.#i.has(`F_${s.key}`)||this.#i.has(`B_${s.key}`));this.#n=[...i,...t],this.#e=new Set(this.#n.filter(s=>s.shown).map(s=>s.key))}replace(e){for(let{key:t}of e.#n.filter(i=>this.#n.some(s=>s.key===i.key)))e.#e.has(t)?this.#e.add(t):this.#e.delete(t);for(let t of e.#t.values())URL.revokeObjectURL(t)}get any(){return this.#n.length>0}legend(e){return this.#n.map(t=>({key:t.key,title:t.title,colour:e==="front"?t.front:t.back,shown:this.#e.has(t.key)}))}toggle(e){this.#e.delete(e)||this.#e.add(e)}pictures(e,t){let i=e==="front"?"F_":"B_",s=this.#n.filter(a=>a.key.startsWith("In")).map(a=>({row:a,name:a.key})),o=ke.flatMap(a=>{let c=this.#n.find(d=>d.key===a);return c?[{row:c,name:`${i}${a}`}]:[]}),r=[...s,...o].filter(({row:a})=>this.#e.has(a.key)).map(({row:a,name:c})=>({key:a.key,url:this.#s(c,e==="front"?a.front:a.back)}));return t&&r.unshift({key:"Edge_Cuts",url:this.#s("Edge_Cuts",Y)}),r.filter(a=>a.url!=="")}#s(e,t){let i=this.#i.get(e);if(i===void 0)return"";let s=this.#t.get(e);if(s!==void 0)return s;let o=URL.createObjectURL(new Blob([we(i,t)],{type:"image/svg+xml"}));return this.#t.set(e,o),o}};function we(n,e){return n.replaceAll(/#[0-9a-f]{6}\\b/giu,t=>/^#(?:0{6}|f{6})$/iu.test(t)?Pe:e)}function C(n){let e=f("svg",{viewBox:"0 0 12 12","aria-hidden":"true",class:`l-${n}`});return e.append(f("path",{d:S.find(t=>t.level===n)?.shape??""})),e}function Z(n){return{side:"front",view:n.photos.front?"photo":"layers",viewChosen:!1,tab:"problems",query:"",closed:ve(n),onlyThisSide:!1,change:"all",place:0,printing:!1}}function ve(n){let e=n.groups.some(t=>t.level!=="note");return new Set(e?["note"]:[])}var Se=2;function J(n,e){let t=e.groups.find(({key:s,level:o})=>s===n.group?.key&&o===n.group.level),i=t&&Le(n.group?.places.at(n.place),t.places);return{...n,view:e.photos.front&&!n.viewChosen?"photo":n.view,group:i===void 0?void 0:t,place:i??0,part:e.parts.find(s=>s.ref===n.part?.ref)}}function Le(n,e){if(!n)return;let t=e.findIndex(s=>s.text===n.text&&s.x===n.x&&s.y===n.y);if(t>=0)return t;let i=e.map((s,o)=>({index:o,distance:Ce(s,n)})).sort((s,o)=>s.distance-o.distance).at(0);return i&&i.distance<=Se?i.index:void 0}function Ce(n,e){return n.x===void 0||n.y===void 0||e.x===void 0||e.y===void 0||n.side!==e.side?Number.POSITIVE_INFINITY:Math.hypot(n.x-e.x,n.y-e.y)}function Q(n,e){return n.side==="both"||n.side===e}function ee(n,{change:e}){return e==="all"||n.change===e}function b(n,e){return n.places.map((t,i)=>({group:n,place:t,index:i})).filter(({place:t})=>ee(t,e)&&(!e.onlyThisSide||Q(t,e.side)))}function te(n,e){let t=["note","look","block"];return n.groups.filter(i=>!e.closed.has(i.level)).flatMap(i=>i.places.map((s,o)=>({group:i,place:s,index:o}))).filter(({place:i})=>i.x!==void 0&&i.y!==void 0&&ee(i,e)).filter(i=>Q(i.place,e.side)||D(i,e)).sort((i,s)=>t.indexOf(i.group.level)-t.indexOf(s.group.level))}function D(n,e){return n.group===e.group&&n.index===e.place}function B(n){let e=n.part??n.group?.places.at(n.place);return e?.x===void 0||e.y===void 0?void 0:{x:e.x,y:e.y}}var E=class{#i;#n;#e;#t;#s=h(".body");#a=h("#list");#u;constructor(e,t,i,s){this.#i=e,this.#n=t,this.#t=i,this.#e=s}take(e,t){this.#i=e,this.#t=t}draw(){let{tab:e}=this.#n;for(let s of g("[data-tab]")){let o=s.dataset.tab===e;s.setAttribute("aria-selected",String(o)),s.tabIndex=o?0:-1}h(".find").hidden=e!=="parts",this.#a.setAttribute("aria-labelledby",`tab-${e}`),this.#a.tabIndex=e==="problems"?-1:0;let t=this.#u===e?this.#s.scrollTop:0,i=Be(document.activeElement);this.#a.replaceChildren(...this.#y(e)),this.#u=e,this.#s.scrollTop=t,i&&this.#d(i)?.focus({preventScroll:!0})}#d(e){return g("#list [data-key]").find(t=>t.dataset.key===e)}#y(e){return e==="parts"?this.#b():e==="checks"?this.#r():this.#c()}revealSelection(){this.#a.querySelector(".group.open")?.scrollIntoView({block:"nearest"}),this.#a.querySelector(\'[aria-current="true"]\')?.scrollIntoView({block:"nearest"})}#c(){if(this.#i.groups.length===0)return[l("p",{class:"empty"},"No problems were found. The Checks tab shows what was covered.")];let e=S.flatMap(({level:i,title:s})=>{let o=this.#i.groups.filter(d=>d.level===i).map(d=>({group:d,places:b(d,this.#n)})).filter(({places:d})=>d.length>0);if(o.length===0)return[];let r=this.#n.printing||!this.#n.closed.has(i),a=m({"aria-expanded":String(r),"data-key":`level ${i}`},()=>{this.#e.filter({level:i})},C(i),s,this.#h(o.flatMap(({places:d})=>d))),c=r?o.map(({group:d,places:u})=>this.#f(d,u)):[];return[l("h3",{class:`level l-${i}`},a),...c]});return e.length===0&&e.push(l("p",{class:"empty"},this.#x())),[...[...this.#i.compared===void 0?[]:[this.#g()],...this.#t?[this.#m()]:[]],...e]}#x(){let{change:e,onlyThisSide:t}=this.#n,s=e==="new"?"Nothing is new":e==="fixed"?"Nothing was fixed":"There are no problems";return t?`${s} on this side.`:`${s}.`}#h(e){let t=e.filter(({place:s})=>s.change!=="fixed").length,i=this.#n.change==="fixed"?String(e.length):"Fixed";return l("span",{class:"n"},t>0?String(t):i)}#g(){let e=G(this.#i),t=[["all","All"],["new",`New ${e.new}`],["fixed",`Fixed ${e.fixed}`]];return l("fieldset",{class:"seg changes"},l("legend",{class:"vh"},`Compared with ${this.#i.compared??""}`),...t.map(([i,s])=>m({"data-change":i,"data-key":`change ${i}`,"aria-pressed":String(this.#n.change===i)},()=>{this.#e.filter({change:i})},s)))}#m(){let e=l("input",{type:"checkbox","data-key":"side filter"});return e.checked=this.#n.onlyThisSide,e.addEventListener("change",()=>{this.#e.filter({onlyThisSide:e.checked})}),l("label",{class:"only"},e,"Only the side that is shown")}#f(e,t){let i=e===this.#n.group||this.#n.printing,s=t.at(0),o=m({"aria-expanded":String(i),"data-key":`group ${e.level} ${e.key}`},()=>{this.#e.choose(e===this.#n.group?void 0:s)},l("span",{},e.title),this.#h(t)),r=l("div",{class:i?"group open":"group"},o);return i&&r.append(this.#o(e,t)),r}#o(e,t){let i=l("div",{class:"detail"});e.why&&i.append(l("p",{class:"why"},e.why)),e.steps.length>0&&i.append(l("ol",{},...e.steps.map(r=>l("li",{},r)))),i.append(Ee(e));let s=t.findIndex(r=>r.index===this.#n.place);t.length>1&&i.append(this.#p(s+1,t.length)),i.append(l("div",{class:"places"},...t.map(r=>this.#l(r))));let o=e===this.#n.group?e.places.at(this.#n.place):void 0;return o&&o.facts.length>0&&i.append(l("details",{},l("summary",{"data-key":"facts"},"All details of this place"),ne(o.facts))),i}#p(e,t){return l("div",{class:"walk"},l("span",{},`Place ${e} of ${t}`),m({class:"btn","data-key":"previous"},()=>{this.#e.step(-1)},"Previous"),m({class:"btn","data-key":"next"},()=>{this.#e.step(1)},"Next"))}#l(e){let t=e.group===this.#n.group&&e.index===this.#n.place;return m({class:"item","data-key":`place ${e.group.key} ${e.index}`,...t?{"aria-current":"true"}:{}},()=>{this.#e.choose(e)},e.place.text,l("small",{},[L(e.place),K(e.place,this.#i.box)].filter(Boolean).join(", ")))}#b(){if(this.#i.parts.length===0)return[l("p",{class:"empty"},"This run has no parts list.")];let e=this.#i.parts.filter(t=>X(t,this.#n.query));return e.length===0?[l("p",{class:"empty"},`No part matches \u201C${this.#n.query}\u201D.`)]:e.map(t=>{let i=m({class:"part","data-key":`part ${t.ref}`,...t===this.#n.part?{"aria-current":"true"}:{}},()=>{this.#e.choosePart(t)},l("b",{},t.ref),l("span",{},t.value||"No value"),l("small",{},V(t)));return i.disabled=t.x===void 0||!this.#t,i})}#r(){let e=[{title:"Checked",rows:this.#i.checked_list},{title:"Not checked",rows:this.#i.not_checked},...this.#i.evidence].filter(t=>t.rows.length>0||t.links!==void 0);return[l("div",{class:"checks"},...e.flatMap(Te),l("p",{},W(this.#i)))]}};function Be(n){return n instanceof HTMLElement&&n.closest("#list")?n.dataset.key:void 0}function Ee(n){let e=l("p",{class:"rule"},n.key);return n.link?.startsWith("https://")&&e.append(" ",l("a",{href:n.link,rel:"noreferrer",target:"_blank"},"Read more about this check")),e}function ne(n){return l("dl",{},...n.flatMap(([e,t])=>[l("dt",{},e),l("dd",{},t)]))}function Te(n){let e=n.links?.map(([t,i])=>l("li",{},l("a",{href:i},t)))??[];return[l("h3",{},n.title),...n.rows.length>0?[ne(n.rows)]:[],...e.length>0?[l("ul",{},...e)]:[]]}var Me={left:60,top:44,right:34,bottom:78},$e={left:14,top:14,right:14,bottom:62},Ae=620;function ie(n){return n.width>Ae?Me:$e}function I(n,e,t){return e==="back"?2*t[0]+t[2]-n:n}function se(n,e,t,i){return{x:I(n.x,t,i)*e.k+e.tx,y:n.y*e.k+e.ty}}function M(n,e){let t=ie(n),i=(n.width-t.left-t.right)/(e[2]+4),s=(n.height-t.top-t.bottom)/(e[3]+3);return Math.max(Math.min(i,s),.05)}function _(n,e,t){return Math.min(400,Math.max(M(e,t)*.6,n))}function O(n,e,t){let i=ie(t);return{k:e,tx:i.left+(t.width-i.left-i.right)/2-n.x*e,ty:i.top+(t.height-i.top-i.bottom)/2-n.y*e}}function oe(n,e){return O({x:e[0]+e[2]/2,y:e[1]+e[3]/2},M(n,e),n)}function re(n,e,t,i,s){let o=_(n.k*e,i,s),r=o/n.k;return{k:o,tx:t.x-(t.x-n.tx)*r,ty:t.y-(t.y-n.ty)*r}}function ae(n,e,t){let i=e.width/2,s=(i-n.tx)/n.k;return{...n,tx:i-(2*t[0]+t[2]-s)*n.k}}function de(n,e,t,i){if(t>=1)return e;let s=e.k/n.k,o=n.k*s**t,r=Math.abs(s-1)<1e-6?t:(1-s**-t)/(1-1/s),a=T(n,i),c=T(e,i),d=a.x+(c.x-a.x)*r,u=a.y+(c.y-a.y)*r;return{k:o,tx:i.width/2-d*o,ty:i.height/2-u*o}}function T(n,e){return{x:(e.width/2-n.tx)/n.k,y:(e.height/2-n.ty)/n.k}}function le(n,e,t){let i=T(n,t),s=T(e,t),o=Math.hypot(i.x-s.x,i.y-s.y)*Math.min(n.k,e.k);return Math.min(620,240+o*.35+Math.abs(Math.log(e.k/n.k))*140)}var Ne=[.1,.2,.5,1,2,5,10,20,50,100,200,500],Re=56,F=5;function j(n,e,t,i=!1){let s=Ne.find(a=>a*e>=Re)??1e3,o=s*e/F,r=[];for(let a=Math.ceil(-n/o);n+a*o<t;a+=1){let c=n+a*o;a%F===0?r.push({at:c,label:De(a/F*s,i)}):r.push({at:c})}return r}function De(n,e){let t=Number((e?-n:n).toFixed(1));return String(t===0?0:t)}var y=24,w=17,$=26,A=class{#i;#n;#e;#t;#s;#a=h(".stage");#u=h(".world");#d=h(".face");#y=h(".pins");#c=h(".marks");#x=h(".grid");#h=h(".tag.tx");#g=h(".tag.ty");#m=matchMedia("(prefers-reduced-motion: reduce)");#f=[];#o={k:10,tx:0,ty:0};#p;#l=0;#b=0;constructor(e,t,i,s,o,r){this.#i=e,this.#n=t,this.#e=i,this.#t=s,this.#s=o,r&&(this.#o=r),this.#u.style.width=`${t.region[2]*y}px`,this.#u.style.height=`${t.region[3]*y}px`}get camera(){return this.#p??this.#o}get#r(){return{width:this.#a.clientWidth,height:this.#a.clientHeight}}draw(){this.#P(),this.#v(),this.drawPins()}#P(){let e=this.#i.photos[this.#e.side];if(this.#e.view==="photo"&&e){let[o,r,a,c]=e.rect,d=l("img",{src:e.src,alt:""});d.style.left=`${(o-this.#n.region[0])*y}px`,d.style.top=`${(r-this.#n.region[1])*y}px`,d.style.width=`${a*y}px`,d.style.height=`${c*y}px`,this.#d.replaceChildren(d);return}let t=this.#e.side==="back"?"sheet back":"sheet",i=f("svg",{viewBox:this.#n.region.join(" "),class:t});this.#i.outline&&i.append(f("path",{class:"board-body",d:this.#i.outline}));let s=this.#t.pictures(this.#e.side,!this.#i.outline).map(({key:o,url:r})=>l("img",{src:r,alt:"",class:o==="Mask"?`${t} thin`:t}));this.#d.replaceChildren(i,...s)}#v(){let{side:e,view:t}=this.#e;for(let s of g("[data-side]"))s.setAttribute("aria-pressed",String(s.dataset.side===e));for(let s of g("[data-view]"))s.setAttribute("aria-pressed",String(s.dataset.view===t)),s.hidden=!this.canShow(s.dataset.view==="photo"?"photo":"layers");h(".view").hidden=!this.#i.photos.front&&!this.#i.photos.back;let i=h(".legend");i.hidden=t!=="layers"||!this.#t.any,i.replaceChildren(l("legend",{class:"vh"},"Layers"),...this.#t.legend(e).map(s=>{let o=l("input",{type:"checkbox","data-key":`layer ${s.key}`});o.checked=s.shown,o.addEventListener("change",()=>{this.#t.toggle(s.key),this.#P()});let r=l("label",{},o,s.title);return r.style.setProperty("--c",s.colour),r}))}canShow(e){return e==="photo"?this.#i.photos[this.#e.side]!==void 0:!0}drawPins(){let e=this.#e.group!==void 0||this.#e.part!==void 0;this.#f=te(this.#i,this.#e).map(t=>{let i=D(t,this.#e),s=["pin",`l-${t.group.level}`];return t.place.change==="fixed"&&s.push("fixed"),i?s.push("on"):e&&t.group!==this.#e.group&&s.push("dim"),{element:m({class:s.join(" "),tabindex:"-1","aria-hidden":"true",title:t.group.title},()=>{this.#s.choose(t)},C(t.group.level)),x:t.place.x??0,y:t.place.y??0}}),this.#y.replaceChildren(...this.#f.map(t=>t.element)),this.#w()}#w(){cancelAnimationFrame(this.#b),this.#b=requestAnimationFrame(()=>{if(this.#r.width===0)return;let{k:e,tx:t,ty:i}=this.#o,[s,o]=this.#n.region;this.#u.style.transform=`translate(${s*e+t}px,${o*e+i}px) scale(${e/y})`;for(let r of this.#f){let a=this.#S(r);r.element.style.transform=`translate(${a.x}px,${a.y}px)`}this.#C(),this.#B()})}#S(e){return se(e,this.#o,this.#e.side,this.#n.box)}#C(){let{width:e,height:t}=this.#r,[i,s]=this.#n.box,o=this.#S({x:i,y:s}),r=j(o.x,this.#o.k,e,this.#e.side==="back"),a=j(o.y,this.#o.k,t);h(".ruler.x").replaceChildren(he(r,"x")),h(".ruler.y").replaceChildren(he(a,"y")),this.#x.replaceChildren(...r.filter(ce).map(({at:c})=>f("line",{x1:c,x2:c,y1:0,y2:t})),...a.filter(ce).map(({at:c})=>f("line",{y1:c,y2:c,x1:0,x2:e})))}#B(){let e=B(this.#e);if(this.#h.hidden=e===void 0,this.#g.hidden=e===void 0,!e){this.#c.replaceChildren();return}let{width:t,height:i}=this.#r,{x:s,y:o}=this.#S(e),r=[{x1:0,x2:s-w,y1:o,y2:o},{x1:s+w,x2:t,y1:o,y2:o},{x1:s,x2:s,y1:0,y2:o-w},{x1:s,x2:s,y1:o+w,y2:i}],a={cx:s,cy:o,r:w};this.#c.replaceChildren(...["under","over"].flatMap(u=>[...r.map(p=>f("line",{...p,class:u})),f("circle",{...a,class:u})]));let[c,d]=this.#n.box;this.#h.textContent=(e.x-c).toFixed(2),this.#h.style.left=`${s}px`,this.#g.textContent=(e.y-d).toFixed(2),this.#g.style.top=`${o}px`}#k(e){this.#o=e,this.#w()}stop(){cancelAnimationFrame(this.#l),this.#p=void 0}#L(e){let t=this.#r;if(t.width===0)return;if(this.stop(),this.#m.matches){this.#k(e);return}this.#p=e;let i=this.#o,s=le(i,e,t),o=performance.now(),r=a=>{let c=Math.min(1,(a-o)/s);this.#k(de(i,e,1-(1-c)**3,t)),c<1?this.#l=requestAnimationFrame(r):this.#p=void 0};this.#l=requestAnimationFrame(r)}showAll(e=!1){let t=oe(this.#r,this.#n.box);e?this.#k(t):this.#L(t)}resized(){B(this.#e)?this.#w():this.showAll(!0)}drag(e,t){this.#k({...this.#o,tx:this.#o.tx+e,ty:this.#o.ty+t})}zoom(e,t,i=!1){let s=this.#r,o={x:s.width/2,y:s.height/2},r=re(this.#o,e,t??o,s,this.#n.box);i?this.#L(r):this.#k(r)}turn(e){if(e===this.#e.side)return;let{camera:t}=this;this.stop(),this.#o=ae(t,this.#r,this.#n.box),this.#e.side=e,this.canShow(this.#e.view)||(this.#e.view="layers"),this.draw(),!this.#m.matches&&(this.#d.classList.remove("flip"),this.#d.style.setProperty("--from",e==="back"?"-90deg":"90deg"),this.#d.offsetWidth>=0&&this.#d.classList.add("flip"))}goToSelection(){let e=B(this.#e);if(!e){this.#w();return}let t=(this.#e.part??this.#e.group?.places.at(this.#e.place))?.side;(t==="front"||t==="back")&&this.turn(t);let{box:i}=this.#n,s=Math.max(this.#o.k,M(this.#r,i)*3.2),o={x:I(e.x,this.#e.side,i),y:e.y};this.#L(O(o,_(s,this.#r,i),this.#r))}};function ce(n){return n.label!==void 0}function he(n,e){let t=f("svg");for(let{at:i,label:s}of n){let o=s===void 0?$-6:$-11,r=e==="x"?{x1:i,x2:i,y1:o,y2:$}:{y1:i,y2:i,x1:o,x2:$};if(t.append(f("line",{...r,class:s===void 0?"minor":"main"})),s===void 0)continue;let a=f("text",e==="x"?{x:i+4,y:12}:{x:12,y:i-4,transform:`rotate(-90 12 ${i-4})`});a.textContent=s,t.append(a)}return t}var ue=1.6,N=class{#i;#n;#e;#t;#s;#a=h("dialog");#u=h("#say");constructor(e){this.#i=e,this.#t=Z(e),this.#n=new P(e.layers),this.#e=this.#d(),this.#s=new E(e,this.#t,this.#e!==void 0,{choose:t=>{this.#c(t)},choosePart:t=>{this.#t.part=t,this.#t.group=void 0,this.#x(!0)},step:t=>{this.#h(t)},filter:t=>{this.#g(t)}})}start(){this.#y(),this.#b(),this.#v(),this.#s.draw(),this.#e?.draw();let e=h(".stage");q(e,{stop:()=>this.#e?.stop(),drag:(i,s)=>this.#e?.drag(i,s),zoom:(...i)=>this.#e?.zoom(...i)},()=>{(this.#t.group||this.#t.part)&&this.#c(void 0,!1)}),new ResizeObserver(()=>{this.#e?.resized()}).observe(e)}update(e){let t=this.#t.group??this.#t.part,i=new P(e.layers);i.replace(this.#n),this.#i=e,this.#n=i,Object.assign(this.#t,J(this.#t,e)),this.#e?.stop(),this.#e=this.#d(this.#e?.camera),this.#e&&!this.#e.canShow(this.#t.view)&&(this.#t.view="layers"),this.#s.take(e,this.#e!==void 0),this.#y(),this.#e?.draw(),this.#s.draw(),t&&!this.#t.group&&!this.#t.part&&(this.#u.textContent="The chosen problem is no longer found.")}#d(e){let t=Fe(this.#i,this.#n);if(!t)return;let i=s=>{this.#t.tab="problems",this.#c(s,!1)};return new A(this.#i,t,this.#t,this.#n,{choose:i},e)}#y(){let e=this.#e!==void 0;document.body.classList.toggle("no-board",!e),h("h1").textContent=this.#i.project,h(".facts").replaceChildren(...H(this.#i).map(o=>l("span",{},o)));let{tone:t,title:i,text:s}=z(this.#i,e);h(".answer").className=`answer ${t}`,h(".answer h2").textContent=i,h(".answer p").textContent=s}#c(e,t=!0){if(this.#t.group=e?.group,this.#t.place=e?.index??0,this.#t.part=void 0,e&&this.#t.closed.delete(e.group.level),this.#x(t),!e)return;let i=L(e.place).toLowerCase(),s=[e.group.title,i,`${e.index+1} of ${e.group.places.length}`];this.#u.textContent=`${s.filter(Boolean).join(", ")}. ${e.place.text}`}#x(e){this.#e?.drawPins(),this.#s.draw(),e&&(this.#t.group||this.#t.part?this.#e?.goToSelection():this.#e?.showAll()),this.#s.revealSelection()}#h(e){this.#t.tab="problems";let t=this.#t.group??this.#i.groups.find(a=>b(a,this.#t).length>0);if(!t)return;let i=b(t,this.#t),s=i.findIndex(a=>t===this.#t.group&&a.index===this.#t.place),o=s<0?0:(s+e+i.length)%i.length,r=i.at(o);r&&this.#c(r)}#g(e){let{closed:t}=this.#t;"onlyThisSide"in e?this.#t.onlyThisSide=e.onlyThisSide:"change"in e?this.#t.change=e.change:t.delete(e.level)||t.add(e.level),this.#m(),this.#e?.drawPins(),this.#s.draw()}#m(){let{group:e,place:t,closed:i}=this.#t;if(!e)return;(!b(e,this.#t).some(o=>o.index===t)||i.has(e.level))&&(this.#t.group=void 0)}#f(e){this.#e?.turn(e),this.#m(),this.#e?.drawPins(),this.#s.draw()}#o(e){this.#e?.canShow(e)&&(this.#t.view=e,this.#t.viewChosen=!0,this.#e.draw())}#p(e){this.#t.tab=e,this.#s.draw()}#l(e){e==="in"?this.#e?.zoom(ue,void 0,!0):e==="out"?this.#e?.zoom(1/ue,void 0,!0):this.#e?.showAll()}#b(){for(let t of g("[data-side]"))t.addEventListener("click",()=>{this.#f(t.dataset.side==="back"?"back":"front")});for(let t of g("[data-view]"))t.addEventListener("click",()=>{this.#o(t.dataset.view==="photo"?"photo":"layers")});for(let t of g("[data-zoom]"))t.addEventListener("click",()=>{this.#l(t.dataset.zoom)});let e=h(".find input");e.addEventListener("input",()=>{this.#t.query=e.value,this.#s.draw()}),h(".keys").addEventListener("click",()=>{this.#a.showModal()}),h(".theme").addEventListener("click",je),addEventListener("beforeprint",()=>{this.#r(!0)}),addEventListener("afterprint",()=>{this.#r(!1)}),this.#P()}#r(e){this.#t.printing=e,this.#s.draw()}#P(){let e=g("[data-tab]");for(let[t,i]of e.entries())i.addEventListener("click",()=>{this.#p(Ie(i.dataset.tab))}),i.addEventListener("keydown",s=>{let o=_e(s.key,t,e.length);if(o===void 0)return;s.preventDefault();let r=e.at(o);r?.click(),r?.focus()})}#v(){let e=new Map([["j",()=>{this.#h(1)}],["k",()=>{this.#h(-1)}],["f",()=>{this.#f(this.#t.side==="front"?"back":"front")}],["l",()=>{this.#o(this.#t.view==="photo"?"layers":"photo")}],["+",()=>{this.#l("in")}],["=",()=>{this.#l("in")}],["-",()=>{this.#l("out")}],["0",()=>{this.#l("fit")}],["?",()=>{this.#a.showModal()}],["Escape",()=>{this.#c(void 0)}],["/",()=>{this.#p("parts"),h(".find input").focus()}]]);addEventListener("keydown",t=>{if(t.ctrlKey||t.metaKey||t.altKey||this.#a.open||Oe(t))return;let i=e.get(t.key);i&&(t.preventDefault(),i())})}};function Fe(n,e){let{box:t,region:i}=n;return!t||!i?void 0:n.outline!==""||n.photos.front||n.photos.back||e.any?{box:t,region:i}:void 0}function Ie(n){return n==="parts"||n==="checks"?n:"problems"}function _e(n,e,t){return n==="ArrowRight"?(e+1)%t:n==="ArrowLeft"?e-1:n==="Home"?0:n==="End"?t-1:void 0}function Oe(n){let{target:e}=n;return!(e instanceof HTMLInputElement)||e.type==="checkbox"?!1:(n.key==="Escape"&&e.blur(),!0)}function je(){let n=document.documentElement,e=n.dataset.theme?n.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;n.dataset.theme=e?"light":"dark"}var pe=new N(JSON.parse(h("#data").textContent));pe.start();addEventListener("board-data",n=>{n instanceof CustomEvent&&pe.update(n.detail)});})();', liveScript: '"use strict";(()=>{function l(e,t={},...n){let o=document.createElement(e);for(let[r,i]of Object.entries(t))o.setAttribute(r,i);return o.append(...n.filter(r=>r!==void 0)),o}function u(e){let t=document.querySelector(e);if(!t)throw new Error(`The page has no ${e}`);return t}var m="No connection to BoardReadyOps";function p(e,t){let n=l("p",{class:"live",role:"status"});u(".top .end").before(n);let o=new EventSource("events"),r=e,i=e,c=!1,d=(a,s)=>{n.textContent=a,n.classList.toggle("calm",s)},f=async()=>{if(!c){c=!0;for(let a=r;a<i;){a=i;try{t(await v()),r=a}catch{d(m,!1)}}c=!1}};o.addEventListener("message",a=>{let s=JSON.parse(a.data);d(g(s),s.phase==="ready"),i=s.version,s.phase==="stopped"&&o.close(),f()}),o.addEventListener("error",()=>{d(m,!1)})}function g({phase:e,message:t}){switch(e){case"checking":return"Checking your changes";case"drawing":return"Drawing the new photo";case"failed":return`The last save could not be checked: ${t??"unknown reason"}`;case"stopped":return"Stopped. This is the last result.";case"ready":return"Follows your saves"}}async function v(){let e=await fetch("report.json");if(!e.ok)throw new Error("no report");let t=await e.json();return await Promise.all(Object.values(t.photos).map(({src:n})=>w(n))),t}async function w(e){let t=new Image;t.src=e,await t.decode().catch(()=>{})}p(Number(document.documentElement.dataset.version),e=>{dispatchEvent(new CustomEvent("board-data",{detail:e}))});})();', css: ':root{color-scheme:light dark;--bench: light-dark(#dfe5e2, #141b18);--grid: light-dark(#cdd6d2, #202a26);--panel: light-dark(#fbfdfc, #1c2522);--raise: light-dark(#eef3f0, #27322e);--ink: light-dark(#12201b, #e9f0ec);--muted: light-dark(#50615a, #a3b5ad);--line: light-dark(#cbd5d0, #36443e);--mask: light-dark(#0c6040, #74d3a4);--on-mask: light-dark(#fff, #0c1f17);--block: light-dark(#b9301a, #ff8468);--look: light-dark(#8a5800, #f2b956);--note: light-dark(#38627a, #93bfd8);--body: #14392b;--ease: cubic-bezier(.3, .7, .2, 1)}:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}*{box-sizing:border-box}[hidden]{display:none!important}html,body{height:100%}body{margin:0;font:400 15px/1.5 Barlow,Segoe UI,system-ui,sans-serif;color:var(--ink);background:var(--bench);display:grid;grid-template:auto minmax(0,1fr) / minmax(0,1fr) clamp(360px,31vw,460px);overflow:hidden}button,input{font:inherit;color:inherit}fieldset{min-width:0;margin:0}a{color:var(--mask)}button{cursor:pointer}h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}ul,ol{list-style:none}:focus-visible{outline:2px solid var(--mask);outline-offset:2px}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.top{grid-column:1 / -1;display:flex;align-items:baseline;gap:6px 22px;flex-wrap:wrap;padding:11px 18px;background:var(--panel);border-bottom:1px solid var(--line)}.top h1{font-size:18px;font-weight:600;line-height:1.3}.facts{display:flex;flex-wrap:wrap;gap:2px 18px;color:var(--muted);font-variant-numeric:tabular-nums}.by{color:var(--muted);font-size:13px;text-underline-offset:3px}.top .end{margin-left:auto;display:flex;gap:4px;align-self:center}.live{align-self:center;margin-left:auto;max-width:60ch;overflow-wrap:anywhere;font-weight:500}.live.calm{color:var(--muted);font-weight:400}.live+.end{margin-left:0}.plain{border:0;background:none;padding:5px 10px;border-radius:5px;color:var(--muted)}.plain:hover{background:var(--raise);color:var(--ink)}.stage{position:relative;overflow:hidden;touch-action:none;cursor:grab;user-select:none;--r: 26px}.stage.drag{cursor:grabbing}.grid,.marks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.grid line{stroke:var(--grid)}.marks .under{fill:none;stroke:#06140e;stroke-opacity:.5;stroke-width:4}.marks .over{fill:none;stroke:#7ff0ba;stroke-width:1.5}.world{position:absolute;left:0;top:0;transform-origin:0 0}.face{position:absolute;inset:0}.face>*{position:absolute;display:block;pointer-events:none}.sheet{inset:0;width:100%;height:100%}.sheet.thin{opacity:.55}.board-body{fill:var(--body);fill-rule:evenodd;stroke:#d9c47a;stroke-width:.12}.sheet.back{transform:scaleX(-1)}.flip{animation:flip .46s var(--ease)}@keyframes flip{0%{transform:perspective(2400px) rotateY(var(--from, 90deg))}to{transform:none}}.ruler{position:absolute;background:var(--panel);color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums;pointer-events:none}.ruler svg{display:block;width:100%;height:100%}.ruler text{fill:currentcolor}.ruler line{stroke:currentcolor;stroke-opacity:.8}.ruler .minor{stroke-opacity:.35}.ruler.x{left:0;right:0;top:0;height:var(--r);border-bottom:1px solid var(--line)}.ruler.y{left:0;top:0;bottom:0;width:var(--r);border-right:1px solid var(--line)}.corner{position:absolute;left:0;top:0;width:var(--r);height:var(--r);background:var(--panel);border:solid var(--line);border-width:0 1px 1px 0;display:grid;place-items:center;font-size:10px;color:var(--muted)}.tag{position:absolute;background:var(--mask);color:var(--on-mask);font-size:11px;font-weight:500;padding:1px 5px;border-radius:3px;font-variant-numeric:tabular-nums;white-space:nowrap}.level svg{width:11px;height:11px;flex:none;overflow:visible}.level path{fill:var(--c)}.tag.tx{top:4px;translate:-50% 0}.tag.ty{left:2px;translate:0 -50%}.pin{position:absolute;left:0;top:0;width:24px;height:24px;margin:-12px 0 0 -12px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer}.pin svg{width:13px;height:13px;overflow:visible;transition:scale .18s var(--ease)}.pin path{fill:var(--c);stroke:#fff;stroke-width:1.6;paint-order:stroke}.pin.fixed path{fill:#fff;stroke:var(--c);stroke-width:2.6}.pin:hover svg{scale:1.5}.pin.dim{opacity:.22}.pin.on{z-index:3}.pin.on svg{scale:1.9}.l-block{--t: var(--block);--c: #e0402a}.l-look{--t: var(--look);--c: #e8a21c}.l-note{--t: var(--note);--c: #4f9cc4}.tools{position:absolute;left:calc(var(--r) + 12px);right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;pointer-events:none}.tools>*{pointer-events:auto}.seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:3px}.seg button{border:0;background:none;padding:5px 12px;border-radius:4px;color:var(--muted);min-width:34px}.seg button:hover{color:var(--ink)}.seg [aria-pressed=true]{background:var(--mask);color:var(--on-mask);font-weight:500}.seg [aria-pressed=true]:hover{color:var(--on-mask)}.zoom{margin-left:auto}.legend{position:absolute;right:12px;top:calc(var(--r) + 12px);max-height:calc(100% - var(--r) - 84px);overflow:auto;display:flex;flex-direction:column;padding:6px;min-width:150px}.legend label{display:flex;align-items:center;gap:9px;padding:3px 7px;border-radius:4px;cursor:pointer}.legend label:hover{background:var(--raise)}.legend input{appearance:none;width:13px;height:13px;margin:0;border-radius:3px;border:2px solid var(--c);background:transparent}.legend input:checked{background:var(--c)}.panel{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}.answer{padding:20px 20px 16px}.answer h2{font-size:27px;line-height:1.15;font-weight:600;letter-spacing:-.01em;text-wrap:balance}.answer.block h2{color:var(--block)}.answer.clear h2{color:var(--mask)}.answer p{color:var(--muted);margin-top:6px;max-width:44ch}.tabs{display:flex;gap:2px;padding:0 12px;border-bottom:1px solid var(--line)}.tabs button{border:0;background:none;padding:8px 10px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}.tabs [aria-selected=true]{color:var(--ink);font-weight:600;border-color:var(--mask)}.tabs button:hover{color:var(--ink)}.body{overflow:auto;flex:1;overscroll-behavior:contain}.level{padding-top:8px;font-size:14px}.level button{display:flex;align-items:center;gap:8px;width:100%;padding:7px 20px;border:0;background:none;color:var(--t);font-weight:600;text-align:left}.level button:hover{background:var(--raise)}.level button:after{content:"";width:7px;height:7px;border:solid currentcolor;border-width:0 1.5px 1.5px 0;rotate:-45deg}.level button[aria-expanded=true]:after{rotate:45deg;translate:0 -2px}.level .n{margin-left:auto;color:var(--muted);font-weight:400;font-variant-numeric:tabular-nums}.changes{margin:14px 20px 0;width:fit-content;background:none;font-variant-numeric:tabular-nums}.only{display:flex;align-items:center;gap:8px;padding:12px 20px 0;color:var(--muted)}.only input{width:16px;height:16px;margin:0;accent-color:var(--mask)}.group>button{display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:100%;text-align:left;border:0;background:none;padding:9px 20px}.group>button:hover{background:var(--raise)}.group .n{color:var(--muted);font-variant-numeric:tabular-nums}.group.open{background:var(--raise)}.group.open>button{font-weight:600}.detail{padding:0 20px 16px}.detail .why{max-width:52ch}.detail ol{margin:10px 0 0;counter-reset:s}.detail li{position:relative;padding:3px 0 3px 22px;counter-increment:s}.detail li:before{content:counter(s);position:absolute;left:0;color:var(--mask);font-weight:600}.detail .rule{margin-top:10px;color:var(--muted);font-size:13px;overflow-wrap:anywhere}.detail details{margin-top:10px}.detail summary{color:var(--muted);cursor:pointer}.detail dl{display:grid;grid-template-columns:minmax(80px,auto) minmax(0,1fr);gap:4px 14px;margin-top:6px;font-size:13px}.detail dt{color:var(--muted)}.detail dd{overflow-wrap:anywhere}.walk{display:flex;align-items:center;gap:6px;margin:14px 0 6px}.walk span{font-variant-numeric:tabular-nums;color:var(--muted);margin-right:auto}.btn{border:1px solid var(--line);background:var(--panel);border-radius:5px;padding:5px 12px}.btn:hover{border-color:var(--mask)}.places{margin-top:10px;max-height:236px;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:6px}.item{display:block;width:100%;text-align:left;border:0;background:none;padding:6px 11px;overflow-wrap:anywhere}.item+.item{border-top:1px solid var(--line)}.item:hover{background:var(--raise)}.item[aria-current=true]{background:var(--mask);color:var(--on-mask)}.item small{display:block;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}.item[aria-current=true] small{color:inherit}.find{position:sticky;top:0;background:var(--panel);padding:12px 20px 8px;z-index:1}.find input{width:100%;padding:8px 11px;border:1px solid var(--line);border-radius:6px;background:var(--raise)}.part:disabled{cursor:default}.part{content-visibility:auto;contain-intrinsic-size:auto 52px;display:grid;grid-template-columns:58px 1fr;gap:0 10px;width:100%;text-align:left;border:0;background:none;padding:6px 20px}.part:hover{background:var(--raise)}.part[aria-current=true]{background:var(--mask);color:var(--on-mask)}.part b{font-weight:600}.part small{grid-column:2;color:var(--muted);font-size:13px;overflow-wrap:anywhere}.part[aria-current=true] small{color:inherit}.checks{padding:4px 20px 24px}.checks h3{font-size:14px;font-weight:600;padding:14px 0 4px}.checks dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}.checks dt,.checks dd{padding:6px 8px 6px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.checks dd{color:var(--muted);white-space:pre-line}.checks li{padding:4px 0}.checks p{color:var(--muted);margin-top:16px}.empty{padding:28px 20px;color:var(--muted)}dialog{border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink);padding:20px 24px;max-width:380px}dialog h2{font-size:18px}dialog::backdrop{background:#08100d73}dialog dl{display:grid;grid-template-columns:auto 1fr;gap:7px 18px;margin:12px 0 18px}dialog dt{font-weight:600}.no-board{grid-template:auto minmax(0,1fr) / minmax(0,1fr)}.no-board .stage{display:none}.no-board .panel{border:0;width:min(760px,100%);justify-self:center}@media(max-width:860px){body{grid-template:auto 44dvh minmax(0,1fr) / minmax(0,1fr)}.top{padding:9px 100px 9px 14px;position:relative}.top .end{position:absolute;right:6px;top:4px}.facts span:nth-child(n+4){display:none}.top .keys{display:none}.live{flex-basis:100%;margin-left:0}.stage{--r: 0px}.pin svg{width:10px;height:10px}.no-board{grid-template:auto minmax(0,1fr) / minmax(0,1fr)}.ruler,.corner,.tag{display:none}.tools{left:8px;right:8px;bottom:8px;gap:6px;flex-wrap:nowrap}.legend{display:none}.panel{border-left:0;border-top:1px solid var(--line)}.answer{padding:14px 16px 10px}.answer h2{font-size:22px}.seg{padding:2px}.seg button{padding:5px 9px;min-width:32px}.seg button,.btn,.plain{min-height:40px}.tabs button{min-height:44px}.group>button,.detail,.level button,.only,.part,.find{padding-left:16px;padding-right:16px}.changes{margin-inline:16px}.only{min-height:44px}.only input{width:20px;height:20px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}@media(forced-colors:active){.seg [aria-pressed=true],.item[aria-current=true],.part[aria-current=true]{outline:2px solid Highlight}}@media print{:root,:root[data-theme]{color-scheme:light}body{display:block;overflow:visible;height:auto;background:#fff}.stage{height:88mm;break-inside:avoid;print-color-adjust:exact}.tools,.tabs,.top .end,.live,.walk,.changes,.only,.detail details,.find{display:none}.panel{border:0;display:block}.body,.places{overflow:visible;max-height:none}.group{break-inside:avoid}}', body: page_default, fonts: [{ weight: 400, subset: "latin", data: barlow_latin_400_default }, { weight: 400, subset: "latin-ext", data: barlow_latin_ext_400_default }, { weight: 500, subset: "latin", data: barlow_latin_500_default }, { weight: 500, subset: "latin-ext", data: barlow_latin_ext_500_default }, { weight: 600, subset: "latin", data: barlow_latin_600_default }, { weight: 600, subset: "latin-ext", data: barlow_latin_ext_600_default }] };
+var stdin_default = { script: '"use strict";(()=>{function l(n,e={},...t){let i=document.createElement(n);for(let[o,s]of Object.entries(e))i.setAttribute(o,s);return i.append(...t.filter(o=>o!==void 0)),i}function g(n,e,...t){let i=l("button",{type:"button",...n},...t);return i.addEventListener("click",e),i}function f(n,e={}){let t=document.createElementNS("http://www.w3.org/2000/svg",n);for(let[i,o]of Object.entries(e))t.setAttribute(i,String(o));return t}function h(n){let e=document.querySelector(n);if(!e)throw new Error(`The page has no ${n}`);return e}function m(n){return[...document.querySelectorAll(n)]}var L=[{level:"block",title:"Fix before ordering",shape:"M6 0 12 6 6 12 0 6Z"},{level:"look",title:"Look at these",shape:"M6 .5 12 11.5H0Z"},{level:"note",title:"Good to know",shape:"M6 0A6 6 0 1 1 6 12 6 6 0 0 1 6 0Z"}];function w(n,e){return`${n} ${e}${n===1?"":"s"}`}function R(n){return n.places.filter(e=>e.change!=="fixed")}function be(n){let e=t=>t.places.some(i=>i.change==="new");return n.groups.filter(t=>t.level==="block"&&R(t).length>0).sort((t,i)=>Number(e(i))-Number(e(t)))}function z(n){let e=n.groups.flatMap(i=>i.places),t=i=>e.filter(o=>o.change===i).length;return{new:t("new"),fixed:t("fixed"),unchanged:t("unchanged")}}function W(n,e){let t=be(n),i=n.missing.length>0?`Could not be checked: ${n.missing.join(", ")}.`:"";if(t.length>0){let o=t.reduce((a,c)=>a+R(c).length,0),r=e&&t.some(a=>R(a).some(c=>c.x!==void 0))?"Choose one to see it on the board.":"Choose one for the details.";return{tone:"block",title:`${w(t.length,"problem")} to fix before you order`,text:[`${t.length===1?"It appears":"They appear"} in ${w(o,"place")}. ${r}`,i].filter(Boolean).join(" ")}}return i?{tone:"open",title:"Not fully checked",text:`${i} The other checks found nothing that blocks an order.`}:{tone:"clear",title:"Nothing found that blocks an order",text:xe(n)}}function xe(n){let e=n.checked_list.length,t=n.not_checked.length;return e===0?"The Checks tab shows what was covered.":t===0?`${w(e,"check")} ran.`:`${w(e,"check")} ran, ${t} did not. The Checks tab says which.`}function K(n){return[n.size?`${n.size[0].toFixed(1)} \xD7 ${n.size[1].toFixed(1)} mm`:"",n.copper?w(n.copper,"copper layer"):"",n.parts.length>0?w(n.parts.length,"part"):"",n.revision?`Revision ${n.revision}`:"",`Checked ${n.checked}`].filter(Boolean)}function V(n){return`Made with ${[n.kicad?`KiCad ${n.kicad}`:"",`BoardReadyOps ${n.tool}`].filter(Boolean).join(" and ")}. This report does not replace the manufacturer\'s own check.`}function C({change:n}){return n==="new"?"New":n==="fixed"?"Fixed":""}var we={front:"Front",back:"Back",both:"Both sides"};function X(n,e){if(n.x===void 0||n.y===void 0)return[n.sheet===void 0?n.file:ke(n.sheet),n.value].filter(Boolean).join(", ");let[t,i]=e??[0,0],o=`${(n.x-t).toFixed(2)} \xD7 ${(n.y-i).toFixed(2)} mm`;return[ve(n),o,n.value].filter(Boolean).join(", ")}function ke(n){return`Schematic sheet ${n==="/"?"(main)":n}`}function ve(n){let{layer:e}=n;return e==="Edge.Cuts"?"Board edge":e&&!/^[FB]\\./u.test(e)?e.replace(/\\.Cu$/u," copper"):we[n.side??"both"]}function q(n){let e=n.side??"not on the board";return[n.fp,n.mpn||"no part number",n.dnp?"not fitted":"",e].filter(Boolean).join(", ")}function U(n,e){let t=e.trim().toLowerCase();return[n.ref,n.value,n.fp,n.mpn].join(" ").toLowerCase().includes(t)}var Pe="button, fieldset";function Y(n,e,t){let i=new Map,o=0,s=0,r=(d,u)=>{let p=n.getBoundingClientRect();return{x:d-p.left,y:u-p.top}},a=d=>d.target instanceof Element&&d.target.closest(Pe)!==null;n.addEventListener("pointerdown",d=>{a(d)||(e.stop(),i.set(d.pointerId,{x:d.clientX,y:d.clientY}),o=0,n.setPointerCapture(d.pointerId),n.classList.add("drag"))}),n.addEventListener("pointermove",d=>{let u=i.get(d.pointerId);if(!u)return;let p={x:d.clientX,y:d.clientY};i.set(d.pointerId,p);let y=[...i].find(([S])=>S!==d.pointerId)?.[1];if(y){let S=Math.hypot(p.x-y.x,p.y-y.y);s>0&&e.zoom(S/s,r((p.x+y.x)/2,(p.y+y.y)/2)),s=S,o=4;return}o+=Math.abs(p.x-u.x)+Math.abs(p.y-u.y),e.drag(p.x-u.x,p.y-u.y)});let c=d=>{s=0,!(!i.delete(d.pointerId)||i.size>0)&&(n.classList.remove("drag"),d.type==="pointerup"&&o<4&&t())};n.addEventListener("pointerup",c),n.addEventListener("pointercancel",c),n.addEventListener("wheel",d=>{d.preventDefault(),e.stop();let u=d.deltaMode===WheelEvent.DOM_DELTA_PIXEL?.0016:.05;e.zoom(Math.exp(-d.deltaY*u),r(d.clientX,d.clientY))},{passive:!1}),n.addEventListener("dblclick",d=>{a(d)||e.zoom(2.2,r(d.clientX,d.clientY),!0)})}var Se=[{key:"Silkscreen",title:"Silkscreen",front:"#f2eda1",back:"#f0c4bb",shown:!0},{key:"Cu",title:"Copper",front:"#c83434",back:"#4d7fc4",shown:!0},{key:"Mask",title:"Solder mask openings",front:"#d864ff",back:"#02d8cb",shown:!1},{key:"Courtyard",title:"Part outlines",front:"#ff6be8",back:"#5be4f7",shown:!1}],Z=["#7fc87f","#ce7d2c","#4fcbcb","#db628b","#a7a5c6","#28ccd9"],Le=["Cu","Mask","Courtyard","Silkscreen"],J="#d9c47a",Ce="#0b1a14",v=class{#i;#n;#e;#t=new Map;constructor(e){this.#i=new Map(Object.entries(e));let t=[...this.#i.keys()].filter(o=>/^In\\d+_Cu$/u.test(o)).map((o,s)=>{let r=Z.at(s%Z.length)??J;return{key:o,title:`Inner copper ${s+1}`,front:r,back:r,shown:!1}}),i=Se.filter(o=>this.#i.has(`F_${o.key}`)||this.#i.has(`B_${o.key}`));this.#n=[...i,...t],this.#e=new Set(this.#n.filter(o=>o.shown).map(o=>o.key))}replace(e){for(let{key:t}of e.#n.filter(i=>this.#n.some(o=>o.key===i.key)))e.#e.has(t)?this.#e.add(t):this.#e.delete(t);for(let t of e.#t.values())URL.revokeObjectURL(t)}get any(){return this.#n.length>0}legend(e){return this.#n.map(t=>({key:t.key,title:t.title,colour:e==="front"?t.front:t.back,shown:this.#e.has(t.key)}))}toggle(e){this.#e.delete(e)||this.#e.add(e)}pictures(e,t){let i=e==="front"?"F_":"B_",o=this.#n.filter(a=>a.key.startsWith("In")).map(a=>({row:a,name:a.key})),s=Le.flatMap(a=>{let c=this.#n.find(d=>d.key===a);return c?[{row:c,name:`${i}${a}`}]:[]}),r=[...o,...s].filter(({row:a})=>this.#e.has(a.key)).map(({row:a,name:c})=>({key:a.key,url:this.#o(c,e==="front"?a.front:a.back)}));return t&&r.unshift({key:"Edge_Cuts",url:this.#o("Edge_Cuts",J)}),r.filter(a=>a.url!=="")}#o(e,t){let i=this.#i.get(e);if(i===void 0)return"";let o=this.#t.get(e);if(o!==void 0)return o;let s=URL.createObjectURL(new Blob([Be(i,t)],{type:"image/svg+xml"}));return this.#t.set(e,s),s}};function Be(n,e){return n.replaceAll(/#[0-9a-f]{6}\\b/giu,t=>/^#(?:0{6}|f{6})$/iu.test(t)?Ce:e)}function Q({rule:n,fingerprint:e,owner:t,reason:i,newFile:o}){let r=Object.entries({rule:n,fingerprint:e,owner:t.trim(),reason:i.trim()}).map(([c,d],u)=>`${u===0?"  - ":"    "}${c}: ${JSON.stringify(d)}`);return`${[...o?["version: 1","ruleProfile: first-run"]:[],"waivers:",...r].join(`\n`)}\n`}var b={fingerprint:"",reason:"",owner:"",open:!1},Ee="Say why, then save these lines as boardreadyops.yml in the project folder. The other checks stay as they are.",Te="Say why, then add these lines to boardreadyops.yml. If the file already has a waivers list, add only the lines under its name.";function ee(n,e,t){if(n.level==="note"||e.change==="fixed")return;let i=e.facts.find(([u])=>u==="Fingerprint")?.[1];if(!i)return;b.fingerprint!==i&&Object.assign(b,{fingerprint:i,reason:"",open:!1});let o=l("pre",{tabindex:"0","data-key":"waiver lines"}),s=l("span",{role:"status"}),r=g({class:"btn","data-key":"copy waiver"},()=>{Me(o,s)},"Copy"),a=()=>{let u=b.reason.trim()!==""&&b.owner.trim()!=="";r.disabled=!u,o.hidden=!u,o.textContent=u?Q({rule:n.key,...b,newFile:t}):"",s.textContent=""},c=(u,p)=>{let y=l("input",{type:"text",maxlength:"200","data-key":`waiver ${u}`});return y.value=b[u],y.addEventListener("input",()=>{b[u]=y.value,a()}),l("label",{},p,y)},d=l("details",{class:"accept"},l("summary",{"data-key":"accept"},"This is intentional"),l("p",{},t?Ee:Te),c("reason","Why it is meant to be like this"),c("owner","Your name"),o,l("p",{},r," ",s),l("p",{class:"after"},"The next run lists this place as accepted, and it no longer blocks."));return d.open=b.open,d.addEventListener("toggle",()=>{b.open=d.open}),a(),d}async function Me(n,e){try{await navigator.clipboard.writeText(n.textContent??""),e.textContent="Copied"}catch{getSelection()?.selectAllChildren(n),e.textContent="Selected. Copy it with the keyboard."}}function B(n){let e=f("svg",{viewBox:"0 0 12 12","aria-hidden":"true",class:`l-${n}`});return e.append(f("path",{d:L.find(t=>t.level===n)?.shape??""})),e}function te(n){return{side:"front",view:n.photos.front?"photo":"layers",viewChosen:!1,tab:"problems",query:"",closed:$e(n),onlyThisSide:!1,change:"all",place:0,printing:!1}}function $e(n){let e=n.groups.some(t=>t.level!=="note");return new Set(e?["note"]:[])}var Ae=2;function ne(n,e){let t=e.groups.find(({key:o,level:s})=>o===n.group?.key&&s===n.group.level),i=t&&Ne(n.group?.places.at(n.place),t.places);return{...n,view:e.photos.front&&!n.viewChosen?"photo":n.view,group:i===void 0?void 0:t,place:i??0,part:e.parts.find(o=>o.ref===n.part?.ref)}}function Ne(n,e){if(!n)return;let t=e.findIndex(o=>o.text===n.text&&o.x===n.x&&o.y===n.y);if(t>=0)return t;let i=e.map((o,s)=>({index:s,distance:De(o,n)})).sort((o,s)=>o.distance-s.distance).at(0);return i&&i.distance<=Ae?i.index:void 0}function De(n,e){return n.x===void 0||n.y===void 0||e.x===void 0||e.y===void 0||n.side!==e.side?Number.POSITIVE_INFINITY:Math.hypot(n.x-e.x,n.y-e.y)}function ie(n,e){return n.side==="both"||n.side===e}function oe(n,{change:e}){return e==="all"||n.change===e}function k(n,e){return n.places.map((t,i)=>({group:n,place:t,index:i})).filter(({place:t})=>oe(t,e)&&(!e.onlyThisSide||ie(t,e.side)))}function se(n,e){let t=["note","look","block"];return n.groups.filter(i=>!e.closed.has(i.level)).flatMap(i=>i.places.map((o,s)=>({group:i,place:o,index:s}))).filter(({place:i})=>i.x!==void 0&&i.y!==void 0&&oe(i,e)).filter(i=>ie(i.place,e.side)||I(i,e)).sort((i,o)=>t.indexOf(i.group.level)-t.indexOf(o.group.level))}function I(n,e){return n.group===e.group&&n.index===e.place}function E(n){let e=n.part??n.group?.places.at(n.place);return e?.x===void 0||e.y===void 0?void 0:{x:e.x,y:e.y}}var T=class{#i;#n;#e;#t;#o=h(".body");#a=h("#list");#u;constructor(e,t,i,o){this.#i=e,this.#n=t,this.#t=i,this.#e=o}take(e,t){this.#i=e,this.#t=t}draw(){let{tab:e}=this.#n;for(let o of m("[data-tab]")){let s=o.dataset.tab===e;o.setAttribute("aria-selected",String(s)),o.tabIndex=s?0:-1}h(".find").hidden=e!=="parts",this.#a.setAttribute("aria-labelledby",`tab-${e}`),this.#a.tabIndex=e==="problems"?-1:0;let t=this.#u===e?this.#o.scrollTop:0,i=Re(document.activeElement);this.#a.replaceChildren(...this.#y(e)),this.#u=e,this.#o.scrollTop=t,i&&this.#d(i)?.focus({preventScroll:!0})}#d(e){return m("#list [data-key]").find(t=>t.dataset.key===e)}#y(e){return e==="parts"?this.#x():e==="checks"?this.#r():this.#c()}revealSelection(){this.#a.querySelector(".group.open")?.scrollIntoView({block:"nearest"}),this.#a.querySelector(\'[aria-current="true"]\')?.scrollIntoView({block:"nearest"})}#c(){if(this.#i.groups.length===0)return[l("p",{class:"empty"},"No problems were found. The Checks tab shows what was covered.")];let e=L.flatMap(({level:i,title:o})=>{let s=this.#i.groups.filter(d=>d.level===i).map(d=>({group:d,places:k(d,this.#n)})).filter(({places:d})=>d.length>0);if(s.length===0)return[];let r=this.#n.printing||!this.#n.closed.has(i),a=g({"aria-expanded":String(r),"data-key":`level ${i}`},()=>{this.#e.filter({level:i})},B(i),o,this.#h(s.flatMap(({places:d})=>d))),c=r?s.map(({group:d,places:u})=>this.#f(d,u)):[];return[l("h3",{class:`level l-${i}`},a),...c]});return e.length===0&&e.push(l("p",{class:"empty"},this.#b())),[...[...this.#i.compared===void 0?[]:[this.#g()],...this.#t?[this.#m()]:[]],...e]}#b(){let{change:e,onlyThisSide:t}=this.#n,o=e==="new"?"Nothing is new":e==="fixed"?"Nothing was fixed":"There are no problems";return t?`${o} on this side.`:`${o}.`}#h(e){let t=e.filter(({place:o})=>o.change!=="fixed").length,i=this.#n.change==="fixed"?String(e.length):"Fixed";return l("span",{class:"n"},t>0?String(t):i)}#g(){let e=z(this.#i),t=[["all","All"],["new",`New ${e.new}`],["fixed",`Fixed ${e.fixed}`]];return l("fieldset",{class:"seg changes"},l("legend",{class:"vh"},`Compared with ${this.#i.compared??""}`),...t.map(([i,o])=>g({"data-change":i,"data-key":`change ${i}`,"aria-pressed":String(this.#n.change===i)},()=>{this.#e.filter({change:i})},o)))}#m(){let e=l("input",{type:"checkbox","data-key":"side filter"});return e.checked=this.#n.onlyThisSide,e.addEventListener("change",()=>{this.#e.filter({onlyThisSide:e.checked})}),l("label",{class:"only"},e,"Only the side that is shown")}#f(e,t){let i=e===this.#n.group||this.#n.printing,o=t.at(0),s=g({"aria-expanded":String(i),"data-key":`group ${e.level} ${e.key}`},()=>{this.#e.choose(e===this.#n.group?void 0:o)},l("span",{},e.title),this.#h(t)),r=l("div",{class:i?"group open":"group"},s);return i&&r.append(this.#s(e,t)),r}#s(e,t){let i=l("div",{class:"detail"});e.why&&i.append(l("p",{class:"why"},e.why)),e.steps.length>0&&i.append(l("ol",{},...e.steps.map(a=>l("li",{},a)))),i.append(Ie(e));let o=t.findIndex(a=>a.index===this.#n.place);t.length>1&&i.append(this.#p(o+1,t.length)),i.append(l("div",{class:"places"},...t.map(a=>this.#l(a))));let s=e===this.#n.group?e.places.at(this.#n.place):void 0,r=s&&ee(e,s,this.#i.unconfigured===!0);return r&&i.append(r),s&&s.facts.length>0&&i.append(l("details",{},l("summary",{"data-key":"facts"},"All details of this place"),re(s.facts))),i}#p(e,t){return l("div",{class:"walk"},l("span",{},`Place ${e} of ${t}`),g({class:"btn","data-key":"previous"},()=>{this.#e.step(-1)},"Previous"),g({class:"btn","data-key":"next"},()=>{this.#e.step(1)},"Next"))}#l(e){let t=e.group===this.#n.group&&e.index===this.#n.place;return g({class:"item","data-key":`place ${e.group.key} ${e.index}`,...t?{"aria-current":"true"}:{}},()=>{this.#e.choose(e)},e.place.text,l("small",{},[C(e.place),X(e.place,this.#i.box)].filter(Boolean).join(", ")))}#x(){if(this.#i.parts.length===0)return[l("p",{class:"empty"},"This run has no parts list.")];let e=this.#i.parts.filter(t=>U(t,this.#n.query));return e.length===0?[l("p",{class:"empty"},`No part matches \u201C${this.#n.query}\u201D.`)]:e.map(t=>{let i=g({class:"part","data-key":`part ${t.ref}`,...t===this.#n.part?{"aria-current":"true"}:{}},()=>{this.#e.choosePart(t)},l("b",{},t.ref),l("span",{},t.value||"No value"),l("small",{},q(t)));return i.disabled=t.x===void 0||!this.#t,i})}#r(){let e=[{title:"Checked",rows:this.#i.checked_list},{title:"Not checked",rows:this.#i.not_checked},...this.#i.evidence].filter(t=>t.rows.length>0||t.links!==void 0);return[l("div",{class:"checks"},...e.flatMap(_e),l("p",{},V(this.#i)))]}};function Re(n){return n instanceof HTMLElement&&n.closest("#list")?n.dataset.key:void 0}function Ie(n){let e=l("p",{class:"rule"},n.key);return n.link?.startsWith("https://")&&e.append(" ",l("a",{href:n.link,rel:"noreferrer",target:"_blank"},"Read more about this check")),e}function re(n){return l("dl",{},...n.flatMap(([e,t])=>[l("dt",{},e),l("dd",{},t)]))}function _e(n){let e=n.links?.map(([t,i])=>l("li",{},l("a",{href:i},t)))??[];return[l("h3",{},n.title),...n.rows.length>0?[re(n.rows)]:[],...e.length>0?[l("ul",{},...e)]:[]]}var Fe={left:60,top:44,right:34,bottom:78},Oe={left:14,top:14,right:14,bottom:62},je=620;function ae(n){return n.width>je?Fe:Oe}function F(n,e,t){return e==="back"?2*t[0]+t[2]-n:n}function de(n,e,t,i){return{x:F(n.x,t,i)*e.k+e.tx,y:n.y*e.k+e.ty}}function $(n,e){let t=ae(n),i=(n.width-t.left-t.right)/(e[2]+4),o=(n.height-t.top-t.bottom)/(e[3]+3);return Math.max(Math.min(i,o),.05)}function O(n,e,t){return Math.min(400,Math.max($(e,t)*.6,n))}function j(n,e,t){let i=ae(t);return{k:e,tx:i.left+(t.width-i.left-i.right)/2-n.x*e,ty:i.top+(t.height-i.top-i.bottom)/2-n.y*e}}function le(n,e){return j({x:e[0]+e[2]/2,y:e[1]+e[3]/2},$(n,e),n)}function ce(n,e,t,i,o){let s=O(n.k*e,i,o),r=s/n.k;return{k:s,tx:t.x-(t.x-n.tx)*r,ty:t.y-(t.y-n.ty)*r}}function he(n,e,t){let i=e.width/2,o=(i-n.tx)/n.k;return{...n,tx:i-(2*t[0]+t[2]-o)*n.k}}function ue(n,e,t,i){if(t>=1)return e;let o=e.k/n.k,s=n.k*o**t,r=Math.abs(o-1)<1e-6?t:(1-o**-t)/(1-1/o),a=M(n,i),c=M(e,i),d=a.x+(c.x-a.x)*r,u=a.y+(c.y-a.y)*r;return{k:s,tx:i.width/2-d*s,ty:i.height/2-u*s}}function M(n,e){return{x:(e.width/2-n.tx)/n.k,y:(e.height/2-n.ty)/n.k}}function pe(n,e,t){let i=M(n,t),o=M(e,t),s=Math.hypot(i.x-o.x,i.y-o.y)*Math.min(n.k,e.k);return Math.min(620,240+s*.35+Math.abs(Math.log(e.k/n.k))*140)}var Ge=[.1,.2,.5,1,2,5,10,20,50,100,200,500],He=56,_=5;function G(n,e,t,i=!1){let o=Ge.find(a=>a*e>=He)??1e3,s=o*e/_,r=[];for(let a=Math.ceil(-n/s);n+a*s<t;a+=1){let c=n+a*s;a%_===0?r.push({at:c,label:ze(a/_*o,i)}):r.push({at:c})}return r}function ze(n,e){let t=Number((e?-n:n).toFixed(1));return String(t===0?0:t)}var x=24,P=17,A=26,N=class{#i;#n;#e;#t;#o;#a=h(".stage");#u=h(".world");#d=h(".face");#y=h(".pins");#c=h(".marks");#b=h(".grid");#h=h(".tag.tx");#g=h(".tag.ty");#m=matchMedia("(prefers-reduced-motion: reduce)");#f=[];#s={k:10,tx:0,ty:0};#p;#l=0;#x=0;constructor(e,t,i,o,s,r){this.#i=e,this.#n=t,this.#e=i,this.#t=o,this.#o=s,r&&(this.#s=r),this.#u.style.width=`${t.region[2]*x}px`,this.#u.style.height=`${t.region[3]*x}px`}get camera(){return this.#p??this.#s}get#r(){return{width:this.#a.clientWidth,height:this.#a.clientHeight}}draw(){this.#k(),this.#P(),this.drawPins()}#k(){let e=this.#C(this.#e.view);if(e){let[s,r,a,c]=e.rect,d=l("img",{src:e.src,alt:""});d.style.left=`${(s-this.#n.region[0])*x}px`,d.style.top=`${(r-this.#n.region[1])*x}px`,d.style.width=`${a*x}px`,d.style.height=`${c*x}px`,this.#d.replaceChildren(d);return}let t=this.#e.side==="back"?"sheet back":"sheet",i=f("svg",{viewBox:this.#n.region.join(" "),class:t});this.#i.outline&&i.append(f("path",{class:"board-body",d:this.#i.outline}));let o=this.#t.pictures(this.#e.side,!this.#i.outline).map(({key:s,url:r})=>l("img",{src:r,alt:"",class:s==="Mask"?`${t} thin`:t}));this.#d.replaceChildren(i,...o)}#P(){let{side:e,view:t}=this.#e;for(let r of m("[data-side]"))r.setAttribute("aria-pressed",String(r.dataset.side===e));for(let r of m("[data-view]"))r.setAttribute("aria-pressed",String(r.dataset.view===t)),r.hidden=!this.canShow(H(r.dataset.view));let{before:i}=this.#i,o=h(".before-tag");o.hidden=t!=="before",o.textContent=i?`Before this change: ${i.name}`:"",h(".view").hidden=!this.#i.photos.front&&!this.#i.photos.back;let s=h(".legend");s.hidden=t!=="layers"||!this.#t.any,s.replaceChildren(l("legend",{class:"vh"},"Layers"),...this.#t.legend(e).map(r=>{let a=l("input",{type:"checkbox","data-key":`layer ${r.key}`});a.checked=r.shown,a.addEventListener("change",()=>{this.#t.toggle(r.key),this.#k()});let c=l("label",{},a,r.title);return c.style.setProperty("--c",r.colour),c}))}canShow(e){return e==="layers"||this.#C(e)!==void 0}#C(e){return e==="layers"?void 0:(e==="before"?this.#i.before?.photos:this.#i.photos)?.[this.#e.side]}drawPins(){let e=this.#e.group!==void 0||this.#e.part!==void 0;this.#f=se(this.#i,this.#e).map(t=>{let i=I(t,this.#e),o=["pin",`l-${t.group.level}`];return t.place.change==="fixed"&&o.push("fixed"),i?o.push("on"):e&&t.group!==this.#e.group&&o.push("dim"),{element:g({class:o.join(" "),tabindex:"-1","aria-hidden":"true",title:t.group.title},()=>{this.#o.choose(t)},B(t.group.level)),x:t.place.x??0,y:t.place.y??0}}),this.#y.replaceChildren(...this.#f.map(t=>t.element)),this.#v()}#v(){cancelAnimationFrame(this.#x),this.#x=requestAnimationFrame(()=>{if(this.#r.width===0)return;let{k:e,tx:t,ty:i}=this.#s,[o,s]=this.#n.region;this.#u.style.transform=`translate(${o*e+t}px,${s*e+i}px) scale(${e/x})`;for(let r of this.#f){let a=this.#S(r);r.element.style.transform=`translate(${a.x}px,${a.y}px)`}this.#B(),this.#E()})}#S(e){return de(e,this.#s,this.#e.side,this.#n.box)}#B(){let{width:e,height:t}=this.#r,[i,o]=this.#n.box,s=this.#S({x:i,y:o}),r=G(s.x,this.#s.k,e,this.#e.side==="back"),a=G(s.y,this.#s.k,t);h(".ruler.x").replaceChildren(ge(r,"x")),h(".ruler.y").replaceChildren(ge(a,"y")),this.#b.replaceChildren(...r.filter(fe).map(({at:c})=>f("line",{x1:c,x2:c,y1:0,y2:t})),...a.filter(fe).map(({at:c})=>f("line",{y1:c,y2:c,x1:0,x2:e})))}#E(){let e=E(this.#e);if(this.#h.hidden=e===void 0,this.#g.hidden=e===void 0,!e){this.#c.replaceChildren();return}let{width:t,height:i}=this.#r,{x:o,y:s}=this.#S(e),r=[{x1:0,x2:o-P,y1:s,y2:s},{x1:o+P,x2:t,y1:s,y2:s},{x1:o,x2:o,y1:0,y2:s-P},{x1:o,x2:o,y1:s+P,y2:i}],a={cx:o,cy:s,r:P};this.#c.replaceChildren(...["under","over"].flatMap(u=>[...r.map(p=>f("line",{...p,class:u})),f("circle",{...a,class:u})]));let[c,d]=this.#n.box;this.#h.textContent=(e.x-c).toFixed(2),this.#h.style.left=`${o}px`,this.#g.textContent=(e.y-d).toFixed(2),this.#g.style.top=`${s}px`}#w(e){this.#s=e,this.#v()}stop(){cancelAnimationFrame(this.#l),this.#p=void 0}#L(e){let t=this.#r;if(t.width===0)return;if(this.stop(),this.#m.matches){this.#w(e);return}this.#p=e;let i=this.#s,o=pe(i,e,t),s=performance.now(),r=a=>{let c=Math.min(1,(a-s)/o);this.#w(ue(i,e,1-(1-c)**3,t)),c<1?this.#l=requestAnimationFrame(r):this.#p=void 0};this.#l=requestAnimationFrame(r)}showAll(e=!1){let t=le(this.#r,this.#n.box);e?this.#w(t):this.#L(t)}resized(){E(this.#e)?this.#v():this.showAll(!0)}drag(e,t){this.#w({...this.#s,tx:this.#s.tx+e,ty:this.#s.ty+t})}zoom(e,t,i=!1){let o=this.#r,s={x:o.width/2,y:o.height/2},r=ce(this.#s,e,t??s,o,this.#n.box);i?this.#L(r):this.#w(r)}turn(e){if(e===this.#e.side)return;let{camera:t}=this;this.stop(),this.#s=he(t,this.#r,this.#n.box),this.#e.side=e,this.#e.view==="before"&&!this.canShow("before")&&(this.#e.view="photo"),this.canShow(this.#e.view)||(this.#e.view="layers"),this.draw(),!this.#m.matches&&(this.#d.classList.remove("flip"),this.#d.style.setProperty("--from",e==="back"?"-90deg":"90deg"),this.#d.offsetWidth>=0&&this.#d.classList.add("flip"))}goToSelection(){let e=E(this.#e);if(!e){this.#v();return}let t=(this.#e.part??this.#e.group?.places.at(this.#e.place))?.side;(t==="front"||t==="back")&&this.turn(t);let{box:i}=this.#n,o=Math.max(this.#s.k,$(this.#r,i)*3.2),s={x:F(e.x,this.#e.side,i),y:e.y};this.#L(j(s,O(o,this.#r,i),this.#r))}};function H(n){return n==="photo"||n==="before"?n:"layers"}function fe(n){return n.label!==void 0}function ge(n,e){let t=f("svg");for(let{at:i,label:o}of n){let s=o===void 0?A-6:A-11,r=e==="x"?{x1:i,x2:i,y1:s,y2:A}:{y1:i,y2:i,x1:s,x2:A};if(t.append(f("line",{...r,class:o===void 0?"minor":"main"})),o===void 0)continue;let a=f("text",e==="x"?{x:i+4,y:12}:{x:12,y:i-4,transform:`rotate(-90 12 ${i-4})`});a.textContent=o,t.append(a)}return t}var me=1.6,D=class{#i;#n;#e;#t;#o;#a=h("dialog");#u=h("#say");constructor(e){this.#i=e,this.#t=te(e),this.#n=new v(e.layers),this.#e=this.#d(),this.#o=new T(e,this.#t,this.#e!==void 0,{choose:t=>{this.#c(t)},choosePart:t=>{this.#t.part=t,this.#t.group=void 0,this.#b(!0)},step:t=>{this.#h(t)},filter:t=>{this.#g(t)}})}start(){this.#y(),this.#x(),this.#P(),this.#o.draw(),this.#e?.draw();let e=h(".stage");Y(e,{stop:()=>this.#e?.stop(),drag:(i,o)=>this.#e?.drag(i,o),zoom:(...i)=>this.#e?.zoom(...i)},()=>{(this.#t.group||this.#t.part)&&this.#c(void 0,!1)}),new ResizeObserver(()=>{this.#e?.resized()}).observe(e)}update(e){let t=this.#t.group??this.#t.part,i=new v(e.layers);i.replace(this.#n),this.#i=e,this.#n=i,Object.assign(this.#t,ne(this.#t,e)),this.#e?.stop(),this.#e=this.#d(this.#e?.camera),this.#e&&!this.#e.canShow(this.#t.view)&&(this.#t.view="layers"),this.#o.take(e,this.#e!==void 0),this.#y(),this.#e?.draw(),this.#o.draw(),t&&!this.#t.group&&!this.#t.part&&(this.#u.textContent="The chosen problem is no longer found.")}#d(e){let t=We(this.#i,this.#n);if(!t)return;let i=o=>{this.#t.tab="problems",this.#c(o,!1)};return new N(this.#i,t,this.#t,this.#n,{choose:i},e)}#y(){let e=this.#e!==void 0;document.body.classList.toggle("no-board",!e);for(let s of m("[data-before]"))s.hidden=!this.#i.before;h("h1").textContent=this.#i.project,h(".facts").replaceChildren(...K(this.#i).map(s=>l("span",{},s)));let{tone:t,title:i,text:o}=W(this.#i,e);h(".answer").className=`answer ${t}`,h(".answer h2").textContent=i,h(".answer p").textContent=o}#c(e,t=!0){if(this.#t.group=e?.group,this.#t.place=e?.index??0,this.#t.part=void 0,e&&this.#t.closed.delete(e.group.level),this.#b(t),!e)return;let i=C(e.place).toLowerCase(),o=[e.group.title,i,`${e.index+1} of ${e.group.places.length}`];this.#u.textContent=`${o.filter(Boolean).join(", ")}. ${e.place.text}`}#b(e){this.#e?.drawPins(),this.#o.draw(),e&&(this.#t.group||this.#t.part?this.#e?.goToSelection():this.#e?.showAll()),this.#o.revealSelection()}#h(e){this.#t.tab="problems";let t=this.#t.group??this.#i.groups.find(a=>k(a,this.#t).length>0);if(!t)return;let i=k(t,this.#t),o=i.findIndex(a=>t===this.#t.group&&a.index===this.#t.place),s=o<0?0:(o+e+i.length)%i.length,r=i.at(s);r&&this.#c(r)}#g(e){let{closed:t}=this.#t;"onlyThisSide"in e?this.#t.onlyThisSide=e.onlyThisSide:"change"in e?this.#t.change=e.change:t.delete(e.level)||t.add(e.level),this.#m(),this.#e?.drawPins(),this.#o.draw()}#m(){let{group:e,place:t,closed:i}=this.#t;if(!e)return;(!k(e,this.#t).some(s=>s.index===t)||i.has(e.level))&&(this.#t.group=void 0)}#f(e){this.#e?.turn(e),this.#m(),this.#e?.drawPins(),this.#o.draw()}#s(e){this.#e?.canShow(e)&&(this.#t.view=e,this.#t.viewChosen=!0,this.#e.draw())}#p(e){this.#t.tab=e,this.#o.draw()}#l(e){e==="in"?this.#e?.zoom(me,void 0,!0):e==="out"?this.#e?.zoom(1/me,void 0,!0):this.#e?.showAll()}#x(){for(let t of m("[data-side]"))t.addEventListener("click",()=>{this.#f(t.dataset.side==="back"?"back":"front")});for(let t of m("[data-view]"))t.addEventListener("click",()=>{this.#s(H(t.dataset.view))});for(let t of m("[data-zoom]"))t.addEventListener("click",()=>{this.#l(t.dataset.zoom)});let e=h(".find input");e.addEventListener("input",()=>{this.#t.query=e.value,this.#o.draw()}),h(".keys").addEventListener("click",()=>{this.#a.showModal()}),h(".theme").addEventListener("click",qe),addEventListener("beforeprint",()=>{this.#r(!0)}),addEventListener("afterprint",()=>{this.#r(!1)}),this.#k()}#r(e){this.#t.printing=e,this.#o.draw()}#k(){let e=m("[data-tab]");for(let[t,i]of e.entries())i.addEventListener("click",()=>{this.#p(Ke(i.dataset.tab))}),i.addEventListener("keydown",o=>{let s=Ve(o.key,t,e.length);if(s===void 0)return;o.preventDefault();let r=e.at(s);r?.click(),r?.focus()})}#P(){let e=new Map([["j",()=>{this.#h(1)}],["k",()=>{this.#h(-1)}],["f",()=>{this.#f(this.#t.side==="front"?"back":"front")}],["b",()=>{this.#s(this.#t.view==="before"?"photo":"before")}],["l",()=>{this.#s(this.#t.view==="photo"?"layers":"photo")}],["+",()=>{this.#l("in")}],["=",()=>{this.#l("in")}],["-",()=>{this.#l("out")}],["0",()=>{this.#l("fit")}],["?",()=>{this.#a.showModal()}],["Escape",()=>{this.#c(void 0)}],["/",()=>{this.#p("parts"),h(".find input").focus()}]]);addEventListener("keydown",t=>{if(t.ctrlKey||t.metaKey||t.altKey||this.#a.open||Xe(t))return;let i=e.get(t.key);i&&(t.preventDefault(),i())})}};function We(n,e){let{box:t,region:i}=n;return!t||!i?void 0:n.outline!==""||n.photos.front||n.photos.back||e.any?{box:t,region:i}:void 0}function Ke(n){return n==="parts"||n==="checks"?n:"problems"}function Ve(n,e,t){return n==="ArrowRight"?(e+1)%t:n==="ArrowLeft"?e-1:n==="Home"?0:n==="End"?t-1:void 0}function Xe(n){let{target:e}=n;return!(e instanceof HTMLInputElement)||e.type==="checkbox"?!1:(n.key==="Escape"&&e.blur(),!0)}function qe(){let n=document.documentElement,e=n.dataset.theme?n.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;n.dataset.theme=e?"light":"dark"}var ye=new D(JSON.parse(h("#data").textContent));ye.start();addEventListener("board-data",n=>{n instanceof CustomEvent&&ye.update(n.detail)});})();', liveScript: '"use strict";(()=>{function l(e,t={},...n){let o=document.createElement(e);for(let[r,i]of Object.entries(t))o.setAttribute(r,i);return o.append(...n.filter(r=>r!==void 0)),o}function u(e){let t=document.querySelector(e);if(!t)throw new Error(`The page has no ${e}`);return t}var m="No connection to BoardReadyOps";function p(e,t){let n=l("p",{class:"live",role:"status"});u(".top .end").before(n);let o=new EventSource("events"),r=e,i=e,c=!1,d=(a,s)=>{n.textContent=a,n.classList.toggle("calm",s)},f=async()=>{if(!c){c=!0;for(let a=r;a<i;){a=i;try{t(await v()),r=a}catch{d(m,!1)}}c=!1}};o.addEventListener("message",a=>{let s=JSON.parse(a.data);d(g(s),s.phase==="ready"),i=s.version,s.phase==="stopped"&&o.close(),f()}),o.addEventListener("error",()=>{d(m,!1)})}function g({phase:e,message:t}){switch(e){case"checking":return"Checking your changes";case"drawing":return"Drawing the new photo";case"failed":return`The last save could not be checked: ${t??"unknown reason"}`;case"stopped":return"Stopped. This is the last result.";case"ready":return"Follows your saves"}}async function v(){let e=await fetch("report.json");if(!e.ok)throw new Error("no report");let t=await e.json();return await Promise.all(Object.values(t.photos).map(({src:n})=>w(n))),t}async function w(e){let t=new Image;t.src=e,await t.decode().catch(()=>{})}p(Number(document.documentElement.dataset.version),e=>{dispatchEvent(new CustomEvent("board-data",{detail:e}))});})();', css: ':root{color-scheme:light dark;--bench: light-dark(#dfe5e2, #141b18);--grid: light-dark(#cdd6d2, #202a26);--panel: light-dark(#fbfdfc, #1c2522);--raise: light-dark(#eef3f0, #27322e);--ink: light-dark(#12201b, #e9f0ec);--muted: light-dark(#50615a, #a3b5ad);--line: light-dark(#cbd5d0, #36443e);--mask: light-dark(#0c6040, #74d3a4);--on-mask: light-dark(#fff, #0c1f17);--block: light-dark(#b9301a, #ff8468);--look: light-dark(#8a5800, #f2b956);--note: light-dark(#38627a, #93bfd8);--body: #14392b;--ease: cubic-bezier(.3, .7, .2, 1)}:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}*{box-sizing:border-box}[hidden]{display:none!important}html,body{height:100%}body{margin:0;font:400 15px/1.5 Barlow,Segoe UI,system-ui,sans-serif;color:var(--ink);background:var(--bench);display:grid;grid-template:auto minmax(0,1fr) / minmax(0,1fr) clamp(360px,31vw,460px);overflow:hidden}button,input{font:inherit;color:inherit}fieldset{min-width:0;margin:0}a{color:var(--mask)}button{cursor:pointer}h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}ul,ol{list-style:none}:focus-visible{outline:2px solid var(--mask);outline-offset:2px}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.top{grid-column:1 / -1;display:flex;align-items:baseline;gap:6px 22px;flex-wrap:wrap;padding:11px 18px;background:var(--panel);border-bottom:1px solid var(--line)}.top h1{font-size:18px;font-weight:600;line-height:1.3}.facts{flex:1 1 0;min-width:0;display:flex;flex-wrap:wrap;gap:2px 18px;color:var(--muted);font-variant-numeric:tabular-nums}.by{color:var(--muted);font-size:13px;text-underline-offset:3px}.top .end{margin-left:auto;display:flex;gap:4px;align-self:center}.live{align-self:center;margin-left:auto;max-width:60ch;overflow-wrap:anywhere;font-weight:500}.live.calm{color:var(--muted);font-weight:400}.live+.end{margin-left:0}.plain{border:0;background:none;padding:5px 10px;border-radius:5px;color:var(--muted)}.plain:hover{background:var(--raise);color:var(--ink)}.stage{position:relative;overflow:hidden;touch-action:none;cursor:grab;user-select:none;--r: 26px}.stage.drag{cursor:grabbing}.grid,.marks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.grid line{stroke:var(--grid)}.marks .under{fill:none;stroke:#06140e;stroke-opacity:.5;stroke-width:4}.marks .over{fill:none;stroke:#7ff0ba;stroke-width:1.5}.world{position:absolute;left:0;top:0;transform-origin:0 0}.face{position:absolute;inset:0}.face>*{position:absolute;display:block;pointer-events:none}.sheet{inset:0;width:100%;height:100%}.sheet.thin{opacity:.55}.board-body{fill:var(--body);fill-rule:evenodd;stroke:#d9c47a;stroke-width:.12}.sheet.back{transform:scaleX(-1)}.flip{animation:flip .46s var(--ease)}@keyframes flip{0%{transform:perspective(2400px) rotateY(var(--from, 90deg))}to{transform:none}}.ruler{position:absolute;background:var(--panel);color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums;pointer-events:none}.ruler svg{display:block;width:100%;height:100%}.ruler text{fill:currentcolor}.ruler line{stroke:currentcolor;stroke-opacity:.8}.ruler .minor{stroke-opacity:.35}.ruler.x{left:0;right:0;top:0;height:var(--r);border-bottom:1px solid var(--line)}.ruler.y{left:0;top:0;bottom:0;width:var(--r);border-right:1px solid var(--line)}.corner{position:absolute;left:0;top:0;width:var(--r);height:var(--r);background:var(--panel);border:solid var(--line);border-width:0 1px 1px 0;display:grid;place-items:center;font-size:10px;color:var(--muted)}.tag{position:absolute;background:var(--mask);color:var(--on-mask);font-size:11px;font-weight:500;padding:1px 5px;border-radius:3px;font-variant-numeric:tabular-nums;white-space:nowrap}.level svg{width:11px;height:11px;flex:none;overflow:visible}.level path{fill:var(--c)}.tag.tx{top:4px;translate:-50% 0}.tag.ty{left:2px;translate:0 -50%}.pin{position:absolute;left:0;top:0;width:24px;height:24px;margin:-12px 0 0 -12px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer}.pin svg{width:13px;height:13px;overflow:visible;transition:scale .18s var(--ease)}.pin path{fill:var(--c);stroke:#fff;stroke-width:1.6;paint-order:stroke}.pin.fixed path{fill:#fff;stroke:var(--c);stroke-width:2.6}.pin:hover svg{scale:1.5}.pin.dim{opacity:.22}.pin.on{z-index:3}.pin.on svg{scale:1.9}.l-block{--t: var(--block);--c: #e0402a}.l-look{--t: var(--look);--c: #e8a21c}.l-note{--t: var(--note);--c: #4f9cc4}.tools{position:absolute;left:calc(var(--r) + 12px);right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;pointer-events:none}.tools>*{pointer-events:auto}.before-tag{position:absolute;left:calc(var(--r) + 12px);top:calc(var(--r) + 12px);margin:0;padding:5px 10px;border-radius:7px;background:var(--mask);color:var(--on-mask);font-weight:500;pointer-events:none}.seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:3px}.seg button{border:0;background:none;padding:5px 12px;border-radius:4px;color:var(--muted);min-width:34px}.seg button:hover{color:var(--ink)}.seg [aria-pressed=true]{background:var(--mask);color:var(--on-mask);font-weight:500}.seg [aria-pressed=true]:hover{color:var(--on-mask)}.zoom{margin-left:auto}.legend{position:absolute;left:calc(var(--r) + 12px);right:12px;top:calc(var(--r) + 4px);width:fit-content;margin-inline:auto 0;max-height:calc(100% - var(--r) - 84px);overflow:auto;display:flex;flex-wrap:wrap;padding:2px}.legend label{display:flex;align-items:center;gap:9px;padding:3px 7px;border-radius:4px;cursor:pointer}.legend label:hover{background:var(--raise)}.legend input{appearance:none;width:13px;height:13px;margin:0;border-radius:3px;border:2px solid var(--c);background:transparent}.legend input:checked{background:var(--c)}.panel{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}.answer{padding:20px 20px 16px}.answer h2{font-size:27px;line-height:1.15;font-weight:600;letter-spacing:-.01em;text-wrap:balance}.answer.block h2{color:var(--block)}.answer.clear h2{color:var(--mask)}.answer p{color:var(--muted);margin-top:6px;max-width:44ch}.tabs{display:flex;gap:2px;padding:0 12px;border-bottom:1px solid var(--line)}.tabs button{border:0;background:none;padding:8px 10px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}.tabs [aria-selected=true]{color:var(--ink);font-weight:600;border-color:var(--mask)}.tabs button:hover{color:var(--ink)}.body{overflow:auto;flex:1;overscroll-behavior:contain}.level{padding-top:8px;font-size:14px}.level button{display:flex;align-items:center;gap:8px;width:100%;padding:7px 20px;border:0;background:none;color:var(--t);font-weight:600;text-align:left}.level button:hover{background:var(--raise)}.level button:after{content:"";width:7px;height:7px;border:solid currentcolor;border-width:0 1.5px 1.5px 0;rotate:-45deg}.level button[aria-expanded=true]:after{rotate:45deg;translate:0 -2px}.level .n{margin-left:auto;color:var(--muted);font-weight:400;font-variant-numeric:tabular-nums}.changes{margin:14px 20px 0;width:fit-content;background:none;font-variant-numeric:tabular-nums}.only{display:flex;align-items:center;gap:8px;padding:12px 20px 0;color:var(--muted)}.only input{width:16px;height:16px;margin:0;accent-color:var(--mask)}.group>button{display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:100%;text-align:left;border:0;background:none;padding:9px 20px}.group>button:hover{background:var(--raise)}.group .n{color:var(--muted);font-variant-numeric:tabular-nums}.group.open{background:var(--raise)}.group.open>button{font-weight:600}.detail{padding:0 20px 16px}.detail .why{max-width:52ch}.detail ol{margin:10px 0 0;counter-reset:s}.detail li{position:relative;padding:3px 0 3px 22px;counter-increment:s}.detail li:before{content:counter(s);position:absolute;left:0;color:var(--mask);font-weight:600}.detail .rule{margin-top:10px;color:var(--muted);font-size:13px;overflow-wrap:anywhere}.detail details{margin-top:10px}.detail summary{color:var(--muted);cursor:pointer}.detail dl{display:grid;grid-template-columns:minmax(80px,auto) minmax(0,1fr);gap:4px 14px;margin-top:6px;font-size:13px}.detail dt{color:var(--muted)}.detail dd{overflow-wrap:anywhere}.accept p{margin-top:8px}.accept label{display:block;margin-top:8px;font-size:13px;color:var(--muted)}.accept input{display:block;width:100%;margin-top:3px;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--raise);color:var(--ink)}.accept pre{margin:10px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--raise);font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}.accept .btn:disabled{cursor:default;opacity:.5}.accept .after{font-size:13px;color:var(--muted)}.walk{display:flex;align-items:center;gap:6px;margin:14px 0 6px}.walk span{font-variant-numeric:tabular-nums;color:var(--muted);margin-right:auto}.btn{border:1px solid var(--line);background:var(--panel);border-radius:5px;padding:5px 12px}.btn:hover{border-color:var(--mask)}.places{margin-top:10px;max-height:236px;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:6px}.item{display:block;width:100%;text-align:left;border:0;background:none;padding:6px 11px;overflow-wrap:anywhere}.item+.item{border-top:1px solid var(--line)}.item:hover{background:var(--raise)}.item[aria-current=true]{background:var(--mask);color:var(--on-mask)}.item small{display:block;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}.item[aria-current=true] small{color:inherit}.find{position:sticky;top:0;background:var(--panel);padding:12px 20px 8px;z-index:1}.find input{width:100%;padding:8px 11px;border:1px solid var(--line);border-radius:6px;background:var(--raise)}.part:disabled{cursor:default}.part{content-visibility:auto;contain-intrinsic-size:auto 52px;display:grid;grid-template-columns:58px 1fr;gap:0 10px;width:100%;text-align:left;border:0;background:none;padding:6px 20px}.part:hover{background:var(--raise)}.part[aria-current=true]{background:var(--mask);color:var(--on-mask)}.part b{font-weight:600}.part small{grid-column:2;color:var(--muted);font-size:13px;overflow-wrap:anywhere}.part[aria-current=true] small{color:inherit}.checks{padding:4px 20px 24px}.checks h3{font-size:14px;font-weight:600;padding:14px 0 4px}.checks dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}.checks dt,.checks dd{padding:6px 8px 6px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.checks dd{color:var(--muted);white-space:pre-line}.checks li{padding:4px 0}.checks p{color:var(--muted);margin-top:16px}.empty{padding:28px 20px;color:var(--muted)}dialog{border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink);padding:20px 24px;max-width:380px}dialog h2{font-size:18px}dialog::backdrop{background:#08100d73}dialog dl{display:grid;grid-template-columns:auto 1fr;gap:7px 18px;margin:12px 0 18px}dialog dt{font-weight:600}.no-board{grid-template:auto minmax(0,1fr) / minmax(0,1fr)}.no-board .stage{display:none}.no-board .panel{border:0;width:min(760px,100%);justify-self:center}@media(max-width:860px){body{grid-template:auto 44dvh minmax(0,1fr) / minmax(0,1fr)}.top{padding:9px 100px 9px 14px;position:relative}.top .end{position:absolute;right:6px;top:4px}.facts span:nth-child(n+4){display:none}.top .keys{display:none}.live{flex-basis:100%;margin-left:0}.stage{--r: 0px}.pin svg{width:10px;height:10px}.no-board{grid-template:auto minmax(0,1fr) / minmax(0,1fr)}.ruler,.corner,.tag{display:none}.tools{left:8px;right:8px;bottom:8px;gap:6px;flex-wrap:nowrap}.legend{display:none}.panel{border-left:0;border-top:1px solid var(--line)}.answer{padding:14px 16px 10px}.answer h2{font-size:22px}.seg{padding:2px}.seg button{padding:5px 9px;min-width:32px}.seg button,.btn,.plain{min-height:40px}.tabs button{min-height:44px}.group>button,.detail,.level button,.only,.part,.find{padding-left:16px;padding-right:16px}.changes{margin-inline:16px}.only{min-height:44px}.only input{width:20px;height:20px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}@media(forced-colors:active){.seg [aria-pressed=true],.item[aria-current=true],.part[aria-current=true]{outline:2px solid Highlight}}@media print{:root,:root[data-theme]{color-scheme:light}body{display:block;overflow:visible;height:auto;background:#fff}.stage{height:88mm;break-inside:avoid;print-color-adjust:exact}.tools,.tabs,.top .end,.live,.walk,.changes,.only,.detail details,.find{display:none}.panel{border:0;display:block}.body,.places{overflow:visible;max-height:none}.group{break-inside:avoid}}', body: page_default, fonts: [{ weight: 400, subset: "latin", data: barlow_latin_400_default }, { weight: 400, subset: "latin-ext", data: barlow_latin_ext_400_default }, { weight: 500, subset: "latin", data: barlow_latin_500_default }, { weight: 500, subset: "latin-ext", data: barlow_latin_ext_500_default }, { weight: 600, subset: "latin", data: barlow_latin_600_default }, { weight: 600, subset: "latin-ext", data: barlow_latin_ext_600_default }] };
 
 // src/report/board/page.ts
 var UNICODE_RANGES = /* @__PURE__ */ new Map([
@@ -108997,7 +109323,9 @@ function escapeText2(text) {
 // src/board/board-report.ts
 async function createBoardReport(result, options) {
   const project = projectToDraw(result);
-  const data = pageData(result, project ? await drawBoard(project, options) : void 0, options);
+  const board = project ? await drawBoard(project, options) : void 0;
+  const before = board && options.before ? await drawBefore(options.before, options) : void 0;
+  const data = pageData(result, board && before ? { ...board, before } : board, options);
   return { data, page: boardPageHtml(data) };
 }
 function pageData(result, board, options) {
@@ -109038,6 +109366,22 @@ async function drawBoard(project, options, only) {
     reasons: images.reasons
   };
 }
+async function drawBefore(before, options) {
+  const plan = await readBoardPlan(before.file);
+  if (!plan) return void 0;
+  const images = await timed(
+    "draw the board before the change",
+    () => drawBoardImages(before.file, {
+      only: "photos",
+      ...before.variables ? { variables: before.variables } : {},
+      ...options.kicadCli ? { kicadCli: options.kicadCli } : {},
+      ...options.signal ? { signal: options.signal } : {}
+    })
+  );
+  options.signal?.throwIfAborted();
+  const drawn = photos(images, plan);
+  return drawn.front || drawn.back ? { name: before.name, photos: drawn } : void 0;
+}
 function mainBoardFile(project) {
   const name = import_node_path56.default.parse(project.projectFile).name;
   return project.boardFiles.find((file3) => import_node_path56.default.parse(file3).name === name) ?? project.boardFiles.at(0);
@@ -109063,17 +109407,4048 @@ function layers({ layers: drawn }, plan) {
   return Object.fromEntries(shown.map((image) => [layerFileSuffix(image.layer), image.svg]));
 }
 
+// src/action/base-board.ts
+var import_promises19 = __toESM(require("node:fs/promises"), 1);
+var import_node_path57 = __toESM(require("node:path"), 1);
+
+// node_modules/@actions/github/lib/context.js
+var import_fs24 = require("fs");
+var import_os3 = require("os");
+var Context2 = class {
+  /**
+   * Hydrate the context from the environment
+   */
+  constructor() {
+    var _a5, _b, _c;
+    this.payload = {};
+    if (process.env.GITHUB_EVENT_PATH) {
+      if ((0, import_fs24.existsSync)(process.env.GITHUB_EVENT_PATH)) {
+        this.payload = JSON.parse((0, import_fs24.readFileSync)(process.env.GITHUB_EVENT_PATH, { encoding: "utf8" }));
+      } else {
+        const path73 = process.env.GITHUB_EVENT_PATH;
+        process.stdout.write(`GITHUB_EVENT_PATH ${path73} does not exist${import_os3.EOL}`);
+      }
+    }
+    this.eventName = process.env.GITHUB_EVENT_NAME;
+    this.sha = process.env.GITHUB_SHA;
+    this.ref = process.env.GITHUB_REF;
+    this.workflow = process.env.GITHUB_WORKFLOW;
+    this.action = process.env.GITHUB_ACTION;
+    this.actor = process.env.GITHUB_ACTOR;
+    this.job = process.env.GITHUB_JOB;
+    this.runAttempt = parseInt(process.env.GITHUB_RUN_ATTEMPT, 10);
+    this.runNumber = parseInt(process.env.GITHUB_RUN_NUMBER, 10);
+    this.runId = parseInt(process.env.GITHUB_RUN_ID, 10);
+    this.apiUrl = (_a5 = process.env.GITHUB_API_URL) !== null && _a5 !== void 0 ? _a5 : `https://api.github.com`;
+    this.serverUrl = (_b = process.env.GITHUB_SERVER_URL) !== null && _b !== void 0 ? _b : `https://github.com`;
+    this.graphqlUrl = (_c = process.env.GITHUB_GRAPHQL_URL) !== null && _c !== void 0 ? _c : `https://api.github.com/graphql`;
+  }
+  get issue() {
+    const payload = this.payload;
+    return Object.assign(Object.assign({}, this.repo), { number: (payload.issue || payload.pull_request || payload).number });
+  }
+  get repo() {
+    if (process.env.GITHUB_REPOSITORY) {
+      const [owner, repo] = process.env.GITHUB_REPOSITORY.split("/");
+      return { owner, repo };
+    }
+    if (this.payload.repository) {
+      return {
+        owner: this.payload.repository.owner.login,
+        repo: this.payload.repository.name
+      };
+    }
+    throw new Error("context.repo requires a GITHUB_REPOSITORY environment variable like 'owner/repo'");
+  }
+};
+
+// node_modules/@actions/github/lib/internal/utils.js
+var httpClient = __toESM(require_lib3(), 1);
+var import_undici2 = __toESM(require_undici(), 1);
+var __awaiter4 = function(thisArg, _arguments, P, generator) {
+  function adopt(value) {
+    return value instanceof P ? value : new P(function(resolve2) {
+      resolve2(value);
+    });
+  }
+  return new (P || (P = Promise))(function(resolve2, reject) {
+    function fulfilled(value) {
+      try {
+        step(generator.next(value));
+      } catch (e) {
+        reject(e);
+      }
+    }
+    function rejected(value) {
+      try {
+        step(generator["throw"](value));
+      } catch (e) {
+        reject(e);
+      }
+    }
+    function step(result) {
+      result.done ? resolve2(result.value) : adopt(result.value).then(fulfilled, rejected);
+    }
+    step((generator = generator.apply(thisArg, _arguments || [])).next());
+  });
+};
+function getAuthString(token, options) {
+  if (!token && !options.auth) {
+    throw new Error("Parameter token or opts.auth is required");
+  } else if (token && options.auth) {
+    throw new Error("Parameters token and opts.auth may not both be specified");
+  }
+  return typeof options.auth === "string" ? options.auth : `token ${token}`;
+}
+function getProxyAgent(destinationUrl) {
+  const hc = new httpClient.HttpClient();
+  return hc.getAgent(destinationUrl);
+}
+function getProxyAgentDispatcher(destinationUrl) {
+  const hc = new httpClient.HttpClient();
+  return hc.getAgentDispatcher(destinationUrl);
+}
+function getProxyFetch(destinationUrl) {
+  const httpDispatcher = getProxyAgentDispatcher(destinationUrl);
+  const proxyFetch = (url4, opts) => __awaiter4(this, void 0, void 0, function* () {
+    return (0, import_undici2.fetch)(url4, Object.assign(Object.assign({}, opts), { dispatcher: httpDispatcher }));
+  });
+  return proxyFetch;
+}
+function getApiBaseUrl() {
+  return process.env["GITHUB_API_URL"] || "https://api.github.com";
+}
+function getUserAgentWithOrchestrationId(baseUserAgent) {
+  var _a5;
+  const orchId = (_a5 = process.env["ACTIONS_ORCHESTRATION_ID"]) === null || _a5 === void 0 ? void 0 : _a5.trim();
+  if (orchId) {
+    const sanitizedId = orchId.replace(/[^a-z0-9_.-]/gi, "_");
+    const tag = `actions_orchestration_id/${sanitizedId}`;
+    if (baseUserAgent === null || baseUserAgent === void 0 ? void 0 : baseUserAgent.includes(tag))
+      return baseUserAgent;
+    const ua = baseUserAgent ? `${baseUserAgent} ` : "";
+    return `${ua}${tag}`;
+  }
+  return baseUserAgent;
+}
+
+// node_modules/universal-user-agent/index.js
+function getUserAgent() {
+  if (typeof navigator === "object" && "userAgent" in navigator) {
+    return navigator.userAgent;
+  }
+  if (typeof process === "object" && process.version !== void 0) {
+    return `Node.js/${process.version.substr(1)} (${process.platform}; ${process.arch})`;
+  }
+  return "<environment undetectable>";
+}
+
+// node_modules/before-after-hook/lib/register.js
+function register(state3, name, method, options) {
+  if (typeof method !== "function") {
+    throw new Error("method for before hook must be a function");
+  }
+  if (!options) {
+    options = {};
+  }
+  if (Array.isArray(name)) {
+    return name.reverse().reduce((callback, name2) => {
+      return register.bind(null, state3, name2, callback, options);
+    }, method)();
+  }
+  return Promise.resolve().then(() => {
+    if (!state3.registry[name]) {
+      return method(options);
+    }
+    return state3.registry[name].reduce((method2, registered2) => {
+      return registered2.hook.bind(null, method2, options);
+    }, method)();
+  });
+}
+
+// node_modules/before-after-hook/lib/add.js
+function addHook(state3, kind, name, hook2) {
+  const orig = hook2;
+  if (!state3.registry[name]) {
+    state3.registry[name] = [];
+  }
+  if (kind === "before") {
+    hook2 = (method, options) => {
+      return Promise.resolve().then(orig.bind(null, options)).then(method.bind(null, options));
+    };
+  }
+  if (kind === "after") {
+    hook2 = (method, options) => {
+      let result;
+      return Promise.resolve().then(method.bind(null, options)).then((result_) => {
+        result = result_;
+        return orig(result, options);
+      }).then(() => {
+        return result;
+      });
+    };
+  }
+  if (kind === "error") {
+    hook2 = (method, options) => {
+      return Promise.resolve().then(method.bind(null, options)).catch((error124) => {
+        return orig(error124, options);
+      });
+    };
+  }
+  state3.registry[name].push({
+    hook: hook2,
+    orig
+  });
+}
+
+// node_modules/before-after-hook/lib/remove.js
+function removeHook(state3, name, method) {
+  if (!state3.registry[name]) {
+    return;
+  }
+  const index = state3.registry[name].map((registered2) => {
+    return registered2.orig;
+  }).indexOf(method);
+  if (index === -1) {
+    return;
+  }
+  state3.registry[name].splice(index, 1);
+}
+
+// node_modules/before-after-hook/index.js
+var bind = Function.bind;
+var bindable = bind.bind(bind);
+function bindApi(hook2, state3, name) {
+  const removeHookRef = bindable(removeHook, null).apply(
+    null,
+    name ? [state3, name] : [state3]
+  );
+  hook2.api = { remove: removeHookRef };
+  hook2.remove = removeHookRef;
+  ["before", "error", "after", "wrap"].forEach((kind) => {
+    const args = name ? [state3, kind, name] : [state3, kind];
+    hook2[kind] = hook2.api[kind] = bindable(addHook, null).apply(null, args);
+  });
+}
+function Singular() {
+  const singularHookName = /* @__PURE__ */ Symbol("Singular");
+  const singularHookState = {
+    registry: {}
+  };
+  const singularHook = register.bind(null, singularHookState, singularHookName);
+  bindApi(singularHook, singularHookState, singularHookName);
+  return singularHook;
+}
+function Collection() {
+  const state3 = {
+    registry: {}
+  };
+  const hook2 = register.bind(null, state3);
+  bindApi(hook2, state3);
+  return hook2;
+}
+var before_after_hook_default = { Singular, Collection };
+
+// node_modules/@octokit/endpoint/dist-bundle/index.js
+var VERSION = "0.0.0-development";
+var userAgent = `octokit-endpoint.js/${VERSION} ${getUserAgent()}`;
+var DEFAULTS = {
+  method: "GET",
+  baseUrl: "https://api.github.com",
+  headers: {
+    accept: "application/vnd.github.v3+json",
+    "user-agent": userAgent
+  },
+  mediaType: {
+    format: ""
+  }
+};
+function lowercaseKeys2(object3) {
+  if (!object3) {
+    return {};
+  }
+  return Object.keys(object3).reduce((newObj, key) => {
+    newObj[key.toLowerCase()] = object3[key];
+    return newObj;
+  }, {});
+}
+function isPlainObject3(value) {
+  if (typeof value !== "object" || value === null) return false;
+  if (Object.prototype.toString.call(value) !== "[object Object]") return false;
+  const proto = Object.getPrototypeOf(value);
+  if (proto === null) return true;
+  const Ctor = Object.prototype.hasOwnProperty.call(proto, "constructor") && proto.constructor;
+  return typeof Ctor === "function" && Ctor instanceof Ctor && Function.prototype.call(Ctor) === Function.prototype.call(value);
+}
+function mergeDeep(defaults2, options) {
+  const result = Object.assign({}, defaults2);
+  Object.keys(options).forEach((key) => {
+    if (isPlainObject3(options[key])) {
+      if (!(key in defaults2)) Object.assign(result, { [key]: options[key] });
+      else result[key] = mergeDeep(defaults2[key], options[key]);
+    } else {
+      Object.assign(result, { [key]: options[key] });
+    }
+  });
+  return result;
+}
+function removeUndefinedProperties(obj) {
+  for (const key in obj) {
+    if (obj[key] === void 0) {
+      delete obj[key];
+    }
+  }
+  return obj;
+}
+function merge2(defaults2, route, options) {
+  if (typeof route === "string") {
+    let [method, url4] = route.split(" ");
+    options = Object.assign(url4 ? { method, url: url4 } : { url: method }, options);
+  } else {
+    options = Object.assign({}, route);
+  }
+  options.headers = lowercaseKeys2(options.headers);
+  removeUndefinedProperties(options);
+  removeUndefinedProperties(options.headers);
+  const mergedOptions = mergeDeep(defaults2 || {}, options);
+  if (options.url === "/graphql") {
+    if (defaults2 && defaults2.mediaType.previews?.length) {
+      mergedOptions.mediaType.previews = defaults2.mediaType.previews.filter(
+        (preview) => !mergedOptions.mediaType.previews.includes(preview)
+      ).concat(mergedOptions.mediaType.previews);
+    }
+    mergedOptions.mediaType.previews = (mergedOptions.mediaType.previews || []).map((preview) => preview.replace(/-preview/, ""));
+  }
+  return mergedOptions;
+}
+function addQueryParameters(url4, parameters) {
+  const separator = /\?/.test(url4) ? "&" : "?";
+  const names = Object.keys(parameters);
+  if (names.length === 0) {
+    return url4;
+  }
+  return url4 + separator + names.map((name) => {
+    if (name === "q") {
+      return "q=" + parameters.q.split("+").map(encodeURIComponent).join("+");
+    }
+    return `${name}=${encodeURIComponent(parameters[name])}`;
+  }).join("&");
+}
+var urlVariableRegex = /\{[^{}}]+\}/g;
+function removeNonChars(variableName) {
+  return variableName.replace(/(?:^\W+)|(?:(?<!\W)\W+$)/g, "").split(/,/);
+}
+function extractUrlVariableNames(url4) {
+  const matches = url4.match(urlVariableRegex);
+  if (!matches) {
+    return [];
+  }
+  return matches.map(removeNonChars).reduce((a, b) => a.concat(b), []);
+}
+function omit2(object3, keysToOmit) {
+  const result = { __proto__: null };
+  for (const key of Object.keys(object3)) {
+    if (keysToOmit.indexOf(key) === -1) {
+      result[key] = object3[key];
+    }
+  }
+  return result;
+}
+function encodeReserved(str) {
+  return str.split(/(%[0-9A-Fa-f]{2})/g).map(function(part) {
+    if (!/%[0-9A-Fa-f]/.test(part)) {
+      part = encodeURI(part).replace(/%5B/g, "[").replace(/%5D/g, "]");
+    }
+    return part;
+  }).join("");
+}
+function encodeUnreserved(str) {
+  return encodeURIComponent(str).replace(/[!'()*]/g, function(c) {
+    return "%" + c.charCodeAt(0).toString(16).toUpperCase();
+  });
+}
+function encodeValue(operator, value, key) {
+  value = operator === "+" || operator === "#" ? encodeReserved(value) : encodeUnreserved(value);
+  if (key) {
+    return encodeUnreserved(key) + "=" + value;
+  } else {
+    return value;
+  }
+}
+function isDefined(value) {
+  return value !== void 0 && value !== null;
+}
+function isKeyOperator(operator) {
+  return operator === ";" || operator === "&" || operator === "?";
+}
+function getValues(context5, operator, key, modifier) {
+  var value = context5[key], result = [];
+  if (isDefined(value) && value !== "") {
+    if (typeof value === "string" || typeof value === "number" || typeof value === "bigint" || typeof value === "boolean") {
+      value = value.toString();
+      if (modifier && modifier !== "*") {
+        value = value.substring(0, parseInt(modifier, 10));
+      }
+      result.push(
+        encodeValue(operator, value, isKeyOperator(operator) ? key : "")
+      );
+    } else {
+      if (modifier === "*") {
+        if (Array.isArray(value)) {
+          value.filter(isDefined).forEach(function(value2) {
+            result.push(
+              encodeValue(operator, value2, isKeyOperator(operator) ? key : "")
+            );
+          });
+        } else {
+          Object.keys(value).forEach(function(k) {
+            if (isDefined(value[k])) {
+              result.push(encodeValue(operator, value[k], k));
+            }
+          });
+        }
+      } else {
+        const tmp = [];
+        if (Array.isArray(value)) {
+          value.filter(isDefined).forEach(function(value2) {
+            tmp.push(encodeValue(operator, value2));
+          });
+        } else {
+          Object.keys(value).forEach(function(k) {
+            if (isDefined(value[k])) {
+              tmp.push(encodeUnreserved(k));
+              tmp.push(encodeValue(operator, value[k].toString()));
+            }
+          });
+        }
+        if (isKeyOperator(operator)) {
+          result.push(encodeUnreserved(key) + "=" + tmp.join(","));
+        } else if (tmp.length !== 0) {
+          result.push(tmp.join(","));
+        }
+      }
+    }
+  } else {
+    if (operator === ";") {
+      if (isDefined(value)) {
+        result.push(encodeUnreserved(key));
+      }
+    } else if (value === "" && (operator === "&" || operator === "?")) {
+      result.push(encodeUnreserved(key) + "=");
+    } else if (value === "") {
+      result.push("");
+    }
+  }
+  return result;
+}
+function parseUrl(template) {
+  return {
+    expand: expand.bind(null, template)
+  };
+}
+function expand(template, context5) {
+  var operators = ["+", "#", ".", "/", ";", "?", "&"];
+  template = template.replace(
+    /\{([^\{\}]+)\}|([^\{\}]+)/g,
+    function(_2, expression, literal3) {
+      if (expression) {
+        let operator = "";
+        const values = [];
+        if (operators.indexOf(expression.charAt(0)) !== -1) {
+          operator = expression.charAt(0);
+          expression = expression.substr(1);
+        }
+        expression.split(/,/g).forEach(function(variable) {
+          var tmp = /([^:\*]*)(?::(\d+)|(\*))?/.exec(variable);
+          values.push(getValues(context5, operator, tmp[1], tmp[2] || tmp[3]));
+        });
+        if (operator && operator !== "+") {
+          var separator = ",";
+          if (operator === "?") {
+            separator = "&";
+          } else if (operator !== "#") {
+            separator = operator;
+          }
+          return (values.length !== 0 ? operator : "") + values.join(separator);
+        } else {
+          return values.join(",");
+        }
+      } else {
+        return encodeReserved(literal3);
+      }
+    }
+  );
+  if (template === "/") {
+    return template;
+  } else {
+    return template.replace(/\/$/, "");
+  }
+}
+function parse5(options) {
+  let method = options.method.toUpperCase();
+  let url4 = (options.url || "/").replace(/:([a-z]\w+)/g, "{$1}");
+  let headers = Object.assign({}, options.headers);
+  let body2;
+  let parameters = omit2(options, [
+    "method",
+    "baseUrl",
+    "url",
+    "headers",
+    "request",
+    "mediaType"
+  ]);
+  const urlVariableNames = extractUrlVariableNames(url4);
+  url4 = parseUrl(url4).expand(parameters);
+  if (!/^http/.test(url4)) {
+    url4 = options.baseUrl + url4;
+  }
+  const omittedParameters = Object.keys(options).filter((option) => urlVariableNames.includes(option)).concat("baseUrl");
+  const remainingParameters = omit2(parameters, omittedParameters);
+  const isBinaryRequest = /application\/octet-stream/i.test(headers.accept);
+  if (!isBinaryRequest) {
+    if (options.mediaType.format) {
+      headers.accept = headers.accept.split(/,/).map(
+        (format) => format.replace(
+          /application\/vnd(\.\w+)(\.v3)?(\.\w+)?(\+json)?$/,
+          `application/vnd$1$2.${options.mediaType.format}`
+        )
+      ).join(",");
+    }
+    if (url4.endsWith("/graphql")) {
+      if (options.mediaType.previews?.length) {
+        const previewsFromAcceptHeader = headers.accept.match(/(?<![\w-])[\w-]+(?=-preview)/g) || [];
+        headers.accept = previewsFromAcceptHeader.concat(options.mediaType.previews).map((preview) => {
+          const format = options.mediaType.format ? `.${options.mediaType.format}` : "+json";
+          return `application/vnd.github.${preview}-preview${format}`;
+        }).join(",");
+      }
+    }
+  }
+  if (["GET", "HEAD"].includes(method)) {
+    url4 = addQueryParameters(url4, remainingParameters);
+  } else {
+    if ("data" in remainingParameters) {
+      body2 = remainingParameters.data;
+    } else {
+      if (Object.keys(remainingParameters).length) {
+        body2 = remainingParameters;
+      }
+    }
+  }
+  if (!headers["content-type"] && typeof body2 !== "undefined") {
+    headers["content-type"] = "application/json; charset=utf-8";
+  }
+  if (["PATCH", "PUT"].includes(method) && typeof body2 === "undefined") {
+    body2 = "";
+  }
+  return Object.assign(
+    { method, url: url4, headers },
+    typeof body2 !== "undefined" ? { body: body2 } : null,
+    options.request ? { request: options.request } : null
+  );
+}
+function endpointWithDefaults(defaults2, route, options) {
+  return parse5(merge2(defaults2, route, options));
+}
+function withDefaults(oldDefaults, newDefaults) {
+  const DEFAULTS2 = merge2(oldDefaults, newDefaults);
+  const endpoint2 = endpointWithDefaults.bind(null, DEFAULTS2);
+  return Object.assign(endpoint2, {
+    DEFAULTS: DEFAULTS2,
+    defaults: withDefaults.bind(null, DEFAULTS2),
+    merge: merge2.bind(null, DEFAULTS2),
+    parse: parse5
+  });
+}
+var endpoint = withDefaults(null, DEFAULTS);
+
+// node_modules/@octokit/request/dist-bundle/index.js
+var import_content_type = __toESM(require_dist3(), 1);
+
+// node_modules/json-with-bigint/json-with-bigint.js
+var intRegex = /^-?\d+$/;
+var noiseValue = /^-?\d+n+$/;
+var originalStringify = JSON.stringify;
+var originalParse = JSON.parse;
+var customFormat = /^-?\d+n$/;
+var bigIntsStringify = /([\[:])?"(-?\d+)n"($|\s*[,\}\]])/g;
+var noiseStringify = /([\[:])?("-?\d+n+)n("$|"\s*[,\}\]])/g;
+var isUnstringifiable = (val) => val === void 0 || typeof val === "function" || typeof val === "symbol";
+var isRawJSON = (val) => val !== null && typeof val === "object" && val.constructor && val.constructor.name === "RawJSON";
+var stringifyIteratively = (rootValue, replacer, spaceParam) => {
+  let space = "";
+  if (typeof spaceParam === "number") {
+    space = " ".repeat(Math.min(10, Math.max(0, Math.floor(spaceParam))));
+  } else if (typeof spaceParam === "string") {
+    space = spaceParam.slice(0, 10);
+  }
+  const isFunctionReplacer = typeof replacer === "function";
+  const propertyList = Array.isArray(replacer) ? new Set(replacer.map(String)) : null;
+  const prepareVal = (parent, key, val) => {
+    const isObject4 = val !== null && typeof val === "object";
+    const hasToJSON = isObject4 && typeof val.toJSON === "function";
+    if (hasToJSON) {
+      val = val.toJSON(key);
+    }
+    const isNoise = typeof val === "string" && noiseValue.test(val);
+    if (isNoise) return val + "n";
+    const isBigInt = typeof val === "bigint";
+    if (isBigInt) {
+      const supportsRawJSON = "rawJSON" in JSON;
+      if (supportsRawJSON) return JSON.rawJSON(val.toString());
+      return val.toString() + "n";
+    }
+    if (isFunctionReplacer) {
+      val = replacer.call(parent, key, val);
+    }
+    const isPostReplacerObject = val !== null && typeof val === "object";
+    if (isPostReplacerObject) {
+      const isPrimitiveWrapper = val instanceof Number || val instanceof String || val instanceof Boolean;
+      if (isPrimitiveWrapper) {
+        val = val.valueOf();
+      }
+    }
+    return val;
+  };
+  const rootProcessed = prepareVal({ "": rootValue }, "", rootValue);
+  if (isUnstringifiable(rootProcessed)) {
+    return void 0;
+  }
+  const isRootPrimitive = rootProcessed === null || typeof rootProcessed !== "object";
+  const isRootNativeRawJSON = isRawJSON(rootProcessed);
+  if (isRootPrimitive || isRootNativeRawJSON) {
+    return originalStringify(rootProcessed);
+  }
+  const chunks = [];
+  let level = 0;
+  const stack = [
+    {
+      parent: { "": rootProcessed },
+      key: "",
+      val: rootProcessed,
+      isArray: Array.isArray(rootProcessed),
+      keys: Array.isArray(rootProcessed) ? null : Object.keys(rootProcessed),
+      index: 0,
+      first: true
+    }
+  ];
+  const visited = new WeakSet([rootProcessed]);
+  while (stack.length > 0) {
+    const node3 = stack[stack.length - 1];
+    if (node3.index === 0) {
+      chunks.push(node3.isArray ? "[" : "{");
+      level++;
+    }
+    let isDone = false;
+    if (node3.isArray) {
+      if (node3.index < node3.val.length) {
+        if (!node3.first) chunks.push(",");
+        if (space) chunks.push("\n" + space.repeat(level));
+        const childRaw = node3.val[node3.index];
+        const childVal = prepareVal(node3.val, String(node3.index), childRaw);
+        if (isUnstringifiable(childVal)) {
+          chunks.push("null");
+          node3.first = false;
+          node3.index++;
+        } else {
+          const isComplexObject = childVal !== null && typeof childVal === "object";
+          const isNativeRaw = isRawJSON(childVal);
+          if (isComplexObject && !isNativeRaw) {
+            if (visited.has(childVal)) {
+              throw new TypeError("Converting circular structure to JSON");
+            }
+            visited.add(childVal);
+            stack.push({
+              parent: node3.val,
+              key: String(node3.index),
+              val: childVal,
+              isArray: Array.isArray(childVal),
+              keys: Array.isArray(childVal) ? null : Object.keys(childVal),
+              index: 0,
+              first: true
+            });
+            node3.first = false;
+            node3.index++;
+          } else {
+            chunks.push(originalStringify(childVal));
+            node3.first = false;
+            node3.index++;
+          }
+        }
+      } else {
+        isDone = true;
+      }
+    } else {
+      while (node3.index < node3.keys.length) {
+        const k = node3.keys[node3.index++];
+        const isFilteredOutByArray = propertyList && !propertyList.has(k);
+        if (isFilteredOutByArray) continue;
+        const childRaw = node3.val[k];
+        const childVal = prepareVal(node3.val, k, childRaw);
+        if (isUnstringifiable(childVal)) continue;
+        if (!node3.first) chunks.push(",");
+        if (space) {
+          chunks.push("\n" + space.repeat(level) + originalStringify(k) + ": ");
+        } else {
+          chunks.push(originalStringify(k) + ":");
+        }
+        const isComplexObject = childVal !== null && typeof childVal === "object";
+        const isNativeRaw = isRawJSON(childVal);
+        if (isComplexObject && !isNativeRaw) {
+          if (visited.has(childVal)) {
+            throw new TypeError("Converting circular structure to JSON");
+          }
+          visited.add(childVal);
+          stack.push({
+            parent: node3.val,
+            key: k,
+            val: childVal,
+            isArray: Array.isArray(childVal),
+            keys: Array.isArray(childVal) ? null : Object.keys(childVal),
+            index: 0,
+            first: true
+          });
+          node3.first = false;
+          break;
+        } else {
+          chunks.push(originalStringify(childVal));
+          node3.first = false;
+        }
+      }
+      const isNodeFullyProcessed = node3.index >= node3.keys.length && stack[stack.length - 1] === node3;
+      if (isNodeFullyProcessed) {
+        isDone = true;
+      }
+    }
+    if (isDone) {
+      level--;
+      if (!node3.first && space) chunks.push("\n" + space.repeat(level));
+      chunks.push(node3.isArray ? "]" : "}");
+      visited.delete(node3.val);
+      stack.pop();
+    }
+  }
+  return chunks.join("");
+};
+var JSONStringify = (value, replacer, space) => {
+  try {
+    const supportsRawJSON = "rawJSON" in JSON;
+    if (supportsRawJSON) {
+      return originalStringify(
+        value,
+        (key, val) => {
+          if (typeof val === "bigint") return JSON.rawJSON(val.toString());
+          const hasFunctionReplacer = typeof replacer === "function";
+          if (hasFunctionReplacer) return replacer(key, val);
+          const isKeyInArrayReplacer = Array.isArray(replacer) && replacer.includes(key);
+          if (isKeyInArrayReplacer) return val;
+          return val;
+        },
+        space
+      );
+    }
+    if (!value) return originalStringify(value, replacer, space);
+    const convertedToCustomJSON = originalStringify(
+      value,
+      (key, val) => {
+        const isNoise = typeof val === "string" && noiseValue.test(val);
+        if (isNoise) return val.toString() + "n";
+        if (typeof val === "bigint") return val.toString() + "n";
+        const hasFunctionReplacer = typeof replacer === "function";
+        if (hasFunctionReplacer) return replacer(key, val);
+        const isKeyInArrayReplacer = Array.isArray(replacer) && replacer.includes(key);
+        if (isKeyInArrayReplacer) return val;
+        return val;
+      },
+      space
+    );
+    const processedJSON = convertedToCustomJSON.replace(
+      bigIntsStringify,
+      "$1$2$3"
+    );
+    const denoisedJSON = processedJSON.replace(noiseStringify, "$1$2$3");
+    return denoisedJSON;
+  } catch (error124) {
+    if (error124 instanceof RangeError) {
+      const convertedJSON = stringifyIteratively(value, replacer, space);
+      if (convertedJSON === void 0) return void 0;
+      const supportsRawJSON = "rawJSON" in JSON;
+      if (supportsRawJSON) return convertedJSON;
+      const processedJSON = convertedJSON.replace(bigIntsStringify, "$1$2$3");
+      return processedJSON.replace(noiseStringify, "$1$2$3");
+    }
+    throw error124;
+  }
+};
+var featureCache = /* @__PURE__ */ new Map();
+var isContextSourceSupported = () => {
+  const parseFingerprint = JSON.parse.toString();
+  if (featureCache.has(parseFingerprint)) {
+    return featureCache.get(parseFingerprint);
+  }
+  try {
+    const result = JSON.parse(
+      "1",
+      (_2, __, context5) => !!context5?.source && context5.source === "1"
+    );
+    featureCache.set(parseFingerprint, result);
+    return result;
+  } catch {
+    featureCache.set(parseFingerprint, false);
+    return false;
+  }
+};
+var convertMarkedBigIntsReviver = (key, value, context5, userReviver) => {
+  const isCustomFormatBigInt = typeof value === "string" && customFormat.test(value);
+  if (isCustomFormatBigInt) return BigInt(value.slice(0, -1));
+  const isNoiseValue = typeof value === "string" && noiseValue.test(value);
+  if (isNoiseValue) return value.slice(0, -1);
+  const hasUserReviver = typeof userReviver === "function";
+  if (!hasUserReviver) return value;
+  return userReviver(key, value, context5);
+};
+var JSONParseV2 = (text, reviver) => {
+  return JSON.parse(text, (key, value, context5) => {
+    const isNumber2 = typeof value === "number";
+    const isOutOfBounds = value > Number.MAX_SAFE_INTEGER || value < Number.MIN_SAFE_INTEGER;
+    const isBigNumber = isNumber2 && isOutOfBounds;
+    const isInt = context5 && intRegex.test(context5.source);
+    const isBigInt = isBigNumber && isInt;
+    if (isBigInt) return BigInt(context5.source);
+    const hasCustomReviver = typeof reviver === "function";
+    if (!hasCustomReviver) return value;
+    return reviver(key, value, context5);
+  });
+};
+var MAX_INT = Number.MAX_SAFE_INTEGER.toString();
+var MAX_DIGITS = MAX_INT.length;
+var stringsOrLargeNumbers = /"(?:[^"\\]|\\.)*"|-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?/g;
+var noiseValueWithQuotes = /^"-?\d+n+"$/;
+var applyReviverIteratively = (parsed, userReviver) => {
+  const rootHolder = { "": parsed };
+  const stack = [{ parent: rootHolder, key: "", visited: false }];
+  while (stack.length > 0) {
+    const node3 = stack[stack.length - 1];
+    if (!node3.visited) {
+      node3.visited = true;
+      const value = node3.parent[node3.key];
+      const isComplexObject = value !== null && typeof value === "object";
+      if (isComplexObject) {
+        const keys = Object.keys(value);
+        for (let i = keys.length - 1; i >= 0; i--) {
+          stack.push({ parent: value, key: keys[i], visited: false });
+        }
+      }
+    } else {
+      const { parent, key } = node3;
+      let value = parent[key];
+      if (typeof value === "string") {
+        const isCustomFormatBigInt = customFormat.test(value);
+        if (isCustomFormatBigInt) {
+          value = BigInt(value.slice(0, -1));
+        } else {
+          const isNoise = noiseValue.test(value);
+          if (isNoise) value = value.slice(0, -1);
+        }
+      }
+      const hasUserReviver = typeof userReviver === "function";
+      if (hasUserReviver) {
+        value = userReviver.call(parent, key, value);
+      }
+      const isDeleted = value === void 0;
+      if (isDeleted) {
+        delete parent[key];
+      } else {
+        parent[key] = value;
+      }
+      stack.pop();
+    }
+  }
+  return rootHolder[""];
+};
+var serializeBigInts = (text) => {
+  return text.replace(
+    stringsOrLargeNumbers,
+    (match, digits, fractional, exponential) => {
+      const isString = match[0] === '"';
+      const isNoise = isString && noiseValueWithQuotes.test(match);
+      if (isNoise) return match.substring(0, match.length - 1) + 'n"';
+      const hasFractionalOrExponential = fractional || exponential;
+      const isLessThanMaxSafeInt = digits && (digits.length < MAX_DIGITS || digits.length === MAX_DIGITS && digits <= MAX_INT);
+      const isStandardValue = isString || hasFractionalOrExponential || isLessThanMaxSafeInt;
+      if (isStandardValue) return match;
+      return '"' + match + 'n"';
+    }
+  );
+};
+var JSONParse = (text, reviver) => {
+  if (!text) return originalParse(text, reviver);
+  try {
+    if (isContextSourceSupported()) return JSONParseV2(text, reviver);
+    const serializedData = serializeBigInts(text);
+    return originalParse(
+      serializedData,
+      (key, value, context5) => convertMarkedBigIntsReviver(key, value, context5, reviver)
+    );
+  } catch (error124) {
+    if (error124 instanceof RangeError) {
+      const serializedData = serializeBigInts(text);
+      const parsed = originalParse(serializedData);
+      return applyReviverIteratively(parsed, reviver);
+    }
+    throw error124;
+  }
+};
+
+// node_modules/@octokit/request-error/dist-src/index.js
+var RequestError = class extends Error {
+  name;
+  /**
+   * http status code
+   */
+  status;
+  /**
+   * Request options that lead to the error.
+   */
+  request;
+  /**
+   * Response object if a response was received
+   */
+  response;
+  constructor(message, statusCode, options) {
+    super(message, { cause: options.cause });
+    this.name = "HttpError";
+    this.status = Number.parseInt(statusCode);
+    if (Number.isNaN(this.status)) {
+      this.status = 0;
+    }
+    if ("response" in options) {
+      this.response = options.response;
+    }
+    const requestCopy = Object.assign({}, options.request);
+    if (options.request.headers.authorization) {
+      requestCopy.headers = Object.assign({}, options.request.headers, {
+        authorization: options.request.headers.authorization.replace(
+          /(?<! ) .*$/,
+          " [REDACTED]"
+        )
+      });
+    }
+    requestCopy.url = requestCopy.url.replace(/\bclient_secret=\w+/g, "client_secret=[REDACTED]").replace(/\baccess_token=\w+/g, "access_token=[REDACTED]");
+    this.request = requestCopy;
+  }
+};
+
+// node_modules/@octokit/request/dist-bundle/index.js
+var VERSION2 = "10.0.9";
+var defaults_default = {
+  headers: {
+    "user-agent": `octokit-request.js/${VERSION2} ${getUserAgent()}`
+  }
+};
+function isPlainObject4(value) {
+  if (typeof value !== "object" || value === null) return false;
+  if (Object.prototype.toString.call(value) !== "[object Object]") return false;
+  const proto = Object.getPrototypeOf(value);
+  if (proto === null) return true;
+  const Ctor = Object.prototype.hasOwnProperty.call(proto, "constructor") && proto.constructor;
+  return typeof Ctor === "function" && Ctor instanceof Ctor && Function.prototype.call(Ctor) === Function.prototype.call(value);
+}
+var noop = () => "";
+async function fetchWrapper(requestOptions) {
+  const fetch3 = requestOptions.request?.fetch || globalThis.fetch;
+  if (!fetch3) {
+    throw new Error(
+      "fetch is not set. Please pass a fetch implementation as new Octokit({ request: { fetch }}). Learn more at https://github.com/octokit/octokit.js/#fetch-missing"
+    );
+  }
+  const log2 = requestOptions.request?.log || console;
+  const parseSuccessResponseBody = requestOptions.request?.parseSuccessResponseBody !== false;
+  const body2 = isPlainObject4(requestOptions.body) || Array.isArray(requestOptions.body) ? JSONStringify(requestOptions.body) : requestOptions.body;
+  const requestHeaders = Object.fromEntries(
+    Object.entries(requestOptions.headers).map(([name, value]) => [
+      name,
+      String(value)
+    ])
+  );
+  let fetchResponse;
+  try {
+    fetchResponse = await fetch3(requestOptions.url, {
+      method: requestOptions.method,
+      body: body2,
+      redirect: requestOptions.request?.redirect,
+      headers: requestHeaders,
+      signal: requestOptions.request?.signal,
+      // duplex must be set if request.body is ReadableStream or Async Iterables.
+      // See https://fetch.spec.whatwg.org/#dom-requestinit-duplex.
+      ...requestOptions.body && { duplex: "half" }
+    });
+  } catch (error124) {
+    let message = "Unknown Error";
+    if (error124 instanceof Error) {
+      if (error124.name === "AbortError") {
+        error124.status = 500;
+        throw error124;
+      }
+      message = error124.message;
+      if (error124.name === "TypeError" && "cause" in error124) {
+        if (error124.cause instanceof Error) {
+          message = error124.cause.message;
+        } else if (typeof error124.cause === "string") {
+          message = error124.cause;
+        }
+      }
+    }
+    const requestError = new RequestError(message, 500, {
+      request: requestOptions
+    });
+    requestError.cause = error124;
+    throw requestError;
+  }
+  const status = fetchResponse.status;
+  const url4 = fetchResponse.url;
+  const responseHeaders = {};
+  for (const [key, value] of fetchResponse.headers) {
+    responseHeaders[key] = value;
+  }
+  const octokitResponse = {
+    url: url4,
+    status,
+    headers: responseHeaders,
+    data: ""
+  };
+  if ("deprecation" in responseHeaders) {
+    const matches = responseHeaders.link && responseHeaders.link.match(/<([^<>]+)>; rel="deprecation"/);
+    const deprecationLink = matches && matches.pop();
+    log2.warn(
+      `[@octokit/request] "${requestOptions.method} ${requestOptions.url}" is deprecated. It is scheduled to be removed on ${responseHeaders.sunset}${deprecationLink ? `. See ${deprecationLink}` : ""}`
+    );
+  }
+  if (status === 204 || status === 205) {
+    return octokitResponse;
+  }
+  if (requestOptions.method === "HEAD") {
+    if (status < 400) {
+      return octokitResponse;
+    }
+    throw new RequestError(fetchResponse.statusText, status, {
+      response: octokitResponse,
+      request: requestOptions
+    });
+  }
+  if (status === 304) {
+    octokitResponse.data = await getResponseData(fetchResponse);
+    throw new RequestError("Not modified", status, {
+      response: octokitResponse,
+      request: requestOptions
+    });
+  }
+  if (status >= 400) {
+    octokitResponse.data = await getResponseData(fetchResponse);
+    throw new RequestError(toErrorMessage(octokitResponse.data), status, {
+      response: octokitResponse,
+      request: requestOptions
+    });
+  }
+  octokitResponse.data = parseSuccessResponseBody ? await getResponseData(fetchResponse) : fetchResponse.body;
+  return octokitResponse;
+}
+async function getResponseData(response) {
+  const contentType2 = response.headers.get("content-type");
+  if (!contentType2) {
+    return response.text().catch(noop);
+  }
+  const mimetype = (0, import_content_type.parse)(contentType2);
+  if (isJSONResponse(mimetype)) {
+    let text = "";
+    try {
+      text = await response.text();
+      return JSONParse(text);
+    } catch (err) {
+      return text;
+    }
+  } else if (mimetype.type.startsWith("text/") || mimetype.parameters.charset?.toLowerCase() === "utf-8") {
+    return response.text().catch(noop);
+  } else {
+    return response.arrayBuffer().catch(
+      /* v8 ignore next -- @preserve */
+      () => new ArrayBuffer(0)
+    );
+  }
+}
+function isJSONResponse(mimetype) {
+  return mimetype.type === "application/json" || mimetype.type === "application/scim+json";
+}
+function toErrorMessage(data) {
+  if (typeof data === "string") {
+    return data;
+  }
+  if (data instanceof ArrayBuffer) {
+    return "Unknown error";
+  }
+  if ("message" in data) {
+    const suffix = "documentation_url" in data ? ` - ${data.documentation_url}` : "";
+    return Array.isArray(data.errors) ? `${data.message}: ${data.errors.map((v) => JSON.stringify(v)).join(", ")}${suffix}` : `${data.message}${suffix}`;
+  }
+  return `Unknown error: ${JSON.stringify(data)}`;
+}
+function withDefaults2(oldEndpoint, newDefaults) {
+  const endpoint2 = oldEndpoint.defaults(newDefaults);
+  const newApi = function(route, parameters) {
+    const endpointOptions = endpoint2.merge(route, parameters);
+    if (!endpointOptions.request || !endpointOptions.request.hook) {
+      return fetchWrapper(endpoint2.parse(endpointOptions));
+    }
+    const request2 = (route2, parameters2) => {
+      return fetchWrapper(
+        endpoint2.parse(endpoint2.merge(route2, parameters2))
+      );
+    };
+    Object.assign(request2, {
+      endpoint: endpoint2,
+      defaults: withDefaults2.bind(null, endpoint2)
+    });
+    return endpointOptions.request.hook(request2, endpointOptions);
+  };
+  return Object.assign(newApi, {
+    endpoint: endpoint2,
+    defaults: withDefaults2.bind(null, endpoint2)
+  });
+}
+var request = withDefaults2(endpoint, defaults_default);
+
+// node_modules/@octokit/graphql/dist-bundle/index.js
+var VERSION3 = "0.0.0-development";
+function _buildMessageForResponseErrors(data) {
+  return `Request failed due to following response errors:
+` + data.errors.map((e) => ` - ${e.message}`).join("\n");
+}
+var GraphqlResponseError = class extends Error {
+  constructor(request2, headers, response) {
+    super(_buildMessageForResponseErrors(response));
+    this.request = request2;
+    this.headers = headers;
+    this.response = response;
+    this.errors = response.errors;
+    this.data = response.data;
+    if (Error.captureStackTrace) {
+      Error.captureStackTrace(this, this.constructor);
+    }
+  }
+  name = "GraphqlResponseError";
+  errors;
+  data;
+};
+var NON_VARIABLE_OPTIONS = [
+  "method",
+  "baseUrl",
+  "url",
+  "headers",
+  "request",
+  "query",
+  "mediaType",
+  "operationName"
+];
+var FORBIDDEN_VARIABLE_OPTIONS = ["query", "method", "url"];
+var GHES_V3_SUFFIX_REGEX = /\/api\/v3\/?$/;
+function graphql(request2, query, options) {
+  if (options) {
+    if (typeof query === "string" && "query" in options) {
+      return Promise.reject(
+        new Error(`[@octokit/graphql] "query" cannot be used as variable name`)
+      );
+    }
+    for (const key in options) {
+      if (!FORBIDDEN_VARIABLE_OPTIONS.includes(key)) continue;
+      return Promise.reject(
+        new Error(
+          `[@octokit/graphql] "${key}" cannot be used as variable name`
+        )
+      );
+    }
+  }
+  const parsedOptions = typeof query === "string" ? Object.assign({ query }, options) : query;
+  const requestOptions = Object.keys(
+    parsedOptions
+  ).reduce((result, key) => {
+    if (NON_VARIABLE_OPTIONS.includes(key)) {
+      result[key] = parsedOptions[key];
+      return result;
+    }
+    if (!result.variables) {
+      result.variables = {};
+    }
+    result.variables[key] = parsedOptions[key];
+    return result;
+  }, {});
+  const baseUrl2 = parsedOptions.baseUrl || request2.endpoint.DEFAULTS.baseUrl;
+  if (GHES_V3_SUFFIX_REGEX.test(baseUrl2)) {
+    requestOptions.url = baseUrl2.replace(GHES_V3_SUFFIX_REGEX, "/api/graphql");
+  }
+  return request2(requestOptions).then((response) => {
+    if (response.data.errors) {
+      const headers = {};
+      for (const key of Object.keys(response.headers)) {
+        headers[key] = response.headers[key];
+      }
+      throw new GraphqlResponseError(
+        requestOptions,
+        headers,
+        response.data
+      );
+    }
+    return response.data.data;
+  });
+}
+function withDefaults3(request2, newDefaults) {
+  const newRequest = request2.defaults(newDefaults);
+  const newApi = (query, options) => {
+    return graphql(newRequest, query, options);
+  };
+  return Object.assign(newApi, {
+    defaults: withDefaults3.bind(null, newRequest),
+    endpoint: newRequest.endpoint
+  });
+}
+var graphql2 = withDefaults3(request, {
+  headers: {
+    "user-agent": `octokit-graphql.js/${VERSION3} ${getUserAgent()}`
+  },
+  method: "POST",
+  url: "/graphql"
+});
+function withCustomRequest(customRequest) {
+  return withDefaults3(customRequest, {
+    method: "POST",
+    url: "/graphql"
+  });
+}
+
+// node_modules/@octokit/auth-token/dist-bundle/index.js
+var b64url = "(?:[a-zA-Z0-9_-]+)";
+var sep = "\\.";
+var jwtRE = new RegExp(`^${b64url}${sep}${b64url}${sep}${b64url}$`);
+var isJWT = jwtRE.test.bind(jwtRE);
+async function auth(token) {
+  const isApp = isJWT(token);
+  const isInstallation = token.startsWith("v1.") || token.startsWith("ghs_");
+  const isUserToServer = token.startsWith("ghu_");
+  const tokenType = isApp ? "app" : isInstallation ? "installation" : isUserToServer ? "user-to-server" : "oauth";
+  return {
+    type: "token",
+    token,
+    tokenType
+  };
+}
+function withAuthorizationPrefix(token) {
+  if (token.split(/\./).length === 3) {
+    return `bearer ${token}`;
+  }
+  return `token ${token}`;
+}
+async function hook(token, request2, route, parameters) {
+  const endpoint2 = request2.endpoint.merge(
+    route,
+    parameters
+  );
+  endpoint2.headers.authorization = withAuthorizationPrefix(token);
+  return request2(endpoint2);
+}
+var createTokenAuth = function createTokenAuth2(token) {
+  if (!token) {
+    throw new Error("[@octokit/auth-token] No token passed to createTokenAuth");
+  }
+  if (typeof token !== "string") {
+    throw new Error(
+      "[@octokit/auth-token] Token passed to createTokenAuth is not a string"
+    );
+  }
+  token = token.replace(/^(token|bearer) +/i, "");
+  return Object.assign(auth.bind(null, token), {
+    hook: hook.bind(null, token)
+  });
+};
+
+// node_modules/@octokit/core/dist-src/version.js
+var VERSION4 = "7.0.6";
+
+// node_modules/@octokit/core/dist-src/index.js
+var noop2 = () => {
+};
+var consoleWarn = console.warn.bind(console);
+var consoleError = console.error.bind(console);
+function createLogger2(logger7 = {}) {
+  if (typeof logger7.debug !== "function") {
+    logger7.debug = noop2;
+  }
+  if (typeof logger7.info !== "function") {
+    logger7.info = noop2;
+  }
+  if (typeof logger7.warn !== "function") {
+    logger7.warn = consoleWarn;
+  }
+  if (typeof logger7.error !== "function") {
+    logger7.error = consoleError;
+  }
+  return logger7;
+}
+var userAgentTrail = `octokit-core.js/${VERSION4} ${getUserAgent()}`;
+var Octokit = class {
+  static VERSION = VERSION4;
+  static defaults(defaults2) {
+    const OctokitWithDefaults = class extends this {
+      constructor(...args) {
+        const options = args[0] || {};
+        if (typeof defaults2 === "function") {
+          super(defaults2(options));
+          return;
+        }
+        super(
+          Object.assign(
+            {},
+            defaults2,
+            options,
+            options.userAgent && defaults2.userAgent ? {
+              userAgent: `${options.userAgent} ${defaults2.userAgent}`
+            } : null
+          )
+        );
+      }
+    };
+    return OctokitWithDefaults;
+  }
+  static plugins = [];
+  /**
+   * Attach a plugin (or many) to your Octokit instance.
+   *
+   * @example
+   * const API = Octokit.plugin(plugin1, plugin2, plugin3, ...)
+   */
+  static plugin(...newPlugins) {
+    const currentPlugins = this.plugins;
+    const NewOctokit = class extends this {
+      static plugins = currentPlugins.concat(
+        newPlugins.filter((plugin) => !currentPlugins.includes(plugin))
+      );
+    };
+    return NewOctokit;
+  }
+  constructor(options = {}) {
+    const hook2 = new before_after_hook_default.Collection();
+    const requestDefaults = {
+      baseUrl: request.endpoint.DEFAULTS.baseUrl,
+      headers: {},
+      request: Object.assign({}, options.request, {
+        // @ts-ignore internal usage only, no need to type
+        hook: hook2.bind(null, "request")
+      }),
+      mediaType: {
+        previews: [],
+        format: ""
+      }
+    };
+    requestDefaults.headers["user-agent"] = options.userAgent ? `${options.userAgent} ${userAgentTrail}` : userAgentTrail;
+    if (options.baseUrl) {
+      requestDefaults.baseUrl = options.baseUrl;
+    }
+    if (options.previews) {
+      requestDefaults.mediaType.previews = options.previews;
+    }
+    if (options.timeZone) {
+      requestDefaults.headers["time-zone"] = options.timeZone;
+    }
+    this.request = request.defaults(requestDefaults);
+    this.graphql = withCustomRequest(this.request).defaults(requestDefaults);
+    this.log = createLogger2(options.log);
+    this.hook = hook2;
+    if (!options.authStrategy) {
+      if (!options.auth) {
+        this.auth = async () => ({
+          type: "unauthenticated"
+        });
+      } else {
+        const auth2 = createTokenAuth(options.auth);
+        hook2.wrap("request", auth2.hook);
+        this.auth = auth2;
+      }
+    } else {
+      const { authStrategy, ...otherOptions } = options;
+      const auth2 = authStrategy(
+        Object.assign(
+          {
+            request: this.request,
+            log: this.log,
+            // we pass the current octokit instance as well as its constructor options
+            // to allow for authentication strategies that return a new octokit instance
+            // that shares the same internal state as the current one. The original
+            // requirement for this was the "event-octokit" authentication strategy
+            // of https://github.com/probot/octokit-auth-probot.
+            octokit: this,
+            octokitOptions: otherOptions
+          },
+          options.auth
+        )
+      );
+      hook2.wrap("request", auth2.hook);
+      this.auth = auth2;
+    }
+    const classConstructor = this.constructor;
+    for (let i = 0; i < classConstructor.plugins.length; ++i) {
+      Object.assign(this, classConstructor.plugins[i](this, options));
+    }
+  }
+  // assigned during constructor
+  request;
+  graphql;
+  log;
+  hook;
+  // TODO: type `octokit.auth` based on passed options.authStrategy
+  auth;
+};
+
+// node_modules/@octokit/plugin-rest-endpoint-methods/dist-src/version.js
+var VERSION5 = "17.0.0";
+
+// node_modules/@octokit/plugin-rest-endpoint-methods/dist-src/generated/endpoints.js
+var Endpoints = {
+  actions: {
+    addCustomLabelsToSelfHostedRunnerForOrg: [
+      "POST /orgs/{org}/actions/runners/{runner_id}/labels"
+    ],
+    addCustomLabelsToSelfHostedRunnerForRepo: [
+      "POST /repos/{owner}/{repo}/actions/runners/{runner_id}/labels"
+    ],
+    addRepoAccessToSelfHostedRunnerGroupInOrg: [
+      "PUT /orgs/{org}/actions/runner-groups/{runner_group_id}/repositories/{repository_id}"
+    ],
+    addSelectedRepoToOrgSecret: [
+      "PUT /orgs/{org}/actions/secrets/{secret_name}/repositories/{repository_id}"
+    ],
+    addSelectedRepoToOrgVariable: [
+      "PUT /orgs/{org}/actions/variables/{name}/repositories/{repository_id}"
+    ],
+    approveWorkflowRun: [
+      "POST /repos/{owner}/{repo}/actions/runs/{run_id}/approve"
+    ],
+    cancelWorkflowRun: [
+      "POST /repos/{owner}/{repo}/actions/runs/{run_id}/cancel"
+    ],
+    createEnvironmentVariable: [
+      "POST /repos/{owner}/{repo}/environments/{environment_name}/variables"
+    ],
+    createHostedRunnerForOrg: ["POST /orgs/{org}/actions/hosted-runners"],
+    createOrUpdateEnvironmentSecret: [
+      "PUT /repos/{owner}/{repo}/environments/{environment_name}/secrets/{secret_name}"
+    ],
+    createOrUpdateOrgSecret: ["PUT /orgs/{org}/actions/secrets/{secret_name}"],
+    createOrUpdateRepoSecret: [
+      "PUT /repos/{owner}/{repo}/actions/secrets/{secret_name}"
+    ],
+    createOrgVariable: ["POST /orgs/{org}/actions/variables"],
+    createRegistrationTokenForOrg: [
+      "POST /orgs/{org}/actions/runners/registration-token"
+    ],
+    createRegistrationTokenForRepo: [
+      "POST /repos/{owner}/{repo}/actions/runners/registration-token"
+    ],
+    createRemoveTokenForOrg: ["POST /orgs/{org}/actions/runners/remove-token"],
+    createRemoveTokenForRepo: [
+      "POST /repos/{owner}/{repo}/actions/runners/remove-token"
+    ],
+    createRepoVariable: ["POST /repos/{owner}/{repo}/actions/variables"],
+    createWorkflowDispatch: [
+      "POST /repos/{owner}/{repo}/actions/workflows/{workflow_id}/dispatches"
+    ],
+    deleteActionsCacheById: [
+      "DELETE /repos/{owner}/{repo}/actions/caches/{cache_id}"
+    ],
+    deleteActionsCacheByKey: [
+      "DELETE /repos/{owner}/{repo}/actions/caches{?key,ref}"
+    ],
+    deleteArtifact: [
+      "DELETE /repos/{owner}/{repo}/actions/artifacts/{artifact_id}"
+    ],
+    deleteCustomImageFromOrg: [
+      "DELETE /orgs/{org}/actions/hosted-runners/images/custom/{image_definition_id}"
+    ],
+    deleteCustomImageVersionFromOrg: [
+      "DELETE /orgs/{org}/actions/hosted-runners/images/custom/{image_definition_id}/versions/{version}"
+    ],
+    deleteEnvironmentSecret: [
+      "DELETE /repos/{owner}/{repo}/environments/{environment_name}/secrets/{secret_name}"
+    ],
+    deleteEnvironmentVariable: [
+      "DELETE /repos/{owner}/{repo}/environments/{environment_name}/variables/{name}"
+    ],
+    deleteHostedRunnerForOrg: [
+      "DELETE /orgs/{org}/actions/hosted-runners/{hosted_runner_id}"
+    ],
+    deleteOrgSecret: ["DELETE /orgs/{org}/actions/secrets/{secret_name}"],
+    deleteOrgVariable: ["DELETE /orgs/{org}/actions/variables/{name}"],
+    deleteRepoSecret: [
+      "DELETE /repos/{owner}/{repo}/actions/secrets/{secret_name}"
+    ],
+    deleteRepoVariable: [
+      "DELETE /repos/{owner}/{repo}/actions/variables/{name}"
+    ],
+    deleteSelfHostedRunnerFromOrg: [
+      "DELETE /orgs/{org}/actions/runners/{runner_id}"
+    ],
+    deleteSelfHostedRunnerFromRepo: [
+      "DELETE /repos/{owner}/{repo}/actions/runners/{runner_id}"
+    ],
+    deleteWorkflowRun: ["DELETE /repos/{owner}/{repo}/actions/runs/{run_id}"],
+    deleteWorkflowRunLogs: [
+      "DELETE /repos/{owner}/{repo}/actions/runs/{run_id}/logs"
+    ],
+    disableSelectedRepositoryGithubActionsOrganization: [
+      "DELETE /orgs/{org}/actions/permissions/repositories/{repository_id}"
+    ],
+    disableWorkflow: [
+      "PUT /repos/{owner}/{repo}/actions/workflows/{workflow_id}/disable"
+    ],
+    downloadArtifact: [
+      "GET /repos/{owner}/{repo}/actions/artifacts/{artifact_id}/{archive_format}"
+    ],
+    downloadJobLogsForWorkflowRun: [
+      "GET /repos/{owner}/{repo}/actions/jobs/{job_id}/logs"
+    ],
+    downloadWorkflowRunAttemptLogs: [
+      "GET /repos/{owner}/{repo}/actions/runs/{run_id}/attempts/{attempt_number}/logs"
+    ],
+    downloadWorkflowRunLogs: [
+      "GET /repos/{owner}/{repo}/actions/runs/{run_id}/logs"
+    ],
+    enableSelectedRepositoryGithubActionsOrganization: [
+      "PUT /orgs/{org}/actions/permissions/repositories/{repository_id}"
+    ],
+    enableWorkflow: [
+      "PUT /repos/{owner}/{repo}/actions/workflows/{workflow_id}/enable"
+    ],
+    forceCancelWorkflowRun: [
+      "POST /repos/{owner}/{repo}/actions/runs/{run_id}/force-cancel"
+    ],
+    generateRunnerJitconfigForOrg: [
+      "POST /orgs/{org}/actions/runners/generate-jitconfig"
+    ],
+    generateRunnerJitconfigForRepo: [
+      "POST /repos/{owner}/{repo}/actions/runners/generate-jitconfig"
+    ],
+    getActionsCacheList: ["GET /repos/{owner}/{repo}/actions/caches"],
+    getActionsCacheUsage: ["GET /repos/{owner}/{repo}/actions/cache/usage"],
+    getActionsCacheUsageByRepoForOrg: [
+      "GET /orgs/{org}/actions/cache/usage-by-repository"
+    ],
+    getActionsCacheUsageForOrg: ["GET /orgs/{org}/actions/cache/usage"],
+    getAllowedActionsOrganization: [
+      "GET /orgs/{org}/actions/permissions/selected-actions"
+    ],
+    getAllowedActionsRepository: [
+      "GET /repos/{owner}/{repo}/actions/permissions/selected-actions"
+    ],
+    getArtifact: ["GET /repos/{owner}/{repo}/actions/artifacts/{artifact_id}"],
+    getCustomImageForOrg: [
+      "GET /orgs/{org}/actions/hosted-runners/images/custom/{image_definition_id}"
+    ],
+    getCustomImageVersionForOrg: [
+      "GET /orgs/{org}/actions/hosted-runners/images/custom/{image_definition_id}/versions/{version}"
+    ],
+    getCustomOidcSubClaimForRepo: [
+      "GET /repos/{owner}/{repo}/actions/oidc/customization/sub"
+    ],
+    getEnvironmentPublicKey: [
+      "GET /repos/{owner}/{repo}/environments/{environment_name}/secrets/public-key"
+    ],
+    getEnvironmentSecret: [
+      "GET /repos/{owner}/{repo}/environments/{environment_name}/secrets/{secret_name}"
+    ],
+    getEnvironmentVariable: [
+      "GET /repos/{owner}/{repo}/environments/{environment_name}/variables/{name}"
+    ],
+    getGithubActionsDefaultWorkflowPermissionsOrganization: [
+      "GET /orgs/{org}/actions/permissions/workflow"
+    ],
+    getGithubActionsDefaultWorkflowPermissionsRepository: [
+      "GET /repos/{owner}/{repo}/actions/permissions/workflow"
+    ],
+    getGithubActionsPermissionsOrganization: [
+      "GET /orgs/{org}/actions/permissions"
+    ],
+    getGithubActionsPermissionsRepository: [
+      "GET /repos/{owner}/{repo}/actions/permissions"
+    ],
+    getHostedRunnerForOrg: [
+      "GET /orgs/{org}/actions/hosted-runners/{hosted_runner_id}"
+    ],
+    getHostedRunnersGithubOwnedImagesForOrg: [
+      "GET /orgs/{org}/actions/hosted-runners/images/github-owned"
+    ],
+    getHostedRunnersLimitsForOrg: [
+      "GET /orgs/{org}/actions/hosted-runners/limits"
+    ],
+    getHostedRunnersMachineSpecsForOrg: [
+      "GET /orgs/{org}/actions/hosted-runners/machine-sizes"
+    ],
+    getHostedRunnersPartnerImagesForOrg: [
+      "GET /orgs/{org}/actions/hosted-runners/images/partner"
+    ],
+    getHostedRunnersPlatformsForOrg: [
+      "GET /orgs/{org}/actions/hosted-runners/platforms"
+    ],
+    getJobForWorkflowRun: ["GET /repos/{owner}/{repo}/actions/jobs/{job_id}"],
+    getOrgPublicKey: ["GET /orgs/{org}/actions/secrets/public-key"],
+    getOrgSecret: ["GET /orgs/{org}/actions/secrets/{secret_name}"],
+    getOrgVariable: ["GET /orgs/{org}/actions/variables/{name}"],
+    getPendingDeploymentsForRun: [
+      "GET /repos/{owner}/{repo}/actions/runs/{run_id}/pending_deployments"
+    ],
+    getRepoPermissions: [
+      "GET /repos/{owner}/{repo}/actions/permissions",
+      {},
+      { renamed: ["actions", "getGithubActionsPermissionsRepository"] }
+    ],
+    getRepoPublicKey: ["GET /repos/{owner}/{repo}/actions/secrets/public-key"],
+    getRepoSecret: ["GET /repos/{owner}/{repo}/actions/secrets/{secret_name}"],
+    getRepoVariable: ["GET /repos/{owner}/{repo}/actions/variables/{name}"],
+    getReviewsForRun: [
+      "GET /repos/{owner}/{repo}/actions/runs/{run_id}/approvals"
+    ],
+    getSelfHostedRunnerForOrg: ["GET /orgs/{org}/actions/runners/{runner_id}"],
+    getSelfHostedRunnerForRepo: [
+      "GET /repos/{owner}/{repo}/actions/runners/{runner_id}"
+    ],
+    getWorkflow: ["GET /repos/{owner}/{repo}/actions/workflows/{workflow_id}"],
+    getWorkflowAccessToRepository: [
+      "GET /repos/{owner}/{repo}/actions/permissions/access"
+    ],
+    getWorkflowRun: ["GET /repos/{owner}/{repo}/actions/runs/{run_id}"],
+    getWorkflowRunAttempt: [
+      "GET /repos/{owner}/{repo}/actions/runs/{run_id}/attempts/{attempt_number}"
+    ],
+    getWorkflowRunUsage: [
+      "GET /repos/{owner}/{repo}/actions/runs/{run_id}/timing"
+    ],
+    getWorkflowUsage: [
+      "GET /repos/{owner}/{repo}/actions/workflows/{workflow_id}/timing"
+    ],
+    listArtifactsForRepo: ["GET /repos/{owner}/{repo}/actions/artifacts"],
+    listCustomImageVersionsForOrg: [
+      "GET /orgs/{org}/actions/hosted-runners/images/custom/{image_definition_id}/versions"
+    ],
+    listCustomImagesForOrg: [
+      "GET /orgs/{org}/actions/hosted-runners/images/custom"
+    ],
+    listEnvironmentSecrets: [
+      "GET /repos/{owner}/{repo}/environments/{environment_name}/secrets"
+    ],
+    listEnvironmentVariables: [
+      "GET /repos/{owner}/{repo}/environments/{environment_name}/variables"
+    ],
+    listGithubHostedRunnersInGroupForOrg: [
+      "GET /orgs/{org}/actions/runner-groups/{runner_group_id}/hosted-runners"
+    ],
+    listHostedRunnersForOrg: ["GET /orgs/{org}/actions/hosted-runners"],
+    listJobsForWorkflowRun: [
+      "GET /repos/{owner}/{repo}/actions/runs/{run_id}/jobs"
+    ],
+    listJobsForWorkflowRunAttempt: [
+      "GET /repos/{owner}/{repo}/actions/runs/{run_id}/attempts/{attempt_number}/jobs"
+    ],
+    listLabelsForSelfHostedRunnerForOrg: [
+      "GET /orgs/{org}/actions/runners/{runner_id}/labels"
+    ],
+    listLabelsForSelfHostedRunnerForRepo: [
+      "GET /repos/{owner}/{repo}/actions/runners/{runner_id}/labels"
+    ],
+    listOrgSecrets: ["GET /orgs/{org}/actions/secrets"],
+    listOrgVariables: ["GET /orgs/{org}/actions/variables"],
+    listRepoOrganizationSecrets: [
+      "GET /repos/{owner}/{repo}/actions/organization-secrets"
+    ],
+    listRepoOrganizationVariables: [
+      "GET /repos/{owner}/{repo}/actions/organization-variables"
+    ],
+    listRepoSecrets: ["GET /repos/{owner}/{repo}/actions/secrets"],
+    listRepoVariables: ["GET /repos/{owner}/{repo}/actions/variables"],
+    listRepoWorkflows: ["GET /repos/{owner}/{repo}/actions/workflows"],
+    listRunnerApplicationsForOrg: ["GET /orgs/{org}/actions/runners/downloads"],
+    listRunnerApplicationsForRepo: [
+      "GET /repos/{owner}/{repo}/actions/runners/downloads"
+    ],
+    listSelectedReposForOrgSecret: [
+      "GET /orgs/{org}/actions/secrets/{secret_name}/repositories"
+    ],
+    listSelectedReposForOrgVariable: [
+      "GET /orgs/{org}/actions/variables/{name}/repositories"
+    ],
+    listSelectedRepositoriesEnabledGithubActionsOrganization: [
+      "GET /orgs/{org}/actions/permissions/repositories"
+    ],
+    listSelfHostedRunnersForOrg: ["GET /orgs/{org}/actions/runners"],
+    listSelfHostedRunnersForRepo: ["GET /repos/{owner}/{repo}/actions/runners"],
+    listWorkflowRunArtifacts: [
+      "GET /repos/{owner}/{repo}/actions/runs/{run_id}/artifacts"
+    ],
+    listWorkflowRuns: [
+      "GET /repos/{owner}/{repo}/actions/workflows/{workflow_id}/runs"
+    ],
+    listWorkflowRunsForRepo: ["GET /repos/{owner}/{repo}/actions/runs"],
+    reRunJobForWorkflowRun: [
+      "POST /repos/{owner}/{repo}/actions/jobs/{job_id}/rerun"
+    ],
+    reRunWorkflow: ["POST /repos/{owner}/{repo}/actions/runs/{run_id}/rerun"],
+    reRunWorkflowFailedJobs: [
+      "POST /repos/{owner}/{repo}/actions/runs/{run_id}/rerun-failed-jobs"
+    ],
+    removeAllCustomLabelsFromSelfHostedRunnerForOrg: [
+      "DELETE /orgs/{org}/actions/runners/{runner_id}/labels"
+    ],
+    removeAllCustomLabelsFromSelfHostedRunnerForRepo: [
+      "DELETE /repos/{owner}/{repo}/actions/runners/{runner_id}/labels"
+    ],
+    removeCustomLabelFromSelfHostedRunnerForOrg: [
+      "DELETE /orgs/{org}/actions/runners/{runner_id}/labels/{name}"
+    ],
+    removeCustomLabelFromSelfHostedRunnerForRepo: [
+      "DELETE /repos/{owner}/{repo}/actions/runners/{runner_id}/labels/{name}"
+    ],
+    removeSelectedRepoFromOrgSecret: [
+      "DELETE /orgs/{org}/actions/secrets/{secret_name}/repositories/{repository_id}"
+    ],
+    removeSelectedRepoFromOrgVariable: [
+      "DELETE /orgs/{org}/actions/variables/{name}/repositories/{repository_id}"
+    ],
+    reviewCustomGatesForRun: [
+      "POST /repos/{owner}/{repo}/actions/runs/{run_id}/deployment_protection_rule"
+    ],
+    reviewPendingDeploymentsForRun: [
+      "POST /repos/{owner}/{repo}/actions/runs/{run_id}/pending_deployments"
+    ],
+    setAllowedActionsOrganization: [
+      "PUT /orgs/{org}/actions/permissions/selected-actions"
+    ],
+    setAllowedActionsRepository: [
+      "PUT /repos/{owner}/{repo}/actions/permissions/selected-actions"
+    ],
+    setCustomLabelsForSelfHostedRunnerForOrg: [
+      "PUT /orgs/{org}/actions/runners/{runner_id}/labels"
+    ],
+    setCustomLabelsForSelfHostedRunnerForRepo: [
+      "PUT /repos/{owner}/{repo}/actions/runners/{runner_id}/labels"
+    ],
+    setCustomOidcSubClaimForRepo: [
+      "PUT /repos/{owner}/{repo}/actions/oidc/customization/sub"
+    ],
+    setGithubActionsDefaultWorkflowPermissionsOrganization: [
+      "PUT /orgs/{org}/actions/permissions/workflow"
+    ],
+    setGithubActionsDefaultWorkflowPermissionsRepository: [
+      "PUT /repos/{owner}/{repo}/actions/permissions/workflow"
+    ],
+    setGithubActionsPermissionsOrganization: [
+      "PUT /orgs/{org}/actions/permissions"
+    ],
+    setGithubActionsPermissionsRepository: [
+      "PUT /repos/{owner}/{repo}/actions/permissions"
+    ],
+    setSelectedReposForOrgSecret: [
+      "PUT /orgs/{org}/actions/secrets/{secret_name}/repositories"
+    ],
+    setSelectedReposForOrgVariable: [
+      "PUT /orgs/{org}/actions/variables/{name}/repositories"
+    ],
+    setSelectedRepositoriesEnabledGithubActionsOrganization: [
+      "PUT /orgs/{org}/actions/permissions/repositories"
+    ],
+    setWorkflowAccessToRepository: [
+      "PUT /repos/{owner}/{repo}/actions/permissions/access"
+    ],
+    updateEnvironmentVariable: [
+      "PATCH /repos/{owner}/{repo}/environments/{environment_name}/variables/{name}"
+    ],
+    updateHostedRunnerForOrg: [
+      "PATCH /orgs/{org}/actions/hosted-runners/{hosted_runner_id}"
+    ],
+    updateOrgVariable: ["PATCH /orgs/{org}/actions/variables/{name}"],
+    updateRepoVariable: [
+      "PATCH /repos/{owner}/{repo}/actions/variables/{name}"
+    ]
+  },
+  activity: {
+    checkRepoIsStarredByAuthenticatedUser: ["GET /user/starred/{owner}/{repo}"],
+    deleteRepoSubscription: ["DELETE /repos/{owner}/{repo}/subscription"],
+    deleteThreadSubscription: [
+      "DELETE /notifications/threads/{thread_id}/subscription"
+    ],
+    getFeeds: ["GET /feeds"],
+    getRepoSubscription: ["GET /repos/{owner}/{repo}/subscription"],
+    getThread: ["GET /notifications/threads/{thread_id}"],
+    getThreadSubscriptionForAuthenticatedUser: [
+      "GET /notifications/threads/{thread_id}/subscription"
+    ],
+    listEventsForAuthenticatedUser: ["GET /users/{username}/events"],
+    listNotificationsForAuthenticatedUser: ["GET /notifications"],
+    listOrgEventsForAuthenticatedUser: [
+      "GET /users/{username}/events/orgs/{org}"
+    ],
+    listPublicEvents: ["GET /events"],
+    listPublicEventsForRepoNetwork: ["GET /networks/{owner}/{repo}/events"],
+    listPublicEventsForUser: ["GET /users/{username}/events/public"],
+    listPublicOrgEvents: ["GET /orgs/{org}/events"],
+    listReceivedEventsForUser: ["GET /users/{username}/received_events"],
+    listReceivedPublicEventsForUser: [
+      "GET /users/{username}/received_events/public"
+    ],
+    listRepoEvents: ["GET /repos/{owner}/{repo}/events"],
+    listRepoNotificationsForAuthenticatedUser: [
+      "GET /repos/{owner}/{repo}/notifications"
+    ],
+    listReposStarredByAuthenticatedUser: ["GET /user/starred"],
+    listReposStarredByUser: ["GET /users/{username}/starred"],
+    listReposWatchedByUser: ["GET /users/{username}/subscriptions"],
+    listStargazersForRepo: ["GET /repos/{owner}/{repo}/stargazers"],
+    listWatchedReposForAuthenticatedUser: ["GET /user/subscriptions"],
+    listWatchersForRepo: ["GET /repos/{owner}/{repo}/subscribers"],
+    markNotificationsAsRead: ["PUT /notifications"],
+    markRepoNotificationsAsRead: ["PUT /repos/{owner}/{repo}/notifications"],
+    markThreadAsDone: ["DELETE /notifications/threads/{thread_id}"],
+    markThreadAsRead: ["PATCH /notifications/threads/{thread_id}"],
+    setRepoSubscription: ["PUT /repos/{owner}/{repo}/subscription"],
+    setThreadSubscription: [
+      "PUT /notifications/threads/{thread_id}/subscription"
+    ],
+    starRepoForAuthenticatedUser: ["PUT /user/starred/{owner}/{repo}"],
+    unstarRepoForAuthenticatedUser: ["DELETE /user/starred/{owner}/{repo}"]
+  },
+  apps: {
+    addRepoToInstallation: [
+      "PUT /user/installations/{installation_id}/repositories/{repository_id}",
+      {},
+      { renamed: ["apps", "addRepoToInstallationForAuthenticatedUser"] }
+    ],
+    addRepoToInstallationForAuthenticatedUser: [
+      "PUT /user/installations/{installation_id}/repositories/{repository_id}"
+    ],
+    checkToken: ["POST /applications/{client_id}/token"],
+    createFromManifest: ["POST /app-manifests/{code}/conversions"],
+    createInstallationAccessToken: [
+      "POST /app/installations/{installation_id}/access_tokens"
+    ],
+    deleteAuthorization: ["DELETE /applications/{client_id}/grant"],
+    deleteInstallation: ["DELETE /app/installations/{installation_id}"],
+    deleteToken: ["DELETE /applications/{client_id}/token"],
+    getAuthenticated: ["GET /app"],
+    getBySlug: ["GET /apps/{app_slug}"],
+    getInstallation: ["GET /app/installations/{installation_id}"],
+    getOrgInstallation: ["GET /orgs/{org}/installation"],
+    getRepoInstallation: ["GET /repos/{owner}/{repo}/installation"],
+    getSubscriptionPlanForAccount: [
+      "GET /marketplace_listing/accounts/{account_id}"
+    ],
+    getSubscriptionPlanForAccountStubbed: [
+      "GET /marketplace_listing/stubbed/accounts/{account_id}"
+    ],
+    getUserInstallation: ["GET /users/{username}/installation"],
+    getWebhookConfigForApp: ["GET /app/hook/config"],
+    getWebhookDelivery: ["GET /app/hook/deliveries/{delivery_id}"],
+    listAccountsForPlan: ["GET /marketplace_listing/plans/{plan_id}/accounts"],
+    listAccountsForPlanStubbed: [
+      "GET /marketplace_listing/stubbed/plans/{plan_id}/accounts"
+    ],
+    listInstallationReposForAuthenticatedUser: [
+      "GET /user/installations/{installation_id}/repositories"
+    ],
+    listInstallationRequestsForAuthenticatedApp: [
+      "GET /app/installation-requests"
+    ],
+    listInstallations: ["GET /app/installations"],
+    listInstallationsForAuthenticatedUser: ["GET /user/installations"],
+    listPlans: ["GET /marketplace_listing/plans"],
+    listPlansStubbed: ["GET /marketplace_listing/stubbed/plans"],
+    listReposAccessibleToInstallation: ["GET /installation/repositories"],
+    listSubscriptionsForAuthenticatedUser: ["GET /user/marketplace_purchases"],
+    listSubscriptionsForAuthenticatedUserStubbed: [
+      "GET /user/marketplace_purchases/stubbed"
+    ],
+    listWebhookDeliveries: ["GET /app/hook/deliveries"],
+    redeliverWebhookDelivery: [
+      "POST /app/hook/deliveries/{delivery_id}/attempts"
+    ],
+    removeRepoFromInstallation: [
+      "DELETE /user/installations/{installation_id}/repositories/{repository_id}",
+      {},
+      { renamed: ["apps", "removeRepoFromInstallationForAuthenticatedUser"] }
+    ],
+    removeRepoFromInstallationForAuthenticatedUser: [
+      "DELETE /user/installations/{installation_id}/repositories/{repository_id}"
+    ],
+    resetToken: ["PATCH /applications/{client_id}/token"],
+    revokeInstallationAccessToken: ["DELETE /installation/token"],
+    scopeToken: ["POST /applications/{client_id}/token/scoped"],
+    suspendInstallation: ["PUT /app/installations/{installation_id}/suspended"],
+    unsuspendInstallation: [
+      "DELETE /app/installations/{installation_id}/suspended"
+    ],
+    updateWebhookConfigForApp: ["PATCH /app/hook/config"]
+  },
+  billing: {
+    getGithubActionsBillingOrg: ["GET /orgs/{org}/settings/billing/actions"],
+    getGithubActionsBillingUser: [
+      "GET /users/{username}/settings/billing/actions"
+    ],
+    getGithubBillingPremiumRequestUsageReportOrg: [
+      "GET /organizations/{org}/settings/billing/premium_request/usage"
+    ],
+    getGithubBillingPremiumRequestUsageReportUser: [
+      "GET /users/{username}/settings/billing/premium_request/usage"
+    ],
+    getGithubBillingUsageReportOrg: [
+      "GET /organizations/{org}/settings/billing/usage"
+    ],
+    getGithubBillingUsageReportUser: [
+      "GET /users/{username}/settings/billing/usage"
+    ],
+    getGithubPackagesBillingOrg: ["GET /orgs/{org}/settings/billing/packages"],
+    getGithubPackagesBillingUser: [
+      "GET /users/{username}/settings/billing/packages"
+    ],
+    getSharedStorageBillingOrg: [
+      "GET /orgs/{org}/settings/billing/shared-storage"
+    ],
+    getSharedStorageBillingUser: [
+      "GET /users/{username}/settings/billing/shared-storage"
+    ]
+  },
+  campaigns: {
+    createCampaign: ["POST /orgs/{org}/campaigns"],
+    deleteCampaign: ["DELETE /orgs/{org}/campaigns/{campaign_number}"],
+    getCampaignSummary: ["GET /orgs/{org}/campaigns/{campaign_number}"],
+    listOrgCampaigns: ["GET /orgs/{org}/campaigns"],
+    updateCampaign: ["PATCH /orgs/{org}/campaigns/{campaign_number}"]
+  },
+  checks: {
+    create: ["POST /repos/{owner}/{repo}/check-runs"],
+    createSuite: ["POST /repos/{owner}/{repo}/check-suites"],
+    get: ["GET /repos/{owner}/{repo}/check-runs/{check_run_id}"],
+    getSuite: ["GET /repos/{owner}/{repo}/check-suites/{check_suite_id}"],
+    listAnnotations: [
+      "GET /repos/{owner}/{repo}/check-runs/{check_run_id}/annotations"
+    ],
+    listForRef: ["GET /repos/{owner}/{repo}/commits/{ref}/check-runs"],
+    listForSuite: [
+      "GET /repos/{owner}/{repo}/check-suites/{check_suite_id}/check-runs"
+    ],
+    listSuitesForRef: ["GET /repos/{owner}/{repo}/commits/{ref}/check-suites"],
+    rerequestRun: [
+      "POST /repos/{owner}/{repo}/check-runs/{check_run_id}/rerequest"
+    ],
+    rerequestSuite: [
+      "POST /repos/{owner}/{repo}/check-suites/{check_suite_id}/rerequest"
+    ],
+    setSuitesPreferences: [
+      "PATCH /repos/{owner}/{repo}/check-suites/preferences"
+    ],
+    update: ["PATCH /repos/{owner}/{repo}/check-runs/{check_run_id}"]
+  },
+  codeScanning: {
+    commitAutofix: [
+      "POST /repos/{owner}/{repo}/code-scanning/alerts/{alert_number}/autofix/commits"
+    ],
+    createAutofix: [
+      "POST /repos/{owner}/{repo}/code-scanning/alerts/{alert_number}/autofix"
+    ],
+    createVariantAnalysis: [
+      "POST /repos/{owner}/{repo}/code-scanning/codeql/variant-analyses"
+    ],
+    deleteAnalysis: [
+      "DELETE /repos/{owner}/{repo}/code-scanning/analyses/{analysis_id}{?confirm_delete}"
+    ],
+    deleteCodeqlDatabase: [
+      "DELETE /repos/{owner}/{repo}/code-scanning/codeql/databases/{language}"
+    ],
+    getAlert: [
+      "GET /repos/{owner}/{repo}/code-scanning/alerts/{alert_number}",
+      {},
+      { renamedParameters: { alert_id: "alert_number" } }
+    ],
+    getAnalysis: [
+      "GET /repos/{owner}/{repo}/code-scanning/analyses/{analysis_id}"
+    ],
+    getAutofix: [
+      "GET /repos/{owner}/{repo}/code-scanning/alerts/{alert_number}/autofix"
+    ],
+    getCodeqlDatabase: [
+      "GET /repos/{owner}/{repo}/code-scanning/codeql/databases/{language}"
+    ],
+    getDefaultSetup: ["GET /repos/{owner}/{repo}/code-scanning/default-setup"],
+    getSarif: ["GET /repos/{owner}/{repo}/code-scanning/sarifs/{sarif_id}"],
+    getVariantAnalysis: [
+      "GET /repos/{owner}/{repo}/code-scanning/codeql/variant-analyses/{codeql_variant_analysis_id}"
+    ],
+    getVariantAnalysisRepoTask: [
+      "GET /repos/{owner}/{repo}/code-scanning/codeql/variant-analyses/{codeql_variant_analysis_id}/repos/{repo_owner}/{repo_name}"
+    ],
+    listAlertInstances: [
+      "GET /repos/{owner}/{repo}/code-scanning/alerts/{alert_number}/instances"
+    ],
+    listAlertsForOrg: ["GET /orgs/{org}/code-scanning/alerts"],
+    listAlertsForRepo: ["GET /repos/{owner}/{repo}/code-scanning/alerts"],
+    listAlertsInstances: [
+      "GET /repos/{owner}/{repo}/code-scanning/alerts/{alert_number}/instances",
+      {},
+      { renamed: ["codeScanning", "listAlertInstances"] }
+    ],
+    listCodeqlDatabases: [
+      "GET /repos/{owner}/{repo}/code-scanning/codeql/databases"
+    ],
+    listRecentAnalyses: ["GET /repos/{owner}/{repo}/code-scanning/analyses"],
+    updateAlert: [
+      "PATCH /repos/{owner}/{repo}/code-scanning/alerts/{alert_number}"
+    ],
+    updateDefaultSetup: [
+      "PATCH /repos/{owner}/{repo}/code-scanning/default-setup"
+    ],
+    uploadSarif: ["POST /repos/{owner}/{repo}/code-scanning/sarifs"]
+  },
+  codeSecurity: {
+    attachConfiguration: [
+      "POST /orgs/{org}/code-security/configurations/{configuration_id}/attach"
+    ],
+    attachEnterpriseConfiguration: [
+      "POST /enterprises/{enterprise}/code-security/configurations/{configuration_id}/attach"
+    ],
+    createConfiguration: ["POST /orgs/{org}/code-security/configurations"],
+    createConfigurationForEnterprise: [
+      "POST /enterprises/{enterprise}/code-security/configurations"
+    ],
+    deleteConfiguration: [
+      "DELETE /orgs/{org}/code-security/configurations/{configuration_id}"
+    ],
+    deleteConfigurationForEnterprise: [
+      "DELETE /enterprises/{enterprise}/code-security/configurations/{configuration_id}"
+    ],
+    detachConfiguration: [
+      "DELETE /orgs/{org}/code-security/configurations/detach"
+    ],
+    getConfiguration: [
+      "GET /orgs/{org}/code-security/configurations/{configuration_id}"
+    ],
+    getConfigurationForRepository: [
+      "GET /repos/{owner}/{repo}/code-security-configuration"
+    ],
+    getConfigurationsForEnterprise: [
+      "GET /enterprises/{enterprise}/code-security/configurations"
+    ],
+    getConfigurationsForOrg: ["GET /orgs/{org}/code-security/configurations"],
+    getDefaultConfigurations: [
+      "GET /orgs/{org}/code-security/configurations/defaults"
+    ],
+    getDefaultConfigurationsForEnterprise: [
+      "GET /enterprises/{enterprise}/code-security/configurations/defaults"
+    ],
+    getRepositoriesForConfiguration: [
+      "GET /orgs/{org}/code-security/configurations/{configuration_id}/repositories"
+    ],
+    getRepositoriesForEnterpriseConfiguration: [
+      "GET /enterprises/{enterprise}/code-security/configurations/{configuration_id}/repositories"
+    ],
+    getSingleConfigurationForEnterprise: [
+      "GET /enterprises/{enterprise}/code-security/configurations/{configuration_id}"
+    ],
+    setConfigurationAsDefault: [
+      "PUT /orgs/{org}/code-security/configurations/{configuration_id}/defaults"
+    ],
+    setConfigurationAsDefaultForEnterprise: [
+      "PUT /enterprises/{enterprise}/code-security/configurations/{configuration_id}/defaults"
+    ],
+    updateConfiguration: [
+      "PATCH /orgs/{org}/code-security/configurations/{configuration_id}"
+    ],
+    updateEnterpriseConfiguration: [
+      "PATCH /enterprises/{enterprise}/code-security/configurations/{configuration_id}"
+    ]
+  },
+  codesOfConduct: {
+    getAllCodesOfConduct: ["GET /codes_of_conduct"],
+    getConductCode: ["GET /codes_of_conduct/{key}"]
+  },
+  codespaces: {
+    addRepositoryForSecretForAuthenticatedUser: [
+      "PUT /user/codespaces/secrets/{secret_name}/repositories/{repository_id}"
+    ],
+    addSelectedRepoToOrgSecret: [
+      "PUT /orgs/{org}/codespaces/secrets/{secret_name}/repositories/{repository_id}"
+    ],
+    checkPermissionsForDevcontainer: [
+      "GET /repos/{owner}/{repo}/codespaces/permissions_check"
+    ],
+    codespaceMachinesForAuthenticatedUser: [
+      "GET /user/codespaces/{codespace_name}/machines"
+    ],
+    createForAuthenticatedUser: ["POST /user/codespaces"],
+    createOrUpdateOrgSecret: [
+      "PUT /orgs/{org}/codespaces/secrets/{secret_name}"
+    ],
+    createOrUpdateRepoSecret: [
+      "PUT /repos/{owner}/{repo}/codespaces/secrets/{secret_name}"
+    ],
+    createOrUpdateSecretForAuthenticatedUser: [
+      "PUT /user/codespaces/secrets/{secret_name}"
+    ],
+    createWithPrForAuthenticatedUser: [
+      "POST /repos/{owner}/{repo}/pulls/{pull_number}/codespaces"
+    ],
+    createWithRepoForAuthenticatedUser: [
+      "POST /repos/{owner}/{repo}/codespaces"
+    ],
+    deleteForAuthenticatedUser: ["DELETE /user/codespaces/{codespace_name}"],
+    deleteFromOrganization: [
+      "DELETE /orgs/{org}/members/{username}/codespaces/{codespace_name}"
+    ],
+    deleteOrgSecret: ["DELETE /orgs/{org}/codespaces/secrets/{secret_name}"],
+    deleteRepoSecret: [
+      "DELETE /repos/{owner}/{repo}/codespaces/secrets/{secret_name}"
+    ],
+    deleteSecretForAuthenticatedUser: [
+      "DELETE /user/codespaces/secrets/{secret_name}"
+    ],
+    exportForAuthenticatedUser: [
+      "POST /user/codespaces/{codespace_name}/exports"
+    ],
+    getCodespacesForUserInOrg: [
+      "GET /orgs/{org}/members/{username}/codespaces"
+    ],
+    getExportDetailsForAuthenticatedUser: [
+      "GET /user/codespaces/{codespace_name}/exports/{export_id}"
+    ],
+    getForAuthenticatedUser: ["GET /user/codespaces/{codespace_name}"],
+    getOrgPublicKey: ["GET /orgs/{org}/codespaces/secrets/public-key"],
+    getOrgSecret: ["GET /orgs/{org}/codespaces/secrets/{secret_name}"],
+    getPublicKeyForAuthenticatedUser: [
+      "GET /user/codespaces/secrets/public-key"
+    ],
+    getRepoPublicKey: [
+      "GET /repos/{owner}/{repo}/codespaces/secrets/public-key"
+    ],
+    getRepoSecret: [
+      "GET /repos/{owner}/{repo}/codespaces/secrets/{secret_name}"
+    ],
+    getSecretForAuthenticatedUser: [
+      "GET /user/codespaces/secrets/{secret_name}"
+    ],
+    listDevcontainersInRepositoryForAuthenticatedUser: [
+      "GET /repos/{owner}/{repo}/codespaces/devcontainers"
+    ],
+    listForAuthenticatedUser: ["GET /user/codespaces"],
+    listInOrganization: [
+      "GET /orgs/{org}/codespaces",
+      {},
+      { renamedParameters: { org_id: "org" } }
+    ],
+    listInRepositoryForAuthenticatedUser: [
+      "GET /repos/{owner}/{repo}/codespaces"
+    ],
+    listOrgSecrets: ["GET /orgs/{org}/codespaces/secrets"],
+    listRepoSecrets: ["GET /repos/{owner}/{repo}/codespaces/secrets"],
+    listRepositoriesForSecretForAuthenticatedUser: [
+      "GET /user/codespaces/secrets/{secret_name}/repositories"
+    ],
+    listSecretsForAuthenticatedUser: ["GET /user/codespaces/secrets"],
+    listSelectedReposForOrgSecret: [
+      "GET /orgs/{org}/codespaces/secrets/{secret_name}/repositories"
+    ],
+    preFlightWithRepoForAuthenticatedUser: [
+      "GET /repos/{owner}/{repo}/codespaces/new"
+    ],
+    publishForAuthenticatedUser: [
+      "POST /user/codespaces/{codespace_name}/publish"
+    ],
+    removeRepositoryForSecretForAuthenticatedUser: [
+      "DELETE /user/codespaces/secrets/{secret_name}/repositories/{repository_id}"
+    ],
+    removeSelectedRepoFromOrgSecret: [
+      "DELETE /orgs/{org}/codespaces/secrets/{secret_name}/repositories/{repository_id}"
+    ],
+    repoMachinesForAuthenticatedUser: [
+      "GET /repos/{owner}/{repo}/codespaces/machines"
+    ],
+    setRepositoriesForSecretForAuthenticatedUser: [
+      "PUT /user/codespaces/secrets/{secret_name}/repositories"
+    ],
+    setSelectedReposForOrgSecret: [
+      "PUT /orgs/{org}/codespaces/secrets/{secret_name}/repositories"
+    ],
+    startForAuthenticatedUser: ["POST /user/codespaces/{codespace_name}/start"],
+    stopForAuthenticatedUser: ["POST /user/codespaces/{codespace_name}/stop"],
+    stopInOrganization: [
+      "POST /orgs/{org}/members/{username}/codespaces/{codespace_name}/stop"
+    ],
+    updateForAuthenticatedUser: ["PATCH /user/codespaces/{codespace_name}"]
+  },
+  copilot: {
+    addCopilotSeatsForTeams: [
+      "POST /orgs/{org}/copilot/billing/selected_teams"
+    ],
+    addCopilotSeatsForUsers: [
+      "POST /orgs/{org}/copilot/billing/selected_users"
+    ],
+    cancelCopilotSeatAssignmentForTeams: [
+      "DELETE /orgs/{org}/copilot/billing/selected_teams"
+    ],
+    cancelCopilotSeatAssignmentForUsers: [
+      "DELETE /orgs/{org}/copilot/billing/selected_users"
+    ],
+    copilotMetricsForOrganization: ["GET /orgs/{org}/copilot/metrics"],
+    copilotMetricsForTeam: ["GET /orgs/{org}/team/{team_slug}/copilot/metrics"],
+    getCopilotOrganizationDetails: ["GET /orgs/{org}/copilot/billing"],
+    getCopilotSeatDetailsForUser: [
+      "GET /orgs/{org}/members/{username}/copilot"
+    ],
+    listCopilotSeats: ["GET /orgs/{org}/copilot/billing/seats"]
+  },
+  credentials: { revoke: ["POST /credentials/revoke"] },
+  dependabot: {
+    addSelectedRepoToOrgSecret: [
+      "PUT /orgs/{org}/dependabot/secrets/{secret_name}/repositories/{repository_id}"
+    ],
+    createOrUpdateOrgSecret: [
+      "PUT /orgs/{org}/dependabot/secrets/{secret_name}"
+    ],
+    createOrUpdateRepoSecret: [
+      "PUT /repos/{owner}/{repo}/dependabot/secrets/{secret_name}"
+    ],
+    deleteOrgSecret: ["DELETE /orgs/{org}/dependabot/secrets/{secret_name}"],
+    deleteRepoSecret: [
+      "DELETE /repos/{owner}/{repo}/dependabot/secrets/{secret_name}"
+    ],
+    getAlert: ["GET /repos/{owner}/{repo}/dependabot/alerts/{alert_number}"],
+    getOrgPublicKey: ["GET /orgs/{org}/dependabot/secrets/public-key"],
+    getOrgSecret: ["GET /orgs/{org}/dependabot/secrets/{secret_name}"],
+    getRepoPublicKey: [
+      "GET /repos/{owner}/{repo}/dependabot/secrets/public-key"
+    ],
+    getRepoSecret: [
+      "GET /repos/{owner}/{repo}/dependabot/secrets/{secret_name}"
+    ],
+    listAlertsForEnterprise: [
+      "GET /enterprises/{enterprise}/dependabot/alerts"
+    ],
+    listAlertsForOrg: ["GET /orgs/{org}/dependabot/alerts"],
+    listAlertsForRepo: ["GET /repos/{owner}/{repo}/dependabot/alerts"],
+    listOrgSecrets: ["GET /orgs/{org}/dependabot/secrets"],
+    listRepoSecrets: ["GET /repos/{owner}/{repo}/dependabot/secrets"],
+    listSelectedReposForOrgSecret: [
+      "GET /orgs/{org}/dependabot/secrets/{secret_name}/repositories"
+    ],
+    removeSelectedRepoFromOrgSecret: [
+      "DELETE /orgs/{org}/dependabot/secrets/{secret_name}/repositories/{repository_id}"
+    ],
+    repositoryAccessForOrg: [
+      "GET /organizations/{org}/dependabot/repository-access"
+    ],
+    setRepositoryAccessDefaultLevel: [
+      "PUT /organizations/{org}/dependabot/repository-access/default-level"
+    ],
+    setSelectedReposForOrgSecret: [
+      "PUT /orgs/{org}/dependabot/secrets/{secret_name}/repositories"
+    ],
+    updateAlert: [
+      "PATCH /repos/{owner}/{repo}/dependabot/alerts/{alert_number}"
+    ],
+    updateRepositoryAccessForOrg: [
+      "PATCH /organizations/{org}/dependabot/repository-access"
+    ]
+  },
+  dependencyGraph: {
+    createRepositorySnapshot: [
+      "POST /repos/{owner}/{repo}/dependency-graph/snapshots"
+    ],
+    diffRange: [
+      "GET /repos/{owner}/{repo}/dependency-graph/compare/{basehead}"
+    ],
+    exportSbom: ["GET /repos/{owner}/{repo}/dependency-graph/sbom"]
+  },
+  emojis: { get: ["GET /emojis"] },
+  enterpriseTeamMemberships: {
+    add: [
+      "PUT /enterprises/{enterprise}/teams/{enterprise-team}/memberships/{username}"
+    ],
+    bulkAdd: [
+      "POST /enterprises/{enterprise}/teams/{enterprise-team}/memberships/add"
+    ],
+    bulkRemove: [
+      "POST /enterprises/{enterprise}/teams/{enterprise-team}/memberships/remove"
+    ],
+    get: [
+      "GET /enterprises/{enterprise}/teams/{enterprise-team}/memberships/{username}"
+    ],
+    list: ["GET /enterprises/{enterprise}/teams/{enterprise-team}/memberships"],
+    remove: [
+      "DELETE /enterprises/{enterprise}/teams/{enterprise-team}/memberships/{username}"
+    ]
+  },
+  enterpriseTeamOrganizations: {
+    add: [
+      "PUT /enterprises/{enterprise}/teams/{enterprise-team}/organizations/{org}"
+    ],
+    bulkAdd: [
+      "POST /enterprises/{enterprise}/teams/{enterprise-team}/organizations/add"
+    ],
+    bulkRemove: [
+      "POST /enterprises/{enterprise}/teams/{enterprise-team}/organizations/remove"
+    ],
+    delete: [
+      "DELETE /enterprises/{enterprise}/teams/{enterprise-team}/organizations/{org}"
+    ],
+    getAssignment: [
+      "GET /enterprises/{enterprise}/teams/{enterprise-team}/organizations/{org}"
+    ],
+    getAssignments: [
+      "GET /enterprises/{enterprise}/teams/{enterprise-team}/organizations"
+    ]
+  },
+  enterpriseTeams: {
+    create: ["POST /enterprises/{enterprise}/teams"],
+    delete: ["DELETE /enterprises/{enterprise}/teams/{team_slug}"],
+    get: ["GET /enterprises/{enterprise}/teams/{team_slug}"],
+    list: ["GET /enterprises/{enterprise}/teams"],
+    update: ["PATCH /enterprises/{enterprise}/teams/{team_slug}"]
+  },
+  gists: {
+    checkIsStarred: ["GET /gists/{gist_id}/star"],
+    create: ["POST /gists"],
+    createComment: ["POST /gists/{gist_id}/comments"],
+    delete: ["DELETE /gists/{gist_id}"],
+    deleteComment: ["DELETE /gists/{gist_id}/comments/{comment_id}"],
+    fork: ["POST /gists/{gist_id}/forks"],
+    get: ["GET /gists/{gist_id}"],
+    getComment: ["GET /gists/{gist_id}/comments/{comment_id}"],
+    getRevision: ["GET /gists/{gist_id}/{sha}"],
+    list: ["GET /gists"],
+    listComments: ["GET /gists/{gist_id}/comments"],
+    listCommits: ["GET /gists/{gist_id}/commits"],
+    listForUser: ["GET /users/{username}/gists"],
+    listForks: ["GET /gists/{gist_id}/forks"],
+    listPublic: ["GET /gists/public"],
+    listStarred: ["GET /gists/starred"],
+    star: ["PUT /gists/{gist_id}/star"],
+    unstar: ["DELETE /gists/{gist_id}/star"],
+    update: ["PATCH /gists/{gist_id}"],
+    updateComment: ["PATCH /gists/{gist_id}/comments/{comment_id}"]
+  },
+  git: {
+    createBlob: ["POST /repos/{owner}/{repo}/git/blobs"],
+    createCommit: ["POST /repos/{owner}/{repo}/git/commits"],
+    createRef: ["POST /repos/{owner}/{repo}/git/refs"],
+    createTag: ["POST /repos/{owner}/{repo}/git/tags"],
+    createTree: ["POST /repos/{owner}/{repo}/git/trees"],
+    deleteRef: ["DELETE /repos/{owner}/{repo}/git/refs/{ref}"],
+    getBlob: ["GET /repos/{owner}/{repo}/git/blobs/{file_sha}"],
+    getCommit: ["GET /repos/{owner}/{repo}/git/commits/{commit_sha}"],
+    getRef: ["GET /repos/{owner}/{repo}/git/ref/{ref}"],
+    getTag: ["GET /repos/{owner}/{repo}/git/tags/{tag_sha}"],
+    getTree: ["GET /repos/{owner}/{repo}/git/trees/{tree_sha}"],
+    listMatchingRefs: ["GET /repos/{owner}/{repo}/git/matching-refs/{ref}"],
+    updateRef: ["PATCH /repos/{owner}/{repo}/git/refs/{ref}"]
+  },
+  gitignore: {
+    getAllTemplates: ["GET /gitignore/templates"],
+    getTemplate: ["GET /gitignore/templates/{name}"]
+  },
+  hostedCompute: {
+    createNetworkConfigurationForOrg: [
+      "POST /orgs/{org}/settings/network-configurations"
+    ],
+    deleteNetworkConfigurationFromOrg: [
+      "DELETE /orgs/{org}/settings/network-configurations/{network_configuration_id}"
+    ],
+    getNetworkConfigurationForOrg: [
+      "GET /orgs/{org}/settings/network-configurations/{network_configuration_id}"
+    ],
+    getNetworkSettingsForOrg: [
+      "GET /orgs/{org}/settings/network-settings/{network_settings_id}"
+    ],
+    listNetworkConfigurationsForOrg: [
+      "GET /orgs/{org}/settings/network-configurations"
+    ],
+    updateNetworkConfigurationForOrg: [
+      "PATCH /orgs/{org}/settings/network-configurations/{network_configuration_id}"
+    ]
+  },
+  interactions: {
+    getRestrictionsForAuthenticatedUser: ["GET /user/interaction-limits"],
+    getRestrictionsForOrg: ["GET /orgs/{org}/interaction-limits"],
+    getRestrictionsForRepo: ["GET /repos/{owner}/{repo}/interaction-limits"],
+    getRestrictionsForYourPublicRepos: [
+      "GET /user/interaction-limits",
+      {},
+      { renamed: ["interactions", "getRestrictionsForAuthenticatedUser"] }
+    ],
+    removeRestrictionsForAuthenticatedUser: ["DELETE /user/interaction-limits"],
+    removeRestrictionsForOrg: ["DELETE /orgs/{org}/interaction-limits"],
+    removeRestrictionsForRepo: [
+      "DELETE /repos/{owner}/{repo}/interaction-limits"
+    ],
+    removeRestrictionsForYourPublicRepos: [
+      "DELETE /user/interaction-limits",
+      {},
+      { renamed: ["interactions", "removeRestrictionsForAuthenticatedUser"] }
+    ],
+    setRestrictionsForAuthenticatedUser: ["PUT /user/interaction-limits"],
+    setRestrictionsForOrg: ["PUT /orgs/{org}/interaction-limits"],
+    setRestrictionsForRepo: ["PUT /repos/{owner}/{repo}/interaction-limits"],
+    setRestrictionsForYourPublicRepos: [
+      "PUT /user/interaction-limits",
+      {},
+      { renamed: ["interactions", "setRestrictionsForAuthenticatedUser"] }
+    ]
+  },
+  issues: {
+    addAssignees: [
+      "POST /repos/{owner}/{repo}/issues/{issue_number}/assignees"
+    ],
+    addBlockedByDependency: [
+      "POST /repos/{owner}/{repo}/issues/{issue_number}/dependencies/blocked_by"
+    ],
+    addLabels: ["POST /repos/{owner}/{repo}/issues/{issue_number}/labels"],
+    addSubIssue: [
+      "POST /repos/{owner}/{repo}/issues/{issue_number}/sub_issues"
+    ],
+    checkUserCanBeAssigned: ["GET /repos/{owner}/{repo}/assignees/{assignee}"],
+    checkUserCanBeAssignedToIssue: [
+      "GET /repos/{owner}/{repo}/issues/{issue_number}/assignees/{assignee}"
+    ],
+    create: ["POST /repos/{owner}/{repo}/issues"],
+    createComment: [
+      "POST /repos/{owner}/{repo}/issues/{issue_number}/comments"
+    ],
+    createLabel: ["POST /repos/{owner}/{repo}/labels"],
+    createMilestone: ["POST /repos/{owner}/{repo}/milestones"],
+    deleteComment: [
+      "DELETE /repos/{owner}/{repo}/issues/comments/{comment_id}"
+    ],
+    deleteLabel: ["DELETE /repos/{owner}/{repo}/labels/{name}"],
+    deleteMilestone: [
+      "DELETE /repos/{owner}/{repo}/milestones/{milestone_number}"
+    ],
+    get: ["GET /repos/{owner}/{repo}/issues/{issue_number}"],
+    getComment: ["GET /repos/{owner}/{repo}/issues/comments/{comment_id}"],
+    getEvent: ["GET /repos/{owner}/{repo}/issues/events/{event_id}"],
+    getLabel: ["GET /repos/{owner}/{repo}/labels/{name}"],
+    getMilestone: ["GET /repos/{owner}/{repo}/milestones/{milestone_number}"],
+    getParent: ["GET /repos/{owner}/{repo}/issues/{issue_number}/parent"],
+    list: ["GET /issues"],
+    listAssignees: ["GET /repos/{owner}/{repo}/assignees"],
+    listComments: ["GET /repos/{owner}/{repo}/issues/{issue_number}/comments"],
+    listCommentsForRepo: ["GET /repos/{owner}/{repo}/issues/comments"],
+    listDependenciesBlockedBy: [
+      "GET /repos/{owner}/{repo}/issues/{issue_number}/dependencies/blocked_by"
+    ],
+    listDependenciesBlocking: [
+      "GET /repos/{owner}/{repo}/issues/{issue_number}/dependencies/blocking"
+    ],
+    listEvents: ["GET /repos/{owner}/{repo}/issues/{issue_number}/events"],
+    listEventsForRepo: ["GET /repos/{owner}/{repo}/issues/events"],
+    listEventsForTimeline: [
+      "GET /repos/{owner}/{repo}/issues/{issue_number}/timeline"
+    ],
+    listForAuthenticatedUser: ["GET /user/issues"],
+    listForOrg: ["GET /orgs/{org}/issues"],
+    listForRepo: ["GET /repos/{owner}/{repo}/issues"],
+    listLabelsForMilestone: [
+      "GET /repos/{owner}/{repo}/milestones/{milestone_number}/labels"
+    ],
+    listLabelsForRepo: ["GET /repos/{owner}/{repo}/labels"],
+    listLabelsOnIssue: [
+      "GET /repos/{owner}/{repo}/issues/{issue_number}/labels"
+    ],
+    listMilestones: ["GET /repos/{owner}/{repo}/milestones"],
+    listSubIssues: [
+      "GET /repos/{owner}/{repo}/issues/{issue_number}/sub_issues"
+    ],
+    lock: ["PUT /repos/{owner}/{repo}/issues/{issue_number}/lock"],
+    removeAllLabels: [
+      "DELETE /repos/{owner}/{repo}/issues/{issue_number}/labels"
+    ],
+    removeAssignees: [
+      "DELETE /repos/{owner}/{repo}/issues/{issue_number}/assignees"
+    ],
+    removeDependencyBlockedBy: [
+      "DELETE /repos/{owner}/{repo}/issues/{issue_number}/dependencies/blocked_by/{issue_id}"
+    ],
+    removeLabel: [
+      "DELETE /repos/{owner}/{repo}/issues/{issue_number}/labels/{name}"
+    ],
+    removeSubIssue: [
+      "DELETE /repos/{owner}/{repo}/issues/{issue_number}/sub_issue"
+    ],
+    reprioritizeSubIssue: [
+      "PATCH /repos/{owner}/{repo}/issues/{issue_number}/sub_issues/priority"
+    ],
+    setLabels: ["PUT /repos/{owner}/{repo}/issues/{issue_number}/labels"],
+    unlock: ["DELETE /repos/{owner}/{repo}/issues/{issue_number}/lock"],
+    update: ["PATCH /repos/{owner}/{repo}/issues/{issue_number}"],
+    updateComment: ["PATCH /repos/{owner}/{repo}/issues/comments/{comment_id}"],
+    updateLabel: ["PATCH /repos/{owner}/{repo}/labels/{name}"],
+    updateMilestone: [
+      "PATCH /repos/{owner}/{repo}/milestones/{milestone_number}"
+    ]
+  },
+  licenses: {
+    get: ["GET /licenses/{license}"],
+    getAllCommonlyUsed: ["GET /licenses"],
+    getForRepo: ["GET /repos/{owner}/{repo}/license"]
+  },
+  markdown: {
+    render: ["POST /markdown"],
+    renderRaw: [
+      "POST /markdown/raw",
+      { headers: { "content-type": "text/plain; charset=utf-8" } }
+    ]
+  },
+  meta: {
+    get: ["GET /meta"],
+    getAllVersions: ["GET /versions"],
+    getOctocat: ["GET /octocat"],
+    getZen: ["GET /zen"],
+    root: ["GET /"]
+  },
+  migrations: {
+    deleteArchiveForAuthenticatedUser: [
+      "DELETE /user/migrations/{migration_id}/archive"
+    ],
+    deleteArchiveForOrg: [
+      "DELETE /orgs/{org}/migrations/{migration_id}/archive"
+    ],
+    downloadArchiveForOrg: [
+      "GET /orgs/{org}/migrations/{migration_id}/archive"
+    ],
+    getArchiveForAuthenticatedUser: [
+      "GET /user/migrations/{migration_id}/archive"
+    ],
+    getStatusForAuthenticatedUser: ["GET /user/migrations/{migration_id}"],
+    getStatusForOrg: ["GET /orgs/{org}/migrations/{migration_id}"],
+    listForAuthenticatedUser: ["GET /user/migrations"],
+    listForOrg: ["GET /orgs/{org}/migrations"],
+    listReposForAuthenticatedUser: [
+      "GET /user/migrations/{migration_id}/repositories"
+    ],
+    listReposForOrg: ["GET /orgs/{org}/migrations/{migration_id}/repositories"],
+    listReposForUser: [
+      "GET /user/migrations/{migration_id}/repositories",
+      {},
+      { renamed: ["migrations", "listReposForAuthenticatedUser"] }
+    ],
+    startForAuthenticatedUser: ["POST /user/migrations"],
+    startForOrg: ["POST /orgs/{org}/migrations"],
+    unlockRepoForAuthenticatedUser: [
+      "DELETE /user/migrations/{migration_id}/repos/{repo_name}/lock"
+    ],
+    unlockRepoForOrg: [
+      "DELETE /orgs/{org}/migrations/{migration_id}/repos/{repo_name}/lock"
+    ]
+  },
+  oidc: {
+    getOidcCustomSubTemplateForOrg: [
+      "GET /orgs/{org}/actions/oidc/customization/sub"
+    ],
+    updateOidcCustomSubTemplateForOrg: [
+      "PUT /orgs/{org}/actions/oidc/customization/sub"
+    ]
+  },
+  orgs: {
+    addSecurityManagerTeam: [
+      "PUT /orgs/{org}/security-managers/teams/{team_slug}",
+      {},
+      {
+        deprecated: "octokit.rest.orgs.addSecurityManagerTeam() is deprecated, see https://docs.github.com/rest/orgs/security-managers#add-a-security-manager-team"
+      }
+    ],
+    assignTeamToOrgRole: [
+      "PUT /orgs/{org}/organization-roles/teams/{team_slug}/{role_id}"
+    ],
+    assignUserToOrgRole: [
+      "PUT /orgs/{org}/organization-roles/users/{username}/{role_id}"
+    ],
+    blockUser: ["PUT /orgs/{org}/blocks/{username}"],
+    cancelInvitation: ["DELETE /orgs/{org}/invitations/{invitation_id}"],
+    checkBlockedUser: ["GET /orgs/{org}/blocks/{username}"],
+    checkMembershipForUser: ["GET /orgs/{org}/members/{username}"],
+    checkPublicMembershipForUser: ["GET /orgs/{org}/public_members/{username}"],
+    convertMemberToOutsideCollaborator: [
+      "PUT /orgs/{org}/outside_collaborators/{username}"
+    ],
+    createArtifactStorageRecord: [
+      "POST /orgs/{org}/artifacts/metadata/storage-record"
+    ],
+    createInvitation: ["POST /orgs/{org}/invitations"],
+    createIssueType: ["POST /orgs/{org}/issue-types"],
+    createWebhook: ["POST /orgs/{org}/hooks"],
+    customPropertiesForOrgsCreateOrUpdateOrganizationValues: [
+      "PATCH /organizations/{org}/org-properties/values"
+    ],
+    customPropertiesForOrgsGetOrganizationValues: [
+      "GET /organizations/{org}/org-properties/values"
+    ],
+    customPropertiesForReposCreateOrUpdateOrganizationDefinition: [
+      "PUT /orgs/{org}/properties/schema/{custom_property_name}"
+    ],
+    customPropertiesForReposCreateOrUpdateOrganizationDefinitions: [
+      "PATCH /orgs/{org}/properties/schema"
+    ],
+    customPropertiesForReposCreateOrUpdateOrganizationValues: [
+      "PATCH /orgs/{org}/properties/values"
+    ],
+    customPropertiesForReposDeleteOrganizationDefinition: [
+      "DELETE /orgs/{org}/properties/schema/{custom_property_name}"
+    ],
+    customPropertiesForReposGetOrganizationDefinition: [
+      "GET /orgs/{org}/properties/schema/{custom_property_name}"
+    ],
+    customPropertiesForReposGetOrganizationDefinitions: [
+      "GET /orgs/{org}/properties/schema"
+    ],
+    customPropertiesForReposGetOrganizationValues: [
+      "GET /orgs/{org}/properties/values"
+    ],
+    delete: ["DELETE /orgs/{org}"],
+    deleteAttestationsBulk: ["POST /orgs/{org}/attestations/delete-request"],
+    deleteAttestationsById: [
+      "DELETE /orgs/{org}/attestations/{attestation_id}"
+    ],
+    deleteAttestationsBySubjectDigest: [
+      "DELETE /orgs/{org}/attestations/digest/{subject_digest}"
+    ],
+    deleteIssueType: ["DELETE /orgs/{org}/issue-types/{issue_type_id}"],
+    deleteWebhook: ["DELETE /orgs/{org}/hooks/{hook_id}"],
+    disableSelectedRepositoryImmutableReleasesOrganization: [
+      "DELETE /orgs/{org}/settings/immutable-releases/repositories/{repository_id}"
+    ],
+    enableSelectedRepositoryImmutableReleasesOrganization: [
+      "PUT /orgs/{org}/settings/immutable-releases/repositories/{repository_id}"
+    ],
+    get: ["GET /orgs/{org}"],
+    getImmutableReleasesSettings: [
+      "GET /orgs/{org}/settings/immutable-releases"
+    ],
+    getImmutableReleasesSettingsRepositories: [
+      "GET /orgs/{org}/settings/immutable-releases/repositories"
+    ],
+    getMembershipForAuthenticatedUser: ["GET /user/memberships/orgs/{org}"],
+    getMembershipForUser: ["GET /orgs/{org}/memberships/{username}"],
+    getOrgRole: ["GET /orgs/{org}/organization-roles/{role_id}"],
+    getOrgRulesetHistory: ["GET /orgs/{org}/rulesets/{ruleset_id}/history"],
+    getOrgRulesetVersion: [
+      "GET /orgs/{org}/rulesets/{ruleset_id}/history/{version_id}"
+    ],
+    getWebhook: ["GET /orgs/{org}/hooks/{hook_id}"],
+    getWebhookConfigForOrg: ["GET /orgs/{org}/hooks/{hook_id}/config"],
+    getWebhookDelivery: [
+      "GET /orgs/{org}/hooks/{hook_id}/deliveries/{delivery_id}"
+    ],
+    list: ["GET /organizations"],
+    listAppInstallations: ["GET /orgs/{org}/installations"],
+    listArtifactStorageRecords: [
+      "GET /orgs/{org}/artifacts/{subject_digest}/metadata/storage-records"
+    ],
+    listAttestationRepositories: ["GET /orgs/{org}/attestations/repositories"],
+    listAttestations: ["GET /orgs/{org}/attestations/{subject_digest}"],
+    listAttestationsBulk: [
+      "POST /orgs/{org}/attestations/bulk-list{?per_page,before,after}"
+    ],
+    listBlockedUsers: ["GET /orgs/{org}/blocks"],
+    listFailedInvitations: ["GET /orgs/{org}/failed_invitations"],
+    listForAuthenticatedUser: ["GET /user/orgs"],
+    listForUser: ["GET /users/{username}/orgs"],
+    listInvitationTeams: ["GET /orgs/{org}/invitations/{invitation_id}/teams"],
+    listIssueTypes: ["GET /orgs/{org}/issue-types"],
+    listMembers: ["GET /orgs/{org}/members"],
+    listMembershipsForAuthenticatedUser: ["GET /user/memberships/orgs"],
+    listOrgRoleTeams: ["GET /orgs/{org}/organization-roles/{role_id}/teams"],
+    listOrgRoleUsers: ["GET /orgs/{org}/organization-roles/{role_id}/users"],
+    listOrgRoles: ["GET /orgs/{org}/organization-roles"],
+    listOrganizationFineGrainedPermissions: [
+      "GET /orgs/{org}/organization-fine-grained-permissions"
+    ],
+    listOutsideCollaborators: ["GET /orgs/{org}/outside_collaborators"],
+    listPatGrantRepositories: [
+      "GET /orgs/{org}/personal-access-tokens/{pat_id}/repositories"
+    ],
+    listPatGrantRequestRepositories: [
+      "GET /orgs/{org}/personal-access-token-requests/{pat_request_id}/repositories"
+    ],
+    listPatGrantRequests: ["GET /orgs/{org}/personal-access-token-requests"],
+    listPatGrants: ["GET /orgs/{org}/personal-access-tokens"],
+    listPendingInvitations: ["GET /orgs/{org}/invitations"],
+    listPublicMembers: ["GET /orgs/{org}/public_members"],
+    listSecurityManagerTeams: [
+      "GET /orgs/{org}/security-managers",
+      {},
+      {
+        deprecated: "octokit.rest.orgs.listSecurityManagerTeams() is deprecated, see https://docs.github.com/rest/orgs/security-managers#list-security-manager-teams"
+      }
+    ],
+    listWebhookDeliveries: ["GET /orgs/{org}/hooks/{hook_id}/deliveries"],
+    listWebhooks: ["GET /orgs/{org}/hooks"],
+    pingWebhook: ["POST /orgs/{org}/hooks/{hook_id}/pings"],
+    redeliverWebhookDelivery: [
+      "POST /orgs/{org}/hooks/{hook_id}/deliveries/{delivery_id}/attempts"
+    ],
+    removeMember: ["DELETE /orgs/{org}/members/{username}"],
+    removeMembershipForUser: ["DELETE /orgs/{org}/memberships/{username}"],
+    removeOutsideCollaborator: [
+      "DELETE /orgs/{org}/outside_collaborators/{username}"
+    ],
+    removePublicMembershipForAuthenticatedUser: [
+      "DELETE /orgs/{org}/public_members/{username}"
+    ],
+    removeSecurityManagerTeam: [
+      "DELETE /orgs/{org}/security-managers/teams/{team_slug}",
+      {},
+      {
+        deprecated: "octokit.rest.orgs.removeSecurityManagerTeam() is deprecated, see https://docs.github.com/rest/orgs/security-managers#remove-a-security-manager-team"
+      }
+    ],
+    reviewPatGrantRequest: [
+      "POST /orgs/{org}/personal-access-token-requests/{pat_request_id}"
+    ],
+    reviewPatGrantRequestsInBulk: [
+      "POST /orgs/{org}/personal-access-token-requests"
+    ],
+    revokeAllOrgRolesTeam: [
+      "DELETE /orgs/{org}/organization-roles/teams/{team_slug}"
+    ],
+    revokeAllOrgRolesUser: [
+      "DELETE /orgs/{org}/organization-roles/users/{username}"
+    ],
+    revokeOrgRoleTeam: [
+      "DELETE /orgs/{org}/organization-roles/teams/{team_slug}/{role_id}"
+    ],
+    revokeOrgRoleUser: [
+      "DELETE /orgs/{org}/organization-roles/users/{username}/{role_id}"
+    ],
+    setImmutableReleasesSettings: [
+      "PUT /orgs/{org}/settings/immutable-releases"
+    ],
+    setImmutableReleasesSettingsRepositories: [
+      "PUT /orgs/{org}/settings/immutable-releases/repositories"
+    ],
+    setMembershipForUser: ["PUT /orgs/{org}/memberships/{username}"],
+    setPublicMembershipForAuthenticatedUser: [
+      "PUT /orgs/{org}/public_members/{username}"
+    ],
+    unblockUser: ["DELETE /orgs/{org}/blocks/{username}"],
+    update: ["PATCH /orgs/{org}"],
+    updateIssueType: ["PUT /orgs/{org}/issue-types/{issue_type_id}"],
+    updateMembershipForAuthenticatedUser: [
+      "PATCH /user/memberships/orgs/{org}"
+    ],
+    updatePatAccess: ["POST /orgs/{org}/personal-access-tokens/{pat_id}"],
+    updatePatAccesses: ["POST /orgs/{org}/personal-access-tokens"],
+    updateWebhook: ["PATCH /orgs/{org}/hooks/{hook_id}"],
+    updateWebhookConfigForOrg: ["PATCH /orgs/{org}/hooks/{hook_id}/config"]
+  },
+  packages: {
+    deletePackageForAuthenticatedUser: [
+      "DELETE /user/packages/{package_type}/{package_name}"
+    ],
+    deletePackageForOrg: [
+      "DELETE /orgs/{org}/packages/{package_type}/{package_name}"
+    ],
+    deletePackageForUser: [
+      "DELETE /users/{username}/packages/{package_type}/{package_name}"
+    ],
+    deletePackageVersionForAuthenticatedUser: [
+      "DELETE /user/packages/{package_type}/{package_name}/versions/{package_version_id}"
+    ],
+    deletePackageVersionForOrg: [
+      "DELETE /orgs/{org}/packages/{package_type}/{package_name}/versions/{package_version_id}"
+    ],
+    deletePackageVersionForUser: [
+      "DELETE /users/{username}/packages/{package_type}/{package_name}/versions/{package_version_id}"
+    ],
+    getAllPackageVersionsForAPackageOwnedByAnOrg: [
+      "GET /orgs/{org}/packages/{package_type}/{package_name}/versions",
+      {},
+      { renamed: ["packages", "getAllPackageVersionsForPackageOwnedByOrg"] }
+    ],
+    getAllPackageVersionsForAPackageOwnedByTheAuthenticatedUser: [
+      "GET /user/packages/{package_type}/{package_name}/versions",
+      {},
+      {
+        renamed: [
+          "packages",
+          "getAllPackageVersionsForPackageOwnedByAuthenticatedUser"
+        ]
+      }
+    ],
+    getAllPackageVersionsForPackageOwnedByAuthenticatedUser: [
+      "GET /user/packages/{package_type}/{package_name}/versions"
+    ],
+    getAllPackageVersionsForPackageOwnedByOrg: [
+      "GET /orgs/{org}/packages/{package_type}/{package_name}/versions"
+    ],
+    getAllPackageVersionsForPackageOwnedByUser: [
+      "GET /users/{username}/packages/{package_type}/{package_name}/versions"
+    ],
+    getPackageForAuthenticatedUser: [
+      "GET /user/packages/{package_type}/{package_name}"
+    ],
+    getPackageForOrganization: [
+      "GET /orgs/{org}/packages/{package_type}/{package_name}"
+    ],
+    getPackageForUser: [
+      "GET /users/{username}/packages/{package_type}/{package_name}"
+    ],
+    getPackageVersionForAuthenticatedUser: [
+      "GET /user/packages/{package_type}/{package_name}/versions/{package_version_id}"
+    ],
+    getPackageVersionForOrganization: [
+      "GET /orgs/{org}/packages/{package_type}/{package_name}/versions/{package_version_id}"
+    ],
+    getPackageVersionForUser: [
+      "GET /users/{username}/packages/{package_type}/{package_name}/versions/{package_version_id}"
+    ],
+    listDockerMigrationConflictingPackagesForAuthenticatedUser: [
+      "GET /user/docker/conflicts"
+    ],
+    listDockerMigrationConflictingPackagesForOrganization: [
+      "GET /orgs/{org}/docker/conflicts"
+    ],
+    listDockerMigrationConflictingPackagesForUser: [
+      "GET /users/{username}/docker/conflicts"
+    ],
+    listPackagesForAuthenticatedUser: ["GET /user/packages"],
+    listPackagesForOrganization: ["GET /orgs/{org}/packages"],
+    listPackagesForUser: ["GET /users/{username}/packages"],
+    restorePackageForAuthenticatedUser: [
+      "POST /user/packages/{package_type}/{package_name}/restore{?token}"
+    ],
+    restorePackageForOrg: [
+      "POST /orgs/{org}/packages/{package_type}/{package_name}/restore{?token}"
+    ],
+    restorePackageForUser: [
+      "POST /users/{username}/packages/{package_type}/{package_name}/restore{?token}"
+    ],
+    restorePackageVersionForAuthenticatedUser: [
+      "POST /user/packages/{package_type}/{package_name}/versions/{package_version_id}/restore"
+    ],
+    restorePackageVersionForOrg: [
+      "POST /orgs/{org}/packages/{package_type}/{package_name}/versions/{package_version_id}/restore"
+    ],
+    restorePackageVersionForUser: [
+      "POST /users/{username}/packages/{package_type}/{package_name}/versions/{package_version_id}/restore"
+    ]
+  },
+  privateRegistries: {
+    createOrgPrivateRegistry: ["POST /orgs/{org}/private-registries"],
+    deleteOrgPrivateRegistry: [
+      "DELETE /orgs/{org}/private-registries/{secret_name}"
+    ],
+    getOrgPrivateRegistry: ["GET /orgs/{org}/private-registries/{secret_name}"],
+    getOrgPublicKey: ["GET /orgs/{org}/private-registries/public-key"],
+    listOrgPrivateRegistries: ["GET /orgs/{org}/private-registries"],
+    updateOrgPrivateRegistry: [
+      "PATCH /orgs/{org}/private-registries/{secret_name}"
+    ]
+  },
+  projects: {
+    addItemForOrg: ["POST /orgs/{org}/projectsV2/{project_number}/items"],
+    addItemForUser: [
+      "POST /users/{username}/projectsV2/{project_number}/items"
+    ],
+    deleteItemForOrg: [
+      "DELETE /orgs/{org}/projectsV2/{project_number}/items/{item_id}"
+    ],
+    deleteItemForUser: [
+      "DELETE /users/{username}/projectsV2/{project_number}/items/{item_id}"
+    ],
+    getFieldForOrg: [
+      "GET /orgs/{org}/projectsV2/{project_number}/fields/{field_id}"
+    ],
+    getFieldForUser: [
+      "GET /users/{username}/projectsV2/{project_number}/fields/{field_id}"
+    ],
+    getForOrg: ["GET /orgs/{org}/projectsV2/{project_number}"],
+    getForUser: ["GET /users/{username}/projectsV2/{project_number}"],
+    getOrgItem: ["GET /orgs/{org}/projectsV2/{project_number}/items/{item_id}"],
+    getUserItem: [
+      "GET /users/{username}/projectsV2/{project_number}/items/{item_id}"
+    ],
+    listFieldsForOrg: ["GET /orgs/{org}/projectsV2/{project_number}/fields"],
+    listFieldsForUser: [
+      "GET /users/{username}/projectsV2/{project_number}/fields"
+    ],
+    listForOrg: ["GET /orgs/{org}/projectsV2"],
+    listForUser: ["GET /users/{username}/projectsV2"],
+    listItemsForOrg: ["GET /orgs/{org}/projectsV2/{project_number}/items"],
+    listItemsForUser: [
+      "GET /users/{username}/projectsV2/{project_number}/items"
+    ],
+    updateItemForOrg: [
+      "PATCH /orgs/{org}/projectsV2/{project_number}/items/{item_id}"
+    ],
+    updateItemForUser: [
+      "PATCH /users/{username}/projectsV2/{project_number}/items/{item_id}"
+    ]
+  },
+  pulls: {
+    checkIfMerged: ["GET /repos/{owner}/{repo}/pulls/{pull_number}/merge"],
+    create: ["POST /repos/{owner}/{repo}/pulls"],
+    createReplyForReviewComment: [
+      "POST /repos/{owner}/{repo}/pulls/{pull_number}/comments/{comment_id}/replies"
+    ],
+    createReview: ["POST /repos/{owner}/{repo}/pulls/{pull_number}/reviews"],
+    createReviewComment: [
+      "POST /repos/{owner}/{repo}/pulls/{pull_number}/comments"
+    ],
+    deletePendingReview: [
+      "DELETE /repos/{owner}/{repo}/pulls/{pull_number}/reviews/{review_id}"
+    ],
+    deleteReviewComment: [
+      "DELETE /repos/{owner}/{repo}/pulls/comments/{comment_id}"
+    ],
+    dismissReview: [
+      "PUT /repos/{owner}/{repo}/pulls/{pull_number}/reviews/{review_id}/dismissals"
+    ],
+    get: ["GET /repos/{owner}/{repo}/pulls/{pull_number}"],
+    getReview: [
+      "GET /repos/{owner}/{repo}/pulls/{pull_number}/reviews/{review_id}"
+    ],
+    getReviewComment: ["GET /repos/{owner}/{repo}/pulls/comments/{comment_id}"],
+    list: ["GET /repos/{owner}/{repo}/pulls"],
+    listCommentsForReview: [
+      "GET /repos/{owner}/{repo}/pulls/{pull_number}/reviews/{review_id}/comments"
+    ],
+    listCommits: ["GET /repos/{owner}/{repo}/pulls/{pull_number}/commits"],
+    listFiles: ["GET /repos/{owner}/{repo}/pulls/{pull_number}/files"],
+    listRequestedReviewers: [
+      "GET /repos/{owner}/{repo}/pulls/{pull_number}/requested_reviewers"
+    ],
+    listReviewComments: [
+      "GET /repos/{owner}/{repo}/pulls/{pull_number}/comments"
+    ],
+    listReviewCommentsForRepo: ["GET /repos/{owner}/{repo}/pulls/comments"],
+    listReviews: ["GET /repos/{owner}/{repo}/pulls/{pull_number}/reviews"],
+    merge: ["PUT /repos/{owner}/{repo}/pulls/{pull_number}/merge"],
+    removeRequestedReviewers: [
+      "DELETE /repos/{owner}/{repo}/pulls/{pull_number}/requested_reviewers"
+    ],
+    requestReviewers: [
+      "POST /repos/{owner}/{repo}/pulls/{pull_number}/requested_reviewers"
+    ],
+    submitReview: [
+      "POST /repos/{owner}/{repo}/pulls/{pull_number}/reviews/{review_id}/events"
+    ],
+    update: ["PATCH /repos/{owner}/{repo}/pulls/{pull_number}"],
+    updateBranch: [
+      "PUT /repos/{owner}/{repo}/pulls/{pull_number}/update-branch"
+    ],
+    updateReview: [
+      "PUT /repos/{owner}/{repo}/pulls/{pull_number}/reviews/{review_id}"
+    ],
+    updateReviewComment: [
+      "PATCH /repos/{owner}/{repo}/pulls/comments/{comment_id}"
+    ]
+  },
+  rateLimit: { get: ["GET /rate_limit"] },
+  reactions: {
+    createForCommitComment: [
+      "POST /repos/{owner}/{repo}/comments/{comment_id}/reactions"
+    ],
+    createForIssue: [
+      "POST /repos/{owner}/{repo}/issues/{issue_number}/reactions"
+    ],
+    createForIssueComment: [
+      "POST /repos/{owner}/{repo}/issues/comments/{comment_id}/reactions"
+    ],
+    createForPullRequestReviewComment: [
+      "POST /repos/{owner}/{repo}/pulls/comments/{comment_id}/reactions"
+    ],
+    createForRelease: [
+      "POST /repos/{owner}/{repo}/releases/{release_id}/reactions"
+    ],
+    createForTeamDiscussionCommentInOrg: [
+      "POST /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/comments/{comment_number}/reactions"
+    ],
+    createForTeamDiscussionInOrg: [
+      "POST /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/reactions"
+    ],
+    deleteForCommitComment: [
+      "DELETE /repos/{owner}/{repo}/comments/{comment_id}/reactions/{reaction_id}"
+    ],
+    deleteForIssue: [
+      "DELETE /repos/{owner}/{repo}/issues/{issue_number}/reactions/{reaction_id}"
+    ],
+    deleteForIssueComment: [
+      "DELETE /repos/{owner}/{repo}/issues/comments/{comment_id}/reactions/{reaction_id}"
+    ],
+    deleteForPullRequestComment: [
+      "DELETE /repos/{owner}/{repo}/pulls/comments/{comment_id}/reactions/{reaction_id}"
+    ],
+    deleteForRelease: [
+      "DELETE /repos/{owner}/{repo}/releases/{release_id}/reactions/{reaction_id}"
+    ],
+    deleteForTeamDiscussion: [
+      "DELETE /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/reactions/{reaction_id}"
+    ],
+    deleteForTeamDiscussionComment: [
+      "DELETE /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/comments/{comment_number}/reactions/{reaction_id}"
+    ],
+    listForCommitComment: [
+      "GET /repos/{owner}/{repo}/comments/{comment_id}/reactions"
+    ],
+    listForIssue: ["GET /repos/{owner}/{repo}/issues/{issue_number}/reactions"],
+    listForIssueComment: [
+      "GET /repos/{owner}/{repo}/issues/comments/{comment_id}/reactions"
+    ],
+    listForPullRequestReviewComment: [
+      "GET /repos/{owner}/{repo}/pulls/comments/{comment_id}/reactions"
+    ],
+    listForRelease: [
+      "GET /repos/{owner}/{repo}/releases/{release_id}/reactions"
+    ],
+    listForTeamDiscussionCommentInOrg: [
+      "GET /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/comments/{comment_number}/reactions"
+    ],
+    listForTeamDiscussionInOrg: [
+      "GET /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/reactions"
+    ]
+  },
+  repos: {
+    acceptInvitation: [
+      "PATCH /user/repository_invitations/{invitation_id}",
+      {},
+      { renamed: ["repos", "acceptInvitationForAuthenticatedUser"] }
+    ],
+    acceptInvitationForAuthenticatedUser: [
+      "PATCH /user/repository_invitations/{invitation_id}"
+    ],
+    addAppAccessRestrictions: [
+      "POST /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/apps",
+      {},
+      { mapToData: "apps" }
+    ],
+    addCollaborator: ["PUT /repos/{owner}/{repo}/collaborators/{username}"],
+    addStatusCheckContexts: [
+      "POST /repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks/contexts",
+      {},
+      { mapToData: "contexts" }
+    ],
+    addTeamAccessRestrictions: [
+      "POST /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/teams",
+      {},
+      { mapToData: "teams" }
+    ],
+    addUserAccessRestrictions: [
+      "POST /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/users",
+      {},
+      { mapToData: "users" }
+    ],
+    cancelPagesDeployment: [
+      "POST /repos/{owner}/{repo}/pages/deployments/{pages_deployment_id}/cancel"
+    ],
+    checkAutomatedSecurityFixes: [
+      "GET /repos/{owner}/{repo}/automated-security-fixes"
+    ],
+    checkCollaborator: ["GET /repos/{owner}/{repo}/collaborators/{username}"],
+    checkImmutableReleases: ["GET /repos/{owner}/{repo}/immutable-releases"],
+    checkPrivateVulnerabilityReporting: [
+      "GET /repos/{owner}/{repo}/private-vulnerability-reporting"
+    ],
+    checkVulnerabilityAlerts: [
+      "GET /repos/{owner}/{repo}/vulnerability-alerts"
+    ],
+    codeownersErrors: ["GET /repos/{owner}/{repo}/codeowners/errors"],
+    compareCommits: ["GET /repos/{owner}/{repo}/compare/{base}...{head}"],
+    compareCommitsWithBasehead: [
+      "GET /repos/{owner}/{repo}/compare/{basehead}"
+    ],
+    createAttestation: ["POST /repos/{owner}/{repo}/attestations"],
+    createAutolink: ["POST /repos/{owner}/{repo}/autolinks"],
+    createCommitComment: [
+      "POST /repos/{owner}/{repo}/commits/{commit_sha}/comments"
+    ],
+    createCommitSignatureProtection: [
+      "POST /repos/{owner}/{repo}/branches/{branch}/protection/required_signatures"
+    ],
+    createCommitStatus: ["POST /repos/{owner}/{repo}/statuses/{sha}"],
+    createDeployKey: ["POST /repos/{owner}/{repo}/keys"],
+    createDeployment: ["POST /repos/{owner}/{repo}/deployments"],
+    createDeploymentBranchPolicy: [
+      "POST /repos/{owner}/{repo}/environments/{environment_name}/deployment-branch-policies"
+    ],
+    createDeploymentProtectionRule: [
+      "POST /repos/{owner}/{repo}/environments/{environment_name}/deployment_protection_rules"
+    ],
+    createDeploymentStatus: [
+      "POST /repos/{owner}/{repo}/deployments/{deployment_id}/statuses"
+    ],
+    createDispatchEvent: ["POST /repos/{owner}/{repo}/dispatches"],
+    createForAuthenticatedUser: ["POST /user/repos"],
+    createFork: ["POST /repos/{owner}/{repo}/forks"],
+    createInOrg: ["POST /orgs/{org}/repos"],
+    createOrUpdateEnvironment: [
+      "PUT /repos/{owner}/{repo}/environments/{environment_name}"
+    ],
+    createOrUpdateFileContents: ["PUT /repos/{owner}/{repo}/contents/{path}"],
+    createOrgRuleset: ["POST /orgs/{org}/rulesets"],
+    createPagesDeployment: ["POST /repos/{owner}/{repo}/pages/deployments"],
+    createPagesSite: ["POST /repos/{owner}/{repo}/pages"],
+    createRelease: ["POST /repos/{owner}/{repo}/releases"],
+    createRepoRuleset: ["POST /repos/{owner}/{repo}/rulesets"],
+    createUsingTemplate: [
+      "POST /repos/{template_owner}/{template_repo}/generate"
+    ],
+    createWebhook: ["POST /repos/{owner}/{repo}/hooks"],
+    customPropertiesForReposCreateOrUpdateRepositoryValues: [
+      "PATCH /repos/{owner}/{repo}/properties/values"
+    ],
+    customPropertiesForReposGetRepositoryValues: [
+      "GET /repos/{owner}/{repo}/properties/values"
+    ],
+    declineInvitation: [
+      "DELETE /user/repository_invitations/{invitation_id}",
+      {},
+      { renamed: ["repos", "declineInvitationForAuthenticatedUser"] }
+    ],
+    declineInvitationForAuthenticatedUser: [
+      "DELETE /user/repository_invitations/{invitation_id}"
+    ],
+    delete: ["DELETE /repos/{owner}/{repo}"],
+    deleteAccessRestrictions: [
+      "DELETE /repos/{owner}/{repo}/branches/{branch}/protection/restrictions"
+    ],
+    deleteAdminBranchProtection: [
+      "DELETE /repos/{owner}/{repo}/branches/{branch}/protection/enforce_admins"
+    ],
+    deleteAnEnvironment: [
+      "DELETE /repos/{owner}/{repo}/environments/{environment_name}"
+    ],
+    deleteAutolink: ["DELETE /repos/{owner}/{repo}/autolinks/{autolink_id}"],
+    deleteBranchProtection: [
+      "DELETE /repos/{owner}/{repo}/branches/{branch}/protection"
+    ],
+    deleteCommitComment: ["DELETE /repos/{owner}/{repo}/comments/{comment_id}"],
+    deleteCommitSignatureProtection: [
+      "DELETE /repos/{owner}/{repo}/branches/{branch}/protection/required_signatures"
+    ],
+    deleteDeployKey: ["DELETE /repos/{owner}/{repo}/keys/{key_id}"],
+    deleteDeployment: [
+      "DELETE /repos/{owner}/{repo}/deployments/{deployment_id}"
+    ],
+    deleteDeploymentBranchPolicy: [
+      "DELETE /repos/{owner}/{repo}/environments/{environment_name}/deployment-branch-policies/{branch_policy_id}"
+    ],
+    deleteFile: ["DELETE /repos/{owner}/{repo}/contents/{path}"],
+    deleteInvitation: [
+      "DELETE /repos/{owner}/{repo}/invitations/{invitation_id}"
+    ],
+    deleteOrgRuleset: ["DELETE /orgs/{org}/rulesets/{ruleset_id}"],
+    deletePagesSite: ["DELETE /repos/{owner}/{repo}/pages"],
+    deletePullRequestReviewProtection: [
+      "DELETE /repos/{owner}/{repo}/branches/{branch}/protection/required_pull_request_reviews"
+    ],
+    deleteRelease: ["DELETE /repos/{owner}/{repo}/releases/{release_id}"],
+    deleteReleaseAsset: [
+      "DELETE /repos/{owner}/{repo}/releases/assets/{asset_id}"
+    ],
+    deleteRepoRuleset: ["DELETE /repos/{owner}/{repo}/rulesets/{ruleset_id}"],
+    deleteWebhook: ["DELETE /repos/{owner}/{repo}/hooks/{hook_id}"],
+    disableAutomatedSecurityFixes: [
+      "DELETE /repos/{owner}/{repo}/automated-security-fixes"
+    ],
+    disableDeploymentProtectionRule: [
+      "DELETE /repos/{owner}/{repo}/environments/{environment_name}/deployment_protection_rules/{protection_rule_id}"
+    ],
+    disableImmutableReleases: [
+      "DELETE /repos/{owner}/{repo}/immutable-releases"
+    ],
+    disablePrivateVulnerabilityReporting: [
+      "DELETE /repos/{owner}/{repo}/private-vulnerability-reporting"
+    ],
+    disableVulnerabilityAlerts: [
+      "DELETE /repos/{owner}/{repo}/vulnerability-alerts"
+    ],
+    downloadArchive: [
+      "GET /repos/{owner}/{repo}/zipball/{ref}",
+      {},
+      { renamed: ["repos", "downloadZipballArchive"] }
+    ],
+    downloadTarballArchive: ["GET /repos/{owner}/{repo}/tarball/{ref}"],
+    downloadZipballArchive: ["GET /repos/{owner}/{repo}/zipball/{ref}"],
+    enableAutomatedSecurityFixes: [
+      "PUT /repos/{owner}/{repo}/automated-security-fixes"
+    ],
+    enableImmutableReleases: ["PUT /repos/{owner}/{repo}/immutable-releases"],
+    enablePrivateVulnerabilityReporting: [
+      "PUT /repos/{owner}/{repo}/private-vulnerability-reporting"
+    ],
+    enableVulnerabilityAlerts: [
+      "PUT /repos/{owner}/{repo}/vulnerability-alerts"
+    ],
+    generateReleaseNotes: [
+      "POST /repos/{owner}/{repo}/releases/generate-notes"
+    ],
+    get: ["GET /repos/{owner}/{repo}"],
+    getAccessRestrictions: [
+      "GET /repos/{owner}/{repo}/branches/{branch}/protection/restrictions"
+    ],
+    getAdminBranchProtection: [
+      "GET /repos/{owner}/{repo}/branches/{branch}/protection/enforce_admins"
+    ],
+    getAllDeploymentProtectionRules: [
+      "GET /repos/{owner}/{repo}/environments/{environment_name}/deployment_protection_rules"
+    ],
+    getAllEnvironments: ["GET /repos/{owner}/{repo}/environments"],
+    getAllStatusCheckContexts: [
+      "GET /repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks/contexts"
+    ],
+    getAllTopics: ["GET /repos/{owner}/{repo}/topics"],
+    getAppsWithAccessToProtectedBranch: [
+      "GET /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/apps"
+    ],
+    getAutolink: ["GET /repos/{owner}/{repo}/autolinks/{autolink_id}"],
+    getBranch: ["GET /repos/{owner}/{repo}/branches/{branch}"],
+    getBranchProtection: [
+      "GET /repos/{owner}/{repo}/branches/{branch}/protection"
+    ],
+    getBranchRules: ["GET /repos/{owner}/{repo}/rules/branches/{branch}"],
+    getClones: ["GET /repos/{owner}/{repo}/traffic/clones"],
+    getCodeFrequencyStats: ["GET /repos/{owner}/{repo}/stats/code_frequency"],
+    getCollaboratorPermissionLevel: [
+      "GET /repos/{owner}/{repo}/collaborators/{username}/permission"
+    ],
+    getCombinedStatusForRef: ["GET /repos/{owner}/{repo}/commits/{ref}/status"],
+    getCommit: ["GET /repos/{owner}/{repo}/commits/{ref}"],
+    getCommitActivityStats: ["GET /repos/{owner}/{repo}/stats/commit_activity"],
+    getCommitComment: ["GET /repos/{owner}/{repo}/comments/{comment_id}"],
+    getCommitSignatureProtection: [
+      "GET /repos/{owner}/{repo}/branches/{branch}/protection/required_signatures"
+    ],
+    getCommunityProfileMetrics: ["GET /repos/{owner}/{repo}/community/profile"],
+    getContent: ["GET /repos/{owner}/{repo}/contents/{path}"],
+    getContributorsStats: ["GET /repos/{owner}/{repo}/stats/contributors"],
+    getCustomDeploymentProtectionRule: [
+      "GET /repos/{owner}/{repo}/environments/{environment_name}/deployment_protection_rules/{protection_rule_id}"
+    ],
+    getDeployKey: ["GET /repos/{owner}/{repo}/keys/{key_id}"],
+    getDeployment: ["GET /repos/{owner}/{repo}/deployments/{deployment_id}"],
+    getDeploymentBranchPolicy: [
+      "GET /repos/{owner}/{repo}/environments/{environment_name}/deployment-branch-policies/{branch_policy_id}"
+    ],
+    getDeploymentStatus: [
+      "GET /repos/{owner}/{repo}/deployments/{deployment_id}/statuses/{status_id}"
+    ],
+    getEnvironment: [
+      "GET /repos/{owner}/{repo}/environments/{environment_name}"
+    ],
+    getLatestPagesBuild: ["GET /repos/{owner}/{repo}/pages/builds/latest"],
+    getLatestRelease: ["GET /repos/{owner}/{repo}/releases/latest"],
+    getOrgRuleSuite: ["GET /orgs/{org}/rulesets/rule-suites/{rule_suite_id}"],
+    getOrgRuleSuites: ["GET /orgs/{org}/rulesets/rule-suites"],
+    getOrgRuleset: ["GET /orgs/{org}/rulesets/{ruleset_id}"],
+    getOrgRulesets: ["GET /orgs/{org}/rulesets"],
+    getPages: ["GET /repos/{owner}/{repo}/pages"],
+    getPagesBuild: ["GET /repos/{owner}/{repo}/pages/builds/{build_id}"],
+    getPagesDeployment: [
+      "GET /repos/{owner}/{repo}/pages/deployments/{pages_deployment_id}"
+    ],
+    getPagesHealthCheck: ["GET /repos/{owner}/{repo}/pages/health"],
+    getParticipationStats: ["GET /repos/{owner}/{repo}/stats/participation"],
+    getPullRequestReviewProtection: [
+      "GET /repos/{owner}/{repo}/branches/{branch}/protection/required_pull_request_reviews"
+    ],
+    getPunchCardStats: ["GET /repos/{owner}/{repo}/stats/punch_card"],
+    getReadme: ["GET /repos/{owner}/{repo}/readme"],
+    getReadmeInDirectory: ["GET /repos/{owner}/{repo}/readme/{dir}"],
+    getRelease: ["GET /repos/{owner}/{repo}/releases/{release_id}"],
+    getReleaseAsset: ["GET /repos/{owner}/{repo}/releases/assets/{asset_id}"],
+    getReleaseByTag: ["GET /repos/{owner}/{repo}/releases/tags/{tag}"],
+    getRepoRuleSuite: [
+      "GET /repos/{owner}/{repo}/rulesets/rule-suites/{rule_suite_id}"
+    ],
+    getRepoRuleSuites: ["GET /repos/{owner}/{repo}/rulesets/rule-suites"],
+    getRepoRuleset: ["GET /repos/{owner}/{repo}/rulesets/{ruleset_id}"],
+    getRepoRulesetHistory: [
+      "GET /repos/{owner}/{repo}/rulesets/{ruleset_id}/history"
+    ],
+    getRepoRulesetVersion: [
+      "GET /repos/{owner}/{repo}/rulesets/{ruleset_id}/history/{version_id}"
+    ],
+    getRepoRulesets: ["GET /repos/{owner}/{repo}/rulesets"],
+    getStatusChecksProtection: [
+      "GET /repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks"
+    ],
+    getTeamsWithAccessToProtectedBranch: [
+      "GET /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/teams"
+    ],
+    getTopPaths: ["GET /repos/{owner}/{repo}/traffic/popular/paths"],
+    getTopReferrers: ["GET /repos/{owner}/{repo}/traffic/popular/referrers"],
+    getUsersWithAccessToProtectedBranch: [
+      "GET /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/users"
+    ],
+    getViews: ["GET /repos/{owner}/{repo}/traffic/views"],
+    getWebhook: ["GET /repos/{owner}/{repo}/hooks/{hook_id}"],
+    getWebhookConfigForRepo: [
+      "GET /repos/{owner}/{repo}/hooks/{hook_id}/config"
+    ],
+    getWebhookDelivery: [
+      "GET /repos/{owner}/{repo}/hooks/{hook_id}/deliveries/{delivery_id}"
+    ],
+    listActivities: ["GET /repos/{owner}/{repo}/activity"],
+    listAttestations: [
+      "GET /repos/{owner}/{repo}/attestations/{subject_digest}"
+    ],
+    listAutolinks: ["GET /repos/{owner}/{repo}/autolinks"],
+    listBranches: ["GET /repos/{owner}/{repo}/branches"],
+    listBranchesForHeadCommit: [
+      "GET /repos/{owner}/{repo}/commits/{commit_sha}/branches-where-head"
+    ],
+    listCollaborators: ["GET /repos/{owner}/{repo}/collaborators"],
+    listCommentsForCommit: [
+      "GET /repos/{owner}/{repo}/commits/{commit_sha}/comments"
+    ],
+    listCommitCommentsForRepo: ["GET /repos/{owner}/{repo}/comments"],
+    listCommitStatusesForRef: [
+      "GET /repos/{owner}/{repo}/commits/{ref}/statuses"
+    ],
+    listCommits: ["GET /repos/{owner}/{repo}/commits"],
+    listContributors: ["GET /repos/{owner}/{repo}/contributors"],
+    listCustomDeploymentRuleIntegrations: [
+      "GET /repos/{owner}/{repo}/environments/{environment_name}/deployment_protection_rules/apps"
+    ],
+    listDeployKeys: ["GET /repos/{owner}/{repo}/keys"],
+    listDeploymentBranchPolicies: [
+      "GET /repos/{owner}/{repo}/environments/{environment_name}/deployment-branch-policies"
+    ],
+    listDeploymentStatuses: [
+      "GET /repos/{owner}/{repo}/deployments/{deployment_id}/statuses"
+    ],
+    listDeployments: ["GET /repos/{owner}/{repo}/deployments"],
+    listForAuthenticatedUser: ["GET /user/repos"],
+    listForOrg: ["GET /orgs/{org}/repos"],
+    listForUser: ["GET /users/{username}/repos"],
+    listForks: ["GET /repos/{owner}/{repo}/forks"],
+    listInvitations: ["GET /repos/{owner}/{repo}/invitations"],
+    listInvitationsForAuthenticatedUser: ["GET /user/repository_invitations"],
+    listLanguages: ["GET /repos/{owner}/{repo}/languages"],
+    listPagesBuilds: ["GET /repos/{owner}/{repo}/pages/builds"],
+    listPublic: ["GET /repositories"],
+    listPullRequestsAssociatedWithCommit: [
+      "GET /repos/{owner}/{repo}/commits/{commit_sha}/pulls"
+    ],
+    listReleaseAssets: [
+      "GET /repos/{owner}/{repo}/releases/{release_id}/assets"
+    ],
+    listReleases: ["GET /repos/{owner}/{repo}/releases"],
+    listTags: ["GET /repos/{owner}/{repo}/tags"],
+    listTeams: ["GET /repos/{owner}/{repo}/teams"],
+    listWebhookDeliveries: [
+      "GET /repos/{owner}/{repo}/hooks/{hook_id}/deliveries"
+    ],
+    listWebhooks: ["GET /repos/{owner}/{repo}/hooks"],
+    merge: ["POST /repos/{owner}/{repo}/merges"],
+    mergeUpstream: ["POST /repos/{owner}/{repo}/merge-upstream"],
+    pingWebhook: ["POST /repos/{owner}/{repo}/hooks/{hook_id}/pings"],
+    redeliverWebhookDelivery: [
+      "POST /repos/{owner}/{repo}/hooks/{hook_id}/deliveries/{delivery_id}/attempts"
+    ],
+    removeAppAccessRestrictions: [
+      "DELETE /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/apps",
+      {},
+      { mapToData: "apps" }
+    ],
+    removeCollaborator: [
+      "DELETE /repos/{owner}/{repo}/collaborators/{username}"
+    ],
+    removeStatusCheckContexts: [
+      "DELETE /repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks/contexts",
+      {},
+      { mapToData: "contexts" }
+    ],
+    removeStatusCheckProtection: [
+      "DELETE /repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks"
+    ],
+    removeTeamAccessRestrictions: [
+      "DELETE /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/teams",
+      {},
+      { mapToData: "teams" }
+    ],
+    removeUserAccessRestrictions: [
+      "DELETE /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/users",
+      {},
+      { mapToData: "users" }
+    ],
+    renameBranch: ["POST /repos/{owner}/{repo}/branches/{branch}/rename"],
+    replaceAllTopics: ["PUT /repos/{owner}/{repo}/topics"],
+    requestPagesBuild: ["POST /repos/{owner}/{repo}/pages/builds"],
+    setAdminBranchProtection: [
+      "POST /repos/{owner}/{repo}/branches/{branch}/protection/enforce_admins"
+    ],
+    setAppAccessRestrictions: [
+      "PUT /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/apps",
+      {},
+      { mapToData: "apps" }
+    ],
+    setStatusCheckContexts: [
+      "PUT /repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks/contexts",
+      {},
+      { mapToData: "contexts" }
+    ],
+    setTeamAccessRestrictions: [
+      "PUT /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/teams",
+      {},
+      { mapToData: "teams" }
+    ],
+    setUserAccessRestrictions: [
+      "PUT /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/users",
+      {},
+      { mapToData: "users" }
+    ],
+    testPushWebhook: ["POST /repos/{owner}/{repo}/hooks/{hook_id}/tests"],
+    transfer: ["POST /repos/{owner}/{repo}/transfer"],
+    update: ["PATCH /repos/{owner}/{repo}"],
+    updateBranchProtection: [
+      "PUT /repos/{owner}/{repo}/branches/{branch}/protection"
+    ],
+    updateCommitComment: ["PATCH /repos/{owner}/{repo}/comments/{comment_id}"],
+    updateDeploymentBranchPolicy: [
+      "PUT /repos/{owner}/{repo}/environments/{environment_name}/deployment-branch-policies/{branch_policy_id}"
+    ],
+    updateInformationAboutPagesSite: ["PUT /repos/{owner}/{repo}/pages"],
+    updateInvitation: [
+      "PATCH /repos/{owner}/{repo}/invitations/{invitation_id}"
+    ],
+    updateOrgRuleset: ["PUT /orgs/{org}/rulesets/{ruleset_id}"],
+    updatePullRequestReviewProtection: [
+      "PATCH /repos/{owner}/{repo}/branches/{branch}/protection/required_pull_request_reviews"
+    ],
+    updateRelease: ["PATCH /repos/{owner}/{repo}/releases/{release_id}"],
+    updateReleaseAsset: [
+      "PATCH /repos/{owner}/{repo}/releases/assets/{asset_id}"
+    ],
+    updateRepoRuleset: ["PUT /repos/{owner}/{repo}/rulesets/{ruleset_id}"],
+    updateStatusCheckPotection: [
+      "PATCH /repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks",
+      {},
+      { renamed: ["repos", "updateStatusCheckProtection"] }
+    ],
+    updateStatusCheckProtection: [
+      "PATCH /repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks"
+    ],
+    updateWebhook: ["PATCH /repos/{owner}/{repo}/hooks/{hook_id}"],
+    updateWebhookConfigForRepo: [
+      "PATCH /repos/{owner}/{repo}/hooks/{hook_id}/config"
+    ],
+    uploadReleaseAsset: [
+      "POST /repos/{owner}/{repo}/releases/{release_id}/assets{?name,label}",
+      { baseUrl: "https://uploads.github.com" }
+    ]
+  },
+  search: {
+    code: ["GET /search/code"],
+    commits: ["GET /search/commits"],
+    issuesAndPullRequests: ["GET /search/issues"],
+    labels: ["GET /search/labels"],
+    repos: ["GET /search/repositories"],
+    topics: ["GET /search/topics"],
+    users: ["GET /search/users"]
+  },
+  secretScanning: {
+    createPushProtectionBypass: [
+      "POST /repos/{owner}/{repo}/secret-scanning/push-protection-bypasses"
+    ],
+    getAlert: [
+      "GET /repos/{owner}/{repo}/secret-scanning/alerts/{alert_number}"
+    ],
+    getScanHistory: ["GET /repos/{owner}/{repo}/secret-scanning/scan-history"],
+    listAlertsForOrg: ["GET /orgs/{org}/secret-scanning/alerts"],
+    listAlertsForRepo: ["GET /repos/{owner}/{repo}/secret-scanning/alerts"],
+    listLocationsForAlert: [
+      "GET /repos/{owner}/{repo}/secret-scanning/alerts/{alert_number}/locations"
+    ],
+    listOrgPatternConfigs: [
+      "GET /orgs/{org}/secret-scanning/pattern-configurations"
+    ],
+    updateAlert: [
+      "PATCH /repos/{owner}/{repo}/secret-scanning/alerts/{alert_number}"
+    ],
+    updateOrgPatternConfigs: [
+      "PATCH /orgs/{org}/secret-scanning/pattern-configurations"
+    ]
+  },
+  securityAdvisories: {
+    createFork: [
+      "POST /repos/{owner}/{repo}/security-advisories/{ghsa_id}/forks"
+    ],
+    createPrivateVulnerabilityReport: [
+      "POST /repos/{owner}/{repo}/security-advisories/reports"
+    ],
+    createRepositoryAdvisory: [
+      "POST /repos/{owner}/{repo}/security-advisories"
+    ],
+    createRepositoryAdvisoryCveRequest: [
+      "POST /repos/{owner}/{repo}/security-advisories/{ghsa_id}/cve"
+    ],
+    getGlobalAdvisory: ["GET /advisories/{ghsa_id}"],
+    getRepositoryAdvisory: [
+      "GET /repos/{owner}/{repo}/security-advisories/{ghsa_id}"
+    ],
+    listGlobalAdvisories: ["GET /advisories"],
+    listOrgRepositoryAdvisories: ["GET /orgs/{org}/security-advisories"],
+    listRepositoryAdvisories: ["GET /repos/{owner}/{repo}/security-advisories"],
+    updateRepositoryAdvisory: [
+      "PATCH /repos/{owner}/{repo}/security-advisories/{ghsa_id}"
+    ]
+  },
+  teams: {
+    addOrUpdateMembershipForUserInOrg: [
+      "PUT /orgs/{org}/teams/{team_slug}/memberships/{username}"
+    ],
+    addOrUpdateRepoPermissionsInOrg: [
+      "PUT /orgs/{org}/teams/{team_slug}/repos/{owner}/{repo}"
+    ],
+    checkPermissionsForRepoInOrg: [
+      "GET /orgs/{org}/teams/{team_slug}/repos/{owner}/{repo}"
+    ],
+    create: ["POST /orgs/{org}/teams"],
+    createDiscussionCommentInOrg: [
+      "POST /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/comments"
+    ],
+    createDiscussionInOrg: ["POST /orgs/{org}/teams/{team_slug}/discussions"],
+    deleteDiscussionCommentInOrg: [
+      "DELETE /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/comments/{comment_number}"
+    ],
+    deleteDiscussionInOrg: [
+      "DELETE /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}"
+    ],
+    deleteInOrg: ["DELETE /orgs/{org}/teams/{team_slug}"],
+    getByName: ["GET /orgs/{org}/teams/{team_slug}"],
+    getDiscussionCommentInOrg: [
+      "GET /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/comments/{comment_number}"
+    ],
+    getDiscussionInOrg: [
+      "GET /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}"
+    ],
+    getMembershipForUserInOrg: [
+      "GET /orgs/{org}/teams/{team_slug}/memberships/{username}"
+    ],
+    list: ["GET /orgs/{org}/teams"],
+    listChildInOrg: ["GET /orgs/{org}/teams/{team_slug}/teams"],
+    listDiscussionCommentsInOrg: [
+      "GET /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/comments"
+    ],
+    listDiscussionsInOrg: ["GET /orgs/{org}/teams/{team_slug}/discussions"],
+    listForAuthenticatedUser: ["GET /user/teams"],
+    listMembersInOrg: ["GET /orgs/{org}/teams/{team_slug}/members"],
+    listPendingInvitationsInOrg: [
+      "GET /orgs/{org}/teams/{team_slug}/invitations"
+    ],
+    listReposInOrg: ["GET /orgs/{org}/teams/{team_slug}/repos"],
+    removeMembershipForUserInOrg: [
+      "DELETE /orgs/{org}/teams/{team_slug}/memberships/{username}"
+    ],
+    removeRepoInOrg: [
+      "DELETE /orgs/{org}/teams/{team_slug}/repos/{owner}/{repo}"
+    ],
+    updateDiscussionCommentInOrg: [
+      "PATCH /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/comments/{comment_number}"
+    ],
+    updateDiscussionInOrg: [
+      "PATCH /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}"
+    ],
+    updateInOrg: ["PATCH /orgs/{org}/teams/{team_slug}"]
+  },
+  users: {
+    addEmailForAuthenticated: [
+      "POST /user/emails",
+      {},
+      { renamed: ["users", "addEmailForAuthenticatedUser"] }
+    ],
+    addEmailForAuthenticatedUser: ["POST /user/emails"],
+    addSocialAccountForAuthenticatedUser: ["POST /user/social_accounts"],
+    block: ["PUT /user/blocks/{username}"],
+    checkBlocked: ["GET /user/blocks/{username}"],
+    checkFollowingForUser: ["GET /users/{username}/following/{target_user}"],
+    checkPersonIsFollowedByAuthenticated: ["GET /user/following/{username}"],
+    createGpgKeyForAuthenticated: [
+      "POST /user/gpg_keys",
+      {},
+      { renamed: ["users", "createGpgKeyForAuthenticatedUser"] }
+    ],
+    createGpgKeyForAuthenticatedUser: ["POST /user/gpg_keys"],
+    createPublicSshKeyForAuthenticated: [
+      "POST /user/keys",
+      {},
+      { renamed: ["users", "createPublicSshKeyForAuthenticatedUser"] }
+    ],
+    createPublicSshKeyForAuthenticatedUser: ["POST /user/keys"],
+    createSshSigningKeyForAuthenticatedUser: ["POST /user/ssh_signing_keys"],
+    deleteAttestationsBulk: [
+      "POST /users/{username}/attestations/delete-request"
+    ],
+    deleteAttestationsById: [
+      "DELETE /users/{username}/attestations/{attestation_id}"
+    ],
+    deleteAttestationsBySubjectDigest: [
+      "DELETE /users/{username}/attestations/digest/{subject_digest}"
+    ],
+    deleteEmailForAuthenticated: [
+      "DELETE /user/emails",
+      {},
+      { renamed: ["users", "deleteEmailForAuthenticatedUser"] }
+    ],
+    deleteEmailForAuthenticatedUser: ["DELETE /user/emails"],
+    deleteGpgKeyForAuthenticated: [
+      "DELETE /user/gpg_keys/{gpg_key_id}",
+      {},
+      { renamed: ["users", "deleteGpgKeyForAuthenticatedUser"] }
+    ],
+    deleteGpgKeyForAuthenticatedUser: ["DELETE /user/gpg_keys/{gpg_key_id}"],
+    deletePublicSshKeyForAuthenticated: [
+      "DELETE /user/keys/{key_id}",
+      {},
+      { renamed: ["users", "deletePublicSshKeyForAuthenticatedUser"] }
+    ],
+    deletePublicSshKeyForAuthenticatedUser: ["DELETE /user/keys/{key_id}"],
+    deleteSocialAccountForAuthenticatedUser: ["DELETE /user/social_accounts"],
+    deleteSshSigningKeyForAuthenticatedUser: [
+      "DELETE /user/ssh_signing_keys/{ssh_signing_key_id}"
+    ],
+    follow: ["PUT /user/following/{username}"],
+    getAuthenticated: ["GET /user"],
+    getById: ["GET /user/{account_id}"],
+    getByUsername: ["GET /users/{username}"],
+    getContextForUser: ["GET /users/{username}/hovercard"],
+    getGpgKeyForAuthenticated: [
+      "GET /user/gpg_keys/{gpg_key_id}",
+      {},
+      { renamed: ["users", "getGpgKeyForAuthenticatedUser"] }
+    ],
+    getGpgKeyForAuthenticatedUser: ["GET /user/gpg_keys/{gpg_key_id}"],
+    getPublicSshKeyForAuthenticated: [
+      "GET /user/keys/{key_id}",
+      {},
+      { renamed: ["users", "getPublicSshKeyForAuthenticatedUser"] }
+    ],
+    getPublicSshKeyForAuthenticatedUser: ["GET /user/keys/{key_id}"],
+    getSshSigningKeyForAuthenticatedUser: [
+      "GET /user/ssh_signing_keys/{ssh_signing_key_id}"
+    ],
+    list: ["GET /users"],
+    listAttestations: ["GET /users/{username}/attestations/{subject_digest}"],
+    listAttestationsBulk: [
+      "POST /users/{username}/attestations/bulk-list{?per_page,before,after}"
+    ],
+    listBlockedByAuthenticated: [
+      "GET /user/blocks",
+      {},
+      { renamed: ["users", "listBlockedByAuthenticatedUser"] }
+    ],
+    listBlockedByAuthenticatedUser: ["GET /user/blocks"],
+    listEmailsForAuthenticated: [
+      "GET /user/emails",
+      {},
+      { renamed: ["users", "listEmailsForAuthenticatedUser"] }
+    ],
+    listEmailsForAuthenticatedUser: ["GET /user/emails"],
+    listFollowedByAuthenticated: [
+      "GET /user/following",
+      {},
+      { renamed: ["users", "listFollowedByAuthenticatedUser"] }
+    ],
+    listFollowedByAuthenticatedUser: ["GET /user/following"],
+    listFollowersForAuthenticatedUser: ["GET /user/followers"],
+    listFollowersForUser: ["GET /users/{username}/followers"],
+    listFollowingForUser: ["GET /users/{username}/following"],
+    listGpgKeysForAuthenticated: [
+      "GET /user/gpg_keys",
+      {},
+      { renamed: ["users", "listGpgKeysForAuthenticatedUser"] }
+    ],
+    listGpgKeysForAuthenticatedUser: ["GET /user/gpg_keys"],
+    listGpgKeysForUser: ["GET /users/{username}/gpg_keys"],
+    listPublicEmailsForAuthenticated: [
+      "GET /user/public_emails",
+      {},
+      { renamed: ["users", "listPublicEmailsForAuthenticatedUser"] }
+    ],
+    listPublicEmailsForAuthenticatedUser: ["GET /user/public_emails"],
+    listPublicKeysForUser: ["GET /users/{username}/keys"],
+    listPublicSshKeysForAuthenticated: [
+      "GET /user/keys",
+      {},
+      { renamed: ["users", "listPublicSshKeysForAuthenticatedUser"] }
+    ],
+    listPublicSshKeysForAuthenticatedUser: ["GET /user/keys"],
+    listSocialAccountsForAuthenticatedUser: ["GET /user/social_accounts"],
+    listSocialAccountsForUser: ["GET /users/{username}/social_accounts"],
+    listSshSigningKeysForAuthenticatedUser: ["GET /user/ssh_signing_keys"],
+    listSshSigningKeysForUser: ["GET /users/{username}/ssh_signing_keys"],
+    setPrimaryEmailVisibilityForAuthenticated: [
+      "PATCH /user/email/visibility",
+      {},
+      { renamed: ["users", "setPrimaryEmailVisibilityForAuthenticatedUser"] }
+    ],
+    setPrimaryEmailVisibilityForAuthenticatedUser: [
+      "PATCH /user/email/visibility"
+    ],
+    unblock: ["DELETE /user/blocks/{username}"],
+    unfollow: ["DELETE /user/following/{username}"],
+    updateAuthenticated: ["PATCH /user"]
+  }
+};
+var endpoints_default = Endpoints;
+
+// node_modules/@octokit/plugin-rest-endpoint-methods/dist-src/endpoints-to-methods.js
+var endpointMethodsMap = /* @__PURE__ */ new Map();
+for (const [scope, endpoints] of Object.entries(endpoints_default)) {
+  for (const [methodName, endpoint2] of Object.entries(endpoints)) {
+    const [route, defaults2, decorations] = endpoint2;
+    const [method, url4] = route.split(/ /);
+    const endpointDefaults = Object.assign(
+      {
+        method,
+        url: url4
+      },
+      defaults2
+    );
+    if (!endpointMethodsMap.has(scope)) {
+      endpointMethodsMap.set(scope, /* @__PURE__ */ new Map());
+    }
+    endpointMethodsMap.get(scope).set(methodName, {
+      scope,
+      methodName,
+      endpointDefaults,
+      decorations
+    });
+  }
+}
+var handler = {
+  has({ scope }, methodName) {
+    return endpointMethodsMap.get(scope).has(methodName);
+  },
+  getOwnPropertyDescriptor(target, methodName) {
+    return {
+      value: this.get(target, methodName),
+      // ensures method is in the cache
+      configurable: true,
+      writable: true,
+      enumerable: true
+    };
+  },
+  defineProperty(target, methodName, descriptor) {
+    Object.defineProperty(target.cache, methodName, descriptor);
+    return true;
+  },
+  deleteProperty(target, methodName) {
+    delete target.cache[methodName];
+    return true;
+  },
+  ownKeys({ scope }) {
+    return [...endpointMethodsMap.get(scope).keys()];
+  },
+  set(target, methodName, value) {
+    return target.cache[methodName] = value;
+  },
+  get({ octokit, scope, cache }, methodName) {
+    if (cache[methodName]) {
+      return cache[methodName];
+    }
+    const method = endpointMethodsMap.get(scope).get(methodName);
+    if (!method) {
+      return void 0;
+    }
+    const { endpointDefaults, decorations } = method;
+    if (decorations) {
+      cache[methodName] = decorate(
+        octokit,
+        scope,
+        methodName,
+        endpointDefaults,
+        decorations
+      );
+    } else {
+      cache[methodName] = octokit.request.defaults(endpointDefaults);
+    }
+    return cache[methodName];
+  }
+};
+function endpointsToMethods(octokit) {
+  const newMethods = {};
+  for (const scope of endpointMethodsMap.keys()) {
+    newMethods[scope] = new Proxy({ octokit, scope, cache: {} }, handler);
+  }
+  return newMethods;
+}
+function decorate(octokit, scope, methodName, defaults2, decorations) {
+  const requestWithDefaults = octokit.request.defaults(defaults2);
+  function withDecorations(...args) {
+    let options = requestWithDefaults.endpoint.merge(...args);
+    if (decorations.mapToData) {
+      options = Object.assign({}, options, {
+        data: options[decorations.mapToData],
+        [decorations.mapToData]: void 0
+      });
+      return requestWithDefaults(options);
+    }
+    if (decorations.renamed) {
+      const [newScope, newMethodName] = decorations.renamed;
+      octokit.log.warn(
+        `octokit.${scope}.${methodName}() has been renamed to octokit.${newScope}.${newMethodName}()`
+      );
+    }
+    if (decorations.deprecated) {
+      octokit.log.warn(decorations.deprecated);
+    }
+    if (decorations.renamedParameters) {
+      const options2 = requestWithDefaults.endpoint.merge(...args);
+      for (const [name, alias] of Object.entries(
+        decorations.renamedParameters
+      )) {
+        if (name in options2) {
+          octokit.log.warn(
+            `"${name}" parameter is deprecated for "octokit.${scope}.${methodName}()". Use "${alias}" instead`
+          );
+          if (!(alias in options2)) {
+            options2[alias] = options2[name];
+          }
+          delete options2[name];
+        }
+      }
+      return requestWithDefaults(options2);
+    }
+    return requestWithDefaults(...args);
+  }
+  return Object.assign(withDecorations, requestWithDefaults);
+}
+
+// node_modules/@octokit/plugin-rest-endpoint-methods/dist-src/index.js
+function restEndpointMethods(octokit) {
+  const api = endpointsToMethods(octokit);
+  return {
+    rest: api
+  };
+}
+restEndpointMethods.VERSION = VERSION5;
+function legacyRestEndpointMethods(octokit) {
+  const api = endpointsToMethods(octokit);
+  return {
+    ...api,
+    rest: api
+  };
+}
+legacyRestEndpointMethods.VERSION = VERSION5;
+
+// node_modules/@octokit/plugin-paginate-rest/dist-bundle/index.js
+var VERSION6 = "0.0.0-development";
+function normalizePaginatedListResponse(response) {
+  if (!response.data) {
+    return {
+      ...response,
+      data: []
+    };
+  }
+  const responseNeedsNormalization = ("total_count" in response.data || "total_commits" in response.data) && !("url" in response.data);
+  if (!responseNeedsNormalization) return response;
+  const incompleteResults = response.data.incomplete_results;
+  const repositorySelection = response.data.repository_selection;
+  const totalCount = response.data.total_count;
+  const totalCommits = response.data.total_commits;
+  delete response.data.incomplete_results;
+  delete response.data.repository_selection;
+  delete response.data.total_count;
+  delete response.data.total_commits;
+  const namespaceKey = Object.keys(response.data)[0];
+  const data = response.data[namespaceKey];
+  response.data = data;
+  if (typeof incompleteResults !== "undefined") {
+    response.data.incomplete_results = incompleteResults;
+  }
+  if (typeof repositorySelection !== "undefined") {
+    response.data.repository_selection = repositorySelection;
+  }
+  response.data.total_count = totalCount;
+  response.data.total_commits = totalCommits;
+  return response;
+}
+function iterator(octokit, route, parameters) {
+  const options = typeof route === "function" ? route.endpoint(parameters) : octokit.request.endpoint(route, parameters);
+  const requestMethod = typeof route === "function" ? route : octokit.request;
+  const method = options.method;
+  const headers = options.headers;
+  let url4 = options.url;
+  return {
+    [Symbol.asyncIterator]: () => ({
+      async next() {
+        if (!url4) return { done: true };
+        try {
+          const response = await requestMethod({ method, url: url4, headers });
+          const normalizedResponse = normalizePaginatedListResponse(response);
+          url4 = ((normalizedResponse.headers.link || "").match(
+            /<([^<>]+)>;\s*rel="next"/
+          ) || [])[1];
+          if (!url4 && "total_commits" in normalizedResponse.data) {
+            const parsedUrl = new URL(normalizedResponse.url);
+            const params = parsedUrl.searchParams;
+            const page = parseInt(params.get("page") || "1", 10);
+            const per_page = parseInt(params.get("per_page") || "250", 10);
+            if (page * per_page < normalizedResponse.data.total_commits) {
+              params.set("page", String(page + 1));
+              url4 = parsedUrl.toString();
+            }
+          }
+          return { value: normalizedResponse };
+        } catch (error124) {
+          if (error124.status !== 409) throw error124;
+          url4 = "";
+          return {
+            value: {
+              status: 200,
+              headers: {},
+              data: []
+            }
+          };
+        }
+      }
+    })
+  };
+}
+function paginate(octokit, route, parameters, mapFn) {
+  if (typeof parameters === "function") {
+    mapFn = parameters;
+    parameters = void 0;
+  }
+  return gather(
+    octokit,
+    [],
+    iterator(octokit, route, parameters)[Symbol.asyncIterator](),
+    mapFn
+  );
+}
+function gather(octokit, results, iterator2, mapFn) {
+  return iterator2.next().then((result) => {
+    if (result.done) {
+      return results;
+    }
+    let earlyExit = false;
+    function done() {
+      earlyExit = true;
+    }
+    results = results.concat(
+      mapFn ? mapFn(result.value, done) : result.value.data
+    );
+    if (earlyExit) {
+      return results;
+    }
+    return gather(octokit, results, iterator2, mapFn);
+  });
+}
+var composePaginateRest = Object.assign(paginate, {
+  iterator
+});
+function paginateRest(octokit) {
+  return {
+    paginate: Object.assign(paginate.bind(null, octokit), {
+      iterator: iterator.bind(null, octokit)
+    })
+  };
+}
+paginateRest.VERSION = VERSION6;
+
+// node_modules/@actions/github/lib/utils.js
+var context = new Context2();
+var baseUrl = getApiBaseUrl();
+var defaults = {
+  baseUrl,
+  request: {
+    agent: getProxyAgent(baseUrl),
+    fetch: getProxyFetch(baseUrl)
+  }
+};
+var GitHub = Octokit.plugin(restEndpointMethods, paginateRest).defaults(defaults);
+function getOctokitOptions(token, options) {
+  const opts = Object.assign({}, options || {});
+  const auth2 = getAuthString(token, opts);
+  if (auth2) {
+    opts.auth = auth2;
+  }
+  const userAgent2 = getUserAgentWithOrchestrationId(opts.userAgent);
+  if (userAgent2) {
+    opts.userAgent = userAgent2;
+  }
+  return opts;
+}
+
+// node_modules/@actions/github/lib/github.js
+var context2 = new Context2();
+function getOctokit(token, options, ...additionalPlugins) {
+  const GitHubWithPlugins = GitHub.plugin(...additionalPlugins);
+  return new GitHubWithPlugins(getOctokitOptions(token, options));
+}
+
+// src/action/base-board.ts
+async function fetchBaseBoard(result, { root, sha }) {
+  const token = process.env.GITHUB_TOKEN;
+  const [owner, repo] = process.env.GITHUB_REPOSITORY?.split("/") ?? [];
+  const project = projectToDraw(result);
+  const board = project && mainBoardFile(project);
+  if (!token || !owner || !repo || !project || board === void 0) return void 0;
+  const current = import_node_path57.default.resolve(root, board);
+  const inRepository = import_node_path57.default.relative(process.env.GITHUB_WORKSPACE ?? root, current).split(import_node_path57.default.sep).join("/");
+  if (inRepository.startsWith("../")) return void 0;
+  try {
+    const response = await getOctokit(token).rest.repos.getContent({
+      owner,
+      repo,
+      path: inRepository,
+      ref: sha,
+      mediaType: { format: "raw" }
+    });
+    const earlier = bytes(response.data);
+    if (!earlier || sameText(earlier, await import_promises19.default.readFile(current))) return void 0;
+    const directory = await createTempDirectory("boardreadyops-base-");
+    const file3 = import_node_path57.default.join(directory, import_node_path57.default.basename(current));
+    await import_promises19.default.writeFile(file3, earlier);
+    const projectFile = import_node_path57.default.resolve(root, project.projectFile);
+    await import_promises19.default.copyFile(projectFile, import_node_path57.default.join(directory, import_node_path57.default.basename(projectFile))).catch(() => void 0);
+    return {
+      name: `commit ${sha.slice(0, 7)}`,
+      file: file3,
+      variables: { KIPRJMOD: import_node_path57.default.dirname(projectFile) },
+      dispose: () => removePath(directory)
+    };
+  } catch (error124) {
+    if (error124.status !== 404) {
+      info(`The board before this change could not be read: ${errorMessage(error124)}`);
+    }
+    return void 0;
+  }
+}
+function bytes(data) {
+  if (typeof data === "string") return Buffer.from(data, "utf8");
+  return data instanceof ArrayBuffer ? Buffer.from(data) : void 0;
+}
+function sameText(a, b) {
+  const text = (buffer2) => buffer2.toString("utf8").replaceAll("\r\n", "\n");
+  return text(a) === text(b);
+}
+
 // src/action/board-report.ts
 async function writeBoardReport(result, file3, { base, ...input3 }) {
   const options = { ...input3 };
   if (base?.result) options.base = { result: base.result, name: `commit ${base.sha?.slice(0, 7) ?? ""}` };
   if (file3 !== void 0) {
+    const before = base?.sha ? await fetchBaseBoard(result, { root: options.root, sha: base.sha }) : void 0;
     try {
-      const { data, page } = await createBoardReport(result, options);
+      const { data, page } = await createBoardReport(result, { ...options, before });
       await writeTextFile(file3, page);
       return { data, file: file3 };
     } catch (error124) {
       warning(`The board report could not be written: ${errorMessage(error124)}`);
+    } finally {
+      await before?.dispose();
     }
   }
   return { data: pageData(result, void 0, options) };
@@ -109082,8 +113457,8 @@ async function writeBoardReport(result, file3, { base, ...input3 }) {
 // src/action/cloud-publish.ts
 var import_node_child_process2 = require("node:child_process");
 var import_node_crypto10 = require("node:crypto");
-var import_promises20 = __toESM(require("node:fs/promises"), 1);
-var import_node_path59 = __toESM(require("node:path"), 1);
+var import_promises21 = __toESM(require("node:fs/promises"), 1);
+var import_node_path60 = __toESM(require("node:path"), 1);
 
 // packages/cloud-core/src/archive-sanitizer.ts
 var DEFAULT_MAX_COMPRESSED_SIZE = 50 * 1024 * 1024;
@@ -109288,7 +113663,7 @@ __export(external_exports2, {
   optional: () => optional2,
   output: () => output2,
   overwrite: () => _overwrite2,
-  parse: () => parse6,
+  parse: () => parse8,
   parseAsync: () => parseAsync4,
   partialRecord: () => partialRecord2,
   pipe: () => pipe2,
@@ -109640,7 +114015,7 @@ __export(core_exports5, {
   memoizer: () => memoizer2,
   mergeValues: () => mergeValues2,
   meta: () => meta3,
-  parse: () => parse5,
+  parse: () => parse7,
   parseAsync: () => parseAsync3,
   parseURLObject: () => parseURLObject2,
   prettifyError: () => prettifyError2,
@@ -109715,18 +114090,18 @@ __export(util_exports2, {
   hide: () => hide2,
   installLazyProp: () => installLazyProp2,
   isObject: () => isObject2,
-  isPlainObject: () => isPlainObject3,
+  isPlainObject: () => isPlainObject5,
   issue: () => issue3,
   joinValues: () => joinValues2,
   jsonStringifyReplacer: () => jsonStringifyReplacer2,
   members: () => members2,
-  merge: () => merge2,
+  merge: () => merge3,
   mergeDefs: () => mergeDefs2,
   normalizeParams: () => normalizeParams2,
   nullish: () => nullish3,
   numKeys: () => numKeys2,
   objectClone: () => objectClone2,
-  omit: () => omit2,
+  omit: () => omit3,
   optionalKeys: () => optionalKeys2,
   own: () => own2,
   parsedType: () => parsedType2,
@@ -109907,10 +114282,10 @@ function mergeDefs2(...defs) {
 function cloneDef2(schema) {
   return mergeDefs2(schema._zod.def);
 }
-function getElementAtPath2(obj, path72) {
-  if (!path72)
+function getElementAtPath2(obj, path73) {
+  if (!path73)
     return obj;
-  return path72.reduce((acc, key) => acc?.[key], obj);
+  return path73.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject2(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -109957,7 +114332,7 @@ var allowsEval2 = /* @__PURE__ */ cached2(() => {
     return false;
   }
 });
-function isPlainObject3(o) {
+function isPlainObject5(o) {
   if (isObject2(o) === false)
     return false;
   const ctor = o.constructor;
@@ -109974,7 +114349,7 @@ function isPlainObject3(o) {
   return true;
 }
 function shallowClone2(o) {
-  if (isPlainObject3(o))
+  if (isPlainObject5(o))
     return { ...o };
   if (Array.isArray(o))
     return [...o];
@@ -110150,7 +114525,7 @@ function maskedKeys2(schema, mask) {
   }
   return keys;
 }
-function omit2(schema, mask) {
+function omit3(schema, mask) {
   const currDef = schema._zod.def;
   const checks = currDef.checks;
   const hasChecks = checks && checks.length > 0;
@@ -110163,7 +114538,7 @@ function omit2(schema, mask) {
   return clone2(schema, mergeDefs2(currDef, { shape: newShape, checks: [] }));
 }
 function extend2(schema, shape) {
-  if (!isPlainObject3(shape)) {
+  if (!isPlainObject5(shape)) {
     throw new Error("Invalid input to extend: expected a plain object");
   }
   const checks = schema._zod.def.checks;
@@ -110185,12 +114560,12 @@ function extended2(schema, shape) {
   return newShape;
 }
 function safeExtend2(schema, shape) {
-  if (!isPlainObject3(shape)) {
+  if (!isPlainObject5(shape)) {
     throw new Error("Invalid input to safeExtend: expected a plain object");
   }
   return clone2(schema, mergeDefs2(schema._zod.def, { shape: extended2(schema, shape) }));
 }
-function merge2(a, b) {
+function merge3(a, b) {
   if (!b?._zod?.def) {
     throw new Error("Invalid input to merge: expected an object schema. To merge a plain shape, use `.extend()`.");
   }
@@ -110250,11 +114625,11 @@ function explicitlyAborted2(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues2(path72, issues) {
+function prefixIssues2(path73, issues) {
   return issues.map((iss) => {
     var _a5;
     (_a5 = iss).path ?? (_a5.path = []);
-    iss.path.unshift(path72);
+    iss.path.unshift(path73);
     return iss;
   });
 }
@@ -110373,16 +114748,16 @@ function cleanEnum2(obj) {
 }
 function base64ToUint8Array2(base645) {
   const binaryString = atob(base645);
-  const bytes = new Uint8Array(binaryString.length);
+  const bytes2 = new Uint8Array(binaryString.length);
   for (let i = 0; i < binaryString.length; i++) {
-    bytes[i] = binaryString.charCodeAt(i);
+    bytes2[i] = binaryString.charCodeAt(i);
   }
-  return bytes;
+  return bytes2;
 }
-function uint8ArrayToBase642(bytes) {
+function uint8ArrayToBase642(bytes2) {
   let binaryString = "";
-  for (let i = 0; i < bytes.length; i++) {
-    binaryString += String.fromCharCode(bytes[i]);
+  for (let i = 0; i < bytes2.length; i++) {
+    binaryString += String.fromCharCode(bytes2[i]);
   }
   return btoa(binaryString);
 }
@@ -110391,22 +114766,22 @@ function base64urlToUint8Array2(base64url5) {
   const padding = "=".repeat((4 - base645.length % 4) % 4);
   return base64ToUint8Array2(base645 + padding);
 }
-function uint8ArrayToBase64url2(bytes) {
-  return uint8ArrayToBase642(bytes).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
+function uint8ArrayToBase64url2(bytes2) {
+  return uint8ArrayToBase642(bytes2).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
 }
 function hexToUint8Array2(hex5) {
   const cleanHex = hex5.replace(/^0x/, "");
   if (cleanHex.length % 2 !== 0) {
     throw new Error("Invalid hex string length");
   }
-  const bytes = new Uint8Array(cleanHex.length / 2);
+  const bytes2 = new Uint8Array(cleanHex.length / 2);
   for (let i = 0; i < cleanHex.length; i += 2) {
-    bytes[i / 2] = Number.parseInt(cleanHex.slice(i, i + 2), 16);
+    bytes2[i / 2] = Number.parseInt(cleanHex.slice(i, i + 2), 16);
   }
-  return bytes;
+  return bytes2;
 }
-function uint8ArrayToHex2(bytes) {
-  return Array.from(bytes).map((b) => b.toString(16).padStart(2, "0")).join("");
+function uint8ArrayToHex2(bytes2) {
+  return Array.from(bytes2).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 var Class2 = class {
   constructor(..._args) {
@@ -110716,16 +115091,16 @@ function flattenError2(error124, mapper = (issue4) => issue4.message) {
 }
 function formatError3(error124, mapper = (issue4) => issue4.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error125, path72 = []) => {
+  const processError = (error125, path73 = []) => {
     for (const issue4 of error125.issues) {
       if (issue4.code === "invalid_union" && issue4.errors.length) {
-        issue4.errors.map((issues) => processError({ issues }, [...path72, ...issue4.path]));
+        issue4.errors.map((issues) => processError({ issues }, [...path73, ...issue4.path]));
       } else if (issue4.code === "invalid_key") {
-        processError({ issues: issue4.issues }, [...path72, ...issue4.path]);
+        processError({ issues: issue4.issues }, [...path73, ...issue4.path]);
       } else if (issue4.code === "invalid_element") {
-        processError({ issues: issue4.issues }, [...path72, ...issue4.path]);
+        processError({ issues: issue4.issues }, [...path73, ...issue4.path]);
       } else {
-        const fullpath = [...path72, ...issue4.path];
+        const fullpath = [...path73, ...issue4.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue4));
         } else {
@@ -110764,17 +115139,17 @@ function formatError3(error124, mapper = (issue4) => issue4.message) {
 }
 function treeifyError2(error124, mapper = (issue4) => issue4.message) {
   const result = { errors: [] };
-  const processError = (error125, path72 = []) => {
+  const processError = (error125, path73 = []) => {
     var _a5;
     for (const issue4 of error125.issues) {
       if (issue4.code === "invalid_union" && issue4.errors.length) {
-        issue4.errors.map((issues) => processError({ issues }, [...path72, ...issue4.path]));
+        issue4.errors.map((issues) => processError({ issues }, [...path73, ...issue4.path]));
       } else if (issue4.code === "invalid_key") {
-        processError({ issues: issue4.issues }, [...path72, ...issue4.path]);
+        processError({ issues: issue4.issues }, [...path73, ...issue4.path]);
       } else if (issue4.code === "invalid_element") {
-        processError({ issues: issue4.issues }, [...path72, ...issue4.path]);
+        processError({ issues: issue4.issues }, [...path73, ...issue4.path]);
       } else {
-        const fullpath = [...path72, ...issue4.path];
+        const fullpath = [...path73, ...issue4.path];
         if (fullpath.length === 0) {
           result.errors.push(mapper(issue4));
           continue;
@@ -110813,8 +115188,8 @@ function treeifyError2(error124, mapper = (issue4) => issue4.message) {
 }
 function toDotPath2(_path) {
   const segs = [];
-  const path72 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path72) {
+  const path73 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path73) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -110860,7 +115235,7 @@ var _parse3 = (_Err) => {
   };
   return fn;
 };
-var parse5 = /* @__PURE__ */ _parse3($ZodRealError2);
+var parse7 = /* @__PURE__ */ _parse3($ZodRealError2);
 var _parseAsync3 = (_Err) => {
   const fn = async (schema, value, _ctx, params) => {
     const ctx = _ctx ? { ..._ctx, async: true } : { async: true };
@@ -113065,7 +117440,7 @@ function mergeValues2(a, b) {
   if (a instanceof Date && b instanceof Date && +a === +b) {
     return { valid: true, data: a };
   }
-  if (isPlainObject3(a) && isPlainObject3(b)) {
+  if (isPlainObject5(a) && isPlainObject5(b)) {
     const bKeys = Object.keys(b);
     const sharedKeys = Object.keys(a).filter((key) => bKeys.indexOf(key) !== -1);
     const newObj = { ...a, ...b };
@@ -113286,7 +117661,7 @@ var $ZodRecord2 = /* @__PURE__ */ $constructor2("$ZodRecord", (inst, def) => {
   memo3?.attach(inst);
   inst._zod.parse = (payload, ctx) => {
     const input3 = payload.value;
-    if (!isPlainObject3(input3)) {
+    if (!isPlainObject5(input3)) {
       payload.issues.push({
         expected: "record",
         code: "invalid_type",
@@ -114013,10 +118388,10 @@ var $ZodFunction2 = /* @__PURE__ */ $constructor2("$ZodFunction", (inst, def) =>
       throw new Error("implement() must be called with a function");
     }
     return Object.defineProperty(function(...args) {
-      const parsedArgs = inst._def.input ? parse5(inst._def.input, args) : args;
+      const parsedArgs = inst._def.input ? parse7(inst._def.input, args) : args;
       const result = Reflect.apply(func, this, parsedArgs);
       if (inst._def.output) {
-        return parse5(inst._def.output, result);
+        return parse7(inst._def.output, result);
       }
       return result;
     }, "_zod", { value: inst._zod, enumerable: false });
@@ -123375,7 +127750,7 @@ function generateIntersectionCheck2(doc, ctx, schema, accessor) {
 }
 function generateRecordCheck2(doc, ctx, schema, accessor) {
   const def = schema._zod.def;
-  const isPlainObjectConst = addConstant2(ctx, isPlainObject3);
+  const isPlainObjectConst = addConstant2(ctx, isPlainObject5);
   doc.write(`if (!${isPlainObjectConst}(${accessor})) return INVALID;`);
   const outputVar = newVar2(ctx);
   const kVar = newVar2(ctx);
@@ -126323,7 +130698,7 @@ var ZodRealError2 = /* @__PURE__ */ $constructor2("ZodError", initializer4, void
 });
 
 // node_modules/zod/v4/classic/parse.js
-var parse6 = /* @__PURE__ */ _parse3(ZodRealError2);
+var parse8 = /* @__PURE__ */ _parse3(ZodRealError2);
 var parseAsync4 = /* @__PURE__ */ _parseAsync3(ZodRealError2);
 var safeParse4 = /* @__PURE__ */ _safeParse2(ZodRealError2);
 var safeParseAsync4 = /* @__PURE__ */ _safeParseAsync2(ZodRealError2);
@@ -126460,7 +130835,7 @@ var ZodType2 = /* @__PURE__ */ $constructor2("ZodType", (inst, def) => {
     util_exports2.own(this, "~standard", value);
   },
   parse: function _parse4(data, params) {
-    return parse6(this, data, params, { callee: _parse4 });
+    return parse8(this, data, params, { callee: _parse4 });
   },
   parseAsync: async function _parseAsync4(data, params) {
     return await parseAsync4(this, data, params, { callee: _parseAsync4 });
@@ -127952,13 +132327,13 @@ function resolveRef2(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path72 = ref.slice(1).split("/").filter(Boolean);
-  if (path72.length === 0) {
+  const path73 = ref.slice(1).split("/").filter(Boolean);
+  if (path73.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path72[0] === defsKey) {
-    const key = path72[1] === void 0 ? void 0 : decodeJSONPointerSegment2(path72[1]);
+  if (path73[0] === defsKey) {
+    const key = path73[1] === void 0 ? void 0 : decodeJSONPointerSegment2(path73[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -128381,7 +132756,7 @@ function convertBaseSchema2(schema, ctx) {
           const patterns = patternKeys.map((p) => new RegExp(p));
           const basePatternSchema = zodSchema;
           zodSchema = zodSchema.check((payload) => {
-            if (!isPlainObject3(payload.value))
+            if (!isPlainObject5(payload.value))
               return;
             const unrecognized = [];
             for (const key of Object.keys(payload.value)) {
@@ -129090,11 +133465,11 @@ var billingPriceConfigSchema = external_exports2.object({
 });
 
 // packages/contracts/src/cloud-finding-metadata.ts
-function cloudFindingMetadata(ruleId6, message, path72, project) {
-  if (ruleId6 !== "erc.lib_symbol_issues") return { message, path: path72, project };
+function cloudFindingMetadata(ruleId6, message, path73, project) {
+  if (ruleId6 !== "erc.lib_symbol_issues") return { message, path: path73, project };
   return {
     message: "KiCad reported a symbol library issue. Review the local ERC report for library details.",
-    path: relativeMetadataPath(path72),
+    path: relativeMetadataPath(path73),
     project: relativeMetadataPath(project)
   };
 }
@@ -131059,9 +135434,9 @@ var import_node_crypto9 = require("node:crypto");
 
 // src/kicad/native-snapshots.ts
 var import_node_crypto8 = require("node:crypto");
-var import_promises19 = __toESM(require("node:fs/promises"), 1);
+var import_promises20 = __toESM(require("node:fs/promises"), 1);
 var import_node_os5 = __toESM(require("node:os"), 1);
-var import_node_path57 = __toESM(require("node:path"), 1);
+var import_node_path58 = __toESM(require("node:path"), 1);
 var MAX_SVG_BYTES3 = 4 * 1024 * 1024;
 var MAX_SHEETS3 = 16;
 var EXPORT_TIMEOUT_MS = 45e3;
@@ -131070,7 +135445,7 @@ function digest(value) {
   return (0, import_node_crypto8.createHash)("sha256").update(value).digest("hex");
 }
 function sourceDigest(file3) {
-  return import_promises19.default.readFile(file3).then(digest);
+  return import_promises20.default.readFile(file3).then(digest);
 }
 function normalizeKicadSvg(raw) {
   const svg = raw.replace(/<\?xml[^?]*\?>/giu, "").replace(/<!DOCTYPE\s+svg\s+PUBLIC\s+["'][^"']+["']\s+["'][^"']+["']\s*>/giu, "").replace(/(<title>SVG Image created as [^<]*?) date \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?=\s*<\/title>)/giu, "$1").trim();
@@ -131154,7 +135529,7 @@ function verifiedNativePcbItemAnchors(snapshot2, bounds, findings) {
   return result;
 }
 async function collectSvg(output3, beforeSha, sourceFile, kind, label) {
-  const buffer2 = await import_promises19.default.readFile(output3);
+  const buffer2 = await import_promises20.default.readFile(output3);
   if (!buffer2.length || buffer2.length > MAX_SVG_BYTES3) return void 0;
   const normalized = normalizeKicadSvg(buffer2.toString("utf8"));
   if (!normalized || await sourceDigest(sourceFile) !== beforeSha) return void 0;
@@ -131176,16 +135551,16 @@ async function collectSvg(output3, beforeSha, sourceFile, kind, label) {
   };
 }
 async function copyStagedSource(context5, file3) {
-  const absolute = import_node_path57.default.resolve(file3);
-  const canonical = await import_promises19.default.realpath(absolute).catch(() => void 0);
+  const absolute = import_node_path58.default.resolve(file3);
+  const canonical = await import_promises20.default.realpath(absolute).catch(() => void 0);
   if (!canonical || !isInside(context5.sourceRootInput, absolute) || !isInside(context5.sourceRootCanonical, canonical))
     return void 0;
-  const stat3 = await import_promises19.default.stat(canonical);
+  const stat3 = await import_promises20.default.stat(canonical);
   if (!stat3.isFile() || stat3.size > MAX_SVG_BYTES3 * 4) return void 0;
   const sha256 = await sourceDigest(canonical);
-  const target = import_node_path57.default.join(context5.directory, import_node_path57.default.relative(context5.sourceRootInput, absolute));
-  await import_promises19.default.mkdir(import_node_path57.default.dirname(target), { recursive: true });
-  await import_promises19.default.copyFile(canonical, target);
+  const target = import_node_path58.default.join(context5.directory, import_node_path58.default.relative(context5.sourceRootInput, absolute));
+  await import_promises20.default.mkdir(import_node_path58.default.dirname(target), { recursive: true });
+  await import_promises20.default.copyFile(canonical, target);
   if (await sourceDigest(target) !== sha256) return void 0;
   context5.originals.set(canonical, sha256);
   return target;
@@ -131196,19 +135571,19 @@ function referencedSheetFiles(text) {
   );
 }
 async function stageHierarchicalSheets(context5, master) {
-  const queue = [import_node_path57.default.resolve(master)];
+  const queue = [import_node_path58.default.resolve(master)];
   const visited = /* @__PURE__ */ new Set();
   while (queue.length) {
     const current = queue.shift();
     if (!current) break;
-    const canonical = await import_promises19.default.realpath(current);
+    const canonical = await import_promises20.default.realpath(current);
     if (visited.has(canonical)) continue;
     visited.add(canonical);
     if (visited.size > MAX_SHEETS3) return false;
-    const references = referencedSheetFiles(await import_promises19.default.readFile(canonical, "utf8"));
+    const references = referencedSheetFiles(await import_promises20.default.readFile(canonical, "utf8"));
     for (const reference of references) {
-      if (!reference || !/\.kicad_sch$/iu.test(reference) || import_node_path57.default.isAbsolute(reference)) return false;
-      const child = import_node_path57.default.resolve(import_node_path57.default.dirname(current), reference);
+      if (!reference || !/\.kicad_sch$/iu.test(reference) || import_node_path58.default.isAbsolute(reference)) return false;
+      const child = import_node_path58.default.resolve(import_node_path58.default.dirname(current), reference);
       if (!await copyStagedSource(context5, child)) return false;
       queue.push(child);
     }
@@ -131219,19 +135594,19 @@ async function stageSource(sourceFile, tempRoot, sourceSha) {
   const context5 = {
     // macOS aliases /var to /private/var; keep the caller's lexical root for
     // staging paths and use its realpath only to reject escaping symlinks.
-    sourceRootInput: import_node_path57.default.resolve(import_node_path57.default.dirname(sourceFile)),
-    sourceRootCanonical: await import_promises19.default.realpath(import_node_path57.default.dirname(sourceFile)),
-    directory: import_node_path57.default.join(tempRoot, "source"),
+    sourceRootInput: import_node_path58.default.resolve(import_node_path58.default.dirname(sourceFile)),
+    sourceRootCanonical: await import_promises20.default.realpath(import_node_path58.default.dirname(sourceFile)),
+    directory: import_node_path58.default.join(tempRoot, "source"),
     originals: /* @__PURE__ */ new Map()
   };
-  await import_promises19.default.mkdir(context5.directory);
+  await import_promises20.default.mkdir(context5.directory);
   const input3 = await copyStagedSource(context5, sourceFile);
   if (!input3 || await sourceDigest(input3) !== sourceSha) return void 0;
-  const adjacent = (await import_promises19.default.readdir(context5.sourceRootInput, { withFileTypes: true })).filter(
-    (entry) => entry.isFile() && /\.(kicad_sch|kicad_pro)$/iu.test(entry.name) && entry.name !== import_node_path57.default.basename(sourceFile)
+  const adjacent = (await import_promises20.default.readdir(context5.sourceRootInput, { withFileTypes: true })).filter(
+    (entry) => entry.isFile() && /\.(kicad_sch|kicad_pro)$/iu.test(entry.name) && entry.name !== import_node_path58.default.basename(sourceFile)
   ).slice(0, 32);
   for (const { name } of adjacent) {
-    if (!await copyStagedSource(context5, import_node_path57.default.join(context5.sourceRootInput, name))) return void 0;
+    if (!await copyStagedSource(context5, import_node_path58.default.join(context5.sourceRootInput, name))) return void 0;
   }
   if (/\.kicad_sch$/iu.test(sourceFile) && !await stageHierarchicalSheets(context5, sourceFile)) return void 0;
   return {
@@ -131244,7 +135619,7 @@ async function pcbLayer(cliPath, input3, original, beforeSha, tempRoot, label, l
   const extras = [];
   if (layer === "F.Cu") extras.push("F.SilkS");
   if (layer === "B.Cu") extras.push("B.SilkS");
-  const output3 = import_node_path57.default.join(tempRoot, `pcb-${layer.replaceAll(".", "_")}.svg`);
+  const output3 = import_node_path58.default.join(tempRoot, `pcb-${layer.replaceAll(".", "_")}.svg`);
   const result = await runProcess(
     cliPath,
     [
@@ -131273,20 +135648,20 @@ async function pcbSnapshots(cliPath, input3, original, beforeSha, tempRoot, labe
   return found.every((artifact) => artifact !== void 0) ? found : [];
 }
 async function schematicSnapshots(cliPath, input3, original, beforeSha, tempRoot, label) {
-  const outputDirectory = import_node_path57.default.join(tempRoot, "sheets");
-  await import_promises19.default.mkdir(outputDirectory, { recursive: true });
+  const outputDirectory = import_node_path58.default.join(tempRoot, "sheets");
+  await import_promises20.default.mkdir(outputDirectory, { recursive: true });
   const result = await runProcess(
     cliPath,
     ["sch", "export", "svg", "--output", outputDirectory, input3],
     PROCESS_LIMITS
   );
   if (result.code !== 0 || result.timedOut) return [];
-  const names = (await import_promises19.default.readdir(outputDirectory)).filter((name) => name.endsWith(".svg")).sort();
+  const names = (await import_promises20.default.readdir(outputDirectory)).filter((name) => name.endsWith(".svg")).sort();
   if (!names.length || names.length > MAX_SHEETS3) return [];
   const found = await Promise.all(
     names.map(
       (name) => collectSvg(
-        import_node_path57.default.join(outputDirectory, name),
+        import_node_path58.default.join(outputDirectory, name),
         beforeSha,
         original,
         "schematic",
@@ -131299,8 +135674,8 @@ async function schematicSnapshots(cliPath, input3, original, beforeSha, tempRoot
 async function exportNativeKicadSnapshots(cliPath, sourceFile, kind, layers2 = []) {
   const beforeSha = await sourceDigest(sourceFile).catch(() => void 0);
   if (!beforeSha) return [];
-  const directory = await import_promises19.default.mkdtemp(import_node_path57.default.join(import_node_os5.default.tmpdir(), "boardreadyops-native-svg-"));
-  const label = import_node_path57.default.basename(sourceFile).replace(/\.(kicad_sch|kicad_pcb)$/iu, "");
+  const directory = await import_promises20.default.mkdtemp(import_node_path58.default.join(import_node_os5.default.tmpdir(), "boardreadyops-native-svg-"));
+  const label = import_node_path58.default.basename(sourceFile).replace(/\.(kicad_sch|kicad_pcb)$/iu, "");
   try {
     const staged = await stageSource(sourceFile, directory, beforeSha);
     if (!staged) return [];
@@ -131310,7 +135685,7 @@ async function exportNativeKicadSnapshots(cliPath, sourceFile, kind, layers2 = [
     );
     return unchanged.every(Boolean) ? result : [];
   } finally {
-    await import_promises19.default.rm(directory, { recursive: true, force: true });
+    await import_promises20.default.rm(directory, { recursive: true, force: true });
   }
 }
 
@@ -131411,7 +135786,7 @@ async function generateSnapshots(options) {
 
 // src/util/git-resolver.ts
 var import_node_fs4 = require("node:fs");
-var import_node_path58 = require("node:path");
+var import_node_path59 = require("node:path");
 function defaultIsRegularFile(filePath) {
   try {
     return (0, import_node_fs4.statSync)(filePath).isFile();
@@ -131426,7 +135801,7 @@ function resolveGitExecutable(options = {}) {
   const override = env.BOARDREADYOPS_GIT_PATH;
   if (override !== void 0 && override.trim() !== "") {
     const trimmed = override.trim();
-    if (!(0, import_node_path58.isAbsolute)(trimmed)) {
+    if (!(0, import_node_path59.isAbsolute)(trimmed)) {
       throw new Error(`BOARDREADYOPS_GIT_PATH must be an absolute path, got: "${trimmed}"`);
     }
     if (!checkFile(trimmed)) {
@@ -131465,8 +135840,8 @@ async function nativeEvidenceForAction(result, inputs, workspace, logger7) {
     return void 0;
   }
   try {
-    const realWorkspace = await import_promises20.default.realpath(workspace);
-    const scanRoot = await import_promises20.default.realpath(import_node_path59.default.resolve(workspace, inputs.path ?? "."));
+    const realWorkspace = await import_promises21.default.realpath(workspace);
+    const scanRoot = await import_promises21.default.realpath(import_node_path60.default.resolve(workspace, inputs.path ?? "."));
     if (!isInside(realWorkspace, scanRoot)) throw new Error("Scan directory must stay in the checked-out workspace");
     const sourceSha = (0, import_node_child_process2.execFileSync)(resolveGitExecutable(), ["-C", realWorkspace, "rev-parse", "HEAD"], {
       encoding: "utf8",
@@ -131477,7 +135852,7 @@ async function nativeEvidenceForAction(result, inputs, workspace, logger7) {
       const items = result.projects.flatMap((project) => project[key]);
       return await Promise.all(
         items.map(async (file3) => {
-          const absolute = await import_promises20.default.realpath(import_node_path59.default.resolve(scanRoot, file3));
+          const absolute = await import_promises21.default.realpath(import_node_path60.default.resolve(scanRoot, file3));
           if (!isInside(scanRoot, absolute)) throw new Error("Source file escapes selected scan directory");
           return absolute;
         })
@@ -131593,3984 +135968,7 @@ async function publishActionRunToCloud(result, inputs, workspace, logger7) {
 }
 
 // src/action/comment.ts
-var import_promises26 = require("node:timers/promises");
-
-// node_modules/@actions/github/lib/context.js
-var import_fs25 = require("fs");
-var import_os3 = require("os");
-var Context2 = class {
-  /**
-   * Hydrate the context from the environment
-   */
-  constructor() {
-    var _a5, _b, _c;
-    this.payload = {};
-    if (process.env.GITHUB_EVENT_PATH) {
-      if ((0, import_fs25.existsSync)(process.env.GITHUB_EVENT_PATH)) {
-        this.payload = JSON.parse((0, import_fs25.readFileSync)(process.env.GITHUB_EVENT_PATH, { encoding: "utf8" }));
-      } else {
-        const path72 = process.env.GITHUB_EVENT_PATH;
-        process.stdout.write(`GITHUB_EVENT_PATH ${path72} does not exist${import_os3.EOL}`);
-      }
-    }
-    this.eventName = process.env.GITHUB_EVENT_NAME;
-    this.sha = process.env.GITHUB_SHA;
-    this.ref = process.env.GITHUB_REF;
-    this.workflow = process.env.GITHUB_WORKFLOW;
-    this.action = process.env.GITHUB_ACTION;
-    this.actor = process.env.GITHUB_ACTOR;
-    this.job = process.env.GITHUB_JOB;
-    this.runAttempt = parseInt(process.env.GITHUB_RUN_ATTEMPT, 10);
-    this.runNumber = parseInt(process.env.GITHUB_RUN_NUMBER, 10);
-    this.runId = parseInt(process.env.GITHUB_RUN_ID, 10);
-    this.apiUrl = (_a5 = process.env.GITHUB_API_URL) !== null && _a5 !== void 0 ? _a5 : `https://api.github.com`;
-    this.serverUrl = (_b = process.env.GITHUB_SERVER_URL) !== null && _b !== void 0 ? _b : `https://github.com`;
-    this.graphqlUrl = (_c = process.env.GITHUB_GRAPHQL_URL) !== null && _c !== void 0 ? _c : `https://api.github.com/graphql`;
-  }
-  get issue() {
-    const payload = this.payload;
-    return Object.assign(Object.assign({}, this.repo), { number: (payload.issue || payload.pull_request || payload).number });
-  }
-  get repo() {
-    if (process.env.GITHUB_REPOSITORY) {
-      const [owner, repo] = process.env.GITHUB_REPOSITORY.split("/");
-      return { owner, repo };
-    }
-    if (this.payload.repository) {
-      return {
-        owner: this.payload.repository.owner.login,
-        repo: this.payload.repository.name
-      };
-    }
-    throw new Error("context.repo requires a GITHUB_REPOSITORY environment variable like 'owner/repo'");
-  }
-};
-
-// node_modules/@actions/github/lib/internal/utils.js
-var httpClient = __toESM(require_lib3(), 1);
-var import_undici2 = __toESM(require_undici(), 1);
-var __awaiter4 = function(thisArg, _arguments, P, generator) {
-  function adopt(value) {
-    return value instanceof P ? value : new P(function(resolve2) {
-      resolve2(value);
-    });
-  }
-  return new (P || (P = Promise))(function(resolve2, reject) {
-    function fulfilled(value) {
-      try {
-        step(generator.next(value));
-      } catch (e) {
-        reject(e);
-      }
-    }
-    function rejected(value) {
-      try {
-        step(generator["throw"](value));
-      } catch (e) {
-        reject(e);
-      }
-    }
-    function step(result) {
-      result.done ? resolve2(result.value) : adopt(result.value).then(fulfilled, rejected);
-    }
-    step((generator = generator.apply(thisArg, _arguments || [])).next());
-  });
-};
-function getAuthString(token, options) {
-  if (!token && !options.auth) {
-    throw new Error("Parameter token or opts.auth is required");
-  } else if (token && options.auth) {
-    throw new Error("Parameters token and opts.auth may not both be specified");
-  }
-  return typeof options.auth === "string" ? options.auth : `token ${token}`;
-}
-function getProxyAgent(destinationUrl) {
-  const hc = new httpClient.HttpClient();
-  return hc.getAgent(destinationUrl);
-}
-function getProxyAgentDispatcher(destinationUrl) {
-  const hc = new httpClient.HttpClient();
-  return hc.getAgentDispatcher(destinationUrl);
-}
-function getProxyFetch(destinationUrl) {
-  const httpDispatcher = getProxyAgentDispatcher(destinationUrl);
-  const proxyFetch = (url4, opts) => __awaiter4(this, void 0, void 0, function* () {
-    return (0, import_undici2.fetch)(url4, Object.assign(Object.assign({}, opts), { dispatcher: httpDispatcher }));
-  });
-  return proxyFetch;
-}
-function getApiBaseUrl() {
-  return process.env["GITHUB_API_URL"] || "https://api.github.com";
-}
-function getUserAgentWithOrchestrationId(baseUserAgent) {
-  var _a5;
-  const orchId = (_a5 = process.env["ACTIONS_ORCHESTRATION_ID"]) === null || _a5 === void 0 ? void 0 : _a5.trim();
-  if (orchId) {
-    const sanitizedId = orchId.replace(/[^a-z0-9_.-]/gi, "_");
-    const tag = `actions_orchestration_id/${sanitizedId}`;
-    if (baseUserAgent === null || baseUserAgent === void 0 ? void 0 : baseUserAgent.includes(tag))
-      return baseUserAgent;
-    const ua = baseUserAgent ? `${baseUserAgent} ` : "";
-    return `${ua}${tag}`;
-  }
-  return baseUserAgent;
-}
-
-// node_modules/universal-user-agent/index.js
-function getUserAgent() {
-  if (typeof navigator === "object" && "userAgent" in navigator) {
-    return navigator.userAgent;
-  }
-  if (typeof process === "object" && process.version !== void 0) {
-    return `Node.js/${process.version.substr(1)} (${process.platform}; ${process.arch})`;
-  }
-  return "<environment undetectable>";
-}
-
-// node_modules/before-after-hook/lib/register.js
-function register(state3, name, method, options) {
-  if (typeof method !== "function") {
-    throw new Error("method for before hook must be a function");
-  }
-  if (!options) {
-    options = {};
-  }
-  if (Array.isArray(name)) {
-    return name.reverse().reduce((callback, name2) => {
-      return register.bind(null, state3, name2, callback, options);
-    }, method)();
-  }
-  return Promise.resolve().then(() => {
-    if (!state3.registry[name]) {
-      return method(options);
-    }
-    return state3.registry[name].reduce((method2, registered2) => {
-      return registered2.hook.bind(null, method2, options);
-    }, method)();
-  });
-}
-
-// node_modules/before-after-hook/lib/add.js
-function addHook(state3, kind, name, hook2) {
-  const orig = hook2;
-  if (!state3.registry[name]) {
-    state3.registry[name] = [];
-  }
-  if (kind === "before") {
-    hook2 = (method, options) => {
-      return Promise.resolve().then(orig.bind(null, options)).then(method.bind(null, options));
-    };
-  }
-  if (kind === "after") {
-    hook2 = (method, options) => {
-      let result;
-      return Promise.resolve().then(method.bind(null, options)).then((result_) => {
-        result = result_;
-        return orig(result, options);
-      }).then(() => {
-        return result;
-      });
-    };
-  }
-  if (kind === "error") {
-    hook2 = (method, options) => {
-      return Promise.resolve().then(method.bind(null, options)).catch((error124) => {
-        return orig(error124, options);
-      });
-    };
-  }
-  state3.registry[name].push({
-    hook: hook2,
-    orig
-  });
-}
-
-// node_modules/before-after-hook/lib/remove.js
-function removeHook(state3, name, method) {
-  if (!state3.registry[name]) {
-    return;
-  }
-  const index = state3.registry[name].map((registered2) => {
-    return registered2.orig;
-  }).indexOf(method);
-  if (index === -1) {
-    return;
-  }
-  state3.registry[name].splice(index, 1);
-}
-
-// node_modules/before-after-hook/index.js
-var bind = Function.bind;
-var bindable = bind.bind(bind);
-function bindApi(hook2, state3, name) {
-  const removeHookRef = bindable(removeHook, null).apply(
-    null,
-    name ? [state3, name] : [state3]
-  );
-  hook2.api = { remove: removeHookRef };
-  hook2.remove = removeHookRef;
-  ["before", "error", "after", "wrap"].forEach((kind) => {
-    const args = name ? [state3, kind, name] : [state3, kind];
-    hook2[kind] = hook2.api[kind] = bindable(addHook, null).apply(null, args);
-  });
-}
-function Singular() {
-  const singularHookName = /* @__PURE__ */ Symbol("Singular");
-  const singularHookState = {
-    registry: {}
-  };
-  const singularHook = register.bind(null, singularHookState, singularHookName);
-  bindApi(singularHook, singularHookState, singularHookName);
-  return singularHook;
-}
-function Collection() {
-  const state3 = {
-    registry: {}
-  };
-  const hook2 = register.bind(null, state3);
-  bindApi(hook2, state3);
-  return hook2;
-}
-var before_after_hook_default = { Singular, Collection };
-
-// node_modules/@octokit/endpoint/dist-bundle/index.js
-var VERSION = "0.0.0-development";
-var userAgent = `octokit-endpoint.js/${VERSION} ${getUserAgent()}`;
-var DEFAULTS = {
-  method: "GET",
-  baseUrl: "https://api.github.com",
-  headers: {
-    accept: "application/vnd.github.v3+json",
-    "user-agent": userAgent
-  },
-  mediaType: {
-    format: ""
-  }
-};
-function lowercaseKeys2(object3) {
-  if (!object3) {
-    return {};
-  }
-  return Object.keys(object3).reduce((newObj, key) => {
-    newObj[key.toLowerCase()] = object3[key];
-    return newObj;
-  }, {});
-}
-function isPlainObject4(value) {
-  if (typeof value !== "object" || value === null) return false;
-  if (Object.prototype.toString.call(value) !== "[object Object]") return false;
-  const proto = Object.getPrototypeOf(value);
-  if (proto === null) return true;
-  const Ctor = Object.prototype.hasOwnProperty.call(proto, "constructor") && proto.constructor;
-  return typeof Ctor === "function" && Ctor instanceof Ctor && Function.prototype.call(Ctor) === Function.prototype.call(value);
-}
-function mergeDeep(defaults2, options) {
-  const result = Object.assign({}, defaults2);
-  Object.keys(options).forEach((key) => {
-    if (isPlainObject4(options[key])) {
-      if (!(key in defaults2)) Object.assign(result, { [key]: options[key] });
-      else result[key] = mergeDeep(defaults2[key], options[key]);
-    } else {
-      Object.assign(result, { [key]: options[key] });
-    }
-  });
-  return result;
-}
-function removeUndefinedProperties(obj) {
-  for (const key in obj) {
-    if (obj[key] === void 0) {
-      delete obj[key];
-    }
-  }
-  return obj;
-}
-function merge3(defaults2, route, options) {
-  if (typeof route === "string") {
-    let [method, url4] = route.split(" ");
-    options = Object.assign(url4 ? { method, url: url4 } : { url: method }, options);
-  } else {
-    options = Object.assign({}, route);
-  }
-  options.headers = lowercaseKeys2(options.headers);
-  removeUndefinedProperties(options);
-  removeUndefinedProperties(options.headers);
-  const mergedOptions = mergeDeep(defaults2 || {}, options);
-  if (options.url === "/graphql") {
-    if (defaults2 && defaults2.mediaType.previews?.length) {
-      mergedOptions.mediaType.previews = defaults2.mediaType.previews.filter(
-        (preview) => !mergedOptions.mediaType.previews.includes(preview)
-      ).concat(mergedOptions.mediaType.previews);
-    }
-    mergedOptions.mediaType.previews = (mergedOptions.mediaType.previews || []).map((preview) => preview.replace(/-preview/, ""));
-  }
-  return mergedOptions;
-}
-function addQueryParameters(url4, parameters) {
-  const separator = /\?/.test(url4) ? "&" : "?";
-  const names = Object.keys(parameters);
-  if (names.length === 0) {
-    return url4;
-  }
-  return url4 + separator + names.map((name) => {
-    if (name === "q") {
-      return "q=" + parameters.q.split("+").map(encodeURIComponent).join("+");
-    }
-    return `${name}=${encodeURIComponent(parameters[name])}`;
-  }).join("&");
-}
-var urlVariableRegex = /\{[^{}}]+\}/g;
-function removeNonChars(variableName) {
-  return variableName.replace(/(?:^\W+)|(?:(?<!\W)\W+$)/g, "").split(/,/);
-}
-function extractUrlVariableNames(url4) {
-  const matches = url4.match(urlVariableRegex);
-  if (!matches) {
-    return [];
-  }
-  return matches.map(removeNonChars).reduce((a, b) => a.concat(b), []);
-}
-function omit3(object3, keysToOmit) {
-  const result = { __proto__: null };
-  for (const key of Object.keys(object3)) {
-    if (keysToOmit.indexOf(key) === -1) {
-      result[key] = object3[key];
-    }
-  }
-  return result;
-}
-function encodeReserved(str) {
-  return str.split(/(%[0-9A-Fa-f]{2})/g).map(function(part) {
-    if (!/%[0-9A-Fa-f]/.test(part)) {
-      part = encodeURI(part).replace(/%5B/g, "[").replace(/%5D/g, "]");
-    }
-    return part;
-  }).join("");
-}
-function encodeUnreserved(str) {
-  return encodeURIComponent(str).replace(/[!'()*]/g, function(c) {
-    return "%" + c.charCodeAt(0).toString(16).toUpperCase();
-  });
-}
-function encodeValue(operator, value, key) {
-  value = operator === "+" || operator === "#" ? encodeReserved(value) : encodeUnreserved(value);
-  if (key) {
-    return encodeUnreserved(key) + "=" + value;
-  } else {
-    return value;
-  }
-}
-function isDefined(value) {
-  return value !== void 0 && value !== null;
-}
-function isKeyOperator(operator) {
-  return operator === ";" || operator === "&" || operator === "?";
-}
-function getValues(context5, operator, key, modifier) {
-  var value = context5[key], result = [];
-  if (isDefined(value) && value !== "") {
-    if (typeof value === "string" || typeof value === "number" || typeof value === "bigint" || typeof value === "boolean") {
-      value = value.toString();
-      if (modifier && modifier !== "*") {
-        value = value.substring(0, parseInt(modifier, 10));
-      }
-      result.push(
-        encodeValue(operator, value, isKeyOperator(operator) ? key : "")
-      );
-    } else {
-      if (modifier === "*") {
-        if (Array.isArray(value)) {
-          value.filter(isDefined).forEach(function(value2) {
-            result.push(
-              encodeValue(operator, value2, isKeyOperator(operator) ? key : "")
-            );
-          });
-        } else {
-          Object.keys(value).forEach(function(k) {
-            if (isDefined(value[k])) {
-              result.push(encodeValue(operator, value[k], k));
-            }
-          });
-        }
-      } else {
-        const tmp = [];
-        if (Array.isArray(value)) {
-          value.filter(isDefined).forEach(function(value2) {
-            tmp.push(encodeValue(operator, value2));
-          });
-        } else {
-          Object.keys(value).forEach(function(k) {
-            if (isDefined(value[k])) {
-              tmp.push(encodeUnreserved(k));
-              tmp.push(encodeValue(operator, value[k].toString()));
-            }
-          });
-        }
-        if (isKeyOperator(operator)) {
-          result.push(encodeUnreserved(key) + "=" + tmp.join(","));
-        } else if (tmp.length !== 0) {
-          result.push(tmp.join(","));
-        }
-      }
-    }
-  } else {
-    if (operator === ";") {
-      if (isDefined(value)) {
-        result.push(encodeUnreserved(key));
-      }
-    } else if (value === "" && (operator === "&" || operator === "?")) {
-      result.push(encodeUnreserved(key) + "=");
-    } else if (value === "") {
-      result.push("");
-    }
-  }
-  return result;
-}
-function parseUrl(template) {
-  return {
-    expand: expand.bind(null, template)
-  };
-}
-function expand(template, context5) {
-  var operators = ["+", "#", ".", "/", ";", "?", "&"];
-  template = template.replace(
-    /\{([^\{\}]+)\}|([^\{\}]+)/g,
-    function(_2, expression, literal3) {
-      if (expression) {
-        let operator = "";
-        const values = [];
-        if (operators.indexOf(expression.charAt(0)) !== -1) {
-          operator = expression.charAt(0);
-          expression = expression.substr(1);
-        }
-        expression.split(/,/g).forEach(function(variable) {
-          var tmp = /([^:\*]*)(?::(\d+)|(\*))?/.exec(variable);
-          values.push(getValues(context5, operator, tmp[1], tmp[2] || tmp[3]));
-        });
-        if (operator && operator !== "+") {
-          var separator = ",";
-          if (operator === "?") {
-            separator = "&";
-          } else if (operator !== "#") {
-            separator = operator;
-          }
-          return (values.length !== 0 ? operator : "") + values.join(separator);
-        } else {
-          return values.join(",");
-        }
-      } else {
-        return encodeReserved(literal3);
-      }
-    }
-  );
-  if (template === "/") {
-    return template;
-  } else {
-    return template.replace(/\/$/, "");
-  }
-}
-function parse7(options) {
-  let method = options.method.toUpperCase();
-  let url4 = (options.url || "/").replace(/:([a-z]\w+)/g, "{$1}");
-  let headers = Object.assign({}, options.headers);
-  let body2;
-  let parameters = omit3(options, [
-    "method",
-    "baseUrl",
-    "url",
-    "headers",
-    "request",
-    "mediaType"
-  ]);
-  const urlVariableNames = extractUrlVariableNames(url4);
-  url4 = parseUrl(url4).expand(parameters);
-  if (!/^http/.test(url4)) {
-    url4 = options.baseUrl + url4;
-  }
-  const omittedParameters = Object.keys(options).filter((option) => urlVariableNames.includes(option)).concat("baseUrl");
-  const remainingParameters = omit3(parameters, omittedParameters);
-  const isBinaryRequest = /application\/octet-stream/i.test(headers.accept);
-  if (!isBinaryRequest) {
-    if (options.mediaType.format) {
-      headers.accept = headers.accept.split(/,/).map(
-        (format) => format.replace(
-          /application\/vnd(\.\w+)(\.v3)?(\.\w+)?(\+json)?$/,
-          `application/vnd$1$2.${options.mediaType.format}`
-        )
-      ).join(",");
-    }
-    if (url4.endsWith("/graphql")) {
-      if (options.mediaType.previews?.length) {
-        const previewsFromAcceptHeader = headers.accept.match(/(?<![\w-])[\w-]+(?=-preview)/g) || [];
-        headers.accept = previewsFromAcceptHeader.concat(options.mediaType.previews).map((preview) => {
-          const format = options.mediaType.format ? `.${options.mediaType.format}` : "+json";
-          return `application/vnd.github.${preview}-preview${format}`;
-        }).join(",");
-      }
-    }
-  }
-  if (["GET", "HEAD"].includes(method)) {
-    url4 = addQueryParameters(url4, remainingParameters);
-  } else {
-    if ("data" in remainingParameters) {
-      body2 = remainingParameters.data;
-    } else {
-      if (Object.keys(remainingParameters).length) {
-        body2 = remainingParameters;
-      }
-    }
-  }
-  if (!headers["content-type"] && typeof body2 !== "undefined") {
-    headers["content-type"] = "application/json; charset=utf-8";
-  }
-  if (["PATCH", "PUT"].includes(method) && typeof body2 === "undefined") {
-    body2 = "";
-  }
-  return Object.assign(
-    { method, url: url4, headers },
-    typeof body2 !== "undefined" ? { body: body2 } : null,
-    options.request ? { request: options.request } : null
-  );
-}
-function endpointWithDefaults(defaults2, route, options) {
-  return parse7(merge3(defaults2, route, options));
-}
-function withDefaults(oldDefaults, newDefaults) {
-  const DEFAULTS2 = merge3(oldDefaults, newDefaults);
-  const endpoint2 = endpointWithDefaults.bind(null, DEFAULTS2);
-  return Object.assign(endpoint2, {
-    DEFAULTS: DEFAULTS2,
-    defaults: withDefaults.bind(null, DEFAULTS2),
-    merge: merge3.bind(null, DEFAULTS2),
-    parse: parse7
-  });
-}
-var endpoint = withDefaults(null, DEFAULTS);
-
-// node_modules/@octokit/request/dist-bundle/index.js
-var import_content_type = __toESM(require_dist3(), 1);
-
-// node_modules/json-with-bigint/json-with-bigint.js
-var intRegex = /^-?\d+$/;
-var noiseValue = /^-?\d+n+$/;
-var originalStringify = JSON.stringify;
-var originalParse = JSON.parse;
-var customFormat = /^-?\d+n$/;
-var bigIntsStringify = /([\[:])?"(-?\d+)n"($|\s*[,\}\]])/g;
-var noiseStringify = /([\[:])?("-?\d+n+)n("$|"\s*[,\}\]])/g;
-var isUnstringifiable = (val) => val === void 0 || typeof val === "function" || typeof val === "symbol";
-var isRawJSON = (val) => val !== null && typeof val === "object" && val.constructor && val.constructor.name === "RawJSON";
-var stringifyIteratively = (rootValue, replacer, spaceParam) => {
-  let space = "";
-  if (typeof spaceParam === "number") {
-    space = " ".repeat(Math.min(10, Math.max(0, Math.floor(spaceParam))));
-  } else if (typeof spaceParam === "string") {
-    space = spaceParam.slice(0, 10);
-  }
-  const isFunctionReplacer = typeof replacer === "function";
-  const propertyList = Array.isArray(replacer) ? new Set(replacer.map(String)) : null;
-  const prepareVal = (parent, key, val) => {
-    const isObject4 = val !== null && typeof val === "object";
-    const hasToJSON = isObject4 && typeof val.toJSON === "function";
-    if (hasToJSON) {
-      val = val.toJSON(key);
-    }
-    const isNoise = typeof val === "string" && noiseValue.test(val);
-    if (isNoise) return val + "n";
-    const isBigInt = typeof val === "bigint";
-    if (isBigInt) {
-      const supportsRawJSON = "rawJSON" in JSON;
-      if (supportsRawJSON) return JSON.rawJSON(val.toString());
-      return val.toString() + "n";
-    }
-    if (isFunctionReplacer) {
-      val = replacer.call(parent, key, val);
-    }
-    const isPostReplacerObject = val !== null && typeof val === "object";
-    if (isPostReplacerObject) {
-      const isPrimitiveWrapper = val instanceof Number || val instanceof String || val instanceof Boolean;
-      if (isPrimitiveWrapper) {
-        val = val.valueOf();
-      }
-    }
-    return val;
-  };
-  const rootProcessed = prepareVal({ "": rootValue }, "", rootValue);
-  if (isUnstringifiable(rootProcessed)) {
-    return void 0;
-  }
-  const isRootPrimitive = rootProcessed === null || typeof rootProcessed !== "object";
-  const isRootNativeRawJSON = isRawJSON(rootProcessed);
-  if (isRootPrimitive || isRootNativeRawJSON) {
-    return originalStringify(rootProcessed);
-  }
-  const chunks = [];
-  let level = 0;
-  const stack = [
-    {
-      parent: { "": rootProcessed },
-      key: "",
-      val: rootProcessed,
-      isArray: Array.isArray(rootProcessed),
-      keys: Array.isArray(rootProcessed) ? null : Object.keys(rootProcessed),
-      index: 0,
-      first: true
-    }
-  ];
-  const visited = new WeakSet([rootProcessed]);
-  while (stack.length > 0) {
-    const node3 = stack[stack.length - 1];
-    if (node3.index === 0) {
-      chunks.push(node3.isArray ? "[" : "{");
-      level++;
-    }
-    let isDone = false;
-    if (node3.isArray) {
-      if (node3.index < node3.val.length) {
-        if (!node3.first) chunks.push(",");
-        if (space) chunks.push("\n" + space.repeat(level));
-        const childRaw = node3.val[node3.index];
-        const childVal = prepareVal(node3.val, String(node3.index), childRaw);
-        if (isUnstringifiable(childVal)) {
-          chunks.push("null");
-          node3.first = false;
-          node3.index++;
-        } else {
-          const isComplexObject = childVal !== null && typeof childVal === "object";
-          const isNativeRaw = isRawJSON(childVal);
-          if (isComplexObject && !isNativeRaw) {
-            if (visited.has(childVal)) {
-              throw new TypeError("Converting circular structure to JSON");
-            }
-            visited.add(childVal);
-            stack.push({
-              parent: node3.val,
-              key: String(node3.index),
-              val: childVal,
-              isArray: Array.isArray(childVal),
-              keys: Array.isArray(childVal) ? null : Object.keys(childVal),
-              index: 0,
-              first: true
-            });
-            node3.first = false;
-            node3.index++;
-          } else {
-            chunks.push(originalStringify(childVal));
-            node3.first = false;
-            node3.index++;
-          }
-        }
-      } else {
-        isDone = true;
-      }
-    } else {
-      while (node3.index < node3.keys.length) {
-        const k = node3.keys[node3.index++];
-        const isFilteredOutByArray = propertyList && !propertyList.has(k);
-        if (isFilteredOutByArray) continue;
-        const childRaw = node3.val[k];
-        const childVal = prepareVal(node3.val, k, childRaw);
-        if (isUnstringifiable(childVal)) continue;
-        if (!node3.first) chunks.push(",");
-        if (space) {
-          chunks.push("\n" + space.repeat(level) + originalStringify(k) + ": ");
-        } else {
-          chunks.push(originalStringify(k) + ":");
-        }
-        const isComplexObject = childVal !== null && typeof childVal === "object";
-        const isNativeRaw = isRawJSON(childVal);
-        if (isComplexObject && !isNativeRaw) {
-          if (visited.has(childVal)) {
-            throw new TypeError("Converting circular structure to JSON");
-          }
-          visited.add(childVal);
-          stack.push({
-            parent: node3.val,
-            key: k,
-            val: childVal,
-            isArray: Array.isArray(childVal),
-            keys: Array.isArray(childVal) ? null : Object.keys(childVal),
-            index: 0,
-            first: true
-          });
-          node3.first = false;
-          break;
-        } else {
-          chunks.push(originalStringify(childVal));
-          node3.first = false;
-        }
-      }
-      const isNodeFullyProcessed = node3.index >= node3.keys.length && stack[stack.length - 1] === node3;
-      if (isNodeFullyProcessed) {
-        isDone = true;
-      }
-    }
-    if (isDone) {
-      level--;
-      if (!node3.first && space) chunks.push("\n" + space.repeat(level));
-      chunks.push(node3.isArray ? "]" : "}");
-      visited.delete(node3.val);
-      stack.pop();
-    }
-  }
-  return chunks.join("");
-};
-var JSONStringify = (value, replacer, space) => {
-  try {
-    const supportsRawJSON = "rawJSON" in JSON;
-    if (supportsRawJSON) {
-      return originalStringify(
-        value,
-        (key, val) => {
-          if (typeof val === "bigint") return JSON.rawJSON(val.toString());
-          const hasFunctionReplacer = typeof replacer === "function";
-          if (hasFunctionReplacer) return replacer(key, val);
-          const isKeyInArrayReplacer = Array.isArray(replacer) && replacer.includes(key);
-          if (isKeyInArrayReplacer) return val;
-          return val;
-        },
-        space
-      );
-    }
-    if (!value) return originalStringify(value, replacer, space);
-    const convertedToCustomJSON = originalStringify(
-      value,
-      (key, val) => {
-        const isNoise = typeof val === "string" && noiseValue.test(val);
-        if (isNoise) return val.toString() + "n";
-        if (typeof val === "bigint") return val.toString() + "n";
-        const hasFunctionReplacer = typeof replacer === "function";
-        if (hasFunctionReplacer) return replacer(key, val);
-        const isKeyInArrayReplacer = Array.isArray(replacer) && replacer.includes(key);
-        if (isKeyInArrayReplacer) return val;
-        return val;
-      },
-      space
-    );
-    const processedJSON = convertedToCustomJSON.replace(
-      bigIntsStringify,
-      "$1$2$3"
-    );
-    const denoisedJSON = processedJSON.replace(noiseStringify, "$1$2$3");
-    return denoisedJSON;
-  } catch (error124) {
-    if (error124 instanceof RangeError) {
-      const convertedJSON = stringifyIteratively(value, replacer, space);
-      if (convertedJSON === void 0) return void 0;
-      const supportsRawJSON = "rawJSON" in JSON;
-      if (supportsRawJSON) return convertedJSON;
-      const processedJSON = convertedJSON.replace(bigIntsStringify, "$1$2$3");
-      return processedJSON.replace(noiseStringify, "$1$2$3");
-    }
-    throw error124;
-  }
-};
-var featureCache = /* @__PURE__ */ new Map();
-var isContextSourceSupported = () => {
-  const parseFingerprint = JSON.parse.toString();
-  if (featureCache.has(parseFingerprint)) {
-    return featureCache.get(parseFingerprint);
-  }
-  try {
-    const result = JSON.parse(
-      "1",
-      (_2, __, context5) => !!context5?.source && context5.source === "1"
-    );
-    featureCache.set(parseFingerprint, result);
-    return result;
-  } catch {
-    featureCache.set(parseFingerprint, false);
-    return false;
-  }
-};
-var convertMarkedBigIntsReviver = (key, value, context5, userReviver) => {
-  const isCustomFormatBigInt = typeof value === "string" && customFormat.test(value);
-  if (isCustomFormatBigInt) return BigInt(value.slice(0, -1));
-  const isNoiseValue = typeof value === "string" && noiseValue.test(value);
-  if (isNoiseValue) return value.slice(0, -1);
-  const hasUserReviver = typeof userReviver === "function";
-  if (!hasUserReviver) return value;
-  return userReviver(key, value, context5);
-};
-var JSONParseV2 = (text, reviver) => {
-  return JSON.parse(text, (key, value, context5) => {
-    const isNumber2 = typeof value === "number";
-    const isOutOfBounds = value > Number.MAX_SAFE_INTEGER || value < Number.MIN_SAFE_INTEGER;
-    const isBigNumber = isNumber2 && isOutOfBounds;
-    const isInt = context5 && intRegex.test(context5.source);
-    const isBigInt = isBigNumber && isInt;
-    if (isBigInt) return BigInt(context5.source);
-    const hasCustomReviver = typeof reviver === "function";
-    if (!hasCustomReviver) return value;
-    return reviver(key, value, context5);
-  });
-};
-var MAX_INT = Number.MAX_SAFE_INTEGER.toString();
-var MAX_DIGITS = MAX_INT.length;
-var stringsOrLargeNumbers = /"(?:[^"\\]|\\.)*"|-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?/g;
-var noiseValueWithQuotes = /^"-?\d+n+"$/;
-var applyReviverIteratively = (parsed, userReviver) => {
-  const rootHolder = { "": parsed };
-  const stack = [{ parent: rootHolder, key: "", visited: false }];
-  while (stack.length > 0) {
-    const node3 = stack[stack.length - 1];
-    if (!node3.visited) {
-      node3.visited = true;
-      const value = node3.parent[node3.key];
-      const isComplexObject = value !== null && typeof value === "object";
-      if (isComplexObject) {
-        const keys = Object.keys(value);
-        for (let i = keys.length - 1; i >= 0; i--) {
-          stack.push({ parent: value, key: keys[i], visited: false });
-        }
-      }
-    } else {
-      const { parent, key } = node3;
-      let value = parent[key];
-      if (typeof value === "string") {
-        const isCustomFormatBigInt = customFormat.test(value);
-        if (isCustomFormatBigInt) {
-          value = BigInt(value.slice(0, -1));
-        } else {
-          const isNoise = noiseValue.test(value);
-          if (isNoise) value = value.slice(0, -1);
-        }
-      }
-      const hasUserReviver = typeof userReviver === "function";
-      if (hasUserReviver) {
-        value = userReviver.call(parent, key, value);
-      }
-      const isDeleted = value === void 0;
-      if (isDeleted) {
-        delete parent[key];
-      } else {
-        parent[key] = value;
-      }
-      stack.pop();
-    }
-  }
-  return rootHolder[""];
-};
-var serializeBigInts = (text) => {
-  return text.replace(
-    stringsOrLargeNumbers,
-    (match, digits, fractional, exponential) => {
-      const isString = match[0] === '"';
-      const isNoise = isString && noiseValueWithQuotes.test(match);
-      if (isNoise) return match.substring(0, match.length - 1) + 'n"';
-      const hasFractionalOrExponential = fractional || exponential;
-      const isLessThanMaxSafeInt = digits && (digits.length < MAX_DIGITS || digits.length === MAX_DIGITS && digits <= MAX_INT);
-      const isStandardValue = isString || hasFractionalOrExponential || isLessThanMaxSafeInt;
-      if (isStandardValue) return match;
-      return '"' + match + 'n"';
-    }
-  );
-};
-var JSONParse = (text, reviver) => {
-  if (!text) return originalParse(text, reviver);
-  try {
-    if (isContextSourceSupported()) return JSONParseV2(text, reviver);
-    const serializedData = serializeBigInts(text);
-    return originalParse(
-      serializedData,
-      (key, value, context5) => convertMarkedBigIntsReviver(key, value, context5, reviver)
-    );
-  } catch (error124) {
-    if (error124 instanceof RangeError) {
-      const serializedData = serializeBigInts(text);
-      const parsed = originalParse(serializedData);
-      return applyReviverIteratively(parsed, reviver);
-    }
-    throw error124;
-  }
-};
-
-// node_modules/@octokit/request-error/dist-src/index.js
-var RequestError = class extends Error {
-  name;
-  /**
-   * http status code
-   */
-  status;
-  /**
-   * Request options that lead to the error.
-   */
-  request;
-  /**
-   * Response object if a response was received
-   */
-  response;
-  constructor(message, statusCode, options) {
-    super(message, { cause: options.cause });
-    this.name = "HttpError";
-    this.status = Number.parseInt(statusCode);
-    if (Number.isNaN(this.status)) {
-      this.status = 0;
-    }
-    if ("response" in options) {
-      this.response = options.response;
-    }
-    const requestCopy = Object.assign({}, options.request);
-    if (options.request.headers.authorization) {
-      requestCopy.headers = Object.assign({}, options.request.headers, {
-        authorization: options.request.headers.authorization.replace(
-          /(?<! ) .*$/,
-          " [REDACTED]"
-        )
-      });
-    }
-    requestCopy.url = requestCopy.url.replace(/\bclient_secret=\w+/g, "client_secret=[REDACTED]").replace(/\baccess_token=\w+/g, "access_token=[REDACTED]");
-    this.request = requestCopy;
-  }
-};
-
-// node_modules/@octokit/request/dist-bundle/index.js
-var VERSION2 = "10.0.9";
-var defaults_default = {
-  headers: {
-    "user-agent": `octokit-request.js/${VERSION2} ${getUserAgent()}`
-  }
-};
-function isPlainObject5(value) {
-  if (typeof value !== "object" || value === null) return false;
-  if (Object.prototype.toString.call(value) !== "[object Object]") return false;
-  const proto = Object.getPrototypeOf(value);
-  if (proto === null) return true;
-  const Ctor = Object.prototype.hasOwnProperty.call(proto, "constructor") && proto.constructor;
-  return typeof Ctor === "function" && Ctor instanceof Ctor && Function.prototype.call(Ctor) === Function.prototype.call(value);
-}
-var noop = () => "";
-async function fetchWrapper(requestOptions) {
-  const fetch3 = requestOptions.request?.fetch || globalThis.fetch;
-  if (!fetch3) {
-    throw new Error(
-      "fetch is not set. Please pass a fetch implementation as new Octokit({ request: { fetch }}). Learn more at https://github.com/octokit/octokit.js/#fetch-missing"
-    );
-  }
-  const log2 = requestOptions.request?.log || console;
-  const parseSuccessResponseBody = requestOptions.request?.parseSuccessResponseBody !== false;
-  const body2 = isPlainObject5(requestOptions.body) || Array.isArray(requestOptions.body) ? JSONStringify(requestOptions.body) : requestOptions.body;
-  const requestHeaders = Object.fromEntries(
-    Object.entries(requestOptions.headers).map(([name, value]) => [
-      name,
-      String(value)
-    ])
-  );
-  let fetchResponse;
-  try {
-    fetchResponse = await fetch3(requestOptions.url, {
-      method: requestOptions.method,
-      body: body2,
-      redirect: requestOptions.request?.redirect,
-      headers: requestHeaders,
-      signal: requestOptions.request?.signal,
-      // duplex must be set if request.body is ReadableStream or Async Iterables.
-      // See https://fetch.spec.whatwg.org/#dom-requestinit-duplex.
-      ...requestOptions.body && { duplex: "half" }
-    });
-  } catch (error124) {
-    let message = "Unknown Error";
-    if (error124 instanceof Error) {
-      if (error124.name === "AbortError") {
-        error124.status = 500;
-        throw error124;
-      }
-      message = error124.message;
-      if (error124.name === "TypeError" && "cause" in error124) {
-        if (error124.cause instanceof Error) {
-          message = error124.cause.message;
-        } else if (typeof error124.cause === "string") {
-          message = error124.cause;
-        }
-      }
-    }
-    const requestError = new RequestError(message, 500, {
-      request: requestOptions
-    });
-    requestError.cause = error124;
-    throw requestError;
-  }
-  const status = fetchResponse.status;
-  const url4 = fetchResponse.url;
-  const responseHeaders = {};
-  for (const [key, value] of fetchResponse.headers) {
-    responseHeaders[key] = value;
-  }
-  const octokitResponse = {
-    url: url4,
-    status,
-    headers: responseHeaders,
-    data: ""
-  };
-  if ("deprecation" in responseHeaders) {
-    const matches = responseHeaders.link && responseHeaders.link.match(/<([^<>]+)>; rel="deprecation"/);
-    const deprecationLink = matches && matches.pop();
-    log2.warn(
-      `[@octokit/request] "${requestOptions.method} ${requestOptions.url}" is deprecated. It is scheduled to be removed on ${responseHeaders.sunset}${deprecationLink ? `. See ${deprecationLink}` : ""}`
-    );
-  }
-  if (status === 204 || status === 205) {
-    return octokitResponse;
-  }
-  if (requestOptions.method === "HEAD") {
-    if (status < 400) {
-      return octokitResponse;
-    }
-    throw new RequestError(fetchResponse.statusText, status, {
-      response: octokitResponse,
-      request: requestOptions
-    });
-  }
-  if (status === 304) {
-    octokitResponse.data = await getResponseData(fetchResponse);
-    throw new RequestError("Not modified", status, {
-      response: octokitResponse,
-      request: requestOptions
-    });
-  }
-  if (status >= 400) {
-    octokitResponse.data = await getResponseData(fetchResponse);
-    throw new RequestError(toErrorMessage(octokitResponse.data), status, {
-      response: octokitResponse,
-      request: requestOptions
-    });
-  }
-  octokitResponse.data = parseSuccessResponseBody ? await getResponseData(fetchResponse) : fetchResponse.body;
-  return octokitResponse;
-}
-async function getResponseData(response) {
-  const contentType2 = response.headers.get("content-type");
-  if (!contentType2) {
-    return response.text().catch(noop);
-  }
-  const mimetype = (0, import_content_type.parse)(contentType2);
-  if (isJSONResponse(mimetype)) {
-    let text = "";
-    try {
-      text = await response.text();
-      return JSONParse(text);
-    } catch (err) {
-      return text;
-    }
-  } else if (mimetype.type.startsWith("text/") || mimetype.parameters.charset?.toLowerCase() === "utf-8") {
-    return response.text().catch(noop);
-  } else {
-    return response.arrayBuffer().catch(
-      /* v8 ignore next -- @preserve */
-      () => new ArrayBuffer(0)
-    );
-  }
-}
-function isJSONResponse(mimetype) {
-  return mimetype.type === "application/json" || mimetype.type === "application/scim+json";
-}
-function toErrorMessage(data) {
-  if (typeof data === "string") {
-    return data;
-  }
-  if (data instanceof ArrayBuffer) {
-    return "Unknown error";
-  }
-  if ("message" in data) {
-    const suffix = "documentation_url" in data ? ` - ${data.documentation_url}` : "";
-    return Array.isArray(data.errors) ? `${data.message}: ${data.errors.map((v) => JSON.stringify(v)).join(", ")}${suffix}` : `${data.message}${suffix}`;
-  }
-  return `Unknown error: ${JSON.stringify(data)}`;
-}
-function withDefaults2(oldEndpoint, newDefaults) {
-  const endpoint2 = oldEndpoint.defaults(newDefaults);
-  const newApi = function(route, parameters) {
-    const endpointOptions = endpoint2.merge(route, parameters);
-    if (!endpointOptions.request || !endpointOptions.request.hook) {
-      return fetchWrapper(endpoint2.parse(endpointOptions));
-    }
-    const request2 = (route2, parameters2) => {
-      return fetchWrapper(
-        endpoint2.parse(endpoint2.merge(route2, parameters2))
-      );
-    };
-    Object.assign(request2, {
-      endpoint: endpoint2,
-      defaults: withDefaults2.bind(null, endpoint2)
-    });
-    return endpointOptions.request.hook(request2, endpointOptions);
-  };
-  return Object.assign(newApi, {
-    endpoint: endpoint2,
-    defaults: withDefaults2.bind(null, endpoint2)
-  });
-}
-var request = withDefaults2(endpoint, defaults_default);
-
-// node_modules/@octokit/graphql/dist-bundle/index.js
-var VERSION3 = "0.0.0-development";
-function _buildMessageForResponseErrors(data) {
-  return `Request failed due to following response errors:
-` + data.errors.map((e) => ` - ${e.message}`).join("\n");
-}
-var GraphqlResponseError = class extends Error {
-  constructor(request2, headers, response) {
-    super(_buildMessageForResponseErrors(response));
-    this.request = request2;
-    this.headers = headers;
-    this.response = response;
-    this.errors = response.errors;
-    this.data = response.data;
-    if (Error.captureStackTrace) {
-      Error.captureStackTrace(this, this.constructor);
-    }
-  }
-  name = "GraphqlResponseError";
-  errors;
-  data;
-};
-var NON_VARIABLE_OPTIONS = [
-  "method",
-  "baseUrl",
-  "url",
-  "headers",
-  "request",
-  "query",
-  "mediaType",
-  "operationName"
-];
-var FORBIDDEN_VARIABLE_OPTIONS = ["query", "method", "url"];
-var GHES_V3_SUFFIX_REGEX = /\/api\/v3\/?$/;
-function graphql(request2, query, options) {
-  if (options) {
-    if (typeof query === "string" && "query" in options) {
-      return Promise.reject(
-        new Error(`[@octokit/graphql] "query" cannot be used as variable name`)
-      );
-    }
-    for (const key in options) {
-      if (!FORBIDDEN_VARIABLE_OPTIONS.includes(key)) continue;
-      return Promise.reject(
-        new Error(
-          `[@octokit/graphql] "${key}" cannot be used as variable name`
-        )
-      );
-    }
-  }
-  const parsedOptions = typeof query === "string" ? Object.assign({ query }, options) : query;
-  const requestOptions = Object.keys(
-    parsedOptions
-  ).reduce((result, key) => {
-    if (NON_VARIABLE_OPTIONS.includes(key)) {
-      result[key] = parsedOptions[key];
-      return result;
-    }
-    if (!result.variables) {
-      result.variables = {};
-    }
-    result.variables[key] = parsedOptions[key];
-    return result;
-  }, {});
-  const baseUrl2 = parsedOptions.baseUrl || request2.endpoint.DEFAULTS.baseUrl;
-  if (GHES_V3_SUFFIX_REGEX.test(baseUrl2)) {
-    requestOptions.url = baseUrl2.replace(GHES_V3_SUFFIX_REGEX, "/api/graphql");
-  }
-  return request2(requestOptions).then((response) => {
-    if (response.data.errors) {
-      const headers = {};
-      for (const key of Object.keys(response.headers)) {
-        headers[key] = response.headers[key];
-      }
-      throw new GraphqlResponseError(
-        requestOptions,
-        headers,
-        response.data
-      );
-    }
-    return response.data.data;
-  });
-}
-function withDefaults3(request2, newDefaults) {
-  const newRequest = request2.defaults(newDefaults);
-  const newApi = (query, options) => {
-    return graphql(newRequest, query, options);
-  };
-  return Object.assign(newApi, {
-    defaults: withDefaults3.bind(null, newRequest),
-    endpoint: newRequest.endpoint
-  });
-}
-var graphql2 = withDefaults3(request, {
-  headers: {
-    "user-agent": `octokit-graphql.js/${VERSION3} ${getUserAgent()}`
-  },
-  method: "POST",
-  url: "/graphql"
-});
-function withCustomRequest(customRequest) {
-  return withDefaults3(customRequest, {
-    method: "POST",
-    url: "/graphql"
-  });
-}
-
-// node_modules/@octokit/auth-token/dist-bundle/index.js
-var b64url = "(?:[a-zA-Z0-9_-]+)";
-var sep = "\\.";
-var jwtRE = new RegExp(`^${b64url}${sep}${b64url}${sep}${b64url}$`);
-var isJWT = jwtRE.test.bind(jwtRE);
-async function auth(token) {
-  const isApp = isJWT(token);
-  const isInstallation = token.startsWith("v1.") || token.startsWith("ghs_");
-  const isUserToServer = token.startsWith("ghu_");
-  const tokenType = isApp ? "app" : isInstallation ? "installation" : isUserToServer ? "user-to-server" : "oauth";
-  return {
-    type: "token",
-    token,
-    tokenType
-  };
-}
-function withAuthorizationPrefix(token) {
-  if (token.split(/\./).length === 3) {
-    return `bearer ${token}`;
-  }
-  return `token ${token}`;
-}
-async function hook(token, request2, route, parameters) {
-  const endpoint2 = request2.endpoint.merge(
-    route,
-    parameters
-  );
-  endpoint2.headers.authorization = withAuthorizationPrefix(token);
-  return request2(endpoint2);
-}
-var createTokenAuth = function createTokenAuth2(token) {
-  if (!token) {
-    throw new Error("[@octokit/auth-token] No token passed to createTokenAuth");
-  }
-  if (typeof token !== "string") {
-    throw new Error(
-      "[@octokit/auth-token] Token passed to createTokenAuth is not a string"
-    );
-  }
-  token = token.replace(/^(token|bearer) +/i, "");
-  return Object.assign(auth.bind(null, token), {
-    hook: hook.bind(null, token)
-  });
-};
-
-// node_modules/@octokit/core/dist-src/version.js
-var VERSION4 = "7.0.6";
-
-// node_modules/@octokit/core/dist-src/index.js
-var noop2 = () => {
-};
-var consoleWarn = console.warn.bind(console);
-var consoleError = console.error.bind(console);
-function createLogger2(logger7 = {}) {
-  if (typeof logger7.debug !== "function") {
-    logger7.debug = noop2;
-  }
-  if (typeof logger7.info !== "function") {
-    logger7.info = noop2;
-  }
-  if (typeof logger7.warn !== "function") {
-    logger7.warn = consoleWarn;
-  }
-  if (typeof logger7.error !== "function") {
-    logger7.error = consoleError;
-  }
-  return logger7;
-}
-var userAgentTrail = `octokit-core.js/${VERSION4} ${getUserAgent()}`;
-var Octokit = class {
-  static VERSION = VERSION4;
-  static defaults(defaults2) {
-    const OctokitWithDefaults = class extends this {
-      constructor(...args) {
-        const options = args[0] || {};
-        if (typeof defaults2 === "function") {
-          super(defaults2(options));
-          return;
-        }
-        super(
-          Object.assign(
-            {},
-            defaults2,
-            options,
-            options.userAgent && defaults2.userAgent ? {
-              userAgent: `${options.userAgent} ${defaults2.userAgent}`
-            } : null
-          )
-        );
-      }
-    };
-    return OctokitWithDefaults;
-  }
-  static plugins = [];
-  /**
-   * Attach a plugin (or many) to your Octokit instance.
-   *
-   * @example
-   * const API = Octokit.plugin(plugin1, plugin2, plugin3, ...)
-   */
-  static plugin(...newPlugins) {
-    const currentPlugins = this.plugins;
-    const NewOctokit = class extends this {
-      static plugins = currentPlugins.concat(
-        newPlugins.filter((plugin) => !currentPlugins.includes(plugin))
-      );
-    };
-    return NewOctokit;
-  }
-  constructor(options = {}) {
-    const hook2 = new before_after_hook_default.Collection();
-    const requestDefaults = {
-      baseUrl: request.endpoint.DEFAULTS.baseUrl,
-      headers: {},
-      request: Object.assign({}, options.request, {
-        // @ts-ignore internal usage only, no need to type
-        hook: hook2.bind(null, "request")
-      }),
-      mediaType: {
-        previews: [],
-        format: ""
-      }
-    };
-    requestDefaults.headers["user-agent"] = options.userAgent ? `${options.userAgent} ${userAgentTrail}` : userAgentTrail;
-    if (options.baseUrl) {
-      requestDefaults.baseUrl = options.baseUrl;
-    }
-    if (options.previews) {
-      requestDefaults.mediaType.previews = options.previews;
-    }
-    if (options.timeZone) {
-      requestDefaults.headers["time-zone"] = options.timeZone;
-    }
-    this.request = request.defaults(requestDefaults);
-    this.graphql = withCustomRequest(this.request).defaults(requestDefaults);
-    this.log = createLogger2(options.log);
-    this.hook = hook2;
-    if (!options.authStrategy) {
-      if (!options.auth) {
-        this.auth = async () => ({
-          type: "unauthenticated"
-        });
-      } else {
-        const auth2 = createTokenAuth(options.auth);
-        hook2.wrap("request", auth2.hook);
-        this.auth = auth2;
-      }
-    } else {
-      const { authStrategy, ...otherOptions } = options;
-      const auth2 = authStrategy(
-        Object.assign(
-          {
-            request: this.request,
-            log: this.log,
-            // we pass the current octokit instance as well as its constructor options
-            // to allow for authentication strategies that return a new octokit instance
-            // that shares the same internal state as the current one. The original
-            // requirement for this was the "event-octokit" authentication strategy
-            // of https://github.com/probot/octokit-auth-probot.
-            octokit: this,
-            octokitOptions: otherOptions
-          },
-          options.auth
-        )
-      );
-      hook2.wrap("request", auth2.hook);
-      this.auth = auth2;
-    }
-    const classConstructor = this.constructor;
-    for (let i = 0; i < classConstructor.plugins.length; ++i) {
-      Object.assign(this, classConstructor.plugins[i](this, options));
-    }
-  }
-  // assigned during constructor
-  request;
-  graphql;
-  log;
-  hook;
-  // TODO: type `octokit.auth` based on passed options.authStrategy
-  auth;
-};
-
-// node_modules/@octokit/plugin-rest-endpoint-methods/dist-src/version.js
-var VERSION5 = "17.0.0";
-
-// node_modules/@octokit/plugin-rest-endpoint-methods/dist-src/generated/endpoints.js
-var Endpoints = {
-  actions: {
-    addCustomLabelsToSelfHostedRunnerForOrg: [
-      "POST /orgs/{org}/actions/runners/{runner_id}/labels"
-    ],
-    addCustomLabelsToSelfHostedRunnerForRepo: [
-      "POST /repos/{owner}/{repo}/actions/runners/{runner_id}/labels"
-    ],
-    addRepoAccessToSelfHostedRunnerGroupInOrg: [
-      "PUT /orgs/{org}/actions/runner-groups/{runner_group_id}/repositories/{repository_id}"
-    ],
-    addSelectedRepoToOrgSecret: [
-      "PUT /orgs/{org}/actions/secrets/{secret_name}/repositories/{repository_id}"
-    ],
-    addSelectedRepoToOrgVariable: [
-      "PUT /orgs/{org}/actions/variables/{name}/repositories/{repository_id}"
-    ],
-    approveWorkflowRun: [
-      "POST /repos/{owner}/{repo}/actions/runs/{run_id}/approve"
-    ],
-    cancelWorkflowRun: [
-      "POST /repos/{owner}/{repo}/actions/runs/{run_id}/cancel"
-    ],
-    createEnvironmentVariable: [
-      "POST /repos/{owner}/{repo}/environments/{environment_name}/variables"
-    ],
-    createHostedRunnerForOrg: ["POST /orgs/{org}/actions/hosted-runners"],
-    createOrUpdateEnvironmentSecret: [
-      "PUT /repos/{owner}/{repo}/environments/{environment_name}/secrets/{secret_name}"
-    ],
-    createOrUpdateOrgSecret: ["PUT /orgs/{org}/actions/secrets/{secret_name}"],
-    createOrUpdateRepoSecret: [
-      "PUT /repos/{owner}/{repo}/actions/secrets/{secret_name}"
-    ],
-    createOrgVariable: ["POST /orgs/{org}/actions/variables"],
-    createRegistrationTokenForOrg: [
-      "POST /orgs/{org}/actions/runners/registration-token"
-    ],
-    createRegistrationTokenForRepo: [
-      "POST /repos/{owner}/{repo}/actions/runners/registration-token"
-    ],
-    createRemoveTokenForOrg: ["POST /orgs/{org}/actions/runners/remove-token"],
-    createRemoveTokenForRepo: [
-      "POST /repos/{owner}/{repo}/actions/runners/remove-token"
-    ],
-    createRepoVariable: ["POST /repos/{owner}/{repo}/actions/variables"],
-    createWorkflowDispatch: [
-      "POST /repos/{owner}/{repo}/actions/workflows/{workflow_id}/dispatches"
-    ],
-    deleteActionsCacheById: [
-      "DELETE /repos/{owner}/{repo}/actions/caches/{cache_id}"
-    ],
-    deleteActionsCacheByKey: [
-      "DELETE /repos/{owner}/{repo}/actions/caches{?key,ref}"
-    ],
-    deleteArtifact: [
-      "DELETE /repos/{owner}/{repo}/actions/artifacts/{artifact_id}"
-    ],
-    deleteCustomImageFromOrg: [
-      "DELETE /orgs/{org}/actions/hosted-runners/images/custom/{image_definition_id}"
-    ],
-    deleteCustomImageVersionFromOrg: [
-      "DELETE /orgs/{org}/actions/hosted-runners/images/custom/{image_definition_id}/versions/{version}"
-    ],
-    deleteEnvironmentSecret: [
-      "DELETE /repos/{owner}/{repo}/environments/{environment_name}/secrets/{secret_name}"
-    ],
-    deleteEnvironmentVariable: [
-      "DELETE /repos/{owner}/{repo}/environments/{environment_name}/variables/{name}"
-    ],
-    deleteHostedRunnerForOrg: [
-      "DELETE /orgs/{org}/actions/hosted-runners/{hosted_runner_id}"
-    ],
-    deleteOrgSecret: ["DELETE /orgs/{org}/actions/secrets/{secret_name}"],
-    deleteOrgVariable: ["DELETE /orgs/{org}/actions/variables/{name}"],
-    deleteRepoSecret: [
-      "DELETE /repos/{owner}/{repo}/actions/secrets/{secret_name}"
-    ],
-    deleteRepoVariable: [
-      "DELETE /repos/{owner}/{repo}/actions/variables/{name}"
-    ],
-    deleteSelfHostedRunnerFromOrg: [
-      "DELETE /orgs/{org}/actions/runners/{runner_id}"
-    ],
-    deleteSelfHostedRunnerFromRepo: [
-      "DELETE /repos/{owner}/{repo}/actions/runners/{runner_id}"
-    ],
-    deleteWorkflowRun: ["DELETE /repos/{owner}/{repo}/actions/runs/{run_id}"],
-    deleteWorkflowRunLogs: [
-      "DELETE /repos/{owner}/{repo}/actions/runs/{run_id}/logs"
-    ],
-    disableSelectedRepositoryGithubActionsOrganization: [
-      "DELETE /orgs/{org}/actions/permissions/repositories/{repository_id}"
-    ],
-    disableWorkflow: [
-      "PUT /repos/{owner}/{repo}/actions/workflows/{workflow_id}/disable"
-    ],
-    downloadArtifact: [
-      "GET /repos/{owner}/{repo}/actions/artifacts/{artifact_id}/{archive_format}"
-    ],
-    downloadJobLogsForWorkflowRun: [
-      "GET /repos/{owner}/{repo}/actions/jobs/{job_id}/logs"
-    ],
-    downloadWorkflowRunAttemptLogs: [
-      "GET /repos/{owner}/{repo}/actions/runs/{run_id}/attempts/{attempt_number}/logs"
-    ],
-    downloadWorkflowRunLogs: [
-      "GET /repos/{owner}/{repo}/actions/runs/{run_id}/logs"
-    ],
-    enableSelectedRepositoryGithubActionsOrganization: [
-      "PUT /orgs/{org}/actions/permissions/repositories/{repository_id}"
-    ],
-    enableWorkflow: [
-      "PUT /repos/{owner}/{repo}/actions/workflows/{workflow_id}/enable"
-    ],
-    forceCancelWorkflowRun: [
-      "POST /repos/{owner}/{repo}/actions/runs/{run_id}/force-cancel"
-    ],
-    generateRunnerJitconfigForOrg: [
-      "POST /orgs/{org}/actions/runners/generate-jitconfig"
-    ],
-    generateRunnerJitconfigForRepo: [
-      "POST /repos/{owner}/{repo}/actions/runners/generate-jitconfig"
-    ],
-    getActionsCacheList: ["GET /repos/{owner}/{repo}/actions/caches"],
-    getActionsCacheUsage: ["GET /repos/{owner}/{repo}/actions/cache/usage"],
-    getActionsCacheUsageByRepoForOrg: [
-      "GET /orgs/{org}/actions/cache/usage-by-repository"
-    ],
-    getActionsCacheUsageForOrg: ["GET /orgs/{org}/actions/cache/usage"],
-    getAllowedActionsOrganization: [
-      "GET /orgs/{org}/actions/permissions/selected-actions"
-    ],
-    getAllowedActionsRepository: [
-      "GET /repos/{owner}/{repo}/actions/permissions/selected-actions"
-    ],
-    getArtifact: ["GET /repos/{owner}/{repo}/actions/artifacts/{artifact_id}"],
-    getCustomImageForOrg: [
-      "GET /orgs/{org}/actions/hosted-runners/images/custom/{image_definition_id}"
-    ],
-    getCustomImageVersionForOrg: [
-      "GET /orgs/{org}/actions/hosted-runners/images/custom/{image_definition_id}/versions/{version}"
-    ],
-    getCustomOidcSubClaimForRepo: [
-      "GET /repos/{owner}/{repo}/actions/oidc/customization/sub"
-    ],
-    getEnvironmentPublicKey: [
-      "GET /repos/{owner}/{repo}/environments/{environment_name}/secrets/public-key"
-    ],
-    getEnvironmentSecret: [
-      "GET /repos/{owner}/{repo}/environments/{environment_name}/secrets/{secret_name}"
-    ],
-    getEnvironmentVariable: [
-      "GET /repos/{owner}/{repo}/environments/{environment_name}/variables/{name}"
-    ],
-    getGithubActionsDefaultWorkflowPermissionsOrganization: [
-      "GET /orgs/{org}/actions/permissions/workflow"
-    ],
-    getGithubActionsDefaultWorkflowPermissionsRepository: [
-      "GET /repos/{owner}/{repo}/actions/permissions/workflow"
-    ],
-    getGithubActionsPermissionsOrganization: [
-      "GET /orgs/{org}/actions/permissions"
-    ],
-    getGithubActionsPermissionsRepository: [
-      "GET /repos/{owner}/{repo}/actions/permissions"
-    ],
-    getHostedRunnerForOrg: [
-      "GET /orgs/{org}/actions/hosted-runners/{hosted_runner_id}"
-    ],
-    getHostedRunnersGithubOwnedImagesForOrg: [
-      "GET /orgs/{org}/actions/hosted-runners/images/github-owned"
-    ],
-    getHostedRunnersLimitsForOrg: [
-      "GET /orgs/{org}/actions/hosted-runners/limits"
-    ],
-    getHostedRunnersMachineSpecsForOrg: [
-      "GET /orgs/{org}/actions/hosted-runners/machine-sizes"
-    ],
-    getHostedRunnersPartnerImagesForOrg: [
-      "GET /orgs/{org}/actions/hosted-runners/images/partner"
-    ],
-    getHostedRunnersPlatformsForOrg: [
-      "GET /orgs/{org}/actions/hosted-runners/platforms"
-    ],
-    getJobForWorkflowRun: ["GET /repos/{owner}/{repo}/actions/jobs/{job_id}"],
-    getOrgPublicKey: ["GET /orgs/{org}/actions/secrets/public-key"],
-    getOrgSecret: ["GET /orgs/{org}/actions/secrets/{secret_name}"],
-    getOrgVariable: ["GET /orgs/{org}/actions/variables/{name}"],
-    getPendingDeploymentsForRun: [
-      "GET /repos/{owner}/{repo}/actions/runs/{run_id}/pending_deployments"
-    ],
-    getRepoPermissions: [
-      "GET /repos/{owner}/{repo}/actions/permissions",
-      {},
-      { renamed: ["actions", "getGithubActionsPermissionsRepository"] }
-    ],
-    getRepoPublicKey: ["GET /repos/{owner}/{repo}/actions/secrets/public-key"],
-    getRepoSecret: ["GET /repos/{owner}/{repo}/actions/secrets/{secret_name}"],
-    getRepoVariable: ["GET /repos/{owner}/{repo}/actions/variables/{name}"],
-    getReviewsForRun: [
-      "GET /repos/{owner}/{repo}/actions/runs/{run_id}/approvals"
-    ],
-    getSelfHostedRunnerForOrg: ["GET /orgs/{org}/actions/runners/{runner_id}"],
-    getSelfHostedRunnerForRepo: [
-      "GET /repos/{owner}/{repo}/actions/runners/{runner_id}"
-    ],
-    getWorkflow: ["GET /repos/{owner}/{repo}/actions/workflows/{workflow_id}"],
-    getWorkflowAccessToRepository: [
-      "GET /repos/{owner}/{repo}/actions/permissions/access"
-    ],
-    getWorkflowRun: ["GET /repos/{owner}/{repo}/actions/runs/{run_id}"],
-    getWorkflowRunAttempt: [
-      "GET /repos/{owner}/{repo}/actions/runs/{run_id}/attempts/{attempt_number}"
-    ],
-    getWorkflowRunUsage: [
-      "GET /repos/{owner}/{repo}/actions/runs/{run_id}/timing"
-    ],
-    getWorkflowUsage: [
-      "GET /repos/{owner}/{repo}/actions/workflows/{workflow_id}/timing"
-    ],
-    listArtifactsForRepo: ["GET /repos/{owner}/{repo}/actions/artifacts"],
-    listCustomImageVersionsForOrg: [
-      "GET /orgs/{org}/actions/hosted-runners/images/custom/{image_definition_id}/versions"
-    ],
-    listCustomImagesForOrg: [
-      "GET /orgs/{org}/actions/hosted-runners/images/custom"
-    ],
-    listEnvironmentSecrets: [
-      "GET /repos/{owner}/{repo}/environments/{environment_name}/secrets"
-    ],
-    listEnvironmentVariables: [
-      "GET /repos/{owner}/{repo}/environments/{environment_name}/variables"
-    ],
-    listGithubHostedRunnersInGroupForOrg: [
-      "GET /orgs/{org}/actions/runner-groups/{runner_group_id}/hosted-runners"
-    ],
-    listHostedRunnersForOrg: ["GET /orgs/{org}/actions/hosted-runners"],
-    listJobsForWorkflowRun: [
-      "GET /repos/{owner}/{repo}/actions/runs/{run_id}/jobs"
-    ],
-    listJobsForWorkflowRunAttempt: [
-      "GET /repos/{owner}/{repo}/actions/runs/{run_id}/attempts/{attempt_number}/jobs"
-    ],
-    listLabelsForSelfHostedRunnerForOrg: [
-      "GET /orgs/{org}/actions/runners/{runner_id}/labels"
-    ],
-    listLabelsForSelfHostedRunnerForRepo: [
-      "GET /repos/{owner}/{repo}/actions/runners/{runner_id}/labels"
-    ],
-    listOrgSecrets: ["GET /orgs/{org}/actions/secrets"],
-    listOrgVariables: ["GET /orgs/{org}/actions/variables"],
-    listRepoOrganizationSecrets: [
-      "GET /repos/{owner}/{repo}/actions/organization-secrets"
-    ],
-    listRepoOrganizationVariables: [
-      "GET /repos/{owner}/{repo}/actions/organization-variables"
-    ],
-    listRepoSecrets: ["GET /repos/{owner}/{repo}/actions/secrets"],
-    listRepoVariables: ["GET /repos/{owner}/{repo}/actions/variables"],
-    listRepoWorkflows: ["GET /repos/{owner}/{repo}/actions/workflows"],
-    listRunnerApplicationsForOrg: ["GET /orgs/{org}/actions/runners/downloads"],
-    listRunnerApplicationsForRepo: [
-      "GET /repos/{owner}/{repo}/actions/runners/downloads"
-    ],
-    listSelectedReposForOrgSecret: [
-      "GET /orgs/{org}/actions/secrets/{secret_name}/repositories"
-    ],
-    listSelectedReposForOrgVariable: [
-      "GET /orgs/{org}/actions/variables/{name}/repositories"
-    ],
-    listSelectedRepositoriesEnabledGithubActionsOrganization: [
-      "GET /orgs/{org}/actions/permissions/repositories"
-    ],
-    listSelfHostedRunnersForOrg: ["GET /orgs/{org}/actions/runners"],
-    listSelfHostedRunnersForRepo: ["GET /repos/{owner}/{repo}/actions/runners"],
-    listWorkflowRunArtifacts: [
-      "GET /repos/{owner}/{repo}/actions/runs/{run_id}/artifacts"
-    ],
-    listWorkflowRuns: [
-      "GET /repos/{owner}/{repo}/actions/workflows/{workflow_id}/runs"
-    ],
-    listWorkflowRunsForRepo: ["GET /repos/{owner}/{repo}/actions/runs"],
-    reRunJobForWorkflowRun: [
-      "POST /repos/{owner}/{repo}/actions/jobs/{job_id}/rerun"
-    ],
-    reRunWorkflow: ["POST /repos/{owner}/{repo}/actions/runs/{run_id}/rerun"],
-    reRunWorkflowFailedJobs: [
-      "POST /repos/{owner}/{repo}/actions/runs/{run_id}/rerun-failed-jobs"
-    ],
-    removeAllCustomLabelsFromSelfHostedRunnerForOrg: [
-      "DELETE /orgs/{org}/actions/runners/{runner_id}/labels"
-    ],
-    removeAllCustomLabelsFromSelfHostedRunnerForRepo: [
-      "DELETE /repos/{owner}/{repo}/actions/runners/{runner_id}/labels"
-    ],
-    removeCustomLabelFromSelfHostedRunnerForOrg: [
-      "DELETE /orgs/{org}/actions/runners/{runner_id}/labels/{name}"
-    ],
-    removeCustomLabelFromSelfHostedRunnerForRepo: [
-      "DELETE /repos/{owner}/{repo}/actions/runners/{runner_id}/labels/{name}"
-    ],
-    removeSelectedRepoFromOrgSecret: [
-      "DELETE /orgs/{org}/actions/secrets/{secret_name}/repositories/{repository_id}"
-    ],
-    removeSelectedRepoFromOrgVariable: [
-      "DELETE /orgs/{org}/actions/variables/{name}/repositories/{repository_id}"
-    ],
-    reviewCustomGatesForRun: [
-      "POST /repos/{owner}/{repo}/actions/runs/{run_id}/deployment_protection_rule"
-    ],
-    reviewPendingDeploymentsForRun: [
-      "POST /repos/{owner}/{repo}/actions/runs/{run_id}/pending_deployments"
-    ],
-    setAllowedActionsOrganization: [
-      "PUT /orgs/{org}/actions/permissions/selected-actions"
-    ],
-    setAllowedActionsRepository: [
-      "PUT /repos/{owner}/{repo}/actions/permissions/selected-actions"
-    ],
-    setCustomLabelsForSelfHostedRunnerForOrg: [
-      "PUT /orgs/{org}/actions/runners/{runner_id}/labels"
-    ],
-    setCustomLabelsForSelfHostedRunnerForRepo: [
-      "PUT /repos/{owner}/{repo}/actions/runners/{runner_id}/labels"
-    ],
-    setCustomOidcSubClaimForRepo: [
-      "PUT /repos/{owner}/{repo}/actions/oidc/customization/sub"
-    ],
-    setGithubActionsDefaultWorkflowPermissionsOrganization: [
-      "PUT /orgs/{org}/actions/permissions/workflow"
-    ],
-    setGithubActionsDefaultWorkflowPermissionsRepository: [
-      "PUT /repos/{owner}/{repo}/actions/permissions/workflow"
-    ],
-    setGithubActionsPermissionsOrganization: [
-      "PUT /orgs/{org}/actions/permissions"
-    ],
-    setGithubActionsPermissionsRepository: [
-      "PUT /repos/{owner}/{repo}/actions/permissions"
-    ],
-    setSelectedReposForOrgSecret: [
-      "PUT /orgs/{org}/actions/secrets/{secret_name}/repositories"
-    ],
-    setSelectedReposForOrgVariable: [
-      "PUT /orgs/{org}/actions/variables/{name}/repositories"
-    ],
-    setSelectedRepositoriesEnabledGithubActionsOrganization: [
-      "PUT /orgs/{org}/actions/permissions/repositories"
-    ],
-    setWorkflowAccessToRepository: [
-      "PUT /repos/{owner}/{repo}/actions/permissions/access"
-    ],
-    updateEnvironmentVariable: [
-      "PATCH /repos/{owner}/{repo}/environments/{environment_name}/variables/{name}"
-    ],
-    updateHostedRunnerForOrg: [
-      "PATCH /orgs/{org}/actions/hosted-runners/{hosted_runner_id}"
-    ],
-    updateOrgVariable: ["PATCH /orgs/{org}/actions/variables/{name}"],
-    updateRepoVariable: [
-      "PATCH /repos/{owner}/{repo}/actions/variables/{name}"
-    ]
-  },
-  activity: {
-    checkRepoIsStarredByAuthenticatedUser: ["GET /user/starred/{owner}/{repo}"],
-    deleteRepoSubscription: ["DELETE /repos/{owner}/{repo}/subscription"],
-    deleteThreadSubscription: [
-      "DELETE /notifications/threads/{thread_id}/subscription"
-    ],
-    getFeeds: ["GET /feeds"],
-    getRepoSubscription: ["GET /repos/{owner}/{repo}/subscription"],
-    getThread: ["GET /notifications/threads/{thread_id}"],
-    getThreadSubscriptionForAuthenticatedUser: [
-      "GET /notifications/threads/{thread_id}/subscription"
-    ],
-    listEventsForAuthenticatedUser: ["GET /users/{username}/events"],
-    listNotificationsForAuthenticatedUser: ["GET /notifications"],
-    listOrgEventsForAuthenticatedUser: [
-      "GET /users/{username}/events/orgs/{org}"
-    ],
-    listPublicEvents: ["GET /events"],
-    listPublicEventsForRepoNetwork: ["GET /networks/{owner}/{repo}/events"],
-    listPublicEventsForUser: ["GET /users/{username}/events/public"],
-    listPublicOrgEvents: ["GET /orgs/{org}/events"],
-    listReceivedEventsForUser: ["GET /users/{username}/received_events"],
-    listReceivedPublicEventsForUser: [
-      "GET /users/{username}/received_events/public"
-    ],
-    listRepoEvents: ["GET /repos/{owner}/{repo}/events"],
-    listRepoNotificationsForAuthenticatedUser: [
-      "GET /repos/{owner}/{repo}/notifications"
-    ],
-    listReposStarredByAuthenticatedUser: ["GET /user/starred"],
-    listReposStarredByUser: ["GET /users/{username}/starred"],
-    listReposWatchedByUser: ["GET /users/{username}/subscriptions"],
-    listStargazersForRepo: ["GET /repos/{owner}/{repo}/stargazers"],
-    listWatchedReposForAuthenticatedUser: ["GET /user/subscriptions"],
-    listWatchersForRepo: ["GET /repos/{owner}/{repo}/subscribers"],
-    markNotificationsAsRead: ["PUT /notifications"],
-    markRepoNotificationsAsRead: ["PUT /repos/{owner}/{repo}/notifications"],
-    markThreadAsDone: ["DELETE /notifications/threads/{thread_id}"],
-    markThreadAsRead: ["PATCH /notifications/threads/{thread_id}"],
-    setRepoSubscription: ["PUT /repos/{owner}/{repo}/subscription"],
-    setThreadSubscription: [
-      "PUT /notifications/threads/{thread_id}/subscription"
-    ],
-    starRepoForAuthenticatedUser: ["PUT /user/starred/{owner}/{repo}"],
-    unstarRepoForAuthenticatedUser: ["DELETE /user/starred/{owner}/{repo}"]
-  },
-  apps: {
-    addRepoToInstallation: [
-      "PUT /user/installations/{installation_id}/repositories/{repository_id}",
-      {},
-      { renamed: ["apps", "addRepoToInstallationForAuthenticatedUser"] }
-    ],
-    addRepoToInstallationForAuthenticatedUser: [
-      "PUT /user/installations/{installation_id}/repositories/{repository_id}"
-    ],
-    checkToken: ["POST /applications/{client_id}/token"],
-    createFromManifest: ["POST /app-manifests/{code}/conversions"],
-    createInstallationAccessToken: [
-      "POST /app/installations/{installation_id}/access_tokens"
-    ],
-    deleteAuthorization: ["DELETE /applications/{client_id}/grant"],
-    deleteInstallation: ["DELETE /app/installations/{installation_id}"],
-    deleteToken: ["DELETE /applications/{client_id}/token"],
-    getAuthenticated: ["GET /app"],
-    getBySlug: ["GET /apps/{app_slug}"],
-    getInstallation: ["GET /app/installations/{installation_id}"],
-    getOrgInstallation: ["GET /orgs/{org}/installation"],
-    getRepoInstallation: ["GET /repos/{owner}/{repo}/installation"],
-    getSubscriptionPlanForAccount: [
-      "GET /marketplace_listing/accounts/{account_id}"
-    ],
-    getSubscriptionPlanForAccountStubbed: [
-      "GET /marketplace_listing/stubbed/accounts/{account_id}"
-    ],
-    getUserInstallation: ["GET /users/{username}/installation"],
-    getWebhookConfigForApp: ["GET /app/hook/config"],
-    getWebhookDelivery: ["GET /app/hook/deliveries/{delivery_id}"],
-    listAccountsForPlan: ["GET /marketplace_listing/plans/{plan_id}/accounts"],
-    listAccountsForPlanStubbed: [
-      "GET /marketplace_listing/stubbed/plans/{plan_id}/accounts"
-    ],
-    listInstallationReposForAuthenticatedUser: [
-      "GET /user/installations/{installation_id}/repositories"
-    ],
-    listInstallationRequestsForAuthenticatedApp: [
-      "GET /app/installation-requests"
-    ],
-    listInstallations: ["GET /app/installations"],
-    listInstallationsForAuthenticatedUser: ["GET /user/installations"],
-    listPlans: ["GET /marketplace_listing/plans"],
-    listPlansStubbed: ["GET /marketplace_listing/stubbed/plans"],
-    listReposAccessibleToInstallation: ["GET /installation/repositories"],
-    listSubscriptionsForAuthenticatedUser: ["GET /user/marketplace_purchases"],
-    listSubscriptionsForAuthenticatedUserStubbed: [
-      "GET /user/marketplace_purchases/stubbed"
-    ],
-    listWebhookDeliveries: ["GET /app/hook/deliveries"],
-    redeliverWebhookDelivery: [
-      "POST /app/hook/deliveries/{delivery_id}/attempts"
-    ],
-    removeRepoFromInstallation: [
-      "DELETE /user/installations/{installation_id}/repositories/{repository_id}",
-      {},
-      { renamed: ["apps", "removeRepoFromInstallationForAuthenticatedUser"] }
-    ],
-    removeRepoFromInstallationForAuthenticatedUser: [
-      "DELETE /user/installations/{installation_id}/repositories/{repository_id}"
-    ],
-    resetToken: ["PATCH /applications/{client_id}/token"],
-    revokeInstallationAccessToken: ["DELETE /installation/token"],
-    scopeToken: ["POST /applications/{client_id}/token/scoped"],
-    suspendInstallation: ["PUT /app/installations/{installation_id}/suspended"],
-    unsuspendInstallation: [
-      "DELETE /app/installations/{installation_id}/suspended"
-    ],
-    updateWebhookConfigForApp: ["PATCH /app/hook/config"]
-  },
-  billing: {
-    getGithubActionsBillingOrg: ["GET /orgs/{org}/settings/billing/actions"],
-    getGithubActionsBillingUser: [
-      "GET /users/{username}/settings/billing/actions"
-    ],
-    getGithubBillingPremiumRequestUsageReportOrg: [
-      "GET /organizations/{org}/settings/billing/premium_request/usage"
-    ],
-    getGithubBillingPremiumRequestUsageReportUser: [
-      "GET /users/{username}/settings/billing/premium_request/usage"
-    ],
-    getGithubBillingUsageReportOrg: [
-      "GET /organizations/{org}/settings/billing/usage"
-    ],
-    getGithubBillingUsageReportUser: [
-      "GET /users/{username}/settings/billing/usage"
-    ],
-    getGithubPackagesBillingOrg: ["GET /orgs/{org}/settings/billing/packages"],
-    getGithubPackagesBillingUser: [
-      "GET /users/{username}/settings/billing/packages"
-    ],
-    getSharedStorageBillingOrg: [
-      "GET /orgs/{org}/settings/billing/shared-storage"
-    ],
-    getSharedStorageBillingUser: [
-      "GET /users/{username}/settings/billing/shared-storage"
-    ]
-  },
-  campaigns: {
-    createCampaign: ["POST /orgs/{org}/campaigns"],
-    deleteCampaign: ["DELETE /orgs/{org}/campaigns/{campaign_number}"],
-    getCampaignSummary: ["GET /orgs/{org}/campaigns/{campaign_number}"],
-    listOrgCampaigns: ["GET /orgs/{org}/campaigns"],
-    updateCampaign: ["PATCH /orgs/{org}/campaigns/{campaign_number}"]
-  },
-  checks: {
-    create: ["POST /repos/{owner}/{repo}/check-runs"],
-    createSuite: ["POST /repos/{owner}/{repo}/check-suites"],
-    get: ["GET /repos/{owner}/{repo}/check-runs/{check_run_id}"],
-    getSuite: ["GET /repos/{owner}/{repo}/check-suites/{check_suite_id}"],
-    listAnnotations: [
-      "GET /repos/{owner}/{repo}/check-runs/{check_run_id}/annotations"
-    ],
-    listForRef: ["GET /repos/{owner}/{repo}/commits/{ref}/check-runs"],
-    listForSuite: [
-      "GET /repos/{owner}/{repo}/check-suites/{check_suite_id}/check-runs"
-    ],
-    listSuitesForRef: ["GET /repos/{owner}/{repo}/commits/{ref}/check-suites"],
-    rerequestRun: [
-      "POST /repos/{owner}/{repo}/check-runs/{check_run_id}/rerequest"
-    ],
-    rerequestSuite: [
-      "POST /repos/{owner}/{repo}/check-suites/{check_suite_id}/rerequest"
-    ],
-    setSuitesPreferences: [
-      "PATCH /repos/{owner}/{repo}/check-suites/preferences"
-    ],
-    update: ["PATCH /repos/{owner}/{repo}/check-runs/{check_run_id}"]
-  },
-  codeScanning: {
-    commitAutofix: [
-      "POST /repos/{owner}/{repo}/code-scanning/alerts/{alert_number}/autofix/commits"
-    ],
-    createAutofix: [
-      "POST /repos/{owner}/{repo}/code-scanning/alerts/{alert_number}/autofix"
-    ],
-    createVariantAnalysis: [
-      "POST /repos/{owner}/{repo}/code-scanning/codeql/variant-analyses"
-    ],
-    deleteAnalysis: [
-      "DELETE /repos/{owner}/{repo}/code-scanning/analyses/{analysis_id}{?confirm_delete}"
-    ],
-    deleteCodeqlDatabase: [
-      "DELETE /repos/{owner}/{repo}/code-scanning/codeql/databases/{language}"
-    ],
-    getAlert: [
-      "GET /repos/{owner}/{repo}/code-scanning/alerts/{alert_number}",
-      {},
-      { renamedParameters: { alert_id: "alert_number" } }
-    ],
-    getAnalysis: [
-      "GET /repos/{owner}/{repo}/code-scanning/analyses/{analysis_id}"
-    ],
-    getAutofix: [
-      "GET /repos/{owner}/{repo}/code-scanning/alerts/{alert_number}/autofix"
-    ],
-    getCodeqlDatabase: [
-      "GET /repos/{owner}/{repo}/code-scanning/codeql/databases/{language}"
-    ],
-    getDefaultSetup: ["GET /repos/{owner}/{repo}/code-scanning/default-setup"],
-    getSarif: ["GET /repos/{owner}/{repo}/code-scanning/sarifs/{sarif_id}"],
-    getVariantAnalysis: [
-      "GET /repos/{owner}/{repo}/code-scanning/codeql/variant-analyses/{codeql_variant_analysis_id}"
-    ],
-    getVariantAnalysisRepoTask: [
-      "GET /repos/{owner}/{repo}/code-scanning/codeql/variant-analyses/{codeql_variant_analysis_id}/repos/{repo_owner}/{repo_name}"
-    ],
-    listAlertInstances: [
-      "GET /repos/{owner}/{repo}/code-scanning/alerts/{alert_number}/instances"
-    ],
-    listAlertsForOrg: ["GET /orgs/{org}/code-scanning/alerts"],
-    listAlertsForRepo: ["GET /repos/{owner}/{repo}/code-scanning/alerts"],
-    listAlertsInstances: [
-      "GET /repos/{owner}/{repo}/code-scanning/alerts/{alert_number}/instances",
-      {},
-      { renamed: ["codeScanning", "listAlertInstances"] }
-    ],
-    listCodeqlDatabases: [
-      "GET /repos/{owner}/{repo}/code-scanning/codeql/databases"
-    ],
-    listRecentAnalyses: ["GET /repos/{owner}/{repo}/code-scanning/analyses"],
-    updateAlert: [
-      "PATCH /repos/{owner}/{repo}/code-scanning/alerts/{alert_number}"
-    ],
-    updateDefaultSetup: [
-      "PATCH /repos/{owner}/{repo}/code-scanning/default-setup"
-    ],
-    uploadSarif: ["POST /repos/{owner}/{repo}/code-scanning/sarifs"]
-  },
-  codeSecurity: {
-    attachConfiguration: [
-      "POST /orgs/{org}/code-security/configurations/{configuration_id}/attach"
-    ],
-    attachEnterpriseConfiguration: [
-      "POST /enterprises/{enterprise}/code-security/configurations/{configuration_id}/attach"
-    ],
-    createConfiguration: ["POST /orgs/{org}/code-security/configurations"],
-    createConfigurationForEnterprise: [
-      "POST /enterprises/{enterprise}/code-security/configurations"
-    ],
-    deleteConfiguration: [
-      "DELETE /orgs/{org}/code-security/configurations/{configuration_id}"
-    ],
-    deleteConfigurationForEnterprise: [
-      "DELETE /enterprises/{enterprise}/code-security/configurations/{configuration_id}"
-    ],
-    detachConfiguration: [
-      "DELETE /orgs/{org}/code-security/configurations/detach"
-    ],
-    getConfiguration: [
-      "GET /orgs/{org}/code-security/configurations/{configuration_id}"
-    ],
-    getConfigurationForRepository: [
-      "GET /repos/{owner}/{repo}/code-security-configuration"
-    ],
-    getConfigurationsForEnterprise: [
-      "GET /enterprises/{enterprise}/code-security/configurations"
-    ],
-    getConfigurationsForOrg: ["GET /orgs/{org}/code-security/configurations"],
-    getDefaultConfigurations: [
-      "GET /orgs/{org}/code-security/configurations/defaults"
-    ],
-    getDefaultConfigurationsForEnterprise: [
-      "GET /enterprises/{enterprise}/code-security/configurations/defaults"
-    ],
-    getRepositoriesForConfiguration: [
-      "GET /orgs/{org}/code-security/configurations/{configuration_id}/repositories"
-    ],
-    getRepositoriesForEnterpriseConfiguration: [
-      "GET /enterprises/{enterprise}/code-security/configurations/{configuration_id}/repositories"
-    ],
-    getSingleConfigurationForEnterprise: [
-      "GET /enterprises/{enterprise}/code-security/configurations/{configuration_id}"
-    ],
-    setConfigurationAsDefault: [
-      "PUT /orgs/{org}/code-security/configurations/{configuration_id}/defaults"
-    ],
-    setConfigurationAsDefaultForEnterprise: [
-      "PUT /enterprises/{enterprise}/code-security/configurations/{configuration_id}/defaults"
-    ],
-    updateConfiguration: [
-      "PATCH /orgs/{org}/code-security/configurations/{configuration_id}"
-    ],
-    updateEnterpriseConfiguration: [
-      "PATCH /enterprises/{enterprise}/code-security/configurations/{configuration_id}"
-    ]
-  },
-  codesOfConduct: {
-    getAllCodesOfConduct: ["GET /codes_of_conduct"],
-    getConductCode: ["GET /codes_of_conduct/{key}"]
-  },
-  codespaces: {
-    addRepositoryForSecretForAuthenticatedUser: [
-      "PUT /user/codespaces/secrets/{secret_name}/repositories/{repository_id}"
-    ],
-    addSelectedRepoToOrgSecret: [
-      "PUT /orgs/{org}/codespaces/secrets/{secret_name}/repositories/{repository_id}"
-    ],
-    checkPermissionsForDevcontainer: [
-      "GET /repos/{owner}/{repo}/codespaces/permissions_check"
-    ],
-    codespaceMachinesForAuthenticatedUser: [
-      "GET /user/codespaces/{codespace_name}/machines"
-    ],
-    createForAuthenticatedUser: ["POST /user/codespaces"],
-    createOrUpdateOrgSecret: [
-      "PUT /orgs/{org}/codespaces/secrets/{secret_name}"
-    ],
-    createOrUpdateRepoSecret: [
-      "PUT /repos/{owner}/{repo}/codespaces/secrets/{secret_name}"
-    ],
-    createOrUpdateSecretForAuthenticatedUser: [
-      "PUT /user/codespaces/secrets/{secret_name}"
-    ],
-    createWithPrForAuthenticatedUser: [
-      "POST /repos/{owner}/{repo}/pulls/{pull_number}/codespaces"
-    ],
-    createWithRepoForAuthenticatedUser: [
-      "POST /repos/{owner}/{repo}/codespaces"
-    ],
-    deleteForAuthenticatedUser: ["DELETE /user/codespaces/{codespace_name}"],
-    deleteFromOrganization: [
-      "DELETE /orgs/{org}/members/{username}/codespaces/{codespace_name}"
-    ],
-    deleteOrgSecret: ["DELETE /orgs/{org}/codespaces/secrets/{secret_name}"],
-    deleteRepoSecret: [
-      "DELETE /repos/{owner}/{repo}/codespaces/secrets/{secret_name}"
-    ],
-    deleteSecretForAuthenticatedUser: [
-      "DELETE /user/codespaces/secrets/{secret_name}"
-    ],
-    exportForAuthenticatedUser: [
-      "POST /user/codespaces/{codespace_name}/exports"
-    ],
-    getCodespacesForUserInOrg: [
-      "GET /orgs/{org}/members/{username}/codespaces"
-    ],
-    getExportDetailsForAuthenticatedUser: [
-      "GET /user/codespaces/{codespace_name}/exports/{export_id}"
-    ],
-    getForAuthenticatedUser: ["GET /user/codespaces/{codespace_name}"],
-    getOrgPublicKey: ["GET /orgs/{org}/codespaces/secrets/public-key"],
-    getOrgSecret: ["GET /orgs/{org}/codespaces/secrets/{secret_name}"],
-    getPublicKeyForAuthenticatedUser: [
-      "GET /user/codespaces/secrets/public-key"
-    ],
-    getRepoPublicKey: [
-      "GET /repos/{owner}/{repo}/codespaces/secrets/public-key"
-    ],
-    getRepoSecret: [
-      "GET /repos/{owner}/{repo}/codespaces/secrets/{secret_name}"
-    ],
-    getSecretForAuthenticatedUser: [
-      "GET /user/codespaces/secrets/{secret_name}"
-    ],
-    listDevcontainersInRepositoryForAuthenticatedUser: [
-      "GET /repos/{owner}/{repo}/codespaces/devcontainers"
-    ],
-    listForAuthenticatedUser: ["GET /user/codespaces"],
-    listInOrganization: [
-      "GET /orgs/{org}/codespaces",
-      {},
-      { renamedParameters: { org_id: "org" } }
-    ],
-    listInRepositoryForAuthenticatedUser: [
-      "GET /repos/{owner}/{repo}/codespaces"
-    ],
-    listOrgSecrets: ["GET /orgs/{org}/codespaces/secrets"],
-    listRepoSecrets: ["GET /repos/{owner}/{repo}/codespaces/secrets"],
-    listRepositoriesForSecretForAuthenticatedUser: [
-      "GET /user/codespaces/secrets/{secret_name}/repositories"
-    ],
-    listSecretsForAuthenticatedUser: ["GET /user/codespaces/secrets"],
-    listSelectedReposForOrgSecret: [
-      "GET /orgs/{org}/codespaces/secrets/{secret_name}/repositories"
-    ],
-    preFlightWithRepoForAuthenticatedUser: [
-      "GET /repos/{owner}/{repo}/codespaces/new"
-    ],
-    publishForAuthenticatedUser: [
-      "POST /user/codespaces/{codespace_name}/publish"
-    ],
-    removeRepositoryForSecretForAuthenticatedUser: [
-      "DELETE /user/codespaces/secrets/{secret_name}/repositories/{repository_id}"
-    ],
-    removeSelectedRepoFromOrgSecret: [
-      "DELETE /orgs/{org}/codespaces/secrets/{secret_name}/repositories/{repository_id}"
-    ],
-    repoMachinesForAuthenticatedUser: [
-      "GET /repos/{owner}/{repo}/codespaces/machines"
-    ],
-    setRepositoriesForSecretForAuthenticatedUser: [
-      "PUT /user/codespaces/secrets/{secret_name}/repositories"
-    ],
-    setSelectedReposForOrgSecret: [
-      "PUT /orgs/{org}/codespaces/secrets/{secret_name}/repositories"
-    ],
-    startForAuthenticatedUser: ["POST /user/codespaces/{codespace_name}/start"],
-    stopForAuthenticatedUser: ["POST /user/codespaces/{codespace_name}/stop"],
-    stopInOrganization: [
-      "POST /orgs/{org}/members/{username}/codespaces/{codespace_name}/stop"
-    ],
-    updateForAuthenticatedUser: ["PATCH /user/codespaces/{codespace_name}"]
-  },
-  copilot: {
-    addCopilotSeatsForTeams: [
-      "POST /orgs/{org}/copilot/billing/selected_teams"
-    ],
-    addCopilotSeatsForUsers: [
-      "POST /orgs/{org}/copilot/billing/selected_users"
-    ],
-    cancelCopilotSeatAssignmentForTeams: [
-      "DELETE /orgs/{org}/copilot/billing/selected_teams"
-    ],
-    cancelCopilotSeatAssignmentForUsers: [
-      "DELETE /orgs/{org}/copilot/billing/selected_users"
-    ],
-    copilotMetricsForOrganization: ["GET /orgs/{org}/copilot/metrics"],
-    copilotMetricsForTeam: ["GET /orgs/{org}/team/{team_slug}/copilot/metrics"],
-    getCopilotOrganizationDetails: ["GET /orgs/{org}/copilot/billing"],
-    getCopilotSeatDetailsForUser: [
-      "GET /orgs/{org}/members/{username}/copilot"
-    ],
-    listCopilotSeats: ["GET /orgs/{org}/copilot/billing/seats"]
-  },
-  credentials: { revoke: ["POST /credentials/revoke"] },
-  dependabot: {
-    addSelectedRepoToOrgSecret: [
-      "PUT /orgs/{org}/dependabot/secrets/{secret_name}/repositories/{repository_id}"
-    ],
-    createOrUpdateOrgSecret: [
-      "PUT /orgs/{org}/dependabot/secrets/{secret_name}"
-    ],
-    createOrUpdateRepoSecret: [
-      "PUT /repos/{owner}/{repo}/dependabot/secrets/{secret_name}"
-    ],
-    deleteOrgSecret: ["DELETE /orgs/{org}/dependabot/secrets/{secret_name}"],
-    deleteRepoSecret: [
-      "DELETE /repos/{owner}/{repo}/dependabot/secrets/{secret_name}"
-    ],
-    getAlert: ["GET /repos/{owner}/{repo}/dependabot/alerts/{alert_number}"],
-    getOrgPublicKey: ["GET /orgs/{org}/dependabot/secrets/public-key"],
-    getOrgSecret: ["GET /orgs/{org}/dependabot/secrets/{secret_name}"],
-    getRepoPublicKey: [
-      "GET /repos/{owner}/{repo}/dependabot/secrets/public-key"
-    ],
-    getRepoSecret: [
-      "GET /repos/{owner}/{repo}/dependabot/secrets/{secret_name}"
-    ],
-    listAlertsForEnterprise: [
-      "GET /enterprises/{enterprise}/dependabot/alerts"
-    ],
-    listAlertsForOrg: ["GET /orgs/{org}/dependabot/alerts"],
-    listAlertsForRepo: ["GET /repos/{owner}/{repo}/dependabot/alerts"],
-    listOrgSecrets: ["GET /orgs/{org}/dependabot/secrets"],
-    listRepoSecrets: ["GET /repos/{owner}/{repo}/dependabot/secrets"],
-    listSelectedReposForOrgSecret: [
-      "GET /orgs/{org}/dependabot/secrets/{secret_name}/repositories"
-    ],
-    removeSelectedRepoFromOrgSecret: [
-      "DELETE /orgs/{org}/dependabot/secrets/{secret_name}/repositories/{repository_id}"
-    ],
-    repositoryAccessForOrg: [
-      "GET /organizations/{org}/dependabot/repository-access"
-    ],
-    setRepositoryAccessDefaultLevel: [
-      "PUT /organizations/{org}/dependabot/repository-access/default-level"
-    ],
-    setSelectedReposForOrgSecret: [
-      "PUT /orgs/{org}/dependabot/secrets/{secret_name}/repositories"
-    ],
-    updateAlert: [
-      "PATCH /repos/{owner}/{repo}/dependabot/alerts/{alert_number}"
-    ],
-    updateRepositoryAccessForOrg: [
-      "PATCH /organizations/{org}/dependabot/repository-access"
-    ]
-  },
-  dependencyGraph: {
-    createRepositorySnapshot: [
-      "POST /repos/{owner}/{repo}/dependency-graph/snapshots"
-    ],
-    diffRange: [
-      "GET /repos/{owner}/{repo}/dependency-graph/compare/{basehead}"
-    ],
-    exportSbom: ["GET /repos/{owner}/{repo}/dependency-graph/sbom"]
-  },
-  emojis: { get: ["GET /emojis"] },
-  enterpriseTeamMemberships: {
-    add: [
-      "PUT /enterprises/{enterprise}/teams/{enterprise-team}/memberships/{username}"
-    ],
-    bulkAdd: [
-      "POST /enterprises/{enterprise}/teams/{enterprise-team}/memberships/add"
-    ],
-    bulkRemove: [
-      "POST /enterprises/{enterprise}/teams/{enterprise-team}/memberships/remove"
-    ],
-    get: [
-      "GET /enterprises/{enterprise}/teams/{enterprise-team}/memberships/{username}"
-    ],
-    list: ["GET /enterprises/{enterprise}/teams/{enterprise-team}/memberships"],
-    remove: [
-      "DELETE /enterprises/{enterprise}/teams/{enterprise-team}/memberships/{username}"
-    ]
-  },
-  enterpriseTeamOrganizations: {
-    add: [
-      "PUT /enterprises/{enterprise}/teams/{enterprise-team}/organizations/{org}"
-    ],
-    bulkAdd: [
-      "POST /enterprises/{enterprise}/teams/{enterprise-team}/organizations/add"
-    ],
-    bulkRemove: [
-      "POST /enterprises/{enterprise}/teams/{enterprise-team}/organizations/remove"
-    ],
-    delete: [
-      "DELETE /enterprises/{enterprise}/teams/{enterprise-team}/organizations/{org}"
-    ],
-    getAssignment: [
-      "GET /enterprises/{enterprise}/teams/{enterprise-team}/organizations/{org}"
-    ],
-    getAssignments: [
-      "GET /enterprises/{enterprise}/teams/{enterprise-team}/organizations"
-    ]
-  },
-  enterpriseTeams: {
-    create: ["POST /enterprises/{enterprise}/teams"],
-    delete: ["DELETE /enterprises/{enterprise}/teams/{team_slug}"],
-    get: ["GET /enterprises/{enterprise}/teams/{team_slug}"],
-    list: ["GET /enterprises/{enterprise}/teams"],
-    update: ["PATCH /enterprises/{enterprise}/teams/{team_slug}"]
-  },
-  gists: {
-    checkIsStarred: ["GET /gists/{gist_id}/star"],
-    create: ["POST /gists"],
-    createComment: ["POST /gists/{gist_id}/comments"],
-    delete: ["DELETE /gists/{gist_id}"],
-    deleteComment: ["DELETE /gists/{gist_id}/comments/{comment_id}"],
-    fork: ["POST /gists/{gist_id}/forks"],
-    get: ["GET /gists/{gist_id}"],
-    getComment: ["GET /gists/{gist_id}/comments/{comment_id}"],
-    getRevision: ["GET /gists/{gist_id}/{sha}"],
-    list: ["GET /gists"],
-    listComments: ["GET /gists/{gist_id}/comments"],
-    listCommits: ["GET /gists/{gist_id}/commits"],
-    listForUser: ["GET /users/{username}/gists"],
-    listForks: ["GET /gists/{gist_id}/forks"],
-    listPublic: ["GET /gists/public"],
-    listStarred: ["GET /gists/starred"],
-    star: ["PUT /gists/{gist_id}/star"],
-    unstar: ["DELETE /gists/{gist_id}/star"],
-    update: ["PATCH /gists/{gist_id}"],
-    updateComment: ["PATCH /gists/{gist_id}/comments/{comment_id}"]
-  },
-  git: {
-    createBlob: ["POST /repos/{owner}/{repo}/git/blobs"],
-    createCommit: ["POST /repos/{owner}/{repo}/git/commits"],
-    createRef: ["POST /repos/{owner}/{repo}/git/refs"],
-    createTag: ["POST /repos/{owner}/{repo}/git/tags"],
-    createTree: ["POST /repos/{owner}/{repo}/git/trees"],
-    deleteRef: ["DELETE /repos/{owner}/{repo}/git/refs/{ref}"],
-    getBlob: ["GET /repos/{owner}/{repo}/git/blobs/{file_sha}"],
-    getCommit: ["GET /repos/{owner}/{repo}/git/commits/{commit_sha}"],
-    getRef: ["GET /repos/{owner}/{repo}/git/ref/{ref}"],
-    getTag: ["GET /repos/{owner}/{repo}/git/tags/{tag_sha}"],
-    getTree: ["GET /repos/{owner}/{repo}/git/trees/{tree_sha}"],
-    listMatchingRefs: ["GET /repos/{owner}/{repo}/git/matching-refs/{ref}"],
-    updateRef: ["PATCH /repos/{owner}/{repo}/git/refs/{ref}"]
-  },
-  gitignore: {
-    getAllTemplates: ["GET /gitignore/templates"],
-    getTemplate: ["GET /gitignore/templates/{name}"]
-  },
-  hostedCompute: {
-    createNetworkConfigurationForOrg: [
-      "POST /orgs/{org}/settings/network-configurations"
-    ],
-    deleteNetworkConfigurationFromOrg: [
-      "DELETE /orgs/{org}/settings/network-configurations/{network_configuration_id}"
-    ],
-    getNetworkConfigurationForOrg: [
-      "GET /orgs/{org}/settings/network-configurations/{network_configuration_id}"
-    ],
-    getNetworkSettingsForOrg: [
-      "GET /orgs/{org}/settings/network-settings/{network_settings_id}"
-    ],
-    listNetworkConfigurationsForOrg: [
-      "GET /orgs/{org}/settings/network-configurations"
-    ],
-    updateNetworkConfigurationForOrg: [
-      "PATCH /orgs/{org}/settings/network-configurations/{network_configuration_id}"
-    ]
-  },
-  interactions: {
-    getRestrictionsForAuthenticatedUser: ["GET /user/interaction-limits"],
-    getRestrictionsForOrg: ["GET /orgs/{org}/interaction-limits"],
-    getRestrictionsForRepo: ["GET /repos/{owner}/{repo}/interaction-limits"],
-    getRestrictionsForYourPublicRepos: [
-      "GET /user/interaction-limits",
-      {},
-      { renamed: ["interactions", "getRestrictionsForAuthenticatedUser"] }
-    ],
-    removeRestrictionsForAuthenticatedUser: ["DELETE /user/interaction-limits"],
-    removeRestrictionsForOrg: ["DELETE /orgs/{org}/interaction-limits"],
-    removeRestrictionsForRepo: [
-      "DELETE /repos/{owner}/{repo}/interaction-limits"
-    ],
-    removeRestrictionsForYourPublicRepos: [
-      "DELETE /user/interaction-limits",
-      {},
-      { renamed: ["interactions", "removeRestrictionsForAuthenticatedUser"] }
-    ],
-    setRestrictionsForAuthenticatedUser: ["PUT /user/interaction-limits"],
-    setRestrictionsForOrg: ["PUT /orgs/{org}/interaction-limits"],
-    setRestrictionsForRepo: ["PUT /repos/{owner}/{repo}/interaction-limits"],
-    setRestrictionsForYourPublicRepos: [
-      "PUT /user/interaction-limits",
-      {},
-      { renamed: ["interactions", "setRestrictionsForAuthenticatedUser"] }
-    ]
-  },
-  issues: {
-    addAssignees: [
-      "POST /repos/{owner}/{repo}/issues/{issue_number}/assignees"
-    ],
-    addBlockedByDependency: [
-      "POST /repos/{owner}/{repo}/issues/{issue_number}/dependencies/blocked_by"
-    ],
-    addLabels: ["POST /repos/{owner}/{repo}/issues/{issue_number}/labels"],
-    addSubIssue: [
-      "POST /repos/{owner}/{repo}/issues/{issue_number}/sub_issues"
-    ],
-    checkUserCanBeAssigned: ["GET /repos/{owner}/{repo}/assignees/{assignee}"],
-    checkUserCanBeAssignedToIssue: [
-      "GET /repos/{owner}/{repo}/issues/{issue_number}/assignees/{assignee}"
-    ],
-    create: ["POST /repos/{owner}/{repo}/issues"],
-    createComment: [
-      "POST /repos/{owner}/{repo}/issues/{issue_number}/comments"
-    ],
-    createLabel: ["POST /repos/{owner}/{repo}/labels"],
-    createMilestone: ["POST /repos/{owner}/{repo}/milestones"],
-    deleteComment: [
-      "DELETE /repos/{owner}/{repo}/issues/comments/{comment_id}"
-    ],
-    deleteLabel: ["DELETE /repos/{owner}/{repo}/labels/{name}"],
-    deleteMilestone: [
-      "DELETE /repos/{owner}/{repo}/milestones/{milestone_number}"
-    ],
-    get: ["GET /repos/{owner}/{repo}/issues/{issue_number}"],
-    getComment: ["GET /repos/{owner}/{repo}/issues/comments/{comment_id}"],
-    getEvent: ["GET /repos/{owner}/{repo}/issues/events/{event_id}"],
-    getLabel: ["GET /repos/{owner}/{repo}/labels/{name}"],
-    getMilestone: ["GET /repos/{owner}/{repo}/milestones/{milestone_number}"],
-    getParent: ["GET /repos/{owner}/{repo}/issues/{issue_number}/parent"],
-    list: ["GET /issues"],
-    listAssignees: ["GET /repos/{owner}/{repo}/assignees"],
-    listComments: ["GET /repos/{owner}/{repo}/issues/{issue_number}/comments"],
-    listCommentsForRepo: ["GET /repos/{owner}/{repo}/issues/comments"],
-    listDependenciesBlockedBy: [
-      "GET /repos/{owner}/{repo}/issues/{issue_number}/dependencies/blocked_by"
-    ],
-    listDependenciesBlocking: [
-      "GET /repos/{owner}/{repo}/issues/{issue_number}/dependencies/blocking"
-    ],
-    listEvents: ["GET /repos/{owner}/{repo}/issues/{issue_number}/events"],
-    listEventsForRepo: ["GET /repos/{owner}/{repo}/issues/events"],
-    listEventsForTimeline: [
-      "GET /repos/{owner}/{repo}/issues/{issue_number}/timeline"
-    ],
-    listForAuthenticatedUser: ["GET /user/issues"],
-    listForOrg: ["GET /orgs/{org}/issues"],
-    listForRepo: ["GET /repos/{owner}/{repo}/issues"],
-    listLabelsForMilestone: [
-      "GET /repos/{owner}/{repo}/milestones/{milestone_number}/labels"
-    ],
-    listLabelsForRepo: ["GET /repos/{owner}/{repo}/labels"],
-    listLabelsOnIssue: [
-      "GET /repos/{owner}/{repo}/issues/{issue_number}/labels"
-    ],
-    listMilestones: ["GET /repos/{owner}/{repo}/milestones"],
-    listSubIssues: [
-      "GET /repos/{owner}/{repo}/issues/{issue_number}/sub_issues"
-    ],
-    lock: ["PUT /repos/{owner}/{repo}/issues/{issue_number}/lock"],
-    removeAllLabels: [
-      "DELETE /repos/{owner}/{repo}/issues/{issue_number}/labels"
-    ],
-    removeAssignees: [
-      "DELETE /repos/{owner}/{repo}/issues/{issue_number}/assignees"
-    ],
-    removeDependencyBlockedBy: [
-      "DELETE /repos/{owner}/{repo}/issues/{issue_number}/dependencies/blocked_by/{issue_id}"
-    ],
-    removeLabel: [
-      "DELETE /repos/{owner}/{repo}/issues/{issue_number}/labels/{name}"
-    ],
-    removeSubIssue: [
-      "DELETE /repos/{owner}/{repo}/issues/{issue_number}/sub_issue"
-    ],
-    reprioritizeSubIssue: [
-      "PATCH /repos/{owner}/{repo}/issues/{issue_number}/sub_issues/priority"
-    ],
-    setLabels: ["PUT /repos/{owner}/{repo}/issues/{issue_number}/labels"],
-    unlock: ["DELETE /repos/{owner}/{repo}/issues/{issue_number}/lock"],
-    update: ["PATCH /repos/{owner}/{repo}/issues/{issue_number}"],
-    updateComment: ["PATCH /repos/{owner}/{repo}/issues/comments/{comment_id}"],
-    updateLabel: ["PATCH /repos/{owner}/{repo}/labels/{name}"],
-    updateMilestone: [
-      "PATCH /repos/{owner}/{repo}/milestones/{milestone_number}"
-    ]
-  },
-  licenses: {
-    get: ["GET /licenses/{license}"],
-    getAllCommonlyUsed: ["GET /licenses"],
-    getForRepo: ["GET /repos/{owner}/{repo}/license"]
-  },
-  markdown: {
-    render: ["POST /markdown"],
-    renderRaw: [
-      "POST /markdown/raw",
-      { headers: { "content-type": "text/plain; charset=utf-8" } }
-    ]
-  },
-  meta: {
-    get: ["GET /meta"],
-    getAllVersions: ["GET /versions"],
-    getOctocat: ["GET /octocat"],
-    getZen: ["GET /zen"],
-    root: ["GET /"]
-  },
-  migrations: {
-    deleteArchiveForAuthenticatedUser: [
-      "DELETE /user/migrations/{migration_id}/archive"
-    ],
-    deleteArchiveForOrg: [
-      "DELETE /orgs/{org}/migrations/{migration_id}/archive"
-    ],
-    downloadArchiveForOrg: [
-      "GET /orgs/{org}/migrations/{migration_id}/archive"
-    ],
-    getArchiveForAuthenticatedUser: [
-      "GET /user/migrations/{migration_id}/archive"
-    ],
-    getStatusForAuthenticatedUser: ["GET /user/migrations/{migration_id}"],
-    getStatusForOrg: ["GET /orgs/{org}/migrations/{migration_id}"],
-    listForAuthenticatedUser: ["GET /user/migrations"],
-    listForOrg: ["GET /orgs/{org}/migrations"],
-    listReposForAuthenticatedUser: [
-      "GET /user/migrations/{migration_id}/repositories"
-    ],
-    listReposForOrg: ["GET /orgs/{org}/migrations/{migration_id}/repositories"],
-    listReposForUser: [
-      "GET /user/migrations/{migration_id}/repositories",
-      {},
-      { renamed: ["migrations", "listReposForAuthenticatedUser"] }
-    ],
-    startForAuthenticatedUser: ["POST /user/migrations"],
-    startForOrg: ["POST /orgs/{org}/migrations"],
-    unlockRepoForAuthenticatedUser: [
-      "DELETE /user/migrations/{migration_id}/repos/{repo_name}/lock"
-    ],
-    unlockRepoForOrg: [
-      "DELETE /orgs/{org}/migrations/{migration_id}/repos/{repo_name}/lock"
-    ]
-  },
-  oidc: {
-    getOidcCustomSubTemplateForOrg: [
-      "GET /orgs/{org}/actions/oidc/customization/sub"
-    ],
-    updateOidcCustomSubTemplateForOrg: [
-      "PUT /orgs/{org}/actions/oidc/customization/sub"
-    ]
-  },
-  orgs: {
-    addSecurityManagerTeam: [
-      "PUT /orgs/{org}/security-managers/teams/{team_slug}",
-      {},
-      {
-        deprecated: "octokit.rest.orgs.addSecurityManagerTeam() is deprecated, see https://docs.github.com/rest/orgs/security-managers#add-a-security-manager-team"
-      }
-    ],
-    assignTeamToOrgRole: [
-      "PUT /orgs/{org}/organization-roles/teams/{team_slug}/{role_id}"
-    ],
-    assignUserToOrgRole: [
-      "PUT /orgs/{org}/organization-roles/users/{username}/{role_id}"
-    ],
-    blockUser: ["PUT /orgs/{org}/blocks/{username}"],
-    cancelInvitation: ["DELETE /orgs/{org}/invitations/{invitation_id}"],
-    checkBlockedUser: ["GET /orgs/{org}/blocks/{username}"],
-    checkMembershipForUser: ["GET /orgs/{org}/members/{username}"],
-    checkPublicMembershipForUser: ["GET /orgs/{org}/public_members/{username}"],
-    convertMemberToOutsideCollaborator: [
-      "PUT /orgs/{org}/outside_collaborators/{username}"
-    ],
-    createArtifactStorageRecord: [
-      "POST /orgs/{org}/artifacts/metadata/storage-record"
-    ],
-    createInvitation: ["POST /orgs/{org}/invitations"],
-    createIssueType: ["POST /orgs/{org}/issue-types"],
-    createWebhook: ["POST /orgs/{org}/hooks"],
-    customPropertiesForOrgsCreateOrUpdateOrganizationValues: [
-      "PATCH /organizations/{org}/org-properties/values"
-    ],
-    customPropertiesForOrgsGetOrganizationValues: [
-      "GET /organizations/{org}/org-properties/values"
-    ],
-    customPropertiesForReposCreateOrUpdateOrganizationDefinition: [
-      "PUT /orgs/{org}/properties/schema/{custom_property_name}"
-    ],
-    customPropertiesForReposCreateOrUpdateOrganizationDefinitions: [
-      "PATCH /orgs/{org}/properties/schema"
-    ],
-    customPropertiesForReposCreateOrUpdateOrganizationValues: [
-      "PATCH /orgs/{org}/properties/values"
-    ],
-    customPropertiesForReposDeleteOrganizationDefinition: [
-      "DELETE /orgs/{org}/properties/schema/{custom_property_name}"
-    ],
-    customPropertiesForReposGetOrganizationDefinition: [
-      "GET /orgs/{org}/properties/schema/{custom_property_name}"
-    ],
-    customPropertiesForReposGetOrganizationDefinitions: [
-      "GET /orgs/{org}/properties/schema"
-    ],
-    customPropertiesForReposGetOrganizationValues: [
-      "GET /orgs/{org}/properties/values"
-    ],
-    delete: ["DELETE /orgs/{org}"],
-    deleteAttestationsBulk: ["POST /orgs/{org}/attestations/delete-request"],
-    deleteAttestationsById: [
-      "DELETE /orgs/{org}/attestations/{attestation_id}"
-    ],
-    deleteAttestationsBySubjectDigest: [
-      "DELETE /orgs/{org}/attestations/digest/{subject_digest}"
-    ],
-    deleteIssueType: ["DELETE /orgs/{org}/issue-types/{issue_type_id}"],
-    deleteWebhook: ["DELETE /orgs/{org}/hooks/{hook_id}"],
-    disableSelectedRepositoryImmutableReleasesOrganization: [
-      "DELETE /orgs/{org}/settings/immutable-releases/repositories/{repository_id}"
-    ],
-    enableSelectedRepositoryImmutableReleasesOrganization: [
-      "PUT /orgs/{org}/settings/immutable-releases/repositories/{repository_id}"
-    ],
-    get: ["GET /orgs/{org}"],
-    getImmutableReleasesSettings: [
-      "GET /orgs/{org}/settings/immutable-releases"
-    ],
-    getImmutableReleasesSettingsRepositories: [
-      "GET /orgs/{org}/settings/immutable-releases/repositories"
-    ],
-    getMembershipForAuthenticatedUser: ["GET /user/memberships/orgs/{org}"],
-    getMembershipForUser: ["GET /orgs/{org}/memberships/{username}"],
-    getOrgRole: ["GET /orgs/{org}/organization-roles/{role_id}"],
-    getOrgRulesetHistory: ["GET /orgs/{org}/rulesets/{ruleset_id}/history"],
-    getOrgRulesetVersion: [
-      "GET /orgs/{org}/rulesets/{ruleset_id}/history/{version_id}"
-    ],
-    getWebhook: ["GET /orgs/{org}/hooks/{hook_id}"],
-    getWebhookConfigForOrg: ["GET /orgs/{org}/hooks/{hook_id}/config"],
-    getWebhookDelivery: [
-      "GET /orgs/{org}/hooks/{hook_id}/deliveries/{delivery_id}"
-    ],
-    list: ["GET /organizations"],
-    listAppInstallations: ["GET /orgs/{org}/installations"],
-    listArtifactStorageRecords: [
-      "GET /orgs/{org}/artifacts/{subject_digest}/metadata/storage-records"
-    ],
-    listAttestationRepositories: ["GET /orgs/{org}/attestations/repositories"],
-    listAttestations: ["GET /orgs/{org}/attestations/{subject_digest}"],
-    listAttestationsBulk: [
-      "POST /orgs/{org}/attestations/bulk-list{?per_page,before,after}"
-    ],
-    listBlockedUsers: ["GET /orgs/{org}/blocks"],
-    listFailedInvitations: ["GET /orgs/{org}/failed_invitations"],
-    listForAuthenticatedUser: ["GET /user/orgs"],
-    listForUser: ["GET /users/{username}/orgs"],
-    listInvitationTeams: ["GET /orgs/{org}/invitations/{invitation_id}/teams"],
-    listIssueTypes: ["GET /orgs/{org}/issue-types"],
-    listMembers: ["GET /orgs/{org}/members"],
-    listMembershipsForAuthenticatedUser: ["GET /user/memberships/orgs"],
-    listOrgRoleTeams: ["GET /orgs/{org}/organization-roles/{role_id}/teams"],
-    listOrgRoleUsers: ["GET /orgs/{org}/organization-roles/{role_id}/users"],
-    listOrgRoles: ["GET /orgs/{org}/organization-roles"],
-    listOrganizationFineGrainedPermissions: [
-      "GET /orgs/{org}/organization-fine-grained-permissions"
-    ],
-    listOutsideCollaborators: ["GET /orgs/{org}/outside_collaborators"],
-    listPatGrantRepositories: [
-      "GET /orgs/{org}/personal-access-tokens/{pat_id}/repositories"
-    ],
-    listPatGrantRequestRepositories: [
-      "GET /orgs/{org}/personal-access-token-requests/{pat_request_id}/repositories"
-    ],
-    listPatGrantRequests: ["GET /orgs/{org}/personal-access-token-requests"],
-    listPatGrants: ["GET /orgs/{org}/personal-access-tokens"],
-    listPendingInvitations: ["GET /orgs/{org}/invitations"],
-    listPublicMembers: ["GET /orgs/{org}/public_members"],
-    listSecurityManagerTeams: [
-      "GET /orgs/{org}/security-managers",
-      {},
-      {
-        deprecated: "octokit.rest.orgs.listSecurityManagerTeams() is deprecated, see https://docs.github.com/rest/orgs/security-managers#list-security-manager-teams"
-      }
-    ],
-    listWebhookDeliveries: ["GET /orgs/{org}/hooks/{hook_id}/deliveries"],
-    listWebhooks: ["GET /orgs/{org}/hooks"],
-    pingWebhook: ["POST /orgs/{org}/hooks/{hook_id}/pings"],
-    redeliverWebhookDelivery: [
-      "POST /orgs/{org}/hooks/{hook_id}/deliveries/{delivery_id}/attempts"
-    ],
-    removeMember: ["DELETE /orgs/{org}/members/{username}"],
-    removeMembershipForUser: ["DELETE /orgs/{org}/memberships/{username}"],
-    removeOutsideCollaborator: [
-      "DELETE /orgs/{org}/outside_collaborators/{username}"
-    ],
-    removePublicMembershipForAuthenticatedUser: [
-      "DELETE /orgs/{org}/public_members/{username}"
-    ],
-    removeSecurityManagerTeam: [
-      "DELETE /orgs/{org}/security-managers/teams/{team_slug}",
-      {},
-      {
-        deprecated: "octokit.rest.orgs.removeSecurityManagerTeam() is deprecated, see https://docs.github.com/rest/orgs/security-managers#remove-a-security-manager-team"
-      }
-    ],
-    reviewPatGrantRequest: [
-      "POST /orgs/{org}/personal-access-token-requests/{pat_request_id}"
-    ],
-    reviewPatGrantRequestsInBulk: [
-      "POST /orgs/{org}/personal-access-token-requests"
-    ],
-    revokeAllOrgRolesTeam: [
-      "DELETE /orgs/{org}/organization-roles/teams/{team_slug}"
-    ],
-    revokeAllOrgRolesUser: [
-      "DELETE /orgs/{org}/organization-roles/users/{username}"
-    ],
-    revokeOrgRoleTeam: [
-      "DELETE /orgs/{org}/organization-roles/teams/{team_slug}/{role_id}"
-    ],
-    revokeOrgRoleUser: [
-      "DELETE /orgs/{org}/organization-roles/users/{username}/{role_id}"
-    ],
-    setImmutableReleasesSettings: [
-      "PUT /orgs/{org}/settings/immutable-releases"
-    ],
-    setImmutableReleasesSettingsRepositories: [
-      "PUT /orgs/{org}/settings/immutable-releases/repositories"
-    ],
-    setMembershipForUser: ["PUT /orgs/{org}/memberships/{username}"],
-    setPublicMembershipForAuthenticatedUser: [
-      "PUT /orgs/{org}/public_members/{username}"
-    ],
-    unblockUser: ["DELETE /orgs/{org}/blocks/{username}"],
-    update: ["PATCH /orgs/{org}"],
-    updateIssueType: ["PUT /orgs/{org}/issue-types/{issue_type_id}"],
-    updateMembershipForAuthenticatedUser: [
-      "PATCH /user/memberships/orgs/{org}"
-    ],
-    updatePatAccess: ["POST /orgs/{org}/personal-access-tokens/{pat_id}"],
-    updatePatAccesses: ["POST /orgs/{org}/personal-access-tokens"],
-    updateWebhook: ["PATCH /orgs/{org}/hooks/{hook_id}"],
-    updateWebhookConfigForOrg: ["PATCH /orgs/{org}/hooks/{hook_id}/config"]
-  },
-  packages: {
-    deletePackageForAuthenticatedUser: [
-      "DELETE /user/packages/{package_type}/{package_name}"
-    ],
-    deletePackageForOrg: [
-      "DELETE /orgs/{org}/packages/{package_type}/{package_name}"
-    ],
-    deletePackageForUser: [
-      "DELETE /users/{username}/packages/{package_type}/{package_name}"
-    ],
-    deletePackageVersionForAuthenticatedUser: [
-      "DELETE /user/packages/{package_type}/{package_name}/versions/{package_version_id}"
-    ],
-    deletePackageVersionForOrg: [
-      "DELETE /orgs/{org}/packages/{package_type}/{package_name}/versions/{package_version_id}"
-    ],
-    deletePackageVersionForUser: [
-      "DELETE /users/{username}/packages/{package_type}/{package_name}/versions/{package_version_id}"
-    ],
-    getAllPackageVersionsForAPackageOwnedByAnOrg: [
-      "GET /orgs/{org}/packages/{package_type}/{package_name}/versions",
-      {},
-      { renamed: ["packages", "getAllPackageVersionsForPackageOwnedByOrg"] }
-    ],
-    getAllPackageVersionsForAPackageOwnedByTheAuthenticatedUser: [
-      "GET /user/packages/{package_type}/{package_name}/versions",
-      {},
-      {
-        renamed: [
-          "packages",
-          "getAllPackageVersionsForPackageOwnedByAuthenticatedUser"
-        ]
-      }
-    ],
-    getAllPackageVersionsForPackageOwnedByAuthenticatedUser: [
-      "GET /user/packages/{package_type}/{package_name}/versions"
-    ],
-    getAllPackageVersionsForPackageOwnedByOrg: [
-      "GET /orgs/{org}/packages/{package_type}/{package_name}/versions"
-    ],
-    getAllPackageVersionsForPackageOwnedByUser: [
-      "GET /users/{username}/packages/{package_type}/{package_name}/versions"
-    ],
-    getPackageForAuthenticatedUser: [
-      "GET /user/packages/{package_type}/{package_name}"
-    ],
-    getPackageForOrganization: [
-      "GET /orgs/{org}/packages/{package_type}/{package_name}"
-    ],
-    getPackageForUser: [
-      "GET /users/{username}/packages/{package_type}/{package_name}"
-    ],
-    getPackageVersionForAuthenticatedUser: [
-      "GET /user/packages/{package_type}/{package_name}/versions/{package_version_id}"
-    ],
-    getPackageVersionForOrganization: [
-      "GET /orgs/{org}/packages/{package_type}/{package_name}/versions/{package_version_id}"
-    ],
-    getPackageVersionForUser: [
-      "GET /users/{username}/packages/{package_type}/{package_name}/versions/{package_version_id}"
-    ],
-    listDockerMigrationConflictingPackagesForAuthenticatedUser: [
-      "GET /user/docker/conflicts"
-    ],
-    listDockerMigrationConflictingPackagesForOrganization: [
-      "GET /orgs/{org}/docker/conflicts"
-    ],
-    listDockerMigrationConflictingPackagesForUser: [
-      "GET /users/{username}/docker/conflicts"
-    ],
-    listPackagesForAuthenticatedUser: ["GET /user/packages"],
-    listPackagesForOrganization: ["GET /orgs/{org}/packages"],
-    listPackagesForUser: ["GET /users/{username}/packages"],
-    restorePackageForAuthenticatedUser: [
-      "POST /user/packages/{package_type}/{package_name}/restore{?token}"
-    ],
-    restorePackageForOrg: [
-      "POST /orgs/{org}/packages/{package_type}/{package_name}/restore{?token}"
-    ],
-    restorePackageForUser: [
-      "POST /users/{username}/packages/{package_type}/{package_name}/restore{?token}"
-    ],
-    restorePackageVersionForAuthenticatedUser: [
-      "POST /user/packages/{package_type}/{package_name}/versions/{package_version_id}/restore"
-    ],
-    restorePackageVersionForOrg: [
-      "POST /orgs/{org}/packages/{package_type}/{package_name}/versions/{package_version_id}/restore"
-    ],
-    restorePackageVersionForUser: [
-      "POST /users/{username}/packages/{package_type}/{package_name}/versions/{package_version_id}/restore"
-    ]
-  },
-  privateRegistries: {
-    createOrgPrivateRegistry: ["POST /orgs/{org}/private-registries"],
-    deleteOrgPrivateRegistry: [
-      "DELETE /orgs/{org}/private-registries/{secret_name}"
-    ],
-    getOrgPrivateRegistry: ["GET /orgs/{org}/private-registries/{secret_name}"],
-    getOrgPublicKey: ["GET /orgs/{org}/private-registries/public-key"],
-    listOrgPrivateRegistries: ["GET /orgs/{org}/private-registries"],
-    updateOrgPrivateRegistry: [
-      "PATCH /orgs/{org}/private-registries/{secret_name}"
-    ]
-  },
-  projects: {
-    addItemForOrg: ["POST /orgs/{org}/projectsV2/{project_number}/items"],
-    addItemForUser: [
-      "POST /users/{username}/projectsV2/{project_number}/items"
-    ],
-    deleteItemForOrg: [
-      "DELETE /orgs/{org}/projectsV2/{project_number}/items/{item_id}"
-    ],
-    deleteItemForUser: [
-      "DELETE /users/{username}/projectsV2/{project_number}/items/{item_id}"
-    ],
-    getFieldForOrg: [
-      "GET /orgs/{org}/projectsV2/{project_number}/fields/{field_id}"
-    ],
-    getFieldForUser: [
-      "GET /users/{username}/projectsV2/{project_number}/fields/{field_id}"
-    ],
-    getForOrg: ["GET /orgs/{org}/projectsV2/{project_number}"],
-    getForUser: ["GET /users/{username}/projectsV2/{project_number}"],
-    getOrgItem: ["GET /orgs/{org}/projectsV2/{project_number}/items/{item_id}"],
-    getUserItem: [
-      "GET /users/{username}/projectsV2/{project_number}/items/{item_id}"
-    ],
-    listFieldsForOrg: ["GET /orgs/{org}/projectsV2/{project_number}/fields"],
-    listFieldsForUser: [
-      "GET /users/{username}/projectsV2/{project_number}/fields"
-    ],
-    listForOrg: ["GET /orgs/{org}/projectsV2"],
-    listForUser: ["GET /users/{username}/projectsV2"],
-    listItemsForOrg: ["GET /orgs/{org}/projectsV2/{project_number}/items"],
-    listItemsForUser: [
-      "GET /users/{username}/projectsV2/{project_number}/items"
-    ],
-    updateItemForOrg: [
-      "PATCH /orgs/{org}/projectsV2/{project_number}/items/{item_id}"
-    ],
-    updateItemForUser: [
-      "PATCH /users/{username}/projectsV2/{project_number}/items/{item_id}"
-    ]
-  },
-  pulls: {
-    checkIfMerged: ["GET /repos/{owner}/{repo}/pulls/{pull_number}/merge"],
-    create: ["POST /repos/{owner}/{repo}/pulls"],
-    createReplyForReviewComment: [
-      "POST /repos/{owner}/{repo}/pulls/{pull_number}/comments/{comment_id}/replies"
-    ],
-    createReview: ["POST /repos/{owner}/{repo}/pulls/{pull_number}/reviews"],
-    createReviewComment: [
-      "POST /repos/{owner}/{repo}/pulls/{pull_number}/comments"
-    ],
-    deletePendingReview: [
-      "DELETE /repos/{owner}/{repo}/pulls/{pull_number}/reviews/{review_id}"
-    ],
-    deleteReviewComment: [
-      "DELETE /repos/{owner}/{repo}/pulls/comments/{comment_id}"
-    ],
-    dismissReview: [
-      "PUT /repos/{owner}/{repo}/pulls/{pull_number}/reviews/{review_id}/dismissals"
-    ],
-    get: ["GET /repos/{owner}/{repo}/pulls/{pull_number}"],
-    getReview: [
-      "GET /repos/{owner}/{repo}/pulls/{pull_number}/reviews/{review_id}"
-    ],
-    getReviewComment: ["GET /repos/{owner}/{repo}/pulls/comments/{comment_id}"],
-    list: ["GET /repos/{owner}/{repo}/pulls"],
-    listCommentsForReview: [
-      "GET /repos/{owner}/{repo}/pulls/{pull_number}/reviews/{review_id}/comments"
-    ],
-    listCommits: ["GET /repos/{owner}/{repo}/pulls/{pull_number}/commits"],
-    listFiles: ["GET /repos/{owner}/{repo}/pulls/{pull_number}/files"],
-    listRequestedReviewers: [
-      "GET /repos/{owner}/{repo}/pulls/{pull_number}/requested_reviewers"
-    ],
-    listReviewComments: [
-      "GET /repos/{owner}/{repo}/pulls/{pull_number}/comments"
-    ],
-    listReviewCommentsForRepo: ["GET /repos/{owner}/{repo}/pulls/comments"],
-    listReviews: ["GET /repos/{owner}/{repo}/pulls/{pull_number}/reviews"],
-    merge: ["PUT /repos/{owner}/{repo}/pulls/{pull_number}/merge"],
-    removeRequestedReviewers: [
-      "DELETE /repos/{owner}/{repo}/pulls/{pull_number}/requested_reviewers"
-    ],
-    requestReviewers: [
-      "POST /repos/{owner}/{repo}/pulls/{pull_number}/requested_reviewers"
-    ],
-    submitReview: [
-      "POST /repos/{owner}/{repo}/pulls/{pull_number}/reviews/{review_id}/events"
-    ],
-    update: ["PATCH /repos/{owner}/{repo}/pulls/{pull_number}"],
-    updateBranch: [
-      "PUT /repos/{owner}/{repo}/pulls/{pull_number}/update-branch"
-    ],
-    updateReview: [
-      "PUT /repos/{owner}/{repo}/pulls/{pull_number}/reviews/{review_id}"
-    ],
-    updateReviewComment: [
-      "PATCH /repos/{owner}/{repo}/pulls/comments/{comment_id}"
-    ]
-  },
-  rateLimit: { get: ["GET /rate_limit"] },
-  reactions: {
-    createForCommitComment: [
-      "POST /repos/{owner}/{repo}/comments/{comment_id}/reactions"
-    ],
-    createForIssue: [
-      "POST /repos/{owner}/{repo}/issues/{issue_number}/reactions"
-    ],
-    createForIssueComment: [
-      "POST /repos/{owner}/{repo}/issues/comments/{comment_id}/reactions"
-    ],
-    createForPullRequestReviewComment: [
-      "POST /repos/{owner}/{repo}/pulls/comments/{comment_id}/reactions"
-    ],
-    createForRelease: [
-      "POST /repos/{owner}/{repo}/releases/{release_id}/reactions"
-    ],
-    createForTeamDiscussionCommentInOrg: [
-      "POST /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/comments/{comment_number}/reactions"
-    ],
-    createForTeamDiscussionInOrg: [
-      "POST /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/reactions"
-    ],
-    deleteForCommitComment: [
-      "DELETE /repos/{owner}/{repo}/comments/{comment_id}/reactions/{reaction_id}"
-    ],
-    deleteForIssue: [
-      "DELETE /repos/{owner}/{repo}/issues/{issue_number}/reactions/{reaction_id}"
-    ],
-    deleteForIssueComment: [
-      "DELETE /repos/{owner}/{repo}/issues/comments/{comment_id}/reactions/{reaction_id}"
-    ],
-    deleteForPullRequestComment: [
-      "DELETE /repos/{owner}/{repo}/pulls/comments/{comment_id}/reactions/{reaction_id}"
-    ],
-    deleteForRelease: [
-      "DELETE /repos/{owner}/{repo}/releases/{release_id}/reactions/{reaction_id}"
-    ],
-    deleteForTeamDiscussion: [
-      "DELETE /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/reactions/{reaction_id}"
-    ],
-    deleteForTeamDiscussionComment: [
-      "DELETE /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/comments/{comment_number}/reactions/{reaction_id}"
-    ],
-    listForCommitComment: [
-      "GET /repos/{owner}/{repo}/comments/{comment_id}/reactions"
-    ],
-    listForIssue: ["GET /repos/{owner}/{repo}/issues/{issue_number}/reactions"],
-    listForIssueComment: [
-      "GET /repos/{owner}/{repo}/issues/comments/{comment_id}/reactions"
-    ],
-    listForPullRequestReviewComment: [
-      "GET /repos/{owner}/{repo}/pulls/comments/{comment_id}/reactions"
-    ],
-    listForRelease: [
-      "GET /repos/{owner}/{repo}/releases/{release_id}/reactions"
-    ],
-    listForTeamDiscussionCommentInOrg: [
-      "GET /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/comments/{comment_number}/reactions"
-    ],
-    listForTeamDiscussionInOrg: [
-      "GET /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/reactions"
-    ]
-  },
-  repos: {
-    acceptInvitation: [
-      "PATCH /user/repository_invitations/{invitation_id}",
-      {},
-      { renamed: ["repos", "acceptInvitationForAuthenticatedUser"] }
-    ],
-    acceptInvitationForAuthenticatedUser: [
-      "PATCH /user/repository_invitations/{invitation_id}"
-    ],
-    addAppAccessRestrictions: [
-      "POST /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/apps",
-      {},
-      { mapToData: "apps" }
-    ],
-    addCollaborator: ["PUT /repos/{owner}/{repo}/collaborators/{username}"],
-    addStatusCheckContexts: [
-      "POST /repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks/contexts",
-      {},
-      { mapToData: "contexts" }
-    ],
-    addTeamAccessRestrictions: [
-      "POST /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/teams",
-      {},
-      { mapToData: "teams" }
-    ],
-    addUserAccessRestrictions: [
-      "POST /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/users",
-      {},
-      { mapToData: "users" }
-    ],
-    cancelPagesDeployment: [
-      "POST /repos/{owner}/{repo}/pages/deployments/{pages_deployment_id}/cancel"
-    ],
-    checkAutomatedSecurityFixes: [
-      "GET /repos/{owner}/{repo}/automated-security-fixes"
-    ],
-    checkCollaborator: ["GET /repos/{owner}/{repo}/collaborators/{username}"],
-    checkImmutableReleases: ["GET /repos/{owner}/{repo}/immutable-releases"],
-    checkPrivateVulnerabilityReporting: [
-      "GET /repos/{owner}/{repo}/private-vulnerability-reporting"
-    ],
-    checkVulnerabilityAlerts: [
-      "GET /repos/{owner}/{repo}/vulnerability-alerts"
-    ],
-    codeownersErrors: ["GET /repos/{owner}/{repo}/codeowners/errors"],
-    compareCommits: ["GET /repos/{owner}/{repo}/compare/{base}...{head}"],
-    compareCommitsWithBasehead: [
-      "GET /repos/{owner}/{repo}/compare/{basehead}"
-    ],
-    createAttestation: ["POST /repos/{owner}/{repo}/attestations"],
-    createAutolink: ["POST /repos/{owner}/{repo}/autolinks"],
-    createCommitComment: [
-      "POST /repos/{owner}/{repo}/commits/{commit_sha}/comments"
-    ],
-    createCommitSignatureProtection: [
-      "POST /repos/{owner}/{repo}/branches/{branch}/protection/required_signatures"
-    ],
-    createCommitStatus: ["POST /repos/{owner}/{repo}/statuses/{sha}"],
-    createDeployKey: ["POST /repos/{owner}/{repo}/keys"],
-    createDeployment: ["POST /repos/{owner}/{repo}/deployments"],
-    createDeploymentBranchPolicy: [
-      "POST /repos/{owner}/{repo}/environments/{environment_name}/deployment-branch-policies"
-    ],
-    createDeploymentProtectionRule: [
-      "POST /repos/{owner}/{repo}/environments/{environment_name}/deployment_protection_rules"
-    ],
-    createDeploymentStatus: [
-      "POST /repos/{owner}/{repo}/deployments/{deployment_id}/statuses"
-    ],
-    createDispatchEvent: ["POST /repos/{owner}/{repo}/dispatches"],
-    createForAuthenticatedUser: ["POST /user/repos"],
-    createFork: ["POST /repos/{owner}/{repo}/forks"],
-    createInOrg: ["POST /orgs/{org}/repos"],
-    createOrUpdateEnvironment: [
-      "PUT /repos/{owner}/{repo}/environments/{environment_name}"
-    ],
-    createOrUpdateFileContents: ["PUT /repos/{owner}/{repo}/contents/{path}"],
-    createOrgRuleset: ["POST /orgs/{org}/rulesets"],
-    createPagesDeployment: ["POST /repos/{owner}/{repo}/pages/deployments"],
-    createPagesSite: ["POST /repos/{owner}/{repo}/pages"],
-    createRelease: ["POST /repos/{owner}/{repo}/releases"],
-    createRepoRuleset: ["POST /repos/{owner}/{repo}/rulesets"],
-    createUsingTemplate: [
-      "POST /repos/{template_owner}/{template_repo}/generate"
-    ],
-    createWebhook: ["POST /repos/{owner}/{repo}/hooks"],
-    customPropertiesForReposCreateOrUpdateRepositoryValues: [
-      "PATCH /repos/{owner}/{repo}/properties/values"
-    ],
-    customPropertiesForReposGetRepositoryValues: [
-      "GET /repos/{owner}/{repo}/properties/values"
-    ],
-    declineInvitation: [
-      "DELETE /user/repository_invitations/{invitation_id}",
-      {},
-      { renamed: ["repos", "declineInvitationForAuthenticatedUser"] }
-    ],
-    declineInvitationForAuthenticatedUser: [
-      "DELETE /user/repository_invitations/{invitation_id}"
-    ],
-    delete: ["DELETE /repos/{owner}/{repo}"],
-    deleteAccessRestrictions: [
-      "DELETE /repos/{owner}/{repo}/branches/{branch}/protection/restrictions"
-    ],
-    deleteAdminBranchProtection: [
-      "DELETE /repos/{owner}/{repo}/branches/{branch}/protection/enforce_admins"
-    ],
-    deleteAnEnvironment: [
-      "DELETE /repos/{owner}/{repo}/environments/{environment_name}"
-    ],
-    deleteAutolink: ["DELETE /repos/{owner}/{repo}/autolinks/{autolink_id}"],
-    deleteBranchProtection: [
-      "DELETE /repos/{owner}/{repo}/branches/{branch}/protection"
-    ],
-    deleteCommitComment: ["DELETE /repos/{owner}/{repo}/comments/{comment_id}"],
-    deleteCommitSignatureProtection: [
-      "DELETE /repos/{owner}/{repo}/branches/{branch}/protection/required_signatures"
-    ],
-    deleteDeployKey: ["DELETE /repos/{owner}/{repo}/keys/{key_id}"],
-    deleteDeployment: [
-      "DELETE /repos/{owner}/{repo}/deployments/{deployment_id}"
-    ],
-    deleteDeploymentBranchPolicy: [
-      "DELETE /repos/{owner}/{repo}/environments/{environment_name}/deployment-branch-policies/{branch_policy_id}"
-    ],
-    deleteFile: ["DELETE /repos/{owner}/{repo}/contents/{path}"],
-    deleteInvitation: [
-      "DELETE /repos/{owner}/{repo}/invitations/{invitation_id}"
-    ],
-    deleteOrgRuleset: ["DELETE /orgs/{org}/rulesets/{ruleset_id}"],
-    deletePagesSite: ["DELETE /repos/{owner}/{repo}/pages"],
-    deletePullRequestReviewProtection: [
-      "DELETE /repos/{owner}/{repo}/branches/{branch}/protection/required_pull_request_reviews"
-    ],
-    deleteRelease: ["DELETE /repos/{owner}/{repo}/releases/{release_id}"],
-    deleteReleaseAsset: [
-      "DELETE /repos/{owner}/{repo}/releases/assets/{asset_id}"
-    ],
-    deleteRepoRuleset: ["DELETE /repos/{owner}/{repo}/rulesets/{ruleset_id}"],
-    deleteWebhook: ["DELETE /repos/{owner}/{repo}/hooks/{hook_id}"],
-    disableAutomatedSecurityFixes: [
-      "DELETE /repos/{owner}/{repo}/automated-security-fixes"
-    ],
-    disableDeploymentProtectionRule: [
-      "DELETE /repos/{owner}/{repo}/environments/{environment_name}/deployment_protection_rules/{protection_rule_id}"
-    ],
-    disableImmutableReleases: [
-      "DELETE /repos/{owner}/{repo}/immutable-releases"
-    ],
-    disablePrivateVulnerabilityReporting: [
-      "DELETE /repos/{owner}/{repo}/private-vulnerability-reporting"
-    ],
-    disableVulnerabilityAlerts: [
-      "DELETE /repos/{owner}/{repo}/vulnerability-alerts"
-    ],
-    downloadArchive: [
-      "GET /repos/{owner}/{repo}/zipball/{ref}",
-      {},
-      { renamed: ["repos", "downloadZipballArchive"] }
-    ],
-    downloadTarballArchive: ["GET /repos/{owner}/{repo}/tarball/{ref}"],
-    downloadZipballArchive: ["GET /repos/{owner}/{repo}/zipball/{ref}"],
-    enableAutomatedSecurityFixes: [
-      "PUT /repos/{owner}/{repo}/automated-security-fixes"
-    ],
-    enableImmutableReleases: ["PUT /repos/{owner}/{repo}/immutable-releases"],
-    enablePrivateVulnerabilityReporting: [
-      "PUT /repos/{owner}/{repo}/private-vulnerability-reporting"
-    ],
-    enableVulnerabilityAlerts: [
-      "PUT /repos/{owner}/{repo}/vulnerability-alerts"
-    ],
-    generateReleaseNotes: [
-      "POST /repos/{owner}/{repo}/releases/generate-notes"
-    ],
-    get: ["GET /repos/{owner}/{repo}"],
-    getAccessRestrictions: [
-      "GET /repos/{owner}/{repo}/branches/{branch}/protection/restrictions"
-    ],
-    getAdminBranchProtection: [
-      "GET /repos/{owner}/{repo}/branches/{branch}/protection/enforce_admins"
-    ],
-    getAllDeploymentProtectionRules: [
-      "GET /repos/{owner}/{repo}/environments/{environment_name}/deployment_protection_rules"
-    ],
-    getAllEnvironments: ["GET /repos/{owner}/{repo}/environments"],
-    getAllStatusCheckContexts: [
-      "GET /repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks/contexts"
-    ],
-    getAllTopics: ["GET /repos/{owner}/{repo}/topics"],
-    getAppsWithAccessToProtectedBranch: [
-      "GET /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/apps"
-    ],
-    getAutolink: ["GET /repos/{owner}/{repo}/autolinks/{autolink_id}"],
-    getBranch: ["GET /repos/{owner}/{repo}/branches/{branch}"],
-    getBranchProtection: [
-      "GET /repos/{owner}/{repo}/branches/{branch}/protection"
-    ],
-    getBranchRules: ["GET /repos/{owner}/{repo}/rules/branches/{branch}"],
-    getClones: ["GET /repos/{owner}/{repo}/traffic/clones"],
-    getCodeFrequencyStats: ["GET /repos/{owner}/{repo}/stats/code_frequency"],
-    getCollaboratorPermissionLevel: [
-      "GET /repos/{owner}/{repo}/collaborators/{username}/permission"
-    ],
-    getCombinedStatusForRef: ["GET /repos/{owner}/{repo}/commits/{ref}/status"],
-    getCommit: ["GET /repos/{owner}/{repo}/commits/{ref}"],
-    getCommitActivityStats: ["GET /repos/{owner}/{repo}/stats/commit_activity"],
-    getCommitComment: ["GET /repos/{owner}/{repo}/comments/{comment_id}"],
-    getCommitSignatureProtection: [
-      "GET /repos/{owner}/{repo}/branches/{branch}/protection/required_signatures"
-    ],
-    getCommunityProfileMetrics: ["GET /repos/{owner}/{repo}/community/profile"],
-    getContent: ["GET /repos/{owner}/{repo}/contents/{path}"],
-    getContributorsStats: ["GET /repos/{owner}/{repo}/stats/contributors"],
-    getCustomDeploymentProtectionRule: [
-      "GET /repos/{owner}/{repo}/environments/{environment_name}/deployment_protection_rules/{protection_rule_id}"
-    ],
-    getDeployKey: ["GET /repos/{owner}/{repo}/keys/{key_id}"],
-    getDeployment: ["GET /repos/{owner}/{repo}/deployments/{deployment_id}"],
-    getDeploymentBranchPolicy: [
-      "GET /repos/{owner}/{repo}/environments/{environment_name}/deployment-branch-policies/{branch_policy_id}"
-    ],
-    getDeploymentStatus: [
-      "GET /repos/{owner}/{repo}/deployments/{deployment_id}/statuses/{status_id}"
-    ],
-    getEnvironment: [
-      "GET /repos/{owner}/{repo}/environments/{environment_name}"
-    ],
-    getLatestPagesBuild: ["GET /repos/{owner}/{repo}/pages/builds/latest"],
-    getLatestRelease: ["GET /repos/{owner}/{repo}/releases/latest"],
-    getOrgRuleSuite: ["GET /orgs/{org}/rulesets/rule-suites/{rule_suite_id}"],
-    getOrgRuleSuites: ["GET /orgs/{org}/rulesets/rule-suites"],
-    getOrgRuleset: ["GET /orgs/{org}/rulesets/{ruleset_id}"],
-    getOrgRulesets: ["GET /orgs/{org}/rulesets"],
-    getPages: ["GET /repos/{owner}/{repo}/pages"],
-    getPagesBuild: ["GET /repos/{owner}/{repo}/pages/builds/{build_id}"],
-    getPagesDeployment: [
-      "GET /repos/{owner}/{repo}/pages/deployments/{pages_deployment_id}"
-    ],
-    getPagesHealthCheck: ["GET /repos/{owner}/{repo}/pages/health"],
-    getParticipationStats: ["GET /repos/{owner}/{repo}/stats/participation"],
-    getPullRequestReviewProtection: [
-      "GET /repos/{owner}/{repo}/branches/{branch}/protection/required_pull_request_reviews"
-    ],
-    getPunchCardStats: ["GET /repos/{owner}/{repo}/stats/punch_card"],
-    getReadme: ["GET /repos/{owner}/{repo}/readme"],
-    getReadmeInDirectory: ["GET /repos/{owner}/{repo}/readme/{dir}"],
-    getRelease: ["GET /repos/{owner}/{repo}/releases/{release_id}"],
-    getReleaseAsset: ["GET /repos/{owner}/{repo}/releases/assets/{asset_id}"],
-    getReleaseByTag: ["GET /repos/{owner}/{repo}/releases/tags/{tag}"],
-    getRepoRuleSuite: [
-      "GET /repos/{owner}/{repo}/rulesets/rule-suites/{rule_suite_id}"
-    ],
-    getRepoRuleSuites: ["GET /repos/{owner}/{repo}/rulesets/rule-suites"],
-    getRepoRuleset: ["GET /repos/{owner}/{repo}/rulesets/{ruleset_id}"],
-    getRepoRulesetHistory: [
-      "GET /repos/{owner}/{repo}/rulesets/{ruleset_id}/history"
-    ],
-    getRepoRulesetVersion: [
-      "GET /repos/{owner}/{repo}/rulesets/{ruleset_id}/history/{version_id}"
-    ],
-    getRepoRulesets: ["GET /repos/{owner}/{repo}/rulesets"],
-    getStatusChecksProtection: [
-      "GET /repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks"
-    ],
-    getTeamsWithAccessToProtectedBranch: [
-      "GET /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/teams"
-    ],
-    getTopPaths: ["GET /repos/{owner}/{repo}/traffic/popular/paths"],
-    getTopReferrers: ["GET /repos/{owner}/{repo}/traffic/popular/referrers"],
-    getUsersWithAccessToProtectedBranch: [
-      "GET /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/users"
-    ],
-    getViews: ["GET /repos/{owner}/{repo}/traffic/views"],
-    getWebhook: ["GET /repos/{owner}/{repo}/hooks/{hook_id}"],
-    getWebhookConfigForRepo: [
-      "GET /repos/{owner}/{repo}/hooks/{hook_id}/config"
-    ],
-    getWebhookDelivery: [
-      "GET /repos/{owner}/{repo}/hooks/{hook_id}/deliveries/{delivery_id}"
-    ],
-    listActivities: ["GET /repos/{owner}/{repo}/activity"],
-    listAttestations: [
-      "GET /repos/{owner}/{repo}/attestations/{subject_digest}"
-    ],
-    listAutolinks: ["GET /repos/{owner}/{repo}/autolinks"],
-    listBranches: ["GET /repos/{owner}/{repo}/branches"],
-    listBranchesForHeadCommit: [
-      "GET /repos/{owner}/{repo}/commits/{commit_sha}/branches-where-head"
-    ],
-    listCollaborators: ["GET /repos/{owner}/{repo}/collaborators"],
-    listCommentsForCommit: [
-      "GET /repos/{owner}/{repo}/commits/{commit_sha}/comments"
-    ],
-    listCommitCommentsForRepo: ["GET /repos/{owner}/{repo}/comments"],
-    listCommitStatusesForRef: [
-      "GET /repos/{owner}/{repo}/commits/{ref}/statuses"
-    ],
-    listCommits: ["GET /repos/{owner}/{repo}/commits"],
-    listContributors: ["GET /repos/{owner}/{repo}/contributors"],
-    listCustomDeploymentRuleIntegrations: [
-      "GET /repos/{owner}/{repo}/environments/{environment_name}/deployment_protection_rules/apps"
-    ],
-    listDeployKeys: ["GET /repos/{owner}/{repo}/keys"],
-    listDeploymentBranchPolicies: [
-      "GET /repos/{owner}/{repo}/environments/{environment_name}/deployment-branch-policies"
-    ],
-    listDeploymentStatuses: [
-      "GET /repos/{owner}/{repo}/deployments/{deployment_id}/statuses"
-    ],
-    listDeployments: ["GET /repos/{owner}/{repo}/deployments"],
-    listForAuthenticatedUser: ["GET /user/repos"],
-    listForOrg: ["GET /orgs/{org}/repos"],
-    listForUser: ["GET /users/{username}/repos"],
-    listForks: ["GET /repos/{owner}/{repo}/forks"],
-    listInvitations: ["GET /repos/{owner}/{repo}/invitations"],
-    listInvitationsForAuthenticatedUser: ["GET /user/repository_invitations"],
-    listLanguages: ["GET /repos/{owner}/{repo}/languages"],
-    listPagesBuilds: ["GET /repos/{owner}/{repo}/pages/builds"],
-    listPublic: ["GET /repositories"],
-    listPullRequestsAssociatedWithCommit: [
-      "GET /repos/{owner}/{repo}/commits/{commit_sha}/pulls"
-    ],
-    listReleaseAssets: [
-      "GET /repos/{owner}/{repo}/releases/{release_id}/assets"
-    ],
-    listReleases: ["GET /repos/{owner}/{repo}/releases"],
-    listTags: ["GET /repos/{owner}/{repo}/tags"],
-    listTeams: ["GET /repos/{owner}/{repo}/teams"],
-    listWebhookDeliveries: [
-      "GET /repos/{owner}/{repo}/hooks/{hook_id}/deliveries"
-    ],
-    listWebhooks: ["GET /repos/{owner}/{repo}/hooks"],
-    merge: ["POST /repos/{owner}/{repo}/merges"],
-    mergeUpstream: ["POST /repos/{owner}/{repo}/merge-upstream"],
-    pingWebhook: ["POST /repos/{owner}/{repo}/hooks/{hook_id}/pings"],
-    redeliverWebhookDelivery: [
-      "POST /repos/{owner}/{repo}/hooks/{hook_id}/deliveries/{delivery_id}/attempts"
-    ],
-    removeAppAccessRestrictions: [
-      "DELETE /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/apps",
-      {},
-      { mapToData: "apps" }
-    ],
-    removeCollaborator: [
-      "DELETE /repos/{owner}/{repo}/collaborators/{username}"
-    ],
-    removeStatusCheckContexts: [
-      "DELETE /repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks/contexts",
-      {},
-      { mapToData: "contexts" }
-    ],
-    removeStatusCheckProtection: [
-      "DELETE /repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks"
-    ],
-    removeTeamAccessRestrictions: [
-      "DELETE /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/teams",
-      {},
-      { mapToData: "teams" }
-    ],
-    removeUserAccessRestrictions: [
-      "DELETE /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/users",
-      {},
-      { mapToData: "users" }
-    ],
-    renameBranch: ["POST /repos/{owner}/{repo}/branches/{branch}/rename"],
-    replaceAllTopics: ["PUT /repos/{owner}/{repo}/topics"],
-    requestPagesBuild: ["POST /repos/{owner}/{repo}/pages/builds"],
-    setAdminBranchProtection: [
-      "POST /repos/{owner}/{repo}/branches/{branch}/protection/enforce_admins"
-    ],
-    setAppAccessRestrictions: [
-      "PUT /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/apps",
-      {},
-      { mapToData: "apps" }
-    ],
-    setStatusCheckContexts: [
-      "PUT /repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks/contexts",
-      {},
-      { mapToData: "contexts" }
-    ],
-    setTeamAccessRestrictions: [
-      "PUT /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/teams",
-      {},
-      { mapToData: "teams" }
-    ],
-    setUserAccessRestrictions: [
-      "PUT /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/users",
-      {},
-      { mapToData: "users" }
-    ],
-    testPushWebhook: ["POST /repos/{owner}/{repo}/hooks/{hook_id}/tests"],
-    transfer: ["POST /repos/{owner}/{repo}/transfer"],
-    update: ["PATCH /repos/{owner}/{repo}"],
-    updateBranchProtection: [
-      "PUT /repos/{owner}/{repo}/branches/{branch}/protection"
-    ],
-    updateCommitComment: ["PATCH /repos/{owner}/{repo}/comments/{comment_id}"],
-    updateDeploymentBranchPolicy: [
-      "PUT /repos/{owner}/{repo}/environments/{environment_name}/deployment-branch-policies/{branch_policy_id}"
-    ],
-    updateInformationAboutPagesSite: ["PUT /repos/{owner}/{repo}/pages"],
-    updateInvitation: [
-      "PATCH /repos/{owner}/{repo}/invitations/{invitation_id}"
-    ],
-    updateOrgRuleset: ["PUT /orgs/{org}/rulesets/{ruleset_id}"],
-    updatePullRequestReviewProtection: [
-      "PATCH /repos/{owner}/{repo}/branches/{branch}/protection/required_pull_request_reviews"
-    ],
-    updateRelease: ["PATCH /repos/{owner}/{repo}/releases/{release_id}"],
-    updateReleaseAsset: [
-      "PATCH /repos/{owner}/{repo}/releases/assets/{asset_id}"
-    ],
-    updateRepoRuleset: ["PUT /repos/{owner}/{repo}/rulesets/{ruleset_id}"],
-    updateStatusCheckPotection: [
-      "PATCH /repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks",
-      {},
-      { renamed: ["repos", "updateStatusCheckProtection"] }
-    ],
-    updateStatusCheckProtection: [
-      "PATCH /repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks"
-    ],
-    updateWebhook: ["PATCH /repos/{owner}/{repo}/hooks/{hook_id}"],
-    updateWebhookConfigForRepo: [
-      "PATCH /repos/{owner}/{repo}/hooks/{hook_id}/config"
-    ],
-    uploadReleaseAsset: [
-      "POST /repos/{owner}/{repo}/releases/{release_id}/assets{?name,label}",
-      { baseUrl: "https://uploads.github.com" }
-    ]
-  },
-  search: {
-    code: ["GET /search/code"],
-    commits: ["GET /search/commits"],
-    issuesAndPullRequests: ["GET /search/issues"],
-    labels: ["GET /search/labels"],
-    repos: ["GET /search/repositories"],
-    topics: ["GET /search/topics"],
-    users: ["GET /search/users"]
-  },
-  secretScanning: {
-    createPushProtectionBypass: [
-      "POST /repos/{owner}/{repo}/secret-scanning/push-protection-bypasses"
-    ],
-    getAlert: [
-      "GET /repos/{owner}/{repo}/secret-scanning/alerts/{alert_number}"
-    ],
-    getScanHistory: ["GET /repos/{owner}/{repo}/secret-scanning/scan-history"],
-    listAlertsForOrg: ["GET /orgs/{org}/secret-scanning/alerts"],
-    listAlertsForRepo: ["GET /repos/{owner}/{repo}/secret-scanning/alerts"],
-    listLocationsForAlert: [
-      "GET /repos/{owner}/{repo}/secret-scanning/alerts/{alert_number}/locations"
-    ],
-    listOrgPatternConfigs: [
-      "GET /orgs/{org}/secret-scanning/pattern-configurations"
-    ],
-    updateAlert: [
-      "PATCH /repos/{owner}/{repo}/secret-scanning/alerts/{alert_number}"
-    ],
-    updateOrgPatternConfigs: [
-      "PATCH /orgs/{org}/secret-scanning/pattern-configurations"
-    ]
-  },
-  securityAdvisories: {
-    createFork: [
-      "POST /repos/{owner}/{repo}/security-advisories/{ghsa_id}/forks"
-    ],
-    createPrivateVulnerabilityReport: [
-      "POST /repos/{owner}/{repo}/security-advisories/reports"
-    ],
-    createRepositoryAdvisory: [
-      "POST /repos/{owner}/{repo}/security-advisories"
-    ],
-    createRepositoryAdvisoryCveRequest: [
-      "POST /repos/{owner}/{repo}/security-advisories/{ghsa_id}/cve"
-    ],
-    getGlobalAdvisory: ["GET /advisories/{ghsa_id}"],
-    getRepositoryAdvisory: [
-      "GET /repos/{owner}/{repo}/security-advisories/{ghsa_id}"
-    ],
-    listGlobalAdvisories: ["GET /advisories"],
-    listOrgRepositoryAdvisories: ["GET /orgs/{org}/security-advisories"],
-    listRepositoryAdvisories: ["GET /repos/{owner}/{repo}/security-advisories"],
-    updateRepositoryAdvisory: [
-      "PATCH /repos/{owner}/{repo}/security-advisories/{ghsa_id}"
-    ]
-  },
-  teams: {
-    addOrUpdateMembershipForUserInOrg: [
-      "PUT /orgs/{org}/teams/{team_slug}/memberships/{username}"
-    ],
-    addOrUpdateRepoPermissionsInOrg: [
-      "PUT /orgs/{org}/teams/{team_slug}/repos/{owner}/{repo}"
-    ],
-    checkPermissionsForRepoInOrg: [
-      "GET /orgs/{org}/teams/{team_slug}/repos/{owner}/{repo}"
-    ],
-    create: ["POST /orgs/{org}/teams"],
-    createDiscussionCommentInOrg: [
-      "POST /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/comments"
-    ],
-    createDiscussionInOrg: ["POST /orgs/{org}/teams/{team_slug}/discussions"],
-    deleteDiscussionCommentInOrg: [
-      "DELETE /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/comments/{comment_number}"
-    ],
-    deleteDiscussionInOrg: [
-      "DELETE /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}"
-    ],
-    deleteInOrg: ["DELETE /orgs/{org}/teams/{team_slug}"],
-    getByName: ["GET /orgs/{org}/teams/{team_slug}"],
-    getDiscussionCommentInOrg: [
-      "GET /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/comments/{comment_number}"
-    ],
-    getDiscussionInOrg: [
-      "GET /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}"
-    ],
-    getMembershipForUserInOrg: [
-      "GET /orgs/{org}/teams/{team_slug}/memberships/{username}"
-    ],
-    list: ["GET /orgs/{org}/teams"],
-    listChildInOrg: ["GET /orgs/{org}/teams/{team_slug}/teams"],
-    listDiscussionCommentsInOrg: [
-      "GET /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/comments"
-    ],
-    listDiscussionsInOrg: ["GET /orgs/{org}/teams/{team_slug}/discussions"],
-    listForAuthenticatedUser: ["GET /user/teams"],
-    listMembersInOrg: ["GET /orgs/{org}/teams/{team_slug}/members"],
-    listPendingInvitationsInOrg: [
-      "GET /orgs/{org}/teams/{team_slug}/invitations"
-    ],
-    listReposInOrg: ["GET /orgs/{org}/teams/{team_slug}/repos"],
-    removeMembershipForUserInOrg: [
-      "DELETE /orgs/{org}/teams/{team_slug}/memberships/{username}"
-    ],
-    removeRepoInOrg: [
-      "DELETE /orgs/{org}/teams/{team_slug}/repos/{owner}/{repo}"
-    ],
-    updateDiscussionCommentInOrg: [
-      "PATCH /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/comments/{comment_number}"
-    ],
-    updateDiscussionInOrg: [
-      "PATCH /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}"
-    ],
-    updateInOrg: ["PATCH /orgs/{org}/teams/{team_slug}"]
-  },
-  users: {
-    addEmailForAuthenticated: [
-      "POST /user/emails",
-      {},
-      { renamed: ["users", "addEmailForAuthenticatedUser"] }
-    ],
-    addEmailForAuthenticatedUser: ["POST /user/emails"],
-    addSocialAccountForAuthenticatedUser: ["POST /user/social_accounts"],
-    block: ["PUT /user/blocks/{username}"],
-    checkBlocked: ["GET /user/blocks/{username}"],
-    checkFollowingForUser: ["GET /users/{username}/following/{target_user}"],
-    checkPersonIsFollowedByAuthenticated: ["GET /user/following/{username}"],
-    createGpgKeyForAuthenticated: [
-      "POST /user/gpg_keys",
-      {},
-      { renamed: ["users", "createGpgKeyForAuthenticatedUser"] }
-    ],
-    createGpgKeyForAuthenticatedUser: ["POST /user/gpg_keys"],
-    createPublicSshKeyForAuthenticated: [
-      "POST /user/keys",
-      {},
-      { renamed: ["users", "createPublicSshKeyForAuthenticatedUser"] }
-    ],
-    createPublicSshKeyForAuthenticatedUser: ["POST /user/keys"],
-    createSshSigningKeyForAuthenticatedUser: ["POST /user/ssh_signing_keys"],
-    deleteAttestationsBulk: [
-      "POST /users/{username}/attestations/delete-request"
-    ],
-    deleteAttestationsById: [
-      "DELETE /users/{username}/attestations/{attestation_id}"
-    ],
-    deleteAttestationsBySubjectDigest: [
-      "DELETE /users/{username}/attestations/digest/{subject_digest}"
-    ],
-    deleteEmailForAuthenticated: [
-      "DELETE /user/emails",
-      {},
-      { renamed: ["users", "deleteEmailForAuthenticatedUser"] }
-    ],
-    deleteEmailForAuthenticatedUser: ["DELETE /user/emails"],
-    deleteGpgKeyForAuthenticated: [
-      "DELETE /user/gpg_keys/{gpg_key_id}",
-      {},
-      { renamed: ["users", "deleteGpgKeyForAuthenticatedUser"] }
-    ],
-    deleteGpgKeyForAuthenticatedUser: ["DELETE /user/gpg_keys/{gpg_key_id}"],
-    deletePublicSshKeyForAuthenticated: [
-      "DELETE /user/keys/{key_id}",
-      {},
-      { renamed: ["users", "deletePublicSshKeyForAuthenticatedUser"] }
-    ],
-    deletePublicSshKeyForAuthenticatedUser: ["DELETE /user/keys/{key_id}"],
-    deleteSocialAccountForAuthenticatedUser: ["DELETE /user/social_accounts"],
-    deleteSshSigningKeyForAuthenticatedUser: [
-      "DELETE /user/ssh_signing_keys/{ssh_signing_key_id}"
-    ],
-    follow: ["PUT /user/following/{username}"],
-    getAuthenticated: ["GET /user"],
-    getById: ["GET /user/{account_id}"],
-    getByUsername: ["GET /users/{username}"],
-    getContextForUser: ["GET /users/{username}/hovercard"],
-    getGpgKeyForAuthenticated: [
-      "GET /user/gpg_keys/{gpg_key_id}",
-      {},
-      { renamed: ["users", "getGpgKeyForAuthenticatedUser"] }
-    ],
-    getGpgKeyForAuthenticatedUser: ["GET /user/gpg_keys/{gpg_key_id}"],
-    getPublicSshKeyForAuthenticated: [
-      "GET /user/keys/{key_id}",
-      {},
-      { renamed: ["users", "getPublicSshKeyForAuthenticatedUser"] }
-    ],
-    getPublicSshKeyForAuthenticatedUser: ["GET /user/keys/{key_id}"],
-    getSshSigningKeyForAuthenticatedUser: [
-      "GET /user/ssh_signing_keys/{ssh_signing_key_id}"
-    ],
-    list: ["GET /users"],
-    listAttestations: ["GET /users/{username}/attestations/{subject_digest}"],
-    listAttestationsBulk: [
-      "POST /users/{username}/attestations/bulk-list{?per_page,before,after}"
-    ],
-    listBlockedByAuthenticated: [
-      "GET /user/blocks",
-      {},
-      { renamed: ["users", "listBlockedByAuthenticatedUser"] }
-    ],
-    listBlockedByAuthenticatedUser: ["GET /user/blocks"],
-    listEmailsForAuthenticated: [
-      "GET /user/emails",
-      {},
-      { renamed: ["users", "listEmailsForAuthenticatedUser"] }
-    ],
-    listEmailsForAuthenticatedUser: ["GET /user/emails"],
-    listFollowedByAuthenticated: [
-      "GET /user/following",
-      {},
-      { renamed: ["users", "listFollowedByAuthenticatedUser"] }
-    ],
-    listFollowedByAuthenticatedUser: ["GET /user/following"],
-    listFollowersForAuthenticatedUser: ["GET /user/followers"],
-    listFollowersForUser: ["GET /users/{username}/followers"],
-    listFollowingForUser: ["GET /users/{username}/following"],
-    listGpgKeysForAuthenticated: [
-      "GET /user/gpg_keys",
-      {},
-      { renamed: ["users", "listGpgKeysForAuthenticatedUser"] }
-    ],
-    listGpgKeysForAuthenticatedUser: ["GET /user/gpg_keys"],
-    listGpgKeysForUser: ["GET /users/{username}/gpg_keys"],
-    listPublicEmailsForAuthenticated: [
-      "GET /user/public_emails",
-      {},
-      { renamed: ["users", "listPublicEmailsForAuthenticatedUser"] }
-    ],
-    listPublicEmailsForAuthenticatedUser: ["GET /user/public_emails"],
-    listPublicKeysForUser: ["GET /users/{username}/keys"],
-    listPublicSshKeysForAuthenticated: [
-      "GET /user/keys",
-      {},
-      { renamed: ["users", "listPublicSshKeysForAuthenticatedUser"] }
-    ],
-    listPublicSshKeysForAuthenticatedUser: ["GET /user/keys"],
-    listSocialAccountsForAuthenticatedUser: ["GET /user/social_accounts"],
-    listSocialAccountsForUser: ["GET /users/{username}/social_accounts"],
-    listSshSigningKeysForAuthenticatedUser: ["GET /user/ssh_signing_keys"],
-    listSshSigningKeysForUser: ["GET /users/{username}/ssh_signing_keys"],
-    setPrimaryEmailVisibilityForAuthenticated: [
-      "PATCH /user/email/visibility",
-      {},
-      { renamed: ["users", "setPrimaryEmailVisibilityForAuthenticatedUser"] }
-    ],
-    setPrimaryEmailVisibilityForAuthenticatedUser: [
-      "PATCH /user/email/visibility"
-    ],
-    unblock: ["DELETE /user/blocks/{username}"],
-    unfollow: ["DELETE /user/following/{username}"],
-    updateAuthenticated: ["PATCH /user"]
-  }
-};
-var endpoints_default = Endpoints;
-
-// node_modules/@octokit/plugin-rest-endpoint-methods/dist-src/endpoints-to-methods.js
-var endpointMethodsMap = /* @__PURE__ */ new Map();
-for (const [scope, endpoints] of Object.entries(endpoints_default)) {
-  for (const [methodName, endpoint2] of Object.entries(endpoints)) {
-    const [route, defaults2, decorations] = endpoint2;
-    const [method, url4] = route.split(/ /);
-    const endpointDefaults = Object.assign(
-      {
-        method,
-        url: url4
-      },
-      defaults2
-    );
-    if (!endpointMethodsMap.has(scope)) {
-      endpointMethodsMap.set(scope, /* @__PURE__ */ new Map());
-    }
-    endpointMethodsMap.get(scope).set(methodName, {
-      scope,
-      methodName,
-      endpointDefaults,
-      decorations
-    });
-  }
-}
-var handler = {
-  has({ scope }, methodName) {
-    return endpointMethodsMap.get(scope).has(methodName);
-  },
-  getOwnPropertyDescriptor(target, methodName) {
-    return {
-      value: this.get(target, methodName),
-      // ensures method is in the cache
-      configurable: true,
-      writable: true,
-      enumerable: true
-    };
-  },
-  defineProperty(target, methodName, descriptor) {
-    Object.defineProperty(target.cache, methodName, descriptor);
-    return true;
-  },
-  deleteProperty(target, methodName) {
-    delete target.cache[methodName];
-    return true;
-  },
-  ownKeys({ scope }) {
-    return [...endpointMethodsMap.get(scope).keys()];
-  },
-  set(target, methodName, value) {
-    return target.cache[methodName] = value;
-  },
-  get({ octokit, scope, cache }, methodName) {
-    if (cache[methodName]) {
-      return cache[methodName];
-    }
-    const method = endpointMethodsMap.get(scope).get(methodName);
-    if (!method) {
-      return void 0;
-    }
-    const { endpointDefaults, decorations } = method;
-    if (decorations) {
-      cache[methodName] = decorate(
-        octokit,
-        scope,
-        methodName,
-        endpointDefaults,
-        decorations
-      );
-    } else {
-      cache[methodName] = octokit.request.defaults(endpointDefaults);
-    }
-    return cache[methodName];
-  }
-};
-function endpointsToMethods(octokit) {
-  const newMethods = {};
-  for (const scope of endpointMethodsMap.keys()) {
-    newMethods[scope] = new Proxy({ octokit, scope, cache: {} }, handler);
-  }
-  return newMethods;
-}
-function decorate(octokit, scope, methodName, defaults2, decorations) {
-  const requestWithDefaults = octokit.request.defaults(defaults2);
-  function withDecorations(...args) {
-    let options = requestWithDefaults.endpoint.merge(...args);
-    if (decorations.mapToData) {
-      options = Object.assign({}, options, {
-        data: options[decorations.mapToData],
-        [decorations.mapToData]: void 0
-      });
-      return requestWithDefaults(options);
-    }
-    if (decorations.renamed) {
-      const [newScope, newMethodName] = decorations.renamed;
-      octokit.log.warn(
-        `octokit.${scope}.${methodName}() has been renamed to octokit.${newScope}.${newMethodName}()`
-      );
-    }
-    if (decorations.deprecated) {
-      octokit.log.warn(decorations.deprecated);
-    }
-    if (decorations.renamedParameters) {
-      const options2 = requestWithDefaults.endpoint.merge(...args);
-      for (const [name, alias] of Object.entries(
-        decorations.renamedParameters
-      )) {
-        if (name in options2) {
-          octokit.log.warn(
-            `"${name}" parameter is deprecated for "octokit.${scope}.${methodName}()". Use "${alias}" instead`
-          );
-          if (!(alias in options2)) {
-            options2[alias] = options2[name];
-          }
-          delete options2[name];
-        }
-      }
-      return requestWithDefaults(options2);
-    }
-    return requestWithDefaults(...args);
-  }
-  return Object.assign(withDecorations, requestWithDefaults);
-}
-
-// node_modules/@octokit/plugin-rest-endpoint-methods/dist-src/index.js
-function restEndpointMethods(octokit) {
-  const api = endpointsToMethods(octokit);
-  return {
-    rest: api
-  };
-}
-restEndpointMethods.VERSION = VERSION5;
-function legacyRestEndpointMethods(octokit) {
-  const api = endpointsToMethods(octokit);
-  return {
-    ...api,
-    rest: api
-  };
-}
-legacyRestEndpointMethods.VERSION = VERSION5;
-
-// node_modules/@octokit/plugin-paginate-rest/dist-bundle/index.js
-var VERSION6 = "0.0.0-development";
-function normalizePaginatedListResponse(response) {
-  if (!response.data) {
-    return {
-      ...response,
-      data: []
-    };
-  }
-  const responseNeedsNormalization = ("total_count" in response.data || "total_commits" in response.data) && !("url" in response.data);
-  if (!responseNeedsNormalization) return response;
-  const incompleteResults = response.data.incomplete_results;
-  const repositorySelection = response.data.repository_selection;
-  const totalCount = response.data.total_count;
-  const totalCommits = response.data.total_commits;
-  delete response.data.incomplete_results;
-  delete response.data.repository_selection;
-  delete response.data.total_count;
-  delete response.data.total_commits;
-  const namespaceKey = Object.keys(response.data)[0];
-  const data = response.data[namespaceKey];
-  response.data = data;
-  if (typeof incompleteResults !== "undefined") {
-    response.data.incomplete_results = incompleteResults;
-  }
-  if (typeof repositorySelection !== "undefined") {
-    response.data.repository_selection = repositorySelection;
-  }
-  response.data.total_count = totalCount;
-  response.data.total_commits = totalCommits;
-  return response;
-}
-function iterator(octokit, route, parameters) {
-  const options = typeof route === "function" ? route.endpoint(parameters) : octokit.request.endpoint(route, parameters);
-  const requestMethod = typeof route === "function" ? route : octokit.request;
-  const method = options.method;
-  const headers = options.headers;
-  let url4 = options.url;
-  return {
-    [Symbol.asyncIterator]: () => ({
-      async next() {
-        if (!url4) return { done: true };
-        try {
-          const response = await requestMethod({ method, url: url4, headers });
-          const normalizedResponse = normalizePaginatedListResponse(response);
-          url4 = ((normalizedResponse.headers.link || "").match(
-            /<([^<>]+)>;\s*rel="next"/
-          ) || [])[1];
-          if (!url4 && "total_commits" in normalizedResponse.data) {
-            const parsedUrl = new URL(normalizedResponse.url);
-            const params = parsedUrl.searchParams;
-            const page = parseInt(params.get("page") || "1", 10);
-            const per_page = parseInt(params.get("per_page") || "250", 10);
-            if (page * per_page < normalizedResponse.data.total_commits) {
-              params.set("page", String(page + 1));
-              url4 = parsedUrl.toString();
-            }
-          }
-          return { value: normalizedResponse };
-        } catch (error124) {
-          if (error124.status !== 409) throw error124;
-          url4 = "";
-          return {
-            value: {
-              status: 200,
-              headers: {},
-              data: []
-            }
-          };
-        }
-      }
-    })
-  };
-}
-function paginate(octokit, route, parameters, mapFn) {
-  if (typeof parameters === "function") {
-    mapFn = parameters;
-    parameters = void 0;
-  }
-  return gather(
-    octokit,
-    [],
-    iterator(octokit, route, parameters)[Symbol.asyncIterator](),
-    mapFn
-  );
-}
-function gather(octokit, results, iterator2, mapFn) {
-  return iterator2.next().then((result) => {
-    if (result.done) {
-      return results;
-    }
-    let earlyExit = false;
-    function done() {
-      earlyExit = true;
-    }
-    results = results.concat(
-      mapFn ? mapFn(result.value, done) : result.value.data
-    );
-    if (earlyExit) {
-      return results;
-    }
-    return gather(octokit, results, iterator2, mapFn);
-  });
-}
-var composePaginateRest = Object.assign(paginate, {
-  iterator
-});
-function paginateRest(octokit) {
-  return {
-    paginate: Object.assign(paginate.bind(null, octokit), {
-      iterator: iterator.bind(null, octokit)
-    })
-  };
-}
-paginateRest.VERSION = VERSION6;
-
-// node_modules/@actions/github/lib/utils.js
-var context = new Context2();
-var baseUrl = getApiBaseUrl();
-var defaults = {
-  baseUrl,
-  request: {
-    agent: getProxyAgent(baseUrl),
-    fetch: getProxyFetch(baseUrl)
-  }
-};
-var GitHub = Octokit.plugin(restEndpointMethods, paginateRest).defaults(defaults);
-function getOctokitOptions(token, options) {
-  const opts = Object.assign({}, options || {});
-  const auth2 = getAuthString(token, opts);
-  if (auth2) {
-    opts.auth = auth2;
-  }
-  const userAgent2 = getUserAgentWithOrchestrationId(opts.userAgent);
-  if (userAgent2) {
-    opts.userAgent = userAgent2;
-  }
-  return opts;
-}
-
-// node_modules/@actions/github/lib/github.js
-var context2 = new Context2();
-function getOctokit(token, options, ...additionalPlugins) {
-  const GitHubWithPlugins = GitHub.plugin(...additionalPlugins);
-  return new GitHubWithPlugins(getOctokitOptions(token, options));
-}
+var import_promises27 = require("node:timers/promises");
 
 // src/core/diff/fabrication.ts
 function diffFabrication(previous, current, previousFindings, currentFindings, options = {}) {
@@ -135689,7 +136087,6 @@ function outputStatus2(previous, current, changed, added, removed) {
 }
 
 // src/report/review-comment.ts
-var SHOWN_PROBLEMS = 5;
 var FOLDED_LINES = 30;
 var FIXED_LINES = 10;
 var REASON_LINES = 5;
@@ -135697,12 +136094,12 @@ var MAX_TEXT = 160;
 var SHORT_SHA = 7;
 function formatReviewComment(comment) {
   const { result, data } = comment;
-  const blocking = data.groups.filter((group) => group.level === "block" && openPlaces(group).length > 0).sort((left, right) => Number(hasNew(right)) - Number(hasNew(left)));
+  const blocking = blockingGroups(data);
   const paragraphs = [
     `${stickyMarker}
 ### ${headline(comment)}`,
     picture(comment),
-    result.ruleProfile?.id === "first-run" ? t("report.ruleProfile.firstRunNotice", {}, comment.locale ?? "en") : "",
+    firstRunNotice(result, comment.locale) ?? "",
     [comparisonLine(comment), ...notCompared(data), alsoChanged(result, comment.parts)].filter(Boolean).join("\n"),
     blocking.slice(0, SHOWN_PROBLEMS).map((group, index) => problem(group, index + 1, data)).join("\n"),
     foldedProblems(data, blocking.slice(SHOWN_PROBLEMS)),
@@ -135743,9 +136140,15 @@ function notCompared(data) {
 }
 function picture({ pictureUrl, reportUrl, data }) {
   if (!pictureUrl) return "";
-  const rings = data.groups.some((group) => group.level !== "note" && openPlaces(group).length > 0) ? "Red rings are to fix, amber rings to look at. Two rings mean new in this change." : "";
+  const rings = ringWords(data);
   const image = `![The board with its problems ringed](${pictureUrl})`;
   return [reportUrl ? `[${image}](${reportUrl})` : image, rings ? `<sub>${rings}</sub>` : ""].filter(Boolean).join("\n");
+}
+function ringWords(data) {
+  const drawn = (level) => data.groups.some((group) => group.level === level && openPlaces(group).some((place) => place.x !== void 0));
+  const two = "Two rings mean new in this change.";
+  if (drawn("block")) return `Each red ring has the number of its problem in the list below. ${two}`;
+  return drawn("look") ? `Amber rings are to look at. ${two}` : "";
 }
 var PART_LINES = 15;
 function foldedParts(parts) {
@@ -135778,19 +136181,16 @@ function alsoChanged({ hardwareImpact: impact }, parts) {
   ].filter(Boolean);
   return changed.length > 0 ? `Also changed: ${changed.join(", ")}.` : "";
 }
-function hasNew(group) {
-  return group.places.some((place) => place.change === "new");
-}
 function problem(group, number7, data) {
   const places = openPlaces(group);
   const added = places.filter((place) => place.change === "new");
   const count = [plural2(places.length, "place"), added.length > 0 ? `${added.length} new` : ""];
   const shown = added.at(0) ?? places.at(0);
-  const step = group.steps.at(0);
+  const step = fixStep(group.steps);
   return [
     `${number7}. **${plain(group.title)}** in ${count.filter(Boolean).join(", ")}`,
     shown ? placeLine(shown, data) : "",
-    step ? `First step: ${plain(step)}` : ""
+    step ? `To fix: ${plain(step)}` : ""
   ].filter(Boolean).join("\\\n   ");
 }
 function placeLine(place, data) {
@@ -135862,9 +136262,9 @@ function plain(text) {
 }
 
 // src/action/previous-result.ts
-var import_promises24 = __toESM(require("node:fs/promises"), 1);
+var import_promises25 = __toESM(require("node:fs/promises"), 1);
 var import_node_os8 = __toESM(require("node:os"), 1);
-var import_node_path60 = __toESM(require("node:path"), 1);
+var import_node_path61 = __toESM(require("node:path"), 1);
 
 // node_modules/@actions/artifact/lib/internal/shared/config.js
 var import_os4 = __toESM(require("os"), 1);
@@ -135943,8 +136343,8 @@ function getMaxArtifactListCount() {
 }
 
 // node_modules/@actions/artifact/lib/internal/upload/upload-artifact.js
-var fs27 = __toESM(require("fs"), 1);
-var path59 = __toESM(require("path"), 1);
+var fs28 = __toESM(require("fs"), 1);
+var path60 = __toESM(require("path"), 1);
 
 // node_modules/@actions/artifact/lib/generated/google/protobuf/timestamp.js
 var import_runtime = __toESM(require_commonjs(), 1);
@@ -137622,13 +138022,13 @@ These characters are not allowed in the artifact name due to limitations with ce
   }
   info(`Artifact name is valid!`);
 }
-function validateFilePath(path72) {
-  if (!path72) {
+function validateFilePath(path73) {
+  if (!path73) {
     throw new Error(`Provided file path input during validation is empty`);
   }
   for (const [invalidCharacterKey, errorMessageForCharacter] of invalidArtifactFilePathCharacters) {
-    if (path72.includes(invalidCharacterKey)) {
-      throw new Error(`The path for one of the files in artifact is not valid: ${path72}. Contains the following character: ${errorMessageForCharacter}
+    if (path73.includes(invalidCharacterKey)) {
+      throw new Error(`The path for one of the files in artifact is not valid: ${path73}. Contains the following character: ${errorMessageForCharacter}
 
 Invalid characters include: ${Array.from(invalidArtifactFilePathCharacters.values()).toString()}
 
@@ -137982,13 +138382,13 @@ function internalArtifactTwirpClient(options) {
 }
 
 // node_modules/@actions/artifact/lib/internal/upload/upload-zip-specification.js
-var fs24 = __toESM(require("fs"), 1);
+var fs25 = __toESM(require("fs"), 1);
 var import_path16 = require("path");
 function validateRootDirectory(rootDirectory) {
-  if (!fs24.existsSync(rootDirectory)) {
+  if (!fs25.existsSync(rootDirectory)) {
     throw new Error(`The provided rootDirectory ${rootDirectory} does not exist`);
   }
-  if (!fs24.statSync(rootDirectory).isDirectory()) {
+  if (!fs25.statSync(rootDirectory).isDirectory()) {
     throw new Error(`The provided rootDirectory ${rootDirectory} is not a valid directory`);
   }
   info(`Root directory input is valid!`);
@@ -137998,7 +138398,7 @@ function getUploadZipSpecification(filesToZip, rootDirectory) {
   rootDirectory = (0, import_path16.normalize)(rootDirectory);
   rootDirectory = (0, import_path16.resolve)(rootDirectory);
   for (let file3 of filesToZip) {
-    const stats = fs24.lstatSync(file3, { throwIfNoEntry: false });
+    const stats = fs25.lstatSync(file3, { throwIfNoEntry: false });
     if (!stats) {
       throw new Error(`File ${file3} does not exist`);
     }
@@ -142036,15 +142436,15 @@ function getRequestUrl(baseUri, operationSpec, operationArguments, fallbackObjec
   let isAbsolutePath = false;
   let requestUrl = replaceAll(baseUri, urlReplacements);
   if (operationSpec.path) {
-    let path72 = replaceAll(operationSpec.path, urlReplacements);
-    if (operationSpec.path === "/{nextLink}" && path72.startsWith("/")) {
-      path72 = path72.substring(1);
+    let path73 = replaceAll(operationSpec.path, urlReplacements);
+    if (operationSpec.path === "/{nextLink}" && path73.startsWith("/")) {
+      path73 = path73.substring(1);
     }
-    if (isAbsoluteUrl(path72)) {
-      requestUrl = path72;
+    if (isAbsoluteUrl(path73)) {
+      requestUrl = path73;
       isAbsolutePath = true;
     } else {
-      requestUrl = appendPath(requestUrl, path72);
+      requestUrl = appendPath(requestUrl, path73);
     }
   }
   const { queryParams, sequenceParams } = calculateQueryParameters(operationSpec, operationArguments, fallbackObject);
@@ -142090,9 +142490,9 @@ function appendPath(url4, pathToAppend) {
   }
   const searchStart = pathToAppend.indexOf("?");
   if (searchStart !== -1) {
-    const path72 = pathToAppend.substring(0, searchStart);
+    const path73 = pathToAppend.substring(0, searchStart);
     const search = pathToAppend.substring(searchStart + 1);
-    newPath = newPath + path72;
+    newPath = newPath + path73;
     if (search) {
       parsedUrl.search = parsedUrl.search ? `${parsedUrl.search}&${search}` : search;
     }
@@ -144970,16 +145370,16 @@ var MatcherView = class {
    * @returns {string|undefined}
    */
   getCurrentTag() {
-    const path72 = this._matcher.path;
-    return path72.length > 0 ? path72[path72.length - 1].tag : void 0;
+    const path73 = this._matcher.path;
+    return path73.length > 0 ? path73[path73.length - 1].tag : void 0;
   }
   /**
    * Get current namespace.
    * @returns {string|undefined}
    */
   getCurrentNamespace() {
-    const path72 = this._matcher.path;
-    return path72.length > 0 ? path72[path72.length - 1].namespace : void 0;
+    const path73 = this._matcher.path;
+    return path73.length > 0 ? path73[path73.length - 1].namespace : void 0;
   }
   /**
    * Get current node's attribute value.
@@ -144987,9 +145387,9 @@ var MatcherView = class {
    * @returns {*}
    */
   getAttrValue(attrName) {
-    const path72 = this._matcher.path;
-    if (path72.length === 0) return void 0;
-    return path72[path72.length - 1].values?.[attrName];
+    const path73 = this._matcher.path;
+    if (path73.length === 0) return void 0;
+    return path73[path73.length - 1].values?.[attrName];
   }
   /**
    * Check if current node has an attribute.
@@ -144997,9 +145397,9 @@ var MatcherView = class {
    * @returns {boolean}
    */
   hasAttr(attrName) {
-    const path72 = this._matcher.path;
-    if (path72.length === 0) return false;
-    const current = path72[path72.length - 1];
+    const path73 = this._matcher.path;
+    if (path73.length === 0) return false;
+    const current = path73[path73.length - 1];
     return current.values !== void 0 && attrName in current.values;
   }
   /**
@@ -145025,18 +145425,18 @@ var MatcherView = class {
    * @returns {number}
    */
   getPosition() {
-    const path72 = this._matcher.path;
-    if (path72.length === 0) return -1;
-    return path72[path72.length - 1].position ?? 0;
+    const path73 = this._matcher.path;
+    if (path73.length === 0) return -1;
+    return path73[path73.length - 1].position ?? 0;
   }
   /**
    * Get current node's repeat counter (occurrence count of this tag name).
    * @returns {number}
    */
   getCounter() {
-    const path72 = this._matcher.path;
-    if (path72.length === 0) return -1;
-    return path72[path72.length - 1].counter ?? 0;
+    const path73 = this._matcher.path;
+    if (path73.length === 0) return -1;
+    return path73[path73.length - 1].counter ?? 0;
   }
   /**
    * Get current node's sibling index (alias for getPosition).
@@ -149038,9 +149438,9 @@ var StorageSharedKeyCredentialPolicy = class extends CredentialPolicy {
    * @param request -
    */
   getCanonicalizedResourceString(request2) {
-    const path72 = getURLPath(request2.url) || "/";
+    const path73 = getURLPath(request2.url) || "/";
     let canonicalizedResourceString = "";
-    canonicalizedResourceString += `/${this.factory.accountName}${path72}`;
+    canonicalizedResourceString += `/${this.factory.accountName}${path73}`;
     const queries = getURLQueries(request2.url);
     const lowercaseQueries = {};
     if (queries) {
@@ -149530,9 +149930,9 @@ function storageSharedKeyCredentialPolicy(options) {
     return canonicalizedHeadersStringToSign;
   }
   function getCanonicalizedResourceString(request2) {
-    const path72 = getURLPath(request2.url) || "/";
+    const path73 = getURLPath(request2.url) || "/";
     let canonicalizedResourceString = "";
-    canonicalizedResourceString += `/${options.accountName}${path72}`;
+    canonicalizedResourceString += `/${options.accountName}${path73}`;
     const queries = getURLQueries(request2.url);
     const lowercaseQueries = {};
     if (queries) {
@@ -163473,10 +163873,10 @@ var StorageContextClient = class extends StorageClient {
 // node_modules/@azure/storage-blob/dist/esm/utils/utils.common.js
 function escapeURLPath(url4) {
   const urlParsed = new URL(url4);
-  let path72 = urlParsed.pathname;
-  path72 = path72 || "/";
-  path72 = escape2(path72);
-  urlParsed.pathname = path72;
+  let path73 = urlParsed.pathname;
+  path73 = path73 || "/";
+  path73 = escape2(path73);
+  urlParsed.pathname = path73;
   return urlParsed.toString();
 }
 function getProxyUriFromDevConnString(connectionString) {
@@ -163561,9 +163961,9 @@ function escape2(text) {
 }
 function appendToURLPath(url4, name) {
   const urlParsed = new URL(url4);
-  let path72 = urlParsed.pathname;
-  path72 = path72 ? path72.endsWith("/") ? `${path72}${name}` : `${path72}/${name}` : name;
-  urlParsed.pathname = path72;
+  let path73 = urlParsed.pathname;
+  path73 = path73 ? path73.endsWith("/") ? `${path73}${name}` : `${path73}/${name}` : name;
+  urlParsed.pathname = path73;
   return urlParsed.toString();
 }
 function setURLParameter2(url4, name, value) {
@@ -165828,11 +166228,11 @@ var AvroParser = class _AvroParser {
    * @param options -
    */
   static async readFixedBytes(stream4, length, options = {}) {
-    const bytes = await stream4.read(length, { abortSignal: options.abortSignal });
-    if (bytes.length !== length) {
+    const bytes2 = await stream4.read(length, { abortSignal: options.abortSignal });
+    if (bytes2.length !== length) {
       throw new Error("Hit stream end.");
     }
-    return bytes;
+    return bytes2;
   }
   /**
    * Reads a single byte from the stream.
@@ -170217,13 +170617,13 @@ function uploadToBlobStorage(authenticatedUploadURL, uploadStream, contentType2)
 }
 
 // node_modules/@actions/artifact/lib/internal/upload/zip.js
-var import_promises22 = require("fs/promises");
+var import_promises23 = require("fs/promises");
 var import_archiver = __toESM(require_archiver(), 1);
 
 // node_modules/@actions/artifact/lib/internal/upload/stream.js
 var stream2 = __toESM(require("stream"), 1);
-var fs26 = __toESM(require("fs"), 1);
-var import_promises21 = require("fs/promises");
+var fs27 = __toESM(require("fs"), 1);
+var import_promises22 = require("fs/promises");
 var __awaiter7 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
     return value instanceof P ? value : new P(function(resolve2) {
@@ -170268,11 +170668,11 @@ function createRawFileUploadStream(filePath) {
     const bufferSize = getUploadChunkSize();
     const uploadStream = new WaterMarkedUploadStream(bufferSize);
     let sourcePath2 = filePath;
-    const stats = yield fs26.promises.lstat(filePath);
+    const stats = yield fs27.promises.lstat(filePath);
     if (stats.isSymbolicLink()) {
-      sourcePath2 = yield (0, import_promises21.realpath)(filePath);
+      sourcePath2 = yield (0, import_promises22.realpath)(filePath);
     }
-    const fileStream = fs26.createReadStream(sourcePath2, {
+    const fileStream = fs27.createReadStream(sourcePath2, {
       highWaterMark: bufferSize
     });
     fileStream.on("error", (error124) => {
@@ -170329,7 +170729,7 @@ function createZipUploadStream(uploadSpecification_1) {
       if (file3.sourcePath !== null) {
         let sourcePath2 = file3.sourcePath;
         if (file3.stats.isSymbolicLink()) {
-          sourcePath2 = yield (0, import_promises22.realpath)(file3.sourcePath);
+          sourcePath2 = yield (0, import_promises23.realpath)(file3.sourcePath);
         }
         zip.file(sourcePath2, {
           name: file3.destinationPath
@@ -170369,7 +170769,7 @@ var zipEndCallback = () => {
 };
 
 // node_modules/@actions/artifact/lib/internal/upload/types.js
-var path58 = __toESM(require("path"), 1);
+var path59 = __toESM(require("path"), 1);
 var mimeTypes = {
   // Text
   ".txt": "text/plain",
@@ -170430,7 +170830,7 @@ var mimeTypes = {
   ".eot": "application/vnd.ms-fontobject"
 };
 function getMimeType(filePath) {
-  const ext = path58.extname(filePath).toLowerCase();
+  const ext = path59.extname(filePath).toLowerCase();
   return mimeTypes[ext] || "application/octet-stream";
 }
 
@@ -170472,10 +170872,10 @@ function uploadArtifact(name, files, rootDirectory, options) {
       if (files.length > 1) {
         throw new Error("skipArchive option is only supported when uploading a single file");
       }
-      if (!fs27.existsSync(files[0])) {
+      if (!fs28.existsSync(files[0])) {
         throw new FilesNotFoundError(files);
       }
-      artifactFileName = path59.basename(files[0]);
+      artifactFileName = path60.basename(files[0]);
       name = artifactFileName;
     }
     validateArtifactName(name);
@@ -170540,11 +170940,11 @@ function uploadArtifact(name, files, rootDirectory, options) {
 }
 
 // node_modules/@actions/artifact/lib/internal/download/download-artifact.js
-var import_promises23 = __toESM(require("fs/promises"), 1);
+var import_promises24 = __toESM(require("fs/promises"), 1);
 var fsSync = __toESM(require("fs"), 1);
 var crypto7 = __toESM(require("crypto"), 1);
 var stream3 = __toESM(require("stream"), 1);
-var path60 = __toESM(require("path"), 1);
+var path61 = __toESM(require("path"), 1);
 var import_unzip_stream = __toESM(require_unzip(), 1);
 var __awaiter10 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
@@ -170578,10 +170978,10 @@ var scrubQueryParameters = (url4) => {
   parsed.search = "";
   return parsed.toString();
 };
-function exists2(path72) {
+function exists2(path73) {
   return __awaiter10(this, void 0, void 0, function* () {
     try {
-      yield import_promises23.default.access(path72);
+      yield import_promises24.default.access(path73);
       return true;
     } catch (error124) {
       if (error124.code === "ENOENT") {
@@ -170626,7 +171026,7 @@ function streamExtractExternal(url_1, directory_1) {
     const filenamePlain = contentDisposition.match(/(?<!\*)filename\s*=\s*['"]?([^;\r\n"']*)['"]?/i);
     const rawName = (filenameStar === null || filenameStar === void 0 ? void 0 : filenameStar[1]) || (filenamePlain === null || filenamePlain === void 0 ? void 0 : filenamePlain[1]);
     if (rawName) {
-      fileName = path60.basename(decodeURIComponent(rawName.trim()));
+      fileName = path61.basename(decodeURIComponent(rawName.trim()));
     }
     debug(`Content-Type: ${contentType2}, mimeType: ${mimeType}, urlEndsWithZip: ${urlEndsWithZip}, isZip: ${isZip}, skipDecompress: ${skipDecompress}`);
     debug(`Content-Disposition: ${contentDisposition}, fileName: ${fileName}`);
@@ -170661,7 +171061,7 @@ function streamExtractExternal(url_1, directory_1) {
       if (isZip && !skipDecompress) {
         passThrough.pipe(import_unzip_stream.default.Extract({ path: directory })).on("close", onClose).on("error", onError);
       } else {
-        const filePath = path60.join(directory, fileName);
+        const filePath = path61.join(directory, fileName);
         const writeStream = fsSync.createWriteStream(filePath);
         info(`Downloading raw file (non-zip) to: ${filePath}`);
         passThrough.pipe(writeStream).on("close", onClose).on("error", onError);
@@ -170756,7 +171156,7 @@ function resolveOrCreateDirectory() {
   return __awaiter10(this, arguments, void 0, function* (downloadPath = getGitHubWorkspaceDir()) {
     if (!(yield exists2(downloadPath))) {
       debug(`Artifact destination folder does not exist, creating: ${downloadPath}`);
-      yield import_promises23.default.mkdir(downloadPath, { recursive: true });
+      yield import_promises24.default.mkdir(downloadPath, { recursive: true });
     } else {
       debug(`Artifact destination folder already exists: ${downloadPath}`);
     }
@@ -170792,17 +171192,17 @@ function requestLog(octokit) {
     octokit.log.debug("request", options);
     const start = Date.now();
     const requestOptions = octokit.request.endpoint.parse(options);
-    const path72 = requestOptions.url.replace(options.baseUrl, "");
+    const path73 = requestOptions.url.replace(options.baseUrl, "");
     return request2(options).then((response) => {
       const requestId2 = response.headers["x-github-request-id"];
       octokit.log.info(
-        `${requestOptions.method} ${path72} - ${response.status} with id ${requestId2} in ${Date.now() - start}ms`
+        `${requestOptions.method} ${path73} - ${response.status} with id ${requestId2} in ${Date.now() - start}ms`
       );
       return response;
     }).catch((error124) => {
       const requestId2 = error124.response?.headers["x-github-request-id"] || "UNKNOWN";
       octokit.log.error(
-        `${requestOptions.method} ${path72} - ${error124.status} with id ${requestId2} in ${Date.now() - start}ms`
+        `${requestOptions.method} ${path73} - ${error124.status} with id ${requestId2} in ${Date.now() - start}ms`
       );
       throw error124;
     });
@@ -171406,7 +171806,7 @@ async function loadCommitRunResult(input3) {
     );
     if (!artifact) continue;
     sawNamedArtifact = true;
-    const directory = await import_promises24.default.mkdtemp(import_node_path60.default.join(import_node_os8.default.tmpdir(), "boardreadyops-exact-base-"));
+    const directory = await import_promises25.default.mkdtemp(import_node_path61.default.join(import_node_os8.default.tmpdir(), "boardreadyops-exact-base-"));
     try {
       const downloaded = await client2.downloadArtifact(artifact.id, { path: directory, findBy });
       const parsed = await findComparisonRunResultArtifact(downloaded.downloadPath ?? directory);
@@ -171415,7 +171815,7 @@ async function loadCommitRunResult(input3) {
       }
       if (parsed.status === "unsupported") sawUnsupportedResult = true;
     } finally {
-      await import_promises24.default.rm(directory, { recursive: true, force: true }).catch(() => void 0);
+      await import_promises25.default.rm(directory, { recursive: true, force: true }).catch(() => void 0);
     }
   }
   if (!sawNamedArtifact) return { status: "unavailable", baseSha: input3.baseSha, reason: "not-found" };
@@ -171438,7 +171838,7 @@ async function loadPreviousRunResult(token, owner, repo, artifactName2, pull) {
       if (!artifact) {
         continue;
       }
-      const directory = await import_promises24.default.mkdtemp(import_node_path60.default.join(import_node_os8.default.tmpdir(), "boardreadyops-previous-"));
+      const directory = await import_promises25.default.mkdtemp(import_node_path61.default.join(import_node_os8.default.tmpdir(), "boardreadyops-previous-"));
       try {
         const downloaded = await client2.downloadArtifact(artifact.id, { path: directory, findBy }).catch(() => void 0);
         const previous = await findRunResultArtifact(downloaded?.downloadPath ?? directory);
@@ -171446,7 +171846,7 @@ async function loadPreviousRunResult(token, owner, repo, artifactName2, pull) {
           return previous;
         }
       } finally {
-        await import_promises24.default.rm(directory, { recursive: true, force: true }).catch(() => void 0);
+        await import_promises25.default.rm(directory, { recursive: true, force: true }).catch(() => void 0);
       }
     }
   }
@@ -171455,7 +171855,7 @@ async function loadPreviousRunResult(token, owner, repo, artifactName2, pull) {
 async function findRunResultArtifact(root) {
   for (const file3 of await artifactFiles(root)) {
     try {
-      const payload = JSON.parse(await import_promises24.default.readFile(file3, "utf8"));
+      const payload = JSON.parse(await import_promises25.default.readFile(file3, "utf8"));
       if (isPreviousRunResult(payload)) {
         return payload;
       }
@@ -171473,7 +171873,7 @@ async function findComparisonRunResultArtifact(root) {
   for (const file3 of await artifactFiles(root)) {
     let payload;
     try {
-      payload = JSON.parse(await import_promises24.default.readFile(file3, "utf8"));
+      payload = JSON.parse(await import_promises25.default.readFile(file3, "utf8"));
     } catch {
       continue;
     }
@@ -171539,8 +171939,8 @@ function isRecord3(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 async function artifactFiles(root) {
-  const entries = await import_promises24.default.readdir(root, { recursive: true, withFileTypes: true }).catch(() => []);
-  return entries.filter((entry) => entry.isFile()).map((entry) => import_node_path60.default.join(entry.parentPath, entry.name)).sort(compareText);
+  const entries = await import_promises25.default.readdir(root, { recursive: true, withFileTypes: true }).catch(() => []);
+  return entries.filter((entry) => entry.isFile()).map((entry) => import_node_path61.default.join(entry.parentPath, entry.name)).sort(compareText);
 }
 function compareText(left, right) {
   if (left < right) return -1;
@@ -171563,8 +171963,8 @@ function isPreviousRunResult(payload) {
 }
 
 // src/action/upload.ts
-var import_promises25 = __toESM(require("node:fs/promises"), 1);
-var import_node_path61 = __toESM(require("node:path"), 1);
+var import_promises26 = __toESM(require("node:fs/promises"), 1);
+var import_node_path62 = __toESM(require("node:path"), 1);
 var import_node_zlib3 = __toESM(require("node:zlib"), 1);
 async function uploadArtifacts(name, files, root) {
   if (files.length === 0 || process.env.GITHUB_ACTIONS !== "true") {
@@ -171585,7 +171985,7 @@ async function uploadBoardReport(file3, root) {
   try {
     const client2 = new DefaultArtifactClient();
     const options = { retentionDays: 14, skipArchive: true };
-    const { id } = await client2.uploadArtifact(import_node_path61.default.basename(file3), [file3], root, options);
+    const { id } = await client2.uploadArtifact(import_node_path62.default.basename(file3), [file3], root, options);
     return id === void 0 ? void 0 : `${runUrl}/artifacts/${id}`;
   } catch (error124) {
     warning(`The board report could not be uploaded on its own: ${errorMessage(error124)}`);
@@ -171609,7 +172009,7 @@ async function uploadSarif(sarifPath) {
     return;
   }
   const octokit = getOctokit(token);
-  const sarif = import_node_zlib3.default.gzipSync(await import_promises25.default.readFile(sarifPath)).toString("base64");
+  const sarif = import_node_zlib3.default.gzipSync(await import_promises26.default.readFile(sarifPath)).toString("base64");
   await octokit.request("POST /repos/{owner}/{repo}/code-scanning/sarifs", {
     owner,
     repo,
@@ -171646,6 +172046,9 @@ async function upsertPullRequestComment(result, comment) {
     warning(`The pull request comment could not be written: ${errorMessage(error124)}.${hint}`);
   }
 }
+function jobSummary(result, comment) {
+  return comment.format === "review" ? formatReviewComment({ ...comment, result, parts: changedParts(result, comment.base) }) : formatMarkdown(result, boardReportLinks(comment.reportUrl));
+}
 function changedParts(result, base) {
   const before = base?.result?.fabrication;
   return before ? diffFabrication(before, result.fabrication, [], []).bom : void 0;
@@ -171667,7 +172070,7 @@ async function withRetries(work, attempt = 1) {
   } catch (error124) {
     if (attempt === ATTEMPTS || !isTemporary(errorStatus(error124))) throw error124;
   }
-  await (0, import_promises26.setTimeout)(PAUSE_MS * attempt);
+  await (0, import_promises27.setTimeout)(PAUSE_MS * attempt);
   return withRetries(work, attempt + 1);
 }
 function errorStatus(error124) {
@@ -171696,18 +172099,23 @@ var SIDE_WIDTH = 900;
 var MARGIN_MM = 2;
 var GAP2 = 24;
 var MAX_RINGS = 80;
-function marksOf(data, side) {
-  const marks = [];
-  for (const group of data.groups) {
-    if (group.level === "note") continue;
-    const colour = group.level === "block" ? BLOCK : LOOK;
-    for (const place of group.places) {
-      if (place.change === "fixed" || place.x === void 0 || place.y === void 0) continue;
-      if (sideOf(place) !== side) continue;
-      marks.push({ x: place.x, y: place.y, colour, added: place.change === "new" });
-    }
-  }
-  return marks.slice(0, MAX_RINGS).sort((left, right) => Number(left.colour === BLOCK) - Number(right.colour === BLOCK));
+function marksOfGroups(groups, colour, numbered) {
+  return groups.flatMap(
+    (group, index) => group.places.flatMap((place) => {
+      if (place.change === "fixed" || place.x === void 0 || place.y === void 0) return [];
+      const mark2 = { x: place.x, y: place.y, side: sideOf(place), colour, added: place.change === "new" };
+      return [numbered && index < SHOWN_PROBLEMS ? { ...mark2, number: index + 1 } : mark2];
+    })
+  );
+}
+function marksOf(data) {
+  const blocking = marksOfGroups(blockingGroups(data), BLOCK, true);
+  const marks = blocking.length > 0 ? blocking : marksOfGroups(
+    data.groups.filter((group) => group.level === "look"),
+    LOOK,
+    false
+  );
+  return marks.slice(0, MAX_RINGS);
 }
 function sideOf(place) {
   return place.side === "back" ? "back" : "front";
@@ -171735,9 +172143,13 @@ function sidePicture(data, side, box, marks) {
       });
     }
   }
-  for (const mark2 of marks) {
+  const drawn = marks.map((mark2) => {
     const seen = side === "back" ? 2 * box[0] + box[2] - mark2.x : mark2.x;
-    ring(target, (seen - view[0]) * scale, (mark2.y - view[1]) * scale, mark2);
+    return { mark: mark2, x: (seen - view[0]) * scale, y: (mark2.y - view[1]) * scale };
+  });
+  for (const { mark: mark2, x, y } of drawn) ring(target, x, y, mark2);
+  for (const { mark: mark2, x, y } of drawn.toReversed()) {
+    if (mark2.number !== void 0) badge(target, x + 16, y - 18, mark2.number, mark2.colour);
   }
   return target;
 }
@@ -171772,6 +172184,29 @@ function ring(image, x, y, mark2) {
     circle(image, x, y, radius + 9, 3, mark2.colour);
   }
 }
+var DIGITS = [".#.##..#..#.###", "##...#.#.#..###", "##...#.#...###.", "#.##.####..#..#", "####..##...###."];
+var BADGE_RADIUS = 12;
+var DOT = 3;
+function badge(image, x, y, number7, colour) {
+  const cx = Math.min(image.width - BADGE_RADIUS - 2, Math.max(BADGE_RADIUS + 2, x));
+  const cy = Math.min(image.height - BADGE_RADIUS - 2, Math.max(BADGE_RADIUS + 2, y));
+  circle(image, cx, cy, (BADGE_RADIUS + 2) / 2, BADGE_RADIUS + 2, HALO);
+  circle(image, cx, cy, BADGE_RADIUS / 2, BADGE_RADIUS, colour);
+  const digit = DIGITS[number7 - 1] ?? "";
+  for (const [index, point] of [...digit].entries()) {
+    if (point !== "#") continue;
+    const left = Math.round(cx - 1.5 * DOT) + index % 3 * DOT;
+    const top = Math.round(cy - 2.5 * DOT) + Math.floor(index / 3) * DOT;
+    square(image, left, top, DOT, HALO);
+  }
+}
+function square(image, left, top, size, colour) {
+  for (let y = Math.max(0, top); y < Math.min(image.height, top + size); y += 1) {
+    for (let x = Math.max(0, left); x < Math.min(image.width, left + size); x += 1) {
+      image.data.set(colour, (y * image.width + x) * 4);
+    }
+  }
+}
 function circle(image, cx, cy, radius, thickness, colour) {
   const reach = radius + thickness;
   for (let y = Math.floor(cy - reach); y <= cy + reach; y += 1) {
@@ -171803,10 +172238,11 @@ function beside(left, right) {
 function commentPicture(data) {
   const box = data.box;
   if (!box || box[2] <= 0 || box[3] <= 0) return void 0;
-  const front = sidePicture(data, "front", box, marksOf(data, "front"));
+  const marks = marksOf(data);
+  const onSide = (side) => marks.filter((mark2) => mark2.side === side);
+  const front = sidePicture(data, "front", box, onSide("front"));
   if (!front) return void 0;
-  const backMarks = marksOf(data, "back");
-  const back = backMarks.length > 0 ? sidePicture(data, "back", box, backMarks) : void 0;
+  const back = onSide("back").length > 0 ? sidePicture(data, "back", box, onSide("back")) : void 0;
   return encodePng(back ? beside(front, back) : front);
 }
 
@@ -171863,9 +172299,28 @@ async function branchHead(git, target) {
   }
 }
 
+// src/action/failure-message.ts
+function failureMessage(result, data) {
+  const sentences = [];
+  const blocking = data.groups.filter((group) => group.level === "block" && openPlaces(group).length > 0);
+  if (blocking.length > 0 && (result.readiness?.blocking ?? 1) > 0) {
+    const places = blocking.reduce((sum, group) => sum + openPlaces(group).length, 0);
+    sentences.push(
+      `${plural2(blocking.length, "problem")} to fix before you order, in ${plural2(places, "place")}. The summary of this run says what to do first.`
+    );
+  }
+  const unchecked = [...new Set(notCheckedList(result).map(({ ruleId: ruleId6 }) => checkName(ruleId6)))];
+  if (unchecked.length > 0) {
+    sentences.push(
+      `${plural2(unchecked.length, "check")} could not run, so this is not a pass: ${unchecked.join(", ")}.`
+    );
+  }
+  return sentences.join(" ") || "BoardReadyOps did not pass this run.";
+}
+
 // src/action/hardware-impact.ts
-var import_promises27 = require("node:fs/promises");
-var import_node_path62 = __toESM(require("node:path"), 1);
+var import_promises28 = require("node:fs/promises");
+var import_node_path63 = __toESM(require("node:path"), 1);
 
 // src/core/diff/run.ts
 function diffRuns(previous, current, options = {}) {
@@ -172246,7 +172701,7 @@ async function hostedPullRequestBinding(token, owner, repo) {
 }
 async function checkoutSha(workspace) {
   const gitDirectory = await resolveGitDirectory(workspace);
-  const head = (await (0, import_promises27.readFile)(import_node_path62.default.join(gitDirectory, "HEAD"), "utf8")).trim();
+  const head = (await (0, import_promises28.readFile)(import_node_path63.default.join(gitDirectory, "HEAD"), "utf8")).trim();
   if (fullLowercaseSha2.test(head)) return head;
   const match = /^ref: (refs\/[^\r\n]+)$/u.exec(head);
   const ref = match?.[1];
@@ -172254,9 +172709,9 @@ async function checkoutSha(workspace) {
     throw new Error("analyzed checkout did not resolve to a full lowercase commit SHA");
   }
   const commonDirectory = await resolveCommonGitDirectory(gitDirectory);
-  const looseSha = await readOptionalText(import_node_path62.default.join(commonDirectory, ...ref.split("/")));
+  const looseSha = await readOptionalText(import_node_path63.default.join(commonDirectory, ...ref.split("/")));
   if (looseSha && fullLowercaseSha2.test(looseSha.trim())) return looseSha.trim();
-  const packedRefs = await readOptionalText(import_node_path62.default.join(commonDirectory, "packed-refs"));
+  const packedRefs = await readOptionalText(import_node_path63.default.join(commonDirectory, "packed-refs"));
   const packedSha = packedRefs ? packedRefSha(packedRefs, ref) : void 0;
   if (packedSha) return packedSha;
   throw new Error("analyzed checkout did not resolve to a full lowercase commit SHA");
@@ -172272,22 +172727,22 @@ function packedRefSha(packedRefs, ref) {
   return void 0;
 }
 async function resolveGitDirectory(workspace) {
-  const dotGit = import_node_path62.default.join(workspace, ".git");
-  const metadata2 = await (0, import_promises27.stat)(dotGit);
+  const dotGit = import_node_path63.default.join(workspace, ".git");
+  const metadata2 = await (0, import_promises28.stat)(dotGit);
   if (metadata2.isDirectory()) return dotGit;
   if (!metadata2.isFile()) throw new Error("workspace .git metadata is unavailable");
-  const marker2 = (await (0, import_promises27.readFile)(dotGit, "utf8")).trim();
+  const marker2 = (await (0, import_promises28.readFile)(dotGit, "utf8")).trim();
   const match = /^gitdir: (.+)$/u.exec(marker2);
   if (!match?.[1]) throw new Error("workspace .git metadata is invalid");
-  return import_node_path62.default.resolve(import_node_path62.default.dirname(dotGit), match[1]);
+  return import_node_path63.default.resolve(import_node_path63.default.dirname(dotGit), match[1]);
 }
 async function resolveCommonGitDirectory(gitDirectory) {
-  const commonMarker = await readOptionalText(import_node_path62.default.join(gitDirectory, "commondir"));
-  return commonMarker ? import_node_path62.default.resolve(gitDirectory, commonMarker.trim()) : gitDirectory;
+  const commonMarker = await readOptionalText(import_node_path63.default.join(gitDirectory, "commondir"));
+  return commonMarker ? import_node_path63.default.resolve(gitDirectory, commonMarker.trim()) : gitDirectory;
 }
 async function readOptionalText(file3) {
   try {
-    return await (0, import_promises27.readFile)(file3, "utf8");
+    return await (0, import_promises28.readFile)(file3, "utf8");
   } catch (error124) {
     if (error124 instanceof Error && "code" in error124 && error124.code === "ENOENT") return void 0;
     throw error124;
@@ -172304,20 +172759,20 @@ function numericRunId(value) {
 }
 
 // src/action/inputs.ts
-var import_node_path68 = __toESM(require("node:path"), 1);
+var import_node_path69 = __toESM(require("node:path"), 1);
 
 // src/order/write-package.ts
-var import_node_path67 = __toESM(require("node:path"), 1);
+var import_node_path68 = __toESM(require("node:path"), 1);
 
 // src/release/order-package.ts
 var import_node_crypto16 = require("node:crypto");
-var import_promises30 = __toESM(require("node:fs/promises"), 1);
-var import_node_path65 = __toESM(require("node:path"), 1);
+var import_promises31 = __toESM(require("node:fs/promises"), 1);
+var import_node_path66 = __toESM(require("node:path"), 1);
 
 // src/release/generate.ts
 var import_node_crypto15 = require("node:crypto");
-var import_promises29 = __toESM(require("node:fs/promises"), 1);
-var import_node_path64 = __toESM(require("node:path"), 1);
+var import_promises30 = __toESM(require("node:fs/promises"), 1);
+var import_node_path65 = __toESM(require("node:path"), 1);
 var import__2 = __toESM(require__(), 1);
 
 // schemas/generate-recipe.schema.json
@@ -172373,8 +172828,8 @@ var generate_recipe_schema_default = {
 // src/release/output-cleanup.ts
 var import_node_crypto14 = require("node:crypto");
 var import_node_fs6 = require("node:fs");
-var import_promises28 = __toESM(require("node:fs/promises"), 1);
-var import_node_path63 = __toESM(require("node:path"), 1);
+var import_promises29 = __toESM(require("node:fs/promises"), 1);
+var import_node_path64 = __toESM(require("node:path"), 1);
 var MAX_MANIFEST_BYTES = 8 * 1024 * 1024;
 var MAX_MANIFEST_ARTIFACTS = 4096;
 var hashPattern = /^[0-9a-f]{64}$/iu;
@@ -172387,10 +172842,10 @@ function isPreviousArtifact(value) {
   return typeof item.path === "string" && item.path.length > 0 && typeof item.sha256 === "string" && hashPattern.test(item.sha256) && Number.isSafeInteger(item.bytes) && (item.bytes ?? -1) >= 0;
 }
 async function readManagedOutputManifest(directory) {
-  const filename = import_node_path63.default.join(directory, "manifest.json");
+  const filename = import_node_path64.default.join(directory, "manifest.json");
   let stat3;
   try {
-    stat3 = await import_promises28.default.lstat(filename);
+    stat3 = await import_promises29.default.lstat(filename);
   } catch {
     throw new Error("Output directory is not an identifiable BoardReadyOps generation; choose a fresh --output path.");
   }
@@ -172399,7 +172854,7 @@ async function readManagedOutputManifest(directory) {
   }
   let manifest;
   try {
-    manifest = JSON.parse(await import_promises28.default.readFile(filename, "utf8"));
+    manifest = JSON.parse(await import_promises29.default.readFile(filename, "utf8"));
   } catch {
     throw new Error("Existing generation manifest cannot be parsed; choose a fresh --output path.");
   }
@@ -172419,25 +172874,25 @@ async function readManagedOutputManifest(directory) {
 }
 async function verifyExistingArtifactBytes(directory, artifacts) {
   for (const artifact of artifacts) {
-    const filename = import_node_path63.default.join(directory, artifact.path);
-    const stat3 = await import_promises28.default.lstat(filename);
+    const filename = import_node_path64.default.join(directory, artifact.path);
+    const stat3 = await import_promises29.default.lstat(filename);
     if (!stat3.isFile() || stat3.size !== artifact.bytes) {
       throw new Error("A previously generated artifact has changed; choose a fresh --output path.");
     }
     const hash3 = (0, import_node_crypto14.createHash)("sha256");
-    let bytes = 0;
+    let bytes2 = 0;
     for await (const chunk2 of (0, import_node_fs6.createReadStream)(filename)) {
       hash3.update(chunk2);
-      bytes += chunk2.byteLength;
+      bytes2 += chunk2.byteLength;
     }
-    if (bytes !== artifact.bytes || hash3.digest("hex").toLowerCase() !== artifact.sha256.toLowerCase()) {
+    if (bytes2 !== artifact.bytes || hash3.digest("hex").toLowerCase() !== artifact.sha256.toLowerCase()) {
       throw new Error("A previously generated artifact has changed; choose a fresh --output path.");
     }
   }
 }
 async function assertPreviouslyGeneratedOutput(directory) {
   const artifacts = await readManagedOutputManifest(directory);
-  const errors = await checkFirstPartyOutputSet(directory, import_node_path63.default.join(directory, "manifest.json"), artifacts);
+  const errors = await checkFirstPartyOutputSet(directory, import_node_path64.default.join(directory, "manifest.json"), artifacts);
   if (errors.length > 0) {
     throw new Error(
       "Existing output contains undeclared, missing or unsafe generated files; choose a fresh --output path."
@@ -172446,30 +172901,30 @@ async function assertPreviouslyGeneratedOutput(directory) {
   await verifyExistingArtifactBytes(directory, artifacts);
 }
 async function assertSafeGenerateOutputCleanup(outputDirectory, inputs) {
-  const output3 = import_node_path63.default.resolve(outputDirectory);
+  const output3 = import_node_path64.default.resolve(outputDirectory);
   const canonicalOutput = await resolveExistingPathAlias(output3);
-  if (canonicalOutput === import_node_path63.default.parse(canonicalOutput).root) {
+  if (canonicalOutput === import_node_path64.default.parse(canonicalOutput).root) {
     throw new Error("Refusing to delete a filesystem root as a generated output directory.");
   }
-  if (output3.split(import_node_path63.default.sep).some((segment3) => segment3.toLowerCase() === ".git") || canonicalOutput.split(import_node_path63.default.sep).some((segment3) => segment3.toLowerCase() === ".git")) {
+  if (output3.split(import_node_path64.default.sep).some((segment3) => segment3.toLowerCase() === ".git") || canonicalOutput.split(import_node_path64.default.sep).some((segment3) => segment3.toLowerCase() === ".git")) {
     throw new Error("Refusing to delete repository Git metadata as generated output.");
   }
   for (const input3 of [inputs.gitRoot, inputs.boardFile, inputs.schematicFile]) {
     if (!input3) continue;
-    const canonicalInput = await resolveExistingPathAlias(import_node_path63.default.resolve(input3));
+    const canonicalInput = await resolveExistingPathAlias(import_node_path64.default.resolve(input3));
     if (isInside(canonicalOutput, canonicalInput)) {
       throw new Error("Generated output directory overlaps the project or source input; choose a safe --output path.");
     }
   }
   if (inputs.gitRoot) {
-    const gitMetadata = import_node_path63.default.join(await resolveExistingPathAlias(inputs.gitRoot), ".git");
+    const gitMetadata = import_node_path64.default.join(await resolveExistingPathAlias(inputs.gitRoot), ".git");
     if (isInside(gitMetadata, canonicalOutput)) {
       throw new Error("Refusing to delete repository Git metadata as generated output.");
     }
   }
   let stat3;
   try {
-    stat3 = await import_promises28.default.lstat(output3);
+    stat3 = await import_promises29.default.lstat(output3);
   } catch (error124) {
     if (isNoEntry2(error124)) return;
     throw error124;
@@ -172477,7 +172932,7 @@ async function assertSafeGenerateOutputCleanup(outputDirectory, inputs) {
   if (!stat3.isDirectory()) {
     throw new Error("Generated output must be a real directory, not a file or symlink.");
   }
-  const entries = await import_promises28.default.readdir(output3);
+  const entries = await import_promises29.default.readdir(output3);
   if (entries.length === 0) return;
   await assertPreviouslyGeneratedOutput(output3);
 }
@@ -172635,7 +173090,7 @@ async function assertReviewedSource(gitRoot, expected) {
   if (!reviewedShaPattern.test(expected) || !gitRoot) {
     throw new Error("Reviewed export requires a full lowercase source SHA and explicit Git root.");
   }
-  const root = await import_promises29.default.realpath(gitRoot);
+  const root = await import_promises30.default.realpath(gitRoot);
   const executable = resolveGitExecutable();
   const env = gitDiscoveryEnv();
   const [top, head, status] = await Promise.all([
@@ -172650,7 +173105,7 @@ async function assertReviewedSource(gitRoot, expected) {
   if (top.code !== 0 || head.code !== 0 || status.code !== 0 || top.timedOut || head.timedOut || status.timedOut) {
     throw new Error("Reviewed export could not verify its Git checkout and working-tree state.");
   }
-  if (import_node_path64.default.resolve(top.stdout.trim()) !== root) {
+  if (import_node_path65.default.resolve(top.stdout.trim()) !== root) {
     throw new Error("Reviewed export Git root must match the checkout top-level directory.");
   }
   if (head.stdout.trim() !== expected) {
@@ -172660,7 +173115,7 @@ async function assertReviewedSource(gitRoot, expected) {
     throw new Error("Reviewed export requires a clean Git checkout, including untracked files.");
   }
   const sourcePaths = (await globFiles(root, reviewedSourcePatterns, { rejectMatchingSymlinks: true })).map(
-    (absolute) => toPosixPath2(import_node_path64.default.relative(root, absolute))
+    (absolute) => toPosixPath2(import_node_path65.default.relative(root, absolute))
   );
   if (sourcePaths.length === 0 || sourcePaths.length > 4096) {
     throw new Error("Reviewed export has no KiCad inputs or exceeds the source inventory limit.");
@@ -172683,12 +173138,12 @@ async function assertReviewedSource(gitRoot, expected) {
 async function assertFreshReviewedOutput(outputDir) {
   let stat3;
   try {
-    stat3 = await import_promises29.default.lstat(outputDir);
+    stat3 = await import_promises30.default.lstat(outputDir);
   } catch (error124) {
     if (error124.code === "ENOENT") return;
     throw error124;
   }
-  if (!stat3.isDirectory() || (await import_promises29.default.readdir(outputDir)).length !== 0) {
+  if (!stat3.isDirectory() || (await import_promises30.default.readdir(outputDir)).length !== 0) {
     throw new Error("Reviewed export requires a new or empty generated-output directory.");
   }
 }
@@ -172697,14 +173152,14 @@ async function sourceInputFingerprint(options) {
   const inputs = [options.boardFile, options.schematicFile].filter((file3) => typeof file3 === "string");
   if (inputs.length === 0) return void 0;
   try {
-    const root = await import_promises29.default.realpath(options.gitRoot);
+    const root = await import_promises30.default.realpath(options.gitRoot);
     for (const file3 of inputs) {
-      const absolute = await import_promises29.default.realpath(file3);
-      const relative = import_node_path64.default.relative(root, absolute);
-      if (relative === "" || relative === ".." || relative.startsWith(`..${import_node_path64.default.sep}`) || import_node_path64.default.isAbsolute(relative)) {
+      const absolute = await import_promises30.default.realpath(file3);
+      const relative = import_node_path65.default.relative(root, absolute);
+      if (relative === "" || relative === ".." || relative.startsWith(`..${import_node_path65.default.sep}`) || import_node_path65.default.isAbsolute(relative)) {
         return void 0;
       }
-      if (!(await import_promises29.default.stat(absolute)).isFile()) return void 0;
+      if (!(await import_promises30.default.stat(absolute)).isFile()) return void 0;
     }
     return await computeSourceFingerprint(options.gitRoot);
   } catch {
@@ -172712,8 +173167,8 @@ async function sourceInputFingerprint(options) {
   }
 }
 async function ensureGenerateStepOutputDirectory(absoluteOutput, step) {
-  const directory = step.isDirectory ? absoluteOutput : import_node_path64.default.dirname(absoluteOutput);
-  await import_promises29.default.mkdir(directory, { recursive: true });
+  const directory = step.isDirectory ? absoluteOutput : import_node_path65.default.dirname(absoluteOutput);
+  await import_promises30.default.mkdir(directory, { recursive: true });
 }
 async function prepareReviewedSource(options, plan, outputDir) {
   if (options.reviewedSourceSha === void 0) return void 0;
@@ -172735,7 +173190,7 @@ async function executeGeneratePlan(plan, outputDir, options) {
   }));
   const artifacts = [];
   for (const step of plan.steps) {
-    const absoluteOutput = import_node_path64.default.join(outputDir, step.output);
+    const absoluteOutput = import_node_path65.default.join(outputDir, step.output);
     await ensureGenerateStepOutputDirectory(absoluteOutput, step);
     const args = generateStepArgs(step, {
       boardFile: options.boardFile,
@@ -172775,7 +173230,7 @@ async function assertReviewedGeneration(options, reviewedSource, sourceSnapshot,
   if (currentRoot !== reviewedSource.root) {
     throw new Error("Reviewed export Git root changed during generation.");
   }
-  if (await import_promises29.default.realpath(import_node_path64.default.resolve(options.outputDir)) !== reviewedSource.outputDir) {
+  if (await import_promises30.default.realpath(import_node_path65.default.resolve(options.outputDir)) !== reviewedSource.outputDir) {
     throw new Error("Reviewed export output directory changed during generation.");
   }
 }
@@ -172788,8 +173243,8 @@ function buildGenerateManifest(recipe, options, evidence) {
     generatedAt: options.generatedAt ?? (/* @__PURE__ */ new Date()).toISOString(),
     project: {
       ...options.projectName ? { name: options.projectName } : {},
-      ...options.boardFile ? { board: import_node_path64.default.basename(options.boardFile) } : {},
-      ...options.schematicFile ? { schematic: import_node_path64.default.basename(options.schematicFile) } : {},
+      ...options.boardFile ? { board: import_node_path65.default.basename(options.boardFile) } : {},
+      ...options.schematicFile ? { schematic: import_node_path65.default.basename(options.schematicFile) } : {},
       ...options.variant ? { variant: options.variant } : {}
     },
     recipe: { source: options.recipeSource ?? "default", hash: recipeHash, steps: recipe.steps },
@@ -172804,7 +173259,7 @@ function buildGenerateManifest(recipe, options, evidence) {
 }
 async function runGenerate(recipe, inputOptions) {
   const options = { ...inputOptions };
-  const outputDir = import_node_path64.default.resolve(options.outputDir);
+  const outputDir = import_node_path65.default.resolve(options.outputDir);
   const available = {
     board: Boolean(options.boardFile),
     schematic: Boolean(options.schematicFile)
@@ -172817,8 +173272,8 @@ async function runGenerate(recipe, inputOptions) {
   }
   await assertSafeGenerateOutputCleanup(outputDir, options);
   if (reviewedSource) await assertFreshReviewedOutput(outputDir);
-  await import_promises29.default.rm(outputDir, { recursive: true, force: true });
-  await import_promises29.default.mkdir(outputDir, { recursive: true });
+  await import_promises30.default.rm(outputDir, { recursive: true, force: true });
+  await import_promises30.default.mkdir(outputDir, { recursive: true });
   const { outcomes, artifacts } = await executeGeneratePlan(plan, outputDir, options);
   const sourceFingerprintAfter = sourceFingerprintBefore ? await sourceInputFingerprint(options) : void 0;
   const sourceSnapshot = sourceFingerprintBefore === void 0 ? void 0 : sourceFingerprintBefore === sourceFingerprintAfter ? "stable" : "changed";
@@ -172835,11 +173290,11 @@ async function runGenerate(recipe, inputOptions) {
     outcomes,
     artifacts
   });
-  const manifestPath = import_node_path64.default.join(outputDir, "manifest.json");
-  await import_promises29.default.writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}
+  const manifestPath = import_node_path65.default.join(outputDir, "manifest.json");
+  await import_promises30.default.writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}
 `, "utf8");
   if (reviewedSource) {
-    const canonicalManifestPath = import_node_path64.default.join(reviewedSource.outputDir, "manifest.json");
+    const canonicalManifestPath = import_node_path65.default.join(reviewedSource.outputDir, "manifest.json");
     const verification = await verifyExportProvenance(reviewedSource.root, canonicalManifestPath, {
       currentGitSha: reviewedSource.sha
     });
@@ -172868,7 +173323,7 @@ async function collectStepArtifacts(outputDir, absoluteOutput, step) {
   }
   const artifacts = [];
   for (const file3 of files) {
-    const relativePath = toPosix(import_node_path64.default.relative(outputDir, file3));
+    const relativePath = toPosix(import_node_path65.default.relative(outputDir, file3));
     const digest2 = await fileDigest(file3);
     artifacts.push({ path: relativePath, kind: step.artifactKind, ...digest2 });
   }
@@ -172878,12 +173333,12 @@ async function walkFiles(directory) {
   const output3 = [];
   let entries;
   try {
-    entries = await import_promises29.default.readdir(directory, { withFileTypes: true });
+    entries = await import_promises30.default.readdir(directory, { withFileTypes: true });
   } catch {
     return output3;
   }
   for (const entry of entries.toSorted((left, right) => left.name.localeCompare(right.name))) {
-    const target = import_node_path64.default.join(directory, entry.name);
+    const target = import_node_path65.default.join(directory, entry.name);
     if (entry.isDirectory()) {
       output3.push(...await walkFiles(target));
     } else if (entry.isFile()) {
@@ -172894,17 +173349,17 @@ async function walkFiles(directory) {
 }
 async function fileExists2(file3) {
   try {
-    return (await import_promises29.default.stat(file3)).isFile();
+    return (await import_promises30.default.stat(file3)).isFile();
   } catch {
     return false;
   }
 }
 async function fileDigest(file3) {
-  const content = await import_promises29.default.readFile(file3);
+  const content = await import_promises30.default.readFile(file3);
   return { sha256: (0, import_node_crypto15.createHash)("sha256").update(content).digest("hex"), bytes: content.byteLength };
 }
 function toPosix(value) {
-  return value.split(import_node_path64.default.sep).join("/").replaceAll("\\", "/");
+  return value.split(import_node_path65.default.sep).join("/").replaceAll("\\", "/");
 }
 
 // src/release/order-package-layers.ts
@@ -173237,11 +173692,11 @@ function stepOptions({ facts, profile }) {
   };
 }
 async function readExport(outputDir, name) {
-  const read = await readBinaryFileLimited(import_node_path65.default.join(outputDir, name), MAX_EXPORT_BYTES);
+  const read = await readBinaryFileLimited(import_node_path66.default.join(outputDir, name), MAX_EXPORT_BYTES);
   if (read.status !== "ok") {
     throw new Error(`The exported file ${name} is missing or too large.`);
   }
-  return { name: import_node_path65.default.posix.basename(name), data: read.value };
+  return { name: import_node_path66.default.posix.basename(name), data: read.value };
 }
 function readJob(file3) {
   if (!file3) {
@@ -173317,7 +173772,7 @@ function orderText(context5, exports2) {
   const purposes = new Map(exports2.job.map((entry) => [entry.path, gerberPurpose(entry.fileFunction)]));
   const onSide = (side) => exports2.placement.filter((row) => row.Side === side).length;
   const lines2 = [
-    `Board: ${import_node_path65.default.basename(context5.boardFile)}`,
+    `Board: ${import_node_path66.default.basename(context5.boardFile)}`,
     `Revision: ${facts.revision ?? "not stated in the board file"}`,
     `Size: ${shortLength(facts.width)} x ${shortLength(facts.height)}`,
     `Thickness: ${shortLength(facts.thickness)}`,
@@ -173352,9 +173807,9 @@ function packageFiles(context5, exports2) {
 async function writePackage(target, content) {
   const temporary = `${target}.${(0, import_node_crypto16.randomUUID)()}.tmp`;
   try {
-    await import_promises30.default.mkdir(import_node_path65.default.dirname(target), { recursive: true });
-    await import_promises30.default.writeFile(temporary, content);
-    await import_promises30.default.rename(temporary, target);
+    await import_promises31.default.mkdir(import_node_path66.default.dirname(target), { recursive: true });
+    await import_promises31.default.writeFile(temporary, content);
+    await import_promises31.default.rename(temporary, target);
   } catch (error124) {
     await removeFile(temporary);
     throw error124;
@@ -173464,7 +173919,7 @@ function orderProfile(id) {
 }
 
 // src/order/board-facts.ts
-var import_node_path66 = __toESM(require("node:path"), 1);
+var import_node_path67 = __toESM(require("node:path"), 1);
 
 // src/release/order-package-board.ts
 var FABRICATION_LAYER = /^(?:(?:F|B|In\d+)\.Cu|[FB]\.(?:Mask|SilkS|Silkscreen|Paste)|Edge\.Cuts)$/u;
@@ -173478,7 +173933,7 @@ function countHoles(stats, plated) {
 }
 async function readBoardStats(cliPath, boardFile) {
   const workDir = await createTempDirectory("boardreadyops-order-stats-");
-  const statsFile = import_node_path66.default.join(workDir, "stats.json");
+  const statsFile = import_node_path67.default.join(workDir, "stats.json");
   return withCleanup(
     () => exportBoardStats(cliPath, boardFile, statsFile),
     () => removePath(workDir)
@@ -173527,7 +173982,7 @@ function readProfile(id) {
 async function findProjectFiles(root, selected) {
   const projects = await discoverProjects(root, selected);
   if (projects.length > 1) {
-    const names = projects.map((project) => import_node_path67.default.relative(root, import_node_path67.default.resolve(root, project.projectFile)));
+    const names = projects.map((project) => import_node_path68.default.relative(root, import_node_path68.default.resolve(root, project.projectFile)));
     throw new OrderStop(`Several projects found. Choose one with --project: ${names.join(", ")}`, 2);
   }
   const boardFile = projects[0]?.boardFiles[0];
@@ -173535,7 +173990,7 @@ async function findProjectFiles(root, selected) {
   if (!boardFile || !schematicFile) {
     throw new OrderStop(`No KiCad project with a board and a schematic found in ${root}.`, 2);
   }
-  return { boardFile: import_node_path67.default.resolve(root, boardFile), schematicFile: import_node_path67.default.resolve(root, schematicFile) };
+  return { boardFile: import_node_path68.default.resolve(root, boardFile), schematicFile: import_node_path68.default.resolve(root, schematicFile) };
 }
 async function readRequest(root, options) {
   const profile = readProfile(options.for);
@@ -173543,8 +173998,8 @@ async function readRequest(root, options) {
     throw new OrderStop(`--out must name a .zip file: ${options.out}`, 2);
   }
   const files = await findProjectFiles(root, options.project);
-  const name = `${import_node_path67.default.basename(files.boardFile, ".kicad_pcb")}-${profile.id}.zip`;
-  return { root, profile, ...files, target: import_node_path67.default.resolve(options.out ?? import_node_path67.default.join(root, "build", name)) };
+  const name = `${import_node_path68.default.basename(files.boardFile, ".kicad_pcb")}-${profile.id}.zip`;
+  return { root, profile, ...files, target: import_node_path68.default.resolve(options.out ?? import_node_path68.default.join(root, "build", name)) };
 }
 async function supportsBoardStats(cliPath, version5) {
   const major = version5 ? parseKicadMajor(version5) : void 0;
@@ -173628,7 +174083,7 @@ async function writeOrderPackageFiles(root, options, check3, streams) {
 
 // src/action/inputs.ts
 function readActionInputs(workspace = process.env.GITHUB_WORKSPACE ?? process.cwd()) {
-  const root = import_node_path68.default.resolve(workspace);
+  const root = import_node_path69.default.resolve(workspace);
   const gate = empty(getInput("gate"));
   return {
     cwd: root,
@@ -173777,7 +174232,7 @@ function optionalNonNegativeInteger(value, name) {
   return Number.parseInt(trimmed, 10);
 }
 function workspacePath(workspace, value) {
-  const resolved = import_node_path68.default.resolve(workspace, value);
+  const resolved = import_node_path69.default.resolve(workspace, value);
   if (!isInside(workspace, resolved)) {
     throw new Error(`Input path must stay inside GITHUB_WORKSPACE: ${value}`);
   }
@@ -173791,7 +174246,7 @@ async function resolveActionConfig(workspace, config3) {
   if (config3 === void 0) {
     return void 0;
   }
-  const defaultConfig2 = import_node_path68.default.resolve(workspace, "boardreadyops.yml");
+  const defaultConfig2 = import_node_path69.default.resolve(workspace, "boardreadyops.yml");
   if (config3 !== defaultConfig2) {
     return config3;
   }
@@ -173813,17 +174268,17 @@ function artifactName(value) {
 }
 
 // src/action/order-package.ts
-var import_node_path69 = __toESM(require("node:path"), 1);
+var import_node_path70 = __toESM(require("node:path"), 1);
 var import_node_stream5 = require("node:stream");
 async function writeOrderPackage(inputs, workspace, result) {
   if (!inputs.orderFor) return void 0;
-  const target = import_node_path69.default.join(workspace, "boardreadyops-order.zip");
+  const target = import_node_path70.default.join(workspace, "boardreadyops-order.zip");
   const output3 = new import_node_stream5.PassThrough();
   const chunks = [];
   output3.on("data", (chunk2) => chunks.push(chunk2));
   try {
     const code = await writeOrderPackageFiles(
-      await canonicalRoot(import_node_path69.default.resolve(inputs.path ?? workspace)),
+      await canonicalRoot(import_node_path70.default.resolve(inputs.path ?? workspace)),
       {
         for: inputs.orderFor,
         out: target,
@@ -173930,7 +174385,18 @@ async function runAction() {
     orderPackage,
     orderUrl
   });
-  await summary.addRaw(formatMarkdown(result, boardReportLinks(reportUrl))).write();
+  const comments = trustedWritesAllowed && inputs.commentPr;
+  const comment = {
+    artifactName: inputs.artifactName,
+    format: inputs.commentFormat,
+    data: report.data,
+    base,
+    reportUrl,
+    orderUrl,
+    // The picture is published for the comment, so without a comment there is none.
+    pictureUrl: comments ? await pictureFor(inputs, report.data) : void 0
+  };
+  await summary.addRaw(jobSummary(result, comment)).write();
   if (uploads) {
     const files = [...Object.values(written), reportUrl ? "" : report.file ?? ""].filter(Boolean);
     await uploadArtifacts(inputs.artifactName, files, workspace);
@@ -173938,16 +174404,8 @@ async function runAction() {
   if (trustedWritesAllowed && inputs.uploadSarif && written.sarif) {
     await uploadSarif(written.sarif);
   }
-  if (trustedWritesAllowed && inputs.commentPr) {
-    await upsertPullRequestComment(result, {
-      artifactName: inputs.artifactName,
-      format: inputs.commentFormat,
-      data: report.data,
-      base,
-      reportUrl,
-      orderUrl,
-      pictureUrl: await pictureFor(inputs, report.data)
-    });
+  if (comments) {
+    await upsertPullRequestComment(result, comment);
   }
   logger7.info("action.finish", {
     findings: result.summary.total,
@@ -173955,9 +174413,7 @@ async function runAction() {
     latency_ms: Math.round(performance.now() - startedAt)
   });
   if (runResultIsNonPass(result)) {
-    throw new Error(
-      `BoardReadyOps found ${result.summary.total} finding(s) at or above the configured fail-on threshold.`
-    );
+    throw new Error(failureMessage(result, report.data));
   }
 }
 runAction().catch((error124) => {
@@ -174005,8 +174461,8 @@ async function ensureRunnerFile(file3) {
   if (!file3) {
     return;
   }
-  await import_promises31.default.mkdir(import_node_path70.default.dirname(file3), { recursive: true });
-  await import_promises31.default.appendFile(file3, "", "utf8");
+  await import_promises32.default.mkdir(import_node_path71.default.dirname(file3), { recursive: true });
+  await import_promises32.default.appendFile(file3, "", "utf8");
 }
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
