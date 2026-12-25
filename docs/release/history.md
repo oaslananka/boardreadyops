@@ -8,6 +8,13 @@ All notable changes to BoardReadyOps are recorded here.
 
 ## Unreleased
 
+## [1.79.1](https://github.com/oaslananka/boardreadyops/compare/v1.79.0...v1.79.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* publish no drawings by default and repair review and run screens ([#1822](https://github.com/oaslananka/boardreadyops/issues/1822)) ([3cd8fc4](https://github.com/oaslananka/boardreadyops/commit/3cd8fc47d065ad0e8a495e032dd752afe1f0f384))
+
 ## [1.79.0](https://github.com/oaslananka/boardreadyops/compare/v1.78.2...v1.79.0) (2026-12-25)
 
 
