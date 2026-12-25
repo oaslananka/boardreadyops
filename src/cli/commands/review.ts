@@ -459,7 +459,6 @@ export async function reviewPublishCommand(
   const pcbFiles = result.projects.flatMap((p) => p.boardFiles.map((f) => path.resolve(root, f)));
   const renderReviewSnapshots = () =>
     generateSnapshots({
-      ...(options.nativeVisuals ? {} : { nativeCli: false }),
       schematicFiles,
       pcbFiles,
       // Keep finding positions tied to native source objects, not inferred centers.
@@ -524,7 +523,8 @@ export async function reviewPublishCommand(
     return 1;
   }
 
-  snapshots ??= await renderReviewSnapshots();
+  // A drawing is design data: without the opt-in none leaves this machine, not even a summary.
+  snapshots ??= [];
 
   const payload = {
     repositoryId,
