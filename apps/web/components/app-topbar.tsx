@@ -22,7 +22,7 @@ export function AppTopbar({
         Hiding them in CSS also keeps them out of the accessibility tree at that width, which is
         the right answer -- a three-line wrapped trail is not useful to anyone.
       */}
-      <div className="min-w-0 flex-1 overflow-hidden [&_li:not(:last-child)]:hidden sm:[&_li:not(:last-child)]:flex">
+      <div className="min-w-0 flex-1 overflow-hidden [&_li:not(:last-child)]:hidden [&_li>[aria-hidden]]:hidden sm:[&_li:not(:last-child)]:flex sm:[&_li>[aria-hidden]]:inline">
         {breadcrumbs && breadcrumbs.length > 0 ? <Breadcrumbs items={[...breadcrumbs]} /> : null}
       </div>
       <div className="flex min-w-0 shrink items-center justify-end gap-2 sm:flex-1 sm:max-w-80">

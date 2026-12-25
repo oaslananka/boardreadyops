@@ -395,10 +395,10 @@ gates:
     expect(await runCli(["doctor", "--format", "jsno"], invalidFormat)).toBe(2);
     expect(invalidFormat.stderrText()).toContain("Unknown doctor format: jsno");
 
-    expect(supportsDoctorNodeVersion("22.0.0")).toBe(true);
+    expect(supportsDoctorNodeVersion("22.0.0")).toBe(false);
     expect(supportsDoctorNodeVersion("24.0.0")).toBe(true);
     expect(supportsDoctorNodeVersion("25.0.0")).toBe(false);
-    expect(supportsDoctorNodeVersion("26.0.0")).toBe(false);
+    expect(supportsDoctorNodeVersion("26.0.0")).toBe(true);
   });
 
   it("runs every doctor check by default", async () => {

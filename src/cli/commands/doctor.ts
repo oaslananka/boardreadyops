@@ -5,7 +5,7 @@ import { discoverProjects } from "../../core/discovery.js";
 import { boardReadyVersion } from "../../generated/version.js";
 import { type Locale, type MessageKey, type MessageParams, resolveLocale, t } from "../../i18n/t.js";
 import { detectKicadCli } from "../../kicad/cli.js";
-import { readTextFile } from "../../util/fs.js";
+import { pathExists, readTextFile } from "../../util/fs.js";
 import { runProcess } from "../../util/process.js";
 import {
   discoverGerberOutputs,
@@ -18,7 +18,8 @@ import {
 } from "./doctor-workflow.js";
 
 const doctorChecks = ["runtime", "kicad", "adapters", "repository", "suppressions", "action"] as const;
-const supportedNodeMajors = new Set([22, 24]);
+// The majors of `engines` in package.json. A test holds the two together.
+const supportedNodeMajors = new Set([24, 26]);
 
 type DoctorCheckName = (typeof doctorChecks)[number];
 type DoctorSeverity = "pass" | "warn" | "fail" | "info";
@@ -122,27 +123,26 @@ function renderText(report: DoctorReport, locale: Locale): string {
 }
 
 async function runtimeCheck(): Promise<DoctorItem[]> {
-  const npmVersion = await runProcess("npm", ["--version"], {
-    timeoutMs: 2_000,
-    maxStdoutBytes: 4 * 1024,
-    maxStderrBytes: 4 * 1024,
-  });
+  const npmVersion = await readNpmVersion();
   const supportedNode = supportsDoctorNodeVersion(process.versions.node);
+  const majors = [...supportedNodeMajors].join(", ");
+  const choice = [...supportedNodeMajors].join(" or ");
   return [
-    item(supportedNode ? "pass" : "fail", `Node: ${process.version} (supported majors: 22, 24)`, {
-      recommendation: supportedNode ? undefined : "Install a supported Node.js 22 or 24 runtime.",
+    item(supportedNode ? "pass" : "fail", `Node: ${process.version} (supported majors: ${majors})`, {
+      recommendation: supportedNode ? undefined : `Install a supported Node.js ${choice} runtime.`,
       messageKey: "doctor.runtime.node",
-      messageParams: { version: process.version, majors: "22, 24" },
+      messageParams: { version: process.version, majors },
       recommendationKey: supportedNode ? undefined : "doctor.recommendation.runtime.node",
+      recommendationParams: { majors: choice },
     }),
     item("pass", `boardreadyops: v${boardReadyVersion}`, {
       messageKey: "doctor.runtime.boardreadyops",
       messageParams: { version: boardReadyVersion },
     }),
-    npmVersion.code === 0
-      ? item("pass", `npm: v${npmVersion.stdout.trim()}`, {
+    npmVersion !== undefined
+      ? item("pass", `npm: v${npmVersion}`, {
           messageKey: "doctor.runtime.npm",
-          messageParams: { version: npmVersion.stdout.trim() },
+          messageParams: { version: npmVersion },
         })
       : item("warn", "npm not found.", {
           recommendation: "Install npm for package-based BoardReadyOps workflows.",
@@ -150,6 +150,40 @@ async function runtimeCheck(): Promise<DoctorItem[]> {
           recommendationKey: "doctor.recommendation.runtime.npm",
         }),
   ];
+}
+
+async function readNpmVersion(): Promise<string | undefined> {
+  const npm = await npmProgram();
+  if (!npm) {
+    return undefined;
+  }
+  const result = await runProcess(npm, ["--version"], {
+    // npm takes several seconds for its first answer on Windows.
+    timeoutMs: 10_000,
+    maxStdoutBytes: 4 * 1024,
+    maxStderrBytes: 4 * 1024,
+  });
+  return result.code === 0 ? result.stdout.trim() : undefined;
+}
+
+/**
+ * On Windows npm is a `.cmd` file, which starts only when it is named in full. Only the folders of the PATH are
+ * searched: the folder that is checked can come from anybody and must not supply the program.
+ */
+async function npmProgram(): Promise<string | undefined> {
+  if (process.platform !== "win32") {
+    return "npm";
+  }
+  const candidates = (process.env.PATH ?? "")
+    .split(path.delimiter)
+    .filter((folder) => path.isAbsolute(folder))
+    .flatMap((folder) => [path.join(folder, "npm.exe"), path.join(folder, "npm.cmd")]);
+  for (const candidate of candidates) {
+    if (await pathExists(candidate)) {
+      return candidate;
+    }
+  }
+  return undefined;
 }
 
 async function kicadCheck(): Promise<DoctorItem[]> {

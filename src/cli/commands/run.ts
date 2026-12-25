@@ -10,6 +10,7 @@ import type { RunResult } from "../../core/result.js";
 import { boardReadyVersion } from "../../generated/version.js";
 import { resolveLocale, t } from "../../i18n/t.js";
 import { detectKicadCli } from "../../kicad/cli.js";
+import { pathExists } from "../../util/fs.js";
 import { normalizePathInput, normalizeRelative } from "../../util/path.js";
 import { createRunScope } from "../../util/run-scope.js";
 import { browserAvailable, openFile } from "../open-file.js";
@@ -164,14 +165,14 @@ function showsSummary(options: CommonCliOptions, loaded: LoadedConfig, streams: 
   return isTerminal(streams.stdout) && !targets.includes("-");
 }
 
-function runView(
+async function runView(
   root: string,
   options: CommonCliOptions,
   loaded: LoadedConfig,
   streams: Streams,
   locale: ReturnType<typeof resolveLocale>,
   hasPage: boolean,
-): RunView {
+): Promise<RunView> {
   const shared = {
     streams,
     color: options.color,
@@ -179,7 +180,9 @@ function runView(
     annotations: options.annotations !== false,
     locale,
   };
-  if (showsSummary(options, loaded, streams)) return terminalView({ ...shared, root, pageHint: !hasPage });
+  if (showsSummary(options, loaded, streams)) {
+    return terminalView({ ...shared, root, rootExists: await pathExists(root), pageHint: !hasPage });
+  }
   return plainView({
     ...shared,
     markdown: !hasExplicitReportOutput(options),
@@ -241,7 +244,7 @@ export async function runCommand(
         showsSummary(options, loaded, streams),
     });
     const analyze = async (signal?: AbortSignal) => {
-      const view = runView(root, options, loaded, streams, locale, page.wanted || live);
+      const view = await runView(root, options, loaded, streams, locale, page.wanted || live);
       view.start();
       try {
         const checks: RuleCheck[] = [];

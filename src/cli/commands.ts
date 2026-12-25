@@ -72,17 +72,24 @@ export function registerAllCommands(
   program: Command,
   streams: { stdout: NodeJS.WritableStream; stderr: NodeJS.WritableStream },
 ): void {
-  addRunOptions(program.command("run").argument("[path]", "directory to scan")).action(
-    async (pathInput: string | undefined, options: CommonCliOptions) => {
-      process.exitCode = await runCommand(pathInput, options, streams);
-    },
-  );
+  addRunOptions(
+    program
+      .command("run")
+      .description("check the project and show what to fix before ordering (the default command)")
+      .argument("[path]", "directory to scan"),
+  ).action(async (pathInput: string | undefined, options: CommonCliOptions) => {
+    process.exitCode = await runCommand(pathInput, options, streams);
+  });
 
-  addRunOptions(program.command("check").argument("[rule-or-path]").argument("[path]", "directory to scan")).action(
-    async (ruleOrPath: string | undefined, pathInput: string | undefined, options: CommonCliOptions) => {
-      process.exitCode = await checkCommand(ruleOrPath, pathInput, options, streams);
-    },
-  );
+  addRunOptions(
+    program
+      .command("check")
+      .description("run all checks or one rule, for a build server or a script")
+      .argument("[rule-or-path]")
+      .argument("[path]", "directory to scan"),
+  ).action(async (ruleOrPath: string | undefined, pathInput: string | undefined, options: CommonCliOptions) => {
+    process.exitCode = await checkCommand(ruleOrPath, pathInput, options, streams);
+  });
 
   addCommonOptions(program.command("plan").argument("[path]", "directory to scan"))
     .description("emit an agent-ready JSON remediation plan")
@@ -92,6 +99,7 @@ export function registerAllCommands(
 
   program
     .command("fix")
+    .description("apply the automatic fixes that are available")
     .argument("[path]", "directory to fix")
     .option("--config <path>", "boardreadyops.yml location")
     .option("--rule <id>", "restrict to rule", collectOption, [])
@@ -113,6 +121,7 @@ export function registerAllCommands(
 
   program
     .command("doctor")
+    .description("check this computer and folder: Node.js, KiCad and project files")
     .option("--format <format>", "text or json", "text")
     .option("--check <name>", "run one doctor check")
     .option("--config <path>", "boardreadyops.yml location")
@@ -122,6 +131,7 @@ export function registerAllCommands(
 
   program
     .command("explain")
+    .description("show what a rule looked at in this project")
     .argument("<rule-id>", "rule identifier")
     .argument("[path]", "directory to inspect")
     .action(async (ruleId: string, pathInput: string | undefined) => {
@@ -130,6 +140,7 @@ export function registerAllCommands(
 
   program
     .command("schema")
+    .description("print the JSON schema of a file or report")
     .argument("[name]", "agent-plan, config, doctor, findings, generate, hbom, pinmap, or review-publish", "config")
     .action((name: string | undefined) => {
       process.exitCode = schemaCommand(name, streams);
@@ -268,6 +279,7 @@ export function registerAllCommands(
 
   program
     .command("sbom")
+    .description("write a hardware bill of materials (CycloneDX)")
     .argument("[path]", "directory to scan")
     .option("--config <path>", "boardreadyops.yml location")
     .option("--project <path>", "specific .kicad_pro")
@@ -325,6 +337,7 @@ export function registerAllCommands(
 
   program
     .command("init")
+    .description("write a configuration file and, if wanted, a GitHub workflow")
     .option("-i, --interactive", "prompt for configuration details")
     .option("--profile <profile>", "configuration profile: basic, ci, manufacturing, strict", "basic")
     .option("--workflow <type>", "generate GitHub Actions workflow (github)")
