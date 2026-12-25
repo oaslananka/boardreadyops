@@ -32,7 +32,7 @@ const file = (name: string, text: string): ProjectFile => ({ path: name, bytes: 
 const text = (bytes: Uint8Array) => new TextDecoder().decode(bytes);
 
 /** A ZIP as tools write it, with only the fields the reader looks at. */
-function zip(entries: Array<{ name: string; data: string; method?: 0 | 8; size?: number; flags?: number }>): Buffer {
+function zip(entries: Array<{ name: string; data: string; method?: number; size?: number; flags?: number }>): Buffer {
   const locals: Buffer[] = [];
   const central: Buffer[] = [];
   let offset = 0;
@@ -137,6 +137,26 @@ describe("files of an uploaded project", () => {
     await expect(readProjectZip(zip([{ name: "a.kicad_pcb", data: "x", size: 90_000_000 }]))).rejects.toThrow(
       "too large",
     );
+    await expect(readProjectZip(zip([{ name: "a.kicad_pcb", data: "x", method: 12 }]))).rejects.toThrow("compression");
+    const moved = zip([{ name: "a.kicad_pcb", data: "x" }]);
+    moved.writeUInt32LE(0, 0);
+    await expect(readProjectZip(moved)).rejects.toThrow("damaged");
+    // The record at the end says how many entries there are and where their list starts.
+    const huge = zip([{ name: "a.kicad_pcb", data: "x" }]);
+    huge.writeUInt16LE(0xffff, huge.length - 12);
+    await expect(readProjectZip(huge)).rejects.toThrow("too large");
+    const astray = zip([{ name: "a.kicad_pcb", data: "x" }]);
+    astray.writeUInt32LE(1, astray.length - 6);
+    await expect(readProjectZip(astray)).rejects.toThrow("damaged");
+    const settings = { name: "boardreadyops.yml", data: "x", size: 90_000_000 };
+    await expect(readProjectZip(zip([{ name: "a.kicad_pcb", data: "x" }, settings]))).rejects.toThrow("too large");
+  });
+
+  it("limits how many files and how much of a ZIP is unpacked", async () => {
+    const many = Array.from({ length: 801 }, (_, index) => ({ name: `${index}.kicad_sym`, data: "x" }));
+    await expect(readProjectZip(zip(many))).rejects.toThrow("too large");
+    const heavy = ["a.kicad_pcb", "b.kicad_sch"].map((name) => ({ name, data: "x", size: 50_000_000 }));
+    await expect(readProjectZip(zip(heavy))).rejects.toThrow("too large");
   });
 
   it("writes an archive that tar reads, long names included", () => {
@@ -203,6 +223,17 @@ describe("the BOM the settings file names", () => {
       ...["../outside.csv", ".secret/keys.csv", "keys.env"].map((name) => ({ name: `p/${name}`, data: "x" })),
     ]);
     expect(paths(await readProjectZip(archive))).toEqual(["a.kicad_pcb", "boardreadyops.yml"]);
+  });
+
+  it("is not taken when the settings file names none", async () => {
+    for (const data of ["", "version: 1", "projects: none", "projects:\n  - null"]) {
+      const archive = zip([
+        { name: "a.kicad_pcb", data: "board" },
+        { name: "boardreadyops.yml", data },
+        { name: "bom.csv", data: "Reference" },
+      ]);
+      expect(paths(await readProjectZip(archive)), data).toEqual(["a.kicad_pcb", "boardreadyops.yml"]);
+    }
   });
 
   it("is left out when the settings file cannot be read", async () => {
