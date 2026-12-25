@@ -1,3 +1,4 @@
+import { namedBomTables } from "./bom-tables.js";
 import {
   isProjectFile,
   MAX_PROJECT_BYTES,
@@ -48,15 +49,22 @@ async function unpacked(method: number, data: Uint8Array, size: number): Promise
   throw new ZipError("The ZIP file uses a compression that cannot be read here.");
 }
 
-/** The KiCad files of a ZIP archive. Everything else in it is left alone and never unpacked. */
-export async function readProjectZip(archive: Uint8Array): Promise<ProjectFile[]> {
-  const view = new DataView(archive.buffer, archive.byteOffset, archive.byteLength);
+type Listed = Readonly<{
+  path: string;
+  encrypted: boolean;
+  method: number;
+  packedSize: number;
+  size: number;
+  local: number;
+}>;
+
+/** What the archive says it holds. Nothing is unpacked. */
+function listed(archive: Uint8Array, view: DataView): Listed[] {
   const end = findEnd(view);
   const count = view.getUint16(end + 10, true);
   let at = view.getUint32(end + 16, true);
   if (count === 0xffff || at === 0xffffffff) throw new ZipError("The ZIP file is too large.");
-  const files: ProjectFile[] = [];
-  let total = 0;
+  const entries: Listed[] = [];
   for (let index = 0; index < count; index += 1) {
     if (at + 46 > view.byteLength || view.getUint32(at, true) !== ENTRY) throw new ZipError("The ZIP file is damaged.");
     const encrypted = (view.getUint16(at + 8, true) & 1) === 1;
@@ -68,18 +76,36 @@ export async function readProjectZip(archive: Uint8Array): Promise<ProjectFile[]
     const local = view.getUint32(at + 42, true);
     const path = new TextDecoder().decode(archive.subarray(at + 46, at + 46 + nameLength));
     at += 46 + skip;
-    if (!isProjectFile(path)) continue;
-    if (encrypted) throw new ZipError("The ZIP file is protected with a password.");
-    total += size;
-    if (total > MAX_PROJECT_BYTES || files.length >= MAX_PROJECT_FILES) {
-      throw new ZipError("The project is too large to check here.");
-    }
-    if (local + 30 > view.byteLength || view.getUint32(local, true) !== LOCAL) {
-      throw new ZipError("The ZIP file is damaged.");
-    }
-    const start = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true);
-    const data = archive.subarray(start, start + packedSize);
-    files.push({ path, bytes: await unpacked(method, data, size) });
+    entries.push({ path, encrypted, method, packedSize, size, local });
   }
+  return entries;
+}
+
+async function contents(archive: Uint8Array, view: DataView, entry: Listed): Promise<Uint8Array> {
+  if (entry.encrypted) throw new ZipError("The ZIP file is protected with a password.");
+  if (entry.size > MAX_PROJECT_BYTES) throw new ZipError("The project is too large to check here.");
+  const { local } = entry;
+  if (local + 30 > view.byteLength || view.getUint32(local, true) !== LOCAL) {
+    throw new ZipError("The ZIP file is damaged.");
+  }
+  const start = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true);
+  return unpacked(entry.method, archive.subarray(start, start + entry.packedSize), entry.size);
+}
+
+/**
+ * The KiCad files of a ZIP archive, and the BOM its settings name. Everything else in it is left
+ * alone and never unpacked.
+ */
+export async function readProjectZip(archive: Uint8Array): Promise<ProjectFile[]> {
+  const view = new DataView(archive.buffer, archive.byteOffset, archive.byteLength);
+  const entries = listed(archive, view);
+  const design = entries.filter((entry) => isProjectFile(entry.path));
+  const boms = await namedBomTables(entries, design, (entry) => contents(archive, view, entry));
+  const chosen = [...design, ...boms];
+  if (chosen.length > MAX_PROJECT_FILES || chosen.reduce((sum, entry) => sum + entry.size, 0) > MAX_PROJECT_BYTES) {
+    throw new ZipError("The project is too large to check here.");
+  }
+  const files: ProjectFile[] = [];
+  for (const entry of chosen) files.push({ path: entry.path, bytes: await contents(archive, view, entry) });
   return withoutTopFolder(files);
 }
