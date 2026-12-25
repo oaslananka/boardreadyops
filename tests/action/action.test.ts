@@ -223,7 +223,7 @@ describe("action bundle", () => {
       "INPUT_FAIL-ON": "high",
     });
     expect(result.status, `${result.stdout}\n${result.stderr}`).toBe(1);
-    expect(`${result.stdout}\n${result.stderr}`).toContain("BoardReadyOps found");
+    expect(`${result.stdout}\n${result.stderr}`).toContain("to fix before you order");
   });
 
   it("writes candidate-mismatch hardware impact without changing the current run conclusion", async () => {

@@ -54,6 +54,13 @@ export async function upsertPullRequestComment(result: RunResult, comment: PullR
   }
 }
 
+/** The summary of the workflow run says the same as the comment, also when no comment can be written. */
+export function jobSummary(result: RunResult, comment: PullRequestComment): string {
+  return comment.format === "review"
+    ? formatReviewComment({ ...comment, result, parts: changedParts(result, comment.base) })
+    : formatMarkdown(result, boardReportLinks(comment.reportUrl));
+}
+
 /** Which parts differ from the branch that this pull request changes. */
 function changedParts(result: RunResult, base: PullRequestComment["base"]): FabricationBomDiff | undefined {
   const before = base?.result?.fabrication;

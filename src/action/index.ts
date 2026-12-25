@@ -15,8 +15,9 @@ import { formatSarif } from "../report/sarif.js";
 import { writeTextFile } from "../util/fs.js";
 import { writeBoardReport } from "./board-report.js";
 import { publishActionRunToCloud } from "./cloud-publish.js";
-import { boardReportLinks, upsertPullRequestComment } from "./comment.js";
+import { jobSummary, upsertPullRequestComment } from "./comment.js";
 import { publishCommentPicture } from "./comment-picture.js";
+import { failureMessage } from "./failure-message.js";
 import { type BaseComparison, compareWithBase } from "./hardware-impact.js";
 import { type ActionInputs, readActionInputs, resolveActionConfig } from "./inputs.js";
 import { writeOrderPackage } from "./order-package.js";
@@ -87,7 +88,18 @@ export async function runAction(): Promise<void> {
     orderPackage,
     orderUrl,
   });
-  await core.summary.addRaw(formatMarkdown(result, boardReportLinks(reportUrl))).write();
+  const comments = trustedWritesAllowed && inputs.commentPr;
+  const comment = {
+    artifactName: inputs.artifactName,
+    format: inputs.commentFormat,
+    data: report.data,
+    base,
+    reportUrl,
+    orderUrl,
+    // The picture is published for the comment, so without a comment there is none.
+    pictureUrl: comments ? await pictureFor(inputs, report.data) : undefined,
+  };
+  await core.summary.addRaw(jobSummary(result, comment)).write();
   if (uploads) {
     // The report has its own artifact. It only goes into the archive when that did not work.
     const files = [...Object.values(written), reportUrl ? "" : (report.file ?? "")].filter(Boolean);
@@ -96,16 +108,8 @@ export async function runAction(): Promise<void> {
   if (trustedWritesAllowed && inputs.uploadSarif && written.sarif) {
     await uploadSarif(written.sarif);
   }
-  if (trustedWritesAllowed && inputs.commentPr) {
-    await upsertPullRequestComment(result, {
-      artifactName: inputs.artifactName,
-      format: inputs.commentFormat,
-      data: report.data,
-      base,
-      reportUrl,
-      orderUrl,
-      pictureUrl: await pictureFor(inputs, report.data),
-    });
+  if (comments) {
+    await upsertPullRequestComment(result, comment);
   }
   logger.info("action.finish", {
     findings: result.summary.total,
@@ -113,9 +117,7 @@ export async function runAction(): Promise<void> {
     latency_ms: Math.round(performance.now() - startedAt),
   });
   if (runResultIsNonPass(result)) {
-    throw new Error(
-      `BoardReadyOps found ${result.summary.total} finding(s) at or above the configured fail-on threshold.`,
-    );
+    throw new Error(failureMessage(result, report.data));
   }
 }
 
