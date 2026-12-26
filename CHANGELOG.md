@@ -4,6 +4,13 @@ All notable changes to BoardReadyOps are recorded here.
 
 ## Unreleased
 
+## [1.79.2](https://github.com/oaslananka/boardreadyops/compare/v1.79.1...v1.79.2) (2026-12-26)
+
+
+### Bug Fixes
+
+* **web:** send the BOM the settings name to the browser check ([#1826](https://github.com/oaslananka/boardreadyops/issues/1826)) ([0c0b1db](https://github.com/oaslananka/boardreadyops/commit/0c0b1dbfdbf5e2e500f410979e1efedf76e392dc))
+
 ## [1.79.1](https://github.com/oaslananka/boardreadyops/compare/v1.79.0...v1.79.1) (2026-12-25)
 
 
