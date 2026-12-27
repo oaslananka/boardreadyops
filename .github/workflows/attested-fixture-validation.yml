@@ -33,7 +33,7 @@ jobs:
           [[ "$PROTECTED_REF" == "true" ]]
           [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]]
       - name: Install Node 24
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 24
           package-manager-cache: false
