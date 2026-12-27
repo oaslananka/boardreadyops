@@ -1,6 +1,6 @@
 # Renovate tracks Fedora 45 by version + immutable multiarch digest; no tag@digest syntax.
-# renovate: datasource=docker depName=fedora currentValue=45
-FROM fedora@sha256:a7d72ba2745b100a3351087472e5ee7b2450af7cf331e7673007e3817612839c
+# renovate: datasource=docker depName=fedora currentValue=46
+FROM fedora@sha256:78bb31de333664aa76c4bf54306791cd294c0bd4fbcfc4346e2286261de544c4
 
 RUN dnf -y upgrade --refresh \
     && dnf -y install --setopt=install_weak_deps=False kicad \
