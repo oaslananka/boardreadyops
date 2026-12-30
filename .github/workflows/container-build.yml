@@ -35,7 +35,7 @@ env:
 jobs:
   package-ready:
     name: container-build / verify published npm bytes
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 18
     outputs:
       version: ${{ steps.package.outputs.version }}
@@ -156,7 +156,7 @@ jobs:
     name: container-build / publish
     if: (startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.publish))
     needs: [package-ready, smoke]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 60
     permissions:
       contents: read

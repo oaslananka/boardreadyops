@@ -35,7 +35,7 @@ env:
 jobs:
   policy:
     name: security / policy
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     outputs:
       code_changed: ${{ steps.classify.outputs.code_changed }}
@@ -82,7 +82,7 @@ jobs:
     needs: policy
     name: security / dependency-review
     if: github.event_name == 'pull_request' && needs.policy.outputs.dependency_changed == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
       contents: read
@@ -134,7 +134,7 @@ jobs:
     needs: policy
     name: security / repository compliance
     if: needs.policy.outputs.needs_security == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
@@ -155,7 +155,7 @@ jobs:
     needs: policy
     if: needs.policy.outputs.code_changed == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     name: security / codeql
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     permissions:
       contents: read
@@ -192,7 +192,7 @@ jobs:
     needs: policy
     if: needs.policy.outputs.needs_sast == 'true'
     name: security / semgrep
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     permissions:
       contents: read
@@ -230,7 +230,7 @@ jobs:
   gitleaks:
     needs: policy
     name: security / gitleaks
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
@@ -274,7 +274,7 @@ jobs:
     needs: policy
     if: needs.policy.outputs.needs_sbom == 'true'
     name: security / sbom
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
@@ -298,7 +298,7 @@ jobs:
     name: security / dependency graph refresh
     # Refresh a complete pnpm lock snapshot on main, not a curated CVE subset.
     if: github.event_name != 'pull_request'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     permissions:
       contents: write
@@ -321,7 +321,7 @@ jobs:
   scorecard:
     name: security / scorecard advisory
     if: github.event_name != 'pull_request'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
       contents: read
@@ -368,7 +368,7 @@ jobs:
       - semgrep
       - gitleaks
       - sbom
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:
       contents: read

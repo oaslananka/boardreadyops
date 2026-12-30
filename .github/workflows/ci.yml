@@ -29,7 +29,7 @@ env:
 jobs:
   risk-profile:
     name: ci / risk-profile
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     outputs:
       needs_lint: ${{ steps.classify.outputs.needs_lint }}
@@ -93,7 +93,7 @@ jobs:
   lint:
     needs: risk-profile
     name: ci / lint
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
@@ -127,7 +127,7 @@ jobs:
     # This required context must never be a GitHub-skipped job.
     if: ${{ !cancelled() }}
     name: ci / typecheck
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
@@ -158,7 +158,7 @@ jobs:
     # This required context must never be a GitHub-skipped job.
     if: ${{ !cancelled() }}
     name: ci / test-unit
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
@@ -195,7 +195,7 @@ jobs:
     needs: [risk-profile, test-unit-matrix]
     if: ${{ always() }}
     name: ci / unit-matrix-gate
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:
       - name: Enforce OS and Node matrix when risk routing enables it
@@ -268,7 +268,7 @@ jobs:
     needs: risk-profile
     if: needs.risk-profile.outputs.needs_integration == 'true'
     name: ci / test-int (Node ${{ matrix.node-version }}, PG ${{ matrix.postgres-version }})
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 25
     env:
       BOARDREADYOPS_POSTGRES_TESTS: "true"
@@ -403,7 +403,7 @@ jobs:
     needs: risk-profile
     if: needs.risk-profile.outputs.needs_action_smoke == 'true'
     name: ci / test-action
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
@@ -428,7 +428,7 @@ jobs:
     needs: risk-profile
     if: needs.risk-profile.outputs.needs_docs == 'true'
     name: ci / docs-build
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
@@ -463,7 +463,7 @@ jobs:
     needs: risk-profile
     if: needs.risk-profile.outputs.needs_accessibility == 'true'
     name: ci / accessibility
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
@@ -495,7 +495,7 @@ jobs:
     needs: risk-profile
     if: needs.risk-profile.outputs.needs_accessibility == 'true'
     name: ci / qa-e2e
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
@@ -539,7 +539,7 @@ jobs:
     needs: risk-profile
     if: needs.risk-profile.outputs.needs_visual == 'true'
     name: ci / visual
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
@@ -572,7 +572,7 @@ jobs:
     # This required context must never be a GitHub-skipped job.
     if: ${{ !cancelled() }}
     name: ci / build
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
@@ -638,7 +638,7 @@ jobs:
     # This required context must never be a GitHub-skipped job.
     if: ${{ !cancelled() }}
     name: ci / verify-dist
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
@@ -670,7 +670,7 @@ jobs:
     # This required context must never be a GitHub-skipped job.
     if: ${{ !cancelled() }}
     name: ci / coverage-gate
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
@@ -756,7 +756,7 @@ jobs:
   mutation:
     needs: risk-profile
     name: ci / mutation
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 90
     if: needs.risk-profile.outputs.needs_mutation == 'true' && github.event_name == 'workflow_dispatch' && inputs.run_mutation == true
     steps:
@@ -787,7 +787,7 @@ jobs:
     needs: risk-profile
     if: needs.risk-profile.outputs.needs_security == 'true'
     name: ci / security
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
@@ -807,7 +807,7 @@ jobs:
   sbom:
     needs: risk-profile
     name: ci / sbom
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     if: needs.risk-profile.outputs.needs_sbom == 'true' && github.ref == 'refs/heads/main'
     steps:

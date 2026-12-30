@@ -33,7 +33,7 @@ concurrency:
 
 jobs:
   benchmark:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 30
     env:
       DATABASE_URL: postgresql://boardreadyops@127.0.0.1:5432/boardreadyops_load
