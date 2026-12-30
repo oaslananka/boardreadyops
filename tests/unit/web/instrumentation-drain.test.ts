@@ -1,10 +1,10 @@
 import { readFileSync } from "node:fs";
-import { createRequire } from "node:module";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { onRequestError, register } from "../../../apps/web/instrumentation.js";
 import { sentryErrorOptions } from "../../../apps/web/lib/sentry-options.js";
+import { loadSentryPrivacySdk } from "../../../apps/web/tests/fixtures/sentry-privacy-sdk.mjs";
 
-const sentry = createRequire(new URL("../../../apps/web/package.json", import.meta.url))("@sentry/nextjs");
+const { sdk: sentry } = loadSentryPrivacySdk();
 
 const originalDsn = process.env.SENTRY_DSN;
 const originalRuntime = process.env.NEXT_RUNTIME;

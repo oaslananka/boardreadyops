@@ -1,11 +1,9 @@
 import assert from "node:assert/strict";
-import { createRequire } from "node:module";
 import { rememberFrameworkRoute, sentryErrorOptions } from "../../../apps/web/lib/sentry-options.ts";
+import { loadSentryPrivacySdk } from "../../../apps/web/tests/fixtures/sentry-privacy-sdk.mjs";
 
-const require = createRequire(new URL("../../../apps/web/package.json", import.meta.url));
 const runtime = process.argv[2];
 const expectedEntry = { node: "index.server.js", edge: "edge/index.js", browser: "index.client.js" }[runtime];
-assert.ok(require.resolve("@sentry/nextjs").replaceAll("\\", "/").endsWith(expectedEntry));
 
 // All SDK envelopes are captured in memory. The DSN is synthetic and cannot identify a project.
 const envelopes = [];
@@ -39,8 +37,9 @@ if (runtime === "browser") {
   }
 }
 process.env.SENTRY_NAME = "private-host-marker";
-const Sentry = require("@sentry/nextjs");
-assert.equal(require("@sentry/nextjs/package.json").version, "11.29.0");
+const { sdk: Sentry, entry, version } = loadSentryPrivacySdk();
+assert.ok(entry.replaceAll("\\", "/").endsWith(expectedEntry));
+assert.equal(version, "11.29.0");
 assert.equal(Sentry.getClient(), undefined);
 const options = sentryErrorOptions("https://synthetic@example.invalid/1", "privacy-test");
 const original = {
