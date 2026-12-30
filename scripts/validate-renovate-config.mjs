@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 
 const RENOVATE_VALIDATOR_IMAGE =
-  "renovate/renovate:44.264.1@sha256:35777dd4aa87beee05ba64c7728a2c5e3c70687fdb654909710bac93c697efd1";
+  "renovate/renovate:45.49.5@sha256:cd9a8a3b2861a6688f5928a51aa738db8c176af8b16143d30d5c4b35b4b79c20";
 
 const args = [
   "run",
