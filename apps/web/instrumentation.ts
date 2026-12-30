@@ -1,5 +1,5 @@
 import * as Sentry from "@sentry/nextjs";
-import { sentryErrorOptions } from "./lib/sentry-options.js";
+import { rememberFrameworkRoute, sentryErrorOptions } from "./lib/sentry-options.js";
 
 /**
  * Opt-in only: Sentry stays uninitialized (and sends nothing) unless SENTRY_DSN
@@ -34,4 +34,7 @@ export async function register(): Promise<void> {
 // Captures errors from Server Components, Route Handlers, and middleware.
 // Sentry.captureRequestError is a documented no-op when Sentry was never
 // initialized above, so this is safe to export unconditionally.
-export const onRequestError = Sentry.captureRequestError;
+export const onRequestError: typeof Sentry.captureRequestError = (error, request, context) => {
+  if (Sentry.getClient()) rememberFrameworkRoute(error, context.routePath);
+  Sentry.captureRequestError(error, request, context);
+};

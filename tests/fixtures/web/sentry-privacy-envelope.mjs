@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
-import { sentryErrorOptions } from "../../../apps/web/lib/sentry-options.ts";
+import { rememberFrameworkRoute, sentryErrorOptions } from "../../../apps/web/lib/sentry-options.ts";
 
 const require = createRequire(new URL("../../../apps/web/package.json", import.meta.url));
 const runtime = process.argv[2];
@@ -45,20 +45,67 @@ assert.equal(Sentry.getClient(), undefined);
 const options = sentryErrorOptions("https://synthetic@example.invalid/1", "privacy-test");
 const original = {
   request: { method: "GET", url: "https://example.invalid/private-path-marker", data: "private-body-marker" },
-  contexts: { nextjs: { router_path: "/boards/[id]", request_path: "/boards/private-path-marker" } },
+  contexts: {
+    nextjs: {
+      router_path: "/boards/[id]",
+      request_path: "/boards/private-path-marker",
+      arbitrary: { value: "private-extra-marker" },
+    },
+    runtime: { name: "synthetic" },
+  },
   user: { id: "private-explicit-user-marker" },
   server_name: "private-host-marker",
   breadcrumbs: [{ message: "private-breadcrumb-marker" }],
   transaction: "/boards/private-path-marker",
 };
 const copy = structuredClone(original);
-const sanitized = options.beforeSend(original, {});
+const untrusted = options.beforeSend(original, {});
 assert.deepEqual(original, copy, "beforeSend must not mutate the original event or nested contexts");
+assert.deepEqual(untrusted, { request: { method: "GET" }, contexts: { runtime: { name: "synthetic" } } });
+const trustedError = new Error("safe route provenance");
+rememberFrameworkRoute(trustedError, "/boards/[id]");
+const sanitized = options.beforeSend(original, { originalException: trustedError });
+assert.deepEqual(original, copy);
 assert.deepEqual(sanitized, {
   request: { method: "GET" },
-  contexts: { nextjs: { router_path: "/boards/[id]" } },
+  contexts: { runtime: { name: "synthetic" }, nextjs: { router_path: "/boards/[id]" } },
   transaction: "GET /boards/[id]",
 });
+for (const route of [
+  "https://user:private-auth-marker@example.invalid/boards",
+  "/boards?id=private-query-marker",
+  "/boards#private-path-marker",
+  "/boards/%70rivate-path-marker",
+  "/boards/\nprivate-path-marker",
+  "/boards/private-path-marker\n",
+  "/boards/private-path-marker\u2028",
+  "//private-path-marker",
+  "/boards/[invalid syntax]",
+  `/${"x".repeat(256)}`,
+]) {
+  const invalid = new Error("invalid route");
+  rememberFrameworkRoute(invalid, route);
+  assert.deepEqual(
+    options.beforeSend(
+      {
+        ...original,
+        request: { method: "private-method-marker" },
+        contexts: { nextjs: { router_path: route, arbitrary: { raw: "private-extra-marker" } } },
+      },
+      { originalException: invalid },
+    ),
+    { contexts: {} },
+  );
+}
+for (const validRoute of ["/", "/boards", "/boards/[id]", "/docs/[...slug]", "/docs/[[...slug]]"]) {
+  const validError = new Error("valid template");
+  rememberFrameworkRoute(validError, validRoute);
+  assert.equal(options.beforeSend(original, { originalException: validError }).contexts.nextjs.router_path, validRoute);
+}
+const reusedError = new Error("ambiguous router template");
+rememberFrameworkRoute(reusedError, "/boards/[id]");
+rememberFrameworkRoute(reusedError, "/reports/[id]");
+assert.deepEqual(options.beforeSend(original, { originalException: reusedError }), untrusted);
 Sentry.init({
   ...options,
   transport: () => ({
@@ -113,7 +160,8 @@ Sentry.withScope((scope) => {
     },
   });
   if (runtime === "browser") Sentry.captureException(error);
-  else
+  else {
+    rememberFrameworkRoute(error, "/api/board/[id]");
     Sentry.captureRequestError(
       error,
       { path: "/api/board/private-path-marker?custom=private-query-marker", method: "POST", headers },
@@ -124,14 +172,29 @@ Sentry.withScope((scope) => {
         renderSource: "react-server-components",
       },
     );
+  }
+});
+Sentry.withScope((scope) => {
+  scope.setContext("nextjs", {
+    router_path: "https://user:private-auth-marker@example.invalid/path?secret=private-query-marker",
+    unknown_nested: { value: "private-extra-marker" },
+  });
+  scope.setSDKProcessingMetadata({ normalizedRequest: { method: "private-method-marker", headers, url } });
+  Sentry.captureException(new Error("safe-untrusted-context-error"));
 });
 assert.equal(await Sentry.flush(5_000), true);
 const events = envelopes
   .flatMap(([, items]) => items)
   .filter(([header]) => header.type === "event")
   .map(([, event]) => event);
-assert.equal(events.length, 1);
-const [event] = events;
+assert.equal(events.length, 2);
+const event = events.find((item) => item.exception?.values?.[0]?.value === "safe-synthetic-error");
+const untrustedEvent = events.find((item) => item.exception?.values?.[0]?.value === "safe-untrusted-context-error");
+assert.ok(event);
+assert.ok(untrustedEvent);
+assert.equal(untrustedEvent.contexts?.nextjs, undefined);
+assert.equal(untrustedEvent.transaction, undefined);
+assert.equal(untrustedEvent.request, undefined);
 assert.equal(event.exception?.values?.[0]?.value, "safe-synthetic-error");
 assert.ok(event.exception?.values?.[0]?.stacktrace?.frames?.length > 0);
 assert.equal(event.tags?.["safe-tag"], "safe-value");
@@ -150,6 +213,8 @@ for (const secret of [
   "private-explicit-user-marker",
   "private-breadcrumb-marker",
   "private-host-marker",
+  "private-extra-marker",
+  "private-method-marker",
 ]) {
   assert.ok(!serialized.includes(secret), `event exposed ${secret}`);
 }

@@ -269,7 +269,8 @@ configuration explicitly disables all current collection categories (including
 previously allowed GraphQL/stack-variable context), raw request data, user IDs,
 hostname, breadcrumbs, and source context lines. It retains exception messages,
 types, stack locations, environment, safe tags, and the parameterized Next.js
-route. Error messages and ordinary SDK runtime metadata are still part of error
+route only from the framework's error hook (not arbitrary SDK context). Unsupported
+route-template syntax and nonstandard HTTP methods are omitted. Error messages and ordinary SDK runtime metadata are still part of error
 reporting: applications should never put secrets in errors or tags. The
 exhaustive type check requires a new privacy choice if the SDK adds a collection
 category. There is no outbound trace propagation.
