@@ -85,7 +85,7 @@ export default sentryOrg && sentryProject && sentryAuthToken
       authToken: sentryAuthToken,
       silent: !process.env.CI,
       widenClientFileUpload: false,
-      disableLogger: true,
+      bundleSizeOptimizations: { excludeDebugStatements: true },
       telemetry: false,
     })
   : nextConfig;

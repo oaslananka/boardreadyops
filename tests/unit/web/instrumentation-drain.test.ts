@@ -1,6 +1,9 @@
 import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { register } from "../../../apps/web/instrumentation.js";
+
+const sentry = createRequire(new URL("../../../apps/web/package.json", import.meta.url))("@sentry/nextjs");
 
 const originalDsn = process.env.SENTRY_DSN;
 const originalRuntime = process.env.NEXT_RUNTIME;
@@ -31,7 +34,9 @@ describe("rolling-web termination readiness", () => {
       return process;
     });
 
+    expect(sentry.getClient()).toBeUndefined();
     await register();
+    expect(sentry.getClient()).toBeUndefined();
 
     expect(handlers.has("SIGTERM")).toBe(true);
     expect(handlers.has("SIGINT")).toBe(true);
@@ -48,6 +53,14 @@ describe("rolling-web termination readiness", () => {
     await register();
 
     expect(once).not.toHaveBeenCalled();
+  });
+
+  it("never initializes a browser client, even when a synthetic DSN is configured", async () => {
+    process.env.SENTRY_DSN = "https://synthetic@example.invalid/1";
+    process.env.NEXT_RUNTIME = "browser";
+    expect(sentry.getClient()).toBeUndefined();
+    await register();
+    expect(sentry.getClient()).toBeUndefined();
   });
 
   it("makes container readiness depend on the actual readiness endpoint", () => {
