@@ -26,16 +26,31 @@ describe("merge gates", () => {
       automergeType?: string;
       platformAutomerge?: boolean;
       automergeStrategy?: string;
-      packageRules: Array<{ automerge?: boolean; dependencyDashboardApproval?: boolean }>;
+      packageRules: Array<{
+        description?: string;
+        automerge?: boolean;
+        dependencyDashboardApproval?: boolean;
+        matchUpdateTypes?: string[];
+      }>;
     };
     expect(existsSync(".mergify.yml")).toBe(false);
     expect(renovate.automerge).toBe(true);
     expect(renovate.automergeType).toBe("pr");
     expect(renovate.platformAutomerge).toBe(true);
     expect(renovate.automergeStrategy).toBe("squash");
+    const reviewDescriptions = [
+      "Require dashboard approval for major replacements of audited transitive compatibility overrides.",
+      "Review Puppeteer major changes together with the audited Pa11y browser stack.",
+    ];
+    const reviewedRules = renovate.packageRules.filter((rule) => rule.dependencyDashboardApproval === true);
+    expect(reviewedRules.map((rule) => rule.description)).toEqual(reviewDescriptions);
     for (const rule of renovate.packageRules) {
       expect(rule.automerge).not.toBe(false);
-      expect(rule.dependencyDashboardApproval).toBeUndefined();
+      if (reviewedRules.includes(rule)) {
+        expect(rule.matchUpdateTypes).toEqual(["major"]);
+      } else {
+        expect(rule.dependencyDashboardApproval).toBeUndefined();
+      }
     }
   });
 
