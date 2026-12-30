@@ -1,3 +1,9 @@
+# GitHub-hosted Ubuntu 26.04 is GA, but actionlint v1.7.12's built-in
+# runner list does not know this exact label yet (rhysd/actionlint#682).
+# Extend the known-label schema only; remove once upstream supports it.
+self-hosted-runner:
+  labels:
+    - ubuntu-26.04
 paths:
   .github/workflows/synthetic-target-repository-canary.yml:
     ignore:
