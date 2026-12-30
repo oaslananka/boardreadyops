@@ -4,6 +4,18 @@ All notable changes to BoardReadyOps are recorded here.
 
 ## Unreleased
 
+## [1.79.2](https://github.com/oaslananka/boardreadyops/compare/v1.79.1...v1.79.2) (2026-12-30)
+
+
+### Bug Fixes
+
+* check pinned images structurally instead of literal versions ([#1854](https://github.com/oaslananka/boardreadyops/issues/1854)) ([bb9b7de](https://github.com/oaslananka/boardreadyops/commit/bb9b7de3a37f46e7d3aaa04a1aec85b974ee34e2))
+* **cloud:** fence undelivered superseded workflow dispatch ([#1857](https://github.com/oaslananka/boardreadyops/issues/1857)) ([1850762](https://github.com/oaslananka/boardreadyops/commit/1850762f642514bf091e866fefb591ecaf0f4333))
+* **deps:** remediate tar and minimatch advisories ([#1856](https://github.com/oaslananka/boardreadyops/issues/1856)) ([360bb27](https://github.com/oaslananka/boardreadyops/commit/360bb27e80fd4c991b01da267b7187a45b6da11a))
+* **deps:** review incompatible transitive major overrides ([#1859](https://github.com/oaslananka/boardreadyops/issues/1859)) ([565a772](https://github.com/oaslananka/boardreadyops/commit/565a772f3c3e21a34b0adc05c49cdb4312e40901))
+* **deps:** update dependency stripe to v23 ([#1851](https://github.com/oaslananka/boardreadyops/issues/1851)) ([a6f16a4](https://github.com/oaslananka/boardreadyops/commit/a6f16a49ea3d73ac6354d7c858687af8b0d6c643))
+* **web:** send the BOM the settings name to the browser check ([#1826](https://github.com/oaslananka/boardreadyops/issues/1826)) ([0c0b1db](https://github.com/oaslananka/boardreadyops/commit/0c0b1dbfdbf5e2e500f410979e1efedf76e392dc))
+
 ## [1.79.1](https://github.com/oaslananka/boardreadyops/compare/v1.79.0...v1.79.1) (2026-12-25)
 
 
