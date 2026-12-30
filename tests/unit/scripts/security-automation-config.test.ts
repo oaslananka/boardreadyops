@@ -134,7 +134,11 @@ function renovateValidatorPinErrors(validator: string, manager: PinManager): str
     errors.push("multiple divergent Renovate validator image references");
   }
   const reference = references[0] ?? "";
-  const [tag, digest] = reference.split("@");
+  const parts = reference.split("@");
+  const [tag, digest] = parts;
+  if (parts.length !== 2) {
+    errors.push("Renovate validator reference must be exactly <tag>@<digest> with one @ separator");
+  }
   if (!tag || !/^\d+\.\d+\.\d+$/u.test(tag)) {
     errors.push("Renovate validator must use an exact release tag, not a floating or partial tag");
   }
@@ -547,8 +551,9 @@ describe("dependency and security automation configuration", () => {
       }),
     ).not.toEqual([]);
 
-    // Renovate validator: floating tag, missing/short digest, divergent duplicate
-    // references, and a manager that captures a different tag/digest are all rejected.
+    // Renovate validator: floating tag, missing/short digest, a malformed extra segment
+    // after the digest, divergent duplicate references, and a manager that captures a
+    // different tag/digest are all rejected.
     expect(renovateValidatorPinErrors(validValidator.replace("99.0.0", "latest"), validatorManager ?? {})).not.toEqual(
       [],
     );
@@ -559,6 +564,12 @@ describe("dependency and security automation configuration", () => {
     expect(
       renovateValidatorPinErrors(
         validValidator.replace(`sha256:${"b".repeat(64)}`, `sha256:${"b".repeat(63)}`),
+        validatorManager ?? {},
+      ),
+    ).not.toEqual([]);
+    expect(
+      renovateValidatorPinErrors(
+        validValidator.replace(`@sha256:${"b".repeat(64)}"`, `@sha256:${"b".repeat(64)}@extra"`),
         validatorManager ?? {},
       ),
     ).not.toEqual([]);
