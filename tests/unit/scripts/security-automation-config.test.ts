@@ -454,6 +454,7 @@ describe("dependency and security automation configuration", () => {
         "ws@>=7 <7.5.14",
       ],
       matchUpdateTypes: ["major"],
+      minimumReleaseAge: "14 days",
       dependencyDashboardApproval: true,
     });
     expect(byDescription("Review Puppeteer major changes together with the audited Pa11y browser stack.")).toEqual({
@@ -463,6 +464,7 @@ describe("dependency and security automation configuration", () => {
       matchFileNames: ["/^package\\.json$/"],
       matchDepNames: ["puppeteer"],
       matchUpdateTypes: ["major"],
+      minimumReleaseAge: "14 days",
       dependencyDashboardApproval: true,
     });
     expect(
@@ -775,11 +777,11 @@ describe("dependency and security automation configuration", () => {
     );
     expect(packageSelectorRules).not.toHaveLength(0);
     for (const rule of packageSelectorRules) {
-      // The two exact dashboard-only major rules inherit the existing global
+      // The two exact dashboard-only major rules repeat the existing global
       // 14-day major quarantine; neither may reduce it with a selector override.
       if (rule.dependencyDashboardApproval === true) {
         expect(rule.matchUpdateTypes).toEqual(["major"]);
-        expect(rule.minimumReleaseAge).toBeUndefined();
+        expect(rule.minimumReleaseAge).toBe("14 days");
       } else {
         expect(rule.minimumReleaseAge).toBe("7 days");
       }
