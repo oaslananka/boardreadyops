@@ -24,9 +24,6 @@ minimumReleaseAgeExclude:
   # GHSA-p9q2-3w37-w9wr: first patched minimatch and its required helper; remove after 2027-01-01 21:29 UTC.
   - 'minimatch@11.0.25'
   - '@isaacs/nonrecursive-glob-match@1.1.13'
-  # Exact newly required transitive versions in patched glob 14.
-  - '@isaacs/nonrecursive-glob-match@1.0.1'
-  - 'path-scurry@3.0.0'
   # Security advisory fixes from latest OSV scan. Review exclusions after normal age window.
   - 'fast-uri@3.1.9'
   - 'body-parser@2.4.0'
@@ -90,8 +87,9 @@ overrides:
   diff@>=6.0.0 <8.0.3: '>=8.0.3'
   esbuild@<=0.24.2: '>=0.25.0'
   # Oct 29 OSV DoS advisories: avoid the vulnerable glob 13/minimatch 10 tree.
-  # CVE-2026-137196: patched ignore-pattern expansion limit.
-  glob@>=10.0.0 <14.0.6: 14.0.7
+  # CVE-2026-137196, CVE-2026-162277, CVE-2026-162274, CVE-2026-162270: patched ignore handling.
+  # The last advisory has no fixed 14.x release; security transition to the aged 15.x release.
+  glob@>=10.0.0 <15.0.10: 15.0.10
   # CVE-2026-137197: first patched release in the 7.x line.
   'cross-spawn@>=7.0.0 <7.1.1': 7.1.1
   # Keep the existing minimatch policy at the patched release floor.
@@ -124,8 +122,9 @@ overrides:
   # GHSA-f763-mv98-7rv9 (CVE-2026-139877): SQL injection under NO_BACKSLASH_ESCAPES.
   mysql2@<3.25.0: 3.25.0
   valibot: 1.4.2
-  # GHSA-37g9-w4hg-h9qr: preserve each ws major.
-  ws@>=7 <7.5.14: 7.5.14
-  ws@>=8 <8.23.0: 8.23.0
+  # GHSA-37g9-w4hg-h9qr, GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr: preserve each ws major.
+  # Upstream 7.5.16/8.23.4 also fix GHSA-8862-65x6-997w and GHSA-25qv-j4h4-x525.
+  ws@>=7 <7.5.16: 7.5.16
+  ws@>=8 <8.23.4: 8.23.4
   # GHSA-6jpm-p5cq-9q44.
   terser@>=5 <5.51.3: 5.51.4

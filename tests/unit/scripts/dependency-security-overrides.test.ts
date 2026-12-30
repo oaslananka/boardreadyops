@@ -10,14 +10,14 @@ type WorkspacePolicy = {
 describe("dependency security overrides", () => {
   it.each([
     ["cross-spawn", "cross-spawn@>=7.0.0 <7.1.1", 7, 1, 1],
-    ["glob", "glob@>=10.0.0 <14.0.6", 14, 0, 6],
+    ["glob", "glob@>=10.0.0 <15.0.10", 15, 0, 10],
     ["minimatch", "minimatch@>=10.0.0 <11.0.25", 11, 0, 25],
     ["semver", "semver@>=7.0.0 <7.8.6", 7, 8, 6],
     ["vite", "vite@^8.0.0", 8, 2, 5],
     ["fast-xml-parser", "fast-xml-parser@>=5 <5.12.1", 5, 12, 1],
     ["terser", "terser@>=5 <5.51.3", 5, 51, 3],
-    ["ws", "ws@>=7 <7.5.14", 7, 5, 14],
-    ["ws", "ws@>=8 <8.23.0", 8, 23, 0],
+    ["ws", "ws@>=7 <7.5.16", 7, 5, 16],
+    ["ws", "ws@>=8 <8.23.4", 8, 23, 4],
   ] as const)("keeps resolved %s on its patched version floor", async (name, selector, major, minor, patch) => {
     const workspace = yaml.load(await readFile("pnpm-workspace.yaml", "utf8")) as WorkspacePolicy;
     const lockfile = yaml.load(await readFile("pnpm-lock.yaml", "utf8")) as WorkspacePolicy & {
