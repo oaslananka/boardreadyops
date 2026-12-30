@@ -129,7 +129,7 @@ jobs:
       # Install pinned trusted tooling from BoardReadyOps, not from the
       # target repository's untrusted branch or default branch.
       - name: Check out trusted runner tooling
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: oaslananka/boardreadyops
           ref: f942b9a4aa881ad0e8b868cb4922fc3e9f91652b
@@ -159,7 +159,7 @@ jobs:
           printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
 
       - name: Check out exact target commit
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.head_sha }}
           persist-credentials: false
@@ -858,7 +858,7 @@ jobs:
             core.setOutput("config_status", file ? "found" : "missing");
 
       - name: Check out verified BoardReadyOps release
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: oaslananka/boardreadyops
           ref: ce925376bd71daf7e07f31fb1bb19a8bde30b172 # v1.24.1
