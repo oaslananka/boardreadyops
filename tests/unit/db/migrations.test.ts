@@ -184,6 +184,7 @@ describe("BoardReadyOps Cloud migrations", () => {
       "0130_completed_safe_mode_check_run_reconciliation.sql",
       "0131_customer_webhook_queue_priority.sql",
       "0132_platform_users.sql",
+      "0133_guarded_workflow_dispatch_start.sql",
     ]);
   });
 
