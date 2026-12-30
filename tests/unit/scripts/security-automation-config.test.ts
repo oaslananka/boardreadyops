@@ -849,7 +849,7 @@ describe("dependency and security automation configuration", () => {
       "'qs@>=6.7.0 <6.16.1':",
       "js-yaml@>=4 <4.3.2:",
       "linkify-it@>=5 <5.0.2:",
-      "minimatch@>=10.0.0 <11.0.10:",
+      "minimatch@>=10.0.0 <11.0.25:",
       "'cross-spawn@>=7.0.0 <7.1.1':",
       "'semver@>=7.0.0 <7.8.6':",
       "vite@^8.0.0:",

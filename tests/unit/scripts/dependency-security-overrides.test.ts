@@ -11,7 +11,7 @@ describe("dependency security overrides", () => {
   it.each([
     ["cross-spawn", "cross-spawn@>=7.0.0 <7.1.1", 7, 1, 1],
     ["glob", "glob@>=10.0.0 <14.0.6", 14, 0, 6],
-    ["minimatch", "minimatch@>=10.0.0 <11.0.10", 11, 0, 10],
+    ["minimatch", "minimatch@>=10.0.0 <11.0.25", 11, 0, 25],
     ["semver", "semver@>=7.0.0 <7.8.6", 7, 8, 6],
     ["vite", "vite@^8.0.0", 8, 2, 5],
     ["fast-xml-parser", "fast-xml-parser@>=5 <5.12.1", 5, 12, 1],
@@ -42,19 +42,24 @@ describe("dependency security overrides", () => {
     const web = JSON.parse(await readFile("apps/web/package.json", "utf8")) as {
       dependencies?: Record<string, string>;
     };
+    const workspace = yaml.load(await readFile("pnpm-workspace.yaml", "utf8")) as WorkspacePolicy;
     const lockfile = yaml.load(await readFile("pnpm-lock.yaml", "utf8")) as {
       packages?: Record<string, unknown>;
     };
     const meetsFloor = (version: string) => {
       expect(version).toMatch(/^8\.\d+\.\d+$/u);
       const [, minor = 0, patch = 0] = version.split(".").map(Number);
-      expect(minor > 0 || patch >= 4).toBe(true);
+      // GHSA-q375-c72j-q2hj and GHSA-h4px-73qx-fmc4: 8.2.1 is not sufficient.
+      expect(minor > 2 || (minor === 2 && patch >= 2)).toBe(true);
     };
     const declared = web.dependencies?.tar ?? "";
     meetsFloor(declared);
     const resolved = Object.keys(lockfile.packages ?? {}).filter((key) => key.startsWith("tar@"));
     expect(resolved).toContain(`tar@${declared}`);
     for (const key of resolved) meetsFloor(key.slice("tar@".length));
+    for (const entry of workspace.minimumReleaseAgeExclude ?? []) {
+      if (entry.startsWith("tar@")) meetsFloor(entry.slice("tar@".length));
+    }
   });
 
   it("keeps all resolved Hono Node Server packages on the patched 2.1 line", async () => {
