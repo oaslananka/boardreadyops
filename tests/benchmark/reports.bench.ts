@@ -1,4 +1,4 @@
-import { bench, describe } from "vitest";
+import { describe } from "vitest";
 import { buildHardwareImpact } from "../../src/core/diff/hardware-impact.js";
 import { createFinding, summarizeFindings } from "../../src/core/findings.js";
 import type { RunResult } from "../../src/core/result.js";
@@ -6,6 +6,7 @@ import { formatJson } from "../../src/report/json.js";
 import { formatJunit } from "../../src/report/junit.js";
 import { formatMarkdown } from "../../src/report/markdown.js";
 import { formatSarif } from "../../src/report/sarif.js";
+import { benchmarkCase } from "./benchmark-case.js";
 
 const findings = Array.from({ length: 25 }, (_, index) =>
   createFinding({
@@ -57,19 +58,19 @@ const largeResultCandidate: RunResult = {
 };
 
 describe("report formatters", () => {
-  bench("JSON", () => {
+  benchmarkCase("JSON", () => {
     formatJson(result);
   });
-  bench("SARIF", () => {
+  benchmarkCase("SARIF", () => {
     formatSarif(result);
   });
-  bench("Markdown", () => {
+  benchmarkCase("Markdown", () => {
     formatMarkdown(result);
   });
-  bench("JUnit", () => {
+  benchmarkCase("JUnit", () => {
     formatJunit(result);
   });
-  bench("Hardware Change Impact Large Fixture", () => {
+  benchmarkCase("Hardware Change Impact Large Fixture", () => {
     buildHardwareImpact({
       baseline: { status: "available", sha: "a".repeat(40), result: largeResultBaseline },
       candidate: { sha: "b".repeat(40), result: largeResultCandidate },

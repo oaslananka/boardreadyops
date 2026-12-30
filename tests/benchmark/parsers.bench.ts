@@ -1,7 +1,8 @@
-import { bench, describe } from "vitest";
+import { describe } from "vitest";
 import { parseDelimited } from "../../src/bom/loader.js";
 import { normalizeBomRows } from "../../src/bom/normalizer.js";
 import { findSexprLists, parseSexprDocument, sexprChildValue } from "../../src/kicad/sexpr.js";
+import { benchmarkCase } from "./benchmark-case.js";
 
 const FOOTPRINT_COUNT = 300;
 const BOM_ROW_COUNT = 500;
@@ -43,11 +44,11 @@ const parsedPcb = parseSexprDocument(pcbText);
 const bomRecords = parseDelimited(bomText);
 
 describe("kicad s-expression parsing", () => {
-  bench(`parse PCB document (${FOOTPRINT_COUNT} footprints)`, () => {
+  benchmarkCase(`parse PCB document (${FOOTPRINT_COUNT} footprints)`, () => {
     parseSexprDocument(pcbText);
   });
 
-  bench(`query footprint layers (${FOOTPRINT_COUNT} footprints)`, () => {
+  benchmarkCase(`query footprint layers (${FOOTPRINT_COUNT} footprints)`, () => {
     for (const footprint of findSexprLists(parsedPcb, "footprint")) {
       sexprChildValue(footprint, "layer");
     }
@@ -55,11 +56,11 @@ describe("kicad s-expression parsing", () => {
 });
 
 describe("BOM parsing", () => {
-  bench(`parse delimited CSV (${BOM_ROW_COUNT} rows)`, () => {
+  benchmarkCase(`parse delimited CSV (${BOM_ROW_COUNT} rows)`, () => {
     parseDelimited(bomText);
   });
 
-  bench(`normalize BOM rows (${BOM_ROW_COUNT} rows)`, () => {
+  benchmarkCase(`normalize BOM rows (${BOM_ROW_COUNT} rows)`, () => {
     normalizeBomRows(bomRecords, "bom.csv");
   });
 });
