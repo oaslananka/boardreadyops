@@ -196,7 +196,7 @@
     "lighthouse": "13.5.0",
     "lint-staged": "17.3.0",
     "mustache": "4.2.0",
-    "pa11y": "9.1.1",
+    "pa11y": "10.0.0",
     "pg": "8.23.1",
     "picocolors": "1.1.1",
     "picomatch": "4.0.7",
