@@ -98,48 +98,68 @@ def wait_until(happened, seconds: float = 15) -> bool:
 
 class ProcessStateProbe(unittest.TestCase):
     def test_disappearing_process_is_not_running(self) -> None:
-        with mock.patch.object(sys, "platform", "linux"), mock.patch.object(os, "kill"):
-            with mock.patch.object(Path, "is_file", autospec=True, return_value=True) as available:
-                for error in (FileNotFoundError(2, "No such file"), ProcessLookupError(3, "No such process")):
-                    with self.subTest(error=error), mock.patch.object(Path, "read_text", side_effect=error):
-                        self.assertFalse(is_running(1234))
-                self.assertEqual(available.call_args_list, [mock.call(Path("/proc/self/stat"))] * 2)
+        with (
+            mock.patch.object(sys, "platform", "linux"),
+            mock.patch.object(os, "kill"),
+            mock.patch.object(Path, "is_file", autospec=True, return_value=True) as available,
+        ):
+            for error in (FileNotFoundError(2, "No such file"), ProcessLookupError(3, "No such process")):
+                with self.subTest(error=error), mock.patch.object(Path, "read_text", side_effect=error):
+                    self.assertFalse(is_running(1234))
+            self.assertEqual(available.call_args_list, [mock.call(Path("/proc/self/stat"))] * 2)
 
     def test_live_and_zombie_states_remain_distinct(self) -> None:
-        with mock.patch.object(sys, "platform", "linux"), mock.patch.object(os, "kill"):
-            with mock.patch.object(Path, "is_file", return_value=True):
-                for status, running in (("S", True), ("Z", False)):
-                    with self.subTest(status=status), mock.patch.object(Path, "read_text", return_value=f"1234 (child) {status} 1"):
-                        self.assertEqual(is_running(1234), running)
+        with (
+            mock.patch.object(sys, "platform", "linux"),
+            mock.patch.object(os, "kill"),
+            mock.patch.object(Path, "is_file", return_value=True),
+        ):
+            for status, running in (("S", True), ("Z", False)):
+                with self.subTest(status=status), mock.patch.object(Path, "read_text", return_value=f"1234 (child) {status} 1"):
+                    self.assertEqual(is_running(1234), running)
 
     def test_unexpected_process_state_error_is_not_hidden(self) -> None:
-        with mock.patch.object(sys, "platform", "linux"), mock.patch.object(os, "kill"):
-            with mock.patch.object(Path, "is_file", return_value=True):
-                with mock.patch.object(Path, "read_text", side_effect=PermissionError(13, "Permission denied")):
-                    with self.assertRaises(PermissionError):
-                        is_running(1234)
+        with (
+            mock.patch.object(sys, "platform", "linux"),
+            mock.patch.object(os, "kill"),
+            mock.patch.object(Path, "is_file", return_value=True),
+            mock.patch.object(Path, "read_text", side_effect=PermissionError(13, "Permission denied")),
+            self.assertRaises(PermissionError),
+        ):
+            is_running(1234)
 
     def test_other_posix_uses_signal_probe_without_procfs(self) -> None:
-        with mock.patch.object(sys, "platform", "darwin"), mock.patch.object(os, "kill") as probe:
-            with mock.patch.object(Path, "is_file") as available, mock.patch.object(Path, "read_text") as read:
-                self.assertTrue(is_running(1234))
-                probe.assert_called_once_with(1234, 0)
-                available.assert_not_called()
-                read.assert_not_called()
+        with (
+            mock.patch.object(sys, "platform", "darwin"),
+            mock.patch.object(os, "kill") as probe,
+            mock.patch.object(Path, "is_file") as available,
+            mock.patch.object(Path, "read_text") as read,
+        ):
+            self.assertTrue(is_running(1234))
+            probe.assert_called_once_with(1234, 0)
+            available.assert_not_called()
+            read.assert_not_called()
 
     def test_linux_without_procfs_uses_signal_probe(self) -> None:
-        with mock.patch.object(sys, "platform", "linux"), mock.patch.object(os, "kill"):
-            with mock.patch.object(Path, "is_file", return_value=False), mock.patch.object(Path, "read_text") as read:
-                self.assertTrue(is_running(1234))
-                read.assert_not_called()
+        with (
+            mock.patch.object(sys, "platform", "linux"),
+            mock.patch.object(os, "kill"),
+            mock.patch.object(Path, "is_file", return_value=False),
+            mock.patch.object(Path, "read_text") as read,
+        ):
+            self.assertTrue(is_running(1234))
+            read.assert_not_called()
 
     def test_initial_signal_probe_detects_disappearance(self) -> None:
-        with mock.patch.object(sys, "platform", "linux"):
-            with mock.patch.object(os, "kill", side_effect=ProcessLookupError(3, "No such process")):
-                with mock.patch.object(Path, "is_file") as available, mock.patch.object(Path, "read_text") as read:
-                    self.assertFalse(is_running(1234))
-                    available.assert_not_called()
-                    read.assert_not_called()
+        with (
+            mock.patch.object(sys, "platform", "linux"),
+            mock.patch.object(os, "kill", side_effect=ProcessLookupError(3, "No such process")),
+            mock.patch.object(Path, "is_file") as available,
+            mock.patch.object(Path, "read_text") as read,
+        ):
+            self.assertFalse(is_running(1234))
+            available.assert_not_called()
+            read.assert_not_called()
 
 
 class InTemporaryFolder(unittest.TestCase):
