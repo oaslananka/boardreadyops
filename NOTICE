@@ -115,7 +115,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 ## (MIT OR CC0-1.0)
 
-- `type-fest@0.7.1`, `type-fest@4.41.0`
+- `type-fest@4.41.0`
   - Description: A collection of essential TypeScript types
   - Homepage: https://github.com/sindresorhus/type-fest#readme
 
@@ -397,6 +397,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 - `web-features@3.40.0`
   - Description: Curated list of Web platform features
   - Homepage: https://github.com/web-platform-dx/web-features#readme
+- `web-vitals@6.2.3`
+  - Description: Easily measure performance metrics in JavaScript
+  - Homepage: https://github.com/GoogleChrome/web-vitals#readme
 - `webdriver-bidi-protocol@0.4.2`, `webdriver-bidi-protocol@0.4.3`
   - Homepage: https://github.com/GoogleChromeLabs/webdriver-bidi-protocol#readme
 
@@ -456,9 +459,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 - `terser@5.51.4`
   - Description: JavaScript parser, mangler/compressor and beautifier toolkit for ES6+
   - Homepage: https://terser.org
-- `webidl-conversions@3.0.1`
-  - Description: Implements the WebIDL algorithms for converting to and from JavaScript values
-  - Homepage: https://github.com/jsdom/webidl-conversions#readme
 
 ## BSD-3-Clause
 
@@ -512,11 +512,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   - Description: Automatic graph layout based on Sugiyama's algorithm. Specialized for data flow diagrams and ports.
   - Homepage: https://github.com/kieler/elkjs#readme
 
-## FSL-1.1-MIT
+## FSL-1.1-Apache-2.0
 
-- `@sentry/cli@2.58.6`
-  - Description: A command line utility to work with Sentry. https://docs.sentry.io/hosted/learn/cli/
-  - Homepage: https://docs.sentry.io/hosted/learn/cli/
+- `sentry@0.50.0`
+  - Description: Sentry CLI - A command-line interface for using Sentry built by robots and humans for robots and humans
+  - Homepage: https://github.com/getsentry/toolkit#readme
 
 ## ISC
 
@@ -1103,7 +1103,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 - `@octokit/types@16.0.0`
   - Description: Shared TypeScript definitions for Octokit projects
   - Homepage: https://github.com/octokit/types.ts#readme
-- `@oxc-project/types@0.143.0`, `@oxc-project/types@0.156.0`
+- `@oxc-project/types@0.143.0`, `@oxc-project/types@0.152.0`, `@oxc-project/types@0.156.0`
   - Description: Types for Oxc AST nodes
   - Homepage: https://oxc.rs
 - `@radix-ui/number@1.1.3`
@@ -1238,53 +1238,56 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 - `@sec-ant/readable-stream@0.4.1`
   - Description: A tiny, zero-dependency yet spec-compliant asynchronous iterator polyfill/ponyfill for ReadableStreams.
   - Homepage: https://github.com/Sec-ant/readable-stream
-- `@sentry/browser@10.76.2`
+- `@sentry/browser@11.29.0`
   - Description: Official Sentry SDK for browsers
   - Homepage: https://github.com/getsentry/sentry-javascript/tree/master/packages/browser
-- `@sentry/browser-utils@10.76.2`
+- `@sentry/browser-utils@11.29.0`
   - Description: Browser Utilities for all Sentry JavaScript SDKs
   - Homepage: https://github.com/getsentry/sentry-javascript/tree/master/packages/browser-utils
-- `@sentry/bundler-plugins@10.76.2`
+- `@sentry/bundler-plugins@11.29.0`
   - Description: Sentry Bundler Plugins
   - Homepage: https://github.com/getsentry/sentry-javascript/tree/main/packages/bundler-plugins
-- `@sentry/conventions@0.16.0`
+- `@sentry/cloudflare@11.29.0`
+  - Description: Official Sentry SDK for Cloudflare Workers and Pages
+  - Homepage: https://github.com/getsentry/sentry-javascript/tree/master/packages/cloudflare
+- `@sentry/conventions@0.16.0`, `@sentry/conventions@0.38.0`
   - Homepage: https://github.com/getsentry/sentry-conventions#readme
-- `@sentry/core@10.76.2`
+- `@sentry/core@10.76.2`, `@sentry/core@11.29.0`
   - Description: Base implementation for all Sentry JavaScript SDKs
   - Homepage: https://github.com/getsentry/sentry-javascript/tree/master/packages/core
-- `@sentry/feedback@10.76.2`
+- `@sentry/feedback@11.29.0`
   - Description: Sentry SDK integration for user feedback
   - Homepage: https://github.com/getsentry/sentry-javascript/tree/master/packages/feedback
-- `@sentry/nextjs@10.76.2`
+- `@sentry/nextjs@11.29.0`
   - Description: Official Sentry SDK for Next.js
   - Homepage: https://github.com/getsentry/sentry-javascript/tree/master/packages/nextjs
-- `@sentry/node@10.76.2`
+- `@sentry/node@10.76.2`, `@sentry/node@11.29.0`
   - Description: Sentry Node SDK using OpenTelemetry for performance instrumentation
   - Homepage: https://github.com/getsentry/sentry-javascript/tree/master/packages/node
 - `@sentry/node-core@10.76.2`
   - Description: Sentry Node-Core SDK
   - Homepage: https://github.com/getsentry/sentry-javascript/tree/master/packages/node-core
-- `@sentry/opentelemetry@10.76.2`
+- `@sentry/opentelemetry@10.76.2`, `@sentry/opentelemetry@11.29.0`
   - Description: Official Sentry utilities for OpenTelemetry
   - Homepage: https://github.com/getsentry/sentry-javascript/tree/master/packages/opentelemetry
-- `@sentry/react@10.76.2`
+- `@sentry/react@11.29.0`
   - Description: Official Sentry SDK for React.js
   - Homepage: https://github.com/getsentry/sentry-javascript/tree/master/packages/react
-- `@sentry/replay@10.76.2`
+- `@sentry/replay@11.29.0`
   - Description: User replays for Sentry
   - Homepage: https://docs.sentry.io/platforms/javascript/session-replay/
-- `@sentry/replay-canvas@10.76.2`
+- `@sentry/replay-canvas@11.29.0`
   - Description: Replay canvas integration
   - Homepage: https://docs.sentry.io/platforms/javascript/session-replay/
-- `@sentry/server-utils@10.76.2`
+- `@sentry/server-runtime-injection@11.29.0`
+  - Description: Runtime diagnostics-channel injection hooks for the Sentry JavaScript SDKs. Must be kept external (not bundled) when bundling a server.
+  - Homepage: https://github.com/getsentry/sentry-javascript/tree/master/packages/server-runtime-injection
+- `@sentry/server-utils@10.76.2`, `@sentry/server-utils@11.29.0`
   - Description: Server Utilities for all Sentry JavaScript SDKs
   - Homepage: https://github.com/getsentry/sentry-javascript/tree/master/packages/server-utils
-- `@sentry/vercel-edge@10.76.2`
+- `@sentry/vercel-edge@11.29.0`
   - Description: Official Sentry SDK for the Vercel Edge Runtime
   - Homepage: https://github.com/getsentry/sentry-javascript/tree/master/packages/vercel-edge
-- `@sentry/webpack-plugin@5.4.1`
-  - Description: Official Sentry Webpack plugin
-  - Homepage: https://github.com/getsentry/sentry-javascript-bundler-plugins/tree/main/packages/webpack-plugin
 - `@shikijs/engine-oniguruma@3.23.0`
   - Description: Engine for Shiki using Oniguruma RegExp engine in WebAssembly
   - Homepage: https://github.com/shikijs/shiki#readme
@@ -1514,7 +1517,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 - `acorn@8.18.0`
   - Description: ECMAScript parser
   - Homepage: https://github.com/acornjs/acorn
-- `agent-base@6.0.2`, `agent-base@7.1.4`, `agent-base@9.0.0`
+- `agent-base@7.1.4`, `agent-base@9.0.0`
   - Description: Turn a function into an `http.Agent` instance
   - Homepage: https://github.com/TooTallNate/proxy-agents#readme
 - `ajv@8.20.0`
@@ -1873,9 +1876,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 - `find-my-way@9.7.0`
   - Description: Crazy fast http radix based router
   - Homepage: https://github.com/delvedor/find-my-way#readme
-- `find-up@5.0.0`
-  - Description: Find a file or directory by walking up parent directories
-  - Homepage: https://github.com/sindresorhus/find-up#readme
 - `flru@1.0.2`
   - Description: A tiny (215B) and fast Least Recently Used (LRU) cache
   - Homepage: https://github.com/lukeed/flru#readme
@@ -1963,7 +1963,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 - `http-proxy-agent@7.0.2`, `http-proxy-agent@9.1.0`
   - Description: An HTTP(s) proxy `http.Agent` implementation for HTTP
   - Homepage: https://github.com/TooTallNate/proxy-agents#readme
-- `https-proxy-agent@5.0.1`, `https-proxy-agent@7.0.6`, `https-proxy-agent@9.1.0`
+- `https-proxy-agent@7.0.6`, `https-proxy-agent@9.1.0`
   - Description: An HTTP(s) proxy `http.Agent` implementation for HTTPS
   - Homepage: https://github.com/TooTallNate/proxy-agents#readme
 - `husky@9.1.7`
@@ -2085,9 +2085,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 - `lint-staged@17.3.0`
   - Description: Lint files staged by git
   - Homepage: https://github.com/lint-staged/lint-staged#readme
-- `locate-path@6.0.0`
-  - Description: Get the first path that exists on disk of multiple paths
-  - Homepage: https://github.com/sindresorhus/locate-path#readme
 - `lodash@4.18.1`
   - Description: Lodash modular utilities.
   - Homepage: https://lodash.com/
@@ -2183,9 +2180,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   - Homepage: https://nextjs.org
 - `next-themes@0.4.6`
   - Homepage: https://github.com/pacocoursey/next-themes#readme
-- `node-fetch@2.7.0`
-  - Description: A light-weight module that brings window.fetch to node.js
-  - Homepage: https://github.com/bitinn/node-fetch
 - `node-releases@2.0.57`
   - Description: Node.js releases data
   - Homepage: https://github.com/chicoxyzzy/node-releases#readme
@@ -2213,18 +2207,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 - `open@8.4.2`
   - Description: Open stuff like URLs, files, executables. Cross-platform.
   - Homepage: https://github.com/sindresorhus/open#readme
-- `oxc-parser@0.143.0`
+- `oxc-parser@0.143.0`, `oxc-parser@0.152.0`
   - Description: Oxc Parser Node API
   - Homepage: https://oxc.rs/docs/guide/usage/parser
 - `oxc-resolver@11.24.2`
   - Description: Oxc Resolver Node API
   - Homepage: https://oxc.rs
-- `p-limit@3.1.0`
-  - Description: Run multiple promise-returning & async functions with limited concurrency
-  - Homepage: https://github.com/sindresorhus/p-limit#readme
-- `p-locate@5.0.0`
-  - Description: Get the first fulfilled promise that satisfies the provided testing function
-  - Homepage: https://github.com/sindresorhus/p-locate#readme
 - `p-map@7.1.1`
   - Description: Map over promises concurrently
   - Homepage: https://github.com/sindresorhus/p-map#readme
@@ -2240,9 +2228,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 - `parseurl@1.3.3`
   - Description: parse a url with memoization
   - Homepage: https://github.com/pillarjs/parseurl#readme
-- `path-exists@4.0.0`
-  - Description: Check if a path exists
-  - Homepage: https://github.com/sindresorhus/path-exists#readme
 - `path-expression-matcher@1.6.2`
   - Description: Efficient path tracking and pattern matching for XML/JSON parsers
   - Homepage: https://github.com/NaturalIntelligence/path-expression-matcher#readme
@@ -2326,9 +2311,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 - `proxy-agent-negotiate@1.1.0`
   - Description: Negotiate/SPNEGO proxy authentication for proxy-agents
   - Homepage: https://github.com/TooTallNate/proxy-agents#readme
-- `proxy-from-env@1.1.0`
-  - Description: Offers getProxyForUrl to get the proxy URL for a URL, respecting the *_PROXY (e.g. HTTP_PROXY) and NO_PROXY environment variables.
-  - Homepage: https://github.com/Rob--W/proxy-from-env#readme
 - `punycode.js@2.3.1`
   - Description: A robust Punycode converter that fully complies to RFC 3492 and RFC 5891, and works on nearly all JavaScript platforms.
   - Homepage: https://mths.be/punycode
@@ -2463,9 +2445,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 - `sql-escaper@1.10.5`
   - Description: 🛡️ Faster SQL escape and format for JavaScript (Node.js, Bun, and Deno).
   - Homepage: https://github.com/mysqljs/sql-escaper#readme
-- `stacktrace-parser@0.1.11`
-  - Description: Parses every stack trace into a nicely formatted array of hashes.
-  - Homepage: https://github.com/errwischt/stacktrace-parser
 - `statuses@2.0.2`
   - Description: HTTP status utility
   - Homepage: https://github.com/jshttp/statuses#readme
@@ -2553,9 +2532,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 - `toidentifier@1.0.1`
   - Description: Convert a string of words to a JavaScript identifier
   - Homepage: https://github.com/component/toidentifier#readme
-- `tr46@0.0.3`
-  - Description: An implementation of the Unicode TR46 spec
-  - Homepage: https://github.com/Sebmaster/tr46.js#readme
 - `tree-kill@1.2.2`
   - Description: kill trees of processes
   - Homepage: https://github.com/pkrumins/node-tree-kill
@@ -2651,9 +2627,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 - `whatwg-mimetype@3.0.0`
   - Description: Parses, serializes, and manipulates MIME types, according to the WHATWG MIME Sniffing Standard
   - Homepage: https://github.com/jsdom/whatwg-mimetype#readme
-- `whatwg-url@5.0.0`
-  - Description: An implementation of the WHATWG URL Standard's URL API and parsing machinery
-  - Homepage: https://github.com/jsdom/whatwg-url#readme
 - `when-exit@2.1.5`
   - Description: Execute a function right before the process, or the browser's tab, is about to exit.
   - Homepage: https://github.com/fabiospampinato/when-exit#readme
@@ -2678,9 +2651,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 - `yargs@17.7.3`, `yargs@18.0.0`
   - Description: yargs the modern, pirate-themed, successor to optimist.
   - Homepage: https://yargs.js.org/
-- `yocto-queue@0.1.0`
-  - Description: Tiny queue data structure
-  - Homepage: https://github.com/sindresorhus/yocto-queue#readme
 - `yoctocolors@2.1.2`
   - Description: The smallest and fastest command-line coloring package on the internet
   - Homepage: https://github.com/sindresorhus/yoctocolors#readme
