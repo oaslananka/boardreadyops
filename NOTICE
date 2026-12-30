@@ -405,8 +405,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 - `@isaacs/nonrecursive-glob-match@1.1.13`
   - Description: a single-path-portion glob matcher not subject to recursive backtracking ReDoS
   - Homepage: https://github.com/isaacs/nonrecursive-glob-match#readme
-- `glob@14.0.7`
-  - Description: the most correct and second fastest glob implementation in JavaScript
+- `glob@15.0.5`
+  - Description: the correct fast glob implementation in JavaScript
   - Homepage: https://github.com/isaacs/node-glob#readme
 - `lru-cache@11.5.2`
   - Description: A cache object that deletes the least-recently-used items.
@@ -420,7 +420,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 - `minipass-flush@1.0.7`
   - Description: A Minipass stream that calls a flush function before emitting 'end'
   - Homepage: https://github.com/isaacs/minipass-flush#readme
-- `path-scurry@3.0.0`
+- `path-scurry@4.1.5`
   - Description: walk paths fast and efficiently
   - Homepage: https://github.com/isaacs/path-scurry#readme
 - `tar@8.2.2`
