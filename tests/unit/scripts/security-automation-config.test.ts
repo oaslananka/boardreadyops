@@ -869,6 +869,18 @@ describe("dependency and security automation configuration", () => {
     expect(securityDocs).not.toContain("intentionally pre-push");
   });
 
+  it("recognizes only the exact GA Ubuntu 26.04 label pending actionlint support", async () => {
+    const config = yaml.load(await repositoryFile(".github/actionlint.yaml"));
+    expect(config).toEqual({
+      "self-hosted-runner": { labels: ["ubuntu-26.04"] },
+      paths: {
+        ".github/workflows/synthetic-target-repository-canary.yml": {
+          ignore: ["workflow_repository", "workflow_sha"],
+        },
+      },
+    });
+  });
+
   it("uses OSV-Scanner as the tokenless dependency vulnerability gate", async () => {
     const packageJson = JSON.parse(await repositoryFile("package.json")) as {
       devDependencies?: Record<string, string>;

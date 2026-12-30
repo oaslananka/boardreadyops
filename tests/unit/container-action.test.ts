@@ -195,7 +195,7 @@ describe("container action release surfaces", () => {
     const resolve = ready.steps.find((step) => step.name === "Resolve package version")?.run ?? "";
     const wait = ready.steps.find((step) => step.name === "Wait for npm package availability")?.run ?? "";
 
-    expect(ready["runs-on"]).toBe("ubuntu-24.04");
+    expect(ready["runs-on"]).toBe("ubuntu-26.04");
     expect(ready["timeout-minutes"]).toBe(18);
     expect(ready.outputs.version).toBe(actionExpression("steps.package.outputs.version"));
     expect(resolve).toContain("GITHUB_EVENT_NAME");
