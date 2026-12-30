@@ -24,9 +24,6 @@ minimumReleaseAgeExclude:
   # GHSA-p9q2-3w37-w9wr: first patched minimatch and its required helper; remove after 2027-01-01 21:29 UTC.
   - 'minimatch@11.0.25'
   - '@isaacs/nonrecursive-glob-match@1.1.13'
-  # Exact newly required transitive versions in patched glob 14.
-  - '@isaacs/nonrecursive-glob-match@1.0.1'
-  - 'path-scurry@3.0.0'
   # Security advisory fixes from latest OSV scan. Review exclusions after normal age window.
   - 'fast-uri@3.1.9'
   - 'body-parser@2.4.0'
@@ -90,8 +87,9 @@ overrides:
   diff@>=6.0.0 <8.0.3: '>=8.0.3'
   esbuild@<=0.24.2: '>=0.25.0'
   # Oct 29 OSV DoS advisories: avoid the vulnerable glob 13/minimatch 10 tree.
-  # CVE-2026-137196, CVE-2026-162277, CVE-2026-162274: patched ignore handling.
-  glob@>=10.0.0 <14.0.9: 14.0.9
+  # CVE-2026-137196, CVE-2026-162277, CVE-2026-162274, CVE-2026-162270: patched ignore handling.
+  # The last advisory has no fixed 14.x release; security transition to the aged 15.x release.
+  glob@>=10.0.0 <15.0.10: 15.0.10
   # CVE-2026-137197: first patched release in the 7.x line.
   'cross-spawn@>=7.0.0 <7.1.1': 7.1.1
   # Keep the existing minimatch policy at the patched release floor.

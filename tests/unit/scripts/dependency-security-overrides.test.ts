@@ -10,7 +10,7 @@ type WorkspacePolicy = {
 describe("dependency security overrides", () => {
   it.each([
     ["cross-spawn", "cross-spawn@>=7.0.0 <7.1.1", 7, 1, 1],
-    ["glob", "glob@>=10.0.0 <14.0.9", 14, 0, 9],
+    ["glob", "glob@>=10.0.0 <15.0.10", 15, 0, 10],
     ["minimatch", "minimatch@>=10.0.0 <11.0.25", 11, 0, 25],
     ["semver", "semver@>=7.0.0 <7.8.6", 7, 8, 6],
     ["vite", "vite@^8.0.0", 8, 2, 5],
