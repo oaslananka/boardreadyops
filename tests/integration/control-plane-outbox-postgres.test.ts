@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { setTimeout as delay } from "node:timers/promises";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { processControlPlaneOutboxEffect } from "../../apps/web/lib/control-plane-outbox-worker.js";
 import { runClaimedOutboxBatch } from "../../apps/web/lib/neon-production-outbox.js";
@@ -7,6 +8,7 @@ import {
   type ControlPlaneOutboxPayload,
   createSqlControlPlaneOutboxStore,
 } from "../../packages/db/src/control-plane-outbox-store.js";
+import type { SqlQueryExecutor } from "../../packages/db/src/lifecycle-store.js";
 import { createPgQueryExecutor } from "../../packages/db/src/pg-executor.js";
 import { getPostgresTestConnectionString } from "../../scripts/postgres-test-contract.mjs";
 
@@ -63,6 +65,7 @@ function payload(
   effectType: ControlPlaneOutboxEffectType,
   id: string,
   executionAttemptId = randomUUID(),
+  commitSha = action.commitSha,
 ): ControlPlaneOutboxPayload {
   if (effectType === "github.check_run.create") {
     return {
@@ -93,7 +96,7 @@ function payload(
     version: 1,
     type: effectType,
     input: {
-      action,
+      action: { ...action, commitSha },
       runId: `run-${id}`,
       idempotencyKey: `release-${id}`,
       githubCheckRunId: 789,
@@ -133,24 +136,31 @@ async function createCheckRunBinding(id: string): Promise<string> {
   return runId;
 }
 
-async function createWorkflowDispatchBinding(id: string, executionAttemptId: string): Promise<string> {
+async function createWorkflowDispatchBinding(
+  id: string,
+  executionAttemptId: string,
+  existingRepositoryId?: string,
+  commitSha = "a".repeat(40),
+): Promise<string> {
   externalIdOffset += 2;
   const installationId = `${testPrefix}-installation-${id}`;
-  const repositoryId = `${testPrefix}-repository-${id}`;
+  const repositoryId = existingRepositoryId ?? `${testPrefix}-repository-${id}`;
   const runId = `run-${id}`;
   const now = at(0).toISOString();
-  await database().query(
-    `insert into installations (
-       id, github_installation_id, account_login, account_type, plan_tier
-     ) values ($1, $2::bigint, $3, 'Organization', 'enterprise')`,
-    [installationId, externalIdSeed + externalIdOffset, `${testPrefix}-${id}`],
-  );
-  await database().query(
-    `insert into repositories (
-       id, installation_id, github_repo_id, owner, name, private, default_branch
-     ) values ($1, $2, $3::bigint, 'octo', $4, false, 'main')`,
-    [repositoryId, installationId, externalIdSeed + externalIdOffset + 1, `repo-${id}`],
-  );
+  if (!existingRepositoryId) {
+    await database().query(
+      `insert into installations (
+         id, github_installation_id, account_login, account_type, plan_tier
+       ) values ($1, $2::bigint, $3, 'Organization', 'enterprise')`,
+      [installationId, externalIdSeed + externalIdOffset, `${testPrefix}-${id}`],
+    );
+    await database().query(
+      `insert into repositories (
+         id, installation_id, github_repo_id, owner, name, private, default_branch
+       ) values ($1, $2, $3::bigint, 'octo', $4, false, 'main')`,
+      [repositoryId, installationId, externalIdSeed + externalIdOffset + 1, `repo-${id}`],
+    );
+  }
   await database().query(
     `insert into release_runs (
        id, repository_id, idempotency_key, commit_sha, ref, trigger_kind,
@@ -159,7 +169,7 @@ async function createWorkflowDispatchBinding(id: string, executionAttemptId: str
        $1, $2, $3, $4, 'refs/heads/main', 'push',
        'queued', $5::timestamptz, $6, $5::timestamptz
      )`,
-    [runId, repositoryId, `${testPrefix}:${runId}`, "a".repeat(40), now, executionAttemptId],
+    [runId, repositoryId, `${testPrefix}:${runId}`, commitSha, now, executionAttemptId],
   );
   await database().query(
     `insert into release_run_attempts (
@@ -180,6 +190,8 @@ async function insertEffect(
     leaseExpiresAt?: Date;
     deliveryStartedAt?: Date;
     availableAt?: Date;
+    repositoryId?: string;
+    commitSha?: string;
   } = {},
 ): Promise<string> {
   const id = `${testPrefix}-${randomUUID()}`;
@@ -189,7 +201,7 @@ async function insertEffect(
   const executionAttemptId = effectType === "github.workflow.dispatch" ? randomUUID() : null;
   let releaseRunId: string | null = null;
   if (executionAttemptId) {
-    releaseRunId = await createWorkflowDispatchBinding(id, executionAttemptId);
+    releaseRunId = await createWorkflowDispatchBinding(id, executionAttemptId, input.repositoryId, input.commitSha);
   } else if (effectType === "github.check_run.create") {
     releaseRunId = await createCheckRunBinding(id);
   }
@@ -209,7 +221,7 @@ async function insertEffect(
       executionAttemptId,
       effectType,
       `${testPrefix}:${id}`,
-      JSON.stringify(payload(effectType, id, executionAttemptId ?? undefined)),
+      JSON.stringify(payload(effectType, id, executionAttemptId ?? undefined, input.commitSha)),
       status,
       now.toISOString(),
       input.attemptCount ?? 0,
@@ -221,6 +233,30 @@ async function insertEffect(
     ],
   );
   return id;
+}
+
+async function supersedeDispatch(
+  outboxId: string,
+  now: Date,
+  queryExecutor: SqlQueryExecutor = database(),
+): Promise<void> {
+  const current = rows(
+    await queryExecutor.query(
+      `select r.id, r.status, r.version, r.execution_attempt_id
+       from control_plane_outbox o join release_runs r on r.id = o.release_run_id
+      where o.id = $1`,
+      [outboxId],
+    ),
+  )[0];
+  const result = rows(
+    await queryExecutor.query(
+      `select transition_outcome from boardreadyops_supersede_release_run_state(
+       $1, $2, $3::bigint, $4, 'newer_commit', $5::timestamptz
+     )`,
+      [current?.id, current?.status, current?.version, current?.execution_attempt_id, now.toISOString()],
+    ),
+  )[0];
+  expect(result?.transition_outcome).toBe("applied");
 }
 
 async function cleanup(): Promise<void> {
@@ -321,6 +357,278 @@ describeDatabase("control-plane PostgreSQL transactional outbox", () => {
     await expect(
       store(new Date(now.valueOf() + 1000)).claimEffects({ workerId: `${testPrefix}-replayed-worker` }),
     ).resolves.toHaveLength(1);
+  });
+
+  it.each(["before_claim", "after_claim"] as const)(
+    "retires a never-delivered superseded workflow %s without a GitHub request or readiness success",
+    async (phase) => {
+      const now = at(5);
+      const outboxId = await insertEffect({ effectType: "github.workflow.dispatch", availableAt: now });
+      const workerId = `${testPrefix}-obsolete-worker`;
+      const outbox = store(now);
+      if (phase === "before_claim") await supersedeDispatch(outboxId, now);
+      const claimed = await outbox.claimEffects({ workerId, limit: 1 });
+      expect(claimed).toHaveLength(1);
+      if (phase === "after_claim") await supersedeDispatch(outboxId, now);
+      const dispatch = vi.fn(async () => ({ workflowDispatchId: "never" }));
+      const effect = claimed[0];
+      if (!effect) throw new Error("expected exactly one claimed workflow effect");
+      const result = await processControlPlaneOutboxEffect(effect, {
+        workerId,
+        outbox,
+        dispatchMode: "github-actions",
+        checkRuns: {
+          ensurePullRequestCheckRun: async () => ({ id: 789 }),
+          completeCheckRun: async () => undefined,
+        },
+        workflowDispatch: { dispatchReleaseRunWorkflow: dispatch },
+      });
+      expect(result.status).toBe("stale");
+      expect(dispatch).not.toHaveBeenCalled();
+      const state = rows(
+        await database().query(
+          `select o.status as effect_status, o.external_result, o.delivery_started_at,
+                o.lease_owner, r.status as run_status, a.status as attempt_status
+           from control_plane_outbox o join release_runs r on r.id = o.release_run_id
+           join release_run_attempts a on a.id = o.execution_attempt_id
+          where o.id = $1`,
+          [outboxId],
+        ),
+      )[0];
+      expect(state).toMatchObject({
+        effect_status: "completed",
+        external_result: { disposition: "skipped_superseded_before_dispatch", deliveryAttempted: false },
+        delivery_started_at: null,
+        lease_owner: null,
+        run_status: "superseded",
+        attempt_status: "superseded",
+      });
+      await expect(outbox.markDeliveryStarted({ outboxId, workerId })).resolves.toBe("stale");
+      await expect(outbox.claimEffects({ workerId, limit: 1 })).resolves.toEqual([]);
+      await expect(outbox.replayEffect({ outboxId })).resolves.toBe("not_replayable");
+    },
+  );
+
+  it("does not retire or resend a delivery that crossed the boundary before supersession", async () => {
+    const now = at(10);
+    const outboxId = await insertEffect({ effectType: "github.workflow.dispatch", availableAt: now });
+    const workerId = `${testPrefix}-inflight-worker`;
+    const outbox = store(now, 1);
+    const [effect] = await outbox.claimEffects({ workerId });
+    if (!effect) throw new Error("expected an in-flight workflow effect");
+    await expect(outbox.markDeliveryStarted({ outboxId, workerId })).resolves.toBe("started");
+    await supersedeDispatch(outboxId, now);
+    await expect(outbox.markDeliveryStarted({ outboxId, workerId })).resolves.toBe("stale");
+    await expect(
+      outbox.completeWorkflowDispatchEffect({
+        effect,
+        workerId,
+        workflowDispatchId: "already-crossed-boundary",
+      }),
+    ).resolves.toBe("stale");
+    const row = rows(
+      await database().query(
+        "select status, delivery_started_at is not null as started, external_result from control_plane_outbox where id = $1",
+        [outboxId],
+      ),
+    )[0];
+    expect(row).toEqual({ status: "leased", started: true, external_result: null });
+    const recovery = store(new Date(now.valueOf() + 2000));
+    await expect(recovery.claimEffects({ workerId: `${testPrefix}-recovery` })).resolves.toEqual([]);
+    expect(
+      rows(await database().query("select status from control_plane_outbox where id = $1", [outboxId]))[0],
+    ).toEqual({ status: "reconciliation_required" });
+  });
+
+  it.each(["supersede_first", "delivery_first"] as const)(
+    "serializes concurrent supersession and delivery start (%s)",
+    async (order) => {
+      const now = at(10),
+        workerId = `${testPrefix}-race-worker`;
+      const outboxId = await insertEffect({ effectType: "github.workflow.dispatch", availableAt: now });
+      const outbox = store(now);
+      await outbox.claimEffects({ workerId });
+      const release = Promise.withResolvers<void>();
+      const firstReady = Promise.withResolvers<number>();
+      const secondReady = Promise.withResolvers<number>();
+      const backendPid = async (tx: SqlQueryExecutor): Promise<number> => {
+        const pid = Number(rows(await tx.query("select pg_backend_pid() as pid"))[0]?.pid);
+        if (!Number.isSafeInteger(pid) || pid <= 0) throw new Error("expected a PostgreSQL backend pid");
+        return pid;
+      };
+      const mark = async (tx: SqlQueryExecutor): Promise<unknown> =>
+        rows(
+          await tx.query(
+            "select boardreadyops_mark_control_plane_outbox_delivery_started($1,$2,$3::timestamptz) as outcome",
+            [outboxId, workerId, now.toISOString()],
+          ),
+        )[0]?.outcome;
+      const first = database().withTransaction(
+        async (tx) => {
+          const pid = await backendPid(tx);
+          if (order === "supersede_first") await supersedeDispatch(outboxId, now, tx);
+          else expect(await mark(tx)).toBe("started");
+          firstReady.resolve(pid);
+          await release.promise;
+        },
+        { statementTimeoutMs: 5000 },
+      );
+      let second: Promise<unknown> | undefined;
+      try {
+        const firstPid = await Promise.race([
+          firstReady.promise,
+          first.then(() => {
+            throw new Error("first transaction exited before locking");
+          }),
+        ]);
+        second = database().withTransaction(
+          async (tx) => {
+            secondReady.resolve(await backendPid(tx));
+            return order === "supersede_first" ? mark(tx) : supersedeDispatch(outboxId, now, tx);
+          },
+          { statementTimeoutMs: 5000 },
+        );
+        const secondPid = await Promise.race([
+          secondReady.promise,
+          second.then(() => {
+            throw new Error("second transaction exited before observing its backend");
+          }),
+        ]);
+        expect(firstPid).not.toBe(secondPid);
+        // Observe the actual blocked backend, not merely Promise initiation. A third
+        // connection proves the first transaction owns the lock the second needs.
+        let blocked = false;
+        const until = Date.now() + 2000;
+        do {
+          blocked =
+            rows(
+              await database().query("select $2::integer = any(pg_blocking_pids($1::integer)) as blocked", [
+                secondPid,
+                firstPid,
+              ]),
+            )[0]?.blocked === true;
+          if (!blocked) await delay(20);
+        } while (!blocked && Date.now() < until);
+        expect(blocked).toBe(true);
+      } finally {
+        release.resolve();
+        // Also release and settle both transactions on a failed assertion, so cleanup
+        // never hangs on our deliberately held database locks.
+        await Promise.allSettled(second ? [first, second] : [first]);
+      }
+      await first;
+      if (!second) throw new Error("second transaction did not start");
+      if (order === "supersede_first") await expect(second).resolves.toBe("stale");
+      else await second;
+      const row = rows(
+        await database().query(
+          `select o.status as effect_status, o.delivery_started_at is not null as started,
+                r.status as run_status, a.status as attempt_status
+           from control_plane_outbox o join release_runs r on r.id = o.release_run_id
+           join release_run_attempts a on a.id = o.execution_attempt_id
+          where o.id = $1`,
+          [outboxId],
+        ),
+      )[0];
+      expect(row).toEqual({
+        effect_status: order === "supersede_first" ? "completed" : "leased",
+        started: order === "delivery_first",
+        run_status: "superseded",
+        attempt_status: "superseded",
+      });
+      await expect(outbox.markDeliveryStarted({ outboxId, workerId })).resolves.toBe("stale");
+    },
+  );
+
+  it("does not retire on wrong or expired lease; current-version mismatch cannot send", async () => {
+    const now = at(10),
+      workerId = `${testPrefix}-exact-lease`;
+    const outboxId = await insertEffect({ effectType: "github.workflow.dispatch", availableAt: now });
+    const outbox = store(now, 1);
+    await outbox.claimEffects({ workerId });
+    await supersedeDispatch(outboxId, now);
+    await expect(outbox.markDeliveryStarted({ outboxId, workerId: `${testPrefix}-wrong` })).resolves.toBe("stale");
+    await expect(store(new Date(now.valueOf() + 2000)).markDeliveryStarted({ outboxId, workerId })).resolves.toBe(
+      "stale",
+    );
+    expect(
+      rows(
+        await database().query("select status, delivery_started_at from control_plane_outbox where id = $1", [
+          outboxId,
+        ]),
+      )[0],
+    ).toEqual({ status: "leased", delivery_started_at: null });
+    const next = await insertEffect({ effectType: "github.workflow.dispatch", availableAt: now });
+    const recovery = store(new Date(now.valueOf() + 2000));
+    await recovery.claimEffects({ workerId: `${testPrefix}-recovery`, limit: 2 });
+    await database().query(
+      "update control_plane_outbox set expected_run_version = expected_run_version + 1 where id = $1",
+      [next],
+    );
+    await expect(recovery.markDeliveryStarted({ outboxId: next, workerId: `${testPrefix}-recovery` })).resolves.toBe(
+      "stale",
+    );
+    expect(
+      rows(
+        await database().query("select status, delivery_started_at from control_plane_outbox where id = $1", [next]),
+      )[0],
+    ).toEqual({ status: "leased", delivery_started_at: null });
+  });
+
+  it("dispatches a newer head and a distinct explicit same-SHA rerun without blanket deduplication", async () => {
+    const now = at(10),
+      workerId = `${testPrefix}-head-worker`;
+    const old = await insertEffect({ effectType: "github.workflow.dispatch", availableAt: now });
+    const repositoryId = String(
+      rows(
+        await database().query(
+          "select r.repository_id from release_runs r join control_plane_outbox o on o.release_run_id = r.id where o.id = $1",
+          [old],
+        ),
+      )[0]?.repository_id,
+    );
+    const newer = await insertEffect({
+      effectType: "github.workflow.dispatch",
+      availableAt: now,
+      repositoryId,
+      commitSha: "b".repeat(40),
+    });
+    const rerun = await insertEffect({
+      effectType: "github.workflow.dispatch",
+      availableAt: now,
+      repositoryId,
+      commitSha: "b".repeat(40),
+    });
+    await supersedeDispatch(old, now);
+    const outbox = store(now);
+    const effects = await outbox.claimEffects({ workerId, limit: 3 });
+    expect(effects).toHaveLength(3);
+    const dispatch = vi.fn(async () => ({ workflowDispatchId: "valid-dispatch" }));
+    for (const effect of effects) {
+      await processControlPlaneOutboxEffect(effect, {
+        workerId,
+        outbox,
+        dispatchMode: "github-actions",
+        checkRuns: { ensurePullRequestCheckRun: async () => ({ id: 789 }), completeCheckRun: async () => undefined },
+        workflowDispatch: { dispatchReleaseRunWorkflow: dispatch },
+      });
+    }
+    expect(dispatch).toHaveBeenCalledTimes(2);
+    const states = rows(
+      await database().query(
+        `select o.id, r.status, r.commit_sha
+         from control_plane_outbox o join release_runs r on r.id = o.release_run_id
+        where o.id = any($1::text[])`,
+        [[old, newer, rerun]],
+      ),
+    );
+    expect(states).toEqual(
+      expect.arrayContaining([
+        { id: old, status: "superseded", commit_sha: "a".repeat(40) },
+        { id: newer, status: "dispatched", commit_sha: "b".repeat(40) },
+        { id: rerun, status: "dispatched", commit_sha: "b".repeat(40) },
+      ]),
+    );
   });
 
   it("Neon bounded pass dispatches one stored workflow and does not dispatch it twice", async () => {
