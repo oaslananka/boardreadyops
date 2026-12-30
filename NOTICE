@@ -435,7 +435,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 - `dotenv@17.4.2`
   - Description: Loads environment variables from .env file
   - Homepage: https://github.com/motdotla/dotenv#readme
-- `entities@4.5.0`, `entities@7.0.1`
+- `entities@7.0.1`, `entities@8.1.0`
   - Description: Encode & decode XML and HTML entities with ease & speed
   - Homepage: https://github.com/fb55/entities#readme
 - `eslint-scope@5.1.1`
@@ -2094,7 +2094,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 - `lines-and-columns@1.2.4`
   - Description: Maps lines and columns to character offsets and back.
   - Homepage: https://github.com/eventualbuddha/lines-and-columns#readme
-- `linkify-it@5.0.2`
+- `linkify-it@6.1.2`
   - Description: Links recognition library with FULL unicode support
   - Homepage: https://github.com/markdown-it/linkify-it#readme
 - `lint-staged@17.3.0`
@@ -2130,13 +2130,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 - `make-dir@4.0.0`
   - Description: Make a directory and its parents if needed - Think `mkdir -p`
   - Homepage: https://github.com/sindresorhus/make-dir#readme
-- `markdown-it@14.3.3`
+- `markdown-it@15.1.0`
   - Description: Markdown-it - modern pluggable markdown parser.
   - Homepage: https://github.com/markdown-it/markdown-it#readme
 - `math-intrinsics@1.1.0`
   - Description: ES Math-related intrinsics and helpers, robustly cached.
   - Homepage: https://github.com/es-shims/math-intrinsics#readme
-- `mdurl@2.0.0`
+- `mdurl@2.1.0`
   - Description: URL utilities for markdown-it
   - Homepage: https://github.com/markdown-it/mdurl#readme
 - `media-typer@1.1.1`
@@ -2603,7 +2603,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 - `typedoc-plugin-markdown@4.12.0`
   - Description: Generates TypeScript API documentation as Markdown.
   - Homepage: https://typedoc-plugin-markdown.org
-- `uc.micro@2.1.0`
+- `uc.micro@3.0.0`
   - Description: Micro subset of unicode data files for markdown-it projects.
   - Homepage: https://github.com/markdown-it/uc.micro#readme
 - `underscore@1.13.8`
