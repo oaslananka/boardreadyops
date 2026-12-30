@@ -88,12 +88,20 @@ describe("following a project", () => {
   }
 
   it("starts one run for several quick saves and ends the run they made old", async () => {
-    follow();
+    let tell: WatchListener<string> = () => undefined;
+    follow(undefined, [], (_folder, _options, listener) => {
+      tell = listener;
+      return { close: vi.fn() };
+    });
     await vi.waitFor(() => expect(runs).toHaveLength(1));
-    await pause(100);
     await save("board.kicad_pcb", "two");
     await save("board.kicad_pro", "two");
     await save("board.kicad_pcb", "three");
+    // Model a notification burst explicitly instead of assuming three asynchronous
+    // writes finish within the 60ms quiet window on a contended CI runner.
+    tell("change", "board.kicad_pcb");
+    tell("rename", "board.kicad_pro");
+    tell("change", "board.kicad_pcb");
     await vi.waitFor(() => expect(runs).toHaveLength(2));
     expect(runs[0]?.aborted).toBe(true);
     expect(runs[1]?.aborted).toBe(false);
