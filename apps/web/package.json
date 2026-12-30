@@ -18,7 +18,7 @@
     "@modelcontextprotocol/ext-apps": "2.2.0",
     "@modelcontextprotocol/server": "2.5.0",
     "@octokit/auth-app": "8.2.0",
-    "@sentry/nextjs": "^10.75.2",
+    "@sentry/nextjs": "^11.0.0",
     "@tailwindcss/postcss": "4.3.3",
     "aws4fetch": "1.0.20",
     "class-variance-authority": "0.7.1",

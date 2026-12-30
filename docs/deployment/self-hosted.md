@@ -263,7 +263,19 @@ telemetry.
 
 The web app uses the full `@sentry/nextjs` SDK (`apps/web/instrumentation.ts`),
 capturing errors from Server Components, Route Handlers, and middleware via
-its `onRequestError` hook. The worker uses a different, minimal path
+its `onRequestError` hook. The Next.js app has no Sentry browser initializer.
+The v11 SDK enables new data categories by default, so the error-only
+configuration explicitly disables all current collection categories (including
+previously allowed GraphQL/stack-variable context), raw request data, user IDs,
+hostname, breadcrumbs, and source context lines. It retains exception messages,
+types, stack locations, environment, safe tags, and the parameterized Next.js
+route only from the framework's error hook (not arbitrary SDK context). Unsupported
+route-template syntax and nonstandard HTTP methods are omitted. Error messages and ordinary SDK runtime metadata are still part of error
+reporting: applications should never put secrets in errors or tags. The
+exhaustive type check requires a new privacy choice if the SDK adds a collection
+category. There is no outbound trace propagation.
+
+The worker uses a different, minimal path
 (`apps/web/lib/sentry-worker-client.ts`) instead of the `@sentry/node` SDK:
 that SDK statically references `node:child_process` in its bundled
 OpenTelemetry/context integrations regardless of which integrations are

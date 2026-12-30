@@ -1,5 +1,5 @@
 import { fileURLToPath } from "node:url";
-import { withSentryConfig } from "@sentry/nextjs";
+import { withSentryConfig } from "@sentry/nextjs/config";
 
 const repositoryRoot = fileURLToPath(new URL("../..", import.meta.url));
 
@@ -85,7 +85,7 @@ export default sentryOrg && sentryProject && sentryAuthToken
       authToken: sentryAuthToken,
       silent: !process.env.CI,
       widenClientFileUpload: false,
-      disableLogger: true,
+      bundleSizeOptimizations: { excludeDebugStatements: true },
       telemetry: false,
     })
   : nextConfig;

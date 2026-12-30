@@ -159,8 +159,8 @@ describe("dependency security overrides", () => {
       dependencies?: Record<string, string>;
     };
     expect(web.dependencies?.next).toBe("16.4.5");
-    expect(web.dependencies?.["@sentry/nextjs"]).toBe("^10.75.2");
-    expect(lockfile).toContain("'@sentry/nextjs@10.76.2':");
+    expect(web.dependencies?.["@sentry/nextjs"]).toBe("^11.0.0");
+    expect(lockfile).toContain("'@sentry/nextjs@11.29.0':");
     expect(workspace.minimumReleaseAgeExclude).not.toContain("brace-expansion@5.0.9");
     expect(workspace.minimumReleaseAgeExclude).not.toContain("brace-expansion@5.0.12");
     expect(workspace.minimumReleaseAgeExclude).not.toContain("undici@8.9.0");
