@@ -92,7 +92,7 @@ overrides:
   # CVE-2026-137197: first patched release in the 7.x line.
   'cross-spawn@>=7.0.0 <7.1.1': 7.1.1
   # Keep the existing minimatch policy at the patched release floor.
-  minimatch@>=10.0.0 <11.0.10: 11.0.10
+  minimatch@>=10.0.0 <11.0.10: 11.0.25
   # CVE-2026-137201: preserve the in-use major version.
   'semver@>=7.0.0 <7.8.6': 7.8.6
   'qs@>=6.7.0 <6.16.1': 6.16.1
