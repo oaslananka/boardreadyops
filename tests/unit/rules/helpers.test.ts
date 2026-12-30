@@ -60,7 +60,7 @@ describe("rule fixture isolation", () => {
   }, 120_000);
 });
 
-describe.sequential("writeFixture cleanup", () => {
+describe("writeFixture cleanup", { concurrent: false }, () => {
   let fixturePath = "";
 
   it("creates the requested temporary fixture", async () => {

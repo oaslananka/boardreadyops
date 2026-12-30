@@ -68,7 +68,7 @@
     "coverage": "corepack pnpm run build && vitest run --coverage tests/unit tests/action tests/property tests/snapshot",
     "coverage:ci": "corepack pnpm run coverage:all",
     "codecov:bundle": "node scripts/run-codecov-bundle-analysis.mjs",
-    "benchmark": "vitest bench --run",
+    "benchmark": "vitest bench --run --reporter=verbose",
     "mutation": "stryker run",
     "mutation:check": "node scripts/check-mutation-thresholds.mjs",
     "build": "node scripts/build.mjs",
@@ -178,7 +178,7 @@
     "@types/picomatch": "4.0.3",
     "@types/react": "19.2.18",
     "@types/react-dom": "19.2.4",
-    "@vitest/coverage-v8": "4.1.12",
+    "@vitest/coverage-v8": "5.1.2",
     "ajv": "8.20.0",
     "ajv-formats": "3.0.1",
     "axe-core": "4.13.0",
@@ -208,7 +208,7 @@
     "typedoc-plugin-markdown": "4.12.0",
     "typescript": "6.0.3",
     "vite": "8.2.6",
-    "vitest": "4.1.12",
+    "vitest": "5.1.2",
     "zod": "4.6.7"
   },
   "publishConfig": {

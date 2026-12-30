@@ -315,7 +315,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 - `events-universal@1.0.1`
   - Description: Universal wrapper for the Node.js events module
   - Homepage: https://github.com/holepunchto/events-universal#readme
-- `expect-type@1.3.0`
+- `expect-type@1.4.0`
   - Homepage: https://github.com/mmkal/expect-type#readme
 - `human-signals@8.0.1`
   - Description: Human-friendly process signals
@@ -484,15 +484,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 - `intl-messageformat@10.7.18`
   - Description: Formats ICU Message strings with number, date, plural, and select placeholders to create localized messages.
   - Homepage: https://github.com/formatjs/formatjs
-- `istanbul-lib-coverage@3.2.2`
-  - Description: Data library for istanbul coverage objects
-  - Homepage: https://istanbul.js.org/
-- `istanbul-lib-report@3.0.1`
-  - Description: Base reporting library for istanbul
-  - Homepage: https://istanbul.js.org/
-- `istanbul-reports@3.2.0`
-  - Description: istanbul reports
-  - Homepage: https://istanbul.js.org/
 - `jpeg-js@0.4.4`
   - Description: A pure javascript JPEG encoder and decoder
   - Homepage: https://github.com/eugeneware/jpeg-js#readme
@@ -661,9 +652,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 - `setprototypeof@1.2.0`
   - Description: A small polyfill for Object.setprototypeof
   - Homepage: https://github.com/wesleytodd/setprototypeof
-- `siginfo@2.0.0`
-  - Description: Utility module to print pretty messages on SIGINFO/SIGUSR1
-  - Homepage: https://github.com/emilbayes/siginfo#readme
 - `signal-exit@3.0.7`, `signal-exit@4.1.0`
   - Description: when you want to fire an event no matter how a process exits.
   - Homepage: https://github.com/tapjs/signal-exit#readme
@@ -1454,25 +1442,25 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 - `@visx/shape@4.0.1-alpha.0`
   - Description: visx shape
   - Homepage: https://github.com/airbnb/visx#readme
-- `@vitest/coverage-v8@4.1.12`
+- `@vitest/coverage-v8@5.1.2`
   - Description: V8 coverage provider for Vitest
   - Homepage: https://vitest.dev/guide/coverage
 - `@vitest/expect@4.1.12`
   - Description: Jest's expect matchers as a Chai plugin
   - Homepage: https://vitest.dev/api/expect
-- `@vitest/mocker@4.1.12`
+- `@vitest/istanbul-lib-coverage@2.2.0`
+  - Description: Data library for istanbul coverage objects
+  - Homepage: https://vitest.dev/
+- `@vitest/istanbul-lib-report@2.2.0`
+  - Description: Base reporting library and report generators for istanbul
+  - Homepage: https://vitest.dev
+- `@vitest/mocker@5.1.2`
   - Description: Vitest module mocker implementation
   - Homepage: https://github.com/vitest-dev/vitest/tree/main/packages/mocker
 - `@vitest/pretty-format@4.1.12`
   - Description: Fork of pretty-format with support for ESM
   - Homepage: https://github.com/vitest-dev/vitest/tree/main/packages/pretty-format
-- `@vitest/runner@4.1.12`
-  - Description: Vitest test runner
-  - Homepage: https://vitest.dev/api/advanced/runner
-- `@vitest/snapshot@4.1.12`
-  - Description: Vitest snapshot manager
-  - Homepage: https://vitest.dev/guide/snapshot
-- `@vitest/spy@4.1.12`
+- `@vitest/spy@4.1.12`, `@vitest/spy@5.1.2`
   - Description: Lightweight Jest compatible spy implementation
   - Homepage: https://vitest.dev/api/mock
 - `@vitest/utils@4.1.12`
@@ -1568,7 +1556,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 - `assertion-error@2.0.1`
   - Description: Error constructor for test and validation frameworks that implements standardized AssertionError specification.
   - Homepage: https://github.com/chaijs/assertion-error#readme
-- `ast-v8-to-istanbul@1.0.0`
+- `ast-v8-to-istanbul@1.1.1`
   - Description: AST-aware v8-to-istanbul
   - Homepage: https://github.com/AriPerkkio/ast-v8-to-istanbul
 - `async@3.2.6`
@@ -1636,7 +1624,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 - `callsites@3.1.0`
   - Description: Get callsites from the V8 stack trace API
   - Homepage: https://github.com/sindresorhus/callsites#readme
-- `chai@6.2.2`
+- `chai@6.3.0`
   - Description: BDD/TDD assertion library for node.js and the browser. Test framework agnostic.
   - Homepage: http://chaijs.com
 - `chalk@4.1.2`, `chalk@5.6.2`
@@ -1963,9 +1951,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 - `hoopy@0.1.4`
   - Description: Like an array, but rounder.
   - Homepage: https://gitlab.com/philbooth/hoopy#readme
-- `html-escaper@2.0.2`
-  - Description: fast and safe way to escape and unescape &<>'" chars
-  - Homepage: https://github.com/WebReflection/html-escaper
 - `html-validate@11.8.0`
   - Description: Offline HTML5 validator and linter
   - Homepage: https://html-validate.org
@@ -2055,7 +2040,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 - `js-md4@0.3.2`
   - Description: A simple MD4 hash function for JavaScript supports UTF-8 encoding.
   - Homepage: https://github.com/emn178/js-md4
-- `js-tokens@4.0.0`, `js-tokens@10.0.0`
+- `js-tokens@4.0.0`, `js-tokens@10.0.3`
   - Description: Tiny JavaScript tokenizer.
   - Homepage: https://github.com/lydell/js-tokens#readme
 - `js-yaml@5.4.3`, `js-yaml@5.6.0`
@@ -2121,15 +2106,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 - `lunr@2.3.9`
   - Description: Simple full-text search in your browser.
   - Homepage: https://lunrjs.com
-- `magic-string@0.30.21`
+- `magic-string@0.30.21`, `magic-string@1.5.3`
   - Description: Modify strings, generate sourcemaps
-  - Homepage: https://github.com/Rich-Harris/magic-string#readme
-- `magicast@0.5.3`
+  - Homepage: https://github.com/made-in-common/magic-string#readme
+- `magicast@0.5.5`
   - Description: Modify a JS/TS file and write back magically just like JSON!
   - Homepage: https://github.com/unjs/magicast#readme
-- `make-dir@4.0.0`
-  - Description: Make a directory and its parents if needed - Think `mkdir -p`
-  - Homepage: https://github.com/sindresorhus/make-dir#readme
 - `markdown-it@14.3.3`
   - Description: Markdown-it - modern pluggable markdown parser.
   - Homepage: https://github.com/markdown-it/markdown-it#readme
@@ -2219,7 +2201,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 - `object-inspect@1.13.4`
   - Description: string representations of objects in node and the browser
   - Homepage: https://github.com/inspect-js/object-inspect
-- `obug@2.1.1`, `obug@3.0.0`
+- `obug@3.0.0`
   - Description: A lightweight JavaScript debugging utility, forked from debug, featuring TypeScript and ESM support.
   - Homepage: https://github.com/sxzz/obug#readme
 - `ohash@2.0.11`
@@ -2481,16 +2463,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 - `sql-escaper@1.10.5`
   - Description: 🛡️ Faster SQL escape and format for JavaScript (Node.js, Bun, and Deno).
   - Homepage: https://github.com/mysqljs/sql-escaper#readme
-- `stackback@0.0.2`
-  - Description: return list of CallSite objects from a captured stacktrace
-  - Homepage: https://github.com/shtylman/node-stackback#readme
 - `stacktrace-parser@0.1.11`
   - Description: Parses every stack trace into a nicely formatted array of hashes.
   - Homepage: https://github.com/errwischt/stacktrace-parser
 - `statuses@2.0.2`
   - Description: HTTP status utility
   - Homepage: https://github.com/jshttp/statuses#readme
-- `std-env@3.10.0`, `std-env@4.2.0`
+- `std-env@3.10.0`, `std-env@4.3.0`
   - Description: Runtime agnostic JS utils
   - Homepage: https://github.com/unjs/std-env#readme
 - `streamx@2.25.0`
@@ -2550,15 +2529,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 - `third-party-web@0.30.0`
   - Description: Categorized data on third party entities on the web.
   - Homepage: https://github.com/patrickhulce/third-party-web#readme
-- `tinybench@2.9.0`
+- `tinybench@6.2.6`
+  - Description: 🔎 A simple, tiny and lightweight benchmarking library!
   - Homepage: https://github.com/tinylibs/tinybench#readme
-- `tinyexec@1.2.4`
+- `tinyexec@1.6.0`
   - Description: A minimal library for executing processes in Node
   - Homepage: https://github.com/tinylibs/tinyexec#readme
 - `tinyglobby@0.2.17`
   - Description: A fast and minimal alternative to globby and fast-glob
   - Homepage: https://superchupu.dev/tinyglobby
-- `tinyrainbow@3.1.0`
+- `tinyrainbow@3.2.1`
   - Description: A small library to print colourful messages.
   - Homepage: https://github.com/tinylibs/tinyrainbow#readme
 - `tldts-core@7.4.15`
@@ -2654,7 +2634,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 - `vite@8.2.6`
   - Description: Native-ESM powered web dev build tool
   - Homepage: https://vite.dev
-- `vitest@4.1.12`
+- `vitest@5.1.2`
   - Description: Next generation testing framework powered by Vite
   - Homepage: https://vitest.dev
 - `watchpack@2.5.2`
@@ -2677,7 +2657,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 - `when-exit@2.1.5`
   - Description: Execute a function right before the process, or the browser's tab, is about to exit.
   - Homepage: https://github.com/fabiospampinato/when-exit#readme
-- `why-is-node-running@2.3.0`
+- `why-is-node-running@3.2.1`
   - Description: Node is running but you don't know why? why-is-node-running is here to help you.
   - Homepage: https://github.com/mafintosh/why-is-node-running
 - `wrap-ansi@7.0.0`, `wrap-ansi@9.0.2`
