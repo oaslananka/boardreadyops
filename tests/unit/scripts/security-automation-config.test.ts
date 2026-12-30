@@ -448,7 +448,7 @@ describe("dependency and security automation configuration", () => {
       matchFileNames: ["/^pnpm-workspace\\.yaml$/"],
       matchDepNames: [
         "fast-uri@>=3 <3.1.9",
-        "glob@>=10.0.0 <14.0.6",
+        "glob@>=10.0.0 <14.0.9",
         "markdown-it@<14.3.3",
         "pa11y>puppeteer",
         "ws@>=7 <7.5.14",

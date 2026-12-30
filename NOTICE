@@ -408,7 +408,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 - `@isaacs/nonrecursive-glob-match@1.1.13`
   - Description: a single-path-portion glob matcher not subject to recursive backtracking ReDoS
   - Homepage: https://github.com/isaacs/nonrecursive-glob-match#readme
-- `glob@14.0.7`
+- `glob@14.0.9`
   - Description: the most correct and second fastest glob implementation in JavaScript
   - Homepage: https://github.com/isaacs/node-glob#readme
 - `lru-cache@11.5.2`
