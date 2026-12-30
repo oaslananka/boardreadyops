@@ -706,7 +706,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 ## LGPL-3.0-only
 
-- `pa11y@9.1.1`
+- `pa11y@10.0.0`
   - Description: Pa11y is your automated accessibility testing pal
   - Homepage: https://github.com/pa11y/pa11y
 
@@ -2737,7 +2737,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 ## MPL-2.0
 
-- `axe-core@4.11.4`, `axe-core@4.13.0`
+- `axe-core@4.13.0`
   - Description: Accessibility engine for automated Web UI testing
   - Homepage: https://www.deque.com/axe/
 - `lightningcss@1.32.0`, `lightningcss@1.33.0`
