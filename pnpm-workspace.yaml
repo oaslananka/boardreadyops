@@ -19,8 +19,11 @@ minimumReleaseAgeExclude:
   - 'proxy-addr@2.0.8'
   - 'source-map-js@1.2.2'
   - 'vite@8.2.6'
-  # GHSA-5mp5-f8vr-fwgg: exact reviewed tar fix; remove after 2026-12-07 17:42 UTC.
-  - 'tar@8.0.4'
+  # GHSA-q375-c72j-q2hj and GHSA-h4px-73qx-fmc4: exact first safe tar; remove after 2027-01-03 00:59 UTC.
+  - 'tar@8.2.2'
+  # GHSA-p9q2-3w37-w9wr: first patched minimatch and its required helper; remove after 2027-01-01 21:29 UTC.
+  - 'minimatch@11.0.25'
+  - '@isaacs/nonrecursive-glob-match@1.1.13'
   # Exact newly required transitive versions in patched glob 14.
   - '@isaacs/nonrecursive-glob-match@1.0.1'
   - 'path-scurry@3.0.0'
@@ -92,7 +95,7 @@ overrides:
   # CVE-2026-137197: first patched release in the 7.x line.
   'cross-spawn@>=7.0.0 <7.1.1': 7.1.1
   # Keep the existing minimatch policy at the patched release floor.
-  minimatch@>=10.0.0 <11.0.10: 11.0.10
+  minimatch@>=10.0.0 <11.0.25: 11.0.25
   # CVE-2026-137201: preserve the in-use major version.
   'semver@>=7.0.0 <7.8.6': 7.8.6
   'qs@>=6.7.0 <6.16.1': 6.16.1
