@@ -125,7 +125,7 @@ overrides:
   mysql2@<3.25.0: 3.25.0
   valibot: 1.4.2
   # GHSA-37g9-w4hg-h9qr: preserve each ws major.
-  ws@>=7 <7.5.14: 7.5.14
+  ws@>=7 <7.5.14: 8.23.3
   ws@>=8 <8.23.0: 8.23.0
   # GHSA-6jpm-p5cq-9q44.
   terser@>=5 <5.51.3: 5.51.4
