@@ -51,6 +51,116 @@ function firstSafeRelease(key: string): { version: string; inclusive: boolean } 
   return bound?.[2] ? { version: bound[2], inclusive: bound[1] !== "=" } : undefined;
 }
 
+type PinManager = {
+  matchStrings?: string[];
+  autoReplaceStringTemplate?: string;
+};
+
+/**
+ * Structural consistency of the Fedora pin with its Renovate custom manager, independent
+ * of the pinned version/digest values: the manager regex must capture exactly the
+ * annotation value and FROM digest in the Dockerfile, and rendering the manager's
+ * autoReplace template with those captured values must reproduce both lines verbatim.
+ * A missing annotation, a tag@digest or floating reference, or a template that would
+ * rewrite the pin to different values is rejected.
+ */
+function fedoraPinErrors(dockerfile: string, manager: PinManager): string[] {
+  const errors: string[] = [];
+  const annotations = [...dockerfile.matchAll(/^# renovate: datasource=docker depName=fedora currentValue=(\d+)$/gmu)];
+  if (annotations.length !== 1) {
+    errors.push(`expected exactly one Fedora Renovate annotation, found ${annotations.length}`);
+  }
+  const fromLines = [...dockerfile.matchAll(/^FROM fedora[^\n]*$/gmu)];
+  if (fromLines.length !== 1) {
+    errors.push(`expected exactly one Fedora FROM line, found ${fromLines.length}`);
+  } else if (!/^FROM fedora@sha256:[a-f0-9]{64}$/u.test(fromLines[0]?.[0] ?? "")) {
+    errors.push("Fedora FROM line must pin an immutable sha256 digest without a tag");
+  }
+  if (/^FROM [^\n]+:[^\s]+@sha256:/mu.test(dockerfile)) {
+    errors.push("Fedora FROM line must not use tag@digest syntax");
+  }
+
+  const pattern = manager.matchStrings?.[0];
+  if (!pattern) {
+    errors.push("missing Fedora Renovate manager matchString");
+    return errors;
+  }
+  const groups = new RegExp(pattern, "u").exec(dockerfile)?.groups;
+  if (!groups?.currentValue || !groups.currentDigest) {
+    errors.push("Fedora Renovate manager does not match the Dockerfile pin");
+    return errors;
+  }
+  if (!/^\d+$/u.test(groups.currentValue)) {
+    errors.push(`Fedora manager currentValue ${groups.currentValue} is not an exact release`);
+  }
+  if (!/^sha256:[a-f0-9]{64}$/u.test(groups.currentDigest)) {
+    errors.push(`Fedora manager currentDigest ${groups.currentDigest} is not an immutable sha256 digest`);
+  }
+  const annotation = annotations[0];
+  const fromLine = fromLines[0]?.[0];
+  if (annotation && groups.currentValue !== annotation[1]) {
+    errors.push("Fedora annotation currentValue does not match the manager currentValue");
+  }
+  if (fromLine && groups.currentDigest !== fromLine.replace(/^FROM fedora@/u, "")) {
+    errors.push("Fedora FROM digest does not match the manager currentDigest");
+  }
+  const template = manager.autoReplaceStringTemplate;
+  if (!template) {
+    errors.push("missing Fedora autoReplaceStringTemplate");
+  } else if (annotation && fromLine && fromLines.length === 1) {
+    const rendered = template
+      .replaceAll("{{{newValue}}}", groups.currentValue)
+      .replaceAll("{{{newDigest}}}", groups.currentDigest);
+    if (rendered !== `${annotation[0]}\n${fromLine}`) {
+      errors.push("Fedora autoReplaceStringTemplate does not reproduce the pinned annotation and FROM lines");
+    }
+  }
+  return errors;
+}
+
+/**
+ * Structural consistency of the self-hosted Renovate validator pin with its Renovate
+ * custom manager, independent of the pinned version/digest values: exactly one
+ * `renovate/renovate:<tag>@<digest>` reference, an exact release tag (never floating),
+ * an immutable sha256 digest, and manager captures identical to that reference.
+ */
+function renovateValidatorPinErrors(validator: string, manager: PinManager): string[] {
+  const errors: string[] = [];
+  const references = [...validator.matchAll(/renovate\/renovate:([^\s"']+)/gu)].map((match) => match[1] ?? "");
+  if (references.length !== 1) {
+    errors.push(`expected exactly one Renovate validator image reference, found ${references.length}`);
+  }
+  if (new Set(references).size > 1) {
+    errors.push("multiple divergent Renovate validator image references");
+  }
+  const reference = references[0] ?? "";
+  const [tag, digest] = reference.split("@");
+  if (!tag || !/^\d+\.\d+\.\d+$/u.test(tag)) {
+    errors.push("Renovate validator must use an exact release tag, not a floating or partial tag");
+  }
+  if (!digest || !/^sha256:[a-f0-9]{64}$/u.test(digest)) {
+    errors.push("Renovate validator must pin an immutable sha256 digest");
+  }
+
+  const pattern = manager.matchStrings?.[0];
+  if (!pattern) {
+    errors.push("missing Renovate validator manager matchString");
+    return errors;
+  }
+  const groups = new RegExp(pattern, "u").exec(validator)?.groups;
+  if (!groups?.currentValue || !groups.currentDigest) {
+    errors.push("Renovate validator manager does not match the validator image pin");
+    return errors;
+  }
+  if (tag && groups.currentValue !== tag) {
+    errors.push("Renovate validator manager currentValue does not match the validator image tag");
+  }
+  if (digest && groups.currentDigest !== digest) {
+    errors.push("Renovate validator manager currentDigest does not match the validator image digest");
+  }
+  return errors;
+}
+
 /** The lowest release a resolution can land on: '>=9.2.2' and '9.2.2' both floor at 9.2.2. */
 function lowestResolved(value: string): string {
   return value.replace(/^[>=~^\s]+/u, "").trim();
@@ -267,10 +377,11 @@ describe("dependency and security automation configuration", () => {
     ).find(({ description }) => description === "Track the immutable self-hosted Renovate validator image.");
     const validatorImage = await repositoryFile("scripts/validate-renovate-config.mjs");
     const validatorMatch = new RegExp(validatorManager?.matchStrings?.[0] ?? "(?!)", "u").exec(validatorImage);
-    expect(validatorMatch?.groups).toMatchObject({
-      currentValue: "44.97.6",
-      currentDigest: "sha256:128e8d6d6cb07beccc009a2cfbdbe741e2c620a9f70a2b8fb72614ca33dbe5ac",
-    });
+    // Version/digest come from the validator script itself: a Renovate bump updates that
+    // one pinned reference, and this checks the manager captures exactly those values.
+    expect(renovateValidatorPinErrors(validatorImage, validatorManager ?? {})).toEqual([]);
+    expect(validatorMatch?.groups?.currentValue).toMatch(/^\d+\.\d+\.\d+$/u);
+    expect(validatorMatch?.groups?.currentDigest).toMatch(/^sha256:[a-f0-9]{64}$/u);
     const fedoraManager = (
       renovate.customManagers as Array<{
         description?: string;
@@ -286,20 +397,24 @@ describe("dependency and security automation configuration", () => {
     expect(fedoraManager?.managerFilePatterns).toEqual(["/^apps\\/container\\/Dockerfile$/"]);
     const actionDockerfilePin = await repositoryFile("apps/container/Dockerfile");
     const fedoraMatch = new RegExp(fedoraManager?.matchStrings?.[0] ?? "(?!)", "u").exec(actionDockerfilePin);
-    expect(fedoraMatch?.groups).toMatchObject({
-      currentValue: "45",
-      currentDigest: "sha256:a7d72ba2745b100a3351087472e5ee7b2450af7cf331e7673007e3817612839c",
-    });
+    // Version/digest come from the Dockerfile itself: a Renovate bump updates that one
+    // pinned pair, and this checks the manager captures and reproduces exactly it.
+    expect(fedoraPinErrors(actionDockerfilePin, fedoraManager ?? {})).toEqual([]);
+    expect(fedoraMatch?.groups?.currentValue).toMatch(/^\d+$/u);
+    expect(fedoraMatch?.groups?.currentDigest).toMatch(/^sha256:[a-f0-9]{64}$/u);
     expect(fedoraManager?.autoReplaceStringTemplate).toBe(
       "# renovate: datasource=docker depName=fedora currentValue={{{newValue}}}\nFROM fedora@{{{newDigest}}}",
     );
     expect(
       (
         fedoraManager?.autoReplaceStringTemplate
-          ?.replace("{{{newValue}}}", "45")
-          .replace("{{{newDigest}}}", `sha256:${"a".repeat(64)}`) ?? ""
+          ?.replaceAll("{{{newValue}}}", fedoraMatch?.groups?.currentValue ?? "")
+          .replaceAll("{{{newDigest}}}", fedoraMatch?.groups?.currentDigest ?? "") ?? ""
       ).split("\n"),
-    ).toEqual(["# renovate: datasource=docker depName=fedora currentValue=45", `FROM fedora@sha256:${"a".repeat(64)}`]);
+    ).toEqual([
+      `# renovate: datasource=docker depName=fedora currentValue=${fedoraMatch?.groups?.currentValue ?? ""}`,
+      `FROM fedora@${fedoraMatch?.groups?.currentDigest ?? ""}`,
+    ]);
     expect(packageJson.scripts?.["deps:install-renovate"]).toBeUndefined();
     expect(packageJson.scripts?.["renovate:post-upgrade"]).toBe("node scripts/renovate-post-upgrade.mjs");
     expect(renovateWorkflow.jobs?.validate).toBeDefined();
@@ -374,14 +489,90 @@ describe("dependency and security automation configuration", () => {
     expect(workflow.match(/- scripts\/validate-renovate-config\.mjs/gu) ?? []).toHaveLength(2);
     expect(packageJson.scripts?.["renovate:validate"]).toBe("node scripts/validate-renovate-config.mjs");
     expect(packageJson.scripts?.["renovate:validate"]).not.toContain("dlx");
-    expect(validator).toContain(
-      "renovate/renovate:44.97.6@sha256:128e8d6d6cb07beccc009a2cfbdbe741e2c620a9f70a2b8fb72614ca33dbe5ac",
+    // Exactly one immutable tag@digest reference; its values are whatever the validator
+    // script pins (checked against the Renovate manager in the test above), never a
+    // floating tag and never a digest-less reference.
+    const validatorManager = (
+      JSON.parse(await repositoryFile("renovate.json")) as {
+        customManagers?: Array<{ description?: string; matchStrings?: string[] }>;
+      }
+    ).customManagers?.find(
+      ({ description }) => description === "Track the immutable self-hosted Renovate validator image.",
     );
+    expect(renovateValidatorPinErrors(validator, validatorManager ?? {})).toEqual([]);
     expect(validator).toContain('"--network=none"');
     expect(validator).toContain("readonly");
     expect(validator).toContain('"--entrypoint"');
     expect(validator).toContain('"renovate-config-validator"');
     expect(validator).toContain('spawn("/usr/bin/docker"');
+  });
+
+  it("accepts updated Fedora and Renovate validator pins but rejects mismatched or weak ones", async () => {
+    const renovate = JSON.parse(await repositoryFile("renovate.json")) as {
+      customManagers?: Array<{ description?: string; matchStrings?: string[]; autoReplaceStringTemplate?: string }>;
+    };
+    const managers = renovate.customManagers ?? [];
+    const fedoraManager = managers.find(
+      ({ description }) =>
+        description ===
+        "Track the Fedora container action image by version and immutable digest without tag@digest syntax.",
+    );
+    const validatorManager = managers.find(
+      ({ description }) => description === "Track the immutable self-hosted Renovate validator image.",
+    );
+    expect(fedoraManager).toBeDefined();
+    expect(validatorManager).toBeDefined();
+
+    const fedoraDigest = `sha256:${"a".repeat(64)}`;
+    const validFedora = `# renovate: datasource=docker depName=fedora currentValue=99\nFROM fedora@${fedoraDigest}\n`;
+    const validValidator = `const RENOVATE_VALIDATOR_IMAGE =\n  "renovate/renovate:99.0.0@sha256:${"b".repeat(64)}";\n`;
+
+    // A newer pinned release+digest pair is a valid update, not a failure.
+    expect(fedoraPinErrors(validFedora, fedoraManager ?? {})).toEqual([]);
+    expect(renovateValidatorPinErrors(validValidator, validatorManager ?? {})).toEqual([]);
+
+    // Fedora: missing annotation, tag@digest, floating/partial digest, and a template
+    // that would rewrite the pin to a mismatched tag@digest form are all rejected.
+    expect(fedoraPinErrors(validFedora.replace(/^# renovate:[^\n]*\n/mu, ""), fedoraManager ?? {})).not.toEqual([]);
+    expect(fedoraPinErrors(validFedora.replace("fedora@", "fedora:99@"), fedoraManager ?? {})).not.toEqual([]);
+    expect(fedoraPinErrors(validFedora.replace(`@${fedoraDigest}`, ":99"), fedoraManager ?? {})).not.toEqual([]);
+    expect(
+      fedoraPinErrors(validFedora.replace(fedoraDigest, `sha256:${"a".repeat(63)}`), fedoraManager ?? {}),
+    ).not.toEqual([]);
+    expect(
+      fedoraPinErrors(validFedora, {
+        ...fedoraManager,
+        autoReplaceStringTemplate:
+          "# renovate: datasource=docker depName=fedora currentValue={{{newValue}}}\nFROM fedora:{{{newValue}}}@{{{newDigest}}}",
+      }),
+    ).not.toEqual([]);
+
+    // Renovate validator: floating tag, missing/short digest, divergent duplicate
+    // references, and a manager that captures a different tag/digest are all rejected.
+    expect(renovateValidatorPinErrors(validValidator.replace("99.0.0", "latest"), validatorManager ?? {})).not.toEqual(
+      [],
+    );
+    expect(renovateValidatorPinErrors(validValidator.replace("99.0.0", "99"), validatorManager ?? {})).not.toEqual([]);
+    expect(
+      renovateValidatorPinErrors(validValidator.replace(`@sha256:${"b".repeat(64)}`, ""), validatorManager ?? {}),
+    ).not.toEqual([]);
+    expect(
+      renovateValidatorPinErrors(
+        validValidator.replace(`sha256:${"b".repeat(64)}`, `sha256:${"b".repeat(63)}`),
+        validatorManager ?? {},
+      ),
+    ).not.toEqual([]);
+    expect(
+      renovateValidatorPinErrors(
+        `${validValidator}const OTHER = "renovate/renovate:98.0.0@sha256:${"c".repeat(64)}";\n`,
+        validatorManager ?? {},
+      ),
+    ).not.toEqual([]);
+    expect(
+      renovateValidatorPinErrors(validValidator, {
+        matchStrings: ['renovate/renovate:(?<currentValue>[^@"\\s]+)@(?<currentDigest>sha256:[a-f0-9]{63})'],
+      }),
+    ).not.toEqual([]);
   });
 
   it("enforces package-manager release quarantine and dependency trust policies", async () => {
