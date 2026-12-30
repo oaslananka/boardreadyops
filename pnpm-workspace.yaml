@@ -69,7 +69,7 @@ patchedDependencies:
 overrides:
   # Bound JSON.parse fallback matching to the upstream ReDoS fix (#1036).
   json-with-bigint: 3.5.12
-  'archiver>readdir-glob': 3.0.0
+  'archiver>readdir-glob': 4.0.0
   browserslist@<=4.28.6: 4.28.9
   '@prisma/config>deepmerge-ts': 8.0.2
   # GHSA-mc5p-3gj7-h877 (CVE-2026-144776): template code injection in es-toolkit/compat.
