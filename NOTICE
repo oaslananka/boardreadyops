@@ -1753,7 +1753,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 - `ee-first@1.1.1`
   - Description: return the first event in a set of ee/event pairs
   - Homepage: https://github.com/jonathanong/ee-first#readme
-- `effect@3.22.5`
+- `effect@4.2.1`
   - Description: The missing standard library for TypeScript, for writing production-grade software.
   - Homepage: https://effect.website
 - `emoji-regex@8.0.0`, `emoji-regex@10.6.0`
@@ -1837,7 +1837,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 - `exsolve@1.1.0`
   - Description: Module resolution utilities based on Node.js upstream implementation.
   - Homepage: https://github.com/unjs/exsolve#readme
-- `fast-check@3.23.2`, `fast-check@4.9.0`
+- `fast-check@4.9.0`
   - Description: Property based testing framework for JavaScript (like QuickCheck)
   - Homepage: https://fast-check.dev/
 - `fast-content-type-parse@3.0.0`
@@ -2350,7 +2350,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 - `punycode.js@2.3.1`
   - Description: A robust Punycode converter that fully complies to RFC 3492 and RFC 5891, and works on nearly all JavaScript platforms.
   - Homepage: https://mths.be/punycode
-- `pure-rand@6.1.0`, `pure-rand@8.4.0`
+- `pure-rand@8.4.0`
   - Description: Pure random number generator written in TypeScript
   - Homepage: https://github.com/dubzzz/pure-rand#readme
 - `radix-ui@1.6.7`
