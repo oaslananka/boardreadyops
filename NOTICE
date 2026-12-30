@@ -2058,7 +2058,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 - `js-tokens@4.0.0`, `js-tokens@10.0.0`
   - Description: Tiny JavaScript tokenizer.
   - Homepage: https://github.com/lydell/js-tokens#readme
-- `js-yaml@4.3.2`, `js-yaml@5.4.3`
+- `js-yaml@5.4.3`, `js-yaml@5.6.0`
   - Description: YAML 1.2 parser and serializer
   - Homepage: https://github.com/nodeca/js-yaml#readme
 - `jsesc@3.1.0`
@@ -2743,6 +2743,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 - `lightningcss@1.32.0`, `lightningcss@1.33.0`
   - Description: A CSS parser, transformer, and minifier written in Rust
   - Homepage: https://github.com/parcel-bundler/lightningcss#readme
+
+## PSF-2.0
+
+- `argparse@3.0.5`
+  - Description: CLI arguments parser. Native port of python's argparse.
+  - Homepage: https://github.com/nodeca/argparse#readme
 
 ## Python-2.0
 
