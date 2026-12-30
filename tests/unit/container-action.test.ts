@@ -45,7 +45,10 @@ describe("container action release surfaces", () => {
   it("builds a GitHub-compatible Fedora image with an unprivileged account", async () => {
     const dockerfile = await readFile("apps/container/Dockerfile", "utf8");
 
-    expect(dockerfile).toContain("# renovate: datasource=docker depName=fedora currentValue=45");
+    // The annotation value and FROM digest are read from the Dockerfile itself, so a
+    // Renovate bump of either value stays valid; missing, floating, or tag@digest
+    // forms are still rejected below and in the dedicated negative test.
+    expect(fedoraPinErrors(dockerfile)).toEqual([]);
     expect(dockerfile).toMatch(/^FROM fedora@sha256:[a-f0-9]{64}$/mu);
     expect(dockerfile).not.toMatch(/^FROM [^\n]+:[^\s]+@sha256:/mu);
     expect(dockerfile).toContain("ARG NODE_VERSION=24.22.1");
@@ -67,6 +70,19 @@ describe("container action release surfaces", () => {
     expect(dockerfile).toContain("# nosemgrep: dockerfile.security.missing-user-entrypoint.missing-user-entrypoint");
     expect(dockerfile).toContain("GitHub Docker actions require the default root user");
     expect(dockerfile).toContain('ENTRYPOINT ["boardreadyops"]');
+  });
+
+  it("accepts a newer Fedora pin but rejects missing, floating, or mismatched pins", () => {
+    const digest = `sha256:${"a".repeat(64)}`;
+    const validPin = `# renovate: datasource=docker depName=fedora currentValue=99\nFROM fedora@${digest}\n`;
+
+    expect(fedoraPinErrors(validPin)).toEqual([]);
+    expect(fedoraPinErrors(validPin.replace(/^# renovate:[^\n]*\n/mu, ""))).not.toEqual([]);
+    expect(fedoraPinErrors(validPin.replace("fedora@", "fedora:99@"))).not.toEqual([]);
+    expect(fedoraPinErrors(validPin.replace("fedora@", "fedora:latest@"))).not.toEqual([]);
+    expect(fedoraPinErrors(validPin.replace("fedora@", "fedora:"))).not.toEqual([]);
+    expect(fedoraPinErrors(validPin.replace(digest, `sha256:${"a".repeat(63)}`))).not.toEqual([]);
+    expect(fedoraPinErrors(`${validPin}FROM fedora@${digest}\n`)).not.toEqual([]);
   });
 
   it("ships an explicit KiCad GPL notice in the container image and docs", async () => {
@@ -238,6 +254,29 @@ async function loadActionMetadata(file: string): Promise<ActionMetadata> {
 
 async function readPackageManifest(): Promise<PackageManifest> {
   return JSON.parse(await readFile("package.json", "utf8")) as PackageManifest;
+}
+
+/**
+ * Structural checks on the Fedora pin, independent of the pinned version/digest values.
+ * The annotation must name an exact release and the FROM line must pin that image by
+ * immutable digest alone (no tag@digest), exactly once each.
+ */
+function fedoraPinErrors(dockerfile: string): string[] {
+  const errors: string[] = [];
+  const annotations = [...dockerfile.matchAll(/^# renovate: datasource=docker depName=fedora currentValue=(\d+)$/gmu)];
+  if (annotations.length !== 1) {
+    errors.push(`expected exactly one Fedora Renovate annotation, found ${annotations.length}`);
+  }
+  const fromLines = [...dockerfile.matchAll(/^FROM fedora[^\n]*$/gmu)];
+  if (fromLines.length !== 1) {
+    errors.push(`expected exactly one Fedora FROM line, found ${fromLines.length}`);
+  } else if (!/^FROM fedora@sha256:[a-f0-9]{64}$/u.test(fromLines[0]?.[0] ?? "")) {
+    errors.push("Fedora FROM line must pin an immutable sha256 digest without a tag");
+  }
+  if (/^FROM [^\n]+:[^\s]+@sha256:/mu.test(dockerfile)) {
+    errors.push("Fedora FROM line must not use tag@digest syntax");
+  }
+  return errors;
 }
 
 function requireMatch(value: string, pattern: RegExp): string {

@@ -1,4 +1,4 @@
-# Renovate tracks Fedora 45 by version + immutable multiarch digest; no tag@digest syntax.
+# Renovate tracks the Fedora version below by immutable multiarch digest; no tag@digest syntax.
 # renovate: datasource=docker depName=fedora currentValue=46
 FROM fedora@sha256:78bb31de333664aa76c4bf54306791cd294c0bd4fbcfc4346e2286261de544c4
 
