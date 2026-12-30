@@ -1708,7 +1708,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 - `cors@2.8.6`
   - Description: Node.js CORS middleware
   - Homepage: https://github.com/expressjs/cors#readme
-- `cosmiconfig@9.0.2`
+- `cosmiconfig@9.0.2`, `cosmiconfig@10.0.1`
   - Description: Find and load configuration from a package.json property, rc file, TypeScript module, and more!
   - Homepage: https://github.com/cosmiconfig/cosmiconfig#readme
 - `crc32-stream@6.0.0`
