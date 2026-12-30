@@ -69,6 +69,30 @@
       "enabled": false
     },
     {
+      "description": "Require dashboard approval for major replacements of audited transitive compatibility overrides.",
+      "matchManagers": ["npm"],
+      "matchDepTypes": ["pnpm-workspace.overrides"],
+      "matchFileNames": ["/^pnpm-workspace\\.yaml$/"],
+      "matchDepNames": [
+        "fast-uri@>=3 <3.1.9",
+        "glob@>=10.0.0 <14.0.6",
+        "markdown-it@<14.3.3",
+        "pa11y>puppeteer",
+        "ws@>=7 <7.5.14"
+      ],
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Review Puppeteer major changes together with the audited Pa11y browser stack.",
+      "matchManagers": ["npm"],
+      "matchDepTypes": ["devDependencies"],
+      "matchFileNames": ["/^package\\.json$/"],
+      "matchDepNames": ["puppeteer"],
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true
+    },
+    {
       "description": "Label GitHub Action and container image updates as supply-chain changes.",
       "matchManagers": ["github-actions", "dockerfile", "docker-compose"],
       "addLabels": ["supply-chain"]
@@ -95,6 +119,7 @@
   ],
   "vulnerabilityAlerts": {
     "enabled": true,
+    "dependencyDashboardApproval": false,
     "labels": ["security", "dependencies"],
     "minimumReleaseAge": null,
     "schedule": [],

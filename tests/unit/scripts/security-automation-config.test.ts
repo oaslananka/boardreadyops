@@ -175,6 +175,7 @@ type RenovateRule = {
   matchManagers?: string[];
   matchDatasources?: string[];
   matchDepTypes?: string[];
+  matchDepNames?: string[];
   matchUpdateTypes?: string[];
   matchFileNames?: string[];
   matchPackageNames?: string[];
@@ -362,7 +363,15 @@ describe("dependency and security automation configuration", () => {
     // Bulk lockfile refreshes skip per-transitive minimumReleaseAge and generated
     // a native-CodeQL-blocked Action bundle (#1039). Keep targeted updates active.
     expect(renovate.lockFileMaintenance).toEqual({ enabled: false });
-    expect(renovate.vulnerabilityAlerts).toMatchObject({ enabled: true, schedule: [] });
+    expect(renovate.vulnerabilityAlerts).toMatchObject({
+      enabled: true,
+      dependencyDashboardApproval: false,
+      minimumReleaseAge: null,
+      schedule: [],
+      prCreation: "immediate",
+      vulnerabilityFixStrategy: "lowest",
+    });
+    expect(renovate.osvVulnerabilityAlerts).toBe(true);
     expect(renovate.customManagers).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
@@ -430,6 +439,32 @@ describe("dependency and security automation configuration", () => {
 
     const rules = (renovate.packageRules ?? []) as RenovateRule[];
     const byDescription = (description: string) => rules.find((rule) => rule.description === description);
+    expect(
+      byDescription("Require dashboard approval for major replacements of audited transitive compatibility overrides."),
+    ).toEqual({
+      description: "Require dashboard approval for major replacements of audited transitive compatibility overrides.",
+      matchManagers: ["npm"],
+      matchDepTypes: ["pnpm-workspace.overrides"],
+      matchFileNames: ["/^pnpm-workspace\\.yaml$/"],
+      matchDepNames: [
+        "fast-uri@>=3 <3.1.9",
+        "glob@>=10.0.0 <14.0.6",
+        "markdown-it@<14.3.3",
+        "pa11y>puppeteer",
+        "ws@>=7 <7.5.14",
+      ],
+      matchUpdateTypes: ["major"],
+      dependencyDashboardApproval: true,
+    });
+    expect(byDescription("Review Puppeteer major changes together with the audited Pa11y browser stack.")).toEqual({
+      description: "Review Puppeteer major changes together with the audited Pa11y browser stack.",
+      matchManagers: ["npm"],
+      matchDepTypes: ["devDependencies"],
+      matchFileNames: ["/^package\\.json$/"],
+      matchDepNames: ["puppeteer"],
+      matchUpdateTypes: ["major"],
+      dependencyDashboardApproval: true,
+    });
     expect(
       byDescription("Prevent duplicate native Dockerfile updates for the digest-only Fedora container action image."),
     ).toMatchObject({
