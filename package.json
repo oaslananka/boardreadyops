@@ -206,7 +206,7 @@
     "tinyglobby": "0.2.17",
     "typedoc": "0.28.20",
     "typedoc-plugin-markdown": "4.12.0",
-    "typescript": "6.0.3",
+    "typescript": "7.0.2",
     "vite": "8.2.6",
     "vitest": "5.1.2",
     "zod": "4.6.7"
