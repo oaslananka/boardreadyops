@@ -451,7 +451,7 @@ describe("dependency and security automation configuration", () => {
         "glob@>=10.0.0 <14.0.9",
         "markdown-it@<14.3.3",
         "pa11y>puppeteer",
-        "ws@>=7 <7.5.14",
+        "ws@>=7 <7.5.16",
       ],
       matchUpdateTypes: ["major"],
       minimumReleaseAge: "14 days",
@@ -915,8 +915,8 @@ describe("dependency and security automation configuration", () => {
       "'semver@>=7.0.0 <7.8.6':",
       "vite@^8.0.0:",
       "terser@>=5 <5.51.3:",
-      "ws@>=7 <7.5.14:",
-      "ws@>=8 <8.23.0:",
+      "ws@>=7 <7.5.16:",
+      "ws@>=8 <8.23.4:",
     ]) {
       expect(workspace).toContain(override);
     }

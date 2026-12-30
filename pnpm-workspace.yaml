@@ -124,8 +124,9 @@ overrides:
   # GHSA-f763-mv98-7rv9 (CVE-2026-139877): SQL injection under NO_BACKSLASH_ESCAPES.
   mysql2@<3.25.0: 3.25.0
   valibot: 1.4.2
-  # GHSA-37g9-w4hg-h9qr: preserve each ws major.
-  ws@>=7 <7.5.14: 7.5.14
-  ws@>=8 <8.23.0: 8.23.0
+  # GHSA-37g9-w4hg-h9qr, GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr: preserve each ws major.
+  # Upstream 7.5.16/8.23.4 also fix GHSA-8862-65x6-997w and GHSA-25qv-j4h4-x525.
+  ws@>=7 <7.5.16: 7.5.16
+  ws@>=8 <8.23.4: 8.23.4
   # GHSA-6jpm-p5cq-9q44.
   terser@>=5 <5.51.3: 5.51.4
