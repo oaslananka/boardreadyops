@@ -495,7 +495,8 @@ jobs:
     needs: risk-profile
     if: needs.risk-profile.outputs.needs_accessibility == 'true'
     name: ci / qa-e2e
-    runs-on: ubuntu-26.04
+    # Keep the pinned Playwright 1.55.1 renderer on its supported Ubuntu 24.04.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
@@ -539,7 +540,8 @@ jobs:
     needs: risk-profile
     if: needs.risk-profile.outputs.needs_visual == 'true'
     name: ci / visual
-    runs-on: ubuntu-26.04
+    # Keep the pinned Playwright 1.55.1 renderer on its supported Ubuntu 24.04.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
