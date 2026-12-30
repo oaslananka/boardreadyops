@@ -108,6 +108,55 @@ describe("mapFindingsForCloud", () => {
     expect(mapFindingsForCloud([finding])).toEqual([expect.objectContaining({ severity: "medium" })]);
   });
 
+  it("preserves the explicit location region in cloud finding metadata without mutating the source", () => {
+    const location = { line: 1, region: { startLine: 4, endLine: 6, startColumn: 2, endColumn: 9 } };
+    const finding = createFinding({
+      ruleId: "erc.lib_symbol_issues",
+      severity: "high",
+      message: "Library symbol changed: /home/private-person/Private Library/a.kicad_sym",
+      resource: { path: "hardware/main.kicad_sch", kind: "schematic" },
+      location,
+    });
+
+    const mapped = mapFindingsForCloud([finding])[0];
+    expect(mapped).toEqual(
+      expect.objectContaining({
+        ruleId: finding.ruleId,
+        fingerprint: finding.fingerprint,
+        path: "hardware/main.kicad_sch",
+        message: "KiCad reported a symbol library issue. Review the local ERC report for library details.",
+        startLine: 4,
+        endLine: 6,
+        startColumn: 2,
+        endColumn: 9,
+      }),
+    );
+    expect(JSON.stringify(mapped)).not.toContain("private-person");
+    expect(finding.location).toEqual(location);
+  });
+
+  it("uses a bare line as both start and end and omits absent columns", () => {
+    const finding = createFinding({
+      ruleId: "bom.missing-mpn",
+      severity: "high",
+      message: "R1 is missing an MPN.",
+      resource: { path: "hardware/bom.csv", kind: "bom" },
+      location: { line: 12 },
+    });
+
+    const mapped = mapFindingsForCloud([finding])[0];
+    expect(mapped).toEqual(
+      expect.objectContaining({
+        fingerprint: finding.fingerprint,
+        path: "hardware/bom.csv",
+        startLine: 12,
+        endLine: 12,
+      }),
+    );
+    expect(mapped).not.toHaveProperty("startColumn");
+    expect(mapped).not.toHaveProperty("endColumn");
+  });
+
   it("maps an empty findings array to an empty result", () => {
     expect(mapFindingsForCloud([])).toEqual([]);
   });
