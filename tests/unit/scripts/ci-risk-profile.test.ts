@@ -237,6 +237,23 @@ describe("ci-risk-profile", () => {
     expect(classifyChangedFiles(["docs/readme.md"], { eventName: "push" }).needs_visual).toBe(true);
   });
 
+  it("requires QA and visual gates when browser workflow, installer, or runner routing changes", () => {
+    for (const file of [
+      ".github/workflows/ci.yml",
+      ".github/workflows/qa-nightly.yml",
+      ".github/workflows/qa-visual-baselines.yml",
+      "scripts/install-playwright-ci.sh",
+      "scripts/ci-risk-profile.mjs",
+      "playwright.config.ts",
+    ]) {
+      const profile = classifyChangedFiles([file], { eventName: "pull_request" });
+      expect(profile.needs_accessibility, file).toBe(true);
+      expect(profile.needs_visual, file).toBe(true);
+    }
+    const publish = classifyChangedFiles([".github/workflows/publish-npm.yml"], { eventName: "pull_request" });
+    expect(publish.needs_visual).toBe(false);
+  });
+
   it("runs browser and accessibility gates for web UI and e2e changes", () => {
     for (const file of [
       "apps/web/app/setup/page.tsx",

@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import * as yaml from "js-yaml";
 import { afterEach, describe, expect, it } from "vitest";
 
 const script = fs.readFileSync(path.resolve("scripts/install-playwright-ci.sh"), "utf8");
@@ -104,5 +105,34 @@ describe("CI Playwright APT source isolation", () => {
       failure: true,
     });
     expect(execution.result.status).toBe(27);
+  });
+});
+
+describe("Playwright renderer runner compatibility", () => {
+  it("keeps every pinned Playwright 1.55.1 QA/visual and baseline-generation job on Ubuntu 24.04", () => {
+    const pkg = JSON.parse(fs.readFileSync("package.json", "utf8")) as { devDependencies: Record<string, string> };
+    expect(pkg.devDependencies["@playwright/test"]).toBe("1.55.1");
+    const workflowDirectory = ".github/workflows";
+    const rendererJobs: Record<string, string> = {};
+    for (const file of fs.readdirSync(workflowDirectory).filter((name) => /\.ya?ml$/u.test(name))) {
+      const workflow = yaml.load(fs.readFileSync(path.join(workflowDirectory, file), "utf8")) as {
+        jobs: Record<string, { "runs-on"?: string; steps?: Array<{ run?: string }> }>;
+      };
+      for (const [jobName, job] of Object.entries(workflow.jobs)) {
+        if (job.steps?.some((step) => step.run?.includes("scripts/install-playwright-ci.sh"))) {
+          rendererJobs[`${file}:${jobName}`] = job["runs-on"] ?? "";
+        }
+      }
+    }
+    // Playwright 1.55.1 cannot install browsers on Ubuntu 26.04; keep the
+    // baseline generation and comparison renderers identical until a reviewed
+    // browser/OS migration establishes new compatibility.
+    expect(rendererJobs).toEqual({
+      "ci.yml:qa-e2e": "ubuntu-24.04",
+      "ci.yml:visual": "ubuntu-24.04",
+      "qa-nightly.yml:full-audit": "ubuntu-24.04",
+      "qa-nightly.yml:visual": "ubuntu-24.04",
+      "qa-visual-baselines.yml:baselines": "ubuntu-24.04",
+    });
   });
 });

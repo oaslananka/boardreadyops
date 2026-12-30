@@ -14,7 +14,8 @@ permissions:
 jobs:
   full-audit:
     name: qa-nightly / full-audit (${{ matrix.browser }})
-    runs-on: ubuntu-26.04
+    # Keep the pinned Playwright 1.55.1 renderer on its supported Ubuntu 24.04.
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:
       fail-fast: false
@@ -55,7 +56,8 @@ jobs:
 
   visual:
     name: qa-nightly / visual-regression
-    runs-on: ubuntu-26.04
+    # Keep the pinned Playwright 1.55.1 renderer on its supported Ubuntu 24.04.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0

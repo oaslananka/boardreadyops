@@ -133,6 +133,14 @@ const PATH_PATTERNS = [
 ];
 const REPORT_PATTERNS = [/^src\/report\//, /^tests\/unit\/report\//, /^docs\//, /^mkdocs\.yml$/];
 const WEB_UI_PATTERNS = [/^apps\/web\/(?:app|components)\//, /^tests\/e2e\//];
+// Browser workflow/installer changes can break the renderer before any UI
+// assertion runs. Validate the actual PR environment before admitting the
+// change to main, including changes to this routing policy itself.
+const BROWSER_RUNTIME_PATTERNS = [
+  /^\.github\/workflows\/(?:ci|qa-nightly|qa-visual-baselines)\.ya?ml$/,
+  /^scripts\/(?:install-playwright-ci\.sh|ci-risk-profile\.mjs)$/,
+  /^playwright\.config\.[cm]?[jt]s$/,
+];
 const VISUAL_PATTERNS = [
   ...WEB_UI_PATTERNS,
   // Tenant-scoped web route behavior may also depend on its server-side view models.
@@ -223,6 +231,7 @@ export function classifyChangedFiles(files, options = {}) {
   const pathSensitiveChanged = forceFull || changedFiles.some((file) => matchesAny(file, PATH_PATTERNS));
   const reportChanged = forceFull || changedFiles.some((file) => matchesAny(file, REPORT_PATTERNS));
   const webUiChanged = forceFull || changedFiles.some((file) => matchesAny(file, WEB_UI_PATTERNS));
+  const browserRuntimeChanged = forceFull || changedFiles.some((file) => matchesAny(file, BROWSER_RUNTIME_PATTERNS));
 
   const sharedRuntimeChanged = forceFull || changedFiles.some((file) => matchesAny(file, SHARED_RUNTIME_PATTERNS));
   const engineChanged = sharedRuntimeChanged || changedFiles.some((file) => matchesAny(file, ENGINE_DOMAIN_PATTERNS));
@@ -273,11 +282,11 @@ export function classifyChangedFiles(files, options = {}) {
     needs_kicad: needsKiCad,
     needs_cross_platform: forceFull || pathSensitiveChanged || dependencyChanged,
     needs_action_smoke: forceFull || actionChanged || packageChanged,
-    needs_accessibility: forceFull || reportChanged || docsChanged || webUiChanged,
+    needs_accessibility: forceFull || reportChanged || docsChanged || webUiChanged || browserRuntimeChanged,
     // Screenshot regression tests verify UI rendering, not PR-comment or JSON-only reports.
     // Keep a11y/coverage on report changes, but do not make a non-UI change depend on
     // font/network-sensitive baselines from unrelated pages.
-    needs_visual: forceFull || changedFiles.some((file) => matchesAny(file, VISUAL_PATTERNS)),
+    needs_visual: browserRuntimeChanged || changedFiles.some((file) => matchesAny(file, VISUAL_PATTERNS)),
     needs_build: buildChanged || dependencyChanged || packageChanged,
     needs_dist: packageChanged || actionChanged || buildChanged,
     needs_coverage: coverageCritical,
