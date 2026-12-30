@@ -513,7 +513,12 @@ describe("dependency and security automation configuration", () => {
     });
     for (const rule of rules) {
       expect(rule.automerge, rule.description).not.toBe(false);
-      expect(rule.dependencyDashboardApproval, rule.description).toBeUndefined();
+      const reviewedMajorRule =
+        rule ===
+          byDescription(
+            "Require dashboard approval for major replacements of audited transitive compatibility overrides.",
+          ) || rule === byDescription("Review Puppeteer major changes together with the audited Pa11y browser stack.");
+      expect(rule.dependencyDashboardApproval, rule.description).toBe(reviewedMajorRule ? true : undefined);
       expect(rule.addLabels ?? [], rule.description).not.toContain("manual-review");
     }
   });
@@ -770,7 +775,14 @@ describe("dependency and security automation configuration", () => {
     );
     expect(packageSelectorRules).not.toHaveLength(0);
     for (const rule of packageSelectorRules) {
-      expect(rule.minimumReleaseAge).toBe("7 days");
+      // The two exact dashboard-only major rules inherit the existing global
+      // 14-day major quarantine; neither may reduce it with a selector override.
+      if (rule.dependencyDashboardApproval === true) {
+        expect(rule.matchUpdateTypes).toEqual(["major"]);
+        expect(rule.minimumReleaseAge).toBeUndefined();
+      } else {
+        expect(rule.minimumReleaseAge).toBe("7 days");
+      }
     }
   });
 
