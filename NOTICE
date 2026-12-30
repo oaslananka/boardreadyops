@@ -367,7 +367,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 - `puppeteer-core@25.8.0`, `puppeteer-core@25.12.0`
   - Description: A high-level API to control headless Chrome over the DevTools Protocol
   - Homepage: https://github.com/puppeteer/puppeteer/tree/main#readme
-- `readdir-glob@3.0.0`
+- `readdir-glob@4.0.0`
   - Description: Recursive fs.readdir with streaming API and glob filtering.
   - Homepage: https://github.com/Yqnn/node-readdir-glob
 - `rxjs@7.8.2`
