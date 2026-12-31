@@ -1,3 +1,7 @@
+---
+description: "Check a KiCad board before ordering with BoardReadyOps: locate each finding on the board and open a self-contained HTML report."
+---
+
 # BoardReadyOps
 
 BoardReadyOps tells you what is wrong with a KiCad board before you order it, where it is on the board, and how to fix it.

@@ -1,3 +1,7 @@
+---
+description: "Configure BoardReadyOps rule profiles, release modes, baselines, and suppressions in boardreadyops.yml for local runs and CI."
+---
+
 # Configuration
 
 The primary configuration file is `boardreadyops.yml`. The loader also accepts `.boardreadyops.yml` and `boardreadyops.yaml` for repository conventions that already use those forms.

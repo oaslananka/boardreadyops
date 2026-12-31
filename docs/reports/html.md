@@ -1,3 +1,7 @@
+---
+description: "Explore a single-file offline HTML board report that places findings on the board and explains each problem and its fix."
+---
+
 # HTML Reports
 
 The HTML report shows your board with every finding at its place. It is one file: the drawing, the styles, the fonts and the script are inside it, and it opens from disk without a network connection. Send it to a colleague or keep it with the release.

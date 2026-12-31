@@ -1,3 +1,7 @@
+---
+description: "BoardReadyOps dependency update policy: Mend-hosted Renovate is the single routine updater, with configuration gates and generated artifacts."
+---
+
 # Dependency Automation
 
 BoardReadyOps uses Renovate as the single source of truth for routine version-update pull requests.

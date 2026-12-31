@@ -1,3 +1,7 @@
+---
+description: "Reproducible broken and fixed KiCad fixtures showing expected fail and pass BoardReadyOps outcomes without hosted credentials."
+---
+
 # Golden demo
 
 The golden demo is a tiny, self-contained corpus that shows BoardReadyOps catching realistic release problems on a broken board and then confirming a fixed board is clean. It ships in the repository under [`examples/golden-demo`](https://github.com/oaslananka/boardreadyops/tree/main/examples/golden-demo) and is part of the [BoardReadyOps v2 roadmap](https://github.com/oaslananka/boardreadyops/issues/192).

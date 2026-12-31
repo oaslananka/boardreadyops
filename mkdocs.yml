@@ -1,5 +1,7 @@
 site_name: BoardReadyOps
 site_url: https://docs.boardreadyops.com/
+# Safe fallback for canonical indexable pages without a page-specific front matter description.
+site_description: BoardReadyOps documentation for KiCad hardware-readiness checks, deterministic rules, release evidence, and GitHub Actions or self-hosted runner execution.
 repo_url: https://github.com/oaslananka/boardreadyops
 repo_name: oaslananka/boardreadyops
 edit_uri: edit/main/docs/

@@ -1,3 +1,7 @@
+---
+description: "Use boardreadyops plan to emit a deterministic JSON remediation plan with evidence, fix strategy, and verification commands."
+---
+
 # Agent Planning Output
 
 `boardreadyops plan [path]` emits a machine-readable remediation plan for coding agents,

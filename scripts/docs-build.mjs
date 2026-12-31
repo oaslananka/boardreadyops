@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { validateDocsMetadata } from "./check-docs-metadata.mjs";
 import { generateDocsDiscovery } from "./docs-discovery.mjs";
 import { runWithMkDocsWarningSuppressed } from "./lib/run-command.mjs";
 import { resolveToolchainPaths } from "./toolchain.mjs";
@@ -42,6 +43,7 @@ try {
     siteDir,
   ]);
   await generateDocsDiscovery({ repositoryRoot: process.cwd(), siteDir });
+  await validateDocsMetadata({ repositoryRoot: process.cwd(), siteDir });
 } finally {
   if (temporarySiteDir) await rm(temporarySiteDir, { recursive: true, force: true });
 }

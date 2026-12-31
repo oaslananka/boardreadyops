@@ -1,3 +1,7 @@
+---
+description: "Reference for boardreadyops commands including run, check, fix, generate, sbom, explain, order, doctor, schema, vendor, and init."
+---
+
 # CLI
 
 `boardreadyops run [path]` runs the full pipeline. `boardreadyops check [path]` is the concise preflight form for local and CI use. `boardreadyops check <rule-id> [path]` runs one rule. `boardreadyops fix [path]` plans and applies safe automated fixes. `boardreadyops generate [path]` produces first-party KiCad manufacturing outputs. `boardreadyops sbom [path]` emits a CycloneDX hardware SBOM from the captured fabrication BOM. `boardreadyops explain <rule-id> [path]` prints rule-specific diagnostics when that rule exposes an explainer. `doctor`, `schema`, `vendor`, and `init` support setup and automation.

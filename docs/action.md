@@ -1,3 +1,7 @@
+---
+description: "Use the BoardReadyOps GitHub Action to check KiCad hardware readiness on pull requests and pushes with pinned release references."
+---
+
 # GitHub Action
 
 ```yaml

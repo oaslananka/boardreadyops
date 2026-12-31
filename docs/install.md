@@ -1,3 +1,7 @@
+---
+description: "Install options for the BoardReadyOps CLI: npm, npx, platform binary installers, and Homebrew, plus release publication caveats."
+---
+
 # Install
 
 ## npm

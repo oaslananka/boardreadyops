@@ -1,3 +1,7 @@
+---
+description: "Run one command in a KiCad project folder to check the board and open the board report, with install and CI setup steps."
+---
+
 # Quickstart Guide
 
 ## One command

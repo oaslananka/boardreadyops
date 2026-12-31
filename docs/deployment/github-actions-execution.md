@@ -1,3 +1,7 @@
+---
+description: "How BoardReadyOps Cloud runs KiCad checks in target-repository GitHub Actions and authenticates result callbacks with OIDC."
+---
+
 # GitHub Actions execution mode
 
 GitHub Actions is the default BoardReadyOps Cloud execution backend. KiCad checks run in the repository being analyzed; the cloud service handles GitHub App webhooks, Check Runs, run state, dashboards, and authenticated result ingestion.
