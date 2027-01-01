@@ -34,7 +34,7 @@ const NAMED_ENTITIES = new Map([
   ["lt", "<"],
   ["gt", ">"],
 ]);
-const ENTITY_PATTERN = /&(?:#([0-9]+)|#[xX]([0-9a-fA-F]+)|(amp|apos|quot|lt|gt));/g;
+const ENTITY_PATTERN = /&(?:#(\d+)|#[xX]([0-9a-fA-F]+)|(amp|apos|quot|lt|gt));/g;
 
 export async function validateDocsMetadata({
   siteDir,
@@ -248,7 +248,9 @@ async function walk(absoluteDir, relativeDir, collected) {
 }
 
 function compareCodeUnits(a, b) {
-  return a < b ? -1 : a > b ? 1 : 0;
+  if (a < b) return -1;
+  if (a > b) return 1;
+  return 0;
 }
 
 async function resolveRoot(directory, label) {
