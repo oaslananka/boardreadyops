@@ -46,6 +46,32 @@ function htmlPage({
     .join("\n");
 }
 
+async function writeSourcePage(root: string, relativeMarkdown: string, description: string) {
+  const target = path.join(root, "docs", relativeMarkdown);
+  await mkdir(path.dirname(target), { recursive: true });
+  await writeFile(target, `---\ndescription: ${description}\n---\n\n# Page\n`);
+}
+
+async function writeRenderedPage(
+  siteDir: string,
+  relativePage: string,
+  options: { description: string | null; canonical: string; robots?: string },
+) {
+  const target = path.join(siteDir, relativePage);
+  await mkdir(path.dirname(target), { recursive: true });
+  await writeFile(target, htmlPage({ title: "Page - BoardReadyOps", ...options }));
+}
+
+async function setHomePage(
+  root: string,
+  siteDir: string,
+  sourceDescription: string,
+  renderedDescription: string = sourceDescription,
+) {
+  await writeSourcePage(root, "index.md", sourceDescription);
+  await writeRenderedPage(siteDir, "index.html", { description: renderedDescription, canonical: SITE_URL });
+}
+
 async function createFixture() {
   const root = await mkdtemp(path.join(os.tmpdir(), "boardreadyops-docs-metadata-"));
   temporaryRoots.push(root);
@@ -59,40 +85,22 @@ async function createFixture() {
     path.join(root, "mkdocs.yml"),
     ["site_name: BoardReadyOps", `site_url: ${SITE_URL}`, `site_description: ${SITE_DESCRIPTION}`, ""].join("\n"),
   );
-  await writeFile(
-    path.join(docsDir, "index.md"),
-    "---\ndescription: Check a KiCad board before ordering and open a self-contained HTML report.\n---\n\n# BoardReadyOps\n",
-  );
-  await writeFile(
-    path.join(docsDir, "guides", "ci.md"),
-    "---\ndescription: Run BoardReadyOps checks in continuous integration with the pinned GitHub Action.\n---\n\n# CI\n",
+  await setHomePage(root, siteDir, "Check a KiCad board before ordering and open a self-contained HTML report.");
+  await writeSourcePage(
+    root,
+    "guides/ci.md",
+    "Run BoardReadyOps checks in continuous integration with the pinned GitHub Action.",
   );
   await writeFile(path.join(docsDir, "governance.md"), "# Governance\n\nPublic policy.\n");
 
-  await writeFile(
-    path.join(siteDir, "index.html"),
-    htmlPage({
-      title: "Home - BoardReadyOps",
-      description: "Check a KiCad board before ordering and open a self-contained HTML report.",
-      canonical: SITE_URL,
-    }),
-  );
-  await writeFile(
-    path.join(siteDir, "guides", "ci", "index.html"),
-    htmlPage({
-      title: "CI - BoardReadyOps",
-      description: "Run BoardReadyOps checks in continuous integration with the pinned GitHub Action.",
-      canonical: `${SITE_URL}guides/ci/`,
-    }),
-  );
-  await writeFile(
-    path.join(siteDir, "governance", "index.html"),
-    htmlPage({
-      title: "Governance - BoardReadyOps",
-      description: SITE_DESCRIPTION,
-      canonical: `${SITE_URL}governance/`,
-    }),
-  );
+  await writeRenderedPage(siteDir, "guides/ci/index.html", {
+    description: "Run BoardReadyOps checks in continuous integration with the pinned GitHub Action.",
+    canonical: `${SITE_URL}guides/ci/`,
+  });
+  await writeRenderedPage(siteDir, "governance/index.html", {
+    description: SITE_DESCRIPTION,
+    canonical: `${SITE_URL}governance/`,
+  });
   await writeFile(path.join(siteDir, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}sitemap.xml\n`);
   await writeFile(
     path.join(siteDir, "404.html"),
@@ -104,14 +112,10 @@ async function createFixture() {
     siteDir,
     highValuePages: ["index.md", "guides/ci.md"],
     async replaceGovernanceDescription(description: string | null) {
-      await writeFile(
-        path.join(siteDir, "governance", "index.html"),
-        htmlPage({
-          title: "Governance - BoardReadyOps",
-          description,
-          canonical: `${SITE_URL}governance/`,
-        }),
-      );
+      await writeRenderedPage(siteDir, "governance/index.html", {
+        description,
+        canonical: `${SITE_URL}governance/`,
+      });
     },
   };
 }
@@ -140,18 +144,12 @@ describe("documentation metadata validation", () => {
 
   it("rejects curated pages that reuse each other", async () => {
     const { root, siteDir } = await createFixture();
-    await writeFile(
-      path.join(root, "docs", "guides", "ci.md"),
-      `---\ndescription: Check a KiCad board before ordering and open a self-contained HTML report.\n---\n\n# CI\n`,
-    );
-    await writeFile(
-      path.join(siteDir, "guides", "ci", "index.html"),
-      htmlPage({
-        title: "CI - BoardReadyOps",
-        description: "Check a KiCad board before ordering and open a self-contained HTML report.",
-        canonical: `${SITE_URL}guides/ci/`,
-      }),
-    );
+    const shared = "Check a KiCad board before ordering and open a self-contained HTML report.";
+    await writeSourcePage(root, "guides/ci.md", shared);
+    await writeRenderedPage(siteDir, "guides/ci/index.html", {
+      description: shared,
+      canonical: `${SITE_URL}guides/ci/`,
+    });
 
     await expect(
       validateDocsMetadata({ repositoryRoot: root, siteDir, highValuePages: ["index.md", "guides/ci.md"] }),
@@ -160,14 +158,7 @@ describe("documentation metadata validation", () => {
 
   it("rejects a curated page whose source description equals the site fallback", async () => {
     const { root, siteDir } = await createFixture();
-    await writeFile(
-      path.join(root, "docs", "index.md"),
-      `---\ndescription: ${SITE_DESCRIPTION}\n---\n\n# BoardReadyOps\n`,
-    );
-    await writeFile(
-      path.join(siteDir, "index.html"),
-      htmlPage({ title: "Home - BoardReadyOps", description: SITE_DESCRIPTION, canonical: SITE_URL }),
-    );
+    await setHomePage(root, siteDir, SITE_DESCRIPTION);
 
     await expect(validateDocsMetadata({ repositoryRoot: root, siteDir, highValuePages: ["index.md"] })).rejects.toThrow(
       /differ from the site fallback/i,
@@ -181,15 +172,11 @@ describe("documentation metadata validation", () => {
     // A single-pass decoder yields the literal source text; a chained one turns
     // "&amp;lt;" into "<" and wrongly rejects (or wrongly accepts) the page.
     const literal = "Labels such as &lt;drc&gt; and &#x27;quoted&#x27; appear in BoardReadyOps rule output text.";
-    await writeFile(path.join(root, "docs", "index.md"), `---\ndescription: ${literal}\n---\n\n# BoardReadyOps\n`);
-    await writeFile(
-      path.join(siteDir, "index.html"),
-      htmlPage({
-        title: "Home - BoardReadyOps",
-        description:
-          "Labels such as &amp;lt;drc&amp;gt; and &amp;#x27;quoted&amp;#x27; appear in BoardReadyOps rule output text.",
-        canonical: SITE_URL,
-      }),
+    await setHomePage(
+      root,
+      siteDir,
+      literal,
+      "Labels such as &amp;lt;drc&amp;gt; and &amp;#x27;quoted&amp;#x27; appear in BoardReadyOps rule output text.",
     );
 
     await expect(
@@ -200,15 +187,11 @@ describe("documentation metadata validation", () => {
   it("accepts a page whose HTML encodes quotes, apostrophes and angle brackets as entities", async () => {
     const { root, siteDir } = await createFixture();
     const plain = `Check <drc> findings under BoardReadyOps' "html" report before ordering a board from fabrication.`;
-    await writeFile(path.join(root, "docs", "index.md"), `---\ndescription: ${plain}\n---\n\n# BoardReadyOps\n`);
-    await writeFile(
-      path.join(siteDir, "index.html"),
-      htmlPage({
-        title: "Home - BoardReadyOps",
-        description:
-          "Check &lt;drc&gt; findings under BoardReadyOps&#x27; &#34;html&#34; report before ordering a board from fabrication.",
-        canonical: SITE_URL,
-      }),
+    await setHomePage(
+      root,
+      siteDir,
+      plain,
+      "Check &lt;drc&gt; findings under BoardReadyOps&#x27; &#34;html&#34; report before ordering a board from fabrication.",
     );
 
     await expect(
@@ -285,14 +268,7 @@ describe("documentation metadata validation", () => {
 
   it("rejects a curated page whose description differs from its source front matter", async () => {
     const { root, siteDir } = await createFixture();
-    await writeFile(
-      path.join(siteDir, "index.html"),
-      htmlPage({
-        title: "Home - BoardReadyOps",
-        description: SITE_DESCRIPTION,
-        canonical: SITE_URL,
-      }),
-    );
+    await writeRenderedPage(siteDir, "index.html", { description: SITE_DESCRIPTION, canonical: SITE_URL });
 
     await expect(validateDocsMetadata({ repositoryRoot: root, siteDir, highValuePages: ["index.md"] })).rejects.toThrow(
       /site fallback/i,
@@ -302,15 +278,11 @@ describe("documentation metadata validation", () => {
   it("rejects a canonical mismatch or a noindex robots directive", async () => {
     const { root, siteDir, highValuePages, replaceGovernanceDescription } = await createFixture();
     await replaceGovernanceDescription(SITE_DESCRIPTION);
-    await writeFile(
-      path.join(siteDir, "governance", "index.html"),
-      htmlPage({
-        title: "Governance - BoardReadyOps",
-        description: SITE_DESCRIPTION,
-        canonical: "https://example.com/governance/",
-        robots: "noindex",
-      }),
-    );
+    await writeRenderedPage(siteDir, "governance/index.html", {
+      description: SITE_DESCRIPTION,
+      canonical: "https://example.com/governance/",
+      robots: "noindex",
+    });
 
     await expect(validateDocsMetadata({ repositoryRoot: root, siteDir, highValuePages })).rejects.toThrow(
       /canonical|robots/i,
