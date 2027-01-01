@@ -447,6 +447,7 @@ describe("dependency and security automation configuration", () => {
       matchDepTypes: ["pnpm-workspace.overrides"],
       matchFileNames: ["/^pnpm-workspace\\.yaml$/"],
       matchDepNames: [
+        "cross-spawn@>=7.0.0 <7.1.1",
         "fast-uri@>=3 <3.1.9",
         "glob@>=10.0.0 <15.0.14",
         "markdown-it@<14.3.3",
