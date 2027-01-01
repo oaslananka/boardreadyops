@@ -3,6 +3,7 @@ import * as yaml from "js-yaml";
 import { describe, expect, it } from "vitest";
 
 type WorkspacePolicy = {
+  minimumReleaseAge?: number;
   minimumReleaseAgeExclude?: string[];
   overrides?: Record<string, string>;
 };
@@ -10,7 +11,7 @@ type WorkspacePolicy = {
 describe("dependency security overrides", () => {
   it.each([
     ["cross-spawn", "cross-spawn@>=7.0.0 <7.1.1", 7, 1, 1],
-    ["glob", "glob@>=10.0.0 <15.0.10", 15, 0, 10],
+    ["glob", "glob@>=10.0.0 <15.0.14", 15, 0, 14],
     ["minimatch", "minimatch@>=10.0.0 <11.0.25", 11, 0, 25],
     ["semver", "semver@>=7.0.0 <7.8.6", 7, 8, 6],
     ["vite", "vite@^8.0.0", 8, 2, 5],
@@ -36,6 +37,41 @@ describe("dependency security overrides", () => {
     );
     expect(packages.length).toBeGreaterThan(0);
     for (const key of packages) meetsFloor(key.slice(name.length + 1));
+  });
+
+  it("keeps every resolved glob above the GHSA-w4g8-mp59-hhc3 floor without bypassing the release quarantine", async () => {
+    const workspace = yaml.load(await readFile("pnpm-workspace.yaml", "utf8")) as WorkspacePolicy;
+    const lockfileText = await readFile("pnpm-lock.yaml", "utf8");
+    const lockfile = yaml.load(lockfileText) as WorkspacePolicy & { packages?: Record<string, unknown> };
+    const renovate = JSON.parse(await readFile("renovate.json", "utf8")) as {
+      packageRules?: { matchDepNames?: string[] }[];
+    };
+    const selector = "glob@>=10.0.0 <15.0.14";
+
+    expect(workspace.overrides?.[selector]).toBe("15.0.14");
+    expect(lockfile.overrides?.[selector]).toBe("15.0.14");
+    expect(workspace.overrides).not.toHaveProperty("glob@>=10.0.0 <15.0.10");
+    expect(lockfile.overrides).not.toHaveProperty("glob@>=10.0.0 <15.0.10");
+    expect(renovate.packageRules?.some((rule) => rule.matchDepNames?.includes(selector))).toBe(true);
+    expect(renovate.packageRules?.some((rule) => rule.matchDepNames?.includes("glob@>=10.0.0 <15.0.10"))).toBe(false);
+    // glob@15.0.14 (2026-12-25T21:52:52.292Z) and minimatch@11.0.26
+    // (2026-12-25T21:36:08.835Z) mature from the seven-day quarantine at
+    // 2027-01-01T21:52:52Z. Do not admit either before then; a frozen install
+    // under the ordinary policy must fail until that time.
+    expect(workspace.minimumReleaseAge).toBe(10_080);
+    expect(workspace.minimumReleaseAgeExclude).not.toContain("glob@15.0.14");
+    expect(workspace.minimumReleaseAgeExclude).not.toContain("minimatch@11.0.26");
+    expect(lockfile.packages).toHaveProperty("minimatch@11.0.26");
+
+    const resolved = Object.keys(lockfile.packages ?? {}).filter((key) => key.startsWith("glob@"));
+    expect(resolved).toContain("glob@15.0.14");
+    for (const key of resolved) {
+      const version = key.slice("glob@".length);
+      expect(version).toMatch(/^15\.\d+\.\d+$/u);
+      const [, minor = 0, patch = 0] = version.split(".").map(Number);
+      expect(minor > 0 || (minor === 0 && patch >= 14)).toBe(true);
+    }
+    expect(lockfileText).not.toMatch(/^ {2}glob@15\.0\.1[0-3]:/mu);
   });
 
   it("keeps the signed archive importer on patched tar releases", async () => {
