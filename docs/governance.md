@@ -1,3 +1,7 @@
+---
+description: "Public contribution and review governance for BoardReadyOps, including source of truth, pull request requirements, and maintainer policy."
+---
+
 # Governance
 
 This page summarizes the repository governance policy for contributors and

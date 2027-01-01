@@ -1,3 +1,7 @@
+---
+description: "Configure the BoardReadyOps container GitHub Action with KiCad CLI included, including verified image digests and CI examples."
+---
+
 # GitHub Action Images
 
 ## Container Action

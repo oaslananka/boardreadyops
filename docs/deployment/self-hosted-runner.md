@@ -1,3 +1,7 @@
+---
+description: "Optional customer-controlled runner mode with signed leases, exact-commit checkout, KiCad execution, and a control-plane security boundary."
+---
+
 # Self-hosted runner mode
 
 Issue: #41

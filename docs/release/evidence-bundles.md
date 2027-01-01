@@ -1,3 +1,7 @@
+---
+description: "Create and verify a directory-based hardware release evidence bundle with reports, manufacturing artifacts, and SHA-256 manifests."
+---
+
 # Release Evidence Bundles
 
 `boardreadyops release pack [path]` creates a directory that captures the evidence needed to review a hardware release. The bundle is intentionally directory-based in this first version so CI jobs can publish it as an artifact without requiring an archive dependency.
