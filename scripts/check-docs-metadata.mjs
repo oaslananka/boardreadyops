@@ -17,6 +17,7 @@ export const HIGH_VALUE_PAGES = Object.freeze([
   "agent-planning.md",
   "reports/html.md",
   "release/evidence-bundles.md",
+  "release/waivers.md",
   "dependency-automation.md",
   "governance.md",
   "deployment/github-actions-execution.md",

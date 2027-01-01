@@ -305,6 +305,21 @@ describe("documentation metadata validation", () => {
     expect(HIGH_VALUE_PAGES).toContain("dependency-automation.md");
     expect(HIGH_VALUE_PAGES).toContain("governance.md");
     expect(HIGH_VALUE_PAGES).toContain("deployment/github-actions-execution.md");
+    expect(HIGH_VALUE_PAGES).toContain("release/waivers.md");
+  });
+
+  it("gives the waivers page a distinct description and defines a stale waiver", async () => {
+    const source = await readFile(path.join(process.cwd(), "docs/release/waivers.md"), "utf8");
+    const description = parseFrontMatterDescription(source);
+
+    expect(source).toMatch(/^title:\s*"?Waivers and Approvals"?$/m);
+    expect(description.length).toBeGreaterThanOrEqual(60);
+    expect(description.length).toBeLessThanOrEqual(180);
+    expect(description).not.toBe(SITE_DESCRIPTION);
+    expect(description).toContain("stale");
+    expect(source).toContain("What is a stale waiver?");
+    expect(source).toContain("Only fingerprint-scoped waivers can be stale");
+    expect(source).toContain("forbid-stale-waivers");
   });
 
   it("declares a site-wide description fallback in mkdocs.yml", async () => {
