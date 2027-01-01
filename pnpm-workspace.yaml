@@ -24,9 +24,6 @@ minimumReleaseAgeExclude:
   # GHSA-p9q2-3w37-w9wr: first patched minimatch and its required helper; remove after 2027-01-01 21:29 UTC.
   - 'minimatch@11.0.25'
   - '@isaacs/nonrecursive-glob-match@1.1.13'
-  # GHSA-w4g8-mp59-hhc3: first patched glob and its required minimatch; remove after 2027-01-01 21:47 UTC.
-  - 'glob@15.0.14'
-  - 'minimatch@11.0.26'
   # Security advisory fixes from latest OSV scan. Review exclusions after normal age window.
   - 'fast-uri@3.1.9'
   - 'body-parser@2.4.0'
