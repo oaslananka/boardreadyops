@@ -38,7 +38,7 @@ describe("dependency security overrides", () => {
     for (const key of packages) meetsFloor(key.slice(name.length + 1));
   });
 
-  it("keeps every resolved glob above the GHSA-w4g8-mp59-hhc3 floor without an age exemption", async () => {
+  it("keeps every resolved glob above the GHSA-w4g8-mp59-hhc3 floor with exact age exemptions", async () => {
     const workspace = yaml.load(await readFile("pnpm-workspace.yaml", "utf8")) as WorkspacePolicy;
     const lockfileText = await readFile("pnpm-lock.yaml", "utf8");
     const lockfile = yaml.load(lockfileText) as WorkspacePolicy & { packages?: Record<string, unknown> };
@@ -53,8 +53,12 @@ describe("dependency security overrides", () => {
     expect(lockfile.overrides).not.toHaveProperty("glob@>=10.0.0 <15.0.10");
     expect(renovate.packageRules?.some((rule) => rule.matchDepNames?.includes(selector))).toBe(true);
     expect(renovate.packageRules?.some((rule) => rule.matchDepNames?.includes("glob@>=10.0.0 <15.0.10"))).toBe(false);
-    expect(workspace.minimumReleaseAgeExclude).not.toContain("glob@15.0.14");
-    expect(workspace.minimumReleaseAgeExclude).not.toContain("minimatch@11.0.26");
+    // Vulnerability fixes bypass the seven-day quarantine through exact-version
+    // exclusions only (docs/security-automation.md); without them a frozen
+    // install of this lockfile fails ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION.
+    expect(workspace.minimumReleaseAgeExclude).toContain("glob@15.0.14");
+    expect(workspace.minimumReleaseAgeExclude).toContain("minimatch@11.0.26");
+    expect(lockfile.packages).toHaveProperty("minimatch@11.0.26");
 
     const resolved = Object.keys(lockfile.packages ?? {}).filter((key) => key.startsWith("glob@"));
     expect(resolved).toContain("glob@15.0.14");
