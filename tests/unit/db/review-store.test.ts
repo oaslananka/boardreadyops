@@ -1,10 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { SqlQueryExecutor } from "../../../packages/db/src/lifecycle-store.js";
 import {
   ReviewStore,
   type StoredReviewRevisionRow,
   type StoredReviewRow,
 } from "../../../packages/db/src/review-store.js";
+import { isCanonicalUtcInstant } from "../../helpers/review-policy-snapshot.js";
 
 class InMemoryMockDb implements SqlQueryExecutor {
   reviews: StoredReviewRow[] = [];
@@ -125,6 +126,10 @@ class InMemoryMockDb implements SqlQueryExecutor {
 }
 
 describe("ReviewStore", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it("creates initial review with revision sequence 1, then increments sequence on subsequent run", async () => {
     const db = new InMemoryMockDb();
     const store = new ReviewStore(db);
@@ -182,6 +187,70 @@ describe("ReviewStore", () => {
     const revision = db.revisions[0] as StoredReviewRevisionRow & { policy_snapshot?: unknown };
     expect(revision.policy_snapshot).toBeDefined();
     expect(revision.policy_snapshot).toMatchObject({ policy: null });
+  });
+
+  it("captures valid ingestion timestamps across a calendar year boundary without rewriting earlier snapshots", async () => {
+    vi.useFakeTimers();
+    const db = new InMemoryMockDb();
+    const store = new ReviewStore(db);
+    const boundaryPolicy = {
+      id: "p-year-boundary",
+      name: "Policy before midnight",
+      sourceLayer: "organization" as const,
+      requiredChecklist: ["design-review"],
+      requiredRoles: ["hardware-lead"],
+      severityGate: "high" as const,
+      requireEvidencePack: true,
+      requireExternalReview: false,
+      provenance: {
+        requiredChecklist: {
+          layer: "organization" as const,
+          policyId: "p-year-boundary",
+          policyName: "Policy before midnight",
+        },
+        requiredRoles: null,
+        severityGate: null,
+        requireEvidencePack: null,
+        requireExternalReview: null,
+      },
+    };
+
+    // A hardcoded calendar-year assertion fails on one side of this boundary or the other.
+    vi.setSystemTime(new Date("2026-12-31T23:59:59.999Z"));
+    const first = await store.upsertReviewForRun({
+      repositoryId: "repo-1",
+      pullRequestNumber: 42,
+      title: "Year boundary review",
+      headRunId: "run-2026",
+      headCommitSha: "a".repeat(40),
+      evidenceDigest: "a".repeat(64),
+      policyAtIngestion: boundaryPolicy,
+    });
+
+    vi.setSystemTime(new Date("2027-01-01T00:00:00.000Z"));
+    const second = await store.upsertReviewForRun({
+      repositoryId: "repo-1",
+      pullRequestNumber: 42,
+      title: "Year boundary review",
+      headRunId: "run-2027",
+      headCommitSha: "b".repeat(40),
+      evidenceDigest: "b".repeat(64),
+      policyAtIngestion: null,
+    });
+
+    expect(first.review.id).toBe(second.review.id);
+    expect(db.revisions).toHaveLength(2);
+    const [firstSnapshot, secondSnapshot] = db.revisions.map(
+      (revision) => revision.policy_snapshot as { recordedAt: string; policy: typeof boundaryPolicy | null },
+    );
+    expect(isCanonicalUtcInstant(firstSnapshot?.recordedAt)).toBe(true);
+    expect(isCanonicalUtcInstant(secondSnapshot?.recordedAt)).toBe(true);
+    expect(firstSnapshot?.recordedAt).toBe("2026-12-31T23:59:59.999Z");
+    expect(firstSnapshot?.policy).toEqual(boundaryPolicy);
+    expect(secondSnapshot?.recordedAt).toBe("2027-01-01T00:00:00.000Z");
+    expect(secondSnapshot?.policy).toBeNull();
+    expect(isCanonicalUtcInstant("2027-13-01T00:00:00.000Z")).toBe(false);
+    expect(isCanonicalUtcInstant("not-a-timestamp")).toBe(false);
   });
 
   it("updates generated commit-based titles but preserves custom review titles", async () => {
