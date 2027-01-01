@@ -5,6 +5,7 @@ import { describe, expect, it, onTestFinished, vi } from "vitest";
 import packageJson from "../../../package.json" with { type: "json" };
 import { supportsDoctorNodeVersion } from "../../../src/cli/commands/doctor.js";
 import { runCli } from "../../../src/cli/index.js";
+import { runProcess } from "../../../src/util/process.js";
 
 function streams(isTTY = false) {
   const written = { out: "", err: "" };
@@ -41,6 +42,23 @@ async function doctorRuntime() {
   return io.written.out;
 }
 
+/** Runs the published CLI in an isolated process with the given cwd and PATH folder. */
+async function doctorRuntimeIn(cwd: string, pathFolder: string) {
+  const env: NodeJS.ProcessEnv = { ...process.env, VITEST: "" };
+  for (const key of Object.keys(env)) {
+    if (/^path$/iu.test(key)) delete env[key];
+  }
+  env.PATH = pathFolder;
+  const result = await runProcess(
+    process.execPath,
+    [path.resolve("dist/cli/index.cjs"), "doctor", "--check", "runtime"],
+    { cwd, env, timeoutMs: 10_000 },
+  );
+  expect(result.error).toBeUndefined();
+  expect(result.code).toBe(0);
+  return result.stdout;
+}
+
 describe("doctor on a new computer", () => {
   it("accepts exactly the Node.js majors that the package declares", () => {
     const declared = [...packageJson.engines.node.matchAll(/\^(\d+)/g)].map((match) => Number(match[1]));
@@ -61,17 +79,26 @@ describe("doctor on a new computer", () => {
 
   it("does not run an npm that only lies in the project folder", async () => {
     const project = await temporaryFolder();
+    const emptyPath = await temporaryFolder();
+    const trustedPath = await temporaryFolder();
     await fakeNpm(project, "6.6.6");
-    vi.stubEnv("PATH", await temporaryFolder());
-    const before = process.cwd();
-    process.chdir(project);
-    onTestFinished(() => process.chdir(before));
+    await fakeNpm(trustedPath, "9.8.7");
 
-    const said = await doctorRuntime();
+    // The malicious local npm is a real, runnable program when its folder is on PATH.
+    const localOnPath = await doctorRuntimeIn(project, project);
+    expect(localOnPath).toContain("npm: v6.6.6");
 
+    // Positive control: the isolated CLI resolves a PATH npm even while the
+    // same project folder holds a malicious local npm.
+    const withPathNpm = await doctorRuntimeIn(project, trustedPath);
+    expect(withPathNpm).toContain("npm: v9.8.7");
+    expect(withPathNpm).not.toContain("6.6.6");
+
+    // With no npm on PATH, the project-local npm must stay unexecuted.
+    const said = await doctorRuntimeIn(project, emptyPath);
     expect(said).not.toContain("6.6.6");
     expect(said).toContain("npm not found.");
-  });
+  }, 15_000);
 });
 
 describe("a folder that is not there", () => {

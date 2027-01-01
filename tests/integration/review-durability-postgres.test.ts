@@ -9,10 +9,19 @@ import { ReviewCommentStore } from "../../packages/db/src/review-comment-store.j
 import { ReviewPolicyStore } from "../../packages/db/src/review-policy-store.js";
 import { ReviewStore } from "../../packages/db/src/review-store.js";
 import { getPostgresTestConnectionString } from "../../scripts/postgres-test-contract.mjs";
+import { isCanonicalUtcInstant } from "../helpers/review-policy-snapshot.js";
 
 const connectionString = getPostgresTestConnectionString();
 const describeDatabase = connectionString ? describe : describe.skip;
 const executor = connectionString ? createPgQueryExecutor({ connectionString, max: 2 }) : undefined;
+
+function expectCapturedInstant(recordedAt: unknown, lowerBoundMs: number, upperBoundMs: number) {
+  expect(isCanonicalUtcInstant(recordedAt)).toBe(true);
+  if (!isCanonicalUtcInstant(recordedAt)) return;
+  const recordedMs = Date.parse(recordedAt);
+  expect(recordedMs).toBeGreaterThanOrEqual(lowerBoundMs);
+  expect(recordedMs).toBeLessThanOrEqual(upperBoundMs);
+}
 
 const installationId = "88000000-0000-4000-8000-000000000001";
 const repositoryId = "88000000-0000-4000-8000-000000000002";
@@ -217,6 +226,7 @@ describeDatabase("Review Durability & Atomic Approval Persistence (PostgreSQL)",
         requireExternalReview: null,
       },
     };
+    const beforeFirst = Date.now();
     const first = await store.upsertReviewForRun({
       repositoryId,
       pullRequestNumber: 880,
@@ -226,12 +236,20 @@ describeDatabase("Review Durability & Atomic Approval Persistence (PostgreSQL)",
       evidenceDigest,
       policyAtIngestion: captured,
     });
+    const afterFirst = Date.now();
     try {
-      const firstSnapshot = (await database().query("SELECT policy_snapshot FROM review_revisions WHERE id=$1", [
-        first.revision.id,
-      ])) as { rows?: Array<{ policy_snapshot: { recordedAt: string; policy: typeof captured } }> };
-      expect(firstSnapshot.rows?.[0]?.policy_snapshot.policy).toEqual(captured);
-      expect(firstSnapshot.rows?.[0]?.policy_snapshot.recordedAt).toMatch(/^2026-/u);
+      const firstSnapshot = (await database().query(
+        "SELECT created_at, policy_snapshot FROM review_revisions WHERE id=$1",
+        [first.revision.id],
+      )) as {
+        rows?: Array<{ created_at: string | Date; policy_snapshot: { recordedAt: string; policy: typeof captured } }>;
+      };
+      const firstRecord = firstSnapshot.rows?.[0];
+      expect(firstRecord?.policy_snapshot.policy).toEqual(captured);
+      expectCapturedInstant(firstRecord?.policy_snapshot.recordedAt, beforeFirst, afterFirst);
+      expect(new Date(firstRecord?.created_at ?? 0).toISOString()).toBe(firstRecord?.policy_snapshot.recordedAt);
+
+      const beforeSecond = Date.now();
       const second = await store.upsertReviewForRun({
         repositoryId,
         pullRequestNumber: 880,
@@ -241,14 +259,30 @@ describeDatabase("Review Durability & Atomic Approval Persistence (PostgreSQL)",
         evidenceDigest: "b".repeat(64),
         policyAtIngestion: null,
       });
+      const afterSecond = Date.now();
       const snapshots = (await database().query(
-        "SELECT id, policy_snapshot FROM review_revisions WHERE review_id=$1 ORDER BY sequence",
+        "SELECT id, created_at, policy_snapshot FROM review_revisions WHERE review_id=$1 ORDER BY sequence",
         [first.review.id],
-      )) as { rows?: Array<{ id: string; policy_snapshot: { recordedAt: string; policy: typeof captured | null } }> };
+      )) as {
+        rows?: Array<{
+          id: string;
+          created_at: string | Date;
+          policy_snapshot: { recordedAt: string; policy: typeof captured | null };
+        }>;
+      };
       expect(snapshots.rows).toHaveLength(2);
+      expect(snapshots.rows?.[0]?.id).toBe(first.revision.id);
       expect(snapshots.rows?.[0]?.policy_snapshot.policy).toEqual(captured);
+      expect(snapshots.rows?.[0]?.policy_snapshot.recordedAt).toBe(firstRecord?.policy_snapshot.recordedAt);
       expect(snapshots.rows?.[1]?.id).toBe(second.revision.id);
       expect(snapshots.rows?.[1]?.policy_snapshot.policy).toBeNull();
+      expectCapturedInstant(snapshots.rows?.[1]?.policy_snapshot.recordedAt, beforeSecond, afterSecond);
+      expect(new Date(snapshots.rows?.[1]?.created_at ?? 0).toISOString()).toBe(
+        snapshots.rows?.[1]?.policy_snapshot.recordedAt,
+      );
+      expect(Date.parse(snapshots.rows?.[1]?.policy_snapshot.recordedAt ?? "")).toBeGreaterThanOrEqual(
+        Date.parse(firstRecord?.policy_snapshot.recordedAt ?? ""),
+      );
     } finally {
       await database().query("DELETE FROM reviews WHERE id=$1", [first.review.id]);
     }
