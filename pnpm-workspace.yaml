@@ -89,7 +89,7 @@ overrides:
   # Oct 29 OSV DoS advisories: avoid the vulnerable glob 13/minimatch 10 tree.
   # CVE-2026-137196, CVE-2026-162277, CVE-2026-162274, CVE-2026-162270: patched ignore handling.
   # The last advisory has no fixed 14.x release; security transition to the aged 15.x release.
-  glob@>=10.0.0 <15.0.10: 15.0.10
+  glob@>=10.0.0 <15.0.10: 15.0.14
   # CVE-2026-137197: first patched release in the 7.x line.
   'cross-spawn@>=7.0.0 <7.1.1': 7.1.1
   # Keep the existing minimatch policy at the patched release floor.
