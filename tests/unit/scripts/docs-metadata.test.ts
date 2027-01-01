@@ -1,9 +1,12 @@
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import * as yaml from "js-yaml";
 import { afterEach, describe, expect, it } from "vitest";
-import { HIGH_VALUE_PAGES, validateDocsMetadata } from "../../../scripts/check-docs-metadata.mjs";
+import {
+  HIGH_VALUE_PAGES,
+  parseFrontMatterDescription,
+  validateDocsMetadata,
+} from "../../../scripts/check-docs-metadata.mjs";
 
 const SITE_URL = "https://docs.boardreadyops.com/";
 const SITE_DESCRIPTION =
@@ -135,7 +138,7 @@ describe("documentation metadata validation", () => {
     );
   });
 
-  it("rejects curated pages that reuse the site fallback or each other", async () => {
+  it("rejects curated pages that reuse each other", async () => {
     const { root, siteDir } = await createFixture();
     await writeFile(
       path.join(root, "docs", "guides", "ci.md"),
@@ -153,6 +156,131 @@ describe("documentation metadata validation", () => {
     await expect(
       validateDocsMetadata({ repositoryRoot: root, siteDir, highValuePages: ["index.md", "guides/ci.md"] }),
     ).rejects.toThrow(/duplicate curated description/i);
+  });
+
+  it("rejects a curated page whose source description equals the site fallback", async () => {
+    const { root, siteDir } = await createFixture();
+    await writeFile(
+      path.join(root, "docs", "index.md"),
+      `---\ndescription: ${SITE_DESCRIPTION}\n---\n\n# BoardReadyOps\n`,
+    );
+    await writeFile(
+      path.join(siteDir, "index.html"),
+      htmlPage({ title: "Home - BoardReadyOps", description: SITE_DESCRIPTION, canonical: SITE_URL }),
+    );
+
+    await expect(validateDocsMetadata({ repositoryRoot: root, siteDir, highValuePages: ["index.md"] })).rejects.toThrow(
+      /differ from the site fallback/i,
+    );
+  });
+
+  it("decodes each HTML entity exactly once, so literal entity text stays literal", async () => {
+    const { root, siteDir } = await createFixture();
+    // The source description literally contains "&lt;drc&gt;" and "&#x27;quoted&#x27;".
+    // MkDocs escapes the ampersands, so the rendered attribute holds "&amp;lt;" etc.
+    // A single-pass decoder yields the literal source text; a chained one turns
+    // "&amp;lt;" into "<" and wrongly rejects (or wrongly accepts) the page.
+    const literal = "Labels such as &lt;drc&gt; and &#x27;quoted&#x27; appear in BoardReadyOps rule output text.";
+    await writeFile(path.join(root, "docs", "index.md"), `---\ndescription: ${literal}\n---\n\n# BoardReadyOps\n`);
+    await writeFile(
+      path.join(siteDir, "index.html"),
+      htmlPage({
+        title: "Home - BoardReadyOps",
+        description:
+          "Labels such as &amp;lt;drc&amp;gt; and &amp;#x27;quoted&amp;#x27; appear in BoardReadyOps rule output text.",
+        canonical: SITE_URL,
+      }),
+    );
+
+    await expect(
+      validateDocsMetadata({ repositoryRoot: root, siteDir, highValuePages: ["index.md"] }),
+    ).resolves.toMatchObject({ checkedPages: 3 });
+  });
+
+  it("accepts a page whose HTML encodes quotes, apostrophes and angle brackets as entities", async () => {
+    const { root, siteDir } = await createFixture();
+    const plain = `Check <drc> findings under BoardReadyOps' "html" report before ordering a board from fabrication.`;
+    await writeFile(path.join(root, "docs", "index.md"), `---\ndescription: ${plain}\n---\n\n# BoardReadyOps\n`);
+    await writeFile(
+      path.join(siteDir, "index.html"),
+      htmlPage({
+        title: "Home - BoardReadyOps",
+        description:
+          "Check &lt;drc&gt; findings under BoardReadyOps&#x27; &#34;html&#34; report before ordering a board from fabrication.",
+        canonical: SITE_URL,
+      }),
+    );
+
+    await expect(
+      validateDocsMetadata({ repositoryRoot: root, siteDir, highValuePages: ["index.md"] }),
+    ).resolves.toMatchObject({ checkedPages: 3 });
+  });
+
+  it("rejects a curated page path that escapes the docs root", async () => {
+    const { root, siteDir } = await createFixture();
+    const outsideDescription = "Outside content that must never be accepted as a curated docs page description here.";
+    await writeFile(path.join(root, "outside.md"), `---\ndescription: ${outsideDescription}\n---\n\n# Outside\n`);
+    // Mirror the rendered page outside the site root, as a path traversal would reach it.
+    await mkdir(path.join(root, "outside"), { recursive: true });
+    await writeFile(
+      path.join(root, "outside", "index.html"),
+      htmlPage({
+        title: "Outside - BoardReadyOps",
+        description: outsideDescription,
+        canonical: `${SITE_URL}outside/`,
+      }),
+    );
+
+    await expect(
+      validateDocsMetadata({ repositoryRoot: root, siteDir, highValuePages: ["../outside.md"] }),
+    ).rejects.toThrow(/escapes the docs root/i);
+  });
+
+  it("rejects an absolute curated page path", async () => {
+    const { root, siteDir } = await createFixture();
+    const outside = path.join(root, "outside.md");
+    await writeFile(
+      outside,
+      "---\ndescription: Outside content that must never be accepted as a curated docs page description.\n---\n\n# Outside\n",
+    );
+
+    await expect(validateDocsMetadata({ repositoryRoot: root, siteDir, highValuePages: [outside] })).rejects.toThrow(
+      /escapes the docs root|must be a relative path/i,
+    );
+  });
+
+  it("rejects a curated page that is a symlink to a file outside the docs root", async () => {
+    const { root, siteDir } = await createFixture();
+    const outside = path.join(root, "outside.md");
+    await writeFile(
+      outside,
+      "---\ndescription: Outside content that must never be accepted as a curated docs page description.\n---\n\n# Outside\n",
+    );
+    await symlink(outside, path.join(root, "docs", "linked.md"));
+
+    await expect(
+      validateDocsMetadata({ repositoryRoot: root, siteDir, highValuePages: ["linked.md"] }),
+    ).rejects.toThrow(/symlink/i);
+  });
+
+  it("reports canonical pages in deterministic code-unit order", async () => {
+    const { root, siteDir } = await createFixture();
+    // Code-unit order puts "B.html" (B = U+0042) before "a.html" (a = U+0061);
+    // locale collation would order them the other way round.
+    for (const name of ["a.html", "B.html"]) {
+      await writeFile(
+        path.join(siteDir, name),
+        htmlPage({ title: name, description: null, canonical: `${SITE_URL}${name.replace(/\.html$/, "")}/` }),
+      );
+    }
+
+    const error = await validateDocsMetadata({ repositoryRoot: root, siteDir, highValuePages: [] }).catch(
+      (caught: unknown) => caught,
+    );
+    expect(error).toBeInstanceOf(Error);
+    const message = error instanceof Error ? error.message : "";
+    expect(message.indexOf("B.html:")).toBeGreaterThanOrEqual(0);
+    expect(message.indexOf("a.html:")).toBeGreaterThan(message.indexOf("B.html:"));
   });
 
   it("rejects a curated page whose description differs from its source front matter", async () => {
@@ -194,10 +322,7 @@ describe("documentation metadata validation", () => {
     const descriptions = new Set<string>();
     for (const relativePath of HIGH_VALUE_PAGES) {
       const source = await readFile(path.join(root, "docs", relativePath), "utf8");
-      const frontMatter = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/.exec(source)?.[1];
-      expect(frontMatter, `${relativePath} must declare front matter`).toBeTruthy();
-      const parsed = frontMatter ? (yaml.load(frontMatter) as { description?: string }) : null;
-      const description = typeof parsed?.description === "string" ? parsed.description.trim() : undefined;
+      const description = parseFrontMatterDescription(source) || undefined;
       expect(description, `${relativePath} must declare a description`).toBeTruthy();
       expect(description?.length).toBeGreaterThanOrEqual(60);
       expect(description?.length).toBeLessThanOrEqual(180);

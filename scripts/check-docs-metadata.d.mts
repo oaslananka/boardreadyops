@@ -12,3 +12,5 @@ export interface DocsMetadataResult {
 export const HIGH_VALUE_PAGES: readonly string[];
 
 export function validateDocsMetadata(options: DocsMetadataOptions): Promise<DocsMetadataResult>;
+
+export function parseFrontMatterDescription(source: string): string;

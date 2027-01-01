@@ -1,4 +1,4 @@
-import { readdir, readFile } from "node:fs/promises";
+import { lstat, readdir, readFile, realpath } from "node:fs/promises";
 import path from "node:path";
 import * as yaml from "js-yaml";
 
@@ -27,83 +27,31 @@ export const HIGH_VALUE_PAGES = Object.freeze([
 const MIN_DESCRIPTION_LENGTH = 60;
 const MAX_DESCRIPTION_LENGTH = 200;
 const PLACEHOLDER_PATTERN = /\b(?:TODO|TBD|lorem ipsum)\b|\{\{|\}\}/i;
+const NAMED_ENTITIES = { amp: "&", quot: '"', apos: "'", lt: "<", gt: ">" };
+const ENTITY_PATTERN = /&(?:#([0-9]+)|#[xX]([0-9a-fA-F]+)|(amp|apos|quot|lt|gt));/g;
 
 export async function validateDocsMetadata({
   siteDir,
   repositoryRoot = process.cwd(),
   highValuePages = HIGH_VALUE_PAGES,
 }) {
-  const config = await loadMetadataConfig(repositoryRoot);
+  const repository = await resolveRoot(repositoryRoot, "repository");
+  const config = await loadMetadataConfig(repository);
+  const site = await resolveRoot(siteDir, "site");
+  const docs = await resolveDocsRoot(repository);
   const problems = [];
-  const htmlFiles = await collectHtmlFiles(siteDir);
+
+  const htmlFiles = await collectHtmlFiles(site);
   const canonicalPages = htmlFiles.filter((file) => file !== "404.html");
-
-  for (const relativeHtml of canonicalPages) {
-    const html = await readFile(path.join(siteDir, ...relativeHtml.split("/")), "utf8");
-    const descriptions = extractDescriptions(html);
-    if (descriptions.length !== 1) {
-      problems.push(`${relativeHtml}: expected exactly one meta description, found ${descriptions.length}`);
-    } else {
-      const description = decodeHtmlEntities(descriptions[0]).trim();
-      if (description.length < MIN_DESCRIPTION_LENGTH || description.length > MAX_DESCRIPTION_LENGTH) {
-        problems.push(`${relativeHtml}: meta description length ${description.length} is outside 60..200 characters`);
-      }
-      if (PLACEHOLDER_PATTERN.test(description)) {
-        problems.push(`${relativeHtml}: meta description contains an unresolved placeholder`);
-      }
-    }
-
-    const canonicals = extractCanonicals(html);
-    const expectedCanonical = expectedCanonicalUrl(config.siteUrl, relativeHtml);
-    if (canonicals.length !== 1 || canonicals[0] !== expectedCanonical) {
-      problems.push(`${relativeHtml}: canonical link must be ${expectedCanonical}`);
-    }
-
-    const robots = /<meta\s+name=["']robots["']\s+content=["']([^"']*)["']/i.exec(html)?.[1];
-    if (robots && /\b(?:noindex|nofollow|none)\b/i.test(robots)) {
-      problems.push(`${relativeHtml}: canonical indexable page must not add noindex/nofollow robots directive`);
-    }
-  }
-
-  const robotsTxt = await readFile(path.join(siteDir, "robots.txt"), "utf8");
-  if (!/^Allow:\s*\/$/m.test(robotsTxt)) {
-    problems.push("robots.txt: must keep Allow: / for canonical documentation pages");
-  }
-
-  const curatedDescriptions = new Map();
-  for (const relativeMarkdown of highValuePages) {
-    const sourcePath = path.join(repositoryRoot, "docs", ...relativeMarkdown.split("/"));
-    const source = await readFile(sourcePath, "utf8");
-    const frontMatter = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/.exec(source)?.[1];
-    const parsed = frontMatter ? yaml.load(frontMatter) : null;
-    const description = typeof parsed?.description === "string" ? parsed.description.trim() : "";
-    if (description.length < MIN_DESCRIPTION_LENGTH || description.length > MAX_DESCRIPTION_LENGTH) {
-      problems.push(`${relativeMarkdown}: front matter description is missing or outside 60..200 characters`);
-      continue;
-    }
-    if (PLACEHOLDER_PATTERN.test(description)) {
-      problems.push(`${relativeMarkdown}: front matter description contains an unresolved placeholder`);
-    }
-    if (description === config.siteDescription) {
-      problems.push(`${relativeMarkdown}: curated description must differ from the site fallback`);
-    }
-    if (curatedDescriptions.has(description)) {
-      problems.push(`${relativeMarkdown}: duplicate curated description with ${curatedDescriptions.get(description)}`);
-      continue;
-    }
-    curatedDescriptions.set(description, relativeMarkdown);
-
-    const relativeHtml = htmlPathForMarkdown(relativeMarkdown);
-    const html = await readFile(path.join(siteDir, ...relativeHtml.split("/")), "utf8");
-    const rendered = extractDescriptions(html).map((value) => decodeHtmlEntities(value).trim());
-    if (rendered.length !== 1 || rendered[0] !== description) {
-      problems.push(
-        rendered[0] === config.siteDescription
-          ? `${relativeMarkdown}: curated page uses the site fallback instead of its page description`
-          : `${relativeHtml}: meta description must match the source front matter description`,
-      );
-    }
-  }
+  await validateCanonicalPages(site, canonicalPages, config.siteUrl, problems);
+  await validateRobotsTxt(site, problems);
+  const curatedDescriptions = await validateCuratedPages({
+    docsRoot: docs,
+    siteRoot: site,
+    highValuePages,
+    siteDescription: config.siteDescription,
+    problems,
+  });
 
   if (problems.length > 0) {
     throw new Error(`documentation metadata check failed:\n- ${problems.join("\n- ")}`);
@@ -111,16 +59,19 @@ export async function validateDocsMetadata({
 
   return {
     checkedPages: canonicalPages.length,
-    curatedDescriptions: [...curatedDescriptions.keys()],
+    curatedDescriptions,
   };
 }
 
 async function loadMetadataConfig(repositoryRoot) {
-  const raw = await readFile(path.join(repositoryRoot, "mkdocs.yml"), "utf8");
+  const raw = await readContainedText(repositoryRoot, "mkdocs.yml", {
+    rootLabel: "repository root",
+    label: "MkDocs configuration",
+  });
   const config = yaml.load(raw);
   if (!config || typeof config !== "object") throw new Error("mkdocs.yml must contain a mapping");
   if (typeof config.site_url !== "string" || typeof config.site_description !== "string") {
-    throw new Error("mkdocs.yml must define site_url and site_description");
+    throw new TypeError("mkdocs.yml must define site_url and site_description");
   }
   return {
     siteUrl: config.site_url.endsWith("/") ? config.site_url : `${config.site_url}/`,
@@ -128,21 +79,120 @@ async function loadMetadataConfig(repositoryRoot) {
   };
 }
 
-async function collectHtmlFiles(siteDir) {
-  const files = [];
-  await walk(siteDir, "", files);
-  return files.sort();
+async function validateCanonicalPages(siteRoot, canonicalPages, siteUrl, problems) {
+  for (const relativeHtml of canonicalPages) {
+    const html = await readContainedText(siteRoot, relativeHtml, { rootLabel: "site root", label: "site page" });
+    validateCanonicalPage(relativeHtml, parsePageMetadata(html), siteUrl, problems);
+  }
 }
 
-async function walk(absoluteDir, relativeDir, collected) {
-  for (const entry of (await readdir(absoluteDir, { withFileTypes: true })).sort((a, b) =>
-    a.name.localeCompare(b.name),
-  )) {
-    const absolute = path.join(absoluteDir, entry.name);
-    const relative = relativeDir ? `${relativeDir}/${entry.name}` : entry.name;
-    if (entry.isDirectory()) await walk(absolute, relative, collected);
-    else if (entry.isFile() && entry.name.endsWith(".html")) collected.push(relative);
+function validateCanonicalPage(relativeHtml, metadata, siteUrl, problems) {
+  validateRenderedDescription(relativeHtml, metadata.descriptions, problems);
+
+  const expectedCanonical = expectedCanonicalUrl(siteUrl, relativeHtml);
+  if (metadata.canonicals.length !== 1 || metadata.canonicals[0] !== expectedCanonical) {
+    problems.push(`${relativeHtml}: canonical link must be ${expectedCanonical}`);
   }
+
+  if (metadata.robots && /\b(?:noindex|nofollow|none)\b/i.test(metadata.robots)) {
+    problems.push(`${relativeHtml}: canonical indexable page must not add noindex/nofollow robots directive`);
+  }
+}
+
+function validateRenderedDescription(relativeHtml, descriptions, problems) {
+  if (descriptions.length !== 1) {
+    problems.push(`${relativeHtml}: expected exactly one meta description, found ${descriptions.length}`);
+    return;
+  }
+  const description = descriptions[0];
+  if (description.length < MIN_DESCRIPTION_LENGTH || description.length > MAX_DESCRIPTION_LENGTH) {
+    problems.push(`${relativeHtml}: meta description length ${description.length} is outside 60..200 characters`);
+  }
+  if (PLACEHOLDER_PATTERN.test(description)) {
+    problems.push(`${relativeHtml}: meta description contains an unresolved placeholder`);
+  }
+}
+
+async function validateRobotsTxt(siteRoot, problems) {
+  const robotsTxt = await readContainedText(siteRoot, "robots.txt", {
+    rootLabel: "site root",
+    label: "robots.txt",
+  });
+  if (!/^Allow:\s*\/$/m.test(robotsTxt)) {
+    problems.push("robots.txt: must keep Allow: / for canonical documentation pages");
+  }
+}
+
+async function validateCuratedPages({ docsRoot, siteRoot, highValuePages, siteDescription, problems }) {
+  const curatedDescriptions = new Map();
+  for (const relativeMarkdown of highValuePages) {
+    await validateCuratedPage({
+      docsRoot,
+      siteRoot,
+      relativeMarkdown,
+      siteDescription,
+      curatedDescriptions,
+      problems,
+    });
+  }
+  return [...curatedDescriptions.keys()];
+}
+
+async function validateCuratedPage({
+  docsRoot,
+  siteRoot,
+  relativeMarkdown,
+  siteDescription,
+  curatedDescriptions,
+  problems,
+}) {
+  const source = await readContainedText(docsRoot, relativeMarkdown, {
+    rootLabel: "docs root",
+    label: "curated page",
+  });
+  const description = parseFrontMatterDescription(source);
+  if (description.length < MIN_DESCRIPTION_LENGTH || description.length > MAX_DESCRIPTION_LENGTH) {
+    problems.push(`${relativeMarkdown}: front matter description is missing or outside 60..200 characters`);
+    return;
+  }
+  if (PLACEHOLDER_PATTERN.test(description)) {
+    problems.push(`${relativeMarkdown}: front matter description contains an unresolved placeholder`);
+  }
+  if (description === siteDescription) {
+    problems.push(`${relativeMarkdown}: curated description must differ from the site fallback`);
+  }
+  if (curatedDescriptions.has(description)) {
+    problems.push(`${relativeMarkdown}: duplicate curated description with ${curatedDescriptions.get(description)}`);
+    return;
+  }
+  curatedDescriptions.set(description, relativeMarkdown);
+
+  const relativeHtml = htmlPathForMarkdown(relativeMarkdown);
+  const html = await readContainedText(siteRoot, relativeHtml, { rootLabel: "site root", label: "site page" });
+  const rendered = parsePageMetadata(html).descriptions;
+  if (rendered.length === 1 && rendered[0] === description) return;
+  problems.push(
+    rendered[0] === siteDescription
+      ? `${relativeMarkdown}: curated page uses the site fallback instead of its page description`
+      : `${relativeHtml}: meta description must match the source front matter description`,
+  );
+}
+
+export function parseFrontMatterDescription(source) {
+  const frontMatter = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/.exec(source)?.[1];
+  if (!frontMatter) return "";
+  const parsed = yaml.load(frontMatter);
+  return typeof parsed?.description === "string" ? parsed.description.trim() : "";
+}
+
+// Extract plain metadata values from a page before any validation runs on them, so the
+// checks below work on decoded strings rather than on raw HTML.
+function parsePageMetadata(html) {
+  return {
+    descriptions: extractDescriptions(html).map((value) => decodeHtmlEntities(value).trim()),
+    canonicals: extractCanonicals(html),
+    robots: /<meta\s+name=["']robots["']\s+content=["']([^"']*)["']/i.exec(html)?.[1] ?? "",
+  };
 }
 
 function extractDescriptions(html) {
@@ -153,6 +203,108 @@ function extractDescriptions(html) {
 
 function extractCanonicals(html) {
   return [...html.matchAll(/<link\s+rel=["']canonical["']\s+href=["']([^"']*)["']\s*\/?>/gi)].map((match) => match[1]);
+}
+
+async function collectHtmlFiles(siteRoot) {
+  const files = [];
+  await walk(siteRoot, "", files);
+  return files.sort(compareCodeUnits);
+}
+
+async function walk(absoluteDir, relativeDir, collected) {
+  let entries;
+  try {
+    entries = await readdir(absoluteDir, { withFileTypes: true });
+  } catch (error) {
+    throw new Error(`failed to list docs site directory ${absoluteDir}: ${error.message}`, { cause: error });
+  }
+  entries.sort((a, b) => compareCodeUnits(a.name, b.name));
+  for (const entry of entries) {
+    const relative = relativeDir ? `${relativeDir}/${entry.name}` : entry.name;
+    if (entry.isSymbolicLink()) {
+      throw new Error(`refusing to follow symlink in docs site: ${relative}`);
+    }
+    if (entry.isDirectory()) {
+      await walk(path.join(absoluteDir, entry.name), relative, collected);
+    } else if (entry.isFile() && entry.name.endsWith(".html")) {
+      collected.push(relative);
+    }
+  }
+}
+
+function compareCodeUnits(a, b) {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+async function resolveRoot(directory, label) {
+  try {
+    return await realpath(directory);
+  } catch (error) {
+    throw new Error(`failed to resolve ${label} directory ${directory}: ${error.message}`, { cause: error });
+  }
+}
+
+async function resolveDocsRoot(repositoryRoot) {
+  const docsPath = path.join(repositoryRoot, "docs");
+  await assertNotSymlink(docsPath, "docs directory");
+  return resolveRoot(docsPath, "docs");
+}
+
+async function assertNotSymlink(absolutePath, label) {
+  const stat = await statWithContext(absolutePath, label);
+  if (stat.isSymbolicLink()) {
+    throw new Error(`${label} must not be a symlink: ${absolutePath}`);
+  }
+}
+
+async function statWithContext(absolutePath, label) {
+  try {
+    return await lstat(absolutePath);
+  } catch (error) {
+    throw new Error(`failed to stat ${label} ${absolutePath}: ${error.message}`, { cause: error });
+  }
+}
+
+// Read a file by a root-relative path only: the path must stay inside the resolved root,
+// no component of it may be a symlink, and the real path must still be inside the root.
+async function readContainedText(root, relativePath, { rootLabel, label }) {
+  const target = containedPath(root, relativePath, rootLabel);
+  await assertNoSymlinkComponents(root, target, relativePath);
+  try {
+    return await readFile(target, "utf8");
+  } catch (error) {
+    throw new Error(`failed to read ${label} ${relativePath}: ${error.message}`, { cause: error });
+  }
+}
+
+function containedPath(root, relativePath, rootLabel) {
+  if (typeof relativePath !== "string" || relativePath === "" || path.isAbsolute(relativePath)) {
+    throw new TypeError(`${relativePath} must be a relative path inside the ${rootLabel}`);
+  }
+  const target = path.resolve(root, ...relativePath.split("/"));
+  const relative = path.relative(root, target);
+  if (relative === "" || relative === ".." || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) {
+    throw new Error(`${relativePath} escapes the ${rootLabel}`);
+  }
+  return target;
+}
+
+async function assertNoSymlinkComponents(root, target, relativePath) {
+  let current = root;
+  for (const part of path.relative(root, target).split(path.sep)) {
+    current = path.join(current, part);
+    const stat = await statWithContext(current, relativePath);
+    if (stat.isSymbolicLink()) {
+      throw new Error(`refusing to follow symlink: ${relativePath}`);
+    }
+  }
+  const resolvedTarget = await realpath(target).catch((error) => {
+    throw new Error(`failed to resolve ${relativePath}: ${error.message}`, { cause: error });
+  });
+  const relative = path.relative(root, resolvedTarget);
+  if (relative.startsWith(`..${path.sep}`) || relative === ".." || path.isAbsolute(relative)) {
+    throw new Error(`${relativePath} escapes its root through a symlink`);
+  }
 }
 
 function htmlPathForMarkdown(relativeMarkdown) {
@@ -170,11 +322,16 @@ function expectedCanonicalUrl(siteUrl, relativeHtml) {
   return new URL(relativeHtml.replace(/\.html$/, "/"), siteUrl).href;
 }
 
+// Decode named and numeric entities in a single pass, so each entity is decoded exactly
+// once: "&amp;lt;" yields "&lt;", never "<".
 function decodeHtmlEntities(value) {
-  return value
-    .replaceAll("&amp;", "&")
-    .replaceAll("&quot;", '"')
-    .replaceAll("&#39;", "'")
-    .replaceAll("&lt;", "<")
-    .replaceAll("&gt;", ">");
+  return value.replace(ENTITY_PATTERN, (match, decimal, hex, named) => {
+    if (named) return NAMED_ENTITIES[named];
+    const codePoint = Number.parseInt(decimal ?? hex, decimal === undefined ? 16 : 10);
+    try {
+      return String.fromCodePoint(codePoint);
+    } catch {
+      return match;
+    }
+  });
 }
