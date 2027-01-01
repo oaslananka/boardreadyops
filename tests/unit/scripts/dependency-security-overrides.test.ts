@@ -74,6 +74,35 @@ describe("dependency security overrides", () => {
     expect(lockfileText).not.toMatch(/^ {2}glob@15\.0\.1[0-3]:/mu);
   });
 
+  it("requires dashboard approval before replacing the cross-spawn 7 security override with a major", async () => {
+    const workspace = yaml.load(await readFile("pnpm-workspace.yaml", "utf8")) as WorkspacePolicy;
+    const renovate = JSON.parse(await readFile("renovate.json", "utf8")) as {
+      packageRules?: {
+        matchManagers?: string[];
+        matchDepTypes?: string[];
+        matchDepNames?: string[];
+        matchUpdateTypes?: string[];
+        minimumReleaseAge?: string;
+        dependencyDashboardApproval?: boolean;
+      }[];
+    };
+    const selector = "cross-spawn@>=7.0.0 <7.1.1";
+
+    // 7.1.1 is the first patched 7.x release. The 8.0.0 major is ESM-only with
+    // breaking API changes, so a same-major patch must stay automatic while a
+    // major replacement waits for dashboard approval like the other audited
+    // transitive overrides.
+    expect(workspace.overrides?.[selector]).toMatch(/^7\.\d+\.\d+$/u);
+    const rule = renovate.packageRules?.find((candidate) => candidate.matchDepNames?.includes(selector));
+    expect(rule).toMatchObject({
+      matchManagers: ["npm"],
+      matchDepTypes: ["pnpm-workspace.overrides"],
+      matchUpdateTypes: ["major"],
+      minimumReleaseAge: "14 days",
+      dependencyDashboardApproval: true,
+    });
+  });
+
   it("keeps the signed archive importer on patched tar releases", async () => {
     const web = JSON.parse(await readFile("apps/web/package.json", "utf8")) as {
       dependencies?: Record<string, string>;
