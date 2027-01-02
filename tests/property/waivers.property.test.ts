@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import type { WaiverConfig } from "../../src/core/config.js";
 import { createFinding, type Finding } from "../../src/core/findings.js";
@@ -19,8 +19,8 @@ const isoDate = fc
   .map((date) => date.toISOString().slice(0, 10));
 
 describe("applyWaivers properties", () => {
-  it("is deterministic for the same inputs", () => {
-    fc.assert(
+  it("is deterministic for the same inputs", async () => {
+    await fc.assert(
       fc.property(
         fc.array(fc.string({ minLength: 1 })),
         fc.array(fc.record({ rule: fc.string({ minLength: 1 }), owner: fc.string(), reason: fc.string() })),
@@ -35,8 +35,8 @@ describe("applyWaivers properties", () => {
     );
   });
 
-  it("partitions every waiver into exactly one of active or expired", () => {
-    fc.assert(
+  it("partitions every waiver into exactly one of active or expired", async () => {
+    await fc.assert(
       fc.property(
         fc.array(fc.record({ rule: fc.string({ minLength: 1 }), owner: fc.string(), reason: fc.string() })),
         isoDate,
@@ -49,8 +49,8 @@ describe("applyWaivers properties", () => {
     );
   });
 
-  it("preserves finding count and order, only ever adding a suppressed flag", () => {
-    fc.assert(
+  it("preserves finding count and order, only ever adding a suppressed flag", async () => {
+    await fc.assert(
       fc.property(
         fc.array(fc.string({ minLength: 1 }), { minLength: 1 }),
         fc.array(fc.record({ rule: fc.string({ minLength: 1 }), owner: fc.string(), reason: fc.string() })),
@@ -68,8 +68,8 @@ describe("applyWaivers properties", () => {
     );
   });
 
-  it("never suppresses a finding whose only match is an expired waiver", () => {
-    fc.assert(
+  it("never suppresses a finding whose only match is an expired waiver", async () => {
+    await fc.assert(
       fc.property(fc.string({ minLength: 1 }), fc.string(), fc.string(), isoDate, (rule, owner, reason, expires) => {
         const f = finding(rule);
         const now = new Date(`${expires}T00:00:00.000Z`);
@@ -83,8 +83,8 @@ describe("applyWaivers properties", () => {
     );
   });
 
-  it("treats a waiver with no expires as active for any evaluation date", () => {
-    fc.assert(
+  it("treats a waiver with no expires as active for any evaluation date", async () => {
+    await fc.assert(
       fc.property(fc.string({ minLength: 1 }), fc.string(), fc.string(), isoDate, (rule, owner, reason, now) => {
         const result = applyWaivers([finding(rule)], [{ rule, owner, reason }], new Date(`${now}T00:00:00.000Z`));
         expect(result.active).toHaveLength(1);
@@ -94,8 +94,8 @@ describe("applyWaivers properties", () => {
     );
   });
 
-  it("once a waiver is expired at some date, it stays expired at every later date", () => {
-    fc.assert(
+  it("once a waiver is expired at some date, it stays expired at every later date", async () => {
+    await fc.assert(
       fc.property(
         fc.string({ minLength: 1 }),
         fc.string(),
@@ -120,8 +120,8 @@ describe("applyWaivers properties", () => {
     );
   });
 
-  it("matches a fingerprint-scoped waiver regardless of the configured fingerprint's letter case", () => {
-    fc.assert(
+  it("matches a fingerprint-scoped waiver regardless of the configured fingerprint's letter case", async () => {
+    await fc.assert(
       fc.property(fc.string({ minLength: 1 }), fc.string(), fc.string(), (rule, owner, reason) => {
         const fp = "abc123def456";
         const f = finding(rule, fp);

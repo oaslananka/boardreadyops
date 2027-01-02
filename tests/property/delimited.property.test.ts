@@ -1,26 +1,26 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { DelimitedParseError, parseDelimitedRows } from "../../src/util/delimited.js";
 
 describe("parseDelimitedRows properties", () => {
-  it("never throws on arbitrary text and delimiter", () => {
-    fc.assert(
+  it("never throws on arbitrary text and delimiter", async () => {
+    await fc.assert(
       fc.property(fc.string(), fc.string({ minLength: 1, maxLength: 1 }), (text, delimiter) => {
         expect(() => parseDelimitedRows(text, delimiter)).not.toThrow();
       }),
     );
   });
 
-  it("is a pure function: identical input always yields an identical result", () => {
-    fc.assert(
+  it("is a pure function: identical input always yields an identical result", async () => {
+    await fc.assert(
       fc.property(fc.string(), fc.constantFrom(",", ";", "\t", "|"), (text, delimiter) => {
         expect(parseDelimitedRows(text, delimiter)).toEqual(parseDelimitedRows(text, delimiter));
       }),
     );
   });
 
-  it("round-trips a single unquoted, delimiter-free, newline-free cell", () => {
-    fc.assert(
+  it("round-trips a single unquoted, delimiter-free, newline-free cell", async () => {
+    await fc.assert(
       fc.property(
         fc.string().filter((s) => !s.includes(",") && !s.includes('"') && !s.includes("\n") && !s.includes("\r")),
         (cell) => {
@@ -30,8 +30,8 @@ describe("parseDelimitedRows properties", () => {
     );
   });
 
-  it("every row has the same cell count as delimiters + 1 for delimiter-only, quote-free, newline-free lines", () => {
-    fc.assert(
+  it("every row has the same cell count as delimiters + 1 for delimiter-only, quote-free, newline-free lines", async () => {
+    await fc.assert(
       fc.property(fc.nat({ max: 20 }), (delimiterCount) => {
         const line = Array.from({ length: delimiterCount + 1 }, (_, index) => `c${index}`).join(",");
         const [row] = parseDelimitedRows(line, ",");

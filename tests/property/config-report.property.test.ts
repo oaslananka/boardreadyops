@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { validateConfig } from "../../src/core/config.js";
 import { createFinding } from "../../src/core/findings.js";
@@ -7,16 +7,16 @@ import { formatJson } from "../../src/report/json.js";
 import { formatSarif } from "../../src/report/sarif.js";
 
 describe("config and report properties", () => {
-  it("config validation never throws for unknown JSON-like values", () => {
-    fc.assert(
+  it("config validation never throws for unknown JSON-like values", async () => {
+    await fc.assert(
       fc.property(fc.jsonValue(), (value) => {
         expect(() => validateConfig(value)).not.toThrow();
       }),
     );
   });
 
-  it("JSON and SARIF formatters always emit parseable JSON for generated findings", () => {
-    fc.assert(
+  it("JSON and SARIF formatters always emit parseable JSON for generated findings", async () => {
+    await fc.assert(
       fc.property(fc.string(), fc.string(), (ruleId, message) => {
         const result: RunResult = {
           schemaVersion: 1,
