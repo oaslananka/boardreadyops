@@ -1,10 +1,10 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { createFinding, fingerprintFor, sortFindings, summarizeFindings } from "../../src/core/findings.js";
 
 describe("finding properties", () => {
-  it("generates deterministic fingerprints", () => {
-    fc.assert(
+  it("generates deterministic fingerprints", async () => {
+    await fc.assert(
       fc.property(fc.string(), fc.string(), fc.string(), (ruleId, resourcePath, message) => {
         const input = {
           ruleId,
@@ -17,8 +17,8 @@ describe("finding properties", () => {
     );
   });
 
-  it("sortFindings is idempotent", () => {
-    fc.assert(
+  it("sortFindings is idempotent", async () => {
+    await fc.assert(
       fc.property(fc.array(fc.record({ ruleId: fc.string(), path: fc.string(), message: fc.string() })), (items) => {
         const findings = items.map((item) =>
           createFinding({
@@ -33,8 +33,8 @@ describe("finding properties", () => {
     );
   });
 
-  it("summarizeFindings counts every finding exactly once", () => {
-    fc.assert(
+  it("summarizeFindings counts every finding exactly once", async () => {
+    await fc.assert(
       fc.property(fc.array(fc.constantFrom("critical", "high", "medium", "low", "info")), (severities) => {
         const findings = severities.map((severity, index) =>
           createFinding({

@@ -1,10 +1,10 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { loadYamlContent } from "../../src/core/config.js";
 
 describe("loadYamlContent properties", () => {
-  it("never fails with anything other than a catchable Error, for arbitrary text", () => {
-    fc.assert(
+  it("never fails with anything other than a catchable Error, for arbitrary text", async () => {
+    await fc.assert(
       fc.property(fc.string(), (text) => {
         try {
           loadYamlContent(text);
@@ -15,8 +15,8 @@ describe("loadYamlContent properties", () => {
     );
   });
 
-  it("is a pure function: identical input always yields an identical result or an equivalent error", () => {
-    fc.assert(
+  it("is a pure function: identical input always yields an identical result or an equivalent error", async () => {
+    await fc.assert(
       fc.property(fc.string(), (text) => {
         const first = tryLoad(text);
         const second = tryLoad(text);
@@ -33,8 +33,8 @@ describe("loadYamlContent properties", () => {
     );
   });
 
-  it("rejects deeply nested flow-sequence YAML without hanging, instead of crashing the process", () => {
-    fc.assert(
+  it("rejects deeply nested flow-sequence YAML without hanging, instead of crashing the process", async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 200, max: 2_000 }), (depth) => {
         const hostile = "[".repeat(depth) + "]".repeat(depth);
         const start = performance.now();
