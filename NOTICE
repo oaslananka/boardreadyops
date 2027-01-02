@@ -1828,7 +1828,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 - `exsolve@1.1.0`
   - Description: Module resolution utilities based on Node.js upstream implementation.
   - Homepage: https://github.com/unjs/exsolve#readme
-- `fast-check@4.9.0`
+- `fast-check@5.0.1`
   - Description: Property based testing framework for JavaScript (like QuickCheck)
   - Homepage: https://fast-check.dev/
 - `fast-content-type-parse@3.0.0`
