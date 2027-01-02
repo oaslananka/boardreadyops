@@ -39,7 +39,7 @@ describe("merge gates", () => {
     expect(renovate.platformAutomerge).toBe(true);
     expect(renovate.automergeStrategy).toBe("squash");
     const reviewDescriptions = [
-      "Require dashboard approval for major replacements of audited transitive compatibility overrides.",
+      "Require dashboard approval for every major replacement of a transitive override.",
       "Review Puppeteer major changes together with the audited Pa11y browser stack.",
     ];
     const reviewedRules = renovate.packageRules.filter((rule) => rule.dependencyDashboardApproval === true);

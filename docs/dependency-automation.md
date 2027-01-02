@@ -41,13 +41,19 @@ This repository-local baseline replaced an unavailable shared preset after the O
 
 Renovate opens one grouped pull request for all non-major updates each Monday morning (Europe/Istanbul) and one for major upgrades on the first day of each month. Major upgrades wait 14 days after release; everything else waits seven. Node.js and pnpm majors are disabled because `toolchain.json` owns the runtime policy.
 
-Major replacements of the audited cross-spawn 7, fast-uri, glob, markdown-it, Pa11y/Puppeteer and ws 7 overrides, plus the root Puppeteer development dependency, require approval in the canonical Dependency Dashboard before routine PR creation. These are exact selectors, not package-wide ignores: their consuming versions currently declare other supported major ranges or rely on an audited browser stack. Patch and minor updates remain automatic. Approve majors only after reviewing consumer compatibility, the security floor, the frozen lockfile and applicable functional tests. Vulnerability-alert PRs explicitly remain exempt from dashboard approval, release-age waiting and routine scheduling; all existing scans and merge gates remain authoritative. Existing open incompatible PRs are separate lifecycle decisions: this policy is not proof that the hosted app has closed or deferred them.
+Every major replacement of a transitive override in `pnpm-workspace.yaml`, plus the root Puppeteer development dependency, requires approval in the canonical Dependency Dashboard before routine PR creation. An override forces a version onto a package that asks for another one, so green checks do not show that its consumer supports the new major. The rule matches the override dependency type rather than a list of selector names, because a list misses every override added after it was written: `effect`, `undici`, `nanoid`, `js-yaml` and `linkify-it` moved to a new major unattended that way. Patch and minor updates remain automatic. Approve majors only after reviewing consumer compatibility, the security floor, the frozen lockfile and applicable functional tests. Vulnerability-alert PRs explicitly remain exempt from dashboard approval, release-age waiting and routine scheduling; all existing scans and merge gates remain authoritative. Existing open incompatible PRs are separate lifecycle decisions: this policy is not proof that the hosted app has closed or deferred them.
 
 Every Renovate pull request uses GitHub auto-merge (`platformAutomerge`). GitHub squash-merges it only after every required `main-standard` check passes on a branch that is up to date with `main`, so each update is tested against the latest `main` before it lands. Renovate rebases its branches when `main` moves; `gitIgnoredAuthors` lets it keep rebasing after `renovate-generated` pushes regenerated `NOTICE` and `dist` files. No merge bot is involved.
 
 To hold a dependency pull request, turn off auto-merge on it in GitHub and add `do-not-merge`. A failing required check also holds it.
 
 GitHub Actions and container references remain digest-pinned and carry the `supply-chain` label. Security vulnerability remediation bypasses the routine schedule and release-age wait, requests the lowest known-safe version, and merges through the same required checks.
+
+## Lockfile updates
+
+Mend-hosted Renovate regenerates `pnpm-lock.yaml` itself. When that step runs out of Node heap, the pull request is still opened with only the manifest change, its frozen install fails, and Renovate does not retry until the branch conflicts, its package files change or someone requests a rebase. `toolSettings.nodeMaxMemory` is set to 2048 MiB, which leaves room for Renovate itself inside the 3 GB Community job.
+
+Other "Artifact update problem" comments are deliberate supply-chain guards, not memory limits: `ERR_PNPM_TRUST_DOWNGRADE` (`trustPolicy: no-downgrade`) and `ERR_PNPM_NO_MATURE_MATCHING_VERSION` (`minimumReleaseAge`). Review the named package; do not relax the policy to turn the check green.
 
 ## Pull-request creation
 
