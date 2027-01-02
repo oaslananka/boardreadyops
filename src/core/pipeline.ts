@@ -399,7 +399,7 @@ async function postProcessPhase(ctx: PipelineContext, findings: Finding[], proje
     ...gateRequirementFindings(profileFindings, ctx.gate?.require ?? [], projects),
   ]);
   const sorted = await controlledFindings(ctx.root, ctx.config, ctx.options, gatedFindings);
-  const waiverResult = applyWaivers(sorted, ctx.config.waivers ?? []);
+  const waiverResult = applyWaivers(sorted, ctx.config.waivers ?? [], ctx.options.now);
   logFalsePositiveSignals(ctx, waiverResult.falsePositiveSignals);
   const effectiveFindings = waiverResult.findings;
   const fabricationCapture = await captureFabricationSnapshot(ctx.root, projects, ctx.options, ctx.config);
@@ -640,7 +640,7 @@ async function controlledFindings(
   options: PipelineOptions,
   findings: Finding[],
 ): Promise<Finding[]> {
-  const suppressed = applySuppressions(findings, config.suppressions);
+  const suppressed = applySuppressions(findings, config.suppressions, options.now);
   if (options.ignoreBaseline || !config.baseline || config.baseline.mode === "all") {
     return suppressed;
   }
@@ -693,6 +693,7 @@ function normalizeOptions(
     verbose: input.verbose ?? false,
     color: input.color ?? "auto",
     ...(input.signal ? { signal: input.signal } : {}),
+    ...(input.now ? { now: input.now } : {}),
     ...(input.notificationLinks ? { notificationLinks: input.notificationLinks } : {}),
   };
 }

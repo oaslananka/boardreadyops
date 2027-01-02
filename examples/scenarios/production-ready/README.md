@@ -16,7 +16,7 @@ This scenario shows a board in `production` release mode with an active supply-c
 boardreadyops run examples/scenarios/production-ready
 ```
 
-Exits `0`. The waiver for the single-source component is active and not expired.
+Exits `0` while the waiver is within its validity window. The waiver expires on `2027-01-01`: the scenario test pins the evaluation date to `2026-12-01` so this outcome stays deterministic, and running the CLI after the expiry date reports the waiver as expired until it is renewed.
 
 ## Expected findings
 
@@ -27,7 +27,7 @@ Exits `0`. The waiver for the single-source component is active and not expired.
 
 ## Waiver
 
-The `boardreadyops.yml` contains a formal waiver for `bom.single-source` covering U3 (Winbond W25Q128JVSIQ). This pattern is what production hardware reviews look like in practice: risk is acknowledged, documented, and time-bounded rather than silently ignored.
+The `boardreadyops.yml` contains a formal waiver for `bom.single-source` covering U3 (Winbond W25Q128JVSIQ), valid through `2027-01-01`. This pattern is what production hardware reviews look like in practice: risk is acknowledged, documented, and time-bounded rather than silently ignored.
 
 ## Why this matters
 
