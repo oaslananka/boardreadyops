@@ -92,7 +92,7 @@ overrides:
   # GHSA-w4g8-mp59-hhc3: 15.0.14 is the first 15.x release with the patched glob behavior.
   glob@>=10.0.0 <15.0.14: 15.0.14
   # CVE-2026-137197: first patched release in the 7.x line.
-  'cross-spawn@>=7.0.0 <7.1.1': 7.1.1
+  'cross-spawn@>=7.0.0 <7.1.1': 8.0.0
   # Keep the existing minimatch policy at the patched release floor.
   minimatch@>=10.0.0 <11.0.25: 11.0.25
   # CVE-2026-137201: preserve the in-use major version.
