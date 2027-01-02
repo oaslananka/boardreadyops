@@ -439,21 +439,11 @@ describe("dependency and security automation configuration", () => {
 
     const rules = (renovate.packageRules ?? []) as RenovateRule[];
     const byDescription = (description: string) => rules.find((rule) => rule.description === description);
-    expect(
-      byDescription("Require dashboard approval for major replacements of audited transitive compatibility overrides."),
-    ).toEqual({
-      description: "Require dashboard approval for major replacements of audited transitive compatibility overrides.",
+    expect(byDescription("Require dashboard approval for every major replacement of a transitive override.")).toEqual({
+      description: "Require dashboard approval for every major replacement of a transitive override.",
       matchManagers: ["npm"],
       matchDepTypes: ["pnpm-workspace.overrides"],
       matchFileNames: ["/^pnpm-workspace\\.yaml$/"],
-      matchDepNames: [
-        "cross-spawn@>=7.0.0 <7.1.1",
-        "fast-uri@>=3 <3.1.9",
-        "glob@>=10.0.0 <15.0.14",
-        "markdown-it@<14.3.3",
-        "pa11y>puppeteer",
-        "ws@>=7 <7.5.16",
-      ],
       matchUpdateTypes: ["major"],
       minimumReleaseAge: "14 days",
       dependencyDashboardApproval: true,
@@ -517,13 +507,22 @@ describe("dependency and security automation configuration", () => {
     for (const rule of rules) {
       expect(rule.automerge, rule.description).not.toBe(false);
       const reviewedMajorRule =
-        rule ===
-          byDescription(
-            "Require dashboard approval for major replacements of audited transitive compatibility overrides.",
-          ) || rule === byDescription("Review Puppeteer major changes together with the audited Pa11y browser stack.");
+        rule === byDescription("Require dashboard approval for every major replacement of a transitive override.") ||
+        rule === byDescription("Review Puppeteer major changes together with the audited Pa11y browser stack.");
       expect(rule.dependencyDashboardApproval, rule.description).toBe(reviewedMajorRule ? true : undefined);
       expect(rule.addLabels ?? [], rule.description).not.toContain("manual-review");
     }
+  });
+
+  it("gives Renovate enough Node heap to finish pnpm lockfile updates", async () => {
+    const renovate = JSON.parse(await repositoryFile("renovate.json")) as {
+      toolSettings?: { nodeMaxMemory?: number };
+    };
+
+    // Hosted jobs ran out of memory near Node's default limit and left update
+    // branches with a manifest change but a stale lockfile. The value also has
+    // to leave room for Renovate itself inside the 3 GB Community job.
+    expect(renovate.toolSettings).toEqual({ nodeMaxMemory: 2048 });
   });
 
   it("validates Renovate with an immutable network-isolated container", async () => {

@@ -39,6 +39,9 @@
   "labels": ["dependencies"],
   "rangeStrategy": "replace",
   "postUpdateOptions": ["pnpmDedupe"],
+  "toolSettings": {
+    "nodeMaxMemory": 2048
+  },
   "lockFileMaintenance": {
     "enabled": false
   },
@@ -69,18 +72,10 @@
       "enabled": false
     },
     {
-      "description": "Require dashboard approval for major replacements of audited transitive compatibility overrides.",
+      "description": "Require dashboard approval for every major replacement of a transitive override.",
       "matchManagers": ["npm"],
       "matchDepTypes": ["pnpm-workspace.overrides"],
       "matchFileNames": ["/^pnpm-workspace\\.yaml$/"],
-      "matchDepNames": [
-        "cross-spawn@>=7.0.0 <7.1.1",
-        "fast-uri@>=3 <3.1.9",
-        "glob@>=10.0.0 <15.0.14",
-        "markdown-it@<14.3.3",
-        "pa11y>puppeteer",
-        "ws@>=7 <7.5.16"
-      ],
       "matchUpdateTypes": ["major"],
       "minimumReleaseAge": "14 days",
       "dependencyDashboardApproval": true

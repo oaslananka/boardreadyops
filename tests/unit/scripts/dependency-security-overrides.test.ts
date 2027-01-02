@@ -43,17 +43,12 @@ describe("dependency security overrides", () => {
     const workspace = yaml.load(await readFile("pnpm-workspace.yaml", "utf8")) as WorkspacePolicy;
     const lockfileText = await readFile("pnpm-lock.yaml", "utf8");
     const lockfile = yaml.load(lockfileText) as WorkspacePolicy & { packages?: Record<string, unknown> };
-    const renovate = JSON.parse(await readFile("renovate.json", "utf8")) as {
-      packageRules?: { matchDepNames?: string[] }[];
-    };
     const selector = "glob@>=10.0.0 <15.0.14";
 
     expect(workspace.overrides?.[selector]).toBe("15.0.14");
     expect(lockfile.overrides?.[selector]).toBe("15.0.14");
     expect(workspace.overrides).not.toHaveProperty("glob@>=10.0.0 <15.0.10");
     expect(lockfile.overrides).not.toHaveProperty("glob@>=10.0.0 <15.0.10");
-    expect(renovate.packageRules?.some((rule) => rule.matchDepNames?.includes(selector))).toBe(true);
-    expect(renovate.packageRules?.some((rule) => rule.matchDepNames?.includes("glob@>=10.0.0 <15.0.10"))).toBe(false);
     // glob@15.0.14 (2026-12-25T21:52:52.292Z) and minimatch@11.0.26
     // (2026-12-25T21:36:08.835Z) mature from the seven-day quarantine at
     // 2027-01-01T21:52:52Z. Do not admit either before then; a frozen install
@@ -93,7 +88,9 @@ describe("dependency security overrides", () => {
     // major replacement waits for dashboard approval like the other audited
     // transitive overrides.
     expect(workspace.overrides?.[selector]).toMatch(/^7\.\d+\.\d+$/u);
-    const rule = renovate.packageRules?.find((candidate) => candidate.matchDepNames?.includes(selector));
+    const rule = renovate.packageRules?.find((candidate) =>
+      candidate.matchDepTypes?.includes("pnpm-workspace.overrides"),
+    );
     expect(rule).toMatchObject({
       matchManagers: ["npm"],
       matchDepTypes: ["pnpm-workspace.overrides"],
@@ -101,6 +98,8 @@ describe("dependency security overrides", () => {
       minimumReleaseAge: "14 days",
       dependencyDashboardApproval: true,
     });
+    // A list of selector names misses every override added after it was written.
+    expect(rule?.matchDepNames).toBeUndefined();
   });
 
   it("keeps the signed archive importer on patched tar releases", async () => {
