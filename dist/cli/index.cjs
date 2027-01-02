@@ -88278,7 +88278,7 @@ async function postProcessPhase(ctx, findings, projects) {
     ...gateRequirementFindings(profileFindings, ctx.gate?.require ?? [], projects)
   ]);
   const sorted = await controlledFindings(ctx.root, ctx.config, ctx.options, gatedFindings);
-  const waiverResult = applyWaivers(sorted, ctx.config.waivers ?? []);
+  const waiverResult = applyWaivers(sorted, ctx.config.waivers ?? [], ctx.options.now);
   logFalsePositiveSignals(ctx, waiverResult.falsePositiveSignals);
   const effectiveFindings = waiverResult.findings;
   const fabricationCapture = await captureFabricationSnapshot(ctx.root, projects, ctx.options, ctx.config);
@@ -88452,7 +88452,7 @@ async function computeRunReadiness(root, config3, failOn, findings, releaseMode,
   });
 }
 async function controlledFindings(root, config3, options, findings) {
-  const suppressed = applySuppressions(findings, config3.suppressions);
+  const suppressed = applySuppressions(findings, config3.suppressions, options.now);
   if (options.ignoreBaseline || !config3.baseline || config3.baseline.mode === "all") {
     return suppressed;
   }
@@ -88496,6 +88496,7 @@ function normalizeOptions(cwd, root, config3, input3, gate, forceFailOn) {
     verbose: input3.verbose ?? false,
     color: input3.color ?? "auto",
     ...input3.signal ? { signal: input3.signal } : {},
+    ...input3.now ? { now: input3.now } : {},
     ...input3.notificationLinks ? { notificationLinks: input3.notificationLinks } : {}
   };
 }

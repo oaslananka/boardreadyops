@@ -52,6 +52,12 @@ export interface PipelineOptions {
   verbose: boolean;
   color: "auto" | "always" | "never";
   signal?: AbortSignal;
+  /**
+   * Evaluation clock for date-sensitive checks (waiver and suppression expiry).
+   * Deterministic callers such as scenario tests pin it explicitly; when omitted,
+   * each check uses the current time, as before.
+   */
+  now?: Date | undefined;
   /** Called once per project and rule, for reports that list what was covered. */
   onCheck?: ((check: RuleCheck) => void) | undefined;
   /** Called after every rule with the number of finished rules and of all rules. */
