@@ -186,7 +186,7 @@
     "commander": "15.0.0",
     "cosmiconfig": "10.0.1",
     "esbuild": "0.28.2",
-    "fast-check": "4.9.0",
+    "fast-check": "5.0.1",
     "happy-dom": "21.0.4",
     "html-validate": "11.8.0",
     "husky": "9.1.7",
